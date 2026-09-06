@@ -92,6 +92,13 @@
     {
       "target" : {
         "containerPath" : "container:",
+        "identifier" : "WhatsNewTests",
+        "name" : "WhatsNewTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:",
         "identifier" : "SettingsTests",
         "name" : "SettingsTests"
       }

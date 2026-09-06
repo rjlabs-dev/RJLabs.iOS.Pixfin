@@ -8,6 +8,7 @@ import Models
 import Onboarding
 import Paywall
 import SharedUI
+import WhatsNew
 import Sharing
 import Testing
 
@@ -911,6 +912,128 @@ struct SettingsFeatureTests {
         // the system back chevron — no dedicated action, no analytics.
         await store.send(.binding(.set(\.legalDocument, nil))) {
             $0.legalDocument = nil
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    // MARK: - What's New
+
+    /// `lastSeenChangelogVersion` is `@Shared(.appStorage)`, so every test that
+    /// touches it gets its own `UserDefaults` suite. Without that the assertions
+    /// below would read whatever a previous run - or the dev's own app - left in
+    /// the real defaults, and the write would be a no-op on a machine that had
+    /// already recorded the current version.
+    private func isolatedDefaults() -> UserDefaults {
+        UserDefaults(suiteName: "SettingsFeatureTests.\(UUID().uuidString)")!
+    }
+
+    @Test("whatsNewRowTapped snapshots what was seen, records the newest, and pushes; tracks the tap")
+    func whatsNewRowTappedSnapshotsThenRecords() async {
+        let recorder = RecordingAnalyticsProvider()
+        let defaults = isolatedDefaults()
+        defaults.set("2.0.0", forKey: "lastSeenChangelogVersion")
+
+        let store = withDependencies {
+            $0.defaultAppStorage = defaults
+        } operation: {
+            TestStore(initialState: SettingsFeature.State()) {
+                SettingsFeature()
+            } withDependencies: {
+                $0.defaultAppStorage = defaults
+                $0.subscriptionService = UnimplementedSubscriptionService()
+                $0.healthKitService = UnimplementedHealthKitService()
+                $0.notificationsService = UnimplementedNotificationsService()
+                $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            }
+        }
+
+        await store.send(.whatsNewRowTapped) {
+            // The order is the whole point: the screen is handed the *old*
+            // boundary so it can mark the releases above it, while the badge
+            // behind the reader clears.
+            $0.whatsNewSeenUpTo = "2.0.0"
+            $0.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
+            $0.whatsNewPresented = true
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .settingsWhatsNewTapped))])
+    }
+
+    /// Opening the screen a second time must mark nothing: the first visit
+    /// recorded the newest version, so there is no longer anything above it.
+    @Test("a second visit snapshots the newest version, so nothing is marked")
+    func whatsNewSecondVisitMarksNothing() async {
+        let defaults = isolatedDefaults()
+        defaults.set(Changelog.latestVersion, forKey: "lastSeenChangelogVersion")
+
+        let store = withDependencies {
+            $0.defaultAppStorage = defaults
+        } operation: {
+            TestStore(initialState: SettingsFeature.State()) {
+                SettingsFeature()
+            } withDependencies: {
+                $0.defaultAppStorage = defaults
+                $0.subscriptionService = UnimplementedSubscriptionService()
+                $0.healthKitService = UnimplementedHealthKitService()
+                $0.notificationsService = UnimplementedNotificationsService()
+                $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
+            }
+        }
+
+        await store.send(.whatsNewRowTapped) {
+            $0.whatsNewSeenUpTo = Changelog.latestVersion
+            $0.whatsNewPresented = true
+        }
+        #expect(!Changelog.hasUnseen(since: store.state.whatsNewSeenUpTo))
+
+        await store.finish()
+    }
+
+    /// The badge is what makes the row worth looking at, so the rule behind it
+    /// is asserted directly rather than left to the view.
+    @Test("the row badges only when a release sits above the recorded version")
+    func rowBadgesOnlyWhenSomethingIsUnseen() {
+        // A fresh suite per probe: `@Shared(.appStorage)` reads its value when
+        // the State is constructed, so writing into a suite already bound to a
+        // live Shared would be racing KVO inside a synchronous body.
+        func hasBadge(lastSeen: String) -> Bool {
+            let defaults = isolatedDefaults()
+            defaults.set(lastSeen, forKey: "lastSeenChangelogVersion")
+            return withDependencies {
+                $0.defaultAppStorage = defaults
+            } operation: {
+                SettingsFeature.State().hasUnseenChangelog
+            }
+        }
+
+        #expect(!hasBadge(lastSeen: ""), "An unrecorded reader has missed nothing")
+        #expect(!hasBadge(lastSeen: Changelog.latestVersion), "Everything read")
+        #expect(hasBadge(lastSeen: "0.0.1"), "Every release above a stale record")
+    }
+
+    @Test("the system back chevron pops the changelog screen; does not track")
+    func whatsNewBackClearsPresentation() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.whatsNewPresented = true
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // A pushed read-only leaf: the chevron clears the binding directly, so
+        // there is no dedicated action and nothing to record.
+        await store.send(.binding(.set(\.whatsNewPresented, false))) {
+            $0.whatsNewPresented = false
         }
 
         await store.finish()

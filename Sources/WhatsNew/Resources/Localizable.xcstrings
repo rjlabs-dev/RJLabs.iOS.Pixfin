@@ -1,0 +1,2766 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Changelog.bars-bounded.Description" : {
+      "comment" : "Changelog entry description: the steps and water bars no longer print a count above their target",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Becken mit vielen Schritten, das noch auf Wasser wartete, zeigte früher 48.000 von 40.000. Jetzt stoppen beide Balken bei ihrem Zielwert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tank with plenty of steps but still waiting on water used to read 48,000 of 40,000. Both bars now stop at the number you were aiming for."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un acuario con muchos pasos, pero aún a la espera de agua, marcaba 48.000 de 40.000. Ahora ambas barras se detienen en la cifra a la que apuntabas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aquarium où vous aviez beaucoup marché, mais qui attendait encore de l’eau, affichait 48 000 sur 40 000. Les deux barres s’arrêtent désormais au chiffre visé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un acquario con molti passi, ma ancora in attesa d’acqua, segnava 48.000 su 40.000. Ora entrambe le barre si fermano al numero da raggiungere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分待ちの水槽で、歩数が「48,000 / 40,000」と表示されることがありました。今はどちらのバーも目標の数値で止まります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um aquário com muitos passos, mas ainda esperando água, mostrava 48.000 de 40.000. Agora as duas barras param no número que era a sua meta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步数已经走过头、只等饮水的鱼缸，以前会显示「48,000 / 40,000」。现在两条进度条都会停在你的目标数值上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步數已經走過頭、只等飲水的魚缸，以前會顯示「48,000 / 40,000」。現在兩條進度條都會停在你的目標數值上。"
+          }
+        }
+      }
+    },
+    "Changelog.bars-bounded.Title" : {
+      "comment" : "Changelog entry title: the steps and water bars no longer print a count above their target",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balken stoppen am Ziel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bars stop at their target"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las barras se detienen en su meta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les barres s’arrêtent à leur objectif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le barre si fermano all’obiettivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バーは目標で止まります"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As barras param na meta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进度条会停在目标值"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進度條會停在目標值"
+          }
+        }
+      }
+    },
+    "Changelog.completion-audio.Description" : {
+      "comment" : "Changelog entry description: the previous journey's ambient loop no longer plays under the completion celebration",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn ein Becken fertig ist, läuft der Klangteppich der vorherigen Szene nicht mehr im Hintergrund der Feier weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Completing a tank no longer leaves the previous scene's ambient track playing under the celebration."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al completar un acuario ya no sigue sonando de fondo el ambiente de la escena anterior durante la celebración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsqu’un aquarium est terminé, l’ambiance de la scène précédente ne continue plus de jouer pendant la célébration."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando completi un acquario, i suoni ambientali della scena precedente non restano più in sottofondo durante la celebrazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽が完成したとき、前のシーンの環境音がお祝いの音に重なって鳴り続けることがなくなりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao completar um aquário, a trilha ambiente do cenário anterior não fica mais tocando por baixo da celebração."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸完成时，上一个场景的环境音效不会再在庆祝画面下继续播放。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚缸完成時，上一個場景的環境音效不會再在慶祝畫面下繼續播放。"
+          }
+        }
+      }
+    },
+    "Changelog.completion-audio.Title" : {
+      "comment" : "Changelog entry title: the previous journey's ambient loop no longer plays under the completion celebration",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der richtige Ton zum Schluss"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The right sound at the finish"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sonido correcto al terminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bon son à l’arrivée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il suono giusto al traguardo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成時に正しいサウンド"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O som certo na chegada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成时播放正确的声音"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成時播放正確的聲音"
+          }
+        }
+      }
+    },
+    "Changelog.creature-name-button.Description" : {
+      "comment" : "Changelog entry description: the creature's name became a tappable button on the tank",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Name deines Tiers steht jetzt über dem Becken. Tippe darauf, um ihn zu ändern oder mehr über die Art zu erfahren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature's name now sits above the tank. Tap it to rename it or read about its species."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El nombre de tu criatura ahora aparece sobre el acuario. Tócalo para cambiarlo o para leer sobre su especie."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom de votre créature apparaît désormais au-dessus de l’aquarium. Touchez-le pour le modifier ou en savoir plus sur son espèce."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il nome della tua creatura ora compare sopra l’acquario. Toccalo per cambiarlo o per saperne di più sulla sua specie."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物の名前が水槽の上に表示されるようになりました。タップすると名前を変更したり、その種について読んだりできます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O nome da sua criatura agora aparece acima do aquário. Toque nele para trocá-lo ou ler sobre a espécie."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伙伴的名字现在显示在鱼缸上方。轻点即可改名，或了解它所属的物种。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夥伴的名字現在顯示在魚缸上方。點一下即可改名，或瞭解牠所屬的物種。"
+          }
+        }
+      }
+    },
+    "Changelog.creature-name-button.Title" : {
+      "comment" : "Changelog entry title: the creature's name became a tappable button on the tank",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf den Namen deines Tiers"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap your creature's name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca el nombre de tu criatura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez le nom de votre créature"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca il nome della tua creatura"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物の名前をタップ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque no nome da sua criatura"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点伙伴的名字"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下夥伴的名字"
+          }
+        }
+      }
+    },
+    "Changelog.daily-water-cap.Description" : {
+      "comment" : "Changelog entry description: at most four water logs a day count toward the tank",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis zu vier Einträge pro Tag lassen dein Tier wachsen – so hält ein Becken sein ganzes Leben lang und ist nicht an einem Nachmittag durchgetippt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to four logs a day grow your creature, so a tank lasts its whole life instead of one afternoon of tapping."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta cuatro vasos al día hacen crecer a tu criatura, así un acuario dura toda su vida en lugar de una sola tarde tocando la pantalla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à quatre verres par jour font grandir votre créature : un aquarium dure ainsi toute sa vie plutôt qu’un après-midi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fino a quattro bicchieri al giorno fanno crescere la tua creatura, così un acquario dura tutto il tempo previsto invece di finire in un pomeriggio di tocchi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日に最大4回の記録が生き物の成長に反映されます。水槽の成長が一日で終わらず、最後まで続くようになりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até quatro registros por dia fazem a sua criatura crescer, então um aquário dura a vida inteira, em vez de uma tarde de toques."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天最多四次记录会让伙伴成长，鱼缸因此能陪你走完整个周期，而不是一个下午就点完。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天最多四次記錄會讓夥伴成長，魚缸因此能陪你走完整個週期，而不是一個下午就點完。"
+          }
+        }
+      }
+    },
+    "Changelog.daily-water-cap.Title" : {
+      "comment" : "Changelog entry title: at most four water logs a day count toward the tank",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wasser über den Tag verteilt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water spread across the day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agua repartida durante el día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’eau répartie sur la journée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’acqua distribuita nella giornata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分を一日かけて記録"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água distribuída ao longo do dia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把饮水分散到一整天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把飲水分散到一整天"
+          }
+        }
+      }
+    },
+    "Changelog.every-species-illustrated.Description" : {
+      "comment" : "Changelog entry description: all 32 species gained hand-drawn art at every growth stage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Tier ist jetzt in jeder Wachstumsphase von Hand gezeichnet – dazu kommen ein Pfauen-Fangschreckenkrebs, ein Schwarzspitzen-Riffhai, ein Seeschwein und ein Blobfisch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every creature is now drawn by hand at every growth stage, joined by the peacock mantis shrimp, the blacktip reef shark, the sea pig and the blobfish."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada criatura está dibujada a mano en todas sus etapas de crecimiento, y se suman un camarón mantis pavo real, un tiburón de puntas negras, un cerdito de mar y un pez gota."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque créature est désormais dessinée à la main à chaque stade de croissance, rejointe par la crevette-mante paon, le requin à pointes noires, le cochon de mer et le poisson-goutte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni creatura è ora disegnata a mano in ogni fase di crescita, insieme alla canocchia pavone, allo squalo pinna nera, al porcellino di mare e al pesce goccia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての生き物に、成長段階ごとの手描きイラストがそろいました。モンハナシャコ、ツマグロ、センジュナマコ、ニュウドウカジカも仲間入りしています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada criatura agora é desenhada à mão em todos os estágios de crescimento, com a chegada do camarão-mantis-pavão, do tubarão-de-pontas-negras, do porquinho-do-mar e do peixe-gota."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一种生物在每个成长阶段都有了手绘图，还新增了雀尾螳螂虾、黑鳍礁鲨、海猪和水滴鱼。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一種生物在每個成長階段都有了手繪圖，還新增了雀尾螳螂蝦、黑鰭礁鯊、海豬和水滴魚。"
+          }
+        }
+      }
+    },
+    "Changelog.every-species-illustrated.Title" : {
+      "comment" : "Changelog entry title: all 32 species gained hand-drawn art at every growth stage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32 Arten, alle gezeichnet"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thirty-two species, all illustrated"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treinta y dos especies, todas ilustradas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trente-deux espèces, toutes illustrées"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trentadue specie, tutte illustrate"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32種すべてにイラスト"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trinta e duas espécies, todas ilustradas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32 个物种，全部绘制完成"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "32 個物種，全部繪製完成"
+          }
+        }
+      }
+    },
+    "Changelog.first-release.Description" : {
+      "comment" : "Changelog entry description: the first App Store release",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die erste Version. Geh spazieren, trinke Wasser und sieh zu, wie in deinem eigenen Becken ein Tier heranwächst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first release. Walk, drink water, and watch a creature grow up in an aquarium of your own."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La primera versión. Camina, bebe agua y mira crecer a una criatura en tu propio acuario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La première version. Marchez, buvez de l’eau et regardez une créature grandir dans votre propre aquarium."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La prima versione. Cammina, bevi acqua e guarda una creatura crescere nel tuo acquario."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初のバージョンです。歩いて、水を飲んで、自分だけの水槽で生き物が育つのを見守りましょう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A primeira versão. Caminhe, beba água e veja uma criatura crescer no seu próprio aquário."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一个版本。走一走，喝点水，看着一只伙伴在你自己的鱼缸里长大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第一個版本。走一走，喝點水，看著一隻夥伴在你自己的魚缸裡長大。"
+          }
+        }
+      }
+    },
+    "Changelog.first-release.Title" : {
+      "comment" : "Changelog entry title: the first App Store release",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hallo, Pixfin"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hello, Pixfin"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hola, Pixfin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bonjour, Pixfin"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciao, Pixfin"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "はじめまして、Pixfin"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olá, Pixfin"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你好，Pixfin"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你好，Pixfin"
+          }
+        }
+      }
+    },
+    "Changelog.gallery-collection.Description" : {
+      "comment" : "Changelog entry description: the Gallery was rebuilt around the full species catalog",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Galerie ist jetzt um den gesamten Katalog herum aufgebaut: Jede Art hat vom ersten Tag an ihren Platz, und du siehst, was noch fehlt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Gallery is built around the whole catalog, so every species has a slot from day one and you can see what is still out there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La galería se organiza en torno al catálogo completo: cada especie tiene su hueco desde el primer día y puedes ver lo que aún te falta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La galerie s’organise autour du catalogue complet : chaque espèce a sa place dès le premier jour et vous voyez ce qu’il vous reste à découvrir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La Galleria è costruita intorno all’intero catalogo: ogni specie ha il suo posto fin dal primo giorno e vedi che cosa ti manca ancora."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ギャラリーが全種のリストを軸に作り直され、最初からすべての種に枠があり、まだ出会っていない種も分かります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A galeria é organizada em torno do catálogo inteiro: cada espécie tem o seu lugar desde o primeiro dia e dá para ver o que ainda falta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图鉴以完整物种目录为核心重建，每个物种从第一天起就有位置，还没遇到的也一目了然。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖鑑以完整物種目錄為核心重建，每個物種從第一天起就有位置，還沒遇到的也一目瞭然。"
+          }
+        }
+      }
+    },
+    "Changelog.gallery-collection.Title" : {
+      "comment" : "Changelog entry title: the Gallery was rebuilt around the full species catalog",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Galerie zum Füllen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gallery worth filling"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una galería que da ganas de llenar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une galerie à remplir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una galleria da riempire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "埋めたくなるギャラリー"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma galeria para preencher"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "值得收集的图鉴"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "值得收集的圖鑑"
+          }
+        }
+      }
+    },
+    "Changelog.gallery-roster-always.Description" : {
+      "comment" : "Changelog entry description: every collected gallery cell opens that species' list of creatures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du eine Art antippst, die du großgezogen hast, öffnet sich ihre Liste der Tiere – du siehst also immer, wie oft du sie großgezogen hast."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapping any species you have raised opens its list of creatures, so it always tells you how many times you have raised it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al tocar cualquier especie que hayas criado se abre su lista de criaturas, así siempre sabes cuántas veces la has criado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toucher une espèce que vous avez élevée ouvre sa liste de créatures : vous voyez donc toujours combien de fois vous l’avez élevée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toccando una specie che hai allevato si apre il suo elenco di creature, così sai sempre quante volte l’hai allevata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "育てたことのある種をタップすると、その種の生き物の一覧が開き、何回育てたかがいつでも分かります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocar em qualquer espécie que você criou abre a lista de criaturas dela, então sempre dá para ver quantas vezes você a criou."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点任意一个你养育过的物种，即可打开它的伙伴列表，随时看到你养过多少次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下任意一個你養育過的物種，即可打開牠的夥伴列表，隨時看到你養過多少次。"
+          }
+        }
+      }
+    },
+    "Changelog.gallery-roster-always.Title" : {
+      "comment" : "Changelog entry title: every collected gallery cell opens that species' list of creatures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immer dieselbe Liste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every species opens the same way"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas las especies se abren igual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque espèce s’ouvre de la même façon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni specie si apre allo stesso modo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どの種も同じように開きます"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toda espécie abre do mesmo jeito"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个物种的打开方式都一样"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個物種的打開方式都一樣"
+          }
+        }
+      }
+    },
+    "Changelog.health-access-refresh.Description" : {
+      "comment" : "Changelog entry description: Health permission is re-checked when the app returns to the foreground",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiviere „Schritte“ in der Health-App und komm direkt zurück: Pixfin merkt es sofort und nicht erst beim nächsten Start."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn Steps on in the Health app and come straight back, and Pixfin notices right away instead of waiting for the next launch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activa Pasos en la app Salud y vuelve enseguida: Pixfin lo detecta al momento en lugar de esperar al siguiente inicio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activez « Pas » dans l’app Santé puis revenez : Pixfin le détecte immédiatement, sans attendre le prochain lancement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva Passi nell’app Salute e torna subito indietro: Pixfin se ne accorge all’istante invece di aspettare il prossimo avvio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「ヘルスケア」Appで歩数をオンにして戻ると、次回の起動を待たずにすぐ反映されるようになりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ative Passos no app Saúde e volte para o Pixfin: ele percebe na hora, sem esperar a próxima abertura."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「健康」App 中打开步数后返回，Pixfin 会立即识别，不必等到下次启动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「健康」App 中打開步數後返回，Pixfin 會立即偵測，不必等到下次啟動。"
+          }
+        }
+      }
+    },
+    "Changelog.health-access-refresh.Title" : {
+      "comment" : "Changelog entry title: Health permission is re-checked when the app returns to the foreground",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health-Zugriff wird schneller erkannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Health access picked up sooner"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El acceso a Salud se detecta antes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès à Santé détecté plus vite"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesso a Salute rilevato prima"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアの許可をすぐに反映"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso à Saúde detectado mais rápido"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更快识别「健康」权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更快偵測「健康」權限"
+          }
+        }
+      }
+    },
+    "Changelog.journey-audio.Description" : {
+      "comment" : "Changelog entry description: all seventeen journeys gained an ambient soundscape",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle siebzehn Unterwasserreisen haben ihre eigene ruhige Klangkulisse – standardmäßig aus, du schaltest sie ein, wenn du magst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All seventeen underwater journeys have their own quiet soundscape, off by default and yours to switch on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las diecisiete escenas submarinas tienen su propio ambiente sonoro, desactivado por omisión y listo para que lo actives."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les dix-sept scènes sous-marines ont chacune leur ambiance sonore, désactivée par défaut et à activer quand vous le souhaitez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutte e diciassette le scene subacquee hanno il proprio paesaggio sonoro, disattivato all’inizio e pronto da accendere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "17のシーンすべてに、静かな環境音がつきました。初期設定ではオフで、好きなときにオンにできます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os dezessete cenários submarinos têm a sua própria trilha ambiente, desativada por padrão e pronta para você ligar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部十七个水下场景都有了自己的环境音效，默认关闭，想听时随时打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部十七個水下場景都有了自己的環境音效，預設關閉，想聽時隨時打開。"
+          }
+        }
+      }
+    },
+    "Changelog.journey-audio.Title" : {
+      "comment" : "Changelog entry title: all seventeen journeys gained an ambient soundscape",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klang für jede Szene"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound for every scene"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonido para cada escena"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un son pour chaque scène"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un suono per ogni scena"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのシーンにサウンド"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Som para cada cenário"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个场景都有声音"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個場景都有聲音"
+          }
+        }
+      }
+    },
+    "Changelog.nine-languages.Description" : {
+      "comment" : "Changelog entry description: eight further localizations shipped",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deutsch, Spanisch, Französisch, Italienisch, Portugiesisch, Japanisch und beide chinesischen Schriften kommen zu Englisch dazu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "German, Spanish, French, Italian, Portuguese, Japanese and both Chinese scripts join English."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El alemán, el español, el francés, el italiano, el portugués, el japonés y las dos escrituras chinas se suman al inglés."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’allemand, l’espagnol, le français, l’italien, le portugais, le japonais et les deux écritures chinoises rejoignent l’anglais."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tedesco, spagnolo, francese, italiano, portoghese, giapponese e le due scritture cinesi si aggiungono all’inglese."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英語に加えて、ドイツ語、スペイン語、フランス語、イタリア語、ポルトガル語、日本語、中国語の繁体字と簡体字に対応しました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alemão, espanhol, francês, italiano, português, japonês e os dois sistemas de escrita chineses se juntam ao inglês."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "德语、西班牙语、法语、意大利语、葡萄牙语、日语，以及简体中文和繁体中文，现已与英语一同支持。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "德語、西班牙語、法語、義大利語、葡萄牙語、日語，以及簡體中文和繁體中文，現已與英語一同支援。"
+          }
+        }
+      }
+    },
+    "Changelog.nine-languages.Title" : {
+      "comment" : "Changelog entry title: eight further localizations shipped",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt in neun Sprachen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now in nine languages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora en nueve idiomas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désormais en neuf langues"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora in nove lingue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "9言語に対応"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora em nove idiomas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现已支持九种语言"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現已支援九種語言"
+          }
+        }
+      }
+    },
+    "Changelog.onboarding-health-dead-end.Description" : {
+      "comment" : "Changelog entry description: onboarding could stall on the Apple Health step",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einrichtung konnte bei Apple Health hängen bleiben, wenn sich das Berechtigungsfenster nicht öffnete. Jetzt weist Pixfin darauf hin und macht weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup could stall on the Apple Health step if the permission window failed to open. It now says so and carries on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tutorial inicial podía quedarse atascado en el paso de Salud si no se abría la ventana de permisos. Ahora te lo indica y continúa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuration pouvait se bloquer à l’étape Santé si la fenêtre d’autorisation ne s’ouvrait pas. Elle vous le signale désormais et continue."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configurazione poteva bloccarsi al passaggio Salute se la finestra dei permessi non si apriva. Ora te lo dice e prosegue."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセス許可の画面が開かず、ヘルスケアの手順でセットアップが止まってしまうことがありました。今はその状況をお知らせして、先に進みます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A configuração podia travar na etapa da Saúde se a janela de permissão não abrisse. Agora ela avisa e segue em frente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果权限窗口没能打开，引导曾会卡在「健康」这一步。现在会提示你并继续下一步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果權限視窗沒能打開，引導曾會卡在「健康」這一步。現在會提示你並繼續下一步。"
+          }
+        }
+      }
+    },
+    "Changelog.onboarding-health-dead-end.Title" : {
+      "comment" : "Changelog entry title: onboarding could stall on the Apple Health step",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einrichtung bleibt nie hängen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setup never gets stuck"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tutorial inicial nunca se atasca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configuration ne bloque plus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La configurazione non si blocca più"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セットアップが途中で止まりません"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A configuração nunca trava"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引导不会再卡住"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "引導不會再卡住"
+          }
+        }
+      }
+    },
+    "Changelog.reminders-pill.Description" : {
+      "comment" : "Changelog entry description: a reminders button was added to the tank's top row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über dem Becken öffnet eine Glocke deine Erinnerungszeiten – du musst sie nicht mehr suchen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bell above the tank opens your reminder times, so you no longer have to go looking for them."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una campana sobre el acuario abre tus horas de recordatorio, así ya no tienes que buscarlas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une cloche au-dessus de l’aquarium ouvre vos horaires de rappel : plus besoin d’aller les chercher."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una campanella sopra l’acquario apre gli orari dei promemoria, così non devi più cercarli."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽の上のベルからリマインダーの時刻を確認できるようになり、探す必要がなくなりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um sininho acima do aquário abre os horários dos lembretes, então você não precisa mais procurá-los."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸上方的铃铛可直接打开提醒时间，不用再去翻找了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚缸上方的鈴鐺可直接打開提醒時間，不用再去翻找了。"
+          }
+        }
+      }
+    },
+    "Changelog.reminders-pill.Title" : {
+      "comment" : "Changelog entry title: a reminders button was added to the tank's top row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trinkerinnerungen mit einem Fingertipp"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water reminders, one tap away"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordatorios de agua a un toque"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rappels d’hydratation en un geste"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promemoria acqua a portata di tocco"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分リマインダーをワンタップで"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembretes de água a um toque"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点即可打开饮水提醒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下即可打開飲水提醒"
+          }
+        }
+      }
+    },
+    "Changelog.restore-cancel.Description" : {
+      "comment" : "Changelog entry description: cancelling a purchase restore is no longer reported as a failure",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du das Anmeldefenster des App Store schließt, meldet Pixfin kein Problem mehr, das es nie gab."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closing the App Store sign-in sheet no longer reports a problem that never happened."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar la ventana de inicio de sesión del App Store ya no informa de un problema que nunca ocurrió."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer la fenêtre de connexion à l’App Store ne signale plus un problème qui n’a jamais eu lieu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudere la finestra di accesso all’App Store non segnala più un problema che non c’è mai stato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store のサインイン画面を閉じても、起きていない問題が表示されることはなくなりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fechar a tela de login da App Store não avisa mais sobre um problema que nunca aconteceu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭 App Store 登录界面时，不会再提示一个从未发生的问题。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉 App Store 登入介面時，不會再提示一個從未發生的問題。"
+          }
+        }
+      }
+    },
+    "Changelog.restore-cancel.Title" : {
+      "comment" : "Changelog entry title: cancelling a purchase restore is no longer reported as a failure",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Abbruch ist kein Fehler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canceling a restore is not an error"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar una restauración no es un error"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler une restauration n’est pas une erreur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annullare un ripristino non è un errore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元の取り消しはエラーではありません"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancelar uma restauração não é erro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消恢复购买不再算作错误"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消恢復購買不再算作錯誤"
+          }
+        }
+      }
+    },
+    "Changelog.river-storm-weather.Description" : {
+      "comment" : "Changelog entry description: rain, surface and lightning added to the Amazon river-storm journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Flussgewitter im Amazonas lässt den Regen jetzt schräg fallen, bricht die Oberfläche dort, wo die Tropfen auftreffen, und erhellt das Wasser von oben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Amazon's river storm now slants its rain on the wind, breaks the surface where the drops land, and lights the water from above."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tormenta del Amazonas ahora inclina la lluvia con el viento, rompe la superficie donde caen las gotas e ilumina el agua desde arriba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’orage de l’Amazone incline désormais sa pluie sous le vent, brise la surface là où les gouttes tombent et éclaire l’eau par le dessus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nella Tempesta sul fiume dell’Amazzonia ora la pioggia cade di traverso nel vento, la superficie si rompe dove cadono le gocce e l’acqua si illumina dall’alto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アマゾン川の嵐では、雨が風に流されて斜めに降り、水面が雨粒で砕け、稲光が上から水中を照らします。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tempestade da Amazônia agora inclina a chuva com o vento, quebra a superfície onde as gotas caem e ilumina a água de cima."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亚马逊的「江上风暴」现在会被风吹得倾斜，雨点打碎水面，闪电自上方照亮水下。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亞馬遜的「江上風暴」現在會被風吹得傾斜，雨點打碎水面，閃電自上方照亮水下。"
+          }
+        }
+      }
+    },
+    "Changelog.river-storm-weather.Title" : {
+      "comment" : "Changelog entry title: rain, surface and lightning added to the Amazon river-storm journey",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stürme, die du spürst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storms you can feel"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tormentas que se sienten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des orages qui se font sentir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temporali che si sentono"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体感できる嵐"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempestades que dá para sentir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能感受到的暴雨"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "能感受到的暴雨"
+          }
+        }
+      }
+    },
+    "Changelog.satoyama-amazon.Description" : {
+      "comment" : "Changelog entry description: the Satoyama and Amazon River themes shipped",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama führt durch ein Jahr an Japans Dorfteichen, und der Amazonas reicht vom Überschwemmten Wald bis zur Schwarzwassernacht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama walks a year through Japan's countryside ponds, and the Amazon River runs from flooded forest to blackwater night."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama recorre un año entero entre los estanques del campo japonés, y el Amazonas va del Bosque inundado a la Noche de aguas negras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama traverse une année dans les étangs des campagnes japonaises, et l’Amazonie va de la Forêt inondée à la Nuit d’eaux noires."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama percorre un anno intero tra gli stagni della campagna giapponese, e l’Amazzonia va dalla Foresta allagata alla Notte d’acque nere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "里山は日本の里の水辺を巡る一年を、アマゾン川は氾濫原の森から黒い川の夜までを描きます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama atravessa um ano pelas águas do campo japonês, e a Amazônia vai do Igapó à Noite de Águas Pretas."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "里山带你走过日本乡野池塘的一年，亚马逊河则从泛滥林一路延伸到黑水之夜。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "里山帶你走過日本鄉野池塘的一年，亞馬遜河則從氾濫林一路延伸到黑水之夜。"
+          }
+        }
+      }
+    },
+    "Changelog.satoyama-amazon.Title" : {
+      "comment" : "Changelog entry title: the Satoyama and Amazon River themes shipped",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei neue Welten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two new worlds"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dos mundos nuevos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux nouveaux mondes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Due nuovi mondi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2つの新しい世界"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dois mundos novos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两个全新世界"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩個全新世界"
+          }
+        }
+      }
+    },
+    "Changelog.share-cards.Description" : {
+      "comment" : "Changelog entry description: share cards render the tank's own journey water, plus a whole-roster card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geteilte Bilder zeigen jetzt das Becken, in dem dein Tier tatsächlich aufgewachsen ist – und ein neues Bild zeigt deine ganze Sammlung auf einmal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share cards now draw the tank your creature actually grew up in, and a new card shows your whole roster at once."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las tarjetas para compartir ahora dibujan el acuario en el que creció tu criatura, y una tarjeta nueva muestra toda tu colección de un vistazo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cartes à partager représentent désormais l’aquarium où votre créature a réellement grandi, et une nouvelle carte montre toute votre collection d’un coup."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le schede da condividere ora disegnano l’acquario in cui la tua creatura è davvero cresciuta, e una scheda nuova mostra tutta la tua collezione in una volta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有カードに、生き物が実際に育った水槽が描かれるようになりました。コレクション全体を一枚にまとめたカードも加わっています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os cartões de compartilhamento agora desenham o aquário em que a sua criatura realmente cresceu, e um cartão novo mostra a sua coleção inteira de uma vez."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享卡片现在会画出伙伴真正长大的那个鱼缸，还新增了一张卡片，可一次展示你的整个图鉴。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享卡片現在會畫出夥伴真正長大的那個魚缸，還新增了一張卡片，可一次展示你的整個圖鑑。"
+          }
+        }
+      }
+    },
+    "Changelog.share-cards.Title" : {
+      "comment" : "Changelog entry title: share cards render the tank's own journey water, plus a whole-roster card",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile das Wasser deines Beckens"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share your tank's water"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparte el agua de tu acuario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partagez l’eau de votre aquarium"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi l’acqua del tuo acquario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の水槽を共有"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhe a água do seu aquário"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享你鱼缸里的那片水"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享你魚缸裡的那片水"
+          }
+        }
+      }
+    },
+    "Changelog.stage-floor.Description" : {
+      "comment" : "Changelog entry description: deleting a water log no longer moves the creature back a growth stage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du ein versehentlich erfasstes Glas entfernst, sinkt der Balken – dein Tier fällt aber nie in eine frühere Phase zurück."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removing a glass you logged by mistake lowers the bar, but never takes your creature back to an earlier stage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si quitas un vaso que registraste por error, la barra baja, pero tu criatura nunca vuelve a una etapa anterior."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous retirez un verre enregistré par erreur, la barre redescend, mais votre créature ne revient jamais à un stade antérieur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se togli un bicchiere registrato per sbaglio la barra scende, ma la tua creatura non torna mai a una fase precedente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誤って記録した1杯を削除するとバーは下がりますが、生き物が前の成長段階に戻ることはありません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você remover um copo registrado por engano, a barra desce, mas a sua criatura nunca volta para um estágio anterior."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "误记的一杯水删掉后进度条会下降，但伙伴不会退回到之前的成长阶段。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誤記的一杯水刪掉後進度條會下降，但夥伴不會退回到之前的成長階段。"
+          }
+        }
+      }
+    },
+    "Changelog.stage-floor.Title" : {
+      "comment" : "Changelog entry title: deleting a water log no longer moves the creature back a growth stage",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Eintrag zu löschen ist sicher"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting a water log is safe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminar un vaso es seguro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer un verre sans risque"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eliminare un bicchiere è sicuro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録を削除しても安心"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar um registro de água é seguro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除饮水记录很安全"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除飲水記錄很安全"
+          }
+        }
+      }
+    },
+    "Changelog.steps-access-notice.Description" : {
+      "comment" : "Changelog entry description: a notice under the steps bar explains missing Health access",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn Pixfin deine Schritte nicht lesen kann, erklärt ein Hinweis unter dem Schrittbalken jetzt, warum er auf null steht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If Pixfin cannot read your steps, a note under the steps bar now says why the bar is sitting at zero."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si Pixfin no puede leer tus pasos, ahora una nota bajo la barra explica por qué está a cero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si Pixfin ne peut pas lire vos pas, une note sous la barre de pas explique désormais pourquoi elle reste à zéro."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se Pixfin non riesce a leggere i tuoi passi, una nota sotto la barra dei passi ora spiega perché è ferma a zero."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin が歩数を読み取れないとき、歩数バーの下にその理由が表示されるようになりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se o Pixfin não conseguir ler os seus passos, uma nota abaixo da barra de passos agora explica por que ela está em zero."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果 Pixfin 读不到你的步数，步数进度条下方现在会说明它为什么停在零。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果 Pixfin 讀不到你的步數，步數進度條下方現在會說明它為什麼停在零。"
+          }
+        }
+      }
+    },
+    "Changelog.steps-access-notice.Title" : {
+      "comment" : "Changelog entry title: a notice under the steps bar explains missing Health access",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Becken erklärt deine Schritte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tank explains your steps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El acuario explica tus pasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aquarium explique vos pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’acquario spiega i tuoi passi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数の状況を水槽で説明"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O aquário explica os seus passos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸会说明步数情况"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚缸會說明步數情況"
+          }
+        }
+      }
+    },
+    "Changelog.whats-new.Description" : {
+      "comment" : "Changelog entry description: the What's New screen itself",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Einstellungen findest du jetzt alles, was Pixfin dazubekommen und behoben hat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now keeps a record of everything Pixfin has added and fixed."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes ahora guarda un registro de todo lo que Pixfin ha añadido y corregido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les Réglages conservent désormais la trace de tout ce que Pixfin a ajouté et corrigé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora in Impostazioni trovi tutto ciò che Pixfin ha aggiunto e corretto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定から、Pixfin に追加された機能と修正をいつでも確認できます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os Ajustes agora guardam um registro de tudo o que o Pixfin adicionou e corrigiu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在可以在设置中查看 Pixfin 新增和修复的所有内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在可以在設定中檢視 Pixfin 新增和修復的所有內容。"
+          }
+        }
+      }
+    },
+    "Changelog.whats-new.Title" : {
+      "comment" : "Changelog entry title: the What's New screen itself",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update-Verlauf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update history"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historial de novedades"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Historique des mises à jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cronologia degli aggiornamenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデート履歴"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Histórico de atualizações"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新历史"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新歷史"
+          }
+        }
+      }
+    },
+    "WhatsNew.Badge.New" : {
+      "comment" : "Tiny capsule marking a release the reader has not been shown, and the Settings row that leads to it. Keep it to one short word - it renders in a capsule beside a version number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEW"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新"
+          }
+        }
+      }
+    },
+    "WhatsNew.Intro" : {
+      "comment" : "One-line explanation under the What's New title",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles, was Pixfin dazubekommen und behoben hat – das Neueste zuerst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything Pixfin has added and fixed, newest first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo lo que Pixfin ha añadido y corregido, empezando por lo más reciente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce que Pixfin a ajouté et corrigé, du plus récent au plus ancien."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto ciò che Pixfin ha aggiunto e corretto, dal più recente."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin に追加された機能と修正の一覧です。新しいものから並んでいます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo o que o Pixfin adicionou e corrigiu, começando pelo mais recente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 新增和修复的所有内容，从最新的开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 新增和修復的所有內容，從最新的開始。"
+          }
+        }
+      }
+    },
+    "WhatsNew.Kind.Feature" : {
+      "comment" : "VoiceOver prefix marking a changelog line as a new feature (the sparkle icon is hidden)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novedad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveauté"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新機能"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novidade"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增"
+          }
+        }
+      }
+    },
+    "WhatsNew.Kind.Fix" : {
+      "comment" : "VoiceOver prefix marking a changelog line as a bug fix (the tools icon is hidden)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behoben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrección"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correction"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correzione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修正"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correção"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修复"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "修復"
+          }
+        }
+      }
+    },
+    "WhatsNew.Kind.Improvement" : {
+      "comment" : "VoiceOver prefix marking a changelog line as an improvement (the arrow icon is hidden)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbessert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Improved"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amélioration"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miglioramento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改善"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melhoria"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改进"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改進"
+          }
+        }
+      }
+    },
+    "WhatsNew.Title" : {
+      "comment" : "Navigation title of the What's New screen, pushed from Settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuigkeiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's New"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novedades"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveautés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novità"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新機能"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novidades"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新功能"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新功能"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

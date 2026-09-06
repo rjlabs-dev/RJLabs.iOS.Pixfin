@@ -32,7 +32,8 @@ class PixfinUITestCase: XCTestCase {
     /// cancels yearly purchases but completes monthly purchases (the recovery offer);
     /// `failingProductLoad` starts free with a mock whose price fetch fails
     /// once then recovers (the paywall retry path); `seedActiveTank` seats a fresh active tank;
-    /// `seedWaterLog` mocks the hydration history; `emptyGallery` skips the dev gallery seed
+    /// `seedWaterLog` mocks the hydration history; `unseenChangelog` records an old changelog
+    /// version so the What's New row badges; `emptyGallery` skips the dev gallery seed
     /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch);
     /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized, surfacing the
     /// denied-permission UI (Stats' "Connect Apple Health" prompt, Settings' "Not connected" rows).
@@ -46,6 +47,7 @@ class PixfinUITestCase: XCTestCase {
                 failingProductLoad: Bool = false,
                 seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
                 seedWaterLog: Bool = false, emptyGallery: Bool = false,
+                unseenChangelog: Bool = false,
                 seedNearCompleteTank: Bool = false, nearCompleteTankOrdinal: Int = 1,
                 denyPermissions: Bool = false,
                 notificationsNotDetermined: Bool = false,
@@ -89,6 +91,12 @@ class PixfinUITestCase: XCTestCase {
         }
         if seedWaterLog {
             arguments += UITestLaunchArgument.seedWaterLog.launchArguments
+        }
+        // Record a version below the whole catalog, so the What's New row badges. The reset
+        // leaves it empty, which deliberately means "nothing is new", so the badge is otherwise
+        // unreachable from a test.
+        if unseenChangelog {
+            arguments += UITestLaunchArgument.seedUnseenChangelog.launchArguments
         }
         if emptyGallery {
             arguments += UITestLaunchArgument.emptyGallery.launchArguments

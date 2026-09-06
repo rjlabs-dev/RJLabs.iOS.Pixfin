@@ -51,6 +51,16 @@ public enum UITestLaunchArgument: String {
     /// this lets a UI test exercise the "no archived creatures" branch deterministically.
     case emptyGallery = "uitest-empty-gallery"
 
+    /// Record a changelog version below the whole catalog, so the app behaves as it does on
+    /// the first launch after a feature update: the What's New sheet auto-presents with every
+    /// release marked.
+    ///
+    /// The launch reset leaves the recorded version empty, which deliberately means *nothing
+    /// is new* - the quiet state a fresh install gets - so without this flag neither the sheet
+    /// nor the badge is reachable from a test. Also the fastest way to look at either by hand:
+    /// put it on the Pixfin scheme's Run arguments.
+    case seedUnseenChangelog = "uitest-seed-unseen-changelog"
+
     /// Seed a premium entitlement (`.lifetime`) so premium themes/journeys are unlocked
     /// without a real purchase.
     case premiumEntitlement = "uitest-premium-entitlement"

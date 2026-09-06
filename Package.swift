@@ -22,6 +22,7 @@ let package = Package(
         .library(name: "Gallery",             targets: ["Gallery"]),
         .library(name: "Settings",            targets: ["Settings"]),
         .library(name: "Feedback",            targets: ["Feedback"]),
+        .library(name: "WhatsNew",            targets: ["WhatsNew"]),
         .library(name: "WaterLog",            targets: ["WaterLog"]),
         .library(name: "Stats",               targets: ["Stats"]),
         .library(name: "HealthSync",          targets: ["HealthSync"]),
@@ -216,8 +217,23 @@ let package = Package(
                 "Onboarding",
                 "Paywall",
                 "Feedback",
+                "WhatsNew",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        // The changelog screen pushed from Settings. Its own target rather than
+        // part of `Settings` because its content grows by a handful of strings
+        // every release and would otherwise swamp that feature's chrome
+        // catalog, and because a future auto-present after an update wants the
+        // catalog without going through Settings. No reducer - it is a
+        // read-only pushed leaf, like `LegalDocumentView`.
+        .target(
+            name: "WhatsNew",
+            dependencies: [
+                "SharedUI",
             ],
             resources: [.process("Resources")]
         ),
@@ -357,6 +373,9 @@ let package = Package(
                 "Progression",
                 "Gallery",
                 "Settings",
+                // Named directly rather than leaned on through Settings: the app screen
+                // decides the auto-presented changelog sheet and renders it.
+                "WhatsNew",
                 "Tank",
                 "HealthSync",
                 "Paywall",
@@ -385,6 +404,10 @@ let package = Package(
                 "Paywall",
                 "Progression",
                 "WaterLog",
+                // Named directly, not leaned on transitively through Settings:
+                // launch records the current changelog version, so it reads
+                // `Changelog.latestVersion`.
+                "WhatsNew",
                 "Models",
                 "SharedUI",
                 "AppDependencies",
@@ -522,7 +545,7 @@ let package = Package(
             // if AppFeature dropped what it forwards.
             dependencies: [
                 "AppRoot", "Models", "AppDependencies", "AppTesting", "Analytics",
-                "Tank", "ThemePicker", "Settings",
+                "Tank", "ThemePicker", "Settings", "WhatsNew",
             ]
         ),
         .testTarget(
@@ -587,9 +610,18 @@ let package = Package(
             ]
         ),
         .testTarget(
+            name: "WhatsNewTests",
+            dependencies: [
+                "WhatsNew",
+                "AppTesting",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
             name: "SettingsTests",
             dependencies: [
                 "Settings",
+                "WhatsNew",
                 "Models",
                 "SharedUI",
                 "AppDependencies",

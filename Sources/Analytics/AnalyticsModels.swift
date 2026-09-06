@@ -148,6 +148,8 @@ public enum AnalyticsEventId: String, Sendable {
     case settingsTermsTapped               = "settings_terms_tapped"
     case settingsFeedbackTapped            = "settings_feedback_tapped"
     case settingsWriteReviewTapped         = "settings_write_review_tapped"
+    case settingsWhatsNewTapped            = "settings_whats_new_tapped"
+    case whatsNewAutoPresented             = "whats_new_auto_presented"
 
     // MARK: Feedback
     case feedbackSendTapped                = "feedback_send_tapped"
@@ -317,6 +319,8 @@ public enum AnalyticsEventId: String, Sendable {
 }
 
 public enum AnalyticsParameterId: String, Sendable {
+    /// The changelog version an auto-presented What's New sheet was opened *from*.
+    case fromVersion                = "from_version"
     case step                  = "step"
     /// Whether an onboarding event came from the Settings replay rather than the
     /// first-launch run. Both emit the identical event stream, so without this

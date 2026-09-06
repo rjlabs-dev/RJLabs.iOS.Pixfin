@@ -9,6 +9,7 @@ import Paywall
 import SharedUI
 import StoreKit
 import SwiftUI
+import WhatsNew
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -84,6 +85,30 @@ public struct SettingsFeature {
         /// carry. Cleared by the system back chevron through the
         /// `navigationDestination(isPresented:)` binding.
         var websitePresented: Bool
+        /// Whether the changelog screen is pushed on the Settings stack.
+        ///
+        /// A flag rather than a value, for the same reason `websitePresented`
+        /// is one: there is a single screen and it reads a bundled catalog, so
+        /// nothing varies at runtime for the state to carry. Cleared by the
+        /// system back chevron through the `navigationDestination(isPresented:)`
+        /// binding.
+        var whatsNewPresented: Bool
+        /// The newest changelog version the reader has been shown. Drives the
+        /// "New" badge on the What's New row.
+        ///
+        /// Seeded once at launch (`AppLaunch`) for a reader who has never had
+        /// one, deliberately not here: `.onLoad` runs inside the reducer, and a
+        /// write there would make every existing `.onLoad` test depend on
+        /// whatever the ambient `UserDefaults` happened to hold.
+        @Shared(.lastSeenChangelogVersion) var lastSeenChangelogVersion: String
+        /// What `lastSeenChangelogVersion` was at the instant the row was
+        /// tapped, handed to the screen so it can mark the releases above it.
+        ///
+        /// Snapshotted rather than read live because the tap *also* records the
+        /// newest version - the badge has to clear, since the reader is on their
+        /// way to the thing it points at - and a screen reading the shared value
+        /// directly would therefore open with every marker already gone.
+        var whatsNewSeenUpTo: String
 
         public init(
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
@@ -103,6 +128,13 @@ public struct SettingsFeature {
             self.isPresentingManageSubscriptions = false
             self.legalDocument = nil
             self.websitePresented = false
+            self.whatsNewPresented = false
+            self.whatsNewSeenUpTo = ""
+        }
+
+        /// Whether the changelog has a release the reader has not been shown.
+        var hasUnseenChangelog: Bool {
+            Changelog.hasUnseen(since: lastSeenChangelogVersion)
         }
 
         /// Public entry point for the parent to push steps-read access down from
@@ -176,6 +208,7 @@ public struct SettingsFeature {
         case replayOnboardingRowTapped
         case feedbackRowTapped
 
+        case whatsNewRowTapped
         case websiteRowTapped
         case websiteShareTapped
         case privacyTapped
@@ -353,6 +386,16 @@ public struct SettingsFeature {
 
             case .feedbackRowTapped:
                 state.feedback = FeedbackFeature.State()
+                return .none
+
+            case .whatsNewRowTapped:
+                // Snapshot *before* recording: the screen marks against what the
+                // reader had seen a moment ago, while the badge behind them
+                // clears. Doing it in the other order would open the screen with
+                // nothing marked.
+                state.whatsNewSeenUpTo = state.lastSeenChangelogVersion
+                state.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
+                state.whatsNewPresented = true
                 return .none
 
             case .websiteRowTapped:
@@ -583,6 +626,9 @@ public struct SettingsFeature {
             case .feedbackRowTapped:
                 return [.track(.init(id: .settingsFeedbackTapped))]
 
+            case .whatsNewRowTapped:
+                return [.track(.init(id: .settingsWhatsNewTapped))]
+
             case .websiteRowTapped:
                 return [.track(.init(id: .settingsWebsiteTapped))]
 
@@ -710,6 +756,12 @@ public struct SettingsView: View {
             // chevron clears `legalDocument` through this binding.
             .navigationDestination(item: $store.legalDocument) { document in
                 LegalDocumentView(document: document)
+            }
+            // The changelog. A pushed read-only leaf like the legal screens, so
+            // no close button and no delegate - the system back chevron clears
+            // the binding.
+            .navigationDestination(isPresented: $store.whatsNewPresented) {
+                WhatsNewView(seenUpTo: store.whatsNewSeenUpTo)
             }
             // The Website row pushes the same in-app web screen the legal rows
             // do, over the public landing page instead of an unlisted one.
@@ -1103,8 +1155,21 @@ struct SettingsScreenContent: View {
 
     private var aboutSection: some View {
         SettingsSection(headerKey: "Settings.Section.About") {
-            // `globe` is the one unfilled glyph in a section of filled ones:
-            // it's the canonical website symbol and has no `.fill` variant.
+            SettingsRow(
+                icon: "sparkles",
+                titleKey: "Settings.About.WhatsNew",
+                onTap: { store.send(.whatsNewRowTapped) }
+            ) {
+                // The same capsule the release headers carry, so the promise
+                // here and its payoff on the next screen read as one thing.
+                if store.hasUnseenChangelog {
+                    NewBadge()
+                }
+            }
+            .accessibilityIdentifier(AccessibilityID.Settings.whatsNewRow)
+            // `sparkles` and `globe` are the two unfilled glyphs in a section
+            // of filled ones: each is the canonical symbol for its row and
+            // neither has a `.fill` variant.
             SettingsRow(
                 icon: "globe",
                 titleKey: "Settings.About.Website",

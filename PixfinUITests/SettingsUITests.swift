@@ -16,6 +16,7 @@ final class SettingsUITests: PixfinUITestCase {
         // The sound row embeds a Toggle, so it surfaces as a switch (not a plain button) — match
         // it type-agnostically.
         XCTAssertTrue(element(AccessibilityID.Settings.soundToggle).exists, "Sound toggle missing")
+        XCTAssertTrue(app.buttons[AccessibilityID.Settings.whatsNewRow].exists, "What's New row missing")
         XCTAssertTrue(app.buttons[AccessibilityID.Settings.websiteRow].exists, "Website row missing")
         XCTAssertTrue(app.buttons[AccessibilityID.Settings.privacyRow].exists, "Privacy row missing")
         // Presence only — tapping deep-links out to the App Store review composer, which can't be
@@ -174,6 +175,25 @@ final class SettingsUITests: PixfinUITestCase {
                       "Terms did not push the legal screen")
         tapBackButton()
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "Did not return to Settings")
+    }
+
+    /// The What's New row pushes the changelog, and system back returns to Settings.
+    ///
+    /// A read-only pushed leaf, so there is nothing to drive on it: the assertion that earns
+    /// its keep is that the screen exists at all, since the row and the screen are wired
+    /// through a plain `Bool` with no reducer between them.
+    ///
+    /// The sheet that presents itself after an update is a launch behaviour rather than a
+    /// Settings one, so it lives in `WhatsNewUITests` along with the badge it clears.
+    func testWhatsNewOpensChangelogScreen() {
+        let settings = openSettings()
+
+        tapButton(AccessibilityID.Settings.whatsNewRow)
+        let changelog = element(AccessibilityID.WhatsNew.root)
+        XCTAssertTrue(changelog.waitForExistence(timeout: 5), "What's New did not push the changelog screen")
+
+        tapBackButton()
+        XCTAssertTrue(settings.waitForExistence(timeout: 5), "Back did not return to Settings")
     }
 
     /// The Website row pushes the landing page as an in-app web screen (never Safari), and

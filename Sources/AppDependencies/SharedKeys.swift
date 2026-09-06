@@ -219,6 +219,29 @@ extension SharedReaderKey where Self == AppStorageKey<AppearanceMode>.Default {
     }
 }
 
+// Identical in both configs (no DEBUG/#else split), for the same reason
+// `appearanceMode` is: a device-local UI marker, not user progress. It must NOT
+// be CloudKit-mirrored - "have I read this changelog" is per-device by nature,
+// and syncing it would silently mark a release read on a phone because it was
+// opened on an iPad.
+extension SharedReaderKey where Self == AppStorageKey<String>.Default {
+
+    /// The newest changelog version the user has been shown, as a marketing
+    /// version string ("2.2.0"); the What's New screen marks anything above it
+    /// as new and Settings badges its row.
+    ///
+    /// The default is the empty string, meaning **never recorded**, and that is
+    /// deliberately read as "nothing is new" rather than "everything is new".
+    /// It is the state of a fresh install and of any build that predates this
+    /// key, neither of which has *missed* anything, and a wrong guess in the
+    /// other direction would put a "New" badge on all six releases at once.
+    /// Settings records the current version the first time it loads, so the
+    /// next release is the first thing that can be unseen.
+    public static var lastSeenChangelogVersion: Self {
+        Self[.appStorage("lastSeenChangelogVersion"), default: ""]
+    }
+}
+
 // `iapEntitlements` is a *cache of StoreKit's truth*, not primary progress: the
 // launch reconcile re-derives it from `Transaction.currentEntitlements` every
 // launch, so it never needs CloudKit (StoreKit restores purchases across

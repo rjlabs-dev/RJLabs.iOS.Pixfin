@@ -11,6 +11,7 @@ import ComposableArchitecture
 import Gallery
 import HealthSync
 import Paywall
+import WhatsNew
 import SharedUI
 import Settings
 import SwiftUI
@@ -66,6 +67,17 @@ public struct AppFeature {
         /// away: the launch's own inactive → active hop arrives with it already true
         /// and is deliberately not a return, since `.onLoad` has just run the probe.
         var isForeground = true
+        /// The newest changelog version the reader has been shown. Read here to
+        /// decide whether an update earned the auto-presented sheet, and written
+        /// when it does; Settings owns the other half (its row badge, and the
+        /// manual entry point).
+        @Shared(.lastSeenChangelogVersion) var lastSeenChangelogVersion: String
+        /// Whether the changelog is auto-presented over the tabs, and the
+        /// boundary it marks against - snapshotted before the record advances,
+        /// or the sheet would open with every marker already cleared. Same two
+        /// fields, and the same order, as the Settings row's manual path.
+        var whatsNewPresented = false
+        var whatsNewSeenUpTo = ""
 
         public init() {}
 
@@ -78,6 +90,29 @@ public struct AppFeature {
     public enum Action: BindableAction {
         case binding(BindingAction<State>)
         case onLoad
+        /// The app's UI actually appeared, as opposed to the process merely
+        /// starting. Sent by `AppView` and forwarded straight to `.onLoad`.
+        ///
+        /// Distinct from `.onLoad` because that one is also dispatched by the
+        /// app delegate, which runs on a **UI-less HealthKit background
+        /// relaunch** of a terminated app. Auto-presenting there would set a
+        /// flag nobody can see and record the changelog as read against it, so
+        /// the update would be silently spent - the one failure mode a
+        /// once-per-update prompt cannot afford.
+        ///
+        /// Sent alongside `.onLoad` rather than forwarding to it: this branch is
+        /// a pure decision with no fan-out, and keeping it that way is what lets
+        /// it be tested without standing up every launch dependency.
+        case appScreenAppeared
+        /// The changelog sheet opened by itself, carrying the version it was
+        /// opened *from*.
+        ///
+        /// A follow-up action rather than analytics read off `.appScreenAppeared`,
+        /// because the analytics closure runs before the base reducer: at that
+        /// point the decision has not been taken and the recorded version has
+        /// not moved, so nothing there can say whether a sheet appeared. Same
+        /// reason `screenReappeared` exists on `SettingsFeature`.
+        case whatsNewAutoPresented(from: String)
         /// The scene entered / left the foreground (`scenePhase == .active`), observed
         /// by the root view. App-level rather than per tab because the readers of
         /// permission state live on different tabs, and a tab that is not selected
@@ -120,6 +155,27 @@ public struct AppFeature {
         Scope(\.cloudSync, action: \.cloudSync, CloudSyncFeature.init)
         Reduce { state, action in
             switch action {
+
+            case .appScreenAppeared:
+                // A hotfix earns the Settings badge, not an interruption, so
+                // this asks the stricter question than the badge does. And a
+                // suppressed hotfix deliberately does NOT record: leaving the
+                // version alone is what lets its entry keep badging, and what
+                // makes the next feature release present *both* of them.
+                guard Changelog.hasUnseenFeatureRelease(
+                    since: state.lastSeenChangelogVersion
+                ) else { return .none }
+
+                // Snapshot, then record - the order the marker depends on.
+                let openedFrom = state.lastSeenChangelogVersion
+                state.whatsNewSeenUpTo = openedFrom
+                state.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
+                state.whatsNewPresented = true
+                return .send(.whatsNewAutoPresented(from: openedFrom))
+
+            case .whatsNewAutoPresented:
+                // Reported, not acted on - see the analytics closure.
+                return .none
 
             case .onLoad:
                 // Idempotent: launch coordination runs once per process. The app
@@ -387,6 +443,17 @@ public struct AppFeature {
             // stage is a filter over the lifetime hydration log. Hoisting it
             // would pay that scan on every action to serve two of them.
             switch action {
+            // Fires only where the sheet actually opened: the reducer sends this
+            // follow-up from the presenting branch alone, so it counts
+            // interruptions rather than launches. `from_version` is the update
+            // that earned it; the version moved *to* is the build itself, which
+            // every event already carries.
+            case let .whatsNewAutoPresented(fromVersion):
+                return [.track(.init(
+                    id: .whatsNewAutoPresented,
+                    properties: [.fromVersion: .string(fromVersion)]
+                ))]
+
             case let .widgetConfigsLoaded(families):
                 guard !families.isEmpty else { return [] }
                 // Adoption, not engagement: this is which families are
@@ -496,9 +563,34 @@ public struct AppView: View {
             }
             .tag(AppFeature.Tab.settings)
         }
+        // Over the tabs rather than inside one: it is not about the tank, the
+        // gallery or settings, and it has to be able to open whichever tab the
+        // user was last on.
+        .sheet(isPresented: $store.whatsNewPresented) {
+            NavigationStack {
+                WhatsNewView(seenUpTo: store.whatsNewSeenUpTo)
+                    // The screen itself carries no close affordance - pushed
+                    // from Settings it gets the system back chevron, and a
+                    // second exit beside that is the two-back-buttons trap. So
+                    // the sheet presenter supplies one, which is where the
+                    // convention puts it.
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) { store.whatsNewPresented = false }
+                                .accessibilityIdentifier(AccessibilityID.WhatsNew.close)
+                        }
+                    }
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
             store.send(.foregroundChanged(phase == .active))
         }
-        .onLoad { store.send(.onLoad) }
+        .onLoad {
+            store.send(.onLoad)
+            // Separate from `.onLoad`, which the app delegate also dispatches on
+            // a UI-less background relaunch. Only this one means a screen exists
+            // to present the changelog on.
+            store.send(.appScreenAppeared)
+        }
     }
 }

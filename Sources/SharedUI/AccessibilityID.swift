@@ -375,6 +375,19 @@ public enum AccessibilityID {
         public static let nameField = "creature-detail.name-field"
     }
 
+    /// The changelog screen pushed from Settings. Read-only, so the root anchor
+    /// is all a test needs: it sits on the `ScrollView`, which holds an id
+    /// without leaking it into descendants the way a bare stack would.
+    public enum WhatsNew {
+        public static let root = "whats-new"
+        /// The "New" capsule. Tagged on the component, so one identifier covers both
+        /// the release headers here and the Settings row that leads to them.
+        public static let newBadge = "whats-new.new-badge"
+        /// Close button on the auto-presented sheet. Absent when the screen is *pushed*
+        /// from Settings, where the system back chevron is the only exit.
+        public static let close = "whats-new.close"
+    }
+
     /// `SettingsFeature` — the Settings tab. Each row is a `Button`; sheets/pushes fan out from
     /// them. Rows are tagged so a suite can drive each without matching localized titles.
     public enum Settings {
@@ -411,6 +424,8 @@ public enum AccessibilityID {
         public static let websiteScreen = "settings.website-screen"
         /// Share button in that screen's navigation bar - sends the page's URL, not a card.
         public static let websiteShare = "settings.website-screen.share"
+        /// "What's New" row - pushes the changelog screen, anchored as `WhatsNew.root`.
+        public static let whatsNewRow = "settings.whats-new"
         /// About-section legal rows (each pushes `LegalDocumentView`, anchored as `Legal.root`).
         public static let privacyRow = "settings.privacy"
         public static let termsRow = "settings.terms"

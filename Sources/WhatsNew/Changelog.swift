@@ -1,0 +1,209 @@
+/// What one changelog line is: a new capability, an existing thing made
+/// better, or something put right.
+///
+/// Modelled rather than left to the copy because it drives the row's icon and
+/// tint, and a reader scanning for "what can I do now" needs to be able to
+/// skip past the fixes without reading them.
+public enum ChangelogEntryKind: String, Hashable, Sendable, CaseIterable {
+    case feature
+    case improvement
+    case fix
+}
+
+/// One line in a release.
+///
+/// `id` is a kebab-case slug, globally unique across releases and **frozen
+/// once shipped**, because it is what the copy is keyed on:
+/// `Changelog.<id>.Title` and `Changelog.<id>.Description`. That is the same
+/// id-as-key-segment convention `Species.<id>.Name` uses, and it carries the
+/// same hazard - a `Text(LocalizedStringKey(...))` for a key that does not
+/// exist draws the raw key on screen rather than failing - so treat a shipped
+/// slug the way a shipped species id is treated and never rename one.
+public struct ChangelogEntry: Hashable, Sendable, Identifiable {
+
+    public let id: String
+    public let kind: ChangelogEntryKind
+
+    public init(id: String, kind: ChangelogEntryKind) {
+        self.id = id
+        self.kind = kind
+    }
+
+    /// Localization key for the short title line.
+    public var titleKey: String { "Changelog.\(id).Title" }
+    /// Localization key for the one-sentence explanation under it.
+    public var descriptionKey: String { "Changelog.\(id).Description" }
+}
+
+/// One shipped version and everything worth telling the user about it.
+public struct ChangelogRelease: Hashable, Sendable, Identifiable {
+
+    /// The marketing version, exactly as it appears in `Shared.xcconfig` and on
+    /// the App Store - so a user comparing this screen to Settings' Version row
+    /// sees the same string. Never localized, never zero-padded.
+    ///
+    /// **There is deliberately no release date.** The only date available here
+    /// is the tag date, which is not the day the build cleared review and is
+    /// certainly not the day a given user received it - so it would present an
+    /// approximation as a fact. Worse, the roadmap plans two- to four-month
+    /// gaps between feature releases, which makes a months-old date at the top
+    /// of the screen the *designed* steady state rather than a warning sign;
+    /// the one thing a date buys (a liveness signal) inverts exactly when it
+    /// would matter. The version alone locates the reader against Settings'
+    /// Version row, which is the job nothing else on the screen can do.
+    public let version: String
+    public let entries: [ChangelogEntry]
+
+    public var id: String { version }
+
+    public init(version: String, entries: [ChangelogEntry]) {
+        self.version = version
+        self.entries = entries
+    }
+
+    /// Whether this release is newer than the last one the reader was shown,
+    /// and so should be marked.
+    ///
+    /// An empty `lastSeenVersion` means *never recorded* and answers `false`
+    /// for every release - see `SharedKeys.lastSeenChangelogVersion` for why
+    /// that direction is the safe one.
+    public func isUnseen(since lastSeenVersion: String) -> Bool {
+        guard !lastSeenVersion.isEmpty else { return false }
+        return Changelog.version(lastSeenVersion, precedes: version)
+    }
+}
+
+// MARK: - The bundled catalog
+
+public enum Changelog {
+
+    /// Every release worth reading about, newest first.
+    ///
+    /// **Versions with nothing user-facing are deliberately absent** - 2.1.2 and
+    /// 2.1.3 both shipped, and both were analytics-only. A line reading "bug
+    /// fixes and performance improvements" teaches the reader nothing and
+    /// teaches them to stop reading the screen, which is the one failure this
+    /// screen cannot afford. Skipping is reversible: add the release here with
+    /// its entries and it appears.
+    ///
+    /// **Adding a release:** prepend it, give every entry a fresh slug, and add
+    /// `Changelog.<slug>.Title` / `.Description` to this target's
+    /// `Localizable.xcstrings` in all nine languages. `ChangelogCatalogTests`
+    /// fails on a missing string, an out-of-order version and a duplicate slug,
+    /// so a half-finished entry does not reach the screen.
+    public static let releases: [ChangelogRelease] = [
+        ChangelogRelease(
+            version: "2.2.0",
+            entries: [
+                ChangelogEntry(id: "whats-new", kind: .feature),
+                ChangelogEntry(id: "creature-name-button", kind: .improvement),
+                ChangelogEntry(id: "reminders-pill", kind: .improvement),
+                ChangelogEntry(id: "river-storm-weather", kind: .improvement),
+                ChangelogEntry(id: "health-access-refresh", kind: .fix),
+                ChangelogEntry(id: "stage-floor", kind: .fix),
+                ChangelogEntry(id: "completion-audio", kind: .fix),
+            ]
+        ),
+        ChangelogRelease(
+            version: "2.1.1",
+            entries: [
+                ChangelogEntry(id: "onboarding-health-dead-end", kind: .fix),
+            ]
+        ),
+        ChangelogRelease(
+            version: "2.1.0",
+            entries: [
+                ChangelogEntry(id: "daily-water-cap", kind: .improvement),
+                ChangelogEntry(id: "steps-access-notice", kind: .improvement),
+                ChangelogEntry(id: "bars-bounded", kind: .fix),
+                ChangelogEntry(id: "restore-cancel", kind: .fix),
+            ]
+        ),
+        ChangelogRelease(
+            version: "2.0.1",
+            entries: [
+                ChangelogEntry(id: "gallery-roster-always", kind: .improvement),
+            ]
+        ),
+        ChangelogRelease(
+            version: "2.0.0",
+            entries: [
+                ChangelogEntry(id: "satoyama-amazon", kind: .feature),
+                ChangelogEntry(id: "every-species-illustrated", kind: .feature),
+                ChangelogEntry(id: "gallery-collection", kind: .feature),
+                ChangelogEntry(id: "nine-languages", kind: .feature),
+                ChangelogEntry(id: "journey-audio", kind: .feature),
+                ChangelogEntry(id: "share-cards", kind: .improvement),
+            ]
+        ),
+        ChangelogRelease(
+            version: "1.0.0",
+            entries: [
+                ChangelogEntry(id: "first-release", kind: .feature),
+            ]
+        ),
+    ]
+
+    /// The version a reader who has just been shown the whole screen has seen
+    /// up to. Empty only if the catalog is, which no shipped build allows.
+    public static var latestVersion: String { releases.first?.version ?? "" }
+
+    /// Whether anything in the catalog is newer than `lastSeenVersion` - what
+    /// the Settings row badges on.
+    public static func hasUnseen(since lastSeenVersion: String) -> Bool {
+        releases.contains { $0.isUnseen(since: lastSeenVersion) }
+    }
+
+    /// Whether the catalog has advanced by a **major or minor** release since
+    /// `lastSeenVersion` - what the auto-presented sheet fires on.
+    ///
+    /// Deliberately a stricter rule than `hasUnseen`, and the pair is the whole
+    /// design: a hotfix earns the quiet badge, not an interruption. Somebody who
+    /// updates to 2.2.1 for a crash fix did not ask to be handed a changelog on
+    /// launch; somebody who updates to 2.3.0 has new things to find.
+    ///
+    /// Compared against the newest release rather than scanned across all of
+    /// them, which is equivalent because versions only ever go up: if any unseen
+    /// release advanced the feature version, the newest one has.
+    ///
+    /// Suppression does **not** record the version - see `isFeatureRelease`.
+    public static func hasUnseenFeatureRelease(since lastSeenVersion: String) -> Bool {
+        isFeatureRelease(latestVersion, comparedTo: lastSeenVersion)
+    }
+
+    /// Whether `version` is a major or minor step above `lastSeenVersion`.
+    ///
+    /// Split out from `hasUnseenFeatureRelease` so the rule can be tested
+    /// against versions the shipped catalog does not happen to contain - it
+    /// currently holds no two releases that differ only in their patch number,
+    /// so the case this rule exists for is otherwise unreachable.
+    ///
+    /// An empty `lastSeenVersion` answers `false`, exactly as `isUnseen` does:
+    /// a fresh install has missed nothing, and the last thing it should meet is
+    /// a changelog sheet over its first tank.
+    static func isFeatureRelease(_ version: String, comparedTo lastSeenVersion: String) -> Bool {
+        guard !lastSeenVersion.isEmpty else { return false }
+        return featureComponents(lastSeenVersion).lexicographicallyPrecedes(featureComponents(version))
+    }
+
+    /// `major.minor`, dropping the patch. A two-element prefix rather than a
+    /// zeroed third component, so "2.2" and "2.2.0" cannot disagree.
+    private static func featureComponents(_ version: String) -> [Int] {
+        Array(components(version).prefix(2))
+    }
+
+    /// Marketing-version ordering, compared component-wise.
+    ///
+    /// Not a string comparison: "2.10.0" sorts *before* "2.9.0" lexically and
+    /// after it as a version, so the first double-digit minor would silently
+    /// stop badging. Non-numeric junk drops out rather than trapping, which
+    /// makes a malformed literal compare as a shorter version rather than
+    /// crashing a screen; `ChangelogCatalogTests` is what catches it instead.
+    static func version(_ lhs: String, precedes rhs: String) -> Bool {
+        components(lhs).lexicographicallyPrecedes(components(rhs))
+    }
+
+    private static func components(_ version: String) -> [Int] {
+        version.split(separator: ".").compactMap { Int($0) }
+    }
+}

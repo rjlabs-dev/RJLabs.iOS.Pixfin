@@ -6,6 +6,7 @@ import Progression
 import SharedUI
 import Sharing
 import WaterLog
+import WhatsNew
 
 /// Launch-time bootstrap invoked once from the iOS `UIApplicationDelegate`.
 ///
@@ -25,11 +26,36 @@ public enum AppLaunch {
         NotificationPresenter.install()
         rescheduleWaterReminders()
         normalizeCurrentTankStepsSnapshot()
+        recordChangelogVersionIfUnrecorded()
         #if DEBUG
         applyUITestOverrides()
         seedGalleryIfEmpty()
         seedWidgetScreenshotIfRequested()
         #endif
+    }
+
+    /// Records the current changelog version for a reader who has never had one.
+    ///
+    /// Runs once, at launch, and only over an empty value. It is what makes the
+    /// "New" badge work at all: without it a reader who never opens the What's
+    /// New screen keeps an empty record forever, and since an empty record
+    /// deliberately means *nothing is new* (a fresh install has missed nothing,
+    /// and a wrong guess the other way would badge all six releases at once),
+    /// they would never be told about a release again.
+    ///
+    /// Seeding on the build that introduces the screen therefore shows nobody a
+    /// badge today - correct, since nobody has missed anything on the build they
+    /// are already running - and makes the *next* release the first thing that
+    /// can be unseen.
+    ///
+    /// At launch rather than in `SettingsFeature.onLoad`, which is the other
+    /// obvious home: a write there runs inside the reducer, and every existing
+    /// `.onLoad` test would start depending on whatever the ambient
+    /// `UserDefaults` happened to hold.
+    private static func recordChangelogVersionIfUnrecorded() {
+        let lastSeen = Shared(wrappedValue: "", .lastSeenChangelogVersion)
+        guard lastSeen.wrappedValue.isEmpty else { return }
+        lastSeen.withLock { $0 = Changelog.latestVersion }
     }
 
     /// Re-queues the water reminders with freshly-resolved copy.
@@ -162,6 +188,12 @@ public enum AppLaunch {
         guard UITestLaunchArgument.uiTestRun.isEnabled else { return }
         resetPersistedSharedState()
 
+        // A version below the whole catalog, so every release is marked and the Settings row
+        // badges. Deliberately not a real one: pinning it to an actual version would make the
+        // test's expectations shift each time a release is prepended.
+        if UITestLaunchArgument.seedUnseenChangelog.isEnabled {
+            Shared(wrappedValue: "", .lastSeenChangelogVersion).withLock { $0 = "0.0.1" }
+        }
         if UITestLaunchArgument.completeOnboarding.isEnabled {
             Shared(wrappedValue: false, .appStorage("hasSeenOnboarding")).withLock { $0 = true }
         }
@@ -654,6 +686,7 @@ public enum AppLaunch {
         Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = [] }
         Shared(wrappedValue: false, .soundEnabled).withLock { $0 = false }
         Shared(wrappedValue: .system, .appearanceMode).withLock { $0 = .system }
+        Shared(wrappedValue: "", .lastSeenChangelogVersion).withLock { $0 = "" }
         Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .notSubscribed }
         Shared(wrappedValue: false, .entitlementResolved).withLock { $0 = false }
         Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog).withLock { $0 = [] }

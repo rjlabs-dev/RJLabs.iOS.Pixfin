@@ -7,6 +7,7 @@ import Models
 import Testing
 
 @testable import AppRoot
+@testable import WhatsNew
 // The cross-tab raise-next cases assert on `pendingPreferredSpecies` and the
 // seeded theme step; the HealthKit-access case asserts the tank's prompt flag
 // and the Settings status row. All are internal to their own targets, so
@@ -690,6 +691,114 @@ struct AppFeatureTests {
 
         await store.finish()
     }
+    // MARK: - What's New auto-present
+
+    /// The whole mechanic in one case: a minor update presents, snapshots the
+    /// version it is opening *from* so the screen can mark against it, records
+    /// the newest so it never opens twice, and reports itself.
+    @Test("a feature release auto-presents the changelog, snapshots, records and tracks")
+    func featureReleaseAutoPresentsChangelog() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.$lastSeenChangelogVersion.withLock { $0 = "1.0.0" }
+        }
+
+        await store.send(.appScreenAppeared) {
+            $0.whatsNewSeenUpTo = "1.0.0"
+            $0.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
+            $0.whatsNewPresented = true
+        }
+        await store.receive(\.whatsNewAutoPresented)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .whatsNewAutoPresented,
+                properties: [.fromVersion: .string("1.0.0")]
+            )),
+        ])
+    }
+
+    /// The launch after that one must be silent, which is what recording buys.
+    @Test("the launch after an auto-present does nothing")
+    func secondLaunchDoesNotRepresent() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
+        }
+
+        await store.send(.appScreenAppeared)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// A fresh install runs onboarding and then the guided paywall; a changelog
+    /// sheet on top of that would be a third modal in a row, and there is
+    /// nothing in it the user has missed.
+    @Test("an unrecorded version never auto-presents")
+    func freshInstallDoesNotAutoPresent() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.$lastSeenChangelogVersion.withLock { $0 = "" }
+        }
+
+        await store.send(.appScreenAppeared)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// A hotfix badges the Settings row and must not interrupt.
+    ///
+    /// Asserted through the rule rather than by driving the reducer: the
+    /// decision reads the *shipped* catalog, whose newest release is a minor
+    /// one, so no `lastSeenChangelogVersion` can put `AppFeature` in the
+    /// patch-only state. `ChangelogCatalogTests` covers the rule itself against
+    /// synthetic versions; this pins that the reducer asks the narrow question.
+    @Test("the reducer gates on the feature-release rule, not the badge rule")
+    func autoPresentGatesOnFeatureReleases() async {
+        for lastSeen in Changelog.releases.map(\.version) + ["", "0.0.1"] {
+            let recorder = RecordingAnalyticsProvider()
+            let store = Self.makeStore(recorder: recorder) { state in
+                state.$lastSeenChangelogVersion.withLock { $0 = lastSeen }
+            }
+            let shouldPresent = Changelog.hasUnseenFeatureRelease(since: lastSeen)
+
+            if shouldPresent {
+                await store.send(.appScreenAppeared) {
+                    $0.whatsNewSeenUpTo = lastSeen
+                    $0.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
+                    $0.whatsNewPresented = true
+                }
+                await store.receive(\.whatsNewAutoPresented)
+            } else {
+                await store.send(.appScreenAppeared)
+            }
+            await store.finish()
+        }
+    }
+
+    /// Closing the sheet is a plain binding write, so there is no action and
+    /// nothing to record - and crucially it does not touch the recorded version,
+    /// which the presentation already advanced.
+    @Test("dismissing the sheet clears it and records nothing further")
+    func dismissingTheSheetTracksNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
+            state.whatsNewPresented = true
+            state.whatsNewSeenUpTo = "1.0.0"
+        }
+
+        await store.send(.binding(.set(\.whatsNewPresented, false))) {
+            $0.whatsNewPresented = false
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
 }
 
 // MARK: - Stub services
