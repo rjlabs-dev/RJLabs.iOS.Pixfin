@@ -109,7 +109,11 @@ public struct TankBackgroundView: View {
         SurfaceShimmerView.depthFraction(for: particle)
     }
 
-    /// Whether the shimmer runs, as opposed to being drawn at a fixed frame.
+    /// Whether the weather layers run, as opposed to being drawn at a fixed
+    /// frame. Gates the surface shimmer and the lightning together, because both
+    /// take their clock from the same schedule and neither should move while the
+    /// other is held.
+    ///
     ///
     /// **Reduce Motion freezes it rather than removing it**, on the attention
     /// pulse's precedent: the still form is a brighter, broken band at the
@@ -118,12 +122,18 @@ public struct TankBackgroundView: View {
     /// prevent — a suppressed cue has to leave an equivalent non-motion one, and
     /// here the cue *is* mostly non-motion already.
     ///
-    /// It is frozen under the snapshot seam too, which is that flag doing a
-    /// second job: this layer is pure SwiftUI and so, unlike the particles it
-    /// sits beside, it genuinely does render offscreen. Freezing rather than
-    /// dropping it is what earns it a real baseline instead of an absence, and
-    /// a fixed frame is what makes that baseline reproducible.
-    private var animatesSurfaceShimmer: Bool {
+    /// They are frozen under the snapshot seam too, which is that flag doing a
+    /// second job: these layers are pure SwiftUI and so, unlike the particles
+    /// they sit beside, they genuinely do render offscreen. Freezing rather than
+    /// dropping them is what earns the shimmer a real baseline instead of an
+    /// absence, and a fixed frame is what makes that baseline reproducible.
+    ///
+    /// **The lightning gets its behaviour from the same freeze, at no extra
+    /// cost.** Its first strike lands several seconds in, so a fixed clock sits
+    /// between strikes and the layer renders nothing — the right answer for a
+    /// card, for a baseline, and for the one effect in the app anybody could be
+    /// sensitive to, without a second seam to say so.
+    private var animatesWeather: Bool {
         particlesEnabled && !reduceMotion
     }
 
@@ -142,7 +152,7 @@ public struct TankBackgroundView: View {
             // the particles: light arrives through the surface, and a drop that
             // has entered the water is in front of the top edge it came through.
             if let depth = surfaceShimmerDepth {
-                if animatesSurfaceShimmer {
+                if animatesWeather {
                     // Anchored to a fixed date rather than `.now`, so the
                     // schedule survives a body re-evaluation instead of
                     // restarting the breathe on every state change upstream.
@@ -172,6 +182,23 @@ public struct TankBackgroundView: View {
                 )
             }
             #endif
+            // Lightning, and it belongs ON TOP of the rain rather than under it:
+            // a strike lights the drops as well as the water they are falling
+            // into, and a wash beneath them would brighten the water alone and
+            // leave the rain looking momentarily dimmer than its surroundings.
+            //
+            // Still inside this view, so it stays under the creature and under
+            // the chrome. Neither should flash — the creature is a lit sprite,
+            // and a day counter blinking with the weather would be absurd.
+            if surfaceShimmerDepth != nil, animatesWeather {
+                TimelineView(
+                    .periodic(from: Self.surfaceShimmerEpoch, by: Self.surfaceShimmerTick)
+                ) { context in
+                    StormFlashView(
+                        time: context.date.timeIntervalSince(Self.surfaceShimmerEpoch)
+                    )
+                }
+            }
         }
         .accessibilityHidden(true)
     }
