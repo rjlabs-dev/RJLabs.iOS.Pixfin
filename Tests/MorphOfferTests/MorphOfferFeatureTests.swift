@@ -42,6 +42,11 @@ struct MorphOfferFeatureTests {
         let shared = Shared<PendingMorph?>(value: credit)
         var service = service
         service.credit = shared
+        // The one place a non-optional state is needed, so the one place the
+        // failable init has to be unwrapped. Bang rather than `try #require`
+        // because making this helper throwing would put a `try` on every test
+        // that calls it - and an empty roster here is a broken fixture, which
+        // is exactly what a trap at construction should report.
         let store = TestStore(
             initialState: MorphOfferFeature.State(
                 species: goldfish,
@@ -51,7 +56,7 @@ struct MorphOfferFeatureTests {
                 selecting: appliedVariantID,
                 pendingMorph: shared,
                 entitlement: Shared(value: entitlement)
-            )
+            )!
         ) {
             MorphOfferFeature()
         } withDependencies: {

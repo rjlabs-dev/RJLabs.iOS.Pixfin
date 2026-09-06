@@ -2024,7 +2024,9 @@ extension TankFeature.State {
     /// Present the colour-morph sheet. Called by the navigation stack when the
     /// naming step asks for it, mirroring `presentPaywall`.
     public mutating func presentMorphOffer(species: Species, variants: [CreatureVariant]) {
-        guard !variants.isEmpty else { return }
+        // No guard on an empty roster. The sheet's init is failable, so an empty
+        // one arrives here as nil, which is already "do not present" - and
+        // keeping the check would put the same invariant in two places.
         self.morphOffer = MorphOfferFeature.State(
             species: species,
             variants: variants,

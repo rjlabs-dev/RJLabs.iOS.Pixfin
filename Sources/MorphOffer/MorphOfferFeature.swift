@@ -56,6 +56,15 @@ public struct MorphOfferFeature {
         public let species: Species
         /// Every morph this species offers, in catalog order.
         public let variants: [CreatureVariant]
+        /// The roster's first entry, held rather than re-read.
+        ///
+        /// Every fallback in here needs a *particular* morph to land on, and an
+        /// array cannot promise one - which is why `variant` used to end in
+        /// `variants[0]`, a force index sitting in the paid path. Holding it as
+        /// a `let` moves that promise into the type: the failable init below is
+        /// the only place that can come up empty, and it declines to build a
+        /// state at all rather than leaving a trap for every reader after it.
+        private let leadVariant: CreatureVariant
         /// Which surface opened this sheet. Drives the funnel's `entry_point`
         /// and the one piece of copy that cannot be shared: the dismiss button
         /// says "keep the standard look" about a creature that does not exist
@@ -105,7 +114,15 @@ public struct MorphOfferFeature {
         /// to make the pitch threw that away.
         @Presents var paywall: PaywallFeature.State?
 
-        public init(
+        /// Fails when the species offers nothing: a sheet with no morph in it
+        /// has nothing to show, nothing to sell and nothing to apply.
+        ///
+        /// Failable rather than defensive, and it costs the callers nothing -
+        /// both assign straight into a `@Presents` optional, where nil already
+        /// means "do not present", so no unwrapping appears anywhere. What it
+        /// buys is that the invariant stops living in two call-site guards that
+        /// a third caller could forget.
+        public init?(
             species: Species,
             variants: [CreatureVariant],
             entryPoint: MorphOfferEntryPoint,
@@ -125,14 +142,17 @@ public struct MorphOfferFeature {
             // whether this morph is charged for at all, so a test has to own it.
             entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements)
         ) {
+            guard let lead = variants.first else { return nil }
             self.species = species
             self.variants = variants
+            self.leadVariant = lead
             self.entryPoint = entryPoint
             self.ownedVariantIDs = ownedVariantIDs
+            // A stale id from a species change cannot leave the sheet with
+            // nothing selected: it falls through to the roster's own first
+            // entry, which is now a value rather than another optional.
             self.selectedVariantID =
-                variants.first { $0.id == appliedVariantID }?.id
-                    ?? variants.first?.id
-                    ?? ""
+                variants.first { $0.id == appliedVariantID }?.id ?? lead.id
             self._pendingMorph = pendingMorph
             self._entitlement = entitlement
             self.productInfo = nil
@@ -140,10 +160,11 @@ public struct MorphOfferFeature {
             self.isAwaitingApproval = false
         }
 
-        /// The morph currently on show. Falls back to the first entry so the
-        /// sheet always has something to draw.
+        /// The morph currently on show. Falls back to the roster's first entry,
+        /// which the init guarantees exists, so the sheet always has something
+        /// to draw and this never has to index into a possibly-empty array.
         public var variant: CreatureVariant {
-            variants.first { $0.id == selectedVariantID } ?? variants[0]
+            variants.first { $0.id == selectedVariantID } ?? leadVariant
         }
 
         /// Whether the sheet offers a choice at all. A species with one morph
