@@ -32,12 +32,23 @@ struct StormFlashTests {
         #expect(1 / mean < 0.3, "effective rate \(1 / mean) Hz is within 10x of 3 Hz")
     }
 
-    /// A swell, not a strike. A rise short enough to read as a snap is also a
-    /// rise the backdrop's 30 Hz tick cannot draw smoothly.
-    @Test("the light arrives as a swell, not a snap")
-    func riseIsASwell() {
-        #expect(StormFlashView.riseSeconds >= 0.25)
-        #expect(StormFlashView.decaySeconds > StormFlashView.riseSeconds * 2)
+    /// **The decay is what makes this a swell, not the rise.** The light is
+    /// meant to arrive quickly and then hang and fade — a rise as long as its
+    /// decay is a pulse, and a decay as short as its rise is a blink.
+    @Test("the light arrives quickly and leaves slowly")
+    func decayDominatesTheRise() {
+        #expect(StormFlashView.decaySeconds > StormFlashView.riseSeconds * 4)
+    }
+
+    /// A ramp needs frames. The rise and the tick are declared on the same type
+    /// precisely because neither is meaningful alone: below about eight frames a
+    /// luminance ramp starts to read as a step rather than as an onset, so
+    /// shortening one without raising the other trades a soft flash for a
+    /// visibly chunky one.
+    @Test("the rise has enough frames to read as a ramp")
+    func riseHasEnoughFrames() {
+        let frames = StormFlashView.riseSeconds / StormFlashView.tickInterval
+        #expect(frames >= 8, "only \(frames) frames of ramp")
     }
 
     /// A frozen clock has to land between strikes, because that is what gives

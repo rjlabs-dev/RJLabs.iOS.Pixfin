@@ -90,6 +90,11 @@ public struct TankBackgroundView: View {
     /// this is a decorative `Canvas` that may be sitting behind a picker as well
     /// as behind a tank. 30 Hz is smooth for a fade and a fraction of the work
     /// `.animation` would ask for on a 120 Hz screen.
+    ///
+    /// **The lightning runs its own, faster clock** (`StormFlashView.tickInterval`)
+    /// because its rise is short enough to step at this rate. The two are
+    /// deliberately not shared: the shimmer would pay double for frames it has
+    /// no use for.
     static let surfaceShimmerTick = 1.0 / 30.0
 
     /// When the shimmer's clock started.
@@ -192,7 +197,7 @@ public struct TankBackgroundView: View {
             // and a day counter blinking with the weather would be absurd.
             if surfaceShimmerDepth != nil, animatesWeather {
                 TimelineView(
-                    .periodic(from: Self.surfaceShimmerEpoch, by: Self.surfaceShimmerTick)
+                    .periodic(from: Self.surfaceShimmerEpoch, by: StormFlashView.tickInterval)
                 ) { context in
                     StormFlashView(
                         time: context.date.timeIntervalSince(Self.surfaceShimmerEpoch)

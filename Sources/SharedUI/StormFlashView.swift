@@ -39,7 +39,15 @@ public struct StormFlashView: View {
     /// How long one strike's slot is. A strike happens once per slot, somewhere
     /// in the middle of it, so this is the *mean* interval rather than the
     /// actual one.
-    static let strikeInterval = 14.0
+    ///
+    /// **Sized against the session, not against a storm.** It was 14 s, which is
+    /// a fine cadence for weather and a bad one for this app: a look at the tank
+    /// is ten seconds, dozens of times a day, so most sessions contained no
+    /// strike at all and the effect might as well not have shipped. At 8 s a
+    /// ten-second look reliably catches one, and the rate is still **24× under
+    /// the 3 Hz general flash threshold** — the margin this whole layer is
+    /// justified by, and the number to check before moving this again.
+    static let strikeInterval = 8.0
 
     /// Where in its slot a strike may fall, as a fraction of the slot.
     ///
@@ -54,15 +62,34 @@ public struct StormFlashView: View {
 
     /// How long the light takes to arrive, and how long it takes to die.
     ///
-    /// **Do not shorten the rise to make it snappier.** Two things break. The
-    /// backdrop ticks this at 30 Hz, so 0.30 s is nine frames of ramp and much
-    /// less starts to step visibly — a shorter rise needs a faster tick, which
-    /// the shimmer beside it does not want. And the whole reason this is
-    /// comfortable to ship is that it is a swell: at roughly 0.07 Hz it sits
-    /// **42× under the 3 Hz general flash threshold**, and that margin is worth
-    /// far more than a crisper edge.
-    static let riseSeconds = 0.30
+    /// **The rise was 0.30 s and that is what made the first cut unreadable.**
+    /// It fires and it is measurable — a screen recording puts the strike at
+    /// +14% mean luma over the water — but a third of a second is long enough
+    /// that the whole-screen brightening reads as a display adjusting rather
+    /// than as an event. A luminance change is read as a *flash* by its onset,
+    /// not by its peak.
+    ///
+    /// **Sharpening it spends none of the safety margin, which is the part that
+    /// is easy to get wrong.** The 3 Hz threshold counts flashes per second; it
+    /// says nothing about edge time, so a faster onset at the same rate is
+    /// exactly as compliant. What a short rise *does* cost is frames — see
+    /// `tickInterval`, which is why the two moved together.
+    ///
+    /// **The decay is what keeps this a swell rather than a strobe**, and it is
+    /// eight times the rise: the light arrives quickly and then hangs and fades,
+    /// which is both what a strike looks like through water and what stops the
+    /// event reading as a blink.
+    static let riseSeconds = 0.15
     static let decaySeconds = 1.25
+
+    /// How often the backdrop redraws this layer.
+    ///
+    /// **Declared here rather than by the caller, because the rise depends on
+    /// it.** 0.15 s is nine frames at 60 Hz and only four at 30 — and four is
+    /// where a ramp starts to read as a step. The shimmer beside it keeps 30 Hz:
+    /// it breathes at under 1 Hz and gains nothing from the extra work, so the
+    /// two run their own clocks rather than sharing the faster one.
+    static let tickInterval = 1.0 / 60.0
 
     /// How bright the water gets at the surface, at the peak of a strike.
     static let peakOpacity = 0.18
@@ -73,7 +100,14 @@ public struct StormFlashView: View {
     /// flat full-height wash reads as the *screen* brightening rather than as
     /// the water being lit. Deeper than the rain band on purpose, though — the
     /// storm is above the surface, so its light goes further than its water does.
-    static let reach = 0.75
+    ///
+    /// It was 0.75 with a steeper mid-stop, which put most of the light above
+    /// the chrome line and left the band the eye is actually on — the rain, the
+    /// creature — barely touched. **Reaching further is the better lever than
+    /// raising `peakOpacity`**: the top was already washing pale at 0.18, so more
+    /// peak would have blown it out to fix a problem that was really about where
+    /// the light was going.
+    static let reach = 0.90
 
     /// Cool white. Matches `SurfaceShimmerView.tint`, restated rather than
     /// shared because the two are the same colour by coincidence of subject
@@ -91,7 +125,7 @@ public struct StormFlashView: View {
                     Gradient(stops: [
                         .init(color: Self.tint.opacity(Self.peakOpacity * level), location: 0),
                         .init(
-                            color: Self.tint.opacity(Self.peakOpacity * level * 0.45),
+                            color: Self.tint.opacity(Self.peakOpacity * level * 0.55),
                             location: 0.4
                         ),
                         .init(color: .clear, location: 1),
