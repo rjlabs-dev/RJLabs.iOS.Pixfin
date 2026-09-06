@@ -97,6 +97,15 @@ public struct ShareWaterBackdrop: View {
             if let rays = scene.keyframe.lightRays {
                 LightRaysView(style: rays)
             }
+            // The disturbed surface, at a fixed frame. A photograph of a storm
+            // shows a broken top edge, so the card draws one — and unlike the
+            // particle field beside it this needs no still *reimplementation*,
+            // because the live layer is already pure `Canvas` with its clock
+            // handed in from outside. Passing no time is the whole difference
+            // between the animated one and this.
+            if let depth = SurfaceShimmerView.depthFraction(for: scene.keyframe.particleConfig) {
+                SurfaceShimmerView(depthFraction: depth)
+            }
             // Guarded, not the whole view: the cards this backs are compiled
             // for watchOS (nothing on the wrist shares, but `SharedUI` is linked
             // there), while the particle field reads `UIGraphicsImageRenderer`

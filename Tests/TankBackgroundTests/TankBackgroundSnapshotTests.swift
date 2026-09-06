@@ -89,6 +89,53 @@ struct TankBackgroundSnapshotTests {
         }
     }
 
+    // MARK: Surface shimmer
+
+    /// The disturbed surface `river-storm` hammers into, over the water it
+    /// actually ships against.
+    ///
+    /// Worth a baseline for the same reason the rays are: it is pure SwiftUI, so
+    /// unlike the particle field beside it it *does* render through the
+    /// offscreen path, and the alternative to a baseline is no coverage at all.
+    /// Captured at the frozen frame — the one a share card and Reduce Motion
+    /// both draw — which is also the only frame that is reproducible, since the
+    /// live layer takes its clock from the caller.
+    ///
+    /// The depth comes from the shipped journey rather than a literal, so a
+    /// catalog edit that flattened the storm would fail here rather than
+    /// quietly rendering calm water.
+    @Test(arguments: Theme.allCases)
+    func surfaceShimmer(theme: Theme) throws {
+        let journey = try #require(
+            BundledJourneyRepository().journey(id: BundledJourneyRepository.JourneyID.riverStorm)
+        )
+        let keyframe = journey.keyframe(atProgress: 1.0)
+        let depth = try #require(SurfaceShimmerView.depthFraction(for: keyframe.particleConfig))
+
+        for device in DeviceConfig.allCases {
+            let view = ZStack {
+                TankWaterGradient(
+                    palette: TankBackgroundView.resolvePalette(keyframe.gradientColorIDs),
+                    hueShiftDegrees: keyframe.hueShiftDegrees
+                )
+                SurfaceShimmerView(depthFraction: depth)
+            }
+            .frame(width: device.width, height: 600)
+            .background(.background)
+            .preferredColorScheme(theme.colorScheme)
+            .environment(\.colorScheme, theme.colorScheme)
+
+            assertSnapshot(
+                of: view,
+                as: .image(
+                    layout: .fixed(width: device.width, height: 600),
+                    traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                ),
+                named: "shimmer-\(theme.label)-\(device.label)"
+            )
+        }
+    }
+
     // MARK: Aura
 
     /// The celebration aura composited over its theme gradient — the realistic

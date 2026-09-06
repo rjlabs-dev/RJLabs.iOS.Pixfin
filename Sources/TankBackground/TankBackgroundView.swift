@@ -84,6 +84,49 @@ public struct TankBackgroundView: View {
         showsDepthLayer && lightRays == nil
     }
 
+    /// How often the shimmer is redrawn.
+    ///
+    /// A slow luminance breathe does not need the display's refresh rate, and
+    /// this is a decorative `Canvas` that may be sitting behind a picker as well
+    /// as behind a tank. 30 Hz is smooth for a fade and a fraction of the work
+    /// `.animation` would ask for on a 120 Hz screen.
+    static let surfaceShimmerTick = 1.0 / 30.0
+
+    /// When the shimmer's clock started.
+    ///
+    /// A `static let` rather than `.now` at the call site: a schedule built from
+    /// `.now` is rebuilt on every body re-evaluation, so any upstream state
+    /// change would restart the breathe. Resolved once per process and never
+    /// again, which also keeps the elapsed seconds small enough to read as a
+    /// number rather than as a timestamp.
+    private static let surfaceShimmerEpoch = Date()
+
+    /// The disturbance a falling band hammers into the surface, if this scene
+    /// has one — derived from the band rather than authored on the keyframe, for
+    /// the reason `SurfaceShimmerView` records. The derivation lives there
+    /// because the share cards need the identical answer from another target.
+    private var surfaceShimmerDepth: Double? {
+        SurfaceShimmerView.depthFraction(for: particle)
+    }
+
+    /// Whether the shimmer runs, as opposed to being drawn at a fixed frame.
+    ///
+    /// **Reduce Motion freezes it rather than removing it**, on the attention
+    /// pulse's precedent: the still form is a brighter, broken band at the
+    /// surface, which still says the water is disturbed. Dropping the layer
+    /// would take that information away, which is the failure §6.8 exists to
+    /// prevent — a suppressed cue has to leave an equivalent non-motion one, and
+    /// here the cue *is* mostly non-motion already.
+    ///
+    /// It is frozen under the snapshot seam too, which is that flag doing a
+    /// second job: this layer is pure SwiftUI and so, unlike the particles it
+    /// sits beside, it genuinely does render offscreen. Freezing rather than
+    /// dropping it is what earns it a real baseline instead of an absence, and
+    /// a fixed frame is what makes that baseline reproducible.
+    private var animatesSurfaceShimmer: Bool {
+        particlesEnabled && !reduceMotion
+    }
+
     public var body: some View {
         ZStack {
             TankWaterGradient(palette: palette, hueShiftDegrees: hueShiftDegrees)
@@ -94,6 +137,26 @@ public struct TankBackgroundView: View {
             // offscreen snapshot path.
             if let lightRays {
                 LightRaysView(style: lightRays)
+            }
+            // The surface the weather is falling into. Above the rays and below
+            // the particles: light arrives through the surface, and a drop that
+            // has entered the water is in front of the top edge it came through.
+            if let depth = surfaceShimmerDepth {
+                if animatesSurfaceShimmer {
+                    // Anchored to a fixed date rather than `.now`, so the
+                    // schedule survives a body re-evaluation instead of
+                    // restarting the breathe on every state change upstream.
+                    TimelineView(
+                        .periodic(from: Self.surfaceShimmerEpoch, by: Self.surfaceShimmerTick)
+                    ) { context in
+                        SurfaceShimmerView(
+                            depthFraction: depth,
+                            time: context.date.timeIntervalSince(Self.surfaceShimmerEpoch)
+                        )
+                    }
+                } else {
+                    SurfaceShimmerView(depthFraction: depth)
+                }
             }
             #if canImport(SpriteKit)
             // Mount the SpriteKit layer when there's a particle field OR the
