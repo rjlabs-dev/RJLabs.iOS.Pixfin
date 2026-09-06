@@ -160,12 +160,23 @@ private struct EntryRow: View {
     /// "New. <title>. <description>." - the kind first, because it is what a
     /// listener scanning the screen is deciding on, and because the icon that
     /// carries it visually is hidden.
+    ///
+    /// The three parts are interpolated rather than added: `Text + Text` is
+    /// deprecated from iOS 26, and interpolating keeps each part's *deferred*
+    /// lookup, so the label still follows the environment locale where a
+    /// `String(localized:)` one would freeze in the process language.
+    ///
+    /// The surrounding format is a real catalog key rather than an ad-hoc
+    /// literal, which matters twice. Xcode extracts any interpolated `Text`
+    /// literal into the catalog, so an ad-hoc one lands there as a stray
+    /// untranslated "%@. %@. %@" on every build. And the separator itself
+    /// wants translating: VoiceOver pauses on punctuation, so the CJK
+    /// catalogs carry the full-width stop instead of an ASCII period.
     private var accessibilityLabel: Text {
-        Text(LocalizedStringKey(entry.kind.accessibilityPrefixKey), bundle: .module)
-            + Text(verbatim: ". ")
-            + Text(LocalizedStringKey(entry.titleKey), bundle: .module)
-            + Text(verbatim: ". ")
-            + Text(LocalizedStringKey(entry.descriptionKey), bundle: .module)
+        let kind = Text(LocalizedStringKey(entry.kind.accessibilityPrefixKey), bundle: .module)
+        let title = Text(LocalizedStringKey(entry.titleKey), bundle: .module)
+        let description = Text(LocalizedStringKey(entry.descriptionKey), bundle: .module)
+        return Text("WhatsNew.Entry.Accessibility \(kind) \(title) \(description)", bundle: .module)
     }
 }
 

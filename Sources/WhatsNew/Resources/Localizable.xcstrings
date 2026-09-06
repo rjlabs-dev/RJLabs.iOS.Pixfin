@@ -2461,6 +2461,66 @@
         }
       }
     },
+    "WhatsNew.Entry.Accessibility %@ %@ %@" : {
+      "comment" : "VoiceOver label for one changelog row, spoken as \"New. <title>. <description>.\" Never displayed. %1$@ is the kind (New / Improved / Fixed), %2$@ the title, %3$@ the description; keep the kind first, since it is what a listener scanning the screen is deciding on and the icon that carries it visually is hidden.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. %3$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. %3$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@。%2$@。%3$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@. %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@。%2$@。%3$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@。%2$@。%3$@"
+          }
+        }
+      }
+    },
     "WhatsNew.Intro" : {
       "comment" : "One-line explanation under the What's New title",
       "extractionState" : "manual",
