@@ -278,7 +278,12 @@ struct GalleryEntryContent: View {
     /// and the SF Symbol fallback for a stage whose imageset hasn't shipped or a
     /// species with no stages at all.
     private var creatureArt: some View {
-        CreatureHeroArt(species: record.species, stage: currentStage, metrics: .heroCard)
+        CreatureHeroArt(
+            species: record.species,
+            stage: currentStage,
+            variantID: record.variantID,
+            metrics: .heroCard
+        )
     }
 
     /// The clamped current stage. Out-of-range `stageIndex` (e.g. stale

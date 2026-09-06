@@ -42,11 +42,15 @@ public struct RosterShareCreature: Equatable, Sendable, Identifiable {
     public let id: UUID
     public let name: String
     public let species: Species
+    /// The creature's colour morph, or `nil` for canonical art. A bought morph
+    /// belongs on the roster card - it is the flex the buyer paid for.
+    public let variantID: String?
 
-    public init(id: UUID, name: String, species: Species) {
+    public init(id: UUID, name: String, species: Species, variantID: String? = nil) {
         self.id = id
         self.name = name
         self.species = species
+        self.variantID = variantID
     }
 }
 
@@ -110,6 +114,11 @@ public struct TankProgressShareData: Equatable, Sendable {
     public let todayWaterLogs: Int
     public let todaySteps: Int?
 
+    /// The tank's colour morph, or `nil` for canonical art. Threaded through
+    /// the payload rather than resolved by the card, because the card draws and
+    /// never derives.
+    public let variantID: String?
+
     public init(
         creatureName: String,
         species: Species,
@@ -124,7 +133,8 @@ public struct TankProgressShareData: Equatable, Sendable {
         stepsSegmentsPerBar: Int,
         todayWaterLogs: Int,
         todaySteps: Int?,
-        scene: JourneyScene? = nil
+        scene: JourneyScene? = nil,
+        variantID: String? = nil
     ) {
         self.creatureName = creatureName
         self.species = species
@@ -140,6 +150,7 @@ public struct TankProgressShareData: Equatable, Sendable {
         self.stepsSegmentsPerBar = stepsSegmentsPerBar
         self.todayWaterLogs = todayWaterLogs
         self.todaySteps = todaySteps
+        self.variantID = variantID
     }
 }
 
@@ -320,7 +331,12 @@ public struct SharingServiceImpl: SharingService {
         case let .creatureRoster(creatures, total):
             card = AnyView(CreatureRosterCard(
                 creatures: creatures.map {
-                    CreatureRosterCard.RosterCreature(id: $0.id, name: $0.name, species: $0.species)
+                    CreatureRosterCard.RosterCreature(
+                        id: $0.id,
+                        name: $0.name,
+                        species: $0.species,
+                        variantID: $0.variantID
+                    )
                 },
                 total: total,
                 format: format

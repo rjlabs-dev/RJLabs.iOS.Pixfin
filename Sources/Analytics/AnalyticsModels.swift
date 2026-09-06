@@ -173,6 +173,25 @@ public enum AnalyticsEventId: String, Sendable {
     case themePickerNamingViewed           = "theme_picker_naming_viewed"
     case themePickerConfirmed              = "theme_picker_confirmed"
 
+    // MARK: Morph
+    //
+    // The offer's whole point is creating payers rather than revenue, so the
+    // funnel matters more than the totals: `viewed` is the denominator,
+    // `declined` is what gives it a shape, and `applied` is the only one that
+    // says a tank actually carries the thing that was paid for.
+    case morphOfferViewed                  = "morph_offer_viewed"
+    case morphOfferOpened                  = "morph_offer_opened"
+    case morphPurchaseTapped               = "morph_purchase_tapped"
+    case morphPurchaseSucceeded            = "morph_purchase_succeeded"
+    case morphPurchaseCancelled            = "morph_purchase_cancelled"
+    /// Ask to Buy. Its own id rather than a failure: nothing went wrong, the
+    /// purchase is waiting on a parent and will land through the unfinished
+    /// queue later.
+    case morphPurchasePending              = "morph_purchase_pending"
+    case morphPurchaseFailed               = "morph_purchase_failed"
+    case morphDeclined                     = "morph_declined"
+    case morphApplied                      = "morph_applied"
+
     // MARK: Tank
     case tankViewed                        = "tank_viewed"
     case tankCreateFirstTapped             = "tank_create_first_tapped"
@@ -445,6 +464,20 @@ public enum AnalyticsParameterId: String, Sendable {
     /// Which kind of notification a `push_opened` came from — the milestone
     /// push or a water reminder.
     case pushKind              = "push_kind"
+    /// Which colour morph an event is about. Absent rather than empty when the
+    /// creature is canonical - a blank string would show up as its own variant
+    /// in a breakdown.
+    case variantId             = "variant_id"
+    /// Whether an unspent morph credit was already in hand when the offer was
+    /// shown, which is what separates a first sale from a redemption.
+    case hasCredit             = "has_credit"
+    /// Whether this person has ever received a morph, carried on the paywall
+    /// events so the buyer and non-buyer cohorts can be compared at all.
+    ///
+    /// It has to ride on the event: analytics runs with person profiles off, so
+    /// there are no person properties to segment by, and without this the whole
+    /// does-a-small-purchase-lead-to-a-subscription question is unanswerable.
+    case hasBoughtMorph        = "has_bought_morph"
 }
 
 public enum AnalyticsScreen: String, Sendable {
@@ -455,6 +488,7 @@ public enum AnalyticsScreen: String, Sendable {
     case themePickerJourney  = "theme_picker_journey"
     case themePickerSpecies  = "theme_picker_species"
     case themePickerNaming   = "theme_picker_naming"
+    case morphOffer          = "morph_offer"
     case settings
     case feedback
     case waterLog            = "water_log"

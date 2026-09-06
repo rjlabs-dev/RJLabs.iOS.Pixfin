@@ -150,7 +150,7 @@ struct CreaturePortraitCard: View {
     @ViewBuilder
     private var creatureSprite: some View {
         if let stage = currentStage,
-           let art = record.species.image(.stage(stage)) {
+           let art = record.species.image(.stage(stage), variant: record.variantID) {
             art
                 .resizable()
                 .scaledToFit()

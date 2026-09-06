@@ -106,6 +106,22 @@ public struct InertHapticsService: HapticsService {
     }
 }
 
+public struct InertMorphPurchaseService: MorphPurchaseService {
+    public init() {}
+    public func product() async throws -> MorphProductInfo {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<MorphProductInfo, Error>) in }
+    }
+    public func purchase(variantID: String) async throws {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
+    }
+    public func commitSpentMorph(transactionID: UInt64) async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+    public func reconcileUnfinished() async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+}
+
 public struct InertSubscriptionService: SubscriptionService {
     public init() {}
     public func currentEntitlement() async -> Entitlement {

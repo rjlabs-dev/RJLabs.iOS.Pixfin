@@ -143,6 +143,7 @@ public struct AppFeature {
     public init() {}
 
     @Dependency(\.subscriptionService) var subscriptionService
+    @Dependency(\.morphPurchaseService) var morphPurchaseService
     @Dependency(\.widgetInfoService)   var widgetInfoService
 
     public var body: some ReducerOf<Self> {
@@ -213,6 +214,18 @@ public struct AppFeature {
                     // after the paywall's later read.
                     .run { [subscriptionService] _ in
                         await subscriptionService.reconcileAtLaunch()
+                    },
+                    // Morph transactions are deliberately left unfinished until
+                    // a tank spends them, and `SubscriptionServiceImpl` no
+                    // longer touches products it does not own - so this is the
+                    // only thing that picks up an Ask-to-Buy approval, a
+                    // purchase interrupted before its credit was written, or
+                    // one replayed after a reinstall. There is exactly one
+                    // `Transaction.updates` iterator in the app and it is not
+                    // this; `Transaction.unfinished` is the "at any time"
+                    // counterpart to that launch-only replay.
+                    .run { [morphPurchaseService] _ in
+                        await morphPurchaseService.reconcileUnfinished()
                     }
                 )
 

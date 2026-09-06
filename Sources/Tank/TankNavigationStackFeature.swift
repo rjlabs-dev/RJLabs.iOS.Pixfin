@@ -181,14 +181,30 @@ public struct TankNavigationStackFeature {
 
             // Naming step Confirm → collapse the entire flow off the path and
             // hand the values to Tank for commit.
-            case let .path(.element(_, action: .creatureNaming(.delegate(.confirmed(theme, journey, species, name))))):
+            // Morph offer tap → present the sheet on Tank, without popping the
+            // naming step. Same shape as the locked-theme case above, and for a
+            // sharper reason: the sheet spends money, and confirming a tank
+            // collapses this whole path, which cancels the in-flight effects of
+            // every element removed. A purchase owned by the naming step could
+            // therefore be cancelled after StoreKit had already charged.
+            case let .path(.element(_, action: .creatureNaming(.delegate(.morphOfferRequested(species, variant))))):
+                state.tank.presentMorphOffer(species: species, variant: variant)
+                return .none
+
+            case let .path(.element(_, action: .creatureNaming(.delegate(.confirmed(theme, journey, species, name, variantID))))):
                 state.path = StackState()
                 // The seed dies with the flow it seeded - otherwise a later
                 // "Start a new tank" from the completed scene would silently
                 // re-seed a stale species.
                 state.pendingPreferredSpecies = nil
                 return state.tank
-                    .confirmNewTank(theme: theme, journey: journey, species: species, name: name)
+                    .confirmNewTank(
+                        theme: theme,
+                        journey: journey,
+                        species: species,
+                        name: name,
+                        variantID: variantID
+                    )
                     .map(Action.tank)
 
             // Abandoning the flow drops the pre-seed with it. The theme step is

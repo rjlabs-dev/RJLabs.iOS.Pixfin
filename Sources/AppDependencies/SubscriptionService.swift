@@ -90,6 +90,24 @@ public final class SubscriptionServiceImpl: SubscriptionService {
         transactionUpdates = Task {
             for await update in Transaction.updates {
                 guard case .verified(let transaction) = update else { continue }
+                // Only touch transactions this service owns.
+                //
+                // `finish()` below used to run unconditionally, which meant any
+                // product outside `SubscriptionPlan` - the morph consumable, an
+                // Ask-to-Buy approval for one, one replayed unfinished from a
+                // previous launch - was finished here having granted nothing.
+                // A paid purchase, silently dropped.
+                //
+                // Stated as ownership rather than as a morph branch on purpose:
+                // a service should not finish transactions it does not own, and
+                // writing it that way keeps this file free of any dependency on
+                // the morph domain. `MorphPurchaseService` picks the skipped
+                // transaction up from `Transaction.unfinished`, and because this
+                // loop no longer competes for it there is no race over which of
+                // the two decides whether the user gets what they paid for.
+                guard SubscriptionPlan.allCases.contains(where: {
+                    $0.productID == transaction.productID
+                }) else { continue }
                 lastVerified.withLock { cached in
                     if let status = Self.entitlementStatus(for: transaction) {
                         cached = Entitlement(status: status)

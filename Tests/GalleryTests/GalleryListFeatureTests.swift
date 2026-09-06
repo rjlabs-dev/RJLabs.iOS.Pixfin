@@ -427,6 +427,92 @@ struct GalleryListFeatureTests {
         #expect(await recorder.commands == [])
     }
 
+    // MARK: - Purchased morphs and the free cap
+
+    /// A purchased colour morph is never withheld by the cap and never spends a
+    /// kept slot. Veiling a creature someone paid $0.99 to commission is a
+    /// rug-pull, and it would land around the fourth tank - weeks after the
+    /// purchase, which is the worst possible moment for it.
+    @Test("a purchased morph is kept and does not consume one of the three slots")
+    func purchasedMorphIsExemptFromTheCap() {
+        var state = GalleryListFeature.State()
+        var roster = Self.roster(count: 5)
+        // The oldest record, so under the plain newest-three rule it would be
+        // among the first to be veiled.
+        roster[0] = Self.purchased(roster[0], variantID: "shubunkin")
+        state.records = roster
+        state.$entitlement.withLock { $0 = .notSubscribed }
+
+        #expect(!state.lockedRecordIDs.contains(roster[0].id))
+        // And it did not cost a slot: the three newest canonical creatures are
+        // still kept alongside it, so four of five are readable.
+        let keptCanonical = state.sortedRecords.filter { $0.variantID == nil }.prefix(3)
+        #expect(keptCanonical.allSatisfy { !state.lockedRecordIDs.contains($0.id) })
+        #expect(state.lockedRecordIDs.count == 1)
+    }
+
+    /// With four creatures of which one was bought, nothing is withheld - so a
+    /// tappable banner reading "4 of 4 creatures kept" would be nonsense.
+    @Test("the cap banner is hidden when a morph means nothing is actually withheld")
+    func capBannerHiddenWhenNothingIsWithheld() {
+        var state = GalleryListFeature.State()
+        var roster = Self.roster(count: 4)
+        roster[0] = Self.purchased(roster[0], variantID: "shubunkin")
+        state.records = roster
+        state.$entitlement.withLock { $0 = .notSubscribed }
+
+        #expect(state.lockedRecordIDs.isEmpty)
+        #expect(!state.freeCapApplies)
+        #expect(state.capStatus == nil)
+    }
+
+    /// The conjunct added for the case above must not switch a *cap* banner on
+    /// for someone the cap is not biting. A lapsed subscriber with two premium
+    /// creatures has a non-empty `lockedRecordIDs` and a count of two, and the
+    /// biome gate - not the cap - is what withheld them.
+    @Test("a lapsed subscriber under the limit still sees no cap banner")
+    func capBannerHiddenWhenOnlyTheBiomeGateWithholds() {
+        var state = GalleryListFeature.State()
+        state.catalog = BundledSpeciesRepository().allSpecies()
+        state.records = [
+            Self.record(species: Self.species("jellyfish"), index: 0),
+            Self.record(species: Self.species("octopus"), index: 1),
+        ]
+        state.$entitlement.withLock { $0 = .notSubscribed }
+
+        #expect(state.lockedRecordIDs.count == 2, "both are premium-biome creatures")
+        #expect(!state.freeCapApplies, "two creatures is under the cap; the biome gate did this")
+    }
+
+    /// A morph is exempt from the **cap**, not from the **biome gate**. The two
+    /// withhold independently and must keep doing so.
+    @Test("a purchased morph in a locked biome stays locked")
+    func purchasedMorphStillObeysTheBiomeGate() {
+        var state = GalleryListFeature.State()
+        state.catalog = BundledSpeciesRepository().allSpecies()
+        let premium = Self.purchased(
+            Self.record(species: Self.species("jellyfish"), index: 0),
+            variantID: "shubunkin"
+        )
+        state.records = [premium]
+        state.$entitlement.withLock { $0 = .notSubscribed }
+
+        #expect(state.lockedRecordIDs.contains(premium.id))
+    }
+
+    /// The roster share card draws whatever the cap kept, so a bought morph
+    /// belongs on it - it is the flex the buyer paid for.
+    @Test("a purchased morph appears on the shareable roster")
+    func purchasedMorphIsShareable() {
+        var state = GalleryListFeature.State()
+        var roster = Self.roster(count: 5)
+        roster[0] = Self.purchased(roster[0], variantID: "shubunkin")
+        state.records = roster
+        state.$entitlement.withLock { $0 = .notSubscribed }
+
+        #expect(state.shareableRoster.contains { $0.id == roster[0].id })
+    }
+
     // MARK: - State helpers
 
     @Test("lockedRecordIDs: free tier locks everything past the newest three")
@@ -540,6 +626,31 @@ struct GalleryListFeatureTests {
             totalSteps: 40_000,
             totalWaterLogs: 15,
             seed: 0
+        )
+    }
+
+    /// The same record, with a colour morph frozen onto it.
+    fileprivate static func purchased(_ record: GalleryRecord, variantID: String) -> GalleryRecord {
+        GalleryRecord(
+            id: record.id,
+            tankID: record.tankID,
+            tankOrdinal: record.tankOrdinal,
+            creatureName: record.creatureName,
+            species: record.species,
+            theme: record.theme,
+            journeyID: record.journeyID,
+            waterSegmentsPerBar: record.waterSegmentsPerBar,
+            stepsSegmentsPerBar: record.stepsSegmentsPerBar,
+            startedAt: record.startedAt,
+            completedAt: record.completedAt,
+            daysToComplete: record.daysToComplete,
+            totalSteps: record.totalSteps,
+            totalWaterLogs: record.totalWaterLogs,
+            decorPlacements: record.decorPlacements,
+            seed: record.seed,
+            dailyEffort: record.dailyEffort,
+            variantID: variantID,
+            morphTransactionID: 42
         )
     }
 

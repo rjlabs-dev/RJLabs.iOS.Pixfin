@@ -17,6 +17,7 @@ let package = Package(
         .library(name: "Analytics",           targets: ["Analytics"]),
         .library(name: "Onboarding",          targets: ["Onboarding"]),
         .library(name: "Paywall",             targets: ["Paywall"]),
+        .library(name: "MorphOffer",          targets: ["MorphOffer"]),
         .library(name: "Encyclopedia",        targets: ["Encyclopedia"]),
         .library(name: "ThemePicker",         targets: ["ThemePicker"]),
         .library(name: "Gallery",             targets: ["Gallery"]),
@@ -157,6 +158,25 @@ let package = Package(
                 "AppDependencies",
                 "Analytics",
                 "TankBackground",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        // A leaf, exactly like `Paywall`: presented by `TankFeature` and
+        // depending on no feature target of its own. It deliberately does NOT
+        // link `CreatureArt` - an SPM resource bundle is copied into every
+        // product that links its target, which is what put a 93 MB catalog in
+        // four products at once and broke the watch upload. Sprites resolve
+        // through `SharedUI` at runtime instead.
+        .target(
+            name: "MorphOffer",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "Analytics",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -572,6 +592,20 @@ let package = Package(
             ]
         ),
         .testTarget(
+            name: "MorphOfferTests",
+            dependencies: [
+                "MorphOffer",
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                "AppTesting",
+                "Analytics",
+                .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
+                .product(name: "Sharing",                package: "swift-sharing"),
+                .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
             name: "EncyclopediaTests",
             dependencies: [
                 "Encyclopedia",
@@ -593,6 +627,7 @@ let package = Package(
                 "AppDependencies",
                 "AppTesting",
                 "Analytics",
+                .product(name: "Sharing",         package: "swift-sharing"),
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
@@ -759,6 +794,7 @@ let package = Package(
                 "ThemePicker",
                 "WaterLog",
                 "Paywall",
+                "MorphOffer",
                 "Stats",
                 "CreatureSimulation",
                 "CreatureDetail",

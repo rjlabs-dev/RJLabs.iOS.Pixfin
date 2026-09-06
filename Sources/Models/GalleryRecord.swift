@@ -74,6 +74,19 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     /// hides the breakdown; the frozen totals above are unaffected.
     public var dailyEffort: [DayEffort]
 
+    /// The colour morph this creature was raised as, or `nil` for the canonical
+    /// species art. Frozen from the tank at archival, like everything else on
+    /// this record - the gallery is a photo album, not a live mutation surface.
+    ///
+    /// Also what exempts the record from the free-tier gallery cap: veiling a
+    /// creature the user paid for is the one withholding this app cannot do.
+    public let variantID: String?
+
+    /// The StoreKit transaction that paid for `variantID`, carried forward from
+    /// the tank so the morph reconcile can still recognise its own work after
+    /// the tank has been archived and replaced.
+    public let morphTransactionID: UInt64?
+
     public init(
         id: UUID = UUID(),
         tankID: UUID,
@@ -91,7 +104,9 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         totalWaterLogs: Int,
         decorPlacements: [DecorPlacement] = [],
         seed: UInt64,
-        dailyEffort: [DayEffort] = []
+        dailyEffort: [DayEffort] = [],
+        variantID: String? = nil,
+        morphTransactionID: UInt64? = nil
     ) {
         self.id = id
         self.tankID = tankID
@@ -110,6 +125,8 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         self.decorPlacements = decorPlacements
         self.seed = seed
         self.dailyEffort = dailyEffort
+        self.variantID = variantID
+        self.morphTransactionID = morphTransactionID
     }
 
     // MARK: Codable
@@ -138,6 +155,8 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         case decorPlacements
         case seed
         case dailyEffort
+        case variantID
+        case morphTransactionID
     }
 
     public init(from decoder: Decoder) throws {
@@ -159,5 +178,9 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         self.decorPlacements = try c.decode([DecorPlacement].self, forKey: .decorPlacements)
         self.seed = try c.decode(UInt64.self, forKey: .seed)
         self.dailyEffort = try c.decodeIfPresent([DayEffort].self, forKey: .dailyEffort) ?? []
+        // Absent means the canonical creature - every record archived before
+        // morphs shipped, and every creature whose owner did not buy one.
+        self.variantID = try c.decodeIfPresent(String.self, forKey: .variantID)
+        self.morphTransactionID = try c.decodeIfPresent(UInt64.self, forKey: .morphTransactionID)
     }
 }

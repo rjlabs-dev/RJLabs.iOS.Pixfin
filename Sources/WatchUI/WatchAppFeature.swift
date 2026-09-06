@@ -117,7 +117,11 @@ public struct WatchAppFeature {
     /// away. This is the only thing that closes that hole.
     private func requestSpriteIfMissing(_ state: inout State) -> Effect<Action> {
         guard let creature = state.snapshot.creature else { return .none }
-        let key = CreatureSpriteKey.make(species: creature.species, stage: creature.stage)
+        let key = CreatureSpriteKey.make(
+            species: creature.species,
+            stage: creature.stage,
+            variantID: creature.variantID
+        )
         guard state.cachedSpriteKey != key, state.requestedSpriteKey != key else { return .none }
         state.requestedSpriteKey = key
         return .run { [watchSyncService] _ in await watchSyncService.requestSprite(key: key) }

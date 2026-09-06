@@ -64,4 +64,71 @@ struct GalleryRecordTests {
 
         #expect(decoded.dailyEffort == [])
     }
+
+    // MARK: - Colour morph
+
+    @Test("a record round-trips its colour morph and the transaction that paid for it")
+    func morphRoundTrips() throws {
+        let original = GalleryRecord(
+            tankID: UUID(),
+            tankOrdinal: 1,
+            creatureName: "Goldie",
+            species: Self.species,
+            theme: .freshwater,
+            startedAt: Date(timeIntervalSince1970: 0),
+            completedAt: Date(timeIntervalSince1970: 86_400),
+            daysToComplete: 1,
+            totalSteps: 50_000,
+            totalWaterLogs: 15,
+            seed: 1,
+            variantID: "shubunkin",
+            morphTransactionID: 42
+        )
+
+        let decoded = try JSONDecoder().decode(
+            GalleryRecord.self,
+            from: JSONEncoder().encode(original)
+        )
+
+        #expect(decoded.variantID == "shubunkin")
+        #expect(decoded.morphTransactionID == 42)
+    }
+
+    /// Every record archived before morphs shipped. `nil` is the correct
+    /// reading - a canonical creature - and it is also what keeps those records
+    /// subject to the free-tier cap, which only exempts purchased ones.
+    @Test("a record archived before morphs decodes canonical rather than failing")
+    func legacyRecordDecodesCanonical() throws {
+        let morphed = GalleryRecord(
+            tankID: UUID(),
+            tankOrdinal: 1,
+            creatureName: "Goldie",
+            species: Self.species,
+            theme: .freshwater,
+            startedAt: Date(timeIntervalSince1970: 0),
+            completedAt: Date(timeIntervalSince1970: 86_400),
+            daysToComplete: 1,
+            totalSteps: 50_000,
+            totalWaterLogs: 15,
+            seed: 1,
+            variantID: "shubunkin",
+            morphTransactionID: 42
+        )
+        var json = try #require(
+            try JSONSerialization.jsonObject(with: JSONEncoder().encode(morphed)) as? [String: Any]
+        )
+        #expect(json["variantID"] != nil, "the field must be encoded, or this proves nothing")
+        json.removeValue(forKey: "variantID")
+        json.removeValue(forKey: "morphTransactionID")
+
+        let decoded = try JSONDecoder().decode(
+            GalleryRecord.self,
+            from: JSONSerialization.data(withJSONObject: json)
+        )
+
+        #expect(decoded.variantID == nil)
+        #expect(decoded.morphTransactionID == nil)
+        #expect(decoded.totalWaterLogs == 15, "the rest of the payload is unaffected")
+    }
+
 }

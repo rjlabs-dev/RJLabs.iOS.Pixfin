@@ -93,6 +93,20 @@ public enum AccessibilityID {
 
         public static let nameField = "create-tank.name.field"
         public static let nameConfirm = "create-tank.name.confirm"
+        /// The colour-morph offer row on the naming step. Absent when the
+        /// species has no morph, or its art has not shipped.
+        public static let morphRow = "create-tank.morph.row"
+    }
+
+    /// `MorphOffer` target - the colour-morph purchase sheet.
+    public enum MorphOffer {
+        /// Root anchor: assert visible to confirm the sheet is presented.
+        public static let root = "morph-offer"
+        /// The buy CTA. Reads as "Apply" rather than a price once an unspent
+        /// credit is in hand.
+        public static let buy = "morph-offer.buy"
+        /// Dismiss without buying, keeping the canonical creature.
+        public static let keepCanonical = "morph-offer.keep-canonical"
     }
 
     /// `Paywall` target — the premium subscription sheet.

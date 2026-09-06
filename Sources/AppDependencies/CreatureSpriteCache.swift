@@ -5,20 +5,34 @@ import UIKit
 
 // MARK: - Identity
 
-/// The identity of one growth-stage sprite: `"<species.id>-<stage.id>"`.
+/// The identity of one growth-stage sprite: `"<species.id>-<stage.id>"`, or
+/// `"<species.id>-<variant.id>-<stage.id>"` for a purchased colour morph.
 ///
-/// Deliberately the same string `Species.assetName(.stage(_:))` builds, so the
-/// key a phone stamps on a transfer is the asset name the art was resolved
-/// from. Both halves are frozen once a species ships, so a key is stable across
-/// releases and safe to compare against a cached one.
+/// Deliberately the same string `Species.assetName(.stage(_:variant:))` builds,
+/// so the key a phone stamps on a transfer is the asset name the art was
+/// resolved from. Every component is frozen once it ships, so a key is stable
+/// across releases and safe to compare against a cached one.
+///
+/// **The variant has to be in the key, and it is not a cosmetic detail.** Both
+/// push paths dedupe on this string - the widget write guards on
+/// `CreatureSpriteCache.cachedKey() != key` and the watch transfer on
+/// `CreatureSpriteOutbox.beginSend(key:)` - so a key that ignored the morph
+/// would produce no write at all for a user whose previous tank was the same
+/// species at the same stage. The home screen and the wrist would keep drawing
+/// the un-morphed creature indefinitely, on the most visible surface a paid
+/// cosmetic has.
 public enum CreatureSpriteKey {
 
-    public static func make(speciesID: String, stageID: String) -> String {
-        "\(speciesID)-\(stageID)"
+    public static func make(speciesID: String, stageID: String, variantID: String? = nil) -> String {
+        // The nil branch must keep producing exactly "<species>-<stage>": those
+        // are the App Group cache keys already on shipped devices, and a
+        // canonical creature must not be invalidated by this gaining a
+        // component.
+        variantID.map { "\(speciesID)-\($0)-\(stageID)" } ?? "\(speciesID)-\(stageID)"
     }
 
-    public static func make(species: Species, stage: GrowthStage) -> String {
-        make(speciesID: species.id, stageID: stage.id)
+    public static func make(species: Species, stage: GrowthStage, variantID: String? = nil) -> String {
+        make(speciesID: species.id, stageID: stage.id, variantID: variantID)
     }
 }
 
@@ -88,8 +102,8 @@ public enum CreatureSpriteCache {
 
     /// Convenience for the render sites, which hold a species and a stage
     /// rather than a key.
-    public static func image(species: Species, stage: GrowthStage) -> UIImage? {
-        image(for: CreatureSpriteKey.make(species: species, stage: stage))
+    public static func image(species: Species, stage: GrowthStage, variantID: String? = nil) -> UIImage? {
+        image(for: CreatureSpriteKey.make(species: species, stage: stage, variantID: variantID))
     }
 
     /// Store a received sprite. The PNG lands first and the key second, so a

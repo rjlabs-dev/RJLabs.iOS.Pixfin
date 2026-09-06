@@ -4,6 +4,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import Sharing
 import Testing
 
 @testable import ThemePicker
@@ -19,24 +20,46 @@ struct CreatureNamingFeatureTests {
     private static let goldfish = BundledSpeciesRepository()
         .species(in: .freshwater)[0]
 
-    private static func makeState(name: String? = nil) -> CreatureNamingFeature.State {
+    private static func makeState(
+        name: String? = nil,
+        pendingMorph: PendingMorph? = nil
+    ) -> CreatureNamingFeature.State {
         var state = CreatureNamingFeature.State(
             theme: .freshwater,
             journey: journey,
-            species: goldfish
+            species: goldfish,
+            // Isolated per state, so a credit written by one test cannot leak
+            // into the next through the on-disk slice.
+            pendingMorph: Shared(value: pendingMorph)
         )
         if let name { state.creatureName = name }
         return state
     }
 
+    /// Empty by default rather than the bundled catalog, so these tests do not
+    /// silently change behaviour the day the morph art ships: with no variant
+    /// on offer, `.onLoad` returns no effect and every pre-existing assertion
+    /// here stays about naming.
+    private struct StubVariantRepository: VariantRepository {
+        var variants: [CreatureVariant] = []
+        func allVariants() -> [CreatureVariant] { variants }
+        func variant(forSpeciesID id: String) -> CreatureVariant? {
+            variants.first { $0.speciesID == id }
+        }
+    }
+
     private static func makeStore(
         _ state: CreatureNamingFeature.State,
-        recorder: RecordingAnalyticsProvider
+        recorder: RecordingAnalyticsProvider,
+        variantRepository: any VariantRepository & Sendable = StubVariantRepository(),
+        morphPurchaseService: any MorphPurchaseService & Sendable = UnimplementedMorphPurchaseService()
     ) -> TestStoreOf<CreatureNamingFeature> {
         TestStore(initialState: state) {
             CreatureNamingFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.variantRepository = variantRepository
+            $0.morphPurchaseService = morphPurchaseService
         }
     }
 
@@ -272,6 +295,117 @@ struct CreatureNamingFeatureTests {
         }
     }
 
+    // MARK: - Colour morph offer
+
+    /// The gate that lets the morph catalog ship ahead of its sprites. A
+    /// catalog entry whose art is not on disk must not be offered - the app can
+    /// never sell a creature it cannot draw - and no code change is needed when
+    /// the art lands.
+    @Test("a morph with no art on disk is not offered")
+    func offerHiddenWhenArtIsMissing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            Self.makeState(),
+            recorder: recorder,
+            variantRepository: StubVariantRepository(
+                variants: [CreatureVariant(id: "not-a-real-morph", speciesID: "goldfish")]
+            )
+        )
+
+        await store.send(.onLoad)
+
+        #expect(store.state.offer == nil)
+        #expect(!store.state.showsMorphRow)
+        await store.finish()
+        // No impression event: the row was never on screen.
+        let recorded = await recorder.commands
+        #expect(!recorded.contains { command in
+            if case let .track(event) = command { return event.id == .morphOfferViewed }
+            return false
+        })
+    }
+
+    /// A species with no morph at all - which is every premium species in v1,
+    /// and will stay so until someone has costed on-demand resources.
+    @Test("a species with no morph in the catalog is not offered one")
+    func offerHiddenWhenSpeciesHasNoMorph() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(Self.makeState(), recorder: recorder)
+
+        await store.send(.onLoad)
+
+        #expect(store.state.offer == nil)
+        await store.finish()
+    }
+
+    /// The row is hidden when the price will not load, so someone who came here
+    /// to name a fish is never shown an offer with no price on it.
+    @Test("a price that fails to load hides the row")
+    func offerHiddenWhenPriceFails() async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = Self.makeState()
+        state.offer = CreatureVariant(id: "shubunkin", speciesID: "goldfish")
+        let store = Self.makeStore(state, recorder: recorder)
+
+        await store.send(.morphProductResponse(nil))
+
+        #expect(!store.state.showsMorphRow)
+        #expect(store.state.confirmedVariantID == nil)
+        await store.finish()
+    }
+
+    /// An unspent credit makes the current species' morph free - whatever
+    /// variant that credit happens to name. That is what keeps it correct after
+    /// the user has gone back and picked a different creature.
+    @Test("an unspent credit applies to this species' morph and rides into the confirm")
+    func creditAppliesToTheCurrentSpecies() async {
+        let recorder = RecordingAnalyticsProvider()
+        // A credit that names some other creature's morph entirely.
+        var state = Self.makeState(
+            name: "Goldie",
+            pendingMorph: PendingMorph(variantID: "moscow", transactionID: 7)
+        )
+        state.offer = CreatureVariant(id: "shubunkin", speciesID: "goldfish")
+
+        let store = Self.makeStore(state, recorder: recorder)
+
+        #expect(store.state.hasCredit)
+        #expect(store.state.showsMorphRow, "a credit needs no price to show the row")
+        #expect(store.state.confirmedVariantID == "shubunkin")
+
+        await store.send(.confirmTapped)
+        await store.receive(\.delegate, .confirmed(
+            theme: .freshwater,
+            journey: Self.journey,
+            species: Self.goldfish,
+            name: "Goldie",
+            variantID: "shubunkin"
+        ))
+        await store.finish()
+    }
+
+    /// The row asks the parent to present the sheet rather than presenting it
+    /// itself: this screen is a navigation-stack element, and confirming a tank
+    /// collapses that stack, cancelling the in-flight effects of everything
+    /// removed - which would cancel a purchase after StoreKit had charged.
+    @Test("tapping the row delegates the request upward rather than presenting anything")
+    func rowTapDelegatesUpward() async {
+        let recorder = RecordingAnalyticsProvider()
+        let variant = CreatureVariant(id: "shubunkin", speciesID: "goldfish")
+        var state = Self.makeState()
+        state.offer = variant
+        let store = Self.makeStore(state, recorder: recorder)
+
+        await store.send(.morphRowTapped)
+        await store.receive(\.delegate, .morphOfferRequested(species: Self.goldfish, variant: variant))
+        await store.finish()
+
+        // The sheet's own `.onLoad` is what reports the offer opened, so the
+        // row must not report it too or every open would count twice.
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
     // MARK: - confirmTapped
 
     @Test("confirmTapped emits delegate(.confirmed) carrying the selections; tracks confirmed")
@@ -288,7 +422,8 @@ struct CreatureNamingFeatureTests {
             theme: .freshwater,
             journey: Self.journey,
             species: Self.goldfish,
-            name: "Goldie"
+            name: "Goldie",
+            variantID: nil
         ))
 
         await store.finish()
@@ -317,7 +452,8 @@ struct CreatureNamingFeatureTests {
             theme: .freshwater,
             journey: Self.journey,
             species: Self.goldfish,
-            name: "Goldie"
+            name: "Goldie",
+            variantID: nil
         ))
 
         await store.finish()

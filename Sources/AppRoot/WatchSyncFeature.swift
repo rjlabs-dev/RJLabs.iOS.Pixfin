@@ -134,10 +134,14 @@ public struct WatchSyncFeature {
     @discardableResult
     private static func cacheSpriteForWidget(_ snapshot: WatchTankSnapshot) -> Bool {
         guard let creature = snapshot.creature else { return false }
-        let key = CreatureSpriteKey.make(species: creature.species, stage: creature.stage)
+        let key = CreatureSpriteKey.make(
+            species: creature.species,
+            stage: creature.stage,
+            variantID: creature.variantID
+        )
         guard CreatureSpriteCache.cachedKey() != key else { return false }
         guard
-            let art = creature.species.uiImage(.stage(creature.stage)),
+            let art = creature.species.uiImage(.stage(creature.stage), variant: creature.variantID),
             let png = CreatureSpriteTransfer.encode(art, maxDimension: CreatureSpriteTransfer.widgetMaxDimension)
         else { return false }
         CreatureSpriteCache.save(pngData: png, key: key)
@@ -176,7 +180,11 @@ public struct WatchSyncFeature {
         using service: any WatchSyncService
     ) async {
         guard let creature = snapshot.creature else { return }
-        let key = CreatureSpriteKey.make(species: creature.species, stage: creature.stage)
+        let key = CreatureSpriteKey.make(
+            species: creature.species,
+            stage: creature.stage,
+            variantID: creature.variantID
+        )
         guard CreatureSpriteOutbox.beginSend(key: key) else { return }
 
         // Released whichever way this returns, including an unwind from cancellation -
@@ -185,7 +193,7 @@ public struct WatchSyncFeature {
         defer { CreatureSpriteOutbox.endSend(key: key, sent: sent) }
 
         guard
-            let art = creature.species.uiImage(.stage(creature.stage)),
+            let art = creature.species.uiImage(.stage(creature.stage), variant: creature.variantID),
             let png = CreatureSpriteTransfer.encode(art, maxDimension: CreatureSpriteTransfer.watchMaxDimension)
         else { return }
         sent = await service.pushSprite(png, key: key)

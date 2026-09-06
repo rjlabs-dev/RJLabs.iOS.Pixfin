@@ -4,6 +4,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import MorphOffer
 import Paywall
 import Testing
 
@@ -105,6 +106,42 @@ struct TankNavigationStackFeatureTests {
             $0.tank.paywall = PaywallFeature.State(entryPoint: .themeLocked)
         }
         // Path untouched — the theme picker stays put under the sheet.
+        #expect(store.state.path.count == 1)
+
+        await store.finish()
+    }
+
+    /// The morph sheet belongs to Tank, not to the naming step that opens it.
+    ///
+    /// The naming step is a path element, and confirming a tank collapses the
+    /// whole path - which cancels the in-flight effects of everything removed.
+    /// A purchase owned there could be cancelled after StoreKit had already
+    /// charged: money taken, no credit written, nothing on screen until the
+    /// next launch. Presenting on Tank is the same fix the locked-theme paywall
+    /// above already uses.
+    @Test("creatureNaming .morphOfferRequested → presents the sheet on Tank, leaves the path intact")
+    func morphOfferRequestPresentsOnTank() async {
+        let variant = CreatureVariant(id: "shubunkin", speciesID: "goldfish")
+        var initial = TankNavigationStackFeature.State()
+        initial.path.append(.creatureNaming(CreatureNamingFeature.State(
+            theme: .freshwater,
+            journey: Self.freshwaterDrift,
+            species: Self.goldfish
+        )))
+        let store = Self.makeStore(initial)
+        let id = store.state.path.ids[0]
+
+        await store.send(.path(.element(
+            id: id,
+            action: .creatureNaming(.delegate(.morphOfferRequested(
+                species: Self.goldfish,
+                variant: variant
+            )))
+        ))) {
+            $0.tank.morphOffer = MorphOfferFeature.State(species: Self.goldfish, variant: variant)
+        }
+        // Path untouched - the naming step stays put under the sheet, so the
+        // user returns to their half-typed name.
         #expect(store.state.path.count == 1)
 
         await store.finish()
@@ -326,7 +363,8 @@ struct TankNavigationStackFeatureTests {
                 theme: .freshwater,
                 journey: Self.freshwaterDrift,
                 species: Self.goldfish,
-                name: "Goldie"
+                name: "Goldie",
+                variantID: nil
             )))
         ))) {
             $0.path = StackState()
@@ -369,7 +407,8 @@ struct TankNavigationStackFeatureTests {
                 theme: .freshwater,
                 journey: Self.freshwaterDrift,
                 species: Self.goldfish,
-                name: "Goldie"
+                name: "Goldie",
+                variantID: nil
             )))
         ))) {
             $0.path = StackState()
@@ -481,7 +520,8 @@ struct TankNavigationStackFeatureTests {
                 theme: .tropicalReef,
                 journey: Self.tropicalReefSwim,
                 species: Self.octopus,
-                name: "Octavia"
+                name: "Octavia",
+                variantID: nil
             )))
         )))
 

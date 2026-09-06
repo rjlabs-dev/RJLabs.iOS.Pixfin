@@ -84,7 +84,11 @@ public struct TankWidgetProvider: TimelineProvider {
     /// written one - the view then falls back to the species' SF Symbol.
     private static func sprite(for snapshot: WatchTankSnapshot) -> UIImage? {
         guard let creature = snapshot.creature else { return nil }
-        return CreatureSpriteCache.image(species: creature.species, stage: creature.stage)
+        return CreatureSpriteCache.image(
+            species: creature.species,
+            stage: creature.stage,
+            variantID: creature.variantID
+        )
     }
 
     public func placeholder(in context: Context) -> TankWidgetEntry {

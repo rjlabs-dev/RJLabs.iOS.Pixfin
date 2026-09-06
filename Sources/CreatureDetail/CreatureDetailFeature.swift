@@ -353,7 +353,12 @@ struct CreatureDetailContent: View {
     /// and the SF Symbol fallback for a stage whose imageset hasn't shipped or a
     /// species whose stages are malformed-empty.
     private var creatureArt: some View {
-        CreatureHeroArt(species: tank.companionSpecies, stage: currentStage, metrics: .heroCard)
+        CreatureHeroArt(
+            species: tank.companionSpecies,
+            stage: currentStage,
+            variantID: tank.variantID,
+            metrics: .heroCard
+        )
     }
 
     /// The growth stage the creature is currently at. Reads the parent-pushed

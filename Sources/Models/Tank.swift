@@ -153,6 +153,27 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     /// crossing IS a stage transition; that reading holds going up and no longer going down.
     public var highestStageIndexReached: Int
 
+    /// The colour morph this tank's creature was raised as, or `nil` for the
+    /// canonical species art. Chosen and paid for once, at tank creation, and
+    /// never editable afterwards - a morph is commissioned, not equipped.
+    ///
+    /// Snapshotted rather than looked up, for the reason `waterSegmentsPerBar`
+    /// and `dailyWaterLogCap` are: the bundled variant catalog can ship
+    /// revisions, and an in-flight tank must keep rendering the creature its
+    /// owner paid for whatever the catalog says later.
+    public let variantID: String?
+
+    /// The StoreKit transaction that paid for `variantID`, or `nil`.
+    ///
+    /// Carried so the launch reconcile can recognise its own work. The morph
+    /// transaction is deliberately left unfinished until the tank that spends
+    /// it exists, which means a delete + reinstall replays it - and in RELEASE
+    /// CloudKit has meanwhile restored this tank with its morph already on it.
+    /// Without the id on the artifact that replay reads as an unspent credit
+    /// and grants a second morph free. With it, the reconcile finishes the
+    /// transaction and credits nothing.
+    public let morphTransactionID: UInt64?
+
     public init(
         id: UUID = UUID(),
         startedAt: Date,
@@ -166,7 +187,9 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         companionName: String = "",
         decorPlacements: [DecorPlacement] = [],
         completedAt: Date? = nil,
-        highestStageIndexReached: Int = 0
+        highestStageIndexReached: Int = 0,
+        variantID: String? = nil,
+        morphTransactionID: UInt64? = nil
     ) {
         self.id = id
         self.startedAt = startedAt
@@ -184,6 +207,8 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.decorPlacements = decorPlacements
         self.completedAt = completedAt
         self.highestStageIndexReached = max(0, highestStageIndexReached)
+        self.variantID = variantID
+        self.morphTransactionID = morphTransactionID
     }
 
     /// The stage index the creature is DRAWN at for a given water segment: the derived stage,
@@ -240,6 +265,8 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         case decorPlacements
         case completedAt
         case highestStageIndexReached
+        case variantID
+        case morphTransactionID
     }
 
     public init(from decoder: Decoder) throws {
@@ -264,6 +291,10 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         // progression evaluates, so an in-flight creature is protected from the next launch on
         // rather than needing a migration.
         self.highestStageIndexReached = max(0, try c.decodeIfPresent(Int.self, forKey: .highestStageIndexReached) ?? 0)
+        // Absent means the canonical creature, which is every tank started before
+        // morphs shipped and every tank whose owner did not buy one.
+        self.variantID = try c.decodeIfPresent(String.self, forKey: .variantID)
+        self.morphTransactionID = try c.decodeIfPresent(UInt64.self, forKey: .morphTransactionID)
     }
 }
 

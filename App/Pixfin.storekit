@@ -1,100 +1,101 @@
 {
-  "identifier" : "B66A28D9-9028-46DD-8393-44663B440F7C",
-  "nonRenewingSubscriptions" : [
-
-  ],
-  "products" : [
+  "identifier": "B66A28D9-9028-46DD-8393-44663B440F7C",
+  "nonRenewingSubscriptions": [],
+  "products": [
     {
-      "displayPrice" : "79.99",
-      "familyShareable" : false,
-      "internalID" : "719106EF-26F2-439A-B072-1BCFAA99BF23",
-      "localizations" : [
+      "displayPrice": "79.99",
+      "familyShareable": false,
+      "internalID": "719106EF-26F2-439A-B072-1BCFAA99BF23",
+      "localizations": [
         {
-          "description" : "All premium themes, journeys, and species — forever.",
-          "displayName" : "Pixfin Premium Lifetime",
-          "locale" : "en_US"
+          "description": "All premium themes, journeys, and species \u2014 forever.",
+          "displayName": "Pixfin Premium Lifetime",
+          "locale": "en_US"
         }
       ],
-      "productID" : "pixfin.lifetime",
-      "referenceName" : "Lifetime",
-      "type" : "NonConsumable"
+      "productID": "pixfin.lifetime",
+      "referenceName": "Lifetime",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "3F2A91C4-7D5E-4B08-9E63-0A1C48D2F7B5",
+      "localizations": [
+        {
+          "description": "A rare color morph for the creature you're about to raise.",
+          "displayName": "Color Morph",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "pixfin.morph",
+      "referenceName": "Color Morph",
+      "type": "Consumable"
     }
   ],
-  "settings" : {
-    "_failTransactionsEnabled" : false,
-    "_locale" : "en_US",
-    "_storefront" : "USA",
-    "_storeKitErrors" : [
-
-    ]
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA",
+    "_storeKitErrors": []
   },
-  "subscriptionGroups" : [
+  "subscriptionGroups": [
     {
-      "id" : "22FB19F8-F8D6-4F46-8D51-088D0F97F6F4",
-      "localizations" : [
-
-      ],
-      "name" : "Pixfin Premium",
-      "subscriptions" : [
+      "id": "22FB19F8-F8D6-4F46-8D51-088D0F97F6F4",
+      "localizations": [],
+      "name": "Pixfin Premium",
+      "subscriptions": [
         {
-          "adHocOffers" : [
-
-          ],
-          "codeOffers" : [
-
-          ],
-          "displayPrice" : "29.99",
-          "familyShareable" : false,
-          "groupNumber" : 1,
-          "internalID" : "5A6FE4D5-8B24-41AA-99A9-6331C8A94028",
-          "introductoryOffer" : {
-            "internalID" : "B6BFC568-F77C-4114-96D4-DB659F550D6D",
-            "paymentMode" : "free",
-            "subscriptionPeriod" : "P1W"
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "29.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "5A6FE4D5-8B24-41AA-99A9-6331C8A94028",
+          "introductoryOffer": {
+            "internalID": "B6BFC568-F77C-4114-96D4-DB659F550D6D",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
           },
-          "localizations" : [
+          "localizations": [
             {
-              "description" : "Full premium access, billed yearly.",
-              "displayName" : "Pixfin Premium Yearly",
-              "locale" : "en_US"
+              "description": "Full premium access, billed yearly.",
+              "displayName": "Pixfin Premium Yearly",
+              "locale": "en_US"
             }
           ],
-          "productID" : "pixfin.subscription.yearly",
-          "recurringSubscriptionPeriod" : "P1Y",
-          "referenceName" : "Yearly",
-          "subscriptionGroupID" : "22FB19F8-F8D6-4F46-8D51-088D0F97F6F4",
-          "type" : "RecurringSubscription"
+          "productID": "pixfin.subscription.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Yearly",
+          "subscriptionGroupID": "22FB19F8-F8D6-4F46-8D51-088D0F97F6F4",
+          "type": "RecurringSubscription"
         },
         {
-          "adHocOffers" : [
-
-          ],
-          "codeOffers" : [
-
-          ],
-          "displayPrice" : "4.99",
-          "familyShareable" : false,
-          "groupNumber" : 2,
-          "internalID" : "A909CF21-DB1B-4A4E-8A20-2A7B7C2BBE65",
-          "introductoryOffer" : null,
-          "localizations" : [
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "4.99",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "A909CF21-DB1B-4A4E-8A20-2A7B7C2BBE65",
+          "introductoryOffer": null,
+          "localizations": [
             {
-              "description" : "Full premium access, billed monthly.",
-              "displayName" : "Pixfin Premium Monthly",
-              "locale" : "en_US"
+              "description": "Full premium access, billed monthly.",
+              "displayName": "Pixfin Premium Monthly",
+              "locale": "en_US"
             }
           ],
-          "productID" : "pixfin.subscription.monthly",
-          "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "Monthly",
-          "subscriptionGroupID" : "22FB19F8-F8D6-4F46-8D51-088D0F97F6F4",
-          "type" : "RecurringSubscription"
+          "productID": "pixfin.subscription.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Monthly",
+          "subscriptionGroupID": "22FB19F8-F8D6-4F46-8D51-088D0F97F6F4",
+          "type": "RecurringSubscription"
         }
       ]
     }
   ],
-  "version" : {
-    "major" : 3,
-    "minor" : 0
+  "version": {
+    "major": 3,
+    "minor": 0
   }
 }

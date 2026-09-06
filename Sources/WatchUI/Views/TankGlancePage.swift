@@ -49,7 +49,7 @@ struct TankGlancePage: View {
         )
 
         return VStack(spacing: 6) {
-            sprite(species: species, stage: stage)
+            sprite(species: species, stage: stage, variantID: tank.variantID)
                 .frame(height: 54)
 
             Group {
@@ -97,11 +97,11 @@ struct TankGlancePage: View {
     /// cache but does link `CreatureArt`, so without it the marketing frame and
     /// the baselines would render an SF Symbol where the creature belongs.
     @ViewBuilder
-    private func sprite(species: Species, stage: GrowthStage) -> some View {
-        if store.cachedSpriteKey == CreatureSpriteKey.make(species: species, stage: stage),
-           let art = CreatureSpriteCache.image(species: species, stage: stage) {
+    private func sprite(species: Species, stage: GrowthStage, variantID: String?) -> some View {
+        if store.cachedSpriteKey == CreatureSpriteKey.make(species: species, stage: stage, variantID: variantID),
+           let art = CreatureSpriteCache.image(species: species, stage: stage, variantID: variantID) {
             Image(uiImage: art).resizable().scaledToFit()
-        } else if let art = species.image(.stage(stage)) {
+        } else if let art = species.image(.stage(stage), variant: variantID) {
             art.resizable().scaledToFit()
         } else {
             Image(systemName: species.symbolPlaceholder)

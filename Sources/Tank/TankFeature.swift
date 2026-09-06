@@ -5,6 +5,7 @@ import ComposableArchitecture
 import CreatureSimulation
 import Foundation
 import Models
+import MorphOffer
 import Paywall
 import Progression
 import SharedUI
@@ -174,6 +175,20 @@ public struct TankFeature {
         /// underneath it.
         @Presents public var waterReminders: WaterRemindersFeature.State?
         @Presents public var paywall: PaywallFeature.State?
+
+        /// The colour-morph sheet, opened from the new-tank flow's naming step.
+        ///
+        /// It lives here rather than on that step because it spends money and
+        /// the step is a navigation-stack element: confirming a tank collapses
+        /// the path and cancels the in-flight effects of everything removed, so
+        /// a purchase owned there could be cancelled after StoreKit had charged.
+        /// Tank outlives the stack, and the sheet overlays the pushed picker
+        /// exactly as the paywall does.
+        @Presents public var morphOffer: MorphOfferFeature.State?
+
+        /// The unspent morph credit, read here so tank creation can stamp the
+        /// transaction onto the tank it is spent on and then close it.
+        @Shared public var pendingMorph: PendingMorph?
         @Presents public var stats: StatsFeature.State?
 
         public init(
@@ -191,7 +206,10 @@ public struct TankFeature {
                 .fileStorage(URL.waterReminders)
             ),
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
-            entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements)
+            entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements),
+            // Injectable like its neighbours so a test gets an isolated credit
+            // rather than whatever the on-disk slice happens to hold.
+            pendingMorph: Shared<PendingMorph?> = Shared(wrappedValue: nil, .pendingMorph)
         ) {
             self._currentTank = currentTank
             self._lifetimeSteps = lifetimeSteps
@@ -200,6 +218,7 @@ public struct TankFeature {
             self._daysActive = daysActive
             self._reminderSchedule = reminderSchedule
             self._soundEnabled = soundEnabled
+            self._pendingMorph = pendingMorph
             // `hydrationLog` is the single source of truth for water logs; thread
             // it into Progression so the water bar / creature stage derive the
             // per-tank count from it. TankFeature reads that count back via
@@ -364,7 +383,9 @@ public struct TankFeature {
                 // credited.
                 totalWaterLogs: progression.computedWaterLogCount,
                 decorPlacements: tank.decorPlacements,
-                seed: UInt64(truncatingIfNeeded: tank.id.uuidString.hashValue)
+                seed: UInt64(truncatingIfNeeded: tank.id.uuidString.hashValue),
+                variantID: tank.variantID,
+                morphTransactionID: tank.morphTransactionID
             )
         }
     }
@@ -462,7 +483,13 @@ public struct TankFeature {
 
         // Parent-driven new-tank commit (dispatched from TankNavigationStack
         // when the naming step emits `.delegate(.confirmed(...))`).
-        case newTankConfirmed(theme: SpeciesTheme, journey: Journey, species: Species, name: String)
+        case newTankConfirmed(
+            theme: SpeciesTheme,
+            journey: Journey,
+            species: Species,
+            name: String,
+            variantID: String?
+        )
 
         // Child reducers / presentations
         case progression(ProgressionFeature.Action)
@@ -470,6 +497,7 @@ public struct TankFeature {
         case waterLog(PresentationAction<WaterLogFeature.Action>)
         case waterReminders(PresentationAction<WaterRemindersFeature.Action>)
         case paywall(PresentationAction<PaywallFeature.Action>)
+        case morphOffer(PresentationAction<MorphOfferFeature.Action>)
         case stats(PresentationAction<StatsFeature.Action>)
         case errorAlert(ErrorAlert.Action)
 
@@ -520,6 +548,7 @@ public struct TankFeature {
     @Dependency(\.reviewPromptService)   var reviewPromptService
     @Dependency(\.hapticsService)        var hapticsService
     @Dependency(\.sharingService)        var sharingService
+    @Dependency(\.morphPurchaseService)  var morphPurchaseService
     @Dependency(\.journeyRepository)     var journeyRepository
     @Dependency(\.ambientAudioService)   var ambientAudioService
     @Dependency(\.soundEffectService)    var soundEffectService
@@ -581,6 +610,7 @@ public struct TankFeature {
         .ifLet(\.$waterLog,       action: \.waterLog)       { WaterLogFeature() }
         .ifLet(\.$waterReminders, action: \.waterReminders) { WaterRemindersFeature() }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
+        .ifLet(\.$morphOffer,     action: \.morphOffer)     { MorphOfferFeature() }
         .ifLet(\.$stats,          action: \.stats)          { StatsFeature() }
         .analytics(Self.mapAnalytics)
     }
@@ -628,7 +658,7 @@ extension TankFeature {
             // tank" CTA funnel through the same new-tank flow.
             return .send(.delegate(.openNewTankFlow))
 
-        case let .newTankConfirmed(_, journey, species, name):
+        case let .newTankConfirmed(_, journey, species, name, variantID):
             // Journey is now explicit — picked by the user in the
             // JourneyPickerFeature step between theme and species. The
             // repository default is still the seed for the picker's
@@ -646,15 +676,33 @@ extension TankFeature {
                 waterSegmentsPerBar: max(1, species.stageCount - 1),
                 stepsSegmentsPerBar: journey.segmentsPerBar,
                 now: now,
-                tankID: uuid()
+                tankID: uuid(),
+                variantID: variantID,
+                morphTransactionID: variantID == nil ? nil : state.pendingMorph?.transactionID
             )
             if let newTank = state.currentTank {
-                return .merge(
+                var effects: [Effect<Action>] = [
                     .send(.progression(.tankStarted(newTank))),
                     // Re-anchor HealthSync's step observer at this tank's
                     // startedAt so steps count per-tank.
-                    .send(.delegate(.tankStarted))
-                )
+                    .send(.delegate(.tankStarted)),
+                ]
+                // Finish the morph transaction only now, and only from inside
+                // this guard. The credit is deliberately held open until the
+                // tank that spends it exists, so a user who pays and then loses
+                // the app before starting the tank still gets their morph from
+                // the replay. Running this outside the guard would burn the
+                // credit with no tank to show for it.
+                //
+                // `beginNewTank` is synchronous and its `$currentTank.withLock`
+                // has already landed by the time any returned effect starts, so
+                // the tank really is on disk before the transaction is closed.
+                if let transactionID = newTank.morphTransactionID, newTank.variantID != nil {
+                    effects.append(.run { [morphPurchaseService] _ in
+                        await morphPurchaseService.commitSpentMorph(transactionID: transactionID)
+                    })
+                }
+                return .merge(effects)
             }
             return .none
 
@@ -886,7 +934,8 @@ extension TankFeature {
                     stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
                     todayWaterLogs: todayWaterLogs,
                     todaySteps: todaySteps,
-                    scene: scene
+                    scene: scene,
+                    variantID: tank.variantID
                 )))
             }
 
@@ -895,6 +944,16 @@ extension TankFeature {
         // The service already published the fresh entitlement to the shared
         // slice every gating read observes — Tank's only job is dismissing
         // the sheet.
+        // The sheet's result travels in `@Shared(.pendingMorph)`, which the
+        // naming step reads live - so there is nothing to fan out here and no
+        // second channel that could disagree with the credit.
+        case .morphOffer(.presented(.delegate(.dismissed))):
+            state.morphOffer = nil
+            return .none
+
+        case .morphOffer:
+            return .none
+
         case .paywall(.presented(.delegate(.subscribed))):
             state.paywall = nil
             return .none
@@ -1101,7 +1160,13 @@ extension TankFeature {
             // fifth glass in a day, and that is intended.
             totalWaterLogs: state.progression.computedWaterLogCount,
             decorPlacements: archived.decorPlacements,
-            seed: UInt64(truncatingIfNeeded: archived.id.uuidString.hashValue)
+            seed: UInt64(truncatingIfNeeded: archived.id.uuidString.hashValue),
+            // Frozen from the tank, like everything else here. This is also
+            // what exempts the record from the free-tier gallery cap: veiling a
+            // creature the user paid for is the one withholding this app
+            // does not do.
+            variantID: archived.variantID,
+            morphTransactionID: archived.morphTransactionID
         )
         state.$galleryRecords.withLock { $0.insert(record, at: 0) }
 
@@ -1507,19 +1572,36 @@ extension TankFeature {
         // and it would describe the previous creature or none at all.
         case .delegate(.tankStarted):
             guard let tank = state.currentTank else { return [] }
-            return [
-                .track(.init(
-                    id: .tankCreated,
-                    properties: [
-                        .tankId:      .string(tank.id.uuidString),
-                        .theme:       .string(tank.companionSpecies.theme.analyticsName),
-                        .speciesId:   .string(tank.companionSpecies.id),
-                        .journeyId:   .string(tank.journeyID),
-                        .tankOrdinal: .int(tank.tankOrdinal),
-                    ]
-                )),
+            var createdProperties: [AnalyticsParameterId: AnalyticsValue] = [
+                .tankId:      .string(tank.id.uuidString),
+                .theme:       .string(tank.companionSpecies.theme.analyticsName),
+                .speciesId:   .string(tank.companionSpecies.id),
+                .journeyId:   .string(tank.journeyID),
+                .tankOrdinal: .int(tank.tankOrdinal),
+            ]
+            // Absent rather than empty on a canonical creature - a blank string
+            // reads as its own variant in a breakdown.
+            if let variantID = tank.variantID {
+                createdProperties[.variantId] = .string(variantID)
+            }
+            var commands: [AnalyticsCommand] = [
+                .track(.init(id: .tankCreated, properties: createdProperties)),
                 .track(.init(id: .tankViewed, properties: Self.tankViewedProperties(state: state))),
             ]
+            // The only event that says a tank actually carries the thing that
+            // was paid for. Everything before it in the morph funnel is intent.
+            if let variantID = tank.variantID {
+                commands.append(.track(.init(
+                    id: .morphApplied,
+                    properties: [
+                        .tankId:      .string(tank.id.uuidString),
+                        .speciesId:   .string(tank.companionSpecies.id),
+                        .variantId:   .string(variantID),
+                        .tankOrdinal: .int(tank.tankOrdinal),
+                    ]
+                )))
+            }
+            return commands
 
         // THE canonical completion step. `progression_tank_completed` fires at
         // the same instant from the child reducer, so a funnel that used both
@@ -1529,28 +1611,31 @@ extension TankFeature {
              .progression(.delegate(.tankCompletedOnLaunch)):
             guard let tank = state.currentTank else { return [] }
             @Dependency(\.date.now) var now
-            return [.track(.init(
-                id: .tankArchivedToGallery,
-                properties: [
-                    .tankId:         .string(tank.id.uuidString),
-                    .tankOrdinal:    .int(tank.tankOrdinal),
-                    .theme:          .string(tank.companionSpecies.theme.analyticsName),
-                    .speciesId:      .string(tank.companionSpecies.id),
-                    .journeyId:      .string(tank.journeyID),
-                    // Raw for the same reason the archived record is: this
-                    // says what the user did over the tank, not what the water
-                    // bar credited them for.
-                    .waterLogCount:  .int(state.progression.computedWaterLogCount),
-                    // Recomputed rather than read off the archived record: this
-                    // closure runs BEFORE the reducer stamps `completedAt` and
-                    // appends the record, so there is nothing to read yet. Same
-                    // `now` and same call `archiveCompletedTank` uses a moment
-                    // later, so the two agree by construction.
-                    .daysToComplete: .int(
-                        TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)
-                    ),
-                ]
-            ))]
+            var archivedProperties: [AnalyticsParameterId: AnalyticsValue] = [
+                .tankId:         .string(tank.id.uuidString),
+                .tankOrdinal:    .int(tank.tankOrdinal),
+                .theme:          .string(tank.companionSpecies.theme.analyticsName),
+                .speciesId:      .string(tank.companionSpecies.id),
+                .journeyId:      .string(tank.journeyID),
+                // Raw for the same reason the archived record is: this
+                // says what the user did over the tank, not what the water
+                // bar credited them for.
+                .waterLogCount:  .int(state.progression.computedWaterLogCount),
+                // Recomputed rather than read off the archived record: this
+                // closure runs BEFORE the reducer stamps `completedAt` and
+                // appends the record, so there is nothing to read yet. Same
+                // `now` and same call `archiveCompletedTank` uses a moment
+                // later, so the two agree by construction.
+                .daysToComplete: .int(
+                    TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)
+                ),
+            ]
+            // Absent rather than empty on a canonical creature, so a breakdown
+            // does not grow a blank variant of its own.
+            if let variantID = tank.variantID {
+                archivedProperties[.variantId] = .string(variantID)
+            }
+            return [.track(.init(id: .tankArchivedToGallery, properties: archivedProperties))]
 
         case .milestoneScheduleResult(.success):
             return [.track(.init(id: .tankCompletionPushScheduled))]
@@ -1696,14 +1781,22 @@ extension TankFeature.State {
         theme: SpeciesTheme,
         journey: Journey,
         species: Species,
-        name: String
+        name: String,
+        variantID: String? = nil
     ) -> Effect<TankFeature.Action> {
         .send(.newTankConfirmed(
             theme: theme,
             journey: journey,
             species: species,
-            name: name
+            name: name,
+            variantID: variantID
         ))
+    }
+
+    /// Present the colour-morph sheet. Called by the navigation stack when the
+    /// naming step asks for it, mirroring `presentPaywall`.
+    public mutating func presentMorphOffer(species: Species, variant: CreatureVariant) {
+        self.morphOffer = MorphOfferFeature.State(species: species, variant: variant)
     }
 
     /// Public entry point for the parent to open the paywall on this feature
@@ -1753,6 +1846,8 @@ extension TankFeature.State {
         stepsSegmentsPerBar: Int,
         now: Date,
         tankID: UUID,
+        variantID: String? = nil,
+        morphTransactionID: UInt64? = nil,
         calendar: Calendar = .current
     ) {
         let nextOrdinal = lifetimeTanksStarted + 1
@@ -1778,7 +1873,9 @@ extension TankFeature.State {
             dailyWaterLogCap: ProgressionBudgets.defaultDailyWaterLogCap,
             companionName: name,
             decorPlacements: [],
-            completedAt: nil
+            completedAt: nil,
+            variantID: variantID,
+            morphTransactionID: morphTransactionID
         )
         $lifetimeTanksStarted.withLock { $0 = nextOrdinal }
         $currentTank.withLock { $0 = tank }
@@ -1881,6 +1978,9 @@ public struct TankView: View {
         }
         .sheet(item: $store.scope(\.paywall, action: \.paywall)) { childStore in
             PaywallView(store: childStore)
+        }
+        .sheet(item: $store.scope(\.morphOffer, action: \.morphOffer)) { childStore in
+            MorphOfferView(store: childStore)
         }
         .sheet(item: $store.scope(\.stats, action: \.stats)) { childStore in
             StatsView(store: childStore)

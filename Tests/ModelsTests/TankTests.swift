@@ -258,4 +258,56 @@ struct TankTests {
             #expect(Tank.sanitizedCompanionName(once) == once)
         }
     }
+
+    // MARK: - Colour morph
+
+    @Test("a tank round-trips its colour morph and the transaction that paid for it")
+    func morphRoundTrips() throws {
+        let tank = Tank(
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: Self.species,
+            companionName: "Goldie",
+            variantID: "shubunkin",
+            morphTransactionID: 42
+        )
+
+        let decoded = try JSONDecoder().decode(Tank.self, from: JSONEncoder().encode(tank))
+
+        #expect(decoded.variantID == "shubunkin")
+        #expect(decoded.morphTransactionID == 42)
+    }
+
+    /// Every tank persisted before morphs shipped, which is all of them. The
+    /// additive-decode rule is what keeps those decoding at all, and `nil` is
+    /// the correct reading: a canonical creature.
+    @Test("a tank persisted before morphs decodes canonical rather than failing")
+    func legacyTankDecodesCanonical() throws {
+        let morphed = Tank(
+            startedAt: Date(timeIntervalSince1970: 0),
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 3,
+            companionSpecies: Self.species,
+            companionName: "Goldie",
+            variantID: "shubunkin",
+            morphTransactionID: 42
+        )
+        var json = try #require(
+            try JSONSerialization.jsonObject(with: JSONEncoder().encode(morphed)) as? [String: Any]
+        )
+        #expect(json["variantID"] != nil, "the field must be encoded, or this proves nothing")
+        json.removeValue(forKey: "variantID")
+        json.removeValue(forKey: "morphTransactionID")
+
+        let decoded = try JSONDecoder().decode(
+            Tank.self,
+            from: JSONSerialization.data(withJSONObject: json)
+        )
+
+        #expect(decoded.variantID == nil)
+        #expect(decoded.morphTransactionID == nil)
+        #expect(decoded.tankOrdinal == 3, "the rest of the payload is unaffected")
+    }
+
 }

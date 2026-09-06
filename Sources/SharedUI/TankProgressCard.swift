@@ -205,7 +205,7 @@ struct TankProgressCard: View {
     /// species' SF Symbol when that stage's imageset hasn't shipped.
     @ViewBuilder
     private var creatureSprite: some View {
-        if let art = data.species.image(.stage(currentStage)) {
+        if let art = data.species.image(.stage(currentStage), variant: data.variantID) {
             art
                 .resizable()
                 .scaledToFit()

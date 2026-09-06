@@ -43,6 +43,13 @@ final class TankScene: SKScene {
 
     private var lastSpeciesId: String?
     private var lastStageId: String?
+    /// Tracked alongside the species and stage because a colour morph is part
+    /// of the creature's identity for texture purposes. Without it, starting a
+    /// morph tank right after a canonical one of the same species leaves
+    /// `spriteChanged` false at the shared opening stage and the scene keeps
+    /// the previous texture - the same dedupe hazard `CreatureSpriteKey` has on
+    /// the widget and watch side.
+    private var lastVariantId: String?
 
     /// The permanent electric crackle around the species that carries one, or
     /// nil for every other creature. A scene child rather than a child of the
@@ -417,14 +424,20 @@ final class TankScene: SKScene {
             return
         }
         creatureNode.isHidden = false
+        let variantID = state.currentTank?.variantID
 
         // Texture is keyed by species AND growth stage - a water-segment
         // crossing advances the stage and swaps to the new sprite. When the
         // reducer has a matching active stage transition the swap is animated
         // (3-beat glow + cross-fade); otherwise it is instant.
         let stage = species.growthStage(forWaterSegment: state.stageIndex)
-        let spriteChanged = (lastSpeciesId != species.id || lastStageId != stage.id)
-        let isInitialOrSpeciesChange = (lastStageId == nil || lastSpeciesId != species.id)
+        // Guarded on `lastStageId` rather than compared against a double
+        // optional: before the first render both `lastSpeciesId` and
+        // `lastStageId` are nil, so the initial appearance is already covered
+        // by the two checks below and this only has to answer for later frames.
+        let variantChanged = (lastStageId != nil && lastVariantId != variantID)
+        let spriteChanged = (lastSpeciesId != species.id || lastStageId != stage.id || variantChanged)
+        let isInitialOrSpeciesChange = (lastStageId == nil || lastSpeciesId != species.id || variantChanged)
         let key = Self.stageTransitionRunKey(for: stage.id)
 
         // The animated branch is deliberately NOT nested under `spriteChanged`.
@@ -444,7 +457,11 @@ final class TankScene: SKScene {
             lastRunKey: lastStageTransitionRunKey
         ) {
             lastStageTransitionRunKey = key
-            let (texture, baseSize) = creatureTextureAndSize(species: species, stage: stage)
+            let (texture, baseSize) = creatureTextureAndSize(
+                species: species,
+                stage: stage,
+                variantID: variantID
+            )
             runStageTransition(texture: texture, baseSize: baseSize, theme: species.theme)
         } else if spriteChanged {
             // Instant swap - the initial appearance, a species change, or a
@@ -457,7 +474,11 @@ final class TankScene: SKScene {
             // re-pin the creature renders at full texture size regardless of
             // `setScale`. Reset alpha in case a prior transition was interrupted
             // mid-fade.
-            let (texture, baseSize) = creatureTextureAndSize(species: species, stage: stage)
+            let (texture, baseSize) = creatureTextureAndSize(
+                species: species,
+                stage: stage,
+                variantID: variantID
+            )
             creatureNode.texture = texture
             creatureIntrinsicSize = baseSize
             applyCreatureDisplaySize()
@@ -465,6 +486,7 @@ final class TankScene: SKScene {
         }
         lastSpeciesId = species.id
         lastStageId = stage.id
+        lastVariantId = variantID
 
         // Reducer cleared the flag (after StageTransition.duration) — drop
         // the run key so the next advance to a new stage animates again.
@@ -737,6 +759,11 @@ final class TankScene: SKScene {
     /// lives here rather than on `Species` — `Models` sits at the bottom of the
     /// DAG holding domain data, and which way a PNG faces is rendering.
     static func fartVent(species: Species, stage: GrowthStage) -> FartVent {
+        // Canonical asset name on purpose - no variant. This is a dictionary
+        // key rather than a render, and vent position is anatomy: a colour
+        // morph shares its species' body exactly, so it shares the vent. Passing
+        // the variant here would miss every entry in the override table and
+        // silently drop the correction for a morph creature.
         fartVentOverrides[species.assetName(.stage(stage))] ?? .rear
     }
 
@@ -1316,8 +1343,12 @@ final class TankScene: SKScene {
     /// texture plus its base sprite size: real sprites preserve their own
     /// aspect ratio within `creatureSpriteMaxDimension`; the SF-Symbol
     /// fallback keeps the legacy fixed `creatureSpriteSize`.
-    private func creatureTextureAndSize(species: Species, stage: GrowthStage) -> (SKTexture, CGSize) {
-        if let sprite = CreatureSpriteAtlas.spriteImage(for: species, stage: stage) {
+    private func creatureTextureAndSize(
+        species: Species,
+        stage: GrowthStage,
+        variantID: String? = nil
+    ) -> (SKTexture, CGSize) {
+        if let sprite = CreatureSpriteAtlas.spriteImage(for: species, stage: stage, variantID: variantID) {
             let texture = SKTexture(image: sprite)
             texture.filteringMode = .linear
             let s = sprite.size

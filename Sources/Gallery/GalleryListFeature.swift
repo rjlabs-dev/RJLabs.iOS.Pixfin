@@ -73,9 +73,27 @@ public struct GalleryListFeature {
             records.sorted { $0.completedAt > $1.completedAt }
         }
 
-        /// Free-tier cap predicate: past 3 archived creatures AND not premium.
+        /// Free-tier cap predicate: past 3 archived creatures AND not premium
+        /// AND something is actually withheld.
+        ///
+        /// That last conjunct exists for purchased morphs, which are kept
+        /// without spending a slot: a free user with four creatures of which one
+        /// was paid for has nothing veiled, and a tappable banner reading "4 of
+        /// 4 creatures kept" would be nonsense.
+        ///
+        /// **It has to be an added conjunct rather than a rewrite to
+        /// `!lockedRecordIDs.isEmpty` alone.** The shorter form looks equivalent
+        /// and is not: a lapsed subscriber with two creatures both in premium
+        /// biomes has a count of 2 and a non-empty `lockedRecordIDs`, so it
+        /// would switch a *cap* banner on for someone the cap is not biting -
+        /// reading "0 of 2 kept" when the biome gate is what withheld them.
+        /// Adding a conjunct can only ever turn the banner off. And it is a
+        /// no-op for everyone without a morph: with a count of 4 or more and at
+        /// most 3 kept, `lockedRecordIDs` is never empty.
         var freeCapApplies: Bool {
-            !entitlement.isPremium && sortedRecords.count > Self.freeCapLimit
+            !entitlement.isPremium
+                && sortedRecords.count > Self.freeCapLimit
+                && !lockedRecordIDs.isEmpty
         }
 
         static let freeCapLimit: Int = 3
@@ -108,14 +126,25 @@ public struct GalleryListFeature {
         /// roster has, and what any lapsed subscriber has the day their premium
         /// creatures stop being the ones they can open. Filtering first means the
         /// cap can only ever withhold on its own account.
+        /// **A purchased colour morph is never withheld by the cap, and does
+        /// not consume a kept slot either.** Veiling a creature someone paid
+        /// $0.99 to commission is a rug-pull, and it would land weeks after the
+        /// purchase - around the fourth tank - which is the worst possible
+        /// moment for it. `purchased` is drawn from `candidates` rather than
+        /// from the whole roster, so a morph is exempt from the *cap* without
+        /// escaping the *biome gate*.
         var lockedRecordIDs: Set<UUID> {
             guard !entitlement.isPremium else { return [] }
             let reachable = reachableSpeciesIDs
-            let kept = sortedRecords
-                .filter { reachable?.contains($0.species.id) ?? true }
+            let candidates = sortedRecords.filter { reachable?.contains($0.species.id) ?? true }
+            let purchased = candidates.filter { $0.variantID != nil }.map(\.id)
+            let kept = candidates
+                .filter { $0.variantID == nil }
                 .prefix(Self.freeCapLimit)
                 .map(\.id)
-            return Set(sortedRecords.map(\.id)).subtracting(kept)
+            return Set(sortedRecords.map(\.id))
+                .subtracting(purchased)
+                .subtracting(kept)
         }
 
         /// Non-nil only while the cap is biting: what the header banner states.
@@ -146,7 +175,14 @@ public struct GalleryListFeature {
             let locked = lockedRecordIDs
             return sortedRecords
                 .filter { !locked.contains($0.id) }
-                .map { RosterShareCreature(id: $0.id, name: $0.creatureName, species: $0.species) }
+                .map {
+                    RosterShareCreature(
+                        id: $0.id,
+                        name: $0.creatureName,
+                        species: $0.species,
+                        variantID: $0.variantID
+                    )
+                }
         }
 
         /// Whether a biome's cells are reachable. Premium biomes open the

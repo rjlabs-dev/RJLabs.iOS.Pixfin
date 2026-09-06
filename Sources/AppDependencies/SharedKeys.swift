@@ -242,6 +242,29 @@ extension SharedReaderKey where Self == AppStorageKey<String>.Default {
     }
 }
 
+// Identical in both configs (no DEBUG/#else split) and, unlike the progress
+// slices, deliberately NEVER CloudKit-mirrored. A credit synced to a second
+// device could be spent twice - one tank per device off a single $0.99 - and
+// the artifact it becomes (`Tank.variantID`) is mirrored anyway, so the morph
+// still reaches the user's other devices. StoreKit's own unfinished transaction
+// is the durable record behind this; the slice is a local cache of it, the same
+// relationship `iapEntitlements` has to `Transaction.currentEntitlements`.
+extension SharedReaderKey where Self == FileStorageKey<PendingMorph?>.Default {
+
+    /// A paid-for colour morph that has not yet been spent on a tank.
+    ///
+    /// Written by `MorphPurchaseService` on a successful purchase and on the
+    /// launch reconcile; cleared by the tank-creation commit that spends it.
+    /// File-backed rather than appStorage because `PendingMorph` is a Codable
+    /// struct, in the App Group container to match the other slices.
+    public static var pendingMorph: Self {
+        Self[
+            .fileStorage(AppGroup.containerURL.appending(path: "pendingMorph.json")),
+            default: nil
+        ]
+    }
+}
+
 // `iapEntitlements` is a *cache of StoreKit's truth*, not primary progress: the
 // launch reconcile re-derives it from `Transaction.currentEntitlements` every
 // launch, so it never needs CloudKit (StoreKit restores purchases across

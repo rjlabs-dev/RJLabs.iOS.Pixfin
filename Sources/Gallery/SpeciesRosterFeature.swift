@@ -298,6 +298,9 @@ struct SpeciesRosterContent: View {
     /// centred at its own resolution instead of stretched across the header, and
     /// the SF Symbol fallback for an imageset that hasn't shipped.
     private func creatureArt(for species: Species) -> some View {
+        // No variant: this header stands for the SPECIES, above a list whose
+        // rows may be several raisings of it with different colour morphs. The
+        // morph belongs to a row, not to the header over all of them.
         CreatureHeroArt(species: species, stage: species.growthStages.last, metrics: .rosterHeader)
     }
 }

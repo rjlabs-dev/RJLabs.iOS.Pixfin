@@ -43,11 +43,13 @@ struct CreatureRosterCard: View {
         public let id: UUID
         public let name: String
         public let species: Species
+        public let variantID: String?
 
-        public init(id: UUID, name: String, species: Species) {
+        public init(id: UUID, name: String, species: Species, variantID: String? = nil) {
             self.id = id
             self.name = name
             self.species = species
+            self.variantID = variantID
         }
     }
 
@@ -233,7 +235,7 @@ struct CreatureRosterCard: View {
         VStack(spacing: 4) {
             Group {
                 if let stage = creature.species.growthStages.last,
-                   let art = creature.species.image(.stage(stage)) {
+                   let art = creature.species.image(.stage(stage), variant: creature.variantID) {
                     art.resizable().scaledToFit()
                 } else {
                     Image(systemName: creature.species.symbolPlaceholder)

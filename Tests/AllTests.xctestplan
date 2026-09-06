@@ -1,192 +1,195 @@
 {
-  "configurations" : [
+  "configurations": [
     {
-      "id" : "023D3E81-FF70-4D6E-A8BC-88309EEAD0BA",
-      "name" : "Configuration 1",
-      "options" : {
-
+      "id": "023D3E81-FF70-4D6E-A8BC-88309EEAD0BA",
+      "name": "Configuration 1",
+      "options": {}
+    }
+  ],
+  "defaultOptions": {},
+  "testTargets": [
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "PaywallTests",
+        "name": "PaywallTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "MorphOfferTests",
+        "name": "MorphOfferTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "RootTests",
+        "name": "RootTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "WaterLogTests",
+        "name": "WaterLogTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "FeedbackTests",
+        "name": "FeedbackTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "OnboardingTests",
+        "name": "OnboardingTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "AppRootTests",
+        "name": "AppRootTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "AppDependenciesTests",
+        "name": "AppDependenciesTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "ModelsTests",
+        "name": "ModelsTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "SharedUITests",
+        "name": "SharedUITests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "EncyclopediaTests",
+        "name": "EncyclopediaTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "ThemePickerTests",
+        "name": "ThemePickerTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "WhatsNewTests",
+        "name": "WhatsNewTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "SettingsTests",
+        "name": "SettingsTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "HealthSyncTests",
+        "name": "HealthSyncTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "ProgressionTests",
+        "name": "ProgressionTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "AnalyticsTests",
+        "name": "AnalyticsTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "GalleryTests",
+        "name": "GalleryTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "TankTests",
+        "name": "TankTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "CreatureSimulationTests",
+        "name": "CreatureSimulationTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "TankBackgroundTests",
+        "name": "TankBackgroundTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "CreatureDetailTests",
+        "name": "CreatureDetailTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "StatsTests",
+        "name": "StatsTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "WatchUITests",
+        "name": "WatchUITests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "WatchComplicationsTests",
+        "name": "WatchComplicationsTests"
+      }
+    },
+    {
+      "target": {
+        "containerPath": "container:",
+        "identifier": "WidgetsTests",
+        "name": "WidgetsTests"
       }
     }
   ],
-  "defaultOptions" : {
-
-  },
-  "testTargets" : [
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "PaywallTests",
-        "name" : "PaywallTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "RootTests",
-        "name" : "RootTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "WaterLogTests",
-        "name" : "WaterLogTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "FeedbackTests",
-        "name" : "FeedbackTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "OnboardingTests",
-        "name" : "OnboardingTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "AppRootTests",
-        "name" : "AppRootTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "AppDependenciesTests",
-        "name" : "AppDependenciesTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "ModelsTests",
-        "name" : "ModelsTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "SharedUITests",
-        "name" : "SharedUITests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "EncyclopediaTests",
-        "name" : "EncyclopediaTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "ThemePickerTests",
-        "name" : "ThemePickerTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "WhatsNewTests",
-        "name" : "WhatsNewTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "SettingsTests",
-        "name" : "SettingsTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "HealthSyncTests",
-        "name" : "HealthSyncTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "ProgressionTests",
-        "name" : "ProgressionTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "AnalyticsTests",
-        "name" : "AnalyticsTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "GalleryTests",
-        "name" : "GalleryTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "TankTests",
-        "name" : "TankTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "CreatureSimulationTests",
-        "name" : "CreatureSimulationTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "TankBackgroundTests",
-        "name" : "TankBackgroundTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "CreatureDetailTests",
-        "name" : "CreatureDetailTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "StatsTests",
-        "name" : "StatsTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "WatchUITests",
-        "name" : "WatchUITests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "WatchComplicationsTests",
-        "name" : "WatchComplicationsTests"
-      }
-    },
-    {
-      "target" : {
-        "containerPath" : "container:",
-        "identifier" : "WidgetsTests",
-        "name" : "WidgetsTests"
-      }
-    }
-  ],
-  "version" : 1
+  "version": 1
 }

@@ -297,7 +297,7 @@ struct TankWidgetView: View {
             Image(uiImage: cached)
                 .resizable()
                 .scaledToFit()
-        } else if let art = metrics.species.image(.stage(metrics.stage)) {
+        } else if let art = metrics.species.image(.stage(metrics.stage), variant: metrics.variantID) {
             art
                 .resizable()
                 .scaledToFit()
@@ -442,6 +442,7 @@ struct TankWidgetView: View {
         let stepsTrailing: String
         let theme: SpeciesTheme
         let isCompleted: Bool
+        let variantID: String?
     }
 
     private var metrics: Metrics? {
@@ -484,7 +485,8 @@ struct TankWidgetView: View {
             waterTrailing: "\(entry.snapshot.tankWaterLogCount)/\(waterBudget)",
             stepsTrailing: "\(stepDelta.formatted(.number.notation(.compactName)))/\(stepsBudget.formatted(.number.notation(.compactName)))",
             theme: tank.companionSpecies.theme,
-            isCompleted: tank.isCompleted
+            isCompleted: tank.isCompleted,
+            variantID: tank.variantID
         )
     }
 }

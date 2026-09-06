@@ -5102,6 +5102,366 @@
         }
       }
     },
+    "Morph.marble.Blurb": {
+      "comment": "One-line description of the marble morph, shown under its name on the offer sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unregelmäßige dunkle Flecken auf hellem Grund - ein Muster, das sich zeitlebens weiter verschiebt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Irregular dark patches over a pale body - a pattern that keeps shifting for life."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manchas oscuras irregulares sobre un cuerpo pálido: un patrón que sigue cambiando toda la vida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des taches sombres irrégulières sur un corps pâle - un motif qui ne cesse d'évoluer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macchie scure irregolari su un corpo chiaro: un disegno che continua a cambiare per tutta la vita."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡い体に不規則な暗色の斑。生涯を通じて模様が移り変わります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manchas escuras irregulares sobre um corpo claro - um padrão que muda a vida inteira."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡色身体上不规则的深色斑块，图案终生都在变化。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡色身體上不規則的深色斑塊，圖案終生都在變化。"
+          }
+        }
+      }
+    },
+    "Morph.marble.Name": {
+      "comment": "Display name for the marble betta colour morph - a proper noun, adapted per locale rather than translated",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marble"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marble"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marble"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marble"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marble"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マーブル"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marble"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大理石"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大理石"
+          }
+        }
+      }
+    },
+    "Morph.moscow.Blurb": {
+      "comment": "One-line description of the moscow morph, shown under its name on the offer sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine tiefe, metallische Farbe, die den ganzen Körper überzieht - vom Kopf bis zur Schwanzflosse."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A deep metallic color flooding the whole body, from head to tail."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un color metálico intenso que cubre todo el cuerpo, de la cabeza a la cola."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une couleur métallique profonde qui envahit tout le corps, de la tête à la queue."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un colore metallico intenso che invade tutto il corpo, dalla testa alla coda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頭から尾まで、体全体を覆う深い金属光沢の体色。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma cor metálica profunda que toma o corpo inteiro, da cabeça à cauda."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浓郁的金属色泽覆盖全身，从头到尾。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "濃郁的金屬色澤覆蓋全身，從頭到尾。"
+          }
+        }
+      }
+    },
+    "Morph.moscow.Name": {
+      "comment": "Display name for the moscow guppy colour morph - a proper noun, adapted per locale rather than translated",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moscow"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moscow"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moscow"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moscow"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moscow"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "モスコー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moscow"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "莫斯科"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "莫斯科"
+          }
+        }
+      }
+    },
+    "Morph.shubunkin.Blurb": {
+      "comment": "One-line description of the shubunkin morph, shown under its name on the offer sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calico: ein blaugraues Perlmuttmuster mit schwarzer Sprenkelung und roten Flecken."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calico: a blue-grey pearly base under black speckling and red patches."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calicó: una base gris azulada nacarada con motas negras y manchas rojas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calico : un fond gris-bleu nacré, moucheté de noir et taché de rouge."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calico: un fondo grigio-azzurro madreperlaceo, screziato di nero e macchiato di rosso."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャリコ: 青灰色の光沢のある地に、黒い斑点と赤い斑紋。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calicó: um fundo cinza-azulado perolado, salpicado de preto e manchado de vermelho."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三色：珍珠般的蓝灰色底色，带黑色斑点和红色斑块。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三色：珍珠般的藍灰色底色，帶黑色斑點和紅色斑塊。"
+          }
+        }
+      }
+    },
+    "Morph.shubunkin.Name": {
+      "comment": "Display name for the shubunkin goldfish colour morph - a proper noun, adapted per locale rather than translated",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shubunkin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shubunkin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shubunkin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shubunkin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shubunkin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朱文金"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shubunkin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朱文金"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朱文金"
+          }
+        }
+      }
+    },
     "Share.Caption.Completion %@": {
       "comment": "Pre-filled share-sheet caption for the completed-creature portrait card. %@ is the creature's name.",
       "extractionState": "manual",

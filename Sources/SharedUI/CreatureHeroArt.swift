@@ -79,6 +79,7 @@ public struct CreatureHeroArt: View {
 
     private let species: Species
     private let stage: GrowthStage?
+    private let variantID: String?
     private let metrics: Metrics
 
     @Environment(\.displayScale) private var displayScale
@@ -88,15 +89,25 @@ public struct CreatureHeroArt: View {
     ///   - stage: Which growth stage's sprite. Optional because a malformed
     ///     catalog can leave a species with no stages at all, which takes the
     ///     placeholder rather than being a precondition failure.
+    ///   - variantID: A purchased colour morph, or `nil` for canonical art.
+    ///     Passed only by surfaces that draw one particular creature - the
+    ///     gallery entry does, the species-roster header does not, because that
+    ///     header stands for the species rather than for any one raising of it.
     ///   - metrics: Which card's geometry to draw into.
-    public init(species: Species, stage: GrowthStage?, metrics: Metrics) {
+    public init(
+        species: Species,
+        stage: GrowthStage?,
+        variantID: String? = nil,
+        metrics: Metrics
+    ) {
         self.species = species
         self.stage = stage
+        self.variantID = variantID
         self.metrics = metrics
     }
 
     public var body: some View {
-        if let stage, let art = species.uiImage(.stage(stage)) {
+        if let stage, let art = species.uiImage(.stage(stage), variant: variantID) {
             Image(uiImage: art)
                 .resizable()
                 .scaledToFit()

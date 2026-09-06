@@ -36,6 +36,93 @@ struct TankFeatureTests {
 
     // MARK: - New-tank confirm
 
+    // MARK: - Colour morphs
+
+    /// The purchase's commit seam. The credit is deliberately held open until
+    /// the tank that spends it exists, so this must fire only once the tank is
+    /// written - and from inside the `if let newTank` guard, because outside it
+    /// the credit would be burned with no tank to show for it.
+    @Test("a tank confirmed with a morph carries it, and finishes the transaction that paid")
+    func newTankWithMorphCommitsTheTransaction() async {
+        let committed = LockIsolated<[UInt64]>([])
+        let store = Self.makeStore(
+            currentTank: nil,
+            lifetimeTanksStarted: 0,
+            pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
+            morphPurchaseService: RecordingMorphPurchaseService(committed: committed)
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.newTankConfirmed(
+            theme: .freshwater,
+            journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
+            species: Self.goldfish,
+            name: "Goldie",
+            variantID: "shubunkin"
+        ))
+        await store.finish()
+
+        #expect(store.state.currentTank?.variantID == "shubunkin")
+        #expect(store.state.currentTank?.morphTransactionID == 42)
+        #expect(committed.value == [42])
+    }
+
+    /// A declined offer must not stamp a live credit's transaction onto a
+    /// canonical tank, or the next tank would find its credit already spent.
+    @Test("a tank confirmed without a morph stamps nothing and commits nothing")
+    func newTankWithoutMorphLeavesTheCreditAlone() async {
+        let committed = LockIsolated<[UInt64]>([])
+        let store = Self.makeStore(
+            currentTank: nil,
+            lifetimeTanksStarted: 0,
+            pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
+            morphPurchaseService: RecordingMorphPurchaseService(committed: committed)
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.newTankConfirmed(
+            theme: .freshwater,
+            journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
+            species: Self.goldfish,
+            name: "Goldie",
+            variantID: nil
+        ))
+        await store.finish()
+
+        #expect(store.state.currentTank?.variantID == nil)
+        #expect(store.state.currentTank?.morphTransactionID == nil)
+        #expect(committed.value.isEmpty, "the credit is still unspent and must survive")
+        #expect(store.state.pendingMorph != nil)
+    }
+
+    /// The morph has to survive archival, because the gallery record is what
+    /// every later surface draws from - the entry screen, both share cards -
+    /// and it is what exempts the creature from the free-tier cap.
+    @Test("archival freezes the morph onto the gallery record")
+    func archivalCarriesTheMorphForward() async {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(variantID: "shubunkin", morphTransactionID: 42),
+            lifetimeTanksStarted: 2,
+            hydrationRepository: MockHydrationRepository(),
+            notificationsService: PassthroughNotificationsService(),
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.delegate(.tankCompleted)))
+
+        #expect(store.state.galleryRecords.first?.variantID == "shubunkin")
+        #expect(store.state.galleryRecords.first?.morphTransactionID == 42)
+
+        await store.send(.reduceMotionChanged(true))
+        await clock.advance(by: StageTransition.duration)
+        await clock.advance(
+            by: .seconds(CreatureSimulationFeature.celebrationBeatInterval)
+        )
+        await store.finish()
+    }
+
     @Test("newTankConfirmed builds a fresh tank, increments ordinal, dispatches progression.tankStarted")
     func newTankConfirmedBuildsTank() async {
         let creationDate = Self.fixedNow
@@ -64,7 +151,8 @@ struct TankFeatureTests {
             theme: .freshwater,
             journey: freshwaterDrift,
             species: Self.goldfish,
-            name: "Goldie"
+            name: "Goldie",
+            variantID: nil
         )) {
             $0.$lifetimeTanksStarted.withLock { $0 = 1 }
             $0.$currentTank.withLock { $0 = Tank(
@@ -211,7 +299,8 @@ struct TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
         let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)
         await store.send(.newTankConfirmed(
-            theme: .freshwater, journey: journey, species: Self.goldfish, name: "Goldie"
+            theme: .freshwater, journey: journey, species: Self.goldfish, name: "Goldie",
+            variantID: nil
         ))
         await store.receive(\.progression.tankStarted)
         #expect(store.state.currentTank?.tankOrdinal == ordinal)
@@ -1412,7 +1501,8 @@ struct TankFeatureTests {
             theme: .freshwater,
             journey: freshwaterDrift,
             species: Self.goldfish,
-            name: "Goldie"
+            name: "Goldie",
+            variantID: nil
         ))
         await store.finish()
 
@@ -2230,7 +2320,9 @@ extension TankFeatureTests {
         ordinal: Int = 1,
         journeyID: String = "",
         dailyWaterLogCap: Int? = nil,
-        completedAt: Date? = nil
+        completedAt: Date? = nil,
+        variantID: String? = nil,
+        morphTransactionID: UInt64? = nil
     ) -> Tank {
         Tank(
             id: tankID,
@@ -2242,7 +2334,9 @@ extension TankFeatureTests {
             dailyWaterLogCap: dailyWaterLogCap,
             companionName: "Goldie",
             decorPlacements: [],
-            completedAt: completedAt
+            completedAt: completedAt,
+            variantID: variantID,
+            morphTransactionID: morphTransactionID
         )
     }
 
@@ -2435,6 +2529,7 @@ extension TankFeatureTests {
             HydrationReminder(hour: 18, minute: 0, isEnabled: false),
         ],
         soundEnabled: Bool = false,
+        pendingMorph: PendingMorph? = nil,
         now: Date = fixedNow,
         uuid: UUIDGenerator = .incrementing,
         hydrationRepository: any HydrationRepository = UnimplementedHydrationRepository(),
@@ -2453,6 +2548,9 @@ extension TankFeatureTests {
         // completion bloom), and a suspend-forever stub would hang store.finish().
         // Tests that assert which effects fire pass their own recorder.
         soundEffectService: any SoundEffectService & Sendable = RecordingSoundEffectService(),
+        // Unimplemented by default: only a tank carrying a morph should ever
+        // reach it, so any other test touching it is the finding.
+        morphPurchaseService: any MorphPurchaseService & Sendable = UnimplementedMorphPurchaseService(),
         continuousClock: any Clock<Duration> = ImmediateClock(),
         recorder: RecordingAnalyticsProvider? = nil,
         // Applied after the shared slices are built, for the handful of tests that need a
@@ -2467,7 +2565,8 @@ extension TankFeatureTests {
             galleryRecords: Shared(value: galleryRecords),
             daysActive: Shared(value: daysActive),
             reminderSchedule: Shared(value: reminderSchedule),
-            soundEnabled: Shared(value: soundEnabled)
+            soundEnabled: Shared(value: soundEnabled),
+            pendingMorph: Shared(value: pendingMorph)
         )
         configureState(&initialState)
         return TestStore(initialState: initialState) {
@@ -2484,6 +2583,7 @@ extension TankFeatureTests {
             $0.sharingService       = sharingService
             $0.ambientAudioService  = ambientAudioService
             $0.soundEffectService   = soundEffectService
+            $0.morphPurchaseService = morphPurchaseService
             $0.speciesRepository    = UnimplementedSpeciesRepository()
             // Journey is passed in explicitly via `.newTankConfirmed` (post
             // Journey-Picker step), so tank creation doesn't need this — but the
@@ -2507,6 +2607,23 @@ extension TankFeatureTests {
             $0.continuousClock      = continuousClock
         }
     }
+}
+
+// MARK: - Morph purchase stub
+
+/// Records which transactions were committed, so a test can assert the credit
+/// was closed exactly once and only for a tank that actually carries a morph.
+private struct RecordingMorphPurchaseService: MorphPurchaseService {
+    let committed: LockIsolated<[UInt64]>
+
+    func product() async throws -> MorphProductInfo {
+        MorphProductInfo(displayPrice: "$0.99", price: 0.99, currencyCode: "USD")
+    }
+    func purchase(variantID: String) async throws {}
+    func commitSpentMorph(transactionID: UInt64) async {
+        committed.withValue { $0.append(transactionID) }
+    }
+    func reconcileUnfinished() async {}
 }
 
 // MARK: - Hydration repository stub

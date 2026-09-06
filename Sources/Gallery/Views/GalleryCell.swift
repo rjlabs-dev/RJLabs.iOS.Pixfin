@@ -114,6 +114,14 @@ struct GalleryCell: View {
     /// to the species' SF Symbol when the imageset has not shipped.
     @ViewBuilder
     private var creatureSprite: some View {
+        // Canonical art, deliberately, even when the user has raised a colour
+        // morph of this species. The grid is keyed by SPECIES - one cell per
+        // catalog entry, joined against the archived records - so drawing a
+        // morph here would either add a thirty-third cell or make one cell mean
+        // two different things. Either way it would turn a bought cosmetic into
+        // set completion, which is the collection loop this app does not sell.
+        // The morph shows on the surfaces that draw one particular creature:
+        // the gallery entry, the share cards, the tank, the widget, the wrist.
         if let mature = species.growthStages.last,
            let art = species.image(.stage(mature)) {
             art

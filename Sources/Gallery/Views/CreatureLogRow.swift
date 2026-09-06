@@ -31,10 +31,24 @@ struct CreatureLogRow: View {
                 spine
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(verbatim: record.creatureName)
-                        .font(.headline)
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
+                    HStack(spacing: 6) {
+                        Text(verbatim: record.creatureName)
+                            .font(.headline)
+                            .foregroundStyle(.primary)
+                            .lineLimit(1)
+                        // A colour morph appears here as its NAME, not as art.
+                        // This row deliberately draws no creature (see above),
+                        // so the morph takes the one channel the row has - and
+                        // a proper noun is honest here anyway: it is a fact
+                        // that genuinely differs between two raisings of one
+                        // species, which is exactly what this row is for.
+                        if let variantID = record.variantID {
+                            Text(LocalizedStringKey("Morph.\(variantID).Name"), bundle: .sharedUI)
+                                .font(.caption.weight(.medium))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                    }
                     caption
                         .font(.caption)
                         .foregroundStyle(.secondary)

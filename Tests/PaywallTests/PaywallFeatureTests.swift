@@ -91,7 +91,7 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string(entryPoint.rawValue)])),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string(entryPoint.rawValue), .hasBoughtMorph: .bool(false)])),
         ])
     }
 
@@ -130,7 +130,7 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("theme_locked")])),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("theme_locked"), .hasBoughtMorph: .bool(false)])),
         ])
     }
 
@@ -160,7 +160,7 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription")])),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)])),
         ])
     }
 
@@ -184,7 +184,7 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription")])),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)])),
             .track(.init(id: .paywallPricesLoadFailed)),
         ])
     }
@@ -209,7 +209,7 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription")])),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)])),
             .track(.init(id: .paywallPricesLoadFailed)),
         ])
     }
@@ -289,7 +289,7 @@ struct PaywallFeatureTests {
             )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("yearly"), .isPremium: .bool(true), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("yearly"), .isPremium: .bool(true), .entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)]
             )),
         ])
     }
@@ -323,6 +323,7 @@ struct PaywallFeatureTests {
             properties: [
                 .plan:       .string("yearly"),
                 .isPremium:  .bool(true),
+                .hasBoughtMorph: .bool(false),
                 .entryPoint: .string("settings_subscription"),
                 .revenue:    .decimal(34.99),
                 .currency:   .string("EUR"),
@@ -358,7 +359,7 @@ struct PaywallFeatureTests {
             )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("yearly"), .isPremium: .bool(false), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("yearly"), .isPremium: .bool(false), .entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)]
             )),
         ])
     }
@@ -571,7 +572,7 @@ struct PaywallFeatureTests {
             )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("lifetime"), .isPremium: .bool(true), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("lifetime"), .isPremium: .bool(true), .entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)]
             )),
         ])
     }
@@ -825,7 +826,7 @@ struct PaywallFeatureTests {
             )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("yearly"), .isPremium: .bool(true), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("yearly"), .isPremium: .bool(true), .entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)]
             )),
         ])
     }
@@ -981,7 +982,7 @@ extension PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: Self.entryPoint, .hasBoughtMorph: .bool(false)])),
         ])
     }
 
@@ -1237,7 +1238,7 @@ extension PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription")])),
+            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)])),
         ])
     }
 }
