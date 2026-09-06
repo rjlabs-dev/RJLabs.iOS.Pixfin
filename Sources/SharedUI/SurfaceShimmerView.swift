@@ -94,7 +94,7 @@ public struct SurfaceShimmerView: View {
     static let baseRate = 0.8
 
     /// Peak opacity of a single glint.
-    static let peakOpacity = 0.5
+    static let peakOpacity = 0.6
 
     /// How much brighter the very top edge gets. Drawn as one gradient band
     /// rather than more glints: the entry line is continuous — the surface is
@@ -104,13 +104,15 @@ public struct SurfaceShimmerView: View {
 
     /// How sharply the field dies with depth.
     ///
-    /// Linear. It was 1.6 — a curve steep enough that a glint halfway down kept
-    /// only a third of its brightness — which stacked with the old shallow band
-    /// to put everything that was lit behind the chrome. The surface emphasis
-    /// now comes from `positionWeight` alone, which is the honest place for it:
-    /// one knob decides where the glints are, another how bright, and two curves
-    /// multiplying each other is how the first cut got so dark so fast.
-    static let depthFalloff = 1.0
+    /// It was 1.6 when the band was a shallow skin, which stacked with that
+    /// depth to put everything lit behind the chrome; it went linear to rescue
+    /// it, and linear turned out to be too flat once the band filled the fall —
+    /// a glint at 80% depth kept a fifth of its brightness, which is enough to
+    /// read as a bright fleck sitting in open water three hundred points below
+    /// any surface. **Debris, not disturbance.** 1.4 halves those without
+    /// touching the band's visible middle, where the fade is still about a half
+    /// at the chrome line.
+    static let depthFalloff = 1.4
 
     /// How the glints distribute through the band, as an exponent on a uniform
     /// draw. Above 1 pushes them toward the surface.
@@ -122,6 +124,36 @@ public struct SurfaceShimmerView: View {
     /// Cool near-white — the colour of light broken on water, one step off the
     /// pure white that would read as paint.
     static let tint = Color(red: 0.90, green: 0.96, blue: 1.0)
+
+    /// The soft bloom each glint is filled with.
+    ///
+    /// **A solid fill was the thing that made the first visible cut read wrong.**
+    /// Hard-edged ellipses of uniform shape land as small pale lozenges floating
+    /// in the tank — objects, drawn on — where light broken on water has no
+    /// boundary at all. Same reason `ParticleEmitterFactory` builds its
+    /// bioluminescence and firefly particles off a `CGGradient` glow rather than
+    /// a filled disc: an edge is what separates a thing from a light.
+    ///
+    /// It holds a **bright core out to a third of the radius** before falling
+    /// away, rather than ramping from the exact centre. A linear ramp carries
+    /// only a third of a solid fill's ink and reads as a smudge; the core keeps
+    /// the glint's centre legible while the rim still dissolves. Even so it is
+    /// 0.42 of the solid fill it replaced, which is why the sizes below grew by
+    /// 1.4 and `peakOpacity` came up with them — soft and *fainter* would have
+    /// walked straight back into the invisibility this whole layer just climbed
+    /// out of.
+    /// Computed rather than a `static let`, because a stored one would read
+    /// `tint` from inside its own lazily-run initializer — the same isolation
+    /// trap `ParticleEmitterFactory` records for `ShapeMetrics`. It is three
+    /// stops, and the draw hoists it out of the glint loop, so it is built once
+    /// per frame either way.
+    static var glintGradient: Gradient {
+        Gradient(stops: [
+            .init(color: tint, location: 0),
+            .init(color: tint.opacity(0.85), location: 0.35),
+            .init(color: .clear, location: 1),
+        ])
+    }
 
     public var body: some View {
         Canvas { context, size in
@@ -146,21 +178,31 @@ public struct SurfaceShimmerView: View {
                 )
             )
 
+            let bloom = Self.glintGradient
             for index in 0..<Self.glintCount {
                 let glint = Self.glint(index, width: size.width, depth: depth)
                 let opacity = Self.peakOpacity
                     * glint.depthFade
                     * Self.wave(time * Self.baseRate * glint.rate + glint.phase)
                 guard opacity > 0.004 else { continue }
-                context.opacity = opacity
-                context.fill(
-                    Path(ellipseIn: CGRect(
-                        x: glint.x - glint.width / 2,
-                        y: glint.y - glint.height / 2,
-                        width: glint.width,
-                        height: glint.height
-                    )),
-                    with: .color(Self.tint)
+                // Drawn as a unit circle under a scale transform rather than as
+                // an ellipse path, because a radial gradient is always circular:
+                // clipping one to a 10:1 ellipse would fade it out long before
+                // the ends and leave the glint hard-cut at both tips. Scaling
+                // stretches the gradient with the shape, which is the only way
+                // to get a soft *elongated* bloom out of `radialGradient`.
+                var g = context
+                g.opacity = opacity
+                g.translateBy(x: glint.x, y: glint.y)
+                g.scaleBy(x: glint.width / 2, y: glint.height / 2)
+                g.fill(
+                    Path(ellipseIn: CGRect(x: -1, y: -1, width: 2, height: 2)),
+                    with: .radialGradient(
+                        bloom,
+                        center: .zero,
+                        startRadius: 0,
+                        endRadius: 1
+                    )
                 )
             }
         }
@@ -226,11 +268,13 @@ public struct SurfaceShimmerView: View {
             // Wide and flat: a specular highlight on water is a stretched
             // reflection, and a round one is the plain dot every procedural
             // texture in this app is written to avoid.
-            // Large enough to out-read the froth they sit among: those are
+            // Large enough to out-read the froth they sit among — those are
             // small round bubbles, and a dash that is not clearly longer and
-            // brighter just joins them.
-            width: 16 + long * 22,
-            height: 2.4 + long * 2.6,
+            // brighter just joins them — and grown a further 1.4 when the fill
+            // went soft, because a bloom spends 0.42 of the ink a solid shape of
+            // the same bounds does.
+            width: 22 + long * 30,
+            height: 3.6 + long * 3.8,
             depthFade: pow(max(0, 1 - pow(t, Self.positionWeight)), Self.depthFalloff),
             rate: 0.6 + long * 1.0,
             phase: Self.golden(i, 0.381_966_011_25, offset: 0.29)
