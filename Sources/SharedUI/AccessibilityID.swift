@@ -105,6 +105,10 @@ public enum AccessibilityID {
         /// The buy CTA. Reads as "Apply" rather than a price once an unspent
         /// credit is in hand.
         public static let buy = "morph-offer.buy"
+        /// Re-asks StoreKit for the price. Takes the CTA's place only when the
+        /// fetch has already come back empty, so its presence is the assertion
+        /// that the sheet is in its unpriced state rather than merely slow.
+        public static let retryPrice = "morph-offer.retry-price"
         /// Dismiss without buying, keeping the canonical creature.
         public static let keepCanonical = "morph-offer.keep-canonical"
         /// The line telling a free user that a subscription makes every morph

@@ -98,6 +98,13 @@ public struct MorphOfferFeature {
         @Shared public var entitlement: Entitlement
 
         var productInfo: MorphProductInfo?
+        /// Set when the price fetch came back with nothing.
+        ///
+        /// A flag of its own rather than reading it off `productInfo == nil`,
+        /// because that one value was carrying two states that want opposite
+        /// responses - "still asking" and "asked, and there is no answer" - and
+        /// the CTA rendered nothing for either.
+        var priceUnavailable: Bool
         var isPurchasing: Bool
         var errorAlert = ErrorAlert.State()
 
@@ -156,6 +163,7 @@ public struct MorphOfferFeature {
             self._pendingMorph = pendingMorph
             self._entitlement = entitlement
             self.productInfo = nil
+            self.priceUnavailable = false
             self.isPurchasing = false
             self.isAwaitingApproval = false
         }
@@ -195,6 +203,39 @@ public struct MorphOfferFeature {
         /// `morphIsFree`, which is about the morph under the cursor right now.
         public var mayBeCharged: Bool { !entitlement.isPremium && !hasCredit }
 
+        /// What the CTA has to draw right now.
+        ///
+        /// Derived rather than stored, so it cannot disagree with the two values
+        /// it reads, and switched on *wholly* by the view. The shape it replaces
+        /// was `if free { } else if let price { }`, which quietly had no branch
+        /// for either chargeable state that isn't priced yet - so the sheet drew
+        /// no button at all and said nothing about why.
+        ///
+        /// That is not an edge case now that nobody is a subscriber: `.loading`
+        /// is every single open of this sheet, because the price is a StoreKit
+        /// round trip made after presentation.
+        public var ctaState: CTAState {
+            if morphIsFree { return .free }
+            if let price = productInfo?.displayPrice { return .priced(price) }
+            return priceUnavailable ? .unavailable : .loading
+        }
+
+        /// The states the CTA has to speak for.
+        public enum CTAState: Equatable, Sendable {
+            /// Nothing to charge: a subscriber, an unspent credit, or a morph
+            /// this tank has already bought.
+            case free
+            /// The price is on its way.
+            case loading
+            case priced(String)
+            /// Asked, and got nothing back. A product not yet live in App Store
+            /// Connect looks exactly like this from in here, which is why it has
+            /// to say something: it is the state most likely to greet the first
+            /// users on launch day, and the one where doing nothing leaves a
+            /// sheet whose only exit is the dismiss button.
+            case unavailable
+        }
+
         /// Whether to tell the user that subscribing would make every morph
         /// free. Only for someone who would otherwise pay: saying it to a
         /// subscriber is noise, and saying it to someone holding a credit
@@ -215,6 +256,10 @@ public struct MorphOfferFeature {
         // `Error`, not `any Error`: the explicit-existential spelling blocks
         // CasePaths from inferring `\.productResponse.success`, which is how
         // every test asserts these.
+        /// Re-asks for the price after a failed fetch. Its own action rather
+        /// than re-sending `.onLoad`, which would re-announce the sheet to
+        /// analytics on every tap.
+        case retryPriceTapped
         case productResponse(Result<MorphProductInfo, Error>)
         case variantSelected(String)
         case buyTapped
@@ -242,6 +287,18 @@ public struct MorphOfferFeature {
 
     @Dependency(\.morphPurchaseService) var morphPurchaseService
 
+    /// Ask StoreKit what the morph costs.
+    ///
+    /// A helper rather than an action both callers send, so the retry adds no
+    /// step to the eleven tests that already drive `.onLoad` through to the
+    /// response. Captured explicitly because a `.run` body is `@Sendable` and
+    /// naming the dependency bare would capture `self`, which is not.
+    private func fetchPrice() -> Effect<Action> {
+        .run { [morphPurchaseService] send in
+            await send(.productResponse(Result { try await morphPurchaseService.product() }))
+        }
+    }
+
     public var body: some ReducerOf<Self> {
         BindingReducer()
         Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
@@ -256,20 +313,26 @@ public struct MorphOfferFeature {
                 // would leave the Buy button with no price to draw the moment
                 // the user moved to a variety they have not bought.
                 guard state.mayBeCharged else { return .none }
-                // Captured explicitly: a `.run` body is `@Sendable`, and naming
-                // the dependency bare would capture `self`, which is not.
-                return .run { [morphPurchaseService] send in
-                    await send(.productResponse(Result { try await morphPurchaseService.product() }))
-                }
+                return fetchPrice()
+
+            case .retryPriceTapped:
+                // Cleared before asking, so the retry shows the spinner rather
+                // than leaving the failure on screen while it works.
+                state.priceUnavailable = false
+                return fetchPrice()
 
             case let .productResponse(.success(info)):
                 state.productInfo = info
                 return .none
 
             case .productResponse(.failure):
-                // No alert. A price that will not load is a reason to hide the
-                // offer, not to interrupt someone who came here to name a fish.
+                // Still no alert - an alert over a sheet somebody opened to look
+                // at a fish is an interruption, and the CTA can carry this
+                // itself. What changed is that it now does carry it: this used
+                // to leave the sheet with no button and no explanation, which
+                // reads as broken rather than as unavailable.
                 state.productInfo = nil
+                state.priceUnavailable = true
                 return .none
 
             case let .variantSelected(id):
@@ -610,13 +673,13 @@ struct MorphOfferScreenContent: View {
     /// same reason: at the naming step the creature has not been raised yet, so
     /// "raise this one" is literally what the tap does. On a running tank it is
     /// three days old and the tap recolours it.
-    @ViewBuilder
-    private var freeCTALabel: some View {
+    /// `Text` rather than `some View`, so the loading state can hand the same
+    /// value to `.accessibilityLabel` while a spinner covers it - a button whose
+    /// label is swapped for a spinner is nameless to VoiceOver otherwise.
+    private var freeCTALabel: Text {
         switch store.entryPoint {
-        case .creatureNaming:
-            Text("MorphOffer.CTA.Apply", bundle: .module)
-        case .tank:
-            Text("MorphOffer.CTA.Use", bundle: .module)
+        case .creatureNaming: Text("MorphOffer.CTA.Apply", bundle: .module)
+        case .tank:           Text("MorphOffer.CTA.Use", bundle: .module)
         }
     }
 
@@ -629,7 +692,12 @@ struct MorphOfferScreenContent: View {
 
     private var cta: some View {
         VStack(spacing: 12) {
-            if store.morphIsFree {
+            // Every state gets a button. The shape this replaced had a branch
+            // for "free" and a branch for "priced" and nothing else, so a sheet
+            // waiting on StoreKit - or one whose product will not resolve at all
+            // - drew no CTA and offered no account of itself.
+            switch store.ctaState {
+            case .free:
                 Button {
                     store.send(.buyTapped)
                 } label: {
@@ -650,7 +718,26 @@ struct MorphOfferScreenContent: View {
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-            } else if let price = store.productInfo?.displayPrice {
+
+            case .loading:
+                // The free label under a spinner, which is the action with its
+                // price left off - so nothing has to be invented for a state
+                // that usually lasts a few hundred milliseconds, and the button
+                // grows a price rather than appearing from nowhere. Same
+                // treatment `isPurchasing` gets below, for the same reason.
+                Button {} label: {
+                    freeCTALabel
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .opacity(0)
+                        .overlay { ProgressView() }
+                }
+                .glassProminentButtonStyle()
+                .disabled(true)
+                .accessibilityLabel(freeCTALabel)
+                .accessibilityIdentifier(AccessibilityID.MorphOffer.buy)
+
+            case let .priced(price):
                 Button {
                     store.send(.buyTapped)
                 } label: {
@@ -667,6 +754,27 @@ struct MorphOfferScreenContent: View {
                 .disabled(!store.canBuy)
                 .accessibilityLabel(paidCTALabel(price))
                 .accessibilityIdentifier(AccessibilityID.MorphOffer.buy)
+
+            case .unavailable:
+                // A retry rather than a disabled button, because the commonest
+                // cause is transient and the second commonest - a product not
+                // yet live - is one the user will come back to. A dead control
+                // would leave the dismiss button as the only thing that works.
+                Button {
+                    store.send(.retryPriceTapped)
+                } label: {
+                    Text("MorphOffer.CTA.RetryPrice", bundle: .module)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                }
+                .glassProminentButtonStyle()
+                .accessibilityIdentifier(AccessibilityID.MorphOffer.retryPrice)
+
+                Text("MorphOffer.Price.Unavailable", bundle: .module)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             // Shown to whoever would otherwise pay, and tappable: this is the

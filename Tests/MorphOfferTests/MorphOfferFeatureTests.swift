@@ -92,8 +92,25 @@ struct MorphOfferFeatureTests {
         ])
     }
 
-    @Test("a price that will not load leaves no price and raises no alert")
-    func priceFailureIsSilent() async {
+    /// The CTA had a branch for "free" and a branch for "priced" and nothing
+    /// else, so a chargeable sheet drew no button at all until StoreKit
+    /// answered - which, with no subscribers, is every single open.
+    @Test("the CTA is loading from the open until the price lands")
+    func ctaIsLoadingUntilThePriceLands() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, _) = Self.makeStore(recorder: recorder)
+
+        #expect(store.state.ctaState == .loading)
+        await store.send(.onLoad)
+        #expect(store.state.ctaState == .loading)
+
+        await store.receive(\.productResponse.success) { $0.productInfo = Self.price }
+        #expect(store.state.ctaState == .priced("$0.99"))
+        await store.finish()
+    }
+
+    @Test("a price that will not load raises no alert, and offers a retry")
+    func priceFailureOffersARetry() async {
         let recorder = RecordingAnalyticsProvider()
         let (store, _) = Self.makeStore(
             service: StubMorphPurchase(productResult: .failure(StubError.boom)),
@@ -101,12 +118,37 @@ struct MorphOfferFeatureTests {
         )
 
         await store.send(.onLoad)
-        await store.receive(\.productResponse.failure)
+        await store.receive(\.productResponse.failure) { $0.priceUnavailable = true }
 
         // No alert: someone who came here to name a fish should not be
         // interrupted because StoreKit was slow.
         #expect(store.state.productInfo == nil)
         #expect(store.state.errorAlert.alert == nil)
+        // But the sheet does say so, and gives them something to tap. This used
+        // to render no CTA and no explanation, which reads as broken - and a
+        // product not yet live in App Store Connect lands here every time.
+        #expect(store.state.ctaState == .unavailable)
+        await store.finish()
+    }
+
+    @Test("retrying asks again, and shows the spinner rather than the failure while it does")
+    func retryAsksAgain() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, _) = Self.makeStore(
+            service: StubMorphPurchase(productResult: .failure(StubError.boom)),
+            recorder: recorder
+        )
+
+        await store.send(.onLoad)
+        await store.receive(\.productResponse.failure) { $0.priceUnavailable = true }
+
+        await store.send(.retryPriceTapped) {
+            $0.priceUnavailable = false
+        }
+        #expect(store.state.ctaState == .loading)
+
+        await store.receive(\.productResponse.failure) { $0.priceUnavailable = true }
+        #expect(store.state.ctaState == .unavailable)
         await store.finish()
     }
 
