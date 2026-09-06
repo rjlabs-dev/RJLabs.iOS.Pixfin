@@ -82,6 +82,7 @@ struct UITestLaunchArgumentTests {
     private var allFlags: [UITestLaunchArgument] {
         [
             .uiTestRun, .completeOnboarding, .seedActiveTank, .seedNearCompleteTank,
+            .fillCurrentTank,
             .creatureLongPressAnywhere, .seedWaterLog, .emptyGallery, .premiumEntitlement,
             .freeTierSubscriptionMock, .restorePremiumSubscriptionMock,
             .failingPurchaseSubscriptionMock, .failingProductLoadSubscriptionMock,

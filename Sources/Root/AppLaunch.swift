@@ -31,6 +31,7 @@ public enum AppLaunch {
         applyUITestOverrides()
         seedGalleryIfEmpty()
         seedWidgetScreenshotIfRequested()
+        fillCurrentTankIfRequested()
         #endif
     }
 
@@ -812,6 +813,89 @@ public enum AppLaunch {
             companionName: "Goldie"
         )
         return (tank, logs)
+    }
+
+    /// Tops the ACTIVE tank up to one water log short of completion, with its steps bar full.
+    ///
+    /// A fill, not a seed: it reads whatever `currentTank` already holds and moves only the two
+    /// bars, so the creature you have been raising stays that creature - species, theme, journey,
+    /// name, colour morph and ordinal all untouched. The budgets come from the tank's own
+    /// `tankOrdinal`, so a first tank lands on 40,000 steps / 14 of 15 logs and a third-or-later
+    /// one on 60,000 / 29 of 30.
+    ///
+    /// Water stops one short so the tank does not complete on launch: both bars full is the
+    /// AND-gate, and tripping it here would swap the tank for the celebration screen before you
+    /// had looked at it. The last tap is left for you.
+    ///
+    /// Runs OUTSIDE the `uiTestRun` gate - see the flag's own note - so it neither wipes state nor
+    /// needs onboarding re-cleared, and it is idempotent: it adds the difference between what the
+    /// tank already holds and the target, so relaunching with the row still on the scheme doesn't
+    /// pile logs up.
+    private static func fillCurrentTankIfRequested() {
+        guard UITestLaunchArgument.fillCurrentTank.isEnabled else { return }
+        let currentTank = Shared<Tank?>(wrappedValue: nil, .currentTank)
+        guard let tank = currentTank.wrappedValue, !tank.isCompleted else { return }
+
+        // Steps: this tank's terminal budget, offset by its own snapshot so the bar reads the
+        // full budget whatever baseline the tank captured. The mock is set alongside the shared
+        // counter so HealthSync's observer re-derives the same number rather than overwriting it
+        // back toward 0 - and so `hasReadableSteps()`, which is just "did a read return > 0",
+        // stops reporting the "Pixfin isn't getting your steps" notice under the bar.
+        let steps = tank.tankStartStepsSnapshot
+            + ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
+        Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = steps }
+        MockHealthKitService.setSteps(steps)
+
+        // Water: top up to budget - 1. Counted RAW rather than credited, because the credited
+        // count is clamped to the budget and so cannot tell 14 logs from 40 - which would make
+        // every relaunch add another 14 on top.
+        let target = max(0, ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal) - 1)
+        let hydrationLog = Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog)
+        let existing = hydrationLog.wrappedValue.filter { $0.loggedAt >= tank.startedAt }.count
+        if existing < target {
+            let now = Date()
+            let added = (0..<(target - existing)).map { _ in HydrationEntry(loggedAt: now) }
+            hydrationLog.withLock { $0.append(contentsOf: added) }
+        }
+
+        // Every added log is dated now, so a capped tank would credit four of them and the bar
+        // would barely move. The daily cap paces a tank being lived through day by day, which is
+        // exactly what this flag skips, so it comes off - and only for this tank, since the cap is
+        // a per-tank snapshot and the next tank is created capped as usual.
+        if tank.dailyWaterLogCap != nil {
+            currentTank.withLock { $0 = uncapped(tank) }
+        }
+    }
+
+    /// `tank` with its daily water cap removed and every other field carried across.
+    ///
+    /// A copy rather than a field write because `dailyWaterLogCap` is `let` on purpose: it is a
+    /// per-tank snapshot precisely so nothing can move it mid-life, and that rule is worth more
+    /// than the convenience of a `var` for one DEBUG affordance. The `id` is carried too, so this
+    /// stays the same tank - the SpriteKit scene is keyed on it, and a fresh id would remount the
+    /// creature and lose its swim clock.
+    ///
+    /// It names every `Tank` field, so a field added later has to be added here as well and the
+    /// compiler will not say so. It is DEBUG-only and it fails visibly - a dropped field shows up
+    /// immediately as a creature that forgot its name or its colour morph.
+    private static func uncapped(_ tank: Tank) -> Tank {
+        Tank(
+            id: tank.id,
+            startedAt: tank.startedAt,
+            tankStartStepsSnapshot: tank.tankStartStepsSnapshot,
+            tankOrdinal: tank.tankOrdinal,
+            companionSpecies: tank.companionSpecies,
+            journeyID: tank.journeyID,
+            waterSegmentsPerBar: tank.waterSegmentsPerBar,
+            stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
+            dailyWaterLogCap: nil,
+            companionName: tank.companionName,
+            decorPlacements: tank.decorPlacements,
+            completedAt: tank.completedAt,
+            highestStageIndexReached: tank.highestStageIndexReached,
+            variantID: tank.variantID,
+            purchasedMorphs: tank.purchasedMorphs
+        )
     }
     #endif
 }

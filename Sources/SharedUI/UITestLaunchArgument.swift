@@ -37,6 +37,27 @@ public enum UITestLaunchArgument: String {
     /// Defaults to tank #1 (40,000 steps); `nearCompleteTankOrdinal` selects another.
     case seedNearCompleteTank = "uitest-seed-near-complete-tank"
 
+    /// Fill the tank you ALREADY have - steps to its terminal budget, water to one log short of
+    /// its budget - keeping its creature, theme, journey, name and ordinal exactly as they are.
+    ///
+    /// The hand-set counterpart to `seedNearCompleteTank`, and the differences are the whole
+    /// reason it exists. That flag *constructs* a tank (always a freshwater betta called Goldie)
+    /// and sits behind `uiTestRun`, which wipes every persisted slice first and leaves onboarding
+    /// to be re-cleared - three rows, a creature you didn't pick, and your own tank gone. Right
+    /// for a deterministic e2e run, useless for looking at the tank you were already raising.
+    ///
+    /// So this one seeds nothing, resets nothing, and is read in `AppLaunch.bootstrap` OUTSIDE the
+    /// `uiTestRun` gate, like `screenshotWidget`. One row, by hand, no value:
+    /// `-uitest-fill-tank`. It is a no-op when there is no active tank, or when that tank has
+    /// already completed.
+    ///
+    /// Idempotent - it tops the tank up TO the target rather than adding to it - so leaving the
+    /// row on the scheme parks every launch one water tap short of completion rather than piling
+    /// logs up. Water stops one short deliberately: full steps plus full water is the completion
+    /// AND-gate, and tripping it during launch would swap the tank for the celebration screen
+    /// before you had looked at it.
+    case fillCurrentTank = "uitest-fill-tank"
+
     /// DEBUG: make a long-press *anywhere* on the creature scene present the creature-detail
     /// sheet. The scene's normal hit-test requires landing on the drifting creature node, which a
     /// fixed-coordinate UI-test press can't reliably hit; this flag relaxes it for the test.
