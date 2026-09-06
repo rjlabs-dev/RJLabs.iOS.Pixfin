@@ -50,6 +50,9 @@ struct StaticParticleParityTests {
         // The drop is a sprite, not a particle: it takes neither the wake's
         // scale nor its alpha ramp, so the card has to know its own opacity.
         #expect(StaticParticleMetrics.rainDropAlpha == Double(RainCurtain.dropAlpha))
+        // A card whose rain hangs vertical over water whose rain slants is a
+        // card that visibly is not the tank it claims to be.
+        #expect(StaticParticleMetrics.rainShearFraction == TankParticleDriver.rainShearFraction)
     }
 
     /// The ramp is a straight line between the two endpoints in both renderers,

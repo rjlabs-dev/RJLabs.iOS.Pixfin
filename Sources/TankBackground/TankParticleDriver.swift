@@ -205,6 +205,27 @@ final class TankParticleDriver {
     /// want. Reach for this only to change the *balance* between them.
     static let aerationCoverageShare: CGFloat = 0.5
 
+    /// How far the wind carries a drop sideways over its whole fall, as a
+    /// fraction of the fall's distance — so it is the **tangent of the slant
+    /// angle**, and −0.3 is about 17° off vertical.
+    ///
+    /// **Negative is leftward, matching `maxParallaxCurrent`.** Every coherent
+    /// flow in the app travels the same way, so if a falling band ever coexists
+    /// with an ambient field the two will agree rather than shearing against
+    /// each other.
+    ///
+    /// It exists because rain with no shear is a shower, not a squall: dead
+    /// vertical is the one thing a curtain of drops can do that no weather does.
+    /// The slant is what makes the layer read as wind rather than as fall.
+    ///
+    /// **Read it as a slope, and keep it modest.** The shear is applied
+    /// proportionally to the distance fallen, so the drop's path is a straight
+    /// line at a constant angle — which is also what isotropic drag actually
+    /// produces, since it scales a velocity without turning it. Past roughly
+    /// 0.5 the band stops reading as rain and starts reading as a wipe, and the
+    /// spawn widening below starts costing more than the slant buys.
+    static let rainShearFraction: CGFloat = -0.3
+
     /// Swaps the emitter when `kind` changes (one alloc per kind, not per
     /// tick), updates birth rate + speed from the per-tick intensity, and
     /// biases a horizontal "current" by `stepsFraction` so the medium streams
@@ -500,13 +521,43 @@ final class TankParticleDriver {
         let speed = Self.rampedSpeed(f) * CGFloat(max(0, config.speed))
         let duration = speed > 0 ? Double(distance / speed) : 0
 
+        // The wind, and it rides `f` exactly as the pace and the count do — so a
+        // band pinned lower is lighter weather in every sense, and Reduce Motion
+        // blows the storm out to vertical.
+        //
+        // **Zeroing it under Reduce Motion is the deliberate choice**, and the
+        // precedent is two screens up: the step-driven parallax current is
+        // suppressed outright for the ambient field, because a *horizontal*
+        // flow across the whole width is the strongest vection this renderer can
+        // produce. Shear is exactly that current, applied to the rain. The band
+        // still falls, still sheds, still froths — it just stops streaming
+        // sideways, which is the part the setting exists to remove.
+        let shear = distance * Self.rainShearFraction * f
+
         // How many columns fit the coverage budget for the strip the rain falls
         // through. Priced per *column* — one drop plus the bubbles it sheds over
         // a whole fall — because that is the thing the budget buys.
         let coverage = Self.rampedCoverage(f, reduceMotion: reduceMotion)
             * CGFloat(max(0, config.intensity))
         let strip = Self.boundedArea(of: scene) * travel
-        let count = Int((coverage * strip / max(Self.rainColumnInkArea(), 0.0001)).rounded())
+        // Sheared drops are spawned across a band wider than the screen, so that
+        // the wind has somewhere to blow them in *from* and the upwind edge is
+        // not a widening wedge of clear water. Only `width` of that band is ever
+        // visible, so without this correction the same budget would buy
+        // proportionally fewer visible columns — a 0.3 slant over a third-height
+        // fall thins a phone's rain by well over a tenth, which is the coverage
+        // ramp being quietly undone by a geometry change it cannot see.
+        //
+        // Floored, because `Int(_:)` traps on a non-finite value: a scene whose
+        // bounds have not landed yet is zero-wide, which would otherwise divide
+        // a zero strip by a zero share and hand `Int` a NaN on the first frame.
+        let visibleShare = max(
+            scene.size.width / max(scene.size.width + abs(shear), 1),
+            0.0001
+        )
+        let count = Int(
+            (coverage * strip / max(Self.rainColumnInkArea(), 0.0001) / visibleShare).rounded()
+        )
         // The froth in the strip, priced the same way and off the same bubble —
         // so it thins under Reduce Motion and follows the strip's depth exactly
         // as the columns do, and a bigger scene gets more of it rather than the
@@ -529,6 +580,7 @@ final class TankParticleDriver {
                 dropCount: max(0, min(Self.maxRainColumns, count)),
                 aerationCount: max(0, aeration),
                 distance: distance,
+                shear: shear,
                 duration: duration,
                 sceneSize: scene.size
             ),

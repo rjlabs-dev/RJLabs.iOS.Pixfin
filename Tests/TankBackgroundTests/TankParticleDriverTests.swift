@@ -399,6 +399,143 @@ struct TankParticleDriverTests {
         #expect(reduced.dropCount <= normal.dropCount, "and never thicken")
     }
 
+    // MARK: The wind
+
+    /// Dead-vertical rain is a shower, not a squall — the slant is the whole
+    /// difference, so it has to be there and it has to lean the same way as
+    /// every other coherent flow in the app.
+    @Test("the rain is blown sideways, leftward, in proportion to the fall")
+    func fallingBandShears() throws {
+        let shallow = try #require(fallingBand(travel: 1.0 / 6.0, steps: 1, height: 900)
+            .driver.rainCurtain.settings)
+        let deep = try #require(fallingBand(travel: 1.0 / 3.0, steps: 1, height: 900)
+            .driver.rainCurtain.settings)
+        // Typed rather than a bare `0`: `#expect` type-checks its operands
+        // independently, so an integer literal against a CGFloat resolves to a
+        // heterogeneous overload that answers false for equal values.
+        let zero: CGFloat = 0
+        #expect(shallow.shear < zero, "the wind must blow leftward, with the parallax current")
+        // A slope, not a distance: twice the fall is twice the drift, so the
+        // slant angle is the same on a phone and an iPad.
+        #expect(abs(deep.shear - 2 * shallow.shear) < 0.001)
+        #expect(
+            abs(deep.shear / deep.distance - TankParticleDriver.rainShearFraction) < 0.0001,
+            "the shear must be the authored fraction of the fall"
+        )
+    }
+
+    /// The same suppression the ambient field's parallax current gets, and for
+    /// the same reason: a horizontal flow across the full width is the strongest
+    /// vection this renderer can produce. The band still falls and still froths;
+    /// it just stops streaming sideways.
+    @Test("Reduce Motion blows the storm out to vertical")
+    func fallingBandShearUnderReduceMotion() throws {
+        let reduced = try #require(fallingBand(steps: 1, reduceMotion: true)
+            .driver.rainCurtain.settings)
+        let zero: CGFloat = 0
+        #expect(reduced.shear == zero)
+    }
+
+    /// A sheared curtain is spawned across a band wider than the screen so the
+    /// wind has somewhere to blow it in from — and only the screen's worth of it
+    /// is ever visible, so the budget has to buy the difference back. Without
+    /// this the coverage ramp is quietly undone by a geometry change it cannot
+    /// see.
+    ///
+    /// What is asserted is that the compensation is *there and non-trivial*, not
+    /// that its arithmetic is right — restating the formula here would only test
+    /// that it had been copied correctly. The geometry it compensates for is
+    /// pinned by `originRangeWidensUpwind` instead.
+    @Test("shearing the rain does not thin it")
+    func fallingBandShearDoesNotThinTheRain() throws {
+        let sheared = try #require(fallingBand(steps: 1, height: 900).driver.rainCurtain.settings)
+        let zero: CGFloat = 0
+        let one: CGFloat = 1
+        #expect(sheared.shear != zero, "nothing to prove if the wind is not blowing")
+        // The share of the widened spawn band that is on screen.
+        let visibleShare = sheared.sceneSize.width
+            / (sheared.sceneSize.width + abs(sheared.shear))
+        #expect(visibleShare < one)
+
+        // Skipped at the cap, which legitimately swallows the correction — a
+        // scene already at the node ceiling thins rather than growing.
+        try #require(sheared.dropCount < TankParticleDriver.maxRainColumns)
+        let uncompensated = (CGFloat(sheared.dropCount) * visibleShare).rounded()
+        #expect(
+            CGFloat(sheared.dropCount) > uncompensated,
+            "the budget bought no extra columns for the widened band"
+        )
+    }
+
+    /// Every column on the identical angle reads as a printed hatch. The spread
+    /// is small — this is wind, not turbulence — but it must exist.
+    @Test("the columns do not all lean at the identical angle")
+    func fallingBandShearVaries() {
+        let (_, scene) = fallingBand(steps: 1, height: 900)
+        let offsets = dropNodes(in: scene).compactMap { drop in
+            drop.children.first { $0.name == RainCurtain.dropBodyName }?.position.x
+        }
+        let zero: CGFloat = 0
+        #expect(offsets.count == dropNodes(in: scene).count, "every drop needs a wind offset")
+        // Built at a spread of phases, so the offsets differ by depth as well as
+        // by angle — either way, a curtain of identical numbers is the failure.
+        #expect(Set(offsets).count > 1)
+        #expect(offsets.allSatisfy { $0 <= zero }, "no column may lean into the wind")
+    }
+
+    /// The drop is a teardrop whose point *trails*, so it has to swing away from
+    /// the direction of travel. Zero wind must still draw exactly as it did
+    /// before there was any.
+    @Test("a drop leans into its path, and only when there is a wind")
+    func dropSlant() {
+        let zero: CGFloat = 0
+        #expect(RainCurtain.slant(shear: 0, distance: 100) == zero)
+        #expect(
+            RainCurtain.slant(shear: -30, distance: 100) < zero,
+            "leftward wind tips it clockwise"
+        )
+        #expect(RainCurtain.slant(shear: 30, distance: 100) > zero)
+        // A slope again: the same slant whatever the scene is scaled to.
+        #expect(
+            abs(RainCurtain.slant(shear: -30, distance: 100)
+                - RainCurtain.slant(shear: -60, distance: 200)) < 0.0001
+        )
+        #expect(
+            RainCurtain.slant(shear: -30, distance: 0) == zero,
+            "a zero fall has no direction"
+        )
+    }
+
+    /// The widened spawn band is what stops the upwind edge opening into a wedge
+    /// of clear water as the band deepens. It widens on the upwind side only —
+    /// the side the drops come *from*.
+    @Test("the spawn band widens upwind, and only when there is a wind")
+    func originRangeWidensUpwind() {
+        let edge: CGFloat = 100
+        let drift: CGFloat = 40
+        let widened: CGFloat = 140
+
+        let still = RainCurtain.originRange(halfWidth: edge, shear: 0)
+        #expect(still.lowerBound == -edge)
+        #expect(still.upperBound == edge)
+
+        let leftward = RainCurtain.originRange(halfWidth: edge, shear: -drift)
+        #expect(leftward.lowerBound == -edge, "downwind edge is untouched")
+        #expect(leftward.upperBound == widened, "and the band reaches off-screen upwind")
+
+        let rightward = RainCurtain.originRange(halfWidth: edge, shear: drift)
+        #expect(rightward.lowerBound == -widened)
+        #expect(rightward.upperBound == edge)
+
+        // Either way it is the screen plus the drift, never more.
+        let shears: [CGFloat] = [-drift, 0, drift]
+        for shear in shears {
+            let range = RainCurtain.originRange(halfWidth: edge, shear: shear)
+            let span = range.upperBound - range.lowerBound
+            #expect(abs(span - (2 * edge + abs(shear))) < 0.0001)
+        }
+    }
+
     /// **Rain does not fall into still water.** Without the froth the band is a
     /// few discrete tracks hanging in clear water, which draws the drops and not
     /// the water. It is priced off the same coverage rule and the same bubble as
@@ -976,7 +1113,7 @@ struct TankParticleDriverTests {
     private func rainSettings(_ size: CGSize) -> RainCurtain.Settings {
         RainCurtain.Settings(
             dropCount: 12, aerationCount: 40, distance: size.height / 3,
-            duration: 2, sceneSize: size
+            shear: -size.height / 10, duration: 2, sceneSize: size
         )
     }
 

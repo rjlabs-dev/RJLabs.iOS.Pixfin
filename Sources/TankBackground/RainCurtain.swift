@@ -33,6 +33,14 @@ import SpriteKit
 /// because the count is small — coverage settles on roughly a dozen. The count
 /// is still computed by the renderer's shared coverage rule rather than picked
 /// here, so this layer sits under the same budget as every other one.
+///
+/// **The drops fall slanted, and that is what makes the band a squall rather
+/// than a shower.** Dead-vertical rain is the one thing no weather does, and it
+/// was what this layer drew until the wind was added. The slant arrives as
+/// `Settings.shear` — solved by the renderer, so it rides the same ramps as the
+/// pace and the count and blows out to vertical under Reduce Motion — and
+/// costs the column nothing, because the wake is deposited wherever the drop
+/// was when it shed each bubble.
 @MainActor
 final class RainCurtain {
 
@@ -48,6 +56,10 @@ final class RainCurtain {
         var aerationCount: Int
         /// How far a drop falls, in points.
         var distance: CGFloat
+        /// How far the wind carries a drop sideways over that whole fall, in
+        /// points, signed — negative is leftward. Solved by the renderer from
+        /// `distance`, so the slant angle is the same on a phone and an iPad.
+        var shear: CGFloat
         /// How long that fall takes.
         var duration: TimeInterval
         var sceneSize: CGSize
@@ -57,6 +69,17 @@ final class RainCurtain {
     /// fall's duration, so the column's *spacing* stays the same whether the
     /// rain is falling fast or slowly.
     static let bubblesPerFall = 34
+
+    /// How much each drop's slant is allowed to differ from the tick's, as a
+    /// fraction of it.
+    ///
+    /// Wind is not a ruler. Every column on the identical angle reads as a
+    /// printed hatch — the same failure the ragged `.marineSnow` floc and the
+    /// random-start rotations exist to avoid — and the fix is the same one: a
+    /// small per-particle spread, applied once at build rather than animated.
+    /// Kept small on purpose; past about a quarter the columns visibly cross
+    /// each other, which is turbulence rather than wind.
+    static let shearVariation: CGFloat = 0.15
 
     /// Steps per bubble when reconstructing a drop's column at build time, in
     /// `preRollTrail`. One would do; two gives the placement headroom.
@@ -158,6 +181,34 @@ final class RainCurtain {
         return 1 - u * u * (3 - 2 * u)
     }
 
+    /// The angle to draw a drop at, given its slant and its fall.
+    ///
+    /// The bulb points up at zero rotation and the point trails, so the tip has
+    /// to end up opposite the direction of travel — `(shear, -distance)` — which
+    /// puts it along `(-shear, distance)` and lands on this. Zero shear returns
+    /// zero, so an unsheared curtain draws exactly as it always did.
+    static func slant(shear: CGFloat, distance: CGFloat) -> CGFloat {
+        guard distance > 0 else { return 0 }
+        return atan2(shear, distance)
+    }
+
+    /// Where a drop with this slant may start, so the wind has somewhere to blow
+    /// it in *from*.
+    ///
+    /// A drop starting at `x` ends at `x + shear`, so covering the visible width
+    /// at **every** depth means starting somewhere in the union of the windows
+    /// each depth needs — which is the screen widened by the shear, entirely on
+    /// the upwind side. Without it the upwind edge opens into a widening wedge
+    /// of clear water as the band deepens, and the downwind edge doubles up.
+    ///
+    /// The overspill is off-screen at both ends and costs nothing to draw; what
+    /// it costs is *density*, since only `width` of the widened band is ever
+    /// visible. The renderer buys the extra columns back — see the visible-share
+    /// correction in `applyFallingBand`.
+    static func originRange(halfWidth: CGFloat, shear: CGFloat) -> ClosedRange<CGFloat> {
+        (-halfWidth - max(0, shear))...(halfWidth - min(0, shear))
+    }
+
     /// Name carried by every drop node, so the layer is identifiable from the
     /// outside without reaching into this type — the scene graph is the honest
     /// thing for a test to assert against.
@@ -165,6 +216,20 @@ final class RainCurtain {
 
     /// The aeration emitter's name, for the same reason.
     static let aerationNodeName = "rain-aeration"
+
+    /// The name of the child that carries a drop's wind offset.
+    ///
+    /// The offset lives on its own node rather than being folded into the drop's
+    /// x, because the two are owned by different clocks: the *base* x is picked
+    /// once per cycle by `respawn`, while the *offset* is recomputed every frame
+    /// by `step`. Splitting them lets each write the coordinate it owns and
+    /// nothing else — the alternative is a base shared mutably between two
+    /// escaping closures, which is the same value in a more fragile place.
+    ///
+    /// It carries no rotation, so the wake it holds still emits its bubbles
+    /// straight up: a bubble rises out of water that is not itself moving
+    /// sideways, whatever the weather is doing to the drop that shed it.
+    static let dropBodyName = "rain-drop-body"
 
     private var drops: [SKNode] = []
     private var aeration: SKEmitterNode?
@@ -250,11 +315,32 @@ final class RainCurtain {
             node.name = Self.dropNodeName
             node.zPosition = -1
 
+            // This drop's own slant, jittered off the tick's so the curtain is
+            // not a set of parallel rules.
+            let shear = s.shear * CGFloat.random(
+                in: (1 - Self.shearVariation)...(1 + Self.shearVariation)
+            )
+
+            // The wind offset lives here; the base x lives on `node`. See
+            // `dropBodyName` for why they are two nodes rather than one.
+            let body = SKNode()
+            body.name = Self.dropBodyName
+            node.addChild(body)
+
             let bulb = SKSpriteNode(texture: ParticleEmitterFactory.raindropBulbTexture)
             bulb.color = tint
             bulb.colorBlendFactor = 1
             bulb.alpha = Self.dropAlpha
-            node.addChild(bulb)
+            // Lean the drop into its path. The bulb is a teardrop drawn point-up,
+            // and the point is the *trailing* end — blunt end forward is what a
+            // decelerating drop presents — so the tip has to swing away from the
+            // direction of travel rather than toward it.
+            //
+            // Set once, not per frame: because the shear is applied in proportion
+            // to the distance fallen, the path is a straight line and the angle
+            // never changes over the fall.
+            bulb.zRotation = Self.slant(shear: shear, distance: s.distance)
+            body.addChild(bulb)
 
             let trail = ParticleEmitterFactory.make(kind: .rainstrike)
             trail.targetNode = scene            // the whole mechanism
@@ -262,13 +348,15 @@ final class RainCurtain {
             // the drop's own opacity, so a dissipating drop sheds less.
             trail.particleLifetime = CGFloat(s.duration) * Self.bubblePersistence
             trail.particleLifetimeRange = trail.particleLifetime * 0.15
-            node.addChild(trail)
+            body.addChild(trail)
 
             // Spread the drops evenly through the *cycle* rather than randomly,
             // so a dozen of them never bunch into one shower and leave the rest
-            // of the band empty. Only the horizontal position is random.
+            // of the band empty. Only the horizontal position and the slant's
+            // jitter are random; the phase is not.
             let phase = (CGFloat(index) + 0.5) / CGFloat(s.dropCount)
-            node.position = CGPoint(x: .random(in: -halfWidth...halfWidth), y: top)
+            let origin = Self.originRange(halfWidth: halfWidth, shear: shear)
+            node.position = CGPoint(x: .random(in: origin), y: top)
 
             // One custom action drives position, opacity and shedding together
             // from a single normalized clock, rather than three parallel actions
@@ -277,8 +365,16 @@ final class RainCurtain {
             // at a constant rate.
             let baseRate = CGFloat(Self.bubblesPerFall) / CGFloat(s.duration)
             let distance = s.distance
-            let step: (SKNode, CGFloat) -> Void = { [weak bulb, weak trail] node, t in
-                node.position.y = top - distance * Self.descent(t)
+            let step: (SKNode, CGFloat) -> Void = { [weak body, weak bulb, weak trail] node, t in
+                // One `descent` drives both axes, which is what makes the path a
+                // straight line rather than a hook: the drop is braked *along*
+                // its slant rather than in y alone. It is also the physically
+                // right answer — drag scales a velocity without turning it — and
+                // it is why the wake slants for free, since `targetNode` deposits
+                // each bubble wherever the emitter was when it was born.
+                let fallen = Self.descent(t)
+                node.position.y = top - distance * fallen
+                body?.position.x = shear * fallen
                 let alpha = Self.opacity(t)
                 bulb?.alpha = Self.dropAlpha * alpha
                 // A drop that is dissipating sheds less. Ties the column's own
@@ -309,7 +405,7 @@ final class RainCurtain {
             // Only x is reset — the cycle sets y from its own clock, and the drop
             // is already invisible by the time this runs.
             let respawn = SKAction.run { [weak node] in
-                node?.position.x = .random(in: -halfWidth...halfWidth)
+                node?.position.x = .random(in: origin)
             }
             node.run(.sequence([
                 first, respawn, .repeatForever(.sequence([cycle, respawn])),
@@ -338,8 +434,8 @@ final class RainCurtain {
     /// drop through its partial fall instead, re-running the same `step` closure
     /// the live action does and advancing the emitter between positions. The
     /// column comes out bunched near the drop and sparser toward the surface for
-    /// free, because `descent` and `opacity` are doing the same work they do
-    /// live.
+    /// free — and *slanted*, since `step` is also what carries the wind — because
+    /// `descent` and `opacity` are doing the same work they do live.
     ///
     /// No bubble expires during the walk: a wake bubble lives
     /// `bubblePersistence` × the fall, which is longer than the whole fall, let

@@ -144,6 +144,16 @@ public enum StaticParticleMetrics {
     /// Ceiling on rain columns, matching `RainCurtain`'s.
     public static let maxRainColumns = 24
 
+    /// How far the wind carries a drop over its fall, as a fraction of the fall.
+    /// `TankParticleDriver`'s, for the same reason as the coverage pair above —
+    /// a card whose rain hangs vertical over water whose rain slants is a card
+    /// that visibly is not the tank it claims to be.
+    ///
+    /// Reduce Motion has no bearing on it here, as it has none on anything in
+    /// this file: a photograph has no vection to suppress, and unsheared rain on
+    /// a still card would just be the wrong picture.
+    public static let rainShearFraction: CGFloat = -0.3
+
     /// Opacity the live curtain's drop peaks at. It is drawn as a plain sprite
     /// at scale 1 rather than as a particle, so it takes neither the wake's
     /// scale nor its alpha ramp.
@@ -426,11 +436,25 @@ extension StaticParticleField.Spec {
         let columnInk = rainDropInkUnit
             + CGFloat(StaticParticleMetrics.rainBubblesPerFall) * bubbleInk
 
+        let travel = size.height * travelFraction
+        // The wind, read off the same fraction the live curtain uses, so the
+        // card's slant is the tank's slant. Positive `shear` blows right; the
+        // shipped value is negative, matching every coherent flow in the app.
+        let shear = travel * StaticParticleMetrics.rainShearFraction
+            * CGFloat(max(0, min(1, rampProgress)))
+        // Sheared columns start across a band wider than the card — the same
+        // widening the live curtain does, and bought back the same way, or the
+        // card would render its rain proportionally thinner than the screen it
+        // is a photograph of.
+        let visibleShare = size.width / max(size.width + abs(shear), 1)
         let columns = Self.count(
-            coverage * strip / max(columnInk, 0.0001),
+            coverage * strip / max(columnInk, 0.0001) / visibleShare,
             cap: StaticParticleMetrics.maxRainColumns
         )
-        let travel = size.height * travelFraction
+        // The drop leans into its path, exactly as the live one does. Negated
+        // against `RainCurtain.slant` because this canvas has y running *down*,
+        // so the same on-screen tilt is the opposite sign.
+        let slant = -atan2(shear, travel)
 
         // The froth first, so the tracks read as sitting in the churn rather
         // than behind it.
@@ -447,8 +471,12 @@ extension StaticParticleField.Spec {
             draw(wake, at: position, into: context, rng: &rng)
         }
 
+        // Where a column may start, so the wind has somewhere to blow it in from.
+        // `RainCurtain.originRange`'s union, in this canvas's 0-based x.
+        let originLow = -max(0, shear)
+        let originHigh = size.width - min(0, shear)
         for _ in 0..<columns {
-            let x = CGFloat.random(in: 0...size.width, using: &rng)
+            let x = CGFloat.random(in: originLow...originHigh, using: &rng)
             // How far this drop has got. Uniform, because at any instant the
             // pool's drops are spread through their fall.
             let depth = CGFloat.random(in: 0.15...1.0, using: &rng) * travel
@@ -459,15 +487,21 @@ extension StaticParticleField.Spec {
                 let t = CGFloat(step) / CGFloat(max(1, shed))
                 let y = depth * (1 - t * t)
                 let jitter = CGFloat.random(in: -2...2, using: &rng)
-                draw(wake, at: CGPoint(x: x + jitter, y: y), into: context, rng: &rng)
+                // A bubble sits where the drop was when it shed it, so the whole
+                // column leans by however far the wind had carried it by that
+                // depth. Same proportionality the live curtain applies, which is
+                // what keeps the track straight rather than curved.
+                let drift = shear * y / max(travel, 1)
+                draw(wake, at: CGPoint(x: x + drift + jitter, y: y), into: context, rng: &rng)
             }
             draw(
                 drop,
-                at: CGPoint(x: x, y: depth),
+                at: CGPoint(x: x + shear * depth / max(travel, 1), y: depth),
                 into: context,
                 rng: &rng,
                 forcedScale: 1,
-                forcedAlpha: StaticParticleMetrics.rainDropAlpha
+                forcedAlpha: StaticParticleMetrics.rainDropAlpha,
+                forcedRotation: slant
             )
         }
     }
@@ -480,7 +514,8 @@ extension StaticParticleField.Spec {
         into context: GraphicsContext,
         rng: inout SplitMix64,
         forcedScale: CGFloat? = nil,
-        forcedAlpha: Double? = nil
+        forcedAlpha: Double? = nil,
+        forcedRotation: CGFloat? = nil
     ) {
         let s = forcedScale ?? max(0, scale + scaleRange * CGFloat.random(in: -0.5...0.5, using: &rng))
         guard s > 0 else { return }
@@ -494,7 +529,10 @@ extension StaticParticleField.Spec {
         var g = context
         g.opacity = forcedAlpha ?? alpha(using: &rng)
         g.translateBy(x: position.x, y: position.y)
-        let rotation = baseRotation + rotationRange * CGFloat.random(in: -0.5...0.5, using: &rng)
+        // The jitter is drawn whether or not it is used, so a forced angle cannot
+        // shift the seeded scatter of everything drawn after this particle.
+        let jitter = baseRotation + rotationRange * CGFloat.random(in: -0.5...0.5, using: &rng)
+        let rotation = forcedRotation ?? jitter
         if rotation != 0 { g.rotate(by: .radians(Double(rotation))) }
         g.draw(variant.image, in: CGRect(x: -w / 2, y: -h / 2, width: w, height: h))
     }
