@@ -165,14 +165,56 @@ struct TankNavigationStackFeatureTests {
     /// This is also the only channel once a species offers more than one morph:
     /// the credit says a morph is free, never which one, and a subscriber
     /// applies one with no credit existing at all.
-    @Test("morphOffer .applied → pushes the chosen morph into the naming step")
-    func appliedMorphReachesTheNamingStep() async {
+    ///
+    /// And then the flow ends. Handing the user back to the naming screen was
+    /// the first cut: after a purchase that row reads as a receipt above a Start
+    /// tank button, asking somebody who has just paid to confirm again.
+    @Test("morphOffer .applied → records the pick and starts the tank on it")
+    func appliedMorphStartsTheTank() async {
         var initial = TankNavigationStackFeature.State()
         initial.path.append(.creatureNaming(CreatureNamingFeature.State(
             theme: .freshwater,
             journey: Self.freshwaterDrift,
-            species: Self.goldfish
+            species: Self.goldfish,
+            // The credit the purchase has just written. Without one the morph
+            // is not free and the step would confirm a canonical creature - so
+            // this also pins the ordering the live flow depends on: the service
+            // persists the credit before the sheet reports `.applied`.
+            pendingMorph: Shared(value: PendingMorph(variantID: "sarasa", transactionID: 7))
         )))
+        initial.tank.morphOffer = MorphOfferFeature.State(
+            species: Self.goldfish,
+            variants: Self.goldfishMorphs,
+            entryPoint: .creatureNaming
+        )
+        let store = Self.makeStore(initial)
+
+        await store.send(.tank(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))) {
+            // Tank closes the sheet; this feature records the pick, then
+            // confirms the naming step on the user's behalf.
+            $0.tank.morphOffer = nil
+        }
+
+        await store.finish()
+        #expect(store.state.path.isEmpty, "the purchase finishes the flow - there is nothing left to confirm")
+        #expect(store.state.tank.currentTank?.variantID == "sarasa")
+    }
+
+    /// The auto-confirm goes through the child's own `confirmTapped`, so the
+    /// guard that already refuses a blank name refuses this too - and it is the
+    /// only thing standing between a morph tap and a nameless tank, since the
+    /// user can open the sheet before typing anything.
+    @Test("morphOffer .applied with a blank name → records the pick, starts nothing")
+    func appliedMorphWithoutANameStaysPut() async {
+        var naming = CreatureNamingFeature.State(
+            theme: .freshwater,
+            journey: Self.freshwaterDrift,
+            species: Self.goldfish,
+            pendingMorph: Shared(value: PendingMorph(variantID: "sarasa", transactionID: 7))
+        )
+        naming.creatureName = ""
+        var initial = TankNavigationStackFeature.State()
+        initial.path.append(.creatureNaming(naming))
         initial.tank.morphOffer = MorphOfferFeature.State(
             species: Self.goldfish,
             variants: Self.goldfishMorphs,
@@ -182,15 +224,15 @@ struct TankNavigationStackFeatureTests {
         let namingID = store.state.path.ids[0]
 
         await store.send(.tank(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))) {
-            // Tank closes the sheet; this feature records the pick.
             $0.tank.morphOffer = nil
-            $0.path[id: namingID, case: \.creatureNaming]?.reduce(chosenVariantID: "sarasa")
         }
 
-        #expect(
-            store.state.path[id: namingID, case: \.creatureNaming]?.chosenVariantID == "sarasa"
-        )
         await store.finish()
+        #expect(store.state.path.count == 1, "no name, no tank - the user stays where they are")
+        #expect(
+            store.state.path[id: namingID, case: \.creatureNaming]?.chosenVariantID == "sarasa",
+            "the morph they paid for is still recorded, waiting on a name"
+        )
     }
 
     // MARK: - Journey step

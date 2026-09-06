@@ -192,13 +192,32 @@ public struct TankNavigationStackFeature {
                 return .none
 
             // The sheet reports which morph was confirmed, and during the
-            // CREATION flow the naming step is the one that has to remember it -
-            // the tank is not created until Confirm. Pushed in through the
-            // child's own `reduce(...)` rather than written directly, per the
-            // parent-to-child rule.
+            // CREATION flow that ENDS the flow: the pick is pushed into the
+            // naming step and the step is confirmed for the user, so the tank
+            // starts on the same tap that chose the creature.
             //
-            // Seen here rather than delegated onward by Tank because this
-            // feature scopes Tank, so the sheet's action passes through it.
+            // Returning them to the naming screen was the first cut and it read
+            // as a receipt - a row saying "Included" above a Start tank button,
+            // asking someone who had just paid to confirm a second time. The
+            // sheet's CTA there says "Raise this one", which is a start action
+            // rather than a selection, so finishing the flow is what makes that
+            // copy true. It applies to a subscriber's free apply as well, since
+            // one button landing on two different outcomes is the thing that
+            // stops a control being predictable.
+            //
+            // It goes through the child's `confirmTapped` rather than calling
+            // `confirmNewTank` from here, which buys three things: the name is
+            // trimmed and clamped by the very code path a tapped Start tank
+            // uses, `theme_picker_confirmed` still fires so the funnel keeps its
+            // terminal step, and the empty-name case needs no handling - that
+            // guard already exists, so someone who cleared the field stays on
+            // the screen with their morph recorded rather than starting a tank
+            // with no name.
+            //
+            // The pick is pushed in through the child's own `reduce(...)` rather
+            // than written directly, per the parent-to-child rule. Seen here
+            // rather than delegated onward by Tank because this feature scopes
+            // Tank, so the sheet's action passes through it.
             //
             // Tank sees the same action first and handles the OTHER surface -
             // the Colors capsule on a running tank, where the morph is written
@@ -206,10 +225,16 @@ public struct TankNavigationStackFeature {
             // this path is empty, because a tank cannot be started while one is
             // running, and mid-creation there is no active tank to write to.
             case let .tank(.morphOffer(.presented(.delegate(.applied(variantID))))):
-                guard let namingID = state.path.ids.last else { return .none }
+                guard
+                    let namingID = state.path.ids.last,
+                    state.path[id: namingID, case: \.creatureNaming] != nil
+                else { return .none }
                 state.path[id: namingID, case: \.creatureNaming]?
                     .reduce(chosenVariantID: variantID)
-                return .none
+                return .send(.path(.element(
+                    id: namingID,
+                    action: .creatureNaming(.confirmTapped)
+                )))
 
             case let .path(.element(_, action: .creatureNaming(.delegate(.confirmed(theme, journey, species, name, variantID))))):
                 state.path = StackState()
