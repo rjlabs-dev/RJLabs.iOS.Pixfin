@@ -31,11 +31,12 @@ struct SurfaceShimmerTests {
         #expect(SurfaceShimmerView.depthFraction(for: band) != nil)
     }
 
-    /// **Shallower than the band it belongs to.** The froth already fills the
-    /// whole strip; a shimmer spread through the same depth would read as a
-    /// second froth layer rather than as the water's top edge.
-    @Test("the disturbance is shallower than the band that causes it")
-    func depthIsShallowerThanTheBand() throws {
+    /// **It reaches as far as the weather does, and no further.** The first cut
+    /// stopped at 42% of the band and was invisible on device: the tank's water
+    /// is full-bleed under the chrome, so a shallow band hides behind the status
+    /// bar and the pill row rather than sitting on water anyone can see.
+    @Test("the disturbance reaches the whole band and never past it")
+    func depthMatchesTheBand() throws {
         let travel = 1.0 / 3.0
         let band = ParticleConfig(
             kind: .rainstrike,
@@ -43,7 +44,29 @@ struct SurfaceShimmerTests {
         )
         let depth = try #require(SurfaceShimmerView.depthFraction(for: band))
         #expect(depth > 0)
-        #expect(depth < travel, "the surface must not fill the whole strip")
+        #expect(depth <= travel, "the surface cannot be disturbed below the rain")
+    }
+
+    /// The reason the first cut failed, written down as arithmetic so it cannot
+    /// quietly come back: on a 6.9" tank the chrome covers the first ~122 pt of
+    /// full-bleed water, and a field that puts most of itself above that line is
+    /// a field nobody sees.
+    @Test("most of the field lands on water the chrome does not cover")
+    func fieldClearsTheChrome() throws {
+        let scene = 956.0
+        let chrome = 122.0
+        let band = ParticleConfig(
+            kind: .rainstrike,
+            motion: .fallingBand(travelFraction: 1.0 / 3.0, rampProgress: 1.0)
+        )
+        let depth = try #require(SurfaceShimmerView.depthFraction(for: band)) * scene
+        let visible = (0..<SurfaceShimmerView.glintCount)
+            .map { SurfaceShimmerView.glint($0, width: 390, depth: depth) }
+            .filter { $0.y > chrome }
+        #expect(
+            visible.count * 2 > SurfaceShimmerView.glintCount,
+            "only \(visible.count) of \(SurfaceShimmerView.glintCount) glints clear the chrome"
+        )
     }
 
     /// A zero-deep band has no surface to break, and a `nil` here is what stops

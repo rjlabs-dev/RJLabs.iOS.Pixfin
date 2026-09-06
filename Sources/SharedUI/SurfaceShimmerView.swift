@@ -47,11 +47,20 @@ public struct SurfaceShimmerView: View {
     /// How far the disturbance reaches, as a share of the band the weather falls
     /// through.
     ///
-    /// **Deliberately shallower than the band.** The froth already fills the
-    /// whole strip, so a shimmer spread through the same depth would read as a
-    /// second froth layer rather than as the water's top edge — and the top edge
-    /// is the thing being drawn.
-    public static let bandShare = 0.42
+    /// **It fills the band, and the first cut at 0.42 was invisible on device
+    /// for a reason no amount of amplitude would have fixed.** The tank's water
+    /// is full-bleed under the chrome, so the top of the scene is not the top of
+    /// the *visible* water: measured off a 6.9" capture, the status bar, the
+    /// creature's name, the pill row and the day line together cover the first
+    /// ~122 pt. A 134 pt shimmer put 91% of itself behind them and left an 11 pt
+    /// sliver at the dimmest end of its own depth falloff.
+    ///
+    /// Filling the band instead puts about half the field on open water. The
+    /// rationale it replaces — *stay shallower than the froth or the two read as
+    /// one layer* — turned out not to bind: the froth is small round bubbles and
+    /// this is wide flat dashes, so they read as different substances at the same
+    /// depth, exactly as the wakes and the froth already do.
+    public static let bandShare = 1.0
 
     /// The depth this scene's shimmer wants, or `nil` where the scene has no
     /// weather falling into it.
@@ -73,7 +82,7 @@ public struct SurfaceShimmerView: View {
     /// Small: they are individually near-invisible and read collectively, and
     /// every one is a `Canvas` fill on a layer that may be redrawn 30 times a
     /// second behind a SpriteKit scene that is already drawing a rain curtain.
-    static let glintCount = 34
+    static let glintCount = 44
 
     /// Base oscillations per second, before each glint's own rate multiplier.
     ///
@@ -85,17 +94,30 @@ public struct SurfaceShimmerView: View {
     static let baseRate = 0.8
 
     /// Peak opacity of a single glint.
-    static let peakOpacity = 0.30
+    static let peakOpacity = 0.5
 
     /// How much brighter the very top edge gets. Drawn as one gradient band
     /// rather than more glints: the entry line is continuous — the surface is
     /// being hit everywhere at once — where the glints are the discrete
     /// reflections scattered under it.
-    static let bandOpacity = 0.16
+    static let bandOpacity = 0.22
 
-    /// How sharply the field dies with depth. Above 1, so it clusters at the
-    /// surface rather than spreading evenly through the band it is given.
-    static let depthFalloff = 1.6
+    /// How sharply the field dies with depth.
+    ///
+    /// Linear. It was 1.6 — a curve steep enough that a glint halfway down kept
+    /// only a third of its brightness — which stacked with the old shallow band
+    /// to put everything that was lit behind the chrome. The surface emphasis
+    /// now comes from `positionWeight` alone, which is the honest place for it:
+    /// one knob decides where the glints are, another how bright, and two curves
+    /// multiplying each other is how the first cut got so dark so fast.
+    static let depthFalloff = 1.0
+
+    /// How the glints distribute through the band, as an exponent on a uniform
+    /// draw. Above 1 pushes them toward the surface.
+    ///
+    /// Gentle, and it used to be 2.0. Squaring put half the field in the top
+    /// quarter of the band, which is precisely the quarter the chrome sits over.
+    static let positionWeight = 1.3
 
     /// Cool near-white — the colour of light broken on water, one step off the
     /// pure white that would read as paint.
@@ -105,10 +127,6 @@ public struct SurfaceShimmerView: View {
         Canvas { context, size in
             let depth = size.height * depthFraction
             guard depth > 0, size.width > 0 else { return }
-
-            // Additive, so this is light on the water rather than a wash over
-            // it. The same reason the eyeshine and bioluminescence emitters are.
-            context.blendMode = .plusLighter
 
             // The entry line: brightest exactly at the surface, gone by the
             // bottom of the disturbance. It breathes as a whole and slowly,
@@ -146,6 +164,15 @@ public struct SurfaceShimmerView: View {
                 )
             }
         }
+        // **Additive against the water, and it has to be applied out here.**
+        // Setting `blendMode` on the `GraphicsContext` instead — which is what
+        // the first cut did — blends each glint against the `Canvas`'s own
+        // backing, which is transparent, so `.plusLighter` reduced to "draw the
+        // source" and the layer composited onto the gradient as a plain
+        // source-over wash. On bright Light-mode water that is close to nothing.
+        // As a view modifier it blends against the siblings under it in the
+        // ZStack, which is the gradient, which is what was wanted.
+        .blendMode(.plusLighter)
         .accessibilityHidden(true)
     }
 
@@ -184,11 +211,13 @@ public struct SurfaceShimmerView: View {
     static func glint(_ index: Int, width: Double, depth: Double) -> Glint {
         let i = Double(index)
         let x = Self.golden(i, 0.618_033_988_75, offset: 0.13) * width
-        // Squared so the field clusters at the surface: the disturbance is
-        // *entering* here, and an even spread through the band would read as a
-        // second froth layer rather than as the water's top edge.
+        // Weighted toward the surface, because the disturbance is *entering*
+        // there — but only gently. A steeper weight piles the field into the top
+        // quarter of the band, which on the tank is the quarter the chrome
+        // covers, so the emphasis has to stay mild enough to leave glints on
+        // water the user can actually see.
         let t = Self.golden(i, 0.754_877_666_25, offset: 0.41)
-        let y = t * t * depth
+        let y = pow(t, Self.positionWeight) * depth
         let long = Self.golden(i, 0.569_840_290_99, offset: 0.77)
 
         return Glint(
@@ -197,9 +226,12 @@ public struct SurfaceShimmerView: View {
             // Wide and flat: a specular highlight on water is a stretched
             // reflection, and a round one is the plain dot every procedural
             // texture in this app is written to avoid.
-            width: 9 + long * 13,
-            height: 1.6 + long * 1.4,
-            depthFade: pow(max(0, 1 - t * t), Self.depthFalloff),
+            // Large enough to out-read the froth they sit among: those are
+            // small round bubbles, and a dash that is not clearly longer and
+            // brighter just joins them.
+            width: 16 + long * 22,
+            height: 2.4 + long * 2.6,
+            depthFade: pow(max(0, 1 - pow(t, Self.positionWeight)), Self.depthFalloff),
             rate: 0.6 + long * 1.0,
             phase: Self.golden(i, 0.381_966_011_25, offset: 0.29)
         )
