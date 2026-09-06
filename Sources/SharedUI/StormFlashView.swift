@@ -89,7 +89,10 @@ public struct StormFlashView: View {
     /// where a ramp starts to read as a step. The shimmer beside it keeps 30 Hz:
     /// it breathes at under 1 Hz and gains nothing from the extra work, so the
     /// two run their own clocks rather than sharing the faster one.
-    static let tickInterval = 1.0 / 60.0
+    /// `public` because the backdrop that mounts this view lives in another
+    /// target and has to build its `TimelineView` schedule from it. The rest of
+    /// these constants stay internal — the tests reach them with `@testable`.
+    public static let tickInterval = 1.0 / 60.0
 
     /// How bright the water gets at the surface, at the peak of a strike.
     static let peakOpacity = 0.18
