@@ -297,11 +297,29 @@ public struct MorphOfferFeature {
                 state.paywall = PaywallFeature.State(entryPoint: .morphOffer)
                 return .none
 
-            // Only the paywall closes. This sheet stays, and the row behind it
-            // now reads as included: `morphIsFree` derives from the entitlement
-            // slice, so a purchase reaches it with nothing to plumb.
-            case .paywall(.presented(.delegate(.subscribed))),
-                 .paywall(.presented(.delegate(.dismissed))):
+            // Subscribing IS the yes, so it lands where the Buy button lands:
+            // the morph is applied and the sheet closes on it.
+            //
+            // Closing only the paywall was the first cut, and it left someone
+            // who had just paid $29.99 looking at a CTA reading "Raise this
+            // one", asked to confirm the thing they had subscribed for - the
+            // same receipt-shaped step the naming step used to have after a
+            // $0.99 purchase. It is also the only honest reading of the tap:
+            // the line they followed to the paywall says premium makes *this*
+            // morph free, and the sheet they came from holds one creature.
+            //
+            // Safe on the entitlement, which the naming step's own
+            // `confirmedVariantID` guard reads before it will pass a morph
+            // through: the subscription service publishes to the shared slice
+            // inside `purchase(plan:)`, so it is already premium by the time the
+            // paywall's response action, and then this, run.
+            case .paywall(.presented(.delegate(.subscribed))):
+                state.paywall = nil
+                return .send(.delegate(.applied(variantID: state.selectedVariantID)))
+
+            // Backing out is not a yes. Only the paywall closes, and the sheet
+            // is left standing for them to decide on.
+            case .paywall(.presented(.delegate(.dismissed))):
                 state.paywall = nil
                 return .none
 
@@ -640,14 +658,36 @@ struct MorphOfferScreenContent: View {
                     store.send(.subscribeTapped)
                 } label: {
                     Text("MorphOffer.Upsell", bundle: .module)
-                        .font(.footnote)
+                        // A step up from the footnote it started as, and the
+                        // reason is that it is not a footnote: it names the one
+                        // way to make the charge above it go away. At 13pt in
+                        // the sheet's smallest size it read as small print
+                        // under a price, which is the one thing it must not be.
+                        // Semibold rather than another size step, so it gains
+                        // presence without starting to compete with the filled
+                        // capsule above it.
+                        .font(.subheadline.weight(.semibold))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
+                        // Inside the label, so it is hit region as well as
+                        // breathing room - at 12 the row clears the 44pt
+                        // minimum target that bare text does not.
+                        .padding(.vertical, 12)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                // Outside the label, so this half is dead space rather than
+                // target. It has to be: the gap sits directly under the primary
+                // CTA, and a hit region reaching up into it would turn a tap
+                // that fell short of Buy into an unasked-for paywall.
+                //
+                // The sheet's rhythm is 28 between groups and 12 within one, and
+                // this line was reading as the second - a caption belonging to
+                // the button. It is its own control, so it wants to sit nearer
+                // the group boundary, but not on it: what it says is about the
+                // price on the button above.
+                .padding(.top, 8)
                 // Accent-tinted rather than secondary, because it is now a
                 // control and has to look like one - the same text in grey
                 // reads as a caption nobody taps.

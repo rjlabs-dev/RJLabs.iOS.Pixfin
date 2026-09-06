@@ -554,17 +554,40 @@ struct MorphOfferFeatureTests {
         ))])
     }
 
-    /// Subscribing closes only the paywall. The offer sheet stays, and its CTA
-    /// flips to the free form because `morphIsFree` reads the entitlement slice.
-    @Test("subscribing closes the paywall and leaves the offer sheet standing")
-    func subscribingLeavesTheOfferSheetOpen() async {
+    /// Subscribing is the yes, so it lands where Buy lands: the morph applies
+    /// and both screens close. Returning them to the sheet with its CTA flipped
+    /// to the free form asks somebody who has just paid for a year to confirm
+    /// the thing they paid for.
+    @Test("subscribing applies the morph and closes the sheet")
+    func subscribingAppliesTheMorph() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, credit) = Self.makeStore(recorder: recorder)
+
+        await store.send(.subscribeTapped) {
+            $0.paywall = PaywallFeature.State(entryPoint: .morphOffer)
+        }
+        await store.send(.paywall(.presented(.delegate(.subscribed(.lifetime))))) {
+            $0.paywall = nil
+        }
+        await store.receive(\.delegate.applied, "shubunkin")
+        await store.finish()
+
+        // Premium pays for itself - no consumable was bought and no credit
+        // written, so a credit they were already holding would survive a lapse.
+        #expect(credit.wrappedValue == nil)
+    }
+
+    /// Backing out of the paywall is not a yes. Only the paywall closes; the
+    /// sheet is left standing for them to decide on.
+    @Test("dismissing the paywall leaves the offer sheet standing")
+    func dismissingThePaywallLeavesTheOfferSheetOpen() async {
         let recorder = RecordingAnalyticsProvider()
         let (store, _) = Self.makeStore(recorder: recorder)
 
         await store.send(.subscribeTapped) {
             $0.paywall = PaywallFeature.State(entryPoint: .morphOffer)
         }
-        await store.send(.paywall(.presented(.delegate(.subscribed)))) {
+        await store.send(.paywall(.presented(.delegate(.dismissed)))) {
             $0.paywall = nil
         }
         await store.finish()
