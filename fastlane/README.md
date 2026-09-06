@@ -63,6 +63,14 @@ Render framed landing-page screenshots into the rjlabs.app repo and commit them 
 
 Upload App Store metadata + screenshots for the MARKETING_VERSION in Shared.xcconfig
 
+### ios web_store_links
+
+```sh
+[bundle exec] fastlane ios web_store_links
+```
+
+Refresh the App Store links the landing pages use, from what the store serves now
+
 ### ios listing
 
 ```sh

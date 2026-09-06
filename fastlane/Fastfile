@@ -650,6 +650,83 @@ platform :ios do
     end
 
     UI.success("📝 #{version} metadata uploaded for #{languages.length} locale(s)")
+
+    # The localized app names just uploaded are what Apple builds each storefront's
+    # canonical URL slug from, and the landing pages link those URLs. Refresh them
+    # here so the two cannot drift apart unnoticed. See the lane for why this may
+    # need a second run after the version is actually released.
+    web_store_links(skip_missing: true, web: options[:web], push: options[:push])
+  end
+
+  desc "Refresh the App Store links the landing pages use, from what the store serves now"
+  lane :web_store_links do |options|
+    # A rename moves the slug under us. Each localized landing page links its own
+    # storefront at the canonical URL - /de/app/pixfin-aquarium-haustier/id..., not
+    # the shorter /us/app/id... form, which is a 301 - and Apple builds that slug
+    # from the localized app name. Change the name in App Store Connect and eight
+    # committed URLs quietly become redirects.
+    #
+    # Nothing breaks when that happens: Apple redirects on the id, so old links keep
+    # working. But linking canonically was the whole point, so this re-resolves every
+    # storefront and rewrites the table, then rebuilds the nine pages and llms.txt
+    # that embed it.
+    #
+    #   fastlane web_store_links              # refresh, rebuild, commit
+    #   fastlane web_store_links push:true    # ...and push (deploys the site)
+    #
+    # WHEN TO RUN IT. `metadata` calls this after every upload, which covers the
+    # ordinary case. It does NOT cover the moment a rename takes effect: an app name
+    # changes on the store when the version is *released*, not when deliver uploads
+    # it, so a run straight after upload records the name that is still live. That is
+    # correct, just not yet what you meant. Run it again once the version is out.
+    # It is idempotent and writes nothing when nothing moved.
+    root = project_root(BUILD_NUMBER_XCCONFIG)
+    web_repo = File.expand_path(
+      options[:web] || ENV["PIXFIN_WEB_REPO"] || File.join(root, "..", "RJLabs.Web.RJLabs")
+    )
+    script = File.join(web_repo, "tools", "pixfin", "refresh-store-links.mjs")
+
+    unless Dir.exist?(File.join(web_repo, ".git")) && File.exist?(script)
+      message = "No web checkout with tools/pixfin at #{web_repo} - pass web:/path/to/RJLabs.Web.RJLabs or set PIXFIN_WEB_REPO."
+      UI.user_error!(message) unless options[:skip_missing]
+      UI.important("Skipping App Store link refresh. #{message}")
+      next
+    end
+
+    # The script resolves each storefront, rewrites tools/pixfin/store-links.json and
+    # re-runs the page build itself, so the table and the pages are never committed
+    # apart. It exits non-zero on a storefront that has genuinely gone away.
+    sh("node", script)
+
+    # store-links.json and the files that embed it. Deliberately NOT the whole of
+    # public/apps/pixfin, which would sweep in screenshots that `web_screenshots` owns
+    # and may have left uncommitted.
+    paths = [
+      "tools/pixfin/store-links.json",
+      "public/llms.txt",
+      "public/apps/pixfin/index.html",
+      "public/apps/pixfin/*/index.html",
+    ]
+    sh("git", "-C", web_repo, "add", "--", *paths)
+    staged = sh("git", "-C", web_repo, "diff", "--cached", "--name-only", "--", *paths, log: false).strip
+
+    if staged.empty?
+      UI.success("🔗 App Store links already current - nothing to commit")
+      next
+    end
+
+    # Says what happened rather than why. This lane runs on every metadata upload
+    # and most runs are not renames, so a message asserting one would be wrong more
+    # often than right; the diff shows which storefront moved.
+    sh("git", "-C", web_repo, "commit", "-m", "Refresh the App Store links from the live storefronts", "--", *paths)
+    UI.success("🔗 Committed #{staged.lines.length} file(s) to #{web_repo}")
+
+    if options[:push]
+      sh("git", "-C", web_repo, "push")
+      UI.success("🚀 Pushed - Netlify will redeploy rjlabs.app")
+    else
+      UI.important("Not pushed. Review it, then `git -C #{web_repo} push` (or re-run with push:true).")
+    end
   end
 
   desc "Capture, compose and ship everything the captures feed: App Store frames, the landing pages, then the upload"
