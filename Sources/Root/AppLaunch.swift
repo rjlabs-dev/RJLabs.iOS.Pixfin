@@ -169,8 +169,24 @@ public enum AppLaunch {
                 // and the suite is isolated from whatever the simulator remembers.
                 $0.subscriptionService = MockSubscriptionServiceFreeTier()
             }
+            // Same argument, same reason, for the morph consumable. The real service
+            // reconciles from `Transaction.unfinished`, which lives in the simulator rather
+            // than in any container this app can reset - so a morph bought by hand in a dev
+            // run would replay into an unrelated test as a free credit. Mocked whether or not
+            // a flag is set; the flag only picks which mock.
+            if UITestLaunchArgument.failingMorphPriceMock.isEnabled {
+                $0.morphPurchaseService = MockMorphPurchaseService(error: StoreKitUnavailable())
+            } else {
+                // Grants in-process, so the offer's purchase path runs end to end with no
+                // payment sheet - and no StoreKit configuration file in the loop.
+                $0.morphPurchaseService = MockMorphPurchaseService()
+            }
         }
     }
+
+    /// Stands in for whatever StoreKit would have thrown when a price cannot be fetched. The
+    /// sheet only reads that a fetch failed, never why, so a bare marker is the whole contract.
+    private struct StoreKitUnavailable: Error {}
 
     /// XCUITest state overrides. Every UI-test launch starts from a clean slate: all persisted
     /// `@Shared` slices are wiped to their defaults (`resetPersistedSharedState`) so nothing leaks
@@ -226,6 +242,13 @@ public enum AppLaunch {
         }
         if UITestLaunchArgument.premiumEntitlement.isEnabled {
             Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }
+        }
+        // An unspent morph credit, as a completed purchase leaves one. `variantID` is nil on
+        // purpose: a credit says one morph is free and never which one, so seeding a specific
+        // variety would be a state the app itself never writes.
+        if UITestLaunchArgument.morphCreditInHand.isEnabled {
+            Shared<PendingMorph?>(wrappedValue: nil, .pendingMorph)
+                .withLock { $0 = PendingMorph(variantID: nil, transactionID: 1) }
         }
         seedScreenshotStateIfRequested()
         seedVideoStateIfRequested()

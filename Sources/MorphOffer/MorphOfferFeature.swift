@@ -508,6 +508,12 @@ public struct MorphOfferView: View {
             ScrollView {
                 MorphOfferScreenContent(store: store)
             }
+            // On the ScrollView rather than the NavigationStack around it. An
+            // identifier on a bare container propagates down and overwrites
+            // every descendant leaf's - which would have collapsed the buy,
+            // upsell and dismiss ids into this one and left them unqueryable.
+            // A scroll view is a real element and holds its own.
+            .accessibilityIdentifier(AccessibilityID.MorphOffer.root)
             .background(.background)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -515,7 +521,6 @@ public struct MorphOfferView: View {
                 }
             }
         }
-        .accessibilityIdentifier(AccessibilityID.MorphOffer.root)
         .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
         .sheet(item: $store.scope(\.paywall, action: \.paywall)) { paywallStore in
             PaywallView(store: paywallStore)

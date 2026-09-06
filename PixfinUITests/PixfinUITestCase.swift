@@ -31,8 +31,12 @@ class PixfinUITestCase: XCTestCase {
     /// paywall error path); `cancelledPurchase` cancels every purchase; `recoveryPurchase`
     /// cancels yearly purchases but completes monthly purchases (the recovery offer);
     /// `failingProductLoad` starts free with a mock whose price fetch fails
-    /// once then recovers (the paywall retry path); `seedActiveTank` seats a fresh active tank;
-    /// `seedWaterLog` mocks the hydration history; `unseenChangelog` records an old changelog
+    /// once then recovers (the paywall retry path); `failingMorphPrice` does the same for the
+    /// colour-morph sheet, except its fetch keeps failing, so the CTA stays on its retry;
+    /// `seedActiveTank` seats a fresh active tank;
+    /// `seedWaterLog` mocks the hydration history; `morphCredit` seeds an unspent morph credit,
+    /// reaching the state a purchase leaves behind without going through one;
+    /// `unseenChangelog` records an old changelog
     /// version so the What's New row badges; `emptyGallery` skips the dev gallery seed
     /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch);
     /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized, surfacing the
@@ -45,8 +49,10 @@ class PixfinUITestCase: XCTestCase {
                 restorePremium: Bool = false, failingPurchase: Bool = false,
                 cancelledPurchase: Bool = false, recoveryPurchase: Bool = false,
                 failingProductLoad: Bool = false,
+                failingMorphPrice: Bool = false,
                 seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
-                seedWaterLog: Bool = false, emptyGallery: Bool = false,
+                seedWaterLog: Bool = false, morphCredit: Bool = false,
+                emptyGallery: Bool = false,
                 unseenChangelog: Bool = false,
                 seedNearCompleteTank: Bool = false, nearCompleteTankOrdinal: Int = 1,
                 denyPermissions: Bool = false,
@@ -83,6 +89,9 @@ class PixfinUITestCase: XCTestCase {
         if failingProductLoad {
             arguments += UITestLaunchArgument.failingProductLoadSubscriptionMock.launchArguments
         }
+        if failingMorphPrice {
+            arguments += UITestLaunchArgument.failingMorphPriceMock.launchArguments
+        }
         if seedActiveTank {
             arguments += UITestLaunchArgument.seedActiveTank.launchArguments
         }
@@ -91,6 +100,9 @@ class PixfinUITestCase: XCTestCase {
         }
         if seedWaterLog {
             arguments += UITestLaunchArgument.seedWaterLog.launchArguments
+        }
+        if morphCredit {
+            arguments += UITestLaunchArgument.morphCreditInHand.launchArguments
         }
         // Record a version below the whole catalog, so the What's New row badges. The reset
         // leaves it empty, which deliberately means "nothing is new", so the badge is otherwise

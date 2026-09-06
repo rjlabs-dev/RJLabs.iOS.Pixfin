@@ -109,6 +109,21 @@ public enum UITestLaunchArgument: String {
     /// control appears, the tap reloads the prices, the control disappears).
     case failingProductLoadSubscriptionMock = "uitest-failing-product-load-subscription-mock"
 
+    /// Start free with an in-process morph mock whose price fetch always throws - for the offer
+    /// sheet's price-load failure path (the CTA becomes a retry, with a line saying why).
+    ///
+    /// The morph service is mocked on **every** UI-test launch, flag or no flag, for the reason
+    /// the subscription service is: the real one reconciles from `Transaction.unfinished`, which
+    /// lives in the *simulator* rather than the app container, so no reset this app performs can
+    /// reach it and a morph bought by hand in a dev run would hand a free credit to an unrelated
+    /// test. This flag only picks *which* mock.
+    case failingMorphPriceMock = "uitest-failing-morph-price-mock"
+
+    /// Seed an unspent morph credit, so the offer sheet opens already free and its CTA reads as
+    /// an apply rather than a purchase. Reaches the state a completed purchase leaves behind
+    /// without going through one.
+    case morphCreditInHand = "uitest-morph-credit-in-hand"
+
     /// Make the DEBUG permission mocks report permissions as denied, surfacing the
     /// denied-permission UI: Stats' "Connect Apple Health" prompt and Settings' "Not connected" /
     /// "Disabled" rows. The mocks read this flag's raw key from `UserDefaults.standard` (the launch
