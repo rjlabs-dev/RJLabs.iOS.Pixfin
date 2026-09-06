@@ -6,6 +6,7 @@ import ComposableArchitecture
 import CreatureSimulation
 import Foundation
 import Models
+import MorphOffer
 import Paywall
 import Progression
 import SharedUI
@@ -63,8 +64,244 @@ struct TankFeatureTests {
         await store.finish()
 
         #expect(store.state.currentTank?.variantID == "shubunkin")
-        #expect(store.state.currentTank?.morphTransactionID == 42)
+        #expect(store.state.currentTank?.purchasedMorphs == ["shubunkin": 42])
         #expect(committed.value == [42])
+    }
+
+    /// A subscriber's morph costs nothing, so no transaction is stamped and
+    /// nothing is committed - and an unspent credit they happen to be holding
+    /// from before they subscribed survives for if they ever lapse.
+    @Test("a subscriber's tank carries the morph but spends no credit")
+    func premiumTankSpendsNoCredit() async {
+        let committed = LockIsolated<[UInt64]>([])
+        let store = Self.makeStore(
+            currentTank: nil,
+            lifetimeTanksStarted: 0,
+            pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
+            morphPurchaseService: RecordingMorphPurchaseService(committed: committed)
+        ) {
+            $0.$entitlement.withLock { $0 = .lifetime }
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.newTankConfirmed(
+            theme: .freshwater,
+            journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
+            species: Self.goldfish,
+            name: "Goldie",
+            variantID: "shubunkin"
+        ))
+        await store.finish()
+
+        #expect(store.state.currentTank?.variantID == "shubunkin", "they still get the morph")
+        #expect(store.state.currentTank?.purchasedMorphs.isEmpty == true, "nothing paid for it")
+        #expect(committed.value.isEmpty)
+        #expect(store.state.pendingMorph?.transactionID == 42, "the credit is untouched")
+    }
+
+    // MARK: Mid-tank apply (the Colors capsule)
+
+    /// The whole reason the capsule exists. The naming step opens once per tank
+    /// against a tank that runs about a fortnight, so before this a mis-tapped
+    /// Continue cost two weeks with no way back.
+    @Test("the capsule opens the sheet on a running tank, for that tank's species")
+    func capsuleOpensTheSheet() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            recorder: recorder,
+            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        #expect(store.state.morphOffers.count == 2)
+        #expect(store.state.showsMorphCapsule)
+
+        await store.send(.morphCapsuleTapped)
+        #expect(store.state.morphOffer?.species.id == "goldfish")
+        #expect(store.state.morphOffer?.variants == Self.goldfishMorphs)
+        // The funnel's whole question is whether this surface converts better
+        // than the one that opens once a fortnight, which one merged count
+        // cannot answer.
+        #expect(store.state.morphOffer?.entryPoint == .tank)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.contains { command in
+            if case let .track(event) = command { return event.id == .morphCapsuleTapped }
+            return false
+        })
+    }
+
+    /// A morph is pigment, so applying one to a creature that is already
+    /// swimming costs a sprite swap. Mid-tank abandonment is what the rules
+    /// forbid; mutating a live tank is what the rename has always done.
+    @Test("applying a morph mid-tank writes it to the live tank and spends the credit")
+    func midTankApplyWritesAndCommits() async {
+        let committed = LockIsolated<[UInt64]>([])
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
+            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
+            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.send(.morphCapsuleTapped)
+        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))
+        await store.finish()
+
+        #expect(store.state.currentTank?.variantID == "sarasa")
+        #expect(store.state.currentTank?.purchasedMorphs == ["sarasa": 42])
+        #expect(committed.value == [42], "the credit is closed only once the tank carries it")
+        #expect(store.state.morphOffer == nil)
+        // The capsule's word stays "Colors" - it names the action, not the fish -
+        // but VoiceOver now has a morph to announce.
+        #expect(store.state.capsuleHasAppliedMorph)
+        #expect(store.state.capsuleVariant?.id == "sarasa")
+    }
+
+    /// $0.99 buys ONE morph, so a second variety is a second purchase - and the
+    /// tank has to remember both, or a third tap would bill for something the
+    /// user already owns.
+    @Test("a second variety is a second purchase, and the first stays owned")
+    func secondVarietyIsASecondPurchase() async {
+        let committed = LockIsolated<[UInt64]>([])
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(
+                variantID: "shubunkin",
+                purchasedMorphs: ["shubunkin": 42]
+            ),
+            // The credit a fresh purchase of sarasa has just written.
+            pendingMorph: PendingMorph(variantID: "sarasa", transactionID: 99),
+            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
+            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.send(.morphCapsuleTapped)
+        // The sheet prices per selection, so it has to be told which varieties
+        // are already bought: a free user's credit is spent and gone by the
+        // time they come back, and nothing else on the sheet remembers.
+        #expect(store.state.morphOffer?.ownedVariantIDs == ["shubunkin"])
+        // And it opens on the morph the creature is actually wearing, not on
+        // whichever happens to be first in the catalog.
+        #expect(store.state.morphOffer?.selectedVariantID == "shubunkin")
+
+        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))
+        await store.finish()
+
+        #expect(store.state.currentTank?.variantID == "sarasa")
+        #expect(
+            store.state.currentTank?.purchasedMorphs == ["shubunkin": 42, "sarasa": 99],
+            "both stay owned - going back to shubunkin must not bill a third time"
+        )
+        #expect(committed.value == [99])
+    }
+
+    /// The other half of that rule, and what keeps it fair: re-selecting a
+    /// variety this tank has already bought costs nothing. Paying twice for the
+    /// same thing is not something an undo may cost.
+    @Test("going back to a morph already bought for this tank spends nothing")
+    func reselectingAnOwnedMorphIsFree() async {
+        let committed = LockIsolated<[UInt64]>([])
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(
+                variantID: "sarasa",
+                purchasedMorphs: ["shubunkin": 42, "sarasa": 99]
+            ),
+            pendingMorph: PendingMorph(variantID: "marble", transactionID: 7),
+            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
+            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.send(.morphCapsuleTapped)
+        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "shubunkin")))))
+        await store.finish()
+
+        #expect(store.state.currentTank?.variantID == "shubunkin")
+        #expect(store.state.currentTank?.purchasedMorphs == ["shubunkin": 42, "sarasa": 99])
+        #expect(committed.value.isEmpty)
+        #expect(store.state.pendingMorph?.transactionID == 7, "the unrelated credit is untouched")
+    }
+
+    /// Premium is free on every tank, on its own account rather than through a
+    /// credit - so a subscriber switching costs nothing and touches nothing.
+    @Test("a subscriber applying a morph mid-tank stamps no transaction")
+    func midTankApplyForSubscriberStampsNothing() async {
+        let committed = LockIsolated<[UInt64]>([])
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
+            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
+            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
+        ) {
+            $0.$entitlement.withLock { $0 = .lifetime }
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.send(.morphCapsuleTapped)
+        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "shubunkin")))))
+        await store.finish()
+
+        #expect(store.state.currentTank?.variantID == "shubunkin")
+        #expect(store.state.currentTank?.purchasedMorphs.isEmpty == true)
+        #expect(committed.value.isEmpty)
+        #expect(store.state.pendingMorph?.transactionID == 42, "the credit is waiting if they lapse")
+    }
+
+    /// The one bound the user asked for: changeable at any time *until the tank
+    /// completes*. After that the record is frozen and re-colouring it would be
+    /// revisionism - the creature's earlier stages, its share cards and its
+    /// gallery entry all happened to a different fish.
+    @Test("a completed tank shows no capsule and refuses a morph")
+    func completedTankRefusesAMorph() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        #expect(!store.state.showsMorphCapsule, "the offers resolve; the capsule does not show")
+
+        await store.send(.morphCapsuleTapped)
+        #expect(store.state.morphOffer == nil)
+
+        // And even reached some other way, the write is refused.
+        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))
+        await store.finish()
+        #expect(store.state.currentTank?.variantID == nil)
+    }
+
+    /// The creation flow reaches the same delegate, and must fall straight
+    /// through: there the pick belongs to the naming step, and the completed
+    /// tank still on screen behind it is not the one being coloured.
+    @Test("an applied morph never lands on a tank of another species")
+    func applyIgnoresAMismatchedSpecies() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
+        ) {
+            $0.morphOffer = MorphOfferFeature.State(
+                species: Self.betta,
+                variants: [CreatureVariant(id: "marble", speciesID: "betta")],
+                entryPoint: .creatureNaming
+            )
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "marble")))))
+        await store.finish()
+
+        #expect(store.state.currentTank?.variantID == nil)
+        #expect(store.state.morphOffer == nil)
     }
 
     /// A declined offer must not stamp a live credit's transaction onto a
@@ -90,7 +327,7 @@ struct TankFeatureTests {
         await store.finish()
 
         #expect(store.state.currentTank?.variantID == nil)
-        #expect(store.state.currentTank?.morphTransactionID == nil)
+        #expect(store.state.currentTank?.purchasedMorphs.isEmpty == true)
         #expect(committed.value.isEmpty, "the credit is still unspent and must survive")
         #expect(store.state.pendingMorph != nil)
     }
@@ -102,7 +339,10 @@ struct TankFeatureTests {
     func archivalCarriesTheMorphForward() async {
         let clock = TestClock()
         let store = Self.makeStore(
-            currentTank: Self.activeTank(variantID: "shubunkin", morphTransactionID: 42),
+            currentTank: Self.activeTank(
+                variantID: "shubunkin",
+                purchasedMorphs: ["shubunkin": 42]
+            ),
             lifetimeTanksStarted: 2,
             hydrationRepository: MockHydrationRepository(),
             notificationsService: PassthroughNotificationsService(),
@@ -113,7 +353,7 @@ struct TankFeatureTests {
         await store.send(.progression(.delegate(.tankCompleted)))
 
         #expect(store.state.galleryRecords.first?.variantID == "shubunkin")
-        #expect(store.state.galleryRecords.first?.morphTransactionID == 42)
+        #expect(store.state.galleryRecords.first?.purchasedMorphs == ["shubunkin": 42])
 
         await store.send(.reduceMotionChanged(true))
         await clock.advance(by: StageTransition.duration)
@@ -2307,6 +2547,25 @@ extension TankFeatureTests {
         symbolPlaceholder: "fish.fill"
     )
 
+    /// A second species, for the one guard that has to distinguish them: the
+    /// sheet is presented for one creature, and writing another's morph id onto
+    /// this tank would resolve to no art at all.
+    fileprivate static let betta = Species(
+        id: "betta",
+        theme: .freshwater,
+        scientificName: "Betta splendens",
+        conservationStatus: .vulnerable,
+        growthStages: goldfish.growthStages,
+        symbolPlaceholder: "fish.fill"
+    )
+
+    /// The shipped shape: a species offers more than one morph, so the sheet
+    /// carries a selector and a switch is a real thing to test.
+    fileprivate static let goldfishMorphs = [
+        CreatureVariant(id: "shubunkin", speciesID: "goldfish"),
+        CreatureVariant(id: "sarasa", speciesID: "goldfish"),
+    ]
+
     fileprivate static let tankID = UUID(uuidString: "11111111-0000-0000-0000-000000000001")!
 
     /// `journeyID` defaults to the empty string a pre-journey persisted tank
@@ -2322,7 +2581,7 @@ extension TankFeatureTests {
         dailyWaterLogCap: Int? = nil,
         completedAt: Date? = nil,
         variantID: String? = nil,
-        morphTransactionID: UInt64? = nil
+        purchasedMorphs: [String: UInt64] = [:]
     ) -> Tank {
         Tank(
             id: tankID,
@@ -2336,7 +2595,7 @@ extension TankFeatureTests {
             decorPlacements: [],
             completedAt: completedAt,
             variantID: variantID,
-            morphTransactionID: morphTransactionID
+            purchasedMorphs: purchasedMorphs
         )
     }
 
@@ -2551,6 +2810,11 @@ extension TankFeatureTests {
         // Unimplemented by default: only a tank carrying a morph should ever
         // reach it, so any other test touching it is the finding.
         morphPurchaseService: any MorphPurchaseService & Sendable = UnimplementedMorphPurchaseService(),
+        // Empty by default rather than the bundled catalog, mirroring the naming
+        // step's own harness: with nothing on offer `.onLoad` populates no
+        // offers and no capsule, so every pre-existing assertion here stays
+        // about tanks. The morph tests pass their own roster.
+        variantRepository: any VariantRepository & Sendable = StubVariantRepository(),
         continuousClock: any Clock<Duration> = ImmediateClock(),
         recorder: RecordingAnalyticsProvider? = nil,
         // Applied after the shared slices are built, for the handful of tests that need a
@@ -2584,6 +2848,7 @@ extension TankFeatureTests {
             $0.ambientAudioService  = ambientAudioService
             $0.soundEffectService   = soundEffectService
             $0.morphPurchaseService = morphPurchaseService
+            $0.variantRepository    = variantRepository
             $0.speciesRepository    = UnimplementedSpeciesRepository()
             // Journey is passed in explicitly via `.newTankConfirmed` (post
             // Journey-Picker step), so tank creation doesn't need this — but the
@@ -2613,6 +2878,19 @@ extension TankFeatureTests {
 
 /// Records which transactions were committed, so a test can assert the credit
 /// was closed exactly once and only for a tank that actually carries a morph.
+/// Scriptable morph roster.
+///
+/// Empty by default, so a test that says nothing about morphs gets a tank with
+/// no capsule on it - the shape every pre-existing assertion here was written
+/// against, and the one a premium species has for real.
+private struct StubVariantRepository: VariantRepository {
+    var variants: [CreatureVariant] = []
+    func allVariants() -> [CreatureVariant] { variants }
+    func variants(forSpeciesID id: String) -> [CreatureVariant] {
+        variants.filter { $0.speciesID == id }
+    }
+}
+
 private struct RecordingMorphPurchaseService: MorphPurchaseService {
     let committed: LockIsolated<[UInt64]>
 

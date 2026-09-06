@@ -4,6 +4,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import Paywall
 import Sharing
 import SharedUI
 import Testing
@@ -17,6 +18,10 @@ struct MorphOfferFeatureTests {
 
     private static let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
     private static let shubunkin = CreatureVariant(id: "shubunkin", speciesID: "goldfish")
+    private static let sarasa = CreatureVariant(id: "sarasa", speciesID: "goldfish")
+    /// The shipped shape: a species offers more than one morph, so the sheet
+    /// carries a selector and the first entry is what it opens on.
+    private static let goldfishMorphs = [shubunkin, sarasa]
 
     private static let price = MorphProductInfo(
         displayPrice: "$0.99",
@@ -26,7 +31,12 @@ struct MorphOfferFeatureTests {
 
     private static func makeStore(
         service: StubMorphPurchase = StubMorphPurchase(),
+        variants: [CreatureVariant] = goldfishMorphs,
         credit: PendingMorph? = nil,
+        entitlement: Entitlement = .notSubscribed,
+        entryPoint: MorphOfferEntryPoint = .creatureNaming,
+        ownedVariantIDs: Set<String> = [],
+        selecting appliedVariantID: String? = nil,
         recorder: RecordingAnalyticsProvider
     ) -> (TestStoreOf<MorphOfferFeature>, Shared<PendingMorph?>) {
         let shared = Shared<PendingMorph?>(value: credit)
@@ -35,8 +45,12 @@ struct MorphOfferFeatureTests {
         let store = TestStore(
             initialState: MorphOfferFeature.State(
                 species: goldfish,
-                variant: shubunkin,
-                pendingMorph: shared
+                variants: variants,
+                entryPoint: entryPoint,
+                ownedVariantIDs: ownedVariantIDs,
+                selecting: appliedVariantID,
+                pendingMorph: shared,
+                entitlement: Shared(value: entitlement)
             )
         ) {
             MorphOfferFeature()
@@ -66,7 +80,9 @@ struct MorphOfferFeatureTests {
             .track(.init(id: .morphOfferOpened, properties: [
                 .speciesId: .string("goldfish"),
                 .variantId: .string("shubunkin"),
+                .morphEntryPoint: .string("creature_naming"),
                 .hasCredit: .bool(false),
+                .isPremium: .bool(false),
             ])),
         ])
     }
@@ -110,9 +126,138 @@ struct MorphOfferFeatureTests {
             .track(.init(id: .morphOfferOpened, properties: [
                 .speciesId: .string("goldfish"),
                 .variantId: .string("shubunkin"),
+                .morphEntryPoint: .string("creature_naming"),
                 .hasCredit: .bool(true),
+                .isPremium: .bool(false),
             ])),
         ])
+    }
+
+    // MARK: - Choice
+
+    /// The selector is the whole reason a species may carry more than one
+    /// morph, so what it selects has to reach the charge, the credit and the
+    /// delegate alike - not just the sprite on screen.
+    @Test("the selected morph is the one bought, credited and applied")
+    func selectingAMorphChangesWhatIsBought() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, credit) = Self.makeStore(recorder: recorder)
+
+        await store.send(.onLoad)
+        await store.receive(\.productResponse.success) { $0.productInfo = Self.price }
+
+        #expect(store.state.variant.id == "shubunkin", "the sheet opens on the first entry")
+        await store.send(.variantSelected("sarasa")) { $0.selectedVariantID = "sarasa" }
+        #expect(store.state.variant.id == "sarasa")
+
+        await store.send(.buyTapped) { $0.isPurchasing = true }
+        await store.receive(\.purchaseResponse.success) {
+            $0.isPurchasing = false
+            $0.$pendingMorph.withLock { $0 = PendingMorph(variantID: "sarasa", transactionID: 42) }
+        }
+        await store.receive(\.delegate.applied, "sarasa")
+
+        await store.finish()
+        #expect(credit.wrappedValue?.variantID == "sarasa")
+
+        let recorded = await recorder.commands
+        #expect(recorded.contains(.track(.init(
+            id: .morphPurchaseTapped,
+            properties: [
+                .speciesId: .string("goldfish"),
+                .variantId: .string("sarasa"),
+                .morphEntryPoint: .string("creature_naming"),
+            ]
+        ))))
+        // And nothing still reports the morph the sheet merely opened on.
+        #expect(!recorded.contains { command in
+            if case let .track(event) = command, event.id != .morphOfferOpened {
+                return event.properties[.variantId] == .string("shubunkin")
+            }
+            return false
+        })
+    }
+
+    /// A picker of one is furniture, so a species with a single morph shows
+    /// none - and the sheet still works, because the selection is just the
+    /// first entry.
+    @Test("a species with one morph shows no selector")
+    func singleMorphShowsNoSelector() async {
+        let recorder = RecordingAnalyticsProvider()
+
+        let (one, _) = Self.makeStore(variants: [Self.shubunkin], recorder: recorder)
+        #expect(!one.state.showsSelector)
+        #expect(one.state.variant.id == "shubunkin")
+
+        let (two, _) = Self.makeStore(recorder: recorder)
+        #expect(two.state.showsSelector)
+    }
+
+    /// The sheet is opened from two surfaces, and the whole reason the tank's
+    /// capsule was built is the guess that it converts better than a screen
+    /// that opens once per tank. One merged count cannot report that, so every
+    /// event in the funnel names where it came from.
+    @Test("every tracked event names the surface the sheet was opened from")
+    func entryPointRidesTheWholeFunnel() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, _) = Self.makeStore(entryPoint: .tank, recorder: recorder)
+
+        await store.send(.onLoad)
+        await store.receive(\.productResponse.success) { $0.productInfo = Self.price }
+        await store.send(.keepCanonicalTapped)
+        await store.receive(\.delegate.dismissed)
+        await store.finish()
+
+        let tracked = await recorder.commands.compactMap { command -> AnalyticsEvent? in
+            if case let .track(event) = command { return event }
+            return nil
+        }
+        #expect(!tracked.isEmpty)
+        for event in tracked {
+            #expect(
+                event.properties[.morphEntryPoint] == .string("tank"),
+                "\(event.id) does not say which surface it came from"
+            )
+        }
+    }
+
+    /// Opened from a tank whose creature is already wearing a morph, the sheet
+    /// has to open on THAT one. Falling back to the first entry describes a fish
+    /// the user is not looking at, and the CTA would then re-apply the wrong
+    /// variety - which on an unowned one is a charge they did not ask for.
+    @Test("the sheet opens on the morph the creature is already wearing")
+    func opensOnTheAppliedMorph() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, _) = Self.makeStore(
+            entryPoint: .tank,
+            ownedVariantIDs: ["sarasa"],
+            selecting: "sarasa",
+            recorder: recorder
+        )
+
+        #expect(store.state.selectedVariantID == "sarasa")
+        #expect(store.state.variant.id == "sarasa")
+        #expect(store.state.morphIsFree, "and it is the one they already bought")
+        await store.finish()
+    }
+
+    /// The naming step passes nothing, and a stale id - the user backed up and
+    /// chose another species - must not leave the sheet with no selection at all.
+    @Test("with nothing applied, or something unrecognised, the sheet opens on the first")
+    func fallsBackToTheFirstEntry() async {
+        let recorder = RecordingAnalyticsProvider()
+
+        let (naming, _) = Self.makeStore(recorder: recorder)
+        #expect(naming.state.selectedVariantID == "shubunkin")
+
+        let (stale, _) = Self.makeStore(
+            entryPoint: .tank,
+            selecting: "cambodian",
+            recorder: recorder
+        )
+        #expect(stale.state.selectedVariantID == "shubunkin")
+        await naming.finish()
+        await stale.finish()
     }
 
     // MARK: - Purchase
@@ -133,7 +278,7 @@ struct MorphOfferFeatureTests {
             // be accounted for wherever they land.
             $0.$pendingMorph.withLock { $0 = PendingMorph(variantID: "shubunkin", transactionID: 42) }
         }
-        await store.receive(\.delegate.dismissed)
+        await store.receive(\.delegate.applied, "shubunkin")
 
         await store.finish()
         #expect(credit.wrappedValue?.transactionID == 42)
@@ -144,6 +289,7 @@ struct MorphOfferFeatureTests {
             properties: [
                 .speciesId: .string("goldfish"),
                 .variantId: .string("shubunkin"),
+                .morphEntryPoint: .string("creature_naming"),
                 .revenue:   .decimal(0.99),
                 .currency:  .string("USD"),
             ]
@@ -168,7 +314,11 @@ struct MorphOfferFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded.contains(.track(.init(
             id: .morphPurchaseCancelled,
-            properties: [.speciesId: .string("goldfish"), .variantId: .string("shubunkin")]
+            properties: [
+                .speciesId: .string("goldfish"),
+                .variantId: .string("shubunkin"),
+                .morphEntryPoint: .string("creature_naming"),
+            ]
         ))))
     }
 
@@ -200,7 +350,11 @@ struct MorphOfferFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded.contains(.track(.init(
             id: .morphPurchasePending,
-            properties: [.speciesId: .string("goldfish"), .variantId: .string("shubunkin")]
+            properties: [
+                .speciesId: .string("goldfish"),
+                .variantId: .string("shubunkin"),
+                .morphEntryPoint: .string("creature_naming"),
+            ]
         ))))
     }
 
@@ -230,6 +384,7 @@ struct MorphOfferFeatureTests {
             properties: [
                 .speciesId: .string("goldfish"),
                 .variantId: .string("shubunkin"),
+                .morphEntryPoint: .string("creature_naming"),
                 .errorCode: .string(SubscriptionError.analyticsCode(for: SubscriptionError.unknown)),
             ]
         ))))
@@ -249,7 +404,7 @@ struct MorphOfferFeatureTests {
         )
 
         await store.send(.buyTapped)
-        await store.receive(\.delegate.dismissed)
+        await store.receive(\.delegate.applied, "shubunkin")
 
         await store.finish()
         let recorded = await recorder.commands
@@ -258,6 +413,161 @@ struct MorphOfferFeatureTests {
             if case let .track(event) = command { return event.id == .morphPurchaseTapped }
             return false
         })
+    }
+
+    /// $0.99 buys ONE morph, so freeness moves with the selector: the variety
+    /// this tank already bought applies for nothing, and the one beside it is a
+    /// second purchase. Read as a per-tank flag instead, the sheet hands out
+    /// every other variety free after the first sale.
+    @Test("a morph already bought applies free; the one beside it still charges")
+    func freenessFollowsTheSelection() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, credit) = Self.makeStore(
+            entryPoint: .tank,
+            ownedVariantIDs: ["shubunkin"],
+            recorder: recorder
+        )
+
+        // A price is still fetched, because a selection that costs money is one
+        // tap away - skipping it would leave the Buy button with nothing to draw.
+        await store.send(.onLoad)
+        await store.receive(\.productResponse.success) { $0.productInfo = Self.price }
+        #expect(store.state.morphIsFree, "the sheet opens on the owned one")
+        #expect(!store.state.showsPremiumUpsell)
+
+        await store.send(.variantSelected("sarasa")) { $0.selectedVariantID = "sarasa" }
+        #expect(!store.state.morphIsFree, "a different variety is a second purchase")
+        #expect(store.state.showsPremiumUpsell)
+
+        await store.send(.variantSelected("shubunkin")) { $0.selectedVariantID = "shubunkin" }
+        await store.send(.buyTapped)
+        await store.receive(\.delegate.applied, "shubunkin")
+        await store.finish()
+
+        #expect(credit.wrappedValue == nil, "re-selecting an owned morph buys nothing")
+        let recorded = await recorder.commands
+        #expect(!recorded.contains { command in
+            if case let .track(event) = command {
+                return [.morphPurchaseTapped, .morphPurchaseSucceeded].contains(event.id)
+            }
+            return false
+        })
+    }
+
+    // MARK: - Premium
+
+    /// A subscriber is never charged for a morph - it is part of what premium
+    /// buys - so the sheet fetches no price and the CTA applies rather than
+    /// sells.
+    @Test("a subscriber is not charged and no price is fetched")
+    func subscriberIsNotCharged() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, credit) = Self.makeStore(
+            // A product fetch here would throw and fail the test.
+            service: StubMorphPurchase(productResult: .failure(StubError.boom)),
+            entitlement: .lifetime,
+            recorder: recorder
+        )
+
+        await store.send(.onLoad)
+        #expect(store.state.morphIsFree)
+        #expect(store.state.productInfo == nil)
+        // And no upsell: telling a subscriber to subscribe is noise.
+        #expect(!store.state.showsPremiumUpsell)
+
+        await store.send(.buyTapped)
+        await store.receive(\.delegate.applied, "shubunkin")
+        await store.finish()
+
+        // Nothing was bought, and no credit was created or spent.
+        #expect(credit.wrappedValue == nil)
+        let recorded = await recorder.commands
+        #expect(!recorded.contains { command in
+            if case let .track(event) = command {
+                return [.morphPurchaseTapped, .morphPurchaseSucceeded].contains(event.id)
+            }
+            return false
+        })
+    }
+
+    /// Someone who subscribed while holding an unspent credit keeps it. They
+    /// did not use it, and it is waiting if they ever lapse.
+    @Test("a subscriber's unspent credit is left untouched")
+    func subscriberDoesNotSpendACredit() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, credit) = Self.makeStore(
+            credit: PendingMorph(variantID: "shubunkin", transactionID: 42),
+            entitlement: .lifetime,
+            recorder: recorder
+        )
+
+        await store.send(.buyTapped)
+        await store.receive(\.delegate.applied, "shubunkin")
+        await store.finish()
+
+        #expect(credit.wrappedValue?.transactionID == 42)
+    }
+
+    /// The one cohort the upsell is for: someone who would otherwise pay.
+    @Test("only a paying free user is told a subscription makes morphs free")
+    func upsellShownOnlyToPayingUsers() async {
+        let recorder = RecordingAnalyticsProvider()
+
+        let (paying, _) = Self.makeStore(recorder: recorder)
+        #expect(paying.state.showsPremiumUpsell)
+
+        let (subscriber, _) = Self.makeStore(entitlement: .lifetime, recorder: recorder)
+        #expect(!subscriber.state.showsPremiumUpsell)
+
+        // Holding a credit: they already paid, so the pitch would bury the
+        // thing they came here to apply.
+        let (credited, _) = Self.makeStore(
+            credit: PendingMorph(variantID: "shubunkin", transactionID: 42),
+            recorder: recorder
+        )
+        #expect(!credited.state.showsPremiumUpsell)
+    }
+
+    /// The paywall opens **over** this sheet rather than replacing it - the
+    /// creature being sold is the reason to subscribe, so it stays in view.
+    /// Same shape as the reminders sheet over the water log.
+    @Test("tapping the upsell opens the paywall over this sheet")
+    func upsellPresentsPaywallOverTheSheet() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, credit) = Self.makeStore(recorder: recorder)
+
+        await store.send(.subscribeTapped) {
+            $0.paywall = PaywallFeature.State(entryPoint: .morphOffer)
+        }
+        await store.finish()
+
+        // Nothing bought, no credit created - they went to subscribe instead.
+        #expect(credit.wrappedValue == nil)
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(
+            id: .morphUpsellTapped,
+            properties: [
+                .speciesId: .string("goldfish"),
+                .variantId: .string("shubunkin"),
+                .morphEntryPoint: .string("creature_naming"),
+            ]
+        ))])
+    }
+
+    /// Subscribing closes only the paywall. The offer sheet stays, and its CTA
+    /// flips to the free form because `morphIsFree` reads the entitlement slice.
+    @Test("subscribing closes the paywall and leaves the offer sheet standing")
+    func subscribingLeavesTheOfferSheetOpen() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, _) = Self.makeStore(recorder: recorder)
+
+        await store.send(.subscribeTapped) {
+            $0.paywall = PaywallFeature.State(entryPoint: .morphOffer)
+        }
+        await store.send(.paywall(.presented(.delegate(.subscribed)))) {
+            $0.paywall = nil
+        }
+        await store.finish()
     }
 
     // MARK: - Decline
@@ -276,7 +586,11 @@ struct MorphOfferFeatureTests {
         // is opened and closed leaves no trace at all.
         #expect(recorded == [.track(.init(
             id: .morphDeclined,
-            properties: [.speciesId: .string("goldfish"), .variantId: .string("shubunkin")]
+            properties: [
+                .speciesId: .string("goldfish"),
+                .variantId: .string("shubunkin"),
+                .morphEntryPoint: .string("creature_naming"),
+            ]
         ))])
     }
 }

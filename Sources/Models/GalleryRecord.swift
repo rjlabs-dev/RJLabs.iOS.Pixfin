@@ -82,10 +82,14 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     /// creature the user paid for is the one withholding this app cannot do.
     public let variantID: String?
 
-    /// The StoreKit transaction that paid for `variantID`, carried forward from
-    /// the tank so the morph reconcile can still recognise its own work after
-    /// the tank has been archived and replaced.
-    public let morphTransactionID: UInt64?
+    /// Every morph bought for this tank, variant id to the transaction that
+    /// paid for it - carried forward from the tank so the morph reconcile can
+    /// still recognise its own work after the tank has been archived and
+    /// replaced.
+    ///
+    /// The whole map rather than the applied one's transaction: each morph is
+    /// its own purchase, and a replay of any of them has to be recognised.
+    public let purchasedMorphs: [String: UInt64]
 
     public init(
         id: UUID = UUID(),
@@ -106,7 +110,7 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         seed: UInt64,
         dailyEffort: [DayEffort] = [],
         variantID: String? = nil,
-        morphTransactionID: UInt64? = nil
+        purchasedMorphs: [String: UInt64] = [:]
     ) {
         self.id = id
         self.tankID = tankID
@@ -126,7 +130,7 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         self.seed = seed
         self.dailyEffort = dailyEffort
         self.variantID = variantID
-        self.morphTransactionID = morphTransactionID
+        self.purchasedMorphs = purchasedMorphs
     }
 
     // MARK: Codable
@@ -156,7 +160,7 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         case seed
         case dailyEffort
         case variantID
-        case morphTransactionID
+        case purchasedMorphs
     }
 
     public init(from decoder: Decoder) throws {
@@ -181,6 +185,7 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         // Absent means the canonical creature - every record archived before
         // morphs shipped, and every creature whose owner did not buy one.
         self.variantID = try c.decodeIfPresent(String.self, forKey: .variantID)
-        self.morphTransactionID = try c.decodeIfPresent(UInt64.self, forKey: .morphTransactionID)
+        self.purchasedMorphs =
+            try c.decodeIfPresent([String: UInt64].self, forKey: .purchasedMorphs) ?? [:]
     }
 }

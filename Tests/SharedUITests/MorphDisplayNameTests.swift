@@ -56,13 +56,39 @@ struct MorphDisplayNameTests {
         }
     }
 
+    /// The provenance line is how the sheet conveys rarity without a tier, and
+    /// the three facts are what make the morph worth reading about rather than
+    /// just looking at. Both draw the raw key when absent, exactly as the name
+    /// does.
+    @Test("every bundled morph resolves a provenance line")
+    func everyMorphHasAnOrigin() {
+        for variant in BundledVariantRepository().allVariants() {
+            #expect(
+                hasLocalizedString(forKey: variant.originKey),
+                "\(variant.id): no \"\(variant.originKey)\" in SharedUI's catalog."
+            )
+        }
+    }
+
+    @Test("every bundled morph resolves all three facts")
+    func everyMorphHasThreeFacts() {
+        for variant in BundledVariantRepository().allVariants() {
+            for index in 1...CreatureVariant.factCount {
+                #expect(
+                    hasLocalizedString(forKey: variant.factKey(index)),
+                    "\(variant.id): no \"\(variant.factKey(index))\" in SharedUI's catalog."
+                )
+            }
+        }
+    }
+
     @Test("the sentinel probe reports a genuinely absent key as missing")
     func probeDetectsAMissingKey() {
         #expect(!hasLocalizedString(forKey: "Morph.not-a-morph.Name"))
     }
 
     /// A variant naming a species that is not in the catalog would silently
-    /// never be offered - `variant(forSpeciesID:)` would simply never match -
+    /// never be offered - `variants(forSpeciesID:)` would simply never match -
     /// so it would look like art that had not shipped rather than like a typo.
     @Test("every bundled morph belongs to a real species")
     func everyMorphMapsToASpecies() {
@@ -91,11 +117,30 @@ struct MorphDisplayNameTests {
         }
     }
 
-    /// At most one per species, which is what `variant(forSpeciesID:)`'s single
-    /// optional return quietly assumes. A second entry would be unreachable.
-    @Test("no species carries two morphs")
-    func atMostOneMorphPerSpecies() {
-        let ids = BundledVariantRepository().allVariants().map(\.speciesID)
+    /// Morph ids are **globally** unique, not unique per species, because
+    /// `Morph.<id>.Name` carries no species segment. Two species reusing one id
+    /// would share a name and a blurb, and the collision would look like a
+    /// translation mistake rather than a catalog one.
+    @Test("morph ids are unique across the whole catalog")
+    func morphIDsAreGloballyUnique() {
+        let ids = BundledVariantRepository().allVariants().map(\.id)
         #expect(ids.count == Set(ids).count)
+    }
+
+    /// The sheet opens on the first entry and shows a selector only when there
+    /// is a second, so a species offering exactly one morph is a real shape -
+    /// but an *offered* species with none would be a row that opens an empty
+    /// sheet. Every species named by the roster has to come back through the
+    /// lookup the offer actually uses.
+    @Test("every morph is reachable through its species' lookup")
+    func everyMorphIsReachableBySpecies() {
+        let repository = BundledVariantRepository()
+        for variant in repository.allVariants() {
+            let offered = repository.variants(forSpeciesID: variant.speciesID)
+            #expect(
+                offered.contains(variant),
+                "\(variant.id) is in the catalog but not returned for species \(variant.speciesID)."
+            )
+        }
     }
 }

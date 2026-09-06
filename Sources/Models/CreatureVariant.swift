@@ -15,6 +15,11 @@ import Foundation
 /// sprite names from `Species.assetName(_:variant:)` - so there is exactly one
 /// place a variant can be wrong.
 ///
+/// **Ids are globally unique, not unique per species.** `Morph.<id>.Name` has no
+/// species in it, so two species cannot both carry an `albino` without
+/// colliding on every string. Pick a distinct name; where a variety genuinely
+/// belongs to several animals, qualify it (`albino-guppy`).
+///
 /// `id` is kebab-case and **frozen once shipped**, for two independent reasons:
 /// it is the sprite-asset infix (`goldfish-shubunkin-mature`) and it is the
 /// segment in `Morph.<id>.Name`. That second one carries the hazard the species
@@ -43,4 +48,22 @@ public struct CreatureVariant: Hashable, Codable, Sendable, Identifiable {
     /// Localization key for the one-line description of what the morph looks
     /// like. Unlike the name this is prose and really is translated.
     public var blurbKey: String { "Morph.\(id).Blurb" }
+
+    /// Localization key for a short provenance line - where and roughly when
+    /// the variety was bred, e.g. "Bred in Tokyo, c. 1900".
+    ///
+    /// This is how the offer conveys **rarity** without a rarity tier. A morph
+    /// is rare because it is a specific cultivated variety with a history, not
+    /// because a star rating says so - and stating the history is both truer
+    /// and more interesting than any tier would be. Tiers are the first brick
+    /// of the gacha economy this app is defined against.
+    public var originKey: String { "Morph.\(id).Origin" }
+
+    /// Localization key for one of the three "did you know" facts, 1-indexed.
+    /// Mirrors the Encyclopedia's `Encyclopedia.Species.<id>.Fact<N>` shape so
+    /// the two read as the same kind of content.
+    public func factKey(_ index: Int) -> String { "Morph.\(id).Fact\(index)" }
+
+    /// How many facts every morph carries, matching the Encyclopedia's three.
+    public static let factCount = 3
 }

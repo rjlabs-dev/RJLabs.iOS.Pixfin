@@ -177,6 +177,11 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "Analytics",
+                // The upsell line presents the paywall over this sheet, the way
+                // WaterLog presents the reminders sheet over itself. `Paywall`
+                // is a leaf that depends on no feature target, so anything may
+                // present it.
+                "Paywall",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -372,6 +377,10 @@ let package = Package(
                 "WaterLog",
                 "Stats",
                 "Paywall",
+                // The morph offer is a sheet on Tank rather than on the naming
+                // step, so a purchase effect outlives the navigation-stack
+                // element that opened it.
+                "MorphOffer",
                 "CreatureSimulation",
                 "TankBackground",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
@@ -588,6 +597,7 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "AppTesting",
+                .product(name: "Sharing",         package: "swift-sharing"),
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ]
         ),
@@ -600,6 +610,7 @@ let package = Package(
                 "AppDependencies",
                 "AppTesting",
                 "Analytics",
+                "Paywall",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),

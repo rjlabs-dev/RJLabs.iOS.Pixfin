@@ -93,6 +93,46 @@ struct TankFeatureSnapshotTests {
         }
     }
 
+    /// The Colors capsule, in both of the states it has: offering a morph on a
+    /// canonical creature, and naming the one applied.
+    ///
+    /// It shares the bottom row with the water FAB, which is the constraint the
+    /// baseline is really pinning - the capsule grows with its label, and a
+    /// morph name in German is a good deal longer than "Farben".
+    @Test(arguments: SnapshotLanguage.allCases, [nil, "shubunkin"] as [String?])
+    func snapshotActiveStateMorphCapsule(language: SnapshotLanguage, variantID: String?) {
+        for theme in language.themes {
+            for device in DeviceConfig.allCases {
+                let height: CGFloat = device.width > 500 ? 1366 : 844
+                let tank = Self.activeTank(variantID: variantID)
+                let store = Self.store(currentTank: tank, morphOffers: Self.goldfishMorphs)
+                let view = ActiveTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    now: Self.fixedNow,
+                    minContentHeight: height
+                ) {
+                    ScenePlaceholder()
+                }
+                .frame(width: device.width)
+                .background(.background)
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .fixed(width: device.width, height: height),
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "morph-capsule-\(variantID ?? "offered")-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
     /// Active state with no readable steps - the same screen plus the connect
     /// prompt under the steps bar.
     ///
@@ -310,7 +350,16 @@ extension TankFeatureSnapshotTests {
 
     static let tankID = UUID(uuidString: "11111111-0000-0000-0000-000000000001")!
 
-    static func activeTank(dailyWaterLogCap: Int? = nil, completedAt: Date? = nil) -> Tank {
+    static let goldfishMorphs = [
+        CreatureVariant(id: "shubunkin", speciesID: "goldfish"),
+        CreatureVariant(id: "sarasa", speciesID: "goldfish"),
+    ]
+
+    static func activeTank(
+        dailyWaterLogCap: Int? = nil,
+        completedAt: Date? = nil,
+        variantID: String? = nil
+    ) -> Tank {
         Tank(
             id: tankID,
             startedAt: fixedNow.addingTimeInterval(-86400),
@@ -320,7 +369,8 @@ extension TankFeatureSnapshotTests {
             dailyWaterLogCap: dailyWaterLogCap,
             companionName: "Goldie",
             decorPlacements: [],
-            completedAt: completedAt
+            completedAt: completedAt,
+            variantID: variantID
         )
     }
 
@@ -359,7 +409,11 @@ extension TankFeatureSnapshotTests {
         waterLogsToday: Int = 0,
         galleryRecords: [GalleryRecord] = [],
         reduceMotion: Bool = false,
-        canReadSteps: Bool = true
+        canReadSteps: Bool = true,
+        /// Colour morphs the tank's species offers. Empty by default, so every
+        /// pre-existing baseline keeps the bottom row it was recorded with -
+        /// the capsule has its own variant below.
+        morphOffers: [CreatureVariant] = []
     ) -> StoreOf<TankFeature> {
         // Water lives in the lifetime log; seed it so the water bar renders at
         // `waterLogCount`/budget. Logs dated after the tank's start so they count
@@ -403,6 +457,7 @@ extension TankFeatureSnapshotTests {
         )
         state.reduceMotion = reduceMotion
         state.reduce(canReadSteps: canReadSteps)
+        state.morphOffers = morphOffers
         return withDependencies {
             $0.date.now = fixedNow
             $0.continuousClock = ImmediateClock()

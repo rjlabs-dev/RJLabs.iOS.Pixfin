@@ -45,13 +45,21 @@ public struct CreatureNamingFeature {
         /// the offer is shown to everyone, and whether that was right is one of
         /// the things this is meant to answer.
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
-        @Shared(.iapEntitlements) var entitlement: Entitlement
+        @Shared var entitlement: Entitlement
 
         /// The colour morph on offer for this species, or `nil` when the
         /// species has none or its art has not shipped. Re-derived on every
         /// load from `species` rather than remembered, because the user may
         /// have gone back and chosen a different creature.
-        var offer: CreatureVariant?
+        var offers: [CreatureVariant] = []
+
+        /// Which morph the user picked in the sheet, or `nil` for canonical.
+        ///
+        /// Carried here rather than derived from the credit, because a
+        /// subscriber applies a morph without any credit existing - so once a
+        /// species offers more than one, the credit cannot be the only record
+        /// of which was chosen.
+        var chosenVariantID: String?
 
         /// StoreKit's localized price for the morph. `nil` hides the row: a
         /// price that will not load is a reason not to offer, not a reason to
@@ -65,9 +73,13 @@ public struct CreatureNamingFeature {
             // Injectable so a test gets an isolated credit rather than whatever
             // the on-disk slice happens to hold - and so writing one in a test
             // cannot leak into the next.
-            pendingMorph: Shared<PendingMorph?> = Shared(wrappedValue: nil, .pendingMorph)
+            pendingMorph: Shared<PendingMorph?> = Shared(wrappedValue: nil, .pendingMorph),
+            // Injectable alongside the credit: together they decide whether the
+            // morph is free, so a test has to own both.
+            entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements)
         ) {
             self._pendingMorph = pendingMorph
+            self._entitlement = entitlement
             self.theme = theme
             self.journey = journey
             self.species = species
@@ -107,21 +119,64 @@ public struct CreatureNamingFeature {
             !creatureName.trimmingCharacters(in: .whitespaces).isEmpty
         }
 
-        /// Whether an unspent credit is in hand, making the morph free.
+        /// Whether an unspent credit is in hand.
         var hasCredit: Bool { pendingMorph != nil }
+
+        /// Whether this morph costs the user nothing.
+        ///
+        /// Two ways to get there, and they are not the same thing. A
+        /// **subscriber** gets every morph on every tank, forever - it is part
+        /// of what premium buys, so nothing is spent and no credit is touched.
+        /// A **free user** gets one because they bought a credit and have not
+        /// spent it yet.
+        var morphIsFree: Bool { entitlement.isPremium || hasCredit }
 
         /// The ordinal the tank about to be created will carry, matching what
         /// `beginNewTank` assigns.
         var tankOrdinal: Int { lifetimeTanksStarted + 1 }
 
-        /// Whether the row is on screen at all.
-        var showsMorphRow: Bool { offer != nil && (morphPrice != nil || hasCredit) }
+        // `@Shared` isn't `Hashable`, so the compiler can't synthesize
+        // `Hashable` through the wrapper - and this State has to stay Hashable
+        // because it is a `TankNavigationStackFeature.Path` element, like the
+        // three picker states before it. Hash the wrapped values (what the
+        // synthesized `==` already compares) with the rest.
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(theme)
+            hasher.combine(journey)
+            hasher.combine(species)
+            hasher.combine(creatureName)
+            hasher.combine(offers)
+            hasher.combine(chosenVariantID)
+            hasher.combine(morphPrice)
+            hasher.combine(pendingMorph)
+            hasher.combine(lifetimeTanksStarted)
+            hasher.combine(entitlement)
+        }
 
-        /// The morph this tank will actually be created with. A credit makes
-        /// the current species' morph free whatever variant the credit names,
-        /// which is what keeps it correct after the user backs up and picks a
-        /// different creature.
-        var confirmedVariantID: String? { hasCredit ? offer?.id : nil }
+        /// Whether the row is on screen at all. A price is only needed by
+        /// someone who would have to pay one.
+        var showsMorphRow: Bool { !offers.isEmpty && (morphPrice != nil || morphIsFree) }
+
+        /// The morph the row previews: whichever the user picked, else the
+        /// first on offer.
+        var previewVariant: CreatureVariant? {
+            offers.first { $0.id == chosenVariantID } ?? offers.first
+        }
+
+        /// The morph the tank is actually created with.
+        ///
+        /// Only ever one the user explicitly chose in the sheet. Being premium
+        /// makes a morph free; it does not silently pick one for them.
+        var confirmedVariantID: String? {
+            guard morphIsFree else { return nil }
+            return chosenVariantID
+        }
+
+        /// Applied when the sheet reports a confirmed morph. The parent calls
+        /// this rather than writing the field, per the parent-to-child rule.
+        public mutating func reduce(chosenVariantID: String?) {
+            self.chosenVariantID = chosenVariantID
+        }
     }
 
     public enum Action: BindableAction, Sendable {
@@ -154,7 +209,7 @@ public struct CreatureNamingFeature {
         /// would be cancelled after StoreKit had already charged. `TankFeature`
         /// owns the sheet and outlives the stack, which is the same reason a
         /// locked-theme tap presents the paywall there rather than here.
-        case morphOfferRequested(species: Species, variant: CreatureVariant)
+        case morphOfferRequested(species: Species, variants: [CreatureVariant])
     }
 
     @Dependency(\.variantRepository) var variantRepository
@@ -209,16 +264,19 @@ public struct CreatureNamingFeature {
                 // the morph catalog ship ahead of its sprites: nothing is ever
                 // offered that cannot be drawn, and the art delivery turns the
                 // offer on by itself with no code change.
-                let candidate = variantRepository.variant(forSpeciesID: state.species.id)
-                state.offer = candidate.flatMap {
-                    state.species.resolvesEveryStage(variant: $0.id) ? $0 : nil
-                }
-                guard state.offer != nil else { return .none }
-                // A credit in hand needs no price - the row reads "Included".
-                guard !state.hasCredit else {
+                state.offers = variantRepository
+                    .variants(forSpeciesID: state.species.id)
+                    .filter { state.species.resolvesEveryStage(variant: $0.id) }
+                guard !state.offers.isEmpty else { return .none }
+                // Nothing to price for someone who is not being charged - the
+                // row reads "Included" for a subscriber and for a credit alike.
+                guard !state.morphIsFree else {
                     return .send(.morphProductResponse(nil))
                 }
-                return .run { send in
+                // Captured explicitly: a `.run` body is `@Sendable`, and
+                // naming the dependency bare would capture `self` - the reducer
+                // - which is not Sendable.
+                return .run { [morphPurchaseService] send in
                     let info = try? await morphPurchaseService.product()
                     await send(.morphProductResponse(info?.displayPrice))
                 }
@@ -228,10 +286,10 @@ public struct CreatureNamingFeature {
                 return .none
 
             case .morphRowTapped:
-                guard let offer = state.offer else { return .none }
+                guard !state.offers.isEmpty else { return .none }
                 return .send(.delegate(.morphOfferRequested(
                     species: state.species,
-                    variant: offer
+                    variants: state.offers
                 )))
 
             case .confirmTapped:
@@ -283,12 +341,13 @@ public struct CreatureNamingFeature {
                 // offer has not been resolved yet. And only when the row will
                 // actually be on screen: a price that failed to load hides it,
                 // and an impression nobody saw is not one.
-                guard let offer = state.offer, price != nil || state.hasCredit else { return [] }
+                guard let offer = state.offers.first, price != nil || state.morphIsFree else { return [] }
                 return [.track(.init(
                     id: .morphOfferViewed,
                     properties: [
                         .speciesId:   .string(state.species.id),
                         .variantId:   .string(offer.id),
+                        .morphChoiceCount: .int(state.offers.count),
                         .tankOrdinal: .int(state.tankOrdinal),
                         .isPremium:   .bool(state.entitlement.isPremium),
                         .hasCredit:   .bool(state.hasCredit),
@@ -440,8 +499,11 @@ struct CreatureNamingScreenContent: View {
     /// leave without ever engaging with this.
     @ViewBuilder
     private var morphRow: some View {
-        if let offer = store.offer, store.showsMorphRow {
+        if let offer = store.previewVariant, store.showsMorphRow {
             Button {
+                // Tapping the row takes the keyboard down with it, which is
+                // what the user means by the tap anyway.
+                isNameFocused = false
                 store.send(.morphRowTapped)
             } label: {
                 HStack(spacing: 12) {
@@ -450,13 +512,23 @@ struct CreatureNamingScreenContent: View {
                         Text("ThemePicker.Morph.Caption", bundle: .module)
                             .font(.caption)
                             .sceneOverlayForegroundStyle(secondary: true)
-                        Text(LocalizedStringKey(offer.displayNameKey), bundle: .sharedUI)
-                            .font(.body.weight(.medium))
-                            .sceneOverlayForegroundStyle()
+                        // A name once one is picked, otherwise the size of the
+                        // choice. Naming the first of several before the user
+                        // has chosen would advertise one morph and hide the
+                        // rest, which is the opposite of what the row is for.
+                        Group {
+                            if store.chosenVariantID != nil || store.offers.count == 1 {
+                                Text(LocalizedStringKey(offer.displayNameKey), bundle: .sharedUI)
+                            } else {
+                                Text("ThemePicker.Morph.Choices \(store.offers.count)", bundle: .module)
+                            }
+                        }
+                        .font(.body.weight(.medium))
+                        .sceneOverlayForegroundStyle()
                     }
                     Spacer(minLength: 8)
                     Group {
-                        if store.hasCredit {
+                        if store.morphIsFree {
                             Text("ThemePicker.Morph.Included", bundle: .module)
                         } else if let price = store.morphPrice {
                             Text(verbatim: price)
@@ -471,12 +543,25 @@ struct CreatureNamingScreenContent: View {
                 }
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
+                .frame(maxWidth: .infinity)
+                // INSIDE the label, and that placement is the whole point.
+                // `.buttonStyle(.plain)` hit-tests the label's drawn content,
+                // so the `Spacer` gap between the name and the price was dead
+                // and only the glyphs responded - the row read as "the chevron
+                // is the button". A `contentShape` on the *outside* shapes the
+                // enclosing view instead, which is why one was already there
+                // and changed nothing.
+                .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             }
             .buttonStyle(.plain)
-            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true)
-            // A glass fill draws but hit-tests nothing, so without this only the
-            // glyphs would be tappable and the padding would be dead.
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            // NOT `interactive: true`, deliberately. The interactive variant
+            // installs its own touch handling, and on this screen - the only
+            // glass control in the app that shares a screen with a keyboard -
+            // that competes with the keyboard's dismiss gesture for the first
+            // tap and the Button's action never runs. The quick-stat pills can
+            // use the interactive variant safely because nothing on the tank
+            // screen takes first responder.
+            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier(AccessibilityID.CreateTank.morphRow)
         }

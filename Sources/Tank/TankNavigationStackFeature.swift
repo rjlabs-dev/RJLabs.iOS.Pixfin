@@ -187,8 +187,28 @@ public struct TankNavigationStackFeature {
             // collapses this whole path, which cancels the in-flight effects of
             // every element removed. A purchase owned by the naming step could
             // therefore be cancelled after StoreKit had already charged.
-            case let .path(.element(_, action: .creatureNaming(.delegate(.morphOfferRequested(species, variant))))):
-                state.tank.presentMorphOffer(species: species, variant: variant)
+            case let .path(.element(_, action: .creatureNaming(.delegate(.morphOfferRequested(species, variants))))):
+                state.tank.presentMorphOffer(species: species, variants: variants)
+                return .none
+
+            // The sheet reports which morph was confirmed, and during the
+            // CREATION flow the naming step is the one that has to remember it -
+            // the tank is not created until Confirm. Pushed in through the
+            // child's own `reduce(...)` rather than written directly, per the
+            // parent-to-child rule.
+            //
+            // Seen here rather than delegated onward by Tank because this
+            // feature scopes Tank, so the sheet's action passes through it.
+            //
+            // Tank sees the same action first and handles the OTHER surface -
+            // the Colors capsule on a running tank, where the morph is written
+            // straight onto `currentTank`. The two never both fire: mid-tank
+            // this path is empty, because a tank cannot be started while one is
+            // running, and mid-creation there is no active tank to write to.
+            case let .tank(.morphOffer(.presented(.delegate(.applied(variantID))))):
+                guard let namingID = state.path.ids.last else { return .none }
+                state.path[id: namingID, case: \.creatureNaming]?
+                    .reduce(chosenVariantID: variantID)
                 return .none
 
             case let .path(.element(_, action: .creatureNaming(.delegate(.confirmed(theme, journey, species, name, variantID))))):

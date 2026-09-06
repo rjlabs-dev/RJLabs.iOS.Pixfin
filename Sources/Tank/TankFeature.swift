@@ -189,6 +189,14 @@ public struct TankFeature {
         /// The unspent morph credit, read here so tank creation can stamp the
         /// transaction onto the tank it is spent on and then close it.
         @Shared public var pendingMorph: PendingMorph?
+
+        /// Colour morphs the active tank's species offers, re-derived on load
+        /// and on every new tank rather than stored, because the bundled
+        /// catalog is the source of truth and the species can change.
+        ///
+        /// Gated on the art being on disk, which is what lets the catalog ship
+        /// ahead of its sprites: nothing is ever offered that cannot be drawn.
+        public var morphOffers: [CreatureVariant]
         @Presents public var stats: StatsFeature.State?
 
         public init(
@@ -237,12 +245,57 @@ public struct TankFeature {
             self.isForeground = true
             self.audioJourneyID = nil
             self.ambientAudioSequence = 0
+            self.morphOffers = []
         }
 
         // Computed view-phase. View switches on this; reducer never reads it.
         public var phase: Phase {
             guard let tank = currentTank else { return .empty }
             return tank.isCompleted ? .completed : .active
+        }
+
+        /// Whether the Colors capsule is on the bottom row.
+        ///
+        /// Active tanks only, per the rule that a morph is editable right up
+        /// until the tank completes and frozen the moment it archives. Also
+        /// hidden when the species has no drawable morph, which is every
+        /// premium species in v1.
+        public var showsMorphCapsule: Bool {
+            phase == .active && !morphOffers.isEmpty
+        }
+
+        /// The morph the capsule draws: the one applied, else the first on
+        /// offer.
+        ///
+        /// The tank already renders the creature at full size, so the capsule's
+        /// thumbnail has to be the *alternative* - a second picture of the fish
+        /// you are looking at says nothing.
+        public var capsuleVariant: CreatureVariant? {
+            morphOffers.first { $0.id == currentTank?.variantID } ?? morphOffers.first
+        }
+
+        /// Whether the creature is currently wearing a morph.
+        ///
+        /// Reaches the capsule's VoiceOver label only - the visible word stays
+        /// "Colors" whatever is applied, because it names the action rather
+        /// than the fish.
+        public var capsuleHasAppliedMorph: Bool {
+            currentTank?.variantID != nil
+        }
+
+        /// Re-derive `morphOffers` from the active tank's species.
+        ///
+        /// Called on load and on every new tank rather than cached, for the
+        /// reason the naming step re-derives its own: the species changes, and
+        /// the art gate's answer changes the day the sprites ship.
+        public mutating func resolveMorphOffers(using repository: any VariantRepository) {
+            guard let species = currentTank?.companionSpecies else {
+                morphOffers = []
+                return
+            }
+            morphOffers = repository
+                .variants(forSpeciesID: species.id)
+                .filter { species.resolvesEveryStage(variant: $0.id) }
         }
 
         /// Whether to show the "steps aren't reaching Pixfin" prompt under the
@@ -385,7 +438,7 @@ public struct TankFeature {
                 decorPlacements: tank.decorPlacements,
                 seed: UInt64(truncatingIfNeeded: tank.id.uuidString.hashValue),
                 variantID: tank.variantID,
-                morphTransactionID: tank.morphTransactionID
+                purchasedMorphs: tank.purchasedMorphs
             )
         }
     }
@@ -472,6 +525,10 @@ public struct TankFeature {
         /// The in-scene speaker toggle was tapped — flips `soundEnabled` and
         /// starts/stops the soundscape accordingly.
         case soundToggled
+        /// The Colors capsule on the bottom row was tapped — opens the morph
+        /// sheet on a running tank, which is the surface the naming step's row
+        /// cannot be: that step opens once per tank, and a tank runs a fortnight.
+        case morphCapsuleTapped
 
         // Effect results
         case waterLogResult(Result<WaterLogOutcome, Error>)
@@ -549,6 +606,7 @@ public struct TankFeature {
     @Dependency(\.hapticsService)        var hapticsService
     @Dependency(\.sharingService)        var sharingService
     @Dependency(\.morphPurchaseService)  var morphPurchaseService
+    @Dependency(\.variantRepository)     var variantRepository
     @Dependency(\.journeyRepository)     var journeyRepository
     @Dependency(\.ambientAudioService)   var ambientAudioService
     @Dependency(\.soundEffectService)    var soundEffectService
@@ -627,6 +685,7 @@ extension TankFeature {
             return .none
 
         case .onLoad:
+            state.resolveMorphOffers(using: variantRepository)
             if state.currentTank != nil {
                 return .send(.progression(.start))
             }
@@ -648,6 +707,32 @@ extension TankFeature {
             // (defensive) does nothing.
             guard state.currentTank?.isCompleted == true else { return .none }
             return .send(.simulation(.completionBloom))
+
+        case .morphCapsuleTapped:
+            // Re-read the guard rather than trusting the view: a step delivery
+            // or a watch log can complete the tank between the render that drew
+            // the capsule and the tap that reaches here.
+            guard
+                let tank = state.currentTank,
+                !tank.isCompleted,
+                !state.morphOffers.isEmpty
+            else { return .none }
+            state.morphOffer = MorphOfferFeature.State(
+                species: tank.companionSpecies,
+                variants: state.morphOffers,
+                entryPoint: .tank,
+                // What this tank has already bought. $0.99 buys one morph, so
+                // a different variety is a second purchase and re-selecting an
+                // owned one is free - and the sheet is the only thing that can
+                // tell the two apart, because a free user's credit is spent and
+                // gone by the time they come back to change their mind.
+                ownedVariantIDs: Set(tank.purchasedMorphs.keys),
+                // Open on the creature that is actually in the tank. Otherwise
+                // the sheet describes a fish the user is not looking at, and
+                // its CTA re-applies the wrong one.
+                selecting: tank.variantID
+            )
+            return .none
 
         // MARK: New-tank flow entry points
 
@@ -678,8 +763,19 @@ extension TankFeature {
                 now: now,
                 tankID: uuid(),
                 variantID: variantID,
-                morphTransactionID: variantID == nil ? nil : state.pendingMorph?.transactionID
+                // A subscriber's morph costs nothing and spends no credit, so
+                // there is no transaction to record and nothing to commit below.
+                // If they happen to be holding an unspent credit from before
+                // they subscribed it survives untouched - they did not use it,
+                // and it is waiting if they ever lapse.
+                purchasedMorphs: Self.purchase(
+                    of: variantID,
+                    payingWith: state.entitlement.isPremium ? nil : state.pendingMorph
+                )
             )
+            // The species just changed, so the capsule's offers have to be
+            // re-derived before the tank screen draws one for the wrong fish.
+            state.resolveMorphOffers(using: variantRepository)
             if let newTank = state.currentTank {
                 var effects: [Effect<Action>] = [
                     .send(.progression(.tankStarted(newTank))),
@@ -697,7 +793,7 @@ extension TankFeature {
                 // `beginNewTank` is synchronous and its `$currentTank.withLock`
                 // has already landed by the time any returned effect starts, so
                 // the tank really is on disk before the transaction is closed.
-                if let transactionID = newTank.morphTransactionID, newTank.variantID != nil {
+                if let transactionID = newTank.purchasedMorphs.values.first {
                     effects.append(.run { [morphPurchaseService] _ in
                         await morphPurchaseService.commitSpentMorph(transactionID: transactionID)
                     })
@@ -939,14 +1035,67 @@ extension TankFeature {
                 )))
             }
 
-        // MARK: Paywall
+        // MARK: Morph offer
 
-        // The service already published the fresh entitlement to the shared
-        // slice every gating read observes — Tank's only job is dismissing
-        // the sheet.
-        // The sheet's result travels in `@Shared(.pendingMorph)`, which the
-        // naming step reads live - so there is nothing to fan out here and no
-        // second channel that could disagree with the credit.
+        // A morph confirmed on a RUNNING tank - the mid-tank apply, which is
+        // what the Colors capsule opens.
+        //
+        // The creation flow reaches this same delegate and never gets past the
+        // guard: a tank cannot be started while one is running, so through the
+        // whole of that flow `currentTank` is either nil or a completed tank.
+        // There the pick belongs to the naming step, which has no tank to write
+        // to yet, and the navigation stack hands it down instead.
+        case let .morphOffer(.presented(.delegate(.applied(variantID)))):
+            // Read the sheet's species BEFORE closing it. The guard below asks
+            // which creature was on offer, and a nil sheet would answer that
+            // with whatever makes the check pass.
+            let offeredSpeciesID = state.morphOffer?.species.id
+            state.morphOffer = nil
+            guard
+                let tank = state.currentTank,
+                !tank.isCompleted,
+                // Defensive: the sheet is presented for one species, and writing
+                // another species' morph id onto this tank resolves to no art
+                // at all - `uiImage` falls back to the canonical sprite, so it
+                // would look like the purchase silently did nothing.
+                offeredSpeciesID == tank.companionSpecies.id
+            else { return .none }
+
+            // $0.99 buys ONE morph. Coming back to a variety this tank has
+            // already bought is free - charging twice for the same thing is not
+            // something an undo may cost - but a different one is a second
+            // purchase. A subscriber records nothing at all: premium is free on
+            // its own account, so an unspent credit they happen to be holding
+            // from before they subscribed survives untouched, waiting if they
+            // ever lapse.
+            let purchase = tank.purchasedMorphs[variantID] == nil
+                ? Self.purchase(
+                    of: variantID,
+                    payingWith: state.entitlement.isPremium ? nil : state.pendingMorph
+                )
+                : [:]
+
+            state.$currentTank.withLock { live in
+                // id-equality guards the window where a new tank was started
+                // from another surface while this sheet was still mounted -
+                // the same guard the rename in the creature-detail sheet uses.
+                guard live?.id == tank.id else { return }
+                live?.variantID = variantID
+                live?.purchasedMorphs.merge(purchase) { _, new in new }
+            }
+
+            // Close the StoreKit transaction only when this apply is what spent
+            // it, and only now that the tank carrying it is on disk: the write
+            // above is synchronous, so it has landed before this effect starts.
+            // Burning the credit any earlier would leave a payer with nothing.
+            guard let spent = purchase[variantID] else { return .none }
+            return .run { [morphPurchaseService] _ in
+                await morphPurchaseService.commitSpentMorph(transactionID: spent)
+            }
+
+        // Declining. Nothing to fan out: what the sheet decided travels in
+        // `@Shared(.pendingMorph)` and in the delegate above, so a second
+        // channel here could only disagree with them.
         case .morphOffer(.presented(.delegate(.dismissed))):
             state.morphOffer = nil
             return .none
@@ -954,6 +1103,11 @@ extension TankFeature {
         case .morphOffer:
             return .none
 
+        // MARK: Paywall
+
+        // The service already published the fresh entitlement to the shared
+        // slice every gating read observes — Tank's only job is dismissing
+        // the sheet.
         case .paywall(.presented(.delegate(.subscribed))):
             state.paywall = nil
             return .none
@@ -1166,7 +1320,7 @@ extension TankFeature {
             // creature the user paid for is the one withholding this app
             // does not do.
             variantID: archived.variantID,
-            morphTransactionID: archived.morphTransactionID
+            purchasedMorphs: archived.purchasedMorphs
         )
         state.$galleryRecords.withLock { $0.insert(record, at: 0) }
 
@@ -1310,6 +1464,38 @@ extension TankFeature.State {
 }
 
 extension TankFeature {
+
+    /// The one record a morph purchase leaves on a tank: the variety bought,
+    /// against the transaction that paid for it.
+    ///
+    /// Empty for a canonical creature and for a subscriber alike - premium is
+    /// free on its own account rather than through a credit, so there is
+    /// nothing to record and nothing to close.
+    static func purchase(
+        of variantID: String?,
+        payingWith credit: PendingMorph?
+    ) -> [String: UInt64] {
+        guard let variantID, let credit else { return [:] }
+        return [variantID: credit.transactionID]
+    }
+
+    /// `morph_applied`'s payload, shared by the two surfaces that can apply
+    /// one so they cannot describe the same event differently. `entry_point` is
+    /// the only thing that separates them, and it is the whole reason the tank
+    /// capsule can be judged against the naming step at all.
+    static func morphAppliedProperties(
+        tank: Tank,
+        variantID: String,
+        entryPoint: MorphOfferEntryPoint
+    ) -> [AnalyticsParameterId: AnalyticsValue] {
+        [
+            .tankId:          .string(tank.id.uuidString),
+            .speciesId:       .string(tank.companionSpecies.id),
+            .variantId:       .string(variantID),
+            .tankOrdinal:     .int(tank.tankOrdinal),
+            .morphEntryPoint: .string(entryPoint.rawValue),
+        ]
+    }
 
     /// `tank_viewed`'s payload, shared by the launch report and the post-restore one so the
     /// two can never describe the same screen differently.
@@ -1546,6 +1732,49 @@ extension TankFeature {
         case .connectAppleHealthTapped:
             return [.track(.init(id: .tankConnectHealthTapped))]
 
+        case .morphCapsuleTapped:
+            // Re-checks the reducer's own guard so a tap that opens nothing
+            // reports nothing - otherwise the capsule's tap-through rate would
+            // be measured against opens that never happened.
+            guard
+                let tank = state.currentTank,
+                !tank.isCompleted,
+                let variant = state.capsuleVariant
+            else { return [] }
+            // Deliberately not carrying "is this a switch": a repeat
+            // `morph_applied` on the same `tank_id` already says that, and
+            // `has_bought_morph` means something else on the paywall events -
+            // property names are global, so reusing one would mix two
+            // vocabularies in a single breakdown.
+            return [.track(.init(
+                id: .morphCapsuleTapped,
+                properties: [
+                    .speciesId:        .string(tank.companionSpecies.id),
+                    .variantId:        .string(variant.id),
+                    .morphChoiceCount: .int(state.morphOffers.count),
+                    .isPremium:        .bool(state.entitlement.isPremium),
+                    .hasCredit:        .bool(state.pendingMorph != nil),
+                ]
+            ))]
+
+        // The mid-tank apply. This closure runs before the reducer, so the tank
+        // here still carries whatever morph it had - which is exactly why the
+        // variant comes off the action rather than off `currentTank`.
+        case let .morphOffer(.presented(.delegate(.applied(variantID)))):
+            guard
+                let tank = state.currentTank,
+                !tank.isCompleted,
+                state.morphOffer?.species.id == tank.companionSpecies.id
+            else { return [] }
+            return [.track(.init(
+                id: .morphApplied,
+                properties: Self.morphAppliedProperties(
+                    tank: tank,
+                    variantID: variantID,
+                    entryPoint: .tank
+                )
+            ))]
+
         case .soundToggled:
             // `enabled` is the state the tap RESULTS in, so it's the negation of
             // what's read here: this closure runs ahead of the reducer that
@@ -1593,12 +1822,11 @@ extension TankFeature {
             if let variantID = tank.variantID {
                 commands.append(.track(.init(
                     id: .morphApplied,
-                    properties: [
-                        .tankId:      .string(tank.id.uuidString),
-                        .speciesId:   .string(tank.companionSpecies.id),
-                        .variantId:   .string(variantID),
-                        .tankOrdinal: .int(tank.tankOrdinal),
-                    ]
+                    properties: Self.morphAppliedProperties(
+                        tank: tank,
+                        variantID: variantID,
+                        entryPoint: .creatureNaming
+                    )
                 )))
             }
             return commands
@@ -1795,8 +2023,13 @@ extension TankFeature.State {
 
     /// Present the colour-morph sheet. Called by the navigation stack when the
     /// naming step asks for it, mirroring `presentPaywall`.
-    public mutating func presentMorphOffer(species: Species, variant: CreatureVariant) {
-        self.morphOffer = MorphOfferFeature.State(species: species, variant: variant)
+    public mutating func presentMorphOffer(species: Species, variants: [CreatureVariant]) {
+        guard !variants.isEmpty else { return }
+        self.morphOffer = MorphOfferFeature.State(
+            species: species,
+            variants: variants,
+            entryPoint: .creatureNaming
+        )
     }
 
     /// Public entry point for the parent to open the paywall on this feature
@@ -1847,7 +2080,7 @@ extension TankFeature.State {
         now: Date,
         tankID: UUID,
         variantID: String? = nil,
-        morphTransactionID: UInt64? = nil,
+        purchasedMorphs: [String: UInt64] = [:],
         calendar: Calendar = .current
     ) {
         let nextOrdinal = lifetimeTanksStarted + 1
@@ -1875,7 +2108,7 @@ extension TankFeature.State {
             decorPlacements: [],
             completedAt: nil,
             variantID: variantID,
-            morphTransactionID: morphTransactionID
+            purchasedMorphs: purchasedMorphs
         )
         $lifetimeTanksStarted.withLock { $0 = nextOrdinal }
         $currentTank.withLock { $0 = tank }
@@ -2236,7 +2469,19 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // heavy slab over the glass tab bar — the full-width bars stay the
             // one calm element above the tab bar. (The sound toggle now lives
             // as the rightmost pill in the top row.)
+            // The Colors capsule balances the FAB on the row that already
+            // exists rather than floating beside the creature, and its leading
+            // alignment is what keeps the water between them readable.
             HStack {
+                if let variant = store.capsuleVariant, store.showsMorphCapsule {
+                    MorphCapsuleButton(
+                        species: tank.companionSpecies,
+                        variant: variant,
+                        hasAppliedMorph: store.capsuleHasAppliedMorph
+                    ) {
+                        store.send(.morphCapsuleTapped)
+                    }
+                }
                 Spacer()
                 QuickAddWaterButton {
                     store.send(.quickAddWaterTapped(.tankFab))

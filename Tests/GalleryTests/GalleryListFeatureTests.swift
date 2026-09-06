@@ -650,7 +650,7 @@ struct GalleryListFeatureTests {
             seed: record.seed,
             dailyEffort: record.dailyEffort,
             variantID: variantID,
-            morphTransactionID: 42
+            purchasedMorphs: ["shubunkin": 42]
         )
     }
 

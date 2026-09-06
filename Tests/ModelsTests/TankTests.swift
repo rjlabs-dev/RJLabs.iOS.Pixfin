@@ -270,13 +270,13 @@ struct TankTests {
             companionSpecies: Self.species,
             companionName: "Goldie",
             variantID: "shubunkin",
-            morphTransactionID: 42
+            purchasedMorphs: ["shubunkin": 42]
         )
 
         let decoded = try JSONDecoder().decode(Tank.self, from: JSONEncoder().encode(tank))
 
         #expect(decoded.variantID == "shubunkin")
-        #expect(decoded.morphTransactionID == 42)
+        #expect(decoded.purchasedMorphs == ["shubunkin": 42])
     }
 
     /// Every tank persisted before morphs shipped, which is all of them. The
@@ -291,14 +291,14 @@ struct TankTests {
             companionSpecies: Self.species,
             companionName: "Goldie",
             variantID: "shubunkin",
-            morphTransactionID: 42
+            purchasedMorphs: ["shubunkin": 42]
         )
         var json = try #require(
             try JSONSerialization.jsonObject(with: JSONEncoder().encode(morphed)) as? [String: Any]
         )
         #expect(json["variantID"] != nil, "the field must be encoded, or this proves nothing")
         json.removeValue(forKey: "variantID")
-        json.removeValue(forKey: "morphTransactionID")
+        json.removeValue(forKey: "purchasedMorphs")
 
         let decoded = try JSONDecoder().decode(
             Tank.self,
@@ -306,7 +306,7 @@ struct TankTests {
         )
 
         #expect(decoded.variantID == nil)
-        #expect(decoded.morphTransactionID == nil)
+        #expect(decoded.purchasedMorphs.isEmpty)
         #expect(decoded.tankOrdinal == 3, "the rest of the payload is unaffected")
     }
 

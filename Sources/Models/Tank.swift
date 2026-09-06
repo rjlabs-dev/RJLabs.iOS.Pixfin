@@ -153,26 +153,42 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     /// crossing IS a stage transition; that reading holds going up and no longer going down.
     public var highestStageIndexReached: Int
 
-    /// The colour morph this tank's creature was raised as, or `nil` for the
-    /// canonical species art. Chosen and paid for once, at tank creation, and
-    /// never editable afterwards - a morph is commissioned, not equipped.
+    /// The colour morph this tank's creature is being raised as, or `nil` for
+    /// the canonical species art.
+    ///
+    /// **Mutable for the tank's whole life, until it completes.** It was `let`
+    /// while the offer existed only at tank creation, which conflated two
+    /// different rules: a tank cannot be *abandoned* mid-flight, but it has
+    /// always been *editable* - `companionName` is written to a live tank from
+    /// the creature-detail sheet. A morph is pigment, so applying one to a
+    /// swimming creature costs nothing but a sprite swap, and offering it only
+    /// at creation put the one sale surface behind a screen a user reaches
+    /// about once a fortnight. Frozen at archival, like the name.
     ///
     /// Snapshotted rather than looked up, for the reason `waterSegmentsPerBar`
     /// and `dailyWaterLogCap` are: the bundled variant catalog can ship
     /// revisions, and an in-flight tank must keep rendering the creature its
     /// owner paid for whatever the catalog says later.
-    public let variantID: String?
+    public var variantID: String?
 
-    /// The StoreKit transaction that paid for `variantID`, or `nil`.
+    /// Every morph bought for this tank: variant id to the StoreKit
+    /// transaction that paid for it.
     ///
-    /// Carried so the launch reconcile can recognise its own work. The morph
-    /// transaction is deliberately left unfinished until the tank that spends
-    /// it exists, which means a delete + reinstall replays it - and in RELEASE
-    /// CloudKit has meanwhile restored this tank with its morph already on it.
-    /// Without the id on the artifact that replay reads as an unspent credit
-    /// and grants a second morph free. With it, the reconcile finishes the
-    /// transaction and credits nothing.
-    public let morphTransactionID: UInt64?
+    /// **$0.99 buys one morph, not the tank's set.** A second variety is a
+    /// second purchase - but going back to one already bought is free, because
+    /// charging twice for the same thing is not something a switch may cost.
+    /// That is the whole reason this is a map rather than a single id: with one
+    /// id the tank forgets everything but its latest purchase, and the third
+    /// tap would bill for a morph the user already owns.
+    ///
+    /// It also carries the double-grant guard. A morph transaction is
+    /// deliberately left unfinished until the tank that spends it exists, so a
+    /// delete + reinstall replays it - and in RELEASE CloudKit has meanwhile
+    /// restored this tank with its morphs already on it. Without the ids on the
+    /// artifact that replay reads as an unspent credit and grants a free morph.
+    /// With them the reconcile finishes the transaction and credits nothing,
+    /// for every purchase the tank has taken rather than only the last.
+    public var purchasedMorphs: [String: UInt64]
 
     public init(
         id: UUID = UUID(),
@@ -189,7 +205,7 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         completedAt: Date? = nil,
         highestStageIndexReached: Int = 0,
         variantID: String? = nil,
-        morphTransactionID: UInt64? = nil
+        purchasedMorphs: [String: UInt64] = [:]
     ) {
         self.id = id
         self.startedAt = startedAt
@@ -208,7 +224,7 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.completedAt = completedAt
         self.highestStageIndexReached = max(0, highestStageIndexReached)
         self.variantID = variantID
-        self.morphTransactionID = morphTransactionID
+        self.purchasedMorphs = purchasedMorphs
     }
 
     /// The stage index the creature is DRAWN at for a given water segment: the derived stage,
@@ -266,7 +282,7 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         case completedAt
         case highestStageIndexReached
         case variantID
-        case morphTransactionID
+        case purchasedMorphs
     }
 
     public init(from decoder: Decoder) throws {
@@ -294,7 +310,8 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         // Absent means the canonical creature, which is every tank started before
         // morphs shipped and every tank whose owner did not buy one.
         self.variantID = try c.decodeIfPresent(String.self, forKey: .variantID)
-        self.morphTransactionID = try c.decodeIfPresent(UInt64.self, forKey: .morphTransactionID)
+        self.purchasedMorphs =
+            try c.decodeIfPresent([String: UInt64].self, forKey: .purchasedMorphs) ?? [:]
     }
 }
 

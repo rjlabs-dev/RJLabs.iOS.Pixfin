@@ -82,7 +82,7 @@ struct GalleryRecordTests {
             totalWaterLogs: 15,
             seed: 1,
             variantID: "shubunkin",
-            morphTransactionID: 42
+            purchasedMorphs: ["shubunkin": 42]
         )
 
         let decoded = try JSONDecoder().decode(
@@ -91,7 +91,7 @@ struct GalleryRecordTests {
         )
 
         #expect(decoded.variantID == "shubunkin")
-        #expect(decoded.morphTransactionID == 42)
+        #expect(decoded.purchasedMorphs == ["shubunkin": 42])
     }
 
     /// Every record archived before morphs shipped. `nil` is the correct
@@ -112,14 +112,14 @@ struct GalleryRecordTests {
             totalWaterLogs: 15,
             seed: 1,
             variantID: "shubunkin",
-            morphTransactionID: 42
+            purchasedMorphs: ["shubunkin": 42]
         )
         var json = try #require(
             try JSONSerialization.jsonObject(with: JSONEncoder().encode(morphed)) as? [String: Any]
         )
         #expect(json["variantID"] != nil, "the field must be encoded, or this proves nothing")
         json.removeValue(forKey: "variantID")
-        json.removeValue(forKey: "morphTransactionID")
+        json.removeValue(forKey: "purchasedMorphs")
 
         let decoded = try JSONDecoder().decode(
             GalleryRecord.self,
@@ -127,7 +127,7 @@ struct GalleryRecordTests {
         )
 
         #expect(decoded.variantID == nil)
-        #expect(decoded.morphTransactionID == nil)
+        #expect(decoded.purchasedMorphs.isEmpty)
         #expect(decoded.totalWaterLogs == 15, "the rest of the payload is unaffected")
     }
 

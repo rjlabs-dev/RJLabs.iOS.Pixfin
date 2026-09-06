@@ -1,1589 +1,1589 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "Gallery.BrowseAllSpecies.Title": {
-      "comment": "Accessibility label for the Gallery toolbar button that opens the species encyclopedia.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle Arten ansehen"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Gallery.BrowseAllSpecies.Title" : {
+      "comment" : "Accessibility label for the Gallery toolbar button that opens the species encyclopedia.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Arten ansehen"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Browse all species"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browse all species"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ver todas las especies"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todas las especies"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parcourir les espèces"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcourir les espèces"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sfoglia tutte le specie"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sfoglia tutte le specie"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべての種類を見る"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての種類を見る"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ver todas as espécies"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver todas as espécies"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "浏览全部物种"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浏览全部物种"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "瀏覽全部物種"
-          }
-        }
-      }
-    },
-    "Gallery.CTA.ShareRoster": {
-      "comment": "Accessibility label for the Gallery toolbar button that shares the whole creature roster as a card.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sammlung teilen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share roster"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartir colección"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Partager la collection"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Condividi la collezione"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コレクションを共有"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartilhar coleção"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分享图鉴"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分享圖鑑"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "瀏覽全部物種"
           }
         }
       }
     },
-    "Gallery.Cap.Subtitle": {
-      "comment": "Free-tier cap banner subtitle.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abonniere, um jedes Tier zu behalten, das du großziehst."
+    "Gallery.Cap.Subtitle" : {
+      "comment" : "Free-tier cap banner subtitle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonniere, um jedes Tier zu behalten, das du großziehst."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Subscribe to keep every creature you raise."
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribe to keep every creature you raise."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suscríbete para conservar todas las criaturas que críes."
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscríbete para conservar todas las criaturas que críes."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abonnez-vous pour conserver toutes les créatures que vous élevez."
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abonnez-vous pour conserver toutes les créatures que vous élevez."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abbonati per conservare tutte le creature che allevi."
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbonati per conservare tutte le creature che allevi."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "登録すると、育てたすべての生き物を残せます。"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登録すると、育てたすべての生き物を残せます。"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Assine para manter todas as criaturas que você criar."
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assine para manter todas as criaturas que você criar."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "订阅后可保留你养育的每一只伙伴。"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅后可保留你养育的每一只伙伴。"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "訂閱後可保留你養育的每一隻夥伴。"
-          }
-        }
-      }
-    },
-    "Gallery.Cap.Title %lld %lld": {
-      "comment": "Free-tier cap banner headline. %1$lld = creatures kept, %2$lld = creatures raised. Always shown with %2$lld greater than %1$lld.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld von %2$lld Tieren behalten"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld of %2$lld creatures kept"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld de %2$lld criaturas conservadas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld créatures conservées sur %2$lld"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld creature su %2$lld conservate"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "残せるのは%2$lld匹中%1$lld匹"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld de %2$lld criaturas mantidas"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已保留 %2$lld 只伙伴中的 %1$lld 只"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已保留 %2$lld 隻夥伴中的 %1$lld 隻"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂閱後可保留你養育的每一隻夥伴。"
           }
         }
       }
     },
-    "Gallery.Cell.ContextMenu.Share": {
-      "comment": "Long-press context menu item on a gallery cell that triggers share-image rendering",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teilen"
+    "Gallery.Cap.Title %lld %lld" : {
+      "comment" : "Free-tier cap banner headline. %1$lld = creatures kept, %2$lld = creatures raised. Always shown with %2$lld greater than %1$lld.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Tieren behalten"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld creatures kept"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartir"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld criaturas conservadas"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Partager"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld créatures conservées sur %2$lld"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Condividi"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld creature su %2$lld conservate"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "共有"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残せるのは%2$lld匹中%1$lld匹"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartilhar"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld criaturas mantidas"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分享"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保留 %2$lld 只伙伴中的 %1$lld 只"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分享"
-          }
-        }
-      }
-    },
-    "Gallery.Cell.Locked": {
-      "comment": "VoiceOver value on a gallery cell in a habitat the user has not subscribed to.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium-Art"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium species"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Especie premium"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espèce premium"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Specie premium"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレミアムの種"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espécie premium"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "高级版物种"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "進階版物種"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保留 %2$lld 隻夥伴中的 %1$lld 隻"
           }
         }
       }
     },
-    "Gallery.Cell.NotRaised": {
-      "comment": "VoiceOver value on a gallery cell for a species the user has not raised.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch nicht großgezogen"
+    "Gallery.Cell.ContextMenu.Share" : {
+      "comment" : "Long-press context menu item on a gallery cell that triggers share-image rendering",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not raised yet"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aún sin criar"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espèce pas encore élevée"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Specie non ancora allevata"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "まだ育てていません"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espécie ainda não criada"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "尚未养育"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "尚未養育"
-          }
-        }
-      }
-    },
-    "Gallery.EmptyState.Subtitle": {
-      "comment": "Empty-state body - encourages action with the v1.0 metric set (steps + water)",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bleib in Bewegung und trinke genug – dein erstes Tier wächst schon heran."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep walking and hydrating - your first creature is growing."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sigue caminando e hidratándote: tu primera criatura ya está creciendo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuez à marcher et à vous hydrater - votre première créature grandit."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continua a camminare e a bere acqua: la tua prima creatura sta già crescendo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歩いて、水分をとりましょう。最初の生き物が育っています。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continue caminhando e se hidratando - sua primeira criatura está crescendo."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "继续走路、继续喝水——你的第一位伙伴正在成长。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "繼續走路、繼續喝水——你的第一位夥伴正在成長。"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享"
           }
         }
       }
     },
-    "Gallery.EmptyState.Title": {
-      "comment": "Empty-state title shown above the gallery grid when the user has no completed creatures",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Riff wartet"
+    "Gallery.Cell.Locked" : {
+      "comment" : "VoiceOver value on a gallery cell in a habitat the user has not subscribed to.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium-Art"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your reef awaits"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium species"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu arrecife te espera"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Especie premium"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre récif vous attend"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espèce premium"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La tua barriera corallina ti aspetta"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specie premium"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "リーフが待っています"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレミアムの種"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seu recife espera por você"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espécie premium"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的珊瑚礁正在等待"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高级版物种"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的珊瑚礁正在等待"
-          }
-        }
-      }
-    },
-    "Gallery.Entry.Breakdown.Peak %lld": {
-      "comment": "Per-tank breakdown: callout marking the peak day of a metric. Placeholder is the day number (1-based).",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Höchstwert · Tag %lld"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Peak · Day %lld"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Máximo · Día %lld"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Record · Jour %lld"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Picco · Giorno %lld"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最高・%lld日目"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pico · Dia %lld"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "峰值 · 第 %lld 天"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "峰值 · 第 %lld 天"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進階版物種"
           }
         }
       }
     },
-    "Gallery.Entry.Breakdown.Steps": {
-      "comment": "Per-tank breakdown: heading above the daily-steps bar row",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schritte"
+    "Gallery.Cell.NotRaised" : {
+      "comment" : "VoiceOver value on a gallery cell for a species the user has not raised.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht großgezogen"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steps"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not raised yet"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pasos"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún sin criar"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espèce pas encore élevée"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passi"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specie non ancora allevata"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歩数"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ育てていません"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passos"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espécie ainda não criada"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "步数"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未养育"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "步數"
-          }
-        }
-      }
-    },
-    "Gallery.Entry.Breakdown.Title": {
-      "comment": "Section header above the per-tank breakdown (how the tank's effort was spread across its days)",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Becken-Verlauf"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tank breakdown"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detalle del acuario"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Détail de l’aquarium"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Andamento dell’acquario"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "水槽のふりかえり"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Detalhes do aquário"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "鱼缸详情"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "魚缸詳情"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未養育"
           }
         }
       }
     },
-    "Gallery.Entry.Breakdown.Water": {
-      "comment": "Per-tank breakdown: heading above the daily-water bar row",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wasser"
+    "Gallery.CTA.ShareRoster" : {
+      "comment" : "Accessibility label for the Gallery toolbar button that shares the whole creature roster as a card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammlung teilen"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Water"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share roster"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agua"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir colección"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eau"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager la collection"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acqua"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi la collezione"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "水分"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コレクションを共有"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Água"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar coleção"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "饮水"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享图鉴"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "飲水"
-          }
-        }
-      }
-    },
-    "Gallery.Entry.Share": {
-      "comment": "Accessibility label / title for the Share button in the gallery-entry detail toolbar (renders icon-only).",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teilen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Share"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartir"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Partager"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Condividi"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "共有"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartilhar"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分享"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分享"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享圖鑑"
           }
         }
       }
     },
-    "Gallery.Entry.Stages.Caption %@ %lld %lld": {
-      "comment": "Caption above the growth-stage slider on the gallery-entry detail view. %1$@ = localized stage name (e.g. \"Polyp\"), %2$lld = current stage index (1-based), %3$lld = total stage count.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · Phase %2$lld von %3$lld"
+    "Gallery.EmptyState.Subtitle" : {
+      "comment" : "Empty-state body - encourages action with the v1.0 metric set (steps + water)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleib in Bewegung und trinke genug – dein erstes Tier wächst schon heran."
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · Stage %2$lld of %3$lld"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep walking and hydrating - your first creature is growing."
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · Etapa %2$lld de %3$lld"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue caminando e hidratándote: tu primera criatura ya está creciendo."
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · Stade %2$lld sur %3$lld"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuez à marcher et à vous hydrater - votre première créature grandit."
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · Fase %2$lld di %3$lld"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continua a camminare e a bere acqua: la tua prima creatura sta già crescendo."
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@・ステージ %2$lld / %3$lld"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩いて、水分をとりましょう。最初の生き物が育っています。"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · Fase %2$lld de %3$lld"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue caminhando e se hidratando - sua primeira criatura está crescendo."
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · 阶段 %2$lld / %3$lld"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续走路、继续喝水——你的第一位伙伴正在成长。"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · 階段 %2$lld / %3$lld"
-          }
-        }
-      }
-    },
-    "Gallery.Entry.Stages.SliderLabel": {
-      "comment": "Accessibility label for the growth-stage slider on the gallery-entry detail view (the slider itself is unlabeled visually).",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wachstumsphase"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Growth stage"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Etapa de crecimiento"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stade de croissance"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fase di crescita"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "成長ステージ"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fase de crescimento"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "成长阶段"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "成長階段"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繼續走路、繼續喝水——你的第一位夥伴正在成長。"
           }
         }
       }
     },
-    "Gallery.Entry.Stats.Days": {
-      "comment": "Stat label under the days-to-complete value on the gallery-entry detail view",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tage"
+    "Gallery.EmptyState.Title" : {
+      "comment" : "Empty-state title shown above the gallery grid when the user has no completed creatures",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Riff wartet"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Days"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your reef awaits"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Días"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu arrecife te espera"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jours"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre récif vous attend"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giorni"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua barriera corallina ti aspetta"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "日数"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リーフが待っています"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dias"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu recife espera por você"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "天数"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的珊瑚礁正在等待"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "天數"
-          }
-        }
-      }
-    },
-    "Gallery.Entry.Stats.Steps": {
-      "comment": "Stat label under the total-steps value on the gallery-entry detail view",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schritte"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Steps"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pasos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passi"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歩数"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Passos"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "步数"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "步數"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的珊瑚礁正在等待"
           }
         }
       }
     },
-    "Gallery.Entry.Stats.WaterLogs": {
-      "comment": "Stat label under the total-water-logs value on the gallery-entry detail view",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wassereinträge"
+    "Gallery.Entry.Breakdown.Peak %lld" : {
+      "comment" : "Per-tank breakdown: callout marking the peak day of a metric. Placeholder is the day number (1-based).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höchstwert · Tag %lld"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Water logs"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peak · Day %lld"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vasos de agua"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Máximo · Día %lld"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verres d’eau"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record · Jour %lld"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bicchieri d’acqua"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picco · Giorno %lld"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "水分記録"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高・%lld日目"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copos de água"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pico · Dia %lld"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "饮水次数"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "峰值 · 第 %lld 天"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "飲水次數"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "峰值 · 第 %lld 天"
           }
         }
       }
     },
-    "Gallery.FreeCap.Subscribe.Title": {
-      "comment": "Caption on a locked row inside a species roster, where the free-tier cap has aged that creature out.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit Abo behalten"
+    "Gallery.Entry.Breakdown.Steps" : {
+      "comment" : "Per-tank breakdown: heading above the daily-steps bar row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Subscribe to keep"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suscríbete para conservar"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "S’abonner pour conserver"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abbonati per conservarle"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passi"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "登録して残す"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Assine para não perder nada"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passos"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "订阅以保留"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步数"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "訂閱以保留"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步數"
           }
         }
       }
     },
-    "Gallery.Progress.BiomesComplete": {
-      "comment": "Caption under the gallery header's completed-habitat count. A habitat is one theme's whole species roster.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lebensräume komplett"
+    "Gallery.Entry.Breakdown.Title" : {
+      "comment" : "Section header above the per-tank breakdown (how the tank's effort was spread across its days)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Becken-Verlauf"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Habitats complete"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tank breakdown"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hábitats completos"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalle del acuario"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Habitats terminés"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détail de l’aquarium"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Habitat completati"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andamento dell’acquario"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "完成した生息地"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽のふりかえり"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Habitats completos"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detalhes do aquário"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已完成栖息地"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸详情"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已完成棲息地"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚缸詳情"
           }
         }
       }
     },
-    "Gallery.Progress.BiomesCompleteAccessibility %lld %lld": {
-      "comment": "VoiceOver label for the completed-habitat count. %1$lld = complete, %2$lld = total.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld von %2$lld Lebensräumen komplett"
+    "Gallery.Entry.Breakdown.Water" : {
+      "comment" : "Per-tank breakdown: heading above the daily-water bar row",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wasser"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld of %2$lld habitats complete"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld de %2$lld hábitats completos"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld habitats terminés sur %2$lld"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld habitat completati su %2$lld"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acqua"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$lldか所中%1$lldか所の生息地が完成"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld de %2$lld habitats completos"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已完成 %2$lld 个栖息地中的 %1$lld 个"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "饮水"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已完成 %2$lld 個棲息地中的 %1$lld 個"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飲水"
           }
         }
       }
     },
-    "Gallery.Progress.Closest": {
-      "comment": "Label before the gallery header's nudge naming the habitat closest to completion.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Am nächsten"
+    "Gallery.Entry.Share" : {
+      "comment" : "Accessibility label / title for the Share button in the gallery-entry detail toolbar (renders icon-only).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Closest"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El más cercano"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le plus proche"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Più vicino"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "完成に一番近い"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mais perto"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartilhar"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最接近"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最接近"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享"
           }
         }
       }
     },
-    "Gallery.Progress.Nudge %@ %@": {
-      "comment": "Joins the habitat name to its remaining count. %1$@ = habitat name, %2$@ = the 'N to go' phrase.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+    "Gallery.Entry.Stages.Caption %@ %lld %lld" : {
+      "comment" : "Caption above the growth-stage slider on the gallery-entry detail view. %1$@ = localized stage name (e.g. \"Polyp\"), %2$lld = current stage index (1-based), %3$lld = total stage count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Phase %2$lld von %3$lld"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Stage %2$lld of %3$lld"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Etapa %2$lld de %3$lld"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Stade %2$lld sur %3$lld"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Fase %2$lld di %3$lld"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@・%2$@"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@・ステージ %2$lld / %3$lld"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · Fase %2$lld de %3$lld"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 阶段 %2$lld / %3$lld"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 階段 %2$lld / %3$lld"
           }
         }
       }
     },
-    "Gallery.Progress.Remaining %lld": {
-      "comment": "How many species remain in the habitat closest to completion.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "noch %lld"
+    "Gallery.Entry.Stages.SliderLabel" : {
+      "comment" : "Accessibility label for the growth-stage slider on the gallery-entry detail view (the slider itself is unlabeled visually).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wachstumsphase"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Growth stage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etapa de crecimiento"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stade de croissance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fase di crescita"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成長ステージ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fase de crescimento"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成长阶段"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "成長階段"
+          }
+        }
+      }
+    },
+    "Gallery.Entry.Stats.Days" : {
+      "comment" : "Stat label under the days-to-complete value on the gallery-entry detail view",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日数"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天數"
+          }
+        }
+      }
+    },
+    "Gallery.Entry.Stats.Steps" : {
+      "comment" : "Stat label under the total-steps value on the gallery-entry detail view",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步數"
+          }
+        }
+      }
+    },
+    "Gallery.Entry.Stats.WaterLogs" : {
+      "comment" : "Stat label under the total-water-logs value on the gallery-entry detail view",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wassereinträge"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Water logs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vasos de agua"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verres d’eau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bicchieri d’acqua"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分記録"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copos de água"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "饮水次数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飲水次數"
+          }
+        }
+      }
+    },
+    "Gallery.FreeCap.Subscribe.Title" : {
+      "comment" : "Caption on a locked row inside a species roster, where the free-tier cap has aged that creature out.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Abo behalten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribe to keep"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suscríbete para conservar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’abonner pour conserver"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbonati per conservarle"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登録して残す"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assine para não perder nada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "订阅以保留"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訂閱以保留"
+          }
+        }
+      }
+    },
+    "Gallery.Progress.BiomesComplete" : {
+      "comment" : "Caption under the gallery header's completed-habitat count. A habitat is one theme's whole species roster.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebensräume komplett"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitats complete"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hábitats completos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitats terminés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitat completati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成した生息地"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitats completos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成栖息地"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成棲息地"
+          }
+        }
+      }
+    },
+    "Gallery.Progress.BiomesCompleteAccessibility %lld %lld" : {
+      "comment" : "VoiceOver label for the completed-habitat count. %1$lld = complete, %2$lld = total.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Lebensräumen komplett"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld habitats complete"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld hábitats completos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld habitats terminés sur %2$lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld habitat completati su %2$lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lldか所中%1$lldか所の生息地が完成"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld habitats completos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成 %2$lld 个栖息地中的 %1$lld 个"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成 %2$lld 個棲息地中的 %1$lld 個"
+          }
+        }
+      }
+    },
+    "Gallery.Progress.Closest" : {
+      "comment" : "Label before the gallery header's nudge naming the habitat closest to completion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am nächsten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closest"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El más cercano"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le plus proche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più vicino"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成に一番近い"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais perto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最接近"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最接近"
+          }
+        }
+      }
+    },
+    "Gallery.Progress.Nudge %@ %@" : {
+      "comment" : "Joins the habitat name to its remaining count. %1$@ = habitat name, %2$@ = the 'N to go' phrase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@・%2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "Gallery.Progress.Remaining %lld" : {
+      "comment" : "How many species remain in the habitat closest to completion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "noch %lld"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "noch %lld"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "noch %lld"
                 }
               }
             }
           }
         },
-        "en": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld to go"
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld to go"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld to go"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld to go"
                 }
               }
             }
           }
         },
-        "es": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "faltan %lld"
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "falta %lld"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "falta %lld"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "faltan %lld"
                 }
               }
             }
           }
         },
-        "fr": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "encore %lld"
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "encore %lld"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "encore %lld"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "encore %lld"
                 }
               }
             }
           }
         },
-        "it": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "ne mancano %lld"
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ne manca %lld"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "ne manca %lld"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "ne mancano %lld"
                 }
               }
             }
           }
         },
-        "ja": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "あと%lld"
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "あと%lld"
                 }
               }
             }
           }
         },
-        "pt": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "faltam %lld"
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "falta %lld"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "falta %lld"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "faltam %lld"
                 }
               }
             }
           }
         },
-        "zh-Hans": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "还差 %lld"
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "还差 %lld"
                 }
               }
             }
           }
         },
-        "zh-Hant": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "還差 %lld"
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "還差 %lld"
                 }
               }
             }
@@ -1591,269 +1591,269 @@
         }
       }
     },
-    "Gallery.Progress.SpeciesCollected": {
-      "comment": "Caption under the gallery header's species-collection count.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arten gesammelt"
+    "Gallery.Progress.SpeciesCollected" : {
+      "comment" : "Caption under the gallery header's species-collection count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arten gesammelt"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Species collected"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Species collected"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Especies coleccionadas"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Especies coleccionadas"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espèces collectées"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espèces collectées"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Specie raccolte"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specie raccolte"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "収集した種"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "収集した種"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espécies colecionadas"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espécies colecionadas"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已收集物种"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收集物种"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已收集物種"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收集物種"
           }
         }
       }
     },
-    "Gallery.Progress.SpeciesCollectedAccessibility %lld %lld": {
-      "comment": "VoiceOver label for the species-collection count. %1$lld = collected, %2$lld = total.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld von %2$lld Arten gesammelt"
+    "Gallery.Progress.SpeciesCollectedAccessibility %lld %lld" : {
+      "comment" : "VoiceOver label for the species-collection count. %1$lld = collected, %2$lld = total.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Arten gesammelt"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld of %2$lld species collected"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld species collected"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld de %2$lld especies coleccionadas"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld especies coleccionadas"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld espèces collectées sur %2$lld"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld espèces collectées sur %2$lld"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld specie raccolte su %2$lld"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld specie raccolte su %2$lld"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$lld種中%1$lld種を収集"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld種中%1$lld種を収集"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld de %2$lld espécies colecionadas"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld espécies colecionadas"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已收集 %2$lld 种物种中的 %1$lld 种"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收集 %2$lld 种物种中的 %1$lld 种"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已收集 %2$lld 種物種中的 %1$lld 種"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收集 %2$lld 種物種中的 %1$lld 種"
           }
         }
       }
     },
-    "Gallery.Roster.RaisedCount %lld": {
-      "comment": "How many creatures of one species the user has raised. Shown on the species roster header and as a gallery cell's VoiceOver value.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Mal großgezogen"
+    "Gallery.Roster.RaisedCount %lld" : {
+      "comment" : "How many creatures of one species the user has raised. Shown on the species roster header and as a gallery cell's VoiceOver value.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Mal großgezogen"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Mal großgezogen"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Mal großgezogen"
                 }
               }
             }
           }
         },
-        "en": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Raised %lld times"
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Raised %lld time"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Raised %lld time"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Raised %lld times"
                 }
               }
             }
           }
         },
-        "es": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Especie criada %lld veces"
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Especie criada %lld vez"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Especie criada %lld vez"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Especie criada %lld veces"
                 }
               }
             }
           }
         },
-        "fr": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Espèce élevée %lld fois"
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Espèce élevée %lld fois"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Espèce élevée %lld fois"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Espèce élevée %lld fois"
                 }
               }
             }
           }
         },
-        "it": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Specie allevata %lld volte"
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Specie allevata %lld volta"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Specie allevata %lld volta"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Specie allevata %lld volte"
                 }
               }
             }
           }
         },
-        "ja": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld回育てました"
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld回育てました"
                 }
               }
             }
           }
         },
-        "pt": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Espécie criada %lld vezes"
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Espécie criada %lld vez"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Espécie criada %lld vez"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Espécie criada %lld vezes"
                 }
               }
             }
           }
         },
-        "zh-Hans": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "已养育 %lld 次"
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已养育 %lld 次"
                 }
               }
             }
           }
         },
-        "zh-Hant": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "已養育 %lld 次"
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "已養育 %lld 次"
                 }
               }
             }
@@ -1861,209 +1861,209 @@
         }
       }
     },
-    "Gallery.Roster.Row.Caption %@ %@": {
-      "comment": "Joins a roster row's journey name to its day count. %1$@ = journey name, %2$@ = the 'N days' phrase.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+    "Gallery.Roster.Row.Caption %@ %@" : {
+      "comment" : "Joins a roster row's journey name to its day count. %1$@ = journey name, %2$@ = the 'N days' phrase.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@・%2$@"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@・%2$@"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ · %2$@"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
           }
         }
       }
     },
-    "Gallery.Roster.Row.Days %lld": {
-      "comment": "How long one creature took to fully grow, on a species roster row.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Tage"
+    "Gallery.Roster.Row.Days %lld" : {
+      "comment" : "How long one creature took to fully grow, on a species roster row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Tag"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage"
                 }
               }
             }
           }
         },
-        "en": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld days"
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld day"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
                 }
               }
             }
           }
         },
-        "es": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld días"
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld día"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld día"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld días"
                 }
               }
             }
           }
         },
-        "fr": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld jours"
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jour"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld jour"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jours"
                 }
               }
             }
           }
         },
-        "it": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld giorni"
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld giorno"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld giorno"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld giorni"
                 }
               }
             }
           }
         },
-        "ja": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld日"
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld日"
                 }
               }
             }
           }
         },
-        "pt": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld dias"
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dia"
                 }
               },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld dia"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dias"
                 }
               }
             }
           }
         },
-        "zh-Hans": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld 天"
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 天"
                 }
               }
             }
           }
         },
-        "zh-Hant": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld 天"
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 天"
                 }
               }
             }
@@ -2071,726 +2071,729 @@
         }
       }
     },
-    "Gallery.Section.Amazon": {
-      "comment": "Gallery section header for the Amazon River theme.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amazonas"
+    "Gallery.Section.Amazon" : {
+      "comment" : "Gallery section header for the Amazon River theme.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazonas"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amazon River"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazon River"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amazonas"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazonas"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amazonie"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazonie"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amazzonia"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazzonia"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "アマゾン川"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アマゾン川"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Amazônia"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amazônia"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "亚马逊河"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亚马逊河"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "亞馬遜河"
-          }
-        }
-      }
-    },
-    "Gallery.Section.Collected %lld %lld": {
-      "comment": "VoiceOver value on a gallery section header. %1$lld = collected in this habitat, %2$lld = its total.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld von %2$lld gesammelt"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld of %2$lld collected"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld de %2$lld coleccionadas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld sur %2$lld collectées"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld su %2$lld raccolte"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%2$lld種中%1$lld種"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld de %2$lld colecionadas"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已收集 %2$lld 种中的 %1$lld 种"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已收集 %2$lld 種中的 %1$lld 種"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亞馬遜河"
           }
         }
       }
     },
-    "Gallery.Section.DeepSea": {
-      "comment": "Gallery section header for the Deep Sea theme.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tiefsee"
+    "Gallery.Section.Collected %lld %lld" : {
+      "comment" : "VoiceOver value on a gallery section header. %1$lld = collected in this habitat, %2$lld = its total.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld gesammelt"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deep Sea"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld collected"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abismo"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld coleccionadas"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abysses"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sur %2$lld collectées"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abissi"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld su %2$lld raccolte"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "深海"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld種中%1$lld種"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mar Profundo"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld de %2$lld colecionadas"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "深海"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收集 %2$lld 种中的 %1$lld 种"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "深海"
-          }
-        }
-      }
-    },
-    "Gallery.Section.Freshwater": {
-      "comment": "Gallery section header for the Freshwater theme.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Süßwasser"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Freshwater"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agua dulce"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eau douce"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acqua dolce"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "淡水"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Água Doce"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "淡水"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "淡水"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已收集 %2$lld 種中的 %1$lld 種"
           }
         }
       }
     },
-    "Gallery.Section.Premium": {
-      "comment": "Badge on a gallery section whose habitat needs a subscription.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium"
+    "Gallery.Section.DeepSea" : {
+      "comment" : "Gallery section header for the Deep Sea theme.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefsee"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Sea"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abismo"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abysses"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abissi"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレミアム"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mar Profundo"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "高级版"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "進階版"
-          }
-        }
-      }
-    },
-    "Gallery.Section.Satoyama": {
-      "comment": "Gallery section header for the Satoyama theme.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Satoyama 里山"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Satoyama 里山"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Satoyama 里山"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Satoyama 里山"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Satoyama 里山"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "里山"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Satoyama 里山"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "里山"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "里山"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深海"
           }
         }
       }
     },
-    "Gallery.Section.TropicalReef": {
-      "comment": "Gallery section header for the Tropical Reef theme.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tropisches Riff"
+    "Gallery.Section.Freshwater" : {
+      "comment" : "Gallery section header for the Freshwater theme.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süßwasser"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tropical Reef"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Freshwater"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arrecife tropical"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agua dulce"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Récif tropical"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eau douce"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Barriera corallina"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acqua dolce"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "サンゴ礁"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recife Tropical"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Água Doce"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "热带珊瑚礁"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "熱帶珊瑚礁"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "淡水"
           }
         }
       }
     },
-    "Gallery.Stats.CreaturesRaised.One": {
-      "comment": "Caption under the creatures-raised stat in the gallery header (lifetime count of matured creatures); singular form. Two top-level strings rather than a plural variation: the caption never prints the count (it is drawn above, at its own size), and Xcode rejects a plural variation whose value does not reference the number - \"use separate top-level strings for one and greater than one\". `GalleryHeaderView.StatPill` picks between them. The CJK catalogs do not pluralise, so both of their forms match.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Großgezogenes Tier"
+    "Gallery.Section.Premium" : {
+      "comment" : "Badge on a gallery section whose habitat needs a subscription.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Creature raised"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Criatura criada"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créature élevée"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Creatura allevata"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "育てた生き物"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレミアム"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Criatura criada"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Premium"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已养育伙伴"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高级版"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已養育夥伴"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進階版"
           }
         }
       }
     },
-    "Gallery.Stats.CreaturesRaised.Other": {
-      "comment": "Caption under the creatures-raised stat in the gallery header (lifetime count of matured creatures); plural form. Two top-level strings rather than a plural variation: the caption never prints the count (it is drawn above, at its own size), and Xcode rejects a plural variation whose value does not reference the number - \"use separate top-level strings for one and greater than one\". `GalleryHeaderView.StatPill` picks between them. The CJK catalogs do not pluralise, so both of their forms match.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Großgezogene Tiere"
+    "Gallery.Section.Satoyama" : {
+      "comment" : "Gallery section header for the Satoyama theme.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama 里山"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Creatures raised"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama 里山"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Criaturas criadas"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama 里山"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créatures élevées"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama 里山"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Creature allevate"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama 里山"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "育てた生き物"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "里山"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Criaturas criadas"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satoyama 里山"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已养育伙伴"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "里山"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已養育夥伴"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "里山"
           }
         }
       }
     },
-    "Gallery.Stats.DaysActive.One": {
-      "comment": "Caption under the days-active stat in the gallery header (lifetime calendar days with tracked activity); singular form. Two top-level strings rather than a plural variation: the caption never prints the count (it is drawn above, at its own size), and Xcode rejects a plural variation whose value does not reference the number - \"use separate top-level strings for one and greater than one\". `GalleryHeaderView.StatPill` picks between them. The CJK catalogs do not pluralise, so both of their forms match.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktiver Tag"
+    "Gallery.Section.TropicalReef" : {
+      "comment" : "Gallery section header for the Tropical Reef theme.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tropisches Riff"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Day active"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tropical Reef"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Día activo"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrecife tropical"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jour actif"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récif tropical"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giorno attivo"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barriera corallina"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "活動日数"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サンゴ礁"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dia ativo"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recife Tropical"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "活跃天数"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "热带珊瑚礁"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "活躍天數"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "熱帶珊瑚礁"
           }
         }
       }
     },
-    "Gallery.Stats.DaysActive.Other": {
-      "comment": "Caption under the days-active stat in the gallery header (lifetime calendar days with tracked activity); plural form. Two top-level strings rather than a plural variation: the caption never prints the count (it is drawn above, at its own size), and Xcode rejects a plural variation whose value does not reference the number - \"use separate top-level strings for one and greater than one\". `GalleryHeaderView.StatPill` picks between them. The CJK catalogs do not pluralise, so both of their forms match.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktive Tage"
+    "Gallery.Stats.CreaturesRaised.One" : {
+      "comment" : "Caption under the creatures-raised stat in the gallery header (lifetime count of matured creatures); singular form. Two top-level strings rather than a plural variation: the caption never prints the count (it is drawn above, at its own size), and Xcode rejects a plural variation whose value does not reference the number - \"use separate top-level strings for one and greater than one\". `GalleryHeaderView.StatPill` picks between them. The CJK catalogs do not pluralise, so both of their forms match.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Großgezogenes Tier"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Days active"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creature raised"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Días activos"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criatura criada"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jours actifs"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créature élevée"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giorni attivi"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creatura allevata"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "活動日数"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "育てた生き物"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dias ativos"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criatura criada"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "活跃天数"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已养育伙伴"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "活躍天數"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已養育夥伴"
           }
         }
       }
     },
-    "Gallery.Title": {
-      "comment": "Navigation title at the top of the Gallery tab",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galerie"
+    "Gallery.Stats.CreaturesRaised.Other" : {
+      "comment" : "Caption under the creatures-raised stat in the gallery header (lifetime count of matured creatures); plural form. Two top-level strings rather than a plural variation: the caption never prints the count (it is drawn above, at its own size), and Xcode rejects a plural variation whose value does not reference the number - \"use separate top-level strings for one and greater than one\". `GalleryHeaderView.StatPill` picks between them. The CJK catalogs do not pluralise, so both of their forms match.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Großgezogene Tiere"
           }
         },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gallery"
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creatures raised"
           }
         },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galería"
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criaturas criadas"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galerie"
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créatures élevées"
           }
         },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galleria"
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creature allevate"
           }
         },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ギャラリー"
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "育てた生き物"
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galeria"
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criaturas criadas"
           }
         },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "图鉴"
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已养育伙伴"
           }
         },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "圖鑑"
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已養育夥伴"
           }
         }
       }
+    },
+    "Gallery.Stats.DaysActive.One" : {
+      "comment" : "Caption under the days-active stat in the gallery header (lifetime calendar days with tracked activity); singular form. Two top-level strings rather than a plural variation: the caption never prints the count (it is drawn above, at its own size), and Xcode rejects a plural variation whose value does not reference the number - \"use separate top-level strings for one and greater than one\". `GalleryHeaderView.StatPill` picks between them. The CJK catalogs do not pluralise, so both of their forms match.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktiver Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Día activo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour actif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorno attivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動日数"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dia ativo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活跃天数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活躍天數"
+          }
+        }
+      }
+    },
+    "Gallery.Stats.DaysActive.Other" : {
+      "comment" : "Caption under the days-active stat in the gallery header (lifetime calendar days with tracked activity); plural form. Two top-level strings rather than a plural variation: the caption never prints the count (it is drawn above, at its own size), and Xcode rejects a plural variation whose value does not reference the number - \"use separate top-level strings for one and greater than one\". `GalleryHeaderView.StatPill` picks between them. The CJK catalogs do not pluralise, so both of their forms match.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktive Tage"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Days active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Días activos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours actifs"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giorni attivi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動日数"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dias ativos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活跃天数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活躍天數"
+          }
+        }
+      }
+    },
+    "Gallery.Title" : {
+      "comment" : "Navigation title at the top of the Gallery tab",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galerie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gallery"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galería"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galerie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galleria"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ギャラリー"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Galeria"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "图鉴"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "圖鑑"
+          }
+        }
+      }
+    },
+    "Morph.%@.Name" : {
+
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

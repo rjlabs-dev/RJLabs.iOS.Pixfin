@@ -40,10 +40,43 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     case onboardingCompleted  = "onboarding_completed"
     /// The tank has been completed and archived (ordinals 1, 3, 6, 9...).
     case tankCompleted        = "tank_completed"
+    /// New-tank flow → the colour-morph sheet's "free with Premium" line.
+    ///
+    /// The one entry point that opens from a *sale* rather than from something
+    /// locked: the user is looking at a $0.99 charge and being told the
+    /// subscription removes it. Distinct from every other case because it is
+    /// the only one where the alternative to subscribing is paying us anyway,
+    /// which makes its conversion rate mean something different.
+    case morphOffer           = "morph_offer"
 }
 
 @Reducer
 public struct PaywallFeature {
+
+    /// Whether this person has ever received a colour morph.
+    ///
+    /// Carried on the two conversion events below so buyers and non-buyers can
+    /// be compared, which is the whole question the $0.99 morph exists to
+    /// answer: does paying once make someone likelier to subscribe. It has to
+    /// ride on the event, because analytics runs with person profiles off and
+    /// there are no person properties to segment by.
+    ///
+    /// Derived from the two slices rather than counted into a third: both are
+    /// already CloudKit-mirrored, so the cohort survives a delete + reinstall
+    /// for free. The one case it misses is someone who bought a credit and
+    /// never spent it - they paid, but never received the creature.
+    ///
+    /// Read here rather than stored on `State`. It is needed at exactly two
+    /// analytics moments and nowhere in the view, so two whole shared slices in
+    /// State would be plumbing for one Bool - and `Shared` is deliberately not
+    /// `Hashable`, so putting them there would also cost this State a manual
+    /// `hash(into:)`. The picker states pay that price because they are
+    /// navigation-stack path elements and have no choice; this one does.
+    static func hasBoughtMorph() -> Bool {
+        @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
+        @Shared(.currentTank) var currentTank: Tank?
+        return currentTank?.variantID != nil || galleryRecords.contains { $0.variantID != nil }
+    }
 
     public init() {}
 
@@ -82,26 +115,6 @@ public struct PaywallFeature {
         /// See `Presentation`. Settings, onboarding and recurring tank prompts use `.guided`.
         public let presentation: Presentation
 
-        /// Whether this person has ever received a colour morph.
-        ///
-        /// Carried on the two conversion events below so buyers and non-buyers
-        /// can be compared, which is the whole question the $0.99 morph exists
-        /// to answer: does paying once make someone likelier to subscribe.
-        ///
-        /// It has to ride on the event. Analytics runs with person profiles
-        /// off, so there are no person properties to segment by - without this
-        /// the comparison is simply not expressible.
-        ///
-        /// Derived rather than counted in a new slice: both of these are
-        /// already CloudKit-mirrored, so the flag survives a delete + reinstall
-        /// for free. The one case it misses is someone who bought a credit and
-        /// never spent it - they paid, but never received the creature.
-        @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
-        @Shared(.currentTank) var currentTank: Tank?
-
-        var hasBoughtMorph: Bool {
-            currentTank?.variantID != nil || galleryRecords.contains { $0.variantID != nil }
-        }
         /// The guided flow's current page. Meaningless under `.standard`,
         /// where it stays at `.value` and nothing reads it.
         var step: GuidedStep = .value
@@ -516,7 +529,7 @@ public struct PaywallFeature {
                         id: .paywallViewed,
                         properties: [
                             .entryPoint:      entryPoint,
-                            .hasBoughtMorph:  .bool(state.hasBoughtMorph),
+                            .hasBoughtMorph:  .bool(Self.hasBoughtMorph()),
                         ]
                     )),
                 ]
@@ -563,7 +576,7 @@ public struct PaywallFeature {
                     .plan:       .string(state.selectedPlan.rawValue),
                     .isPremium:      .bool(entitlement.isPremium),
                     .entryPoint:     entryPoint,
-                    .hasBoughtMorph: .bool(state.hasBoughtMorph),
+                    .hasBoughtMorph: .bool(Self.hasBoughtMorph()),
                 ]
                 // Revenue rides along only when the price fetch landed. Purchase
                 // works independently of that fetch (it re-reads the product), so

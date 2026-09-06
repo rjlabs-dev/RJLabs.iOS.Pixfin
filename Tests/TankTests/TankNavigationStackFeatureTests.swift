@@ -27,6 +27,12 @@ struct TankNavigationStackFeatureTests {
         .defaultJourney(for: .tropicalReef)
     private static let goldfish = BundledSpeciesRepository()
         .species(in: .freshwater)[0]
+    /// The shipped shape: a species carries more than one morph, so the sheet
+    /// has a choice to report back.
+    private static let goldfishMorphs = [
+        CreatureVariant(id: "shubunkin", speciesID: "goldfish"),
+        CreatureVariant(id: "sarasa", speciesID: "goldfish"),
+    ]
 
     private static func makeStore(
         _ initialState: TankNavigationStackFeature.State = .init(),
@@ -121,7 +127,6 @@ struct TankNavigationStackFeatureTests {
     /// above already uses.
     @Test("creatureNaming .morphOfferRequested → presents the sheet on Tank, leaves the path intact")
     func morphOfferRequestPresentsOnTank() async {
-        let variant = CreatureVariant(id: "shubunkin", speciesID: "goldfish")
         var initial = TankNavigationStackFeature.State()
         initial.path.append(.creatureNaming(CreatureNamingFeature.State(
             theme: .freshwater,
@@ -135,15 +140,56 @@ struct TankNavigationStackFeatureTests {
             id: id,
             action: .creatureNaming(.delegate(.morphOfferRequested(
                 species: Self.goldfish,
-                variant: variant
+                variants: Self.goldfishMorphs
             )))
         ))) {
-            $0.tank.morphOffer = MorphOfferFeature.State(species: Self.goldfish, variant: variant)
+            $0.tank.morphOffer = MorphOfferFeature.State(
+                species: Self.goldfish,
+                variants: Self.goldfishMorphs,
+                entryPoint: .creatureNaming
+            )
         }
         // Path untouched - the naming step stays put under the sheet, so the
         // user returns to their half-typed name.
         #expect(store.state.path.count == 1)
 
+        await store.finish()
+    }
+
+    /// The sheet is owned by Tank but the choice belongs to the naming step,
+    /// which is where it has to survive until Confirm - the tank does not exist
+    /// yet. So the confirmed morph has to travel back *down* into a path
+    /// element, and it goes through the child's own `reduce(...)` rather than a
+    /// direct write.
+    ///
+    /// This is also the only channel once a species offers more than one morph:
+    /// the credit says a morph is free, never which one, and a subscriber
+    /// applies one with no credit existing at all.
+    @Test("morphOffer .applied → pushes the chosen morph into the naming step")
+    func appliedMorphReachesTheNamingStep() async {
+        var initial = TankNavigationStackFeature.State()
+        initial.path.append(.creatureNaming(CreatureNamingFeature.State(
+            theme: .freshwater,
+            journey: Self.freshwaterDrift,
+            species: Self.goldfish
+        )))
+        initial.tank.morphOffer = MorphOfferFeature.State(
+            species: Self.goldfish,
+            variants: Self.goldfishMorphs,
+            entryPoint: .creatureNaming
+        )
+        let store = Self.makeStore(initial)
+        let namingID = store.state.path.ids[0]
+
+        await store.send(.tank(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))) {
+            // Tank closes the sheet; this feature records the pick.
+            $0.tank.morphOffer = nil
+            $0.path[id: namingID, case: \.creatureNaming]?.reduce(chosenVariantID: "sarasa")
+        }
+
+        #expect(
+            store.state.path[id: namingID, case: \.creatureNaming]?.chosenVariantID == "sarasa"
+        )
         await store.finish()
     }
 

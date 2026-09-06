@@ -180,6 +180,10 @@ public enum AnalyticsEventId: String, Sendable {
     // `declined` is what gives it a shape, and `applied` is the only one that
     // says a tank actually carries the thing that was paid for.
     case morphOfferViewed                  = "morph_offer_viewed"
+    /// The Colors capsule on the tank, which is the only morph surface a user
+    /// meets more than once a fortnight - the naming step it shares the sheet
+    /// with opens once per tank, and a tank runs about fifteen days.
+    case morphCapsuleTapped                = "morph_capsule_tapped"
     case morphOfferOpened                  = "morph_offer_opened"
     case morphPurchaseTapped               = "morph_purchase_tapped"
     case morphPurchaseSucceeded            = "morph_purchase_succeeded"
@@ -190,6 +194,13 @@ public enum AnalyticsEventId: String, Sendable {
     case morphPurchasePending              = "morph_purchase_pending"
     case morphPurchaseFailed               = "morph_purchase_failed"
     case morphDeclined                     = "morph_declined"
+    /// The "free with Premium" line on the offer sheet. Its paywall lands with
+    /// entry point `morph_offer` - the only one that opens from a sale rather
+    /// than from something locked.
+    case morphUpsellTapped                 = "morph_upsell_tapped"
+    /// A tank actually carries a morph. Fires at creation when one was picked
+    /// in the new-tank flow, and again on a mid-tank apply, so its
+    /// `entry_point` is what separates the two surfaces' conversion.
     case morphApplied                      = "morph_applied"
 
     // MARK: Tank
@@ -478,6 +489,23 @@ public enum AnalyticsParameterId: String, Sendable {
     /// there are no person properties to segment by, and without this the whole
     /// does-a-small-purchase-lead-to-a-subscription question is unanswerable.
     case hasBoughtMorph        = "has_bought_morph"
+    /// Where a morph event happened - the naming step or the tank's Colors
+    /// capsule. Its own axis rather than folded into `source`, which already
+    /// means "which of three water-logging surfaces" and would mix two
+    /// unrelated vocabularies in one global property name.
+    ///
+    /// The whole reason the tank capsule exists is the guess that it converts
+    /// better than a screen opened once per tank; without this the two are
+    /// indistinguishable and that guess stays unmeasured.
+    case morphEntryPoint       = "morph_entry_point"
+    /// How many morphs the species offered when the row was shown.
+    ///
+    /// Its own id rather than `creature_count`, which already means "how many
+    /// creatures are on the roster" on the gallery share event. Property names
+    /// are global, so reusing one would make a breakdown mix two unrelated
+    /// quantities - and the question this answers is whether a choice converts
+    /// better than a single take-it-or-leave-it, which needs the two apart.
+    case morphChoiceCount      = "morph_choice_count"
 }
 
 public enum AnalyticsScreen: String, Sendable {

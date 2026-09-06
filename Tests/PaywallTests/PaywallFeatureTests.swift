@@ -4,6 +4,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import Sharing
 import SharedUI
 import Testing
 
@@ -21,7 +22,18 @@ struct PaywallFeatureTests {
         SubscriptionProductInfo(plan: .lifetime, displayPrice: "89,99 €", price: 89.99, currencyCode: "EUR"),
     ]
 
-    init() { uncheckedUseMainSerialExecutor = true }
+    init() {
+        uncheckedUseMainSerialExecutor = true
+        // `has_bought_morph` is read from the tank and gallery slices at event
+        // time rather than stored on State (see `PaywallFeature.hasBoughtMorph`),
+        // so those slices are ambient here. Cleared once per test - Swift Testing
+        // makes a fresh instance for each - so the cohort flag every assertion
+        // below expects to be `false` cannot be flipped by leftover state.
+        @Shared(.currentTank) var currentTank: Tank?
+        @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
+        $currentTank.withLock { $0 = nil }
+        $galleryRecords.withLock { $0 = [] }
+    }
 
     private static let trialEntitlement = Entitlement(
         status: .trialActive(until: Date(timeIntervalSince1970: 1_800_000_000))

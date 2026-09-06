@@ -59,8 +59,8 @@ private func currentCredit() -> PendingMorph? {
 private func isAlreadySpent(transactionID: UInt64) -> Bool {
     @Shared(.currentTank) var currentTank: Tank?
     @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
-    if currentTank?.morphTransactionID == transactionID { return true }
-    return galleryRecords.contains { $0.morphTransactionID == transactionID }
+    if currentTank?.purchasedMorphs.values.contains(transactionID) == true { return true }
+    return galleryRecords.contains { $0.purchasedMorphs.values.contains(transactionID) }
 }
 
 // MARK: - Live
@@ -93,6 +93,18 @@ public struct MorphPurchaseServiceImpl: MorphPurchaseService {
             throw SubscriptionError.productNotFound
         }
 
+        // Xcode's StoreKit analyzer warns on the call below that purchasing
+        // without a `Transaction.updates` listener risks missing successful
+        // purchases. Do not take its fix. The app has exactly one such
+        // listener, armed for the process lifetime in
+        // `SubscriptionServiceImpl.init()`; the analyzer's check is narrower
+        // than the module, so neither that nor the `Transaction.unfinished`
+        // loop below satisfies it. A second iterator would put both of them on
+        // this transaction and whichever won would decide whether the user gets
+        // what they paid for - the race the ownership guard in that listener
+        // exists to remove. What the warning is really about, a purchase whose
+        // result never reaches the line after it, is covered by
+        // `reconcileUnfinished()` instead.
         let result: Product.PurchaseResult
         do {
             result = try await product.purchase()

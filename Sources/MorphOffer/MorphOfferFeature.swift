@@ -2,6 +2,7 @@ import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Models
+import Paywall
 import SharedUI
 import SwiftUI
 
@@ -20,21 +21,72 @@ import SwiftUI
 /// delegate, the same way a completed purchase reaches the pickers through
 /// `@Shared(.iapEntitlements)`: the credit *is* the channel, so nothing has to
 /// be fanned out to a screen that may have been rebuilt in the meantime.
+/// Which surface opened the offer sheet.
+///
+/// Carried so the two can be told apart in the funnel, which is the entire
+/// question the tank capsule was built to answer: the naming step opens once
+/// per tank and a tank runs about a fortnight, so a capsule that converts even
+/// weakly could still be most of the revenue. One merged count cannot say that.
+///
+/// Same shape as `PaywallEntryPoint`, including the deliberate absence of a
+/// default anywhere it is passed - a new surface must not be able to report
+/// itself as an existing one by forgetting an argument.
+public enum MorphOfferEntryPoint: String, Hashable, Sendable {
+    /// The naming step of the new-tank flow, before the tank exists.
+    case creatureNaming = "creature_naming"
+    /// The Colors capsule on a running tank.
+    case tank
+}
+
 @Reducer
 public struct MorphOfferFeature {
 
     public init() {}
 
     @ObservableState
-    public struct State: Hashable {
+    /// `Equatable` rather than `Hashable`, because it holds a `@Shared` slice
+    /// and `Shared` deliberately does not conform to `Hashable`.
+    ///
+    /// The three picker states work around that with a manual `hash(into:)`,
+    /// but they have to: they are navigation-stack path elements. This is a
+    /// sheet on `TankFeature.State`, which is itself only `Equatable`, so
+    /// there is nothing to work around.
+    public struct State: Equatable {
 
         public let species: Species
-        public let variant: CreatureVariant
+        /// Every morph this species offers, in catalog order.
+        public let variants: [CreatureVariant]
+        /// Which surface opened this sheet. Drives the funnel's `entry_point`
+        /// and the one piece of copy that cannot be shared: the dismiss button
+        /// says "keep the standard look" about a creature that does not exist
+        /// yet, and something else about one that has been swimming for days.
+        public let entryPoint: MorphOfferEntryPoint
+
+        /// Morphs already bought for the tank this sheet was opened over.
+        ///
+        /// **$0.99 buys one morph, so freeness is per selection rather than per
+        /// tank**, and the CTA flips between Apply and Buy as the selector
+        /// moves. Without it the sheet gets one of the two wrong: read as a
+        /// per-tank flag it hands out every other variety free after the first
+        /// purchase, and ignored entirely it bills a second time for a morph
+        /// the user already owns - and a free user's credit is spent and gone
+        /// by the time they come back to change their mind, so nothing else on
+        /// the sheet remembers.
+        ///
+        /// Empty at the naming step: no tank exists yet to have bought anything.
+        public let ownedVariantIDs: Set<String>
+        /// Which one the sheet is showing. Defaults to the first.
+        public var selectedVariantID: String
 
         /// An unspent credit makes this morph free - the offer becomes a
         /// redemption. Read live rather than captured so a credit that lands
         /// from the launch reconcile while the sheet is open is picked up.
         @Shared public var pendingMorph: PendingMorph?
+
+        /// Subscribers get every morph on every tank as part of premium, so
+        /// nothing is charged and no credit is spent. Read live so a purchase
+        /// completed elsewhere in the session is picked up.
+        @Shared public var entitlement: Entitlement
 
         var productInfo: MorphProductInfo?
         var isPurchasing: Bool
@@ -44,24 +96,89 @@ public struct MorphOfferFeature {
         /// then says the morph is waiting rather than pretending it failed.
         var isAwaitingApproval: Bool
 
+        /// The paywall, presented **over** this sheet rather than in place of it.
+        ///
+        /// Owned here for the same reason `WaterLogFeature` owns the reminders
+        /// sheet: each layer is a self-contained leaf, so stacking them is the
+        /// natural shape. It also keeps the morph in view behind the paywall -
+        /// the creature being sold is the reason to subscribe, and dismissing it
+        /// to make the pitch threw that away.
+        @Presents var paywall: PaywallFeature.State?
+
         public init(
             species: Species,
-            variant: CreatureVariant,
+            variants: [CreatureVariant],
+            entryPoint: MorphOfferEntryPoint,
+            ownedVariantIDs: Set<String> = [],
+            /// The morph the creature is already wearing, so the sheet opens on
+            /// it rather than on the first entry. Opening a sarasa goldfish's
+            /// sheet on shubunkin is a sheet describing a fish that is not in
+            /// the tank - and its CTA would then re-apply the wrong one.
+            ///
+            /// Nil at the naming step, where no creature exists yet and the
+            /// first entry is the only sensible opening.
+            selecting appliedVariantID: String? = nil,
             // Injectable like the naming step's and Tank's, so a test gets an
             // isolated credit rather than whatever the on-disk slice holds.
-            pendingMorph: Shared<PendingMorph?> = Shared(wrappedValue: nil, .pendingMorph)
+            pendingMorph: Shared<PendingMorph?> = Shared(wrappedValue: nil, .pendingMorph),
+            // Injectable for the same reason `pendingMorph` is: it decides
+            // whether this morph is charged for at all, so a test has to own it.
+            entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements)
         ) {
             self.species = species
-            self.variant = variant
+            self.variants = variants
+            self.entryPoint = entryPoint
+            self.ownedVariantIDs = ownedVariantIDs
+            self.selectedVariantID =
+                variants.first { $0.id == appliedVariantID }?.id
+                    ?? variants.first?.id
+                    ?? ""
             self._pendingMorph = pendingMorph
+            self._entitlement = entitlement
             self.productInfo = nil
             self.isPurchasing = false
             self.isAwaitingApproval = false
         }
 
-        /// Whether a credit is already in hand, so the CTA applies it rather
-        /// than charging again.
+        /// The morph currently on show. Falls back to the first entry so the
+        /// sheet always has something to draw.
+        public var variant: CreatureVariant {
+            variants.first { $0.id == selectedVariantID } ?? variants[0]
+        }
+
+        /// Whether the sheet offers a choice at all. A species with one morph
+        /// shows no selector - a picker of one is furniture.
+        public var showsSelector: Bool { variants.count > 1 }
+
+        /// Whether an unspent credit is in hand.
         public var hasCredit: Bool { pendingMorph != nil }
+
+        /// Whether the morph currently selected was already bought for this
+        /// tank. Re-selecting one you own is free; a different variety is a
+        /// second purchase.
+        public var selectedIsOwned: Bool { ownedVariantIDs.contains(selectedVariantID) }
+
+        /// Whether the SELECTED morph costs the user nothing - because they
+        /// subscribe, because they hold an unspent credit, or because they
+        /// already bought this particular variety for this tank.
+        ///
+        /// Per selection rather than per sheet: moving along the selector strip
+        /// can flip it, which is exactly what makes the CTA honest about the
+        /// morph under the cursor.
+        public var morphIsFree: Bool {
+            entitlement.isPremium || hasCredit || selectedIsOwned
+        }
+
+        /// Whether *some* selection on this sheet could cost money, which is
+        /// what decides whether a price is worth fetching at all. Distinct from
+        /// `morphIsFree`, which is about the morph under the cursor right now.
+        public var mayBeCharged: Bool { !entitlement.isPremium && !hasCredit }
+
+        /// Whether to tell the user that subscribing would make every morph
+        /// free. Only for someone who would otherwise pay: saying it to a
+        /// subscriber is noise, and saying it to someone holding a credit
+        /// buries the thing they came to apply.
+        public var showsPremiumUpsell: Bool { !morphIsFree }
 
         /// The creature as it will actually look at the end of the tank. The
         /// terminal stage rather than the hero, because that is the promise
@@ -78,10 +195,13 @@ public struct MorphOfferFeature {
         // CasePaths from inferring `\.productResponse.success`, which is how
         // every test asserts these.
         case productResponse(Result<MorphProductInfo, Error>)
+        case variantSelected(String)
         case buyTapped
         case purchaseResponse(Result<Void, Error>)
         case keepCanonicalTapped
+        case subscribeTapped
         case errorAlert(ErrorAlert.Action)
+        case paywall(PresentationAction<PaywallFeature.Action>)
         case delegate(Delegate)
     }
 
@@ -92,6 +212,11 @@ public struct MorphOfferFeature {
         /// second channel saying the same thing is a second channel that can
         /// disagree.
         case dismissed
+        /// The user confirmed this morph. Carried explicitly rather than left to
+        /// the credit, because a subscriber applies one without a credit
+        /// existing at all - so the credit cannot be the only channel once more
+        /// than one morph is on offer.
+        case applied(variantID: String)
     }
 
     @Dependency(\.morphPurchaseService) var morphPurchaseService
@@ -104,9 +229,15 @@ public struct MorphOfferFeature {
             switch action {
 
             case .onLoad:
-                // A credit already in hand needs no price - the CTA applies it.
-                guard !state.hasCredit else { return .none }
-                return .run { send in
+                // Priced on whether ANY selection could be charged, not on the
+                // one the sheet opens with: freeness moves with the selector
+                // now, so skipping the fetch because the opening morph is owned
+                // would leave the Buy button with no price to draw the moment
+                // the user moved to a variety they have not bought.
+                guard state.mayBeCharged else { return .none }
+                // Captured explicitly: a `.run` body is `@Sendable`, and naming
+                // the dependency bare would capture `self`, which is not.
+                return .run { [morphPurchaseService] send in
                     await send(.productResponse(Result { try await morphPurchaseService.product() }))
                 }
 
@@ -120,15 +251,20 @@ public struct MorphOfferFeature {
                 state.productInfo = nil
                 return .none
 
+            case let .variantSelected(id):
+                state.selectedVariantID = id
+                return .none
+
             case .buyTapped:
                 guard state.canBuy else { return .none }
-                // A credit in hand is applied rather than bought again.
-                guard !state.hasCredit else {
-                    return .send(.delegate(.dismissed))
+                // A subscriber, or a credit already in hand: applied rather
+                // than charged.
+                guard !state.morphIsFree else {
+                    return .send(.delegate(.applied(variantID: state.selectedVariantID)))
                 }
                 state.isPurchasing = true
                 let variantID = state.variant.id
-                return .run { send in
+                return .run { [morphPurchaseService] send in
                     await send(.purchaseResponse(Result {
                         try await morphPurchaseService.purchase(variantID: variantID)
                     }))
@@ -136,7 +272,7 @@ public struct MorphOfferFeature {
 
             case .purchaseResponse(.success):
                 state.isPurchasing = false
-                return .send(.delegate(.dismissed))
+                return .send(.delegate(.applied(variantID: state.selectedVariantID)))
 
             case let .purchaseResponse(.failure(error)):
                 state.isPurchasing = false
@@ -157,14 +293,31 @@ public struct MorphOfferFeature {
             case .keepCanonicalTapped:
                 return .send(.delegate(.dismissed))
 
+            case .subscribeTapped:
+                state.paywall = PaywallFeature.State(entryPoint: .morphOffer)
+                return .none
+
+            // Only the paywall closes. This sheet stays, and the row behind it
+            // now reads as included: `morphIsFree` derives from the entitlement
+            // slice, so a purchase reaches it with nothing to plumb.
+            case .paywall(.presented(.delegate(.subscribed))),
+                 .paywall(.presented(.delegate(.dismissed))):
+                state.paywall = nil
+                return .none
+
+            case .paywall:
+                return .none
+
             case .binding, .errorAlert, .delegate:
                 return .none
             }
         }
+        .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
         .analytics { state, action in
             let base: [AnalyticsParameterId: AnalyticsValue] = [
-                .speciesId: .string(state.species.id),
-                .variantId: .string(state.variant.id),
+                .speciesId:       .string(state.species.id),
+                .variantId:       .string(state.variant.id),
+                .morphEntryPoint: .string(state.entryPoint.rawValue),
             ]
             switch action {
             case .onLoad:
@@ -172,12 +325,15 @@ public struct MorphOfferFeature {
                     .screen(.morphOffer),
                     .track(.init(
                         id: .morphOfferOpened,
-                        properties: base.merging([.hasCredit: .bool(state.hasCredit)]) { a, _ in a }
+                        properties: base.merging([
+                            .hasCredit: .bool(state.hasCredit),
+                            .isPremium: .bool(state.entitlement.isPremium),
+                        ]) { a, _ in a }
                     )),
                 ]
 
             case .buyTapped:
-                guard state.canBuy, !state.hasCredit else { return [] }
+                guard state.canBuy, !state.morphIsFree else { return [] }
                 return [.track(.init(id: .morphPurchaseTapped, properties: base))]
 
             case .purchaseResponse(.success):
@@ -211,6 +367,17 @@ public struct MorphOfferFeature {
 
             case .keepCanonicalTapped:
                 return [.track(.init(id: .morphDeclined, properties: base))]
+
+            // A swipe-down on the paywall is absorbed by the presentation and
+            // never reaches its reducer, so each feature that seats it owes the
+            // dismissal event separately. Without this, a paywall opened from
+            // here and swiped away would leave its funnel with no outcome.
+            case .paywall(.dismiss):
+                guard let paywall = state.paywall else { return [] }
+                return [PaywallFeature.dismissedCommand(state: paywall)]
+
+            case .subscribeTapped:
+                return [.track(.init(id: .morphUpsellTapped, properties: base))]
 
             default:
                 return []
@@ -248,6 +415,9 @@ public struct MorphOfferView: View {
         }
         .accessibilityIdentifier(AccessibilityID.MorphOffer.root)
         .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
+        .sheet(item: $store.scope(\.paywall, action: \.paywall)) { paywallStore in
+            PaywallView(store: paywallStore)
+        }
         .onLoad { store.send(.onLoad) }
     }
 }
@@ -259,10 +429,16 @@ struct MorphOfferScreenContent: View {
     @Bindable var store: StoreOf<MorphOfferFeature>
 
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: 28) {
             creature
+            selector
             copy
+            facts
             cta
+            // A separate row rather than part of the CTA group: buying and
+            // declining are different kinds of action, and at a shared 12pt
+            // they read as peers.
+            keepCanonical
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 24)
@@ -286,6 +462,16 @@ struct MorphOfferScreenContent: View {
                 .font(.title2.weight(.semibold))
                 .accessibilityAddTraits(.isHeader)
 
+            // Where the variety came from, and roughly when. This is how the
+            // sheet says "rare" - a named cultivated variety with a history -
+            // without a tier or a star rating, which is the gacha vocabulary
+            // this app is defined against.
+            Text(LocalizedStringKey(store.variant.originKey), bundle: .sharedUI)
+                .font(.caption)
+                .textCase(.uppercase)
+                .kerning(0.6)
+                .foregroundStyle(.tint)
+
             Text(LocalizedStringKey(store.variant.blurbKey), bundle: .sharedUI)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
@@ -306,18 +492,125 @@ struct MorphOfferScreenContent: View {
         }
     }
 
+    /// The morphs this species offers, as a row of thumbnails.
+    ///
+    /// Hidden for a species with only one - a picker of one is furniture. The
+    /// selected entry is ringed rather than merely brightened, so selection
+    /// survives a morph whose own colours are pale.
     @ViewBuilder
+    private var selector: some View {
+        if store.showsSelector {
+            HStack(spacing: 12) {
+                ForEach(store.variants) { variant in
+                    let isSelected = variant.id == store.selectedVariantID
+                    Button {
+                        store.send(.variantSelected(variant.id))
+                    } label: {
+                        thumbnail(variant)
+                            .frame(width: 56, height: 56)
+                            .padding(4)
+                            .background {
+                                Circle().fill(Color(uiColor: .secondarySystemBackground))
+                            }
+                            .overlay {
+                                Circle()
+                                    .strokeBorder(.tint, lineWidth: isSelected ? 3 : 0)
+                            }
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    // The glyph carries no name, so the morph's own is the label,
+                    // and selection is a trait rather than a second announcement.
+                    .accessibilityLabel(Text(LocalizedStringKey(variant.displayNameKey), bundle: .sharedUI))
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
+                }
+            }
+        }
+    }
+
+    private func thumbnail(_ variant: CreatureVariant) -> some View {
+        Group {
+            if let stage = store.terminalStage,
+               let art = store.species.image(.stage(stage), variant: variant.id) {
+                art.resizable().scaledToFit()
+            } else {
+                Image(systemName: store.species.symbolPlaceholder)
+                    .font(.system(size: 22, weight: .regular))
+                    .symbolRenderingMode(.hierarchical)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    /// The morph's three "did you know" facts.
+    ///
+    /// Left-aligned sparkle bullets, deliberately the same shape the
+    /// Encyclopedia uses for species facts - a morph is the same kind of
+    /// content as a species, so it should not invent its own presentation.
+    private var facts: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(1...CreatureVariant.factCount, id: \.self) { index in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Image(systemName: "sparkle")
+                        .font(.footnote)
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
+                    Text(LocalizedStringKey(store.variant.factKey(index)), bundle: .sharedUI)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The CTA is in the same two registers the dismiss button is, and for the
+    /// same reason: at the naming step the creature has not been raised yet, so
+    /// "raise this one" is literally what the tap does. On a running tank it is
+    /// three days old and the tap recolours it.
+    @ViewBuilder
+    private var freeCTALabel: some View {
+        switch store.entryPoint {
+        case .creatureNaming:
+            Text("MorphOffer.CTA.Apply", bundle: .module)
+        case .tank:
+            Text("MorphOffer.CTA.Use", bundle: .module)
+        }
+    }
+
+    private func paidCTALabel(_ price: String) -> Text {
+        switch store.entryPoint {
+        case .creatureNaming: Text("MorphOffer.CTA.Buy \(price)", bundle: .module)
+        case .tank:           Text("MorphOffer.CTA.BuyForTank \(price)", bundle: .module)
+        }
+    }
+
     private var cta: some View {
         VStack(spacing: 12) {
-            if store.hasCredit {
+            if store.morphIsFree {
                 Button {
                     store.send(.buyTapped)
                 } label: {
-                    Text("MorphOffer.CTA.Apply", bundle: .module)
+                    freeCTALabel
                         .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
                 }
                 .glassProminentButtonStyle()
                 .accessibilityIdentifier(AccessibilityID.MorphOffer.buy)
+
+                // Only a subscriber is told why it was free. Someone applying a
+                // credit, or coming back to a tank they already paid for,
+                // already knows why - they paid for it.
+                if store.entitlement.isPremium, !store.selectedIsOwned {
+                    Text("MorphOffer.Premium.Included", bundle: .module)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             } else if let price = store.productInfo?.displayPrice {
                 Button {
                     store.send(.buyTapped)
@@ -325,25 +618,75 @@ struct MorphOfferScreenContent: View {
                     // A stable name through every state: swapping the label for
                     // a spinner leaves the button nameless to VoiceOver and
                     // unreachable to the UI tests.
-                    Text("MorphOffer.CTA.Buy \(price)", bundle: .module)
+                    paidCTALabel(price)
                         .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
                         .opacity(store.isPurchasing ? 0 : 1)
                         .overlay { if store.isPurchasing { ProgressView() } }
                 }
                 .glassProminentButtonStyle()
                 .disabled(!store.canBuy)
-                .accessibilityLabel(Text("MorphOffer.CTA.Buy \(price)", bundle: .module))
+                .accessibilityLabel(paidCTALabel(price))
                 .accessibilityIdentifier(AccessibilityID.MorphOffer.buy)
             }
 
-            Button {
-                store.send(.keepCanonicalTapped)
-            } label: {
-                Text("MorphOffer.CTA.KeepCanonical", bundle: .module)
+            // Shown to whoever would otherwise pay, and tappable: this is the
+            // one place in the app where someone is looking at a charge we can
+            // remove, which makes it the most honest upsell surface there is.
+            // The paywall opens *over* this sheet rather than replacing it, so
+            // the creature stays visible behind the pitch.
+            if store.showsPremiumUpsell {
+                Button {
+                    store.send(.subscribeTapped)
+                } label: {
+                    Text("MorphOffer.Upsell", bundle: .module)
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                // Accent-tinted rather than secondary, because it is now a
+                // control and has to look like one - the same text in grey
+                // reads as a caption nobody taps.
+                .foregroundStyle(.tint)
+                .accessibilityIdentifier(AccessibilityID.MorphOffer.upsell)
             }
-            .buttonStyle(.plain)
-            .foregroundStyle(.secondary)
-            .accessibilityIdentifier(AccessibilityID.MorphOffer.keepCanonical)
+
         }
+    }
+
+    /// Decline. A row of its own rather than the third item in the CTA stack:
+    /// buying and declining are different kinds of action, and at a shared
+    /// 12pt gap they read as peers.
+    private var keepCanonical: some View {
+        Button {
+            store.send(.keepCanonicalTapped)
+        } label: {
+            // Two registers, because the sentence is about different things.
+            // At the naming step there is no creature yet, so declining keeps
+            // the *standard look*. On a running tank there is one, possibly
+            // already wearing a morph, and telling its owner to "keep the
+            // standard look" reads as an offer to undo something.
+            Group {
+                switch store.entryPoint {
+                case .creatureNaming:
+                    Text("MorphOffer.CTA.KeepCanonical", bundle: .module)
+                case .tank:
+                    Text("MorphOffer.CTA.NotNow", bundle: .module)
+                }
+            }
+                .frame(maxWidth: .infinity)
+                // Bare text is a ~20pt target, under the 44pt minimum. The
+                // padding plus an explicit shape is what makes the whole row
+                // tappable rather than just the glyphs.
+                .padding(.vertical, 12)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .accessibilityIdentifier(AccessibilityID.MorphOffer.keepCanonical)
     }
 }

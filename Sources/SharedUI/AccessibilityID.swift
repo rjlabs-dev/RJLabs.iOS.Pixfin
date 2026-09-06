@@ -107,6 +107,9 @@ public enum AccessibilityID {
         public static let buy = "morph-offer.buy"
         /// Dismiss without buying, keeping the canonical creature.
         public static let keepCanonical = "morph-offer.keep-canonical"
+        /// The line telling a free user that a subscription makes every morph
+        /// free. Absent for subscribers and for anyone holding a credit.
+        public static let upsell = "morph-offer.upsell"
     }
 
     /// `Paywall` target — the premium subscription sheet.
@@ -174,6 +177,11 @@ public enum AccessibilityID {
         public static let stepsBar = "tank.bar.steps"
         /// In-scene speaker toggle (ambient sound on/off).
         public static let soundToggle = "tank.sound-toggle"
+        /// The Colors capsule on the active tank's bottom row, opposite the water
+        /// FAB - the sprite of the morph on offer (or applied) plus a word. Opens
+        /// the same sheet the naming step does. A combined a11y element, so query
+        /// it with `tapAny`, not `tapButton`.
+        public static let morphCapsule = "tank.morph-capsule"
         /// The connect-Health prompt shown under the steps bar when steps are
         /// unreadable. Opens the Health app.
         public static let connectHealth = "tank.connect-health"

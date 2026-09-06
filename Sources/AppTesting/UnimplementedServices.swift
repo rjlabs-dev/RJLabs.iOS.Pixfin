@@ -168,9 +168,9 @@ public struct UnimplementedVariantRepository: VariantRepository {
         Issue.record("VariantRepository.allVariants should not be called in this test")
         return []
     }
-    public func variant(forSpeciesID id: String) -> CreatureVariant? {
-        Issue.record("VariantRepository.variant(forSpeciesID:) should not be called in this test")
-        return nil
+    public func variants(forSpeciesID id: String) -> [CreatureVariant] {
+        Issue.record("VariantRepository.variants(forSpeciesID:) should not be called in this test")
+        return []
     }
 }
 

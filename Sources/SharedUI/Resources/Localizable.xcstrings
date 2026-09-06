@@ -5102,6 +5102,726 @@
         }
       }
     },
+    "Morph.albino.Blurb": {
+      "comment": "One-line description of the albino morph",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Melanin: ein cremefarbener Körper und rote Augen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No melanin at all: a cream body and red eyes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin nada de melanina: cuerpo crema y ojos rojos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune mélanine : un corps crème et des yeux rouges."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna melanina: corpo color crema e occhi rossi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メラニンをまったく持たない、クリーム色の体に赤い目。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem nenhuma melanina: corpo creme e olhos vermelhos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全没有黑色素：奶油色的身体，红色的眼睛。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全沒有黑色素：奶油色的身體，紅色的眼睛。"
+          }
+        }
+      }
+    },
+    "Morph.albino.Fact1": {
+      "comment": "Albino fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rezessiv: Beide Eltern müssen es tragen, weshalb es aus zwei ganz normal gefärbten Fischen auftauchen kann."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is recessive - both parents have to carry it, so it can appear from two ordinary-looking fish."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es recesivo: ambos progenitores deben portarlo, así que puede surgir de dos peces de aspecto corriente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il est récessif : les deux parents doivent le porter, si bien qu'il peut surgir de deux poissons d'apparence banale."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È recessivo: entrambi i genitori devono portarlo, quindi può comparire da due pesci del tutto ordinari."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "劣性遺伝なので両親ともに保因していなければ現れません。ごく普通の見た目の親から生まれることもあります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É recessivo - os dois pais precisam carregá-lo, então pode surgir de dois peixes de aparência comum."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是隐性遗传，双亲都得携带，所以可能从两条外表普通的鱼中出现。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這是隱性遺傳，雙親都得攜帶，所以可能從兩條外表普通的魚中出現。"
+          }
+        }
+      }
+    },
+    "Morph.albino.Fact2": {
+      "comment": "Albino fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Augen sind rot, weil ohne Pigment die Blutgefäße dahinter durchscheinen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The eyes are red because, with no pigment to hide them, the blood vessels behind show through."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los ojos son rojos porque, sin pigmento que los oculte, se transparentan los vasos sanguíneos de detrás."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les yeux sont rouges car, sans pigment pour les masquer, les vaisseaux sanguins situés derrière transparaissent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli occhi sono rossi perché, senza pigmento a nasconderli, traspaiono i vasi sanguigni retrostanti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目が赤いのは、色素がないために奥の血管が透けて見えるからです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os olhos são vermelhos porque, sem pigmento para escondê-los, os vasos sanguíneos por trás aparecem."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "眼睛之所以是红的，是因为没有色素遮挡，后方的血管透了出来。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "眼睛之所以是紅的，是因為沒有色素遮擋，後方的血管透了出來。"
+          }
+        }
+      }
+    },
+    "Morph.albino.Fact3": {
+      "comment": "Albino fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Melanin bleiben die roten und gelben Farbzellen sichtbar - deshalb wirken Albinos oft wärmer, nicht farbloser."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melanin is the only pigment missing, so the red and yellow cells stay - albinos often read warmer, not paler."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo falta la melanina, así que las células rojas y amarillas permanecen: los albinos suelen verse más cálidos, no más pálidos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seule la mélanine manque : les cellules rouges et jaunes restent, si bien qu'un albinos paraît souvent plus chaud, pas plus pâle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manca solo la melanina, quindi restano le cellule rosse e gialle: gli albini appaiono spesso più caldi, non più pallidi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "欠けているのはメラニンだけ。赤や黄の色素細胞は残るので、アルビノはむしろ暖かい色に見えます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta apenas a melanina, então as células vermelhas e amarelas permanecem - albinos costumam parecer mais quentes, não mais pálidos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺的只是黑色素，红黄色素细胞仍在——所以白化个体往往显得更暖，而非更淡。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缺的只是黑色素，紅黃色素細胞仍在──所以白化個體往往顯得更暖，而非更淡。"
+          }
+        }
+      }
+    },
+    "Morph.albino.Name": {
+      "comment": "Display name for the albino guppy colour morph",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albino"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albino"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albino"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albinos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albino"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アルビノ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albino"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白化"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白化"
+          }
+        }
+      }
+    },
+    "Morph.albino.Origin": {
+      "comment": "Provenance line under the albino's name - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein rezessives Merkmal, kein Zuchtstamm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A recessive trait, not a strain"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un rasgo recesivo, no una estirpe"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un caractère récessif, pas une lignée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un carattere recessivo, non una linea"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統ではなく劣性形質"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um traço recessivo, não uma linhagem"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐性性状，而非品系"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱性性狀，而非品系"
+          }
+        }
+      }
+    },
+    "Morph.cambodian.Blurb": {
+      "comment": "One-line description of the cambodian morph",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein fast farbloser, fleischfarbener Körper unter voll gesättigten Flossen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An almost colourless, flesh-toned body under fully saturated fins."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cuerpo casi incoloro, color carne, bajo aletas plenamente saturadas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un corps presque incolore, couleur chair, sous des nageoires pleinement saturées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un corpo quasi incolore, color carne, sotto pinne pienamente sature."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ほとんど色のない肉色の体に、彩度いっぱいのヒレ。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um corpo quase incolor, cor de carne, sob nadadeiras totalmente saturadas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近乎无色的肉色身体，配上饱和度极高的鳍。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近乎無色的肉色身體，配上飽和度極高的鰭。"
+          }
+        }
+      }
+    },
+    "Morph.cambodian.Fact1": {
+      "comment": "Cambodian fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine der ältesten benannten Kampffisch-Farbformen und lange der Maßstab für Zweifarbigkeit."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One of the oldest named betta colour forms, and long the benchmark for a two-tone fish."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una de las formas de color de betta más antiguas con nombre propio, y durante mucho tiempo la referencia del pez bicolor."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'une des plus anciennes formes de couleur nommées chez le combattant, longtemps la référence du poisson bicolore."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una delle più antiche forme di colore del betta ad avere un nome, a lungo il riferimento per il pesce bicolore."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前を持つベタの色彩型としては最も古いもののひとつで、長く二色魚の基準でした。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma das mais antigas formas de cor de betta com nome próprio, e por muito tempo a referência do peixe bicolor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最早被命名的斗鱼色型之一，长期是双色鱼的标杆。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最早被命名的鬥魚色型之一，長期是雙色魚的標竿。"
+          }
+        }
+      }
+    },
+    "Morph.cambodian.Fact2": {
+      "comment": "Cambodian fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der blasse Körper entsteht durch fehlendes Melanin - die Farbe der Flossen bleibt davon unberührt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pale body comes from an absence of melanin, which leaves the fin colour untouched."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El cuerpo pálido se debe a la ausencia de melanina, que deja intacto el color de las aletas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le corps pâle vient d'une absence de mélanine, qui laisse la couleur des nageoires intacte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il corpo chiaro nasce dall'assenza di melanina, che lascia intatto il colore delle pinne."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡い体色はメラニンを欠くため。ヒレの色はそのまま残ります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O corpo pálido vem da ausência de melanina, que deixa a cor das nadadeiras intacta."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡色身体源于缺乏黑色素，而鳍的颜色完全不受影响。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡色身體源於缺乏黑色素，而鰭的顏色完全不受影響。"
+          }
+        }
+      }
+    },
+    "Morph.cambodian.Fact3": {
+      "comment": "Cambodian fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Name geht auf den Handel zurück, nicht auf die Herkunft: Kampffische stammen aus dem gesamten Mekongbecken."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The name comes from the trade rather than the fish - wild bettas range across the whole Mekong basin."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El nombre viene del comercio, no del pez: los bettas silvestres se extienden por toda la cuenca del Mekong."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nom vient du commerce et non du poisson : les combattants sauvages occupent tout le bassin du Mékong."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il nome viene dal commercio, non dal pesce: i betta selvatici occupano tutto il bacino del Mekong."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前は流通に由来し、産地ではありません。野生のベタはメコン川流域一帯に分布します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O nome vem do comércio, não do peixe - os bettas selvagens ocupam toda a bacia do Mekong."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个名字来自贸易而非产地——野生斗鱼分布于整个湄公河流域。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個名字來自貿易而非產地──野生鬥魚分布於整個湄公河流域。"
+          }
+        }
+      }
+    },
+    "Morph.cambodian.Name": {
+      "comment": "Display name for the cambodian betta colour morph - a proper noun, adapted per locale rather than translated",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambodian"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambodian"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambodian"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambodian"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambodian"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カンボジアン"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambodian"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "柬埔寨型"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "柬埔寨型"
+          }
+        }
+      }
+    },
+    "Morph.cambodian.Origin": {
+      "comment": "Provenance line under the cambodian's name - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine der ältesten Zuchtformen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One of the oldest bred forms"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una de las formas criadas más antiguas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'une des plus anciennes formes sélectionnées"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una delle forme selezionate più antiche"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最も古い改良形のひとつ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma das formas criadas mais antigas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最早的改良型之一"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最早的改良型之一"
+          }
+        }
+      }
+    },
     "Morph.marble.Blurb": {
       "comment": "One-line description of the marble morph, shown under its name on the offer sheet",
       "extractionState": "manual",
@@ -5158,6 +5878,186 @@
           "stringUnit": {
             "state": "translated",
             "value": "淡色身體上不規則的深色斑塊，圖案終生都在變化。"
+          }
+        }
+      }
+    },
+    "Morph.marble.Fact1": {
+      "comment": "Marble fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurückverfolgt auf Orville Gulley, der in den 1970ern in einem Keller in Indiana Kampffische in Einmachgläsern züchtete."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traced to Orville Gulley, who was breeding bettas in jars in an Indiana basement in the 1970s."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se atribuye a Orville Gulley, que criaba bettas en tarros en un sótano de Indiana en los años setenta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attribué à Orville Gulley, qui élevait des combattants dans des bocaux, dans une cave de l'Indiana, dans les années 1970."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si deve a Orville Gulley, che negli anni Settanta allevava betta in barattoli in una cantina dell'Indiana."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1970年代、インディアナ州の地下室で瓶を使ってベタを繁殖させていたオービル・ガリーに遡ります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atribuído a Orville Gulley, que criava bettas em potes num porão de Indiana nos anos 1970."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可追溯到奥维尔·格利——1970年代他在印第安纳的地下室用罐子繁殖斗鱼。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可追溯到奧維爾·格利──1970年代他在印第安納的地下室用罐子繁殖鬥魚。"
+          }
+        }
+      }
+    },
+    "Morph.marble.Fact2": {
+      "comment": "Marble fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verursacht wird es von einem Transposon - einem Gen, das seine Position wechselt - weshalb sich die Zeichnung ein Leben lang verändert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is driven by a transposon - a gene that moves - which is why a marble's markings keep changing for life."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo provoca un transposón, un gen que se desplaza, y por eso las marcas de un marble cambian toda la vida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il est dû à un transposon - un gène mobile - ce qui explique que les marques d'un marble changent toute sa vie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È dovuto a un trasposone, un gene che si sposta: per questo le macchie di un marble cambiano per tutta la vita."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "原因は動く遺伝子、トランスポゾン。だからマーブルの模様は生涯変わり続けます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É causado por um transposão - um gene que se move - e por isso as marcas de um marble mudam a vida toda."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成因是会移动的基因——转座子，所以大理石斗鱼的花纹终生都在变。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "成因是會移動的基因──轉座子，所以大理石鬥魚的花紋終生都在變。"
+          }
+        }
+      }
+    },
+    "Morph.marble.Fact3": {
+      "comment": "Marble fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei Marbles gleichen sich nie - und derselbe Fisch gleicht sich von Monat zu Monat nicht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two marbles are never the same, and neither is the same fish from one month to the next."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay dos marbles iguales, ni el mismo pez es igual de un mes al siguiente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deux marbles ne se ressemblent jamais - et un même poisson ne se ressemble pas d'un mois à l'autre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due marble non sono mai uguali, e nemmeno lo stesso pesce da un mese all'altro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じマーブルは二匹といません。同じ個体でさえ、ひと月後には別の姿です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dois marbles nunca são iguais - nem o mesmo peixe de um mês para o outro."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有两条大理石斗鱼相同，同一条鱼这个月和下个月也不一样。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有兩條大理石鬥魚相同，同一條魚這個月和下個月也不一樣。"
           }
         }
       }
@@ -5222,122 +6122,422 @@
         }
       }
     },
-    "Morph.moscow.Blurb": {
-      "comment": "One-line description of the moscow morph, shown under its name on the offer sheet",
+    "Morph.marble.Origin": {
+      "comment": "Provenance line under the marble betta's name - rendered uppercase",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine tiefe, metallische Farbe, die den ganzen Körper überzieht - vom Kopf bis zur Schwanzflosse."
+            "value": "Entdeckt in einem Keller in Indiana, 1970er"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A deep metallic color flooding the whole body, from head to tail."
+            "value": "Found in an Indiana basement, 1970s"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un color metálico intenso que cubre todo el cuerpo, de la cabeza a la cola."
+            "value": "Hallado en un sótano de Indiana, años 70"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une couleur métallique profonde qui envahit tout le corps, de la tête à la queue."
+            "value": "Découvert dans une cave de l'Indiana, années 1970"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un colore metallico intenso che invade tutto il corpo, dalla testa alla coda."
+            "value": "Scoperto in una cantina dell'Indiana, anni '70"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "頭から尾まで、体全体を覆う深い金属光沢の体色。"
+            "value": "1970年代、インディアナの地下室で"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uma cor metálica profunda que toma o corpo inteiro, da cabeça à cauda."
+            "value": "Descoberto num porão de Indiana, anos 1970"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "浓郁的金属色泽覆盖全身，从头到尾。"
+            "value": "1970年代，发现于印第安纳的地下室"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "濃郁的金屬色澤覆蓋全身，從頭到尾。"
+            "value": "1970年代，發現於印第安納的地下室"
           }
         }
       }
     },
-    "Morph.moscow.Name": {
-      "comment": "Display name for the moscow guppy colour morph - a proper noun, adapted per locale rather than translated",
+    "Morph.sarasa.Blurb": {
+      "comment": "One-line description of the sarasa morph",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moscow"
+            "value": "Rot auf Weiß in großen, klaren Feldern - dasselbe Muster, das Koi-Halter kohaku nennen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moscow"
+            "value": "Red on white in big clean fields - the same pattern koi keepers call kohaku."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moscow"
+            "value": "Rojo sobre blanco en grandes campos nítidos: el mismo patrón que los criadores de koi llaman kohaku."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moscow"
+            "value": "Du rouge sur blanc en larges plages nettes - le motif que les éleveurs de koïs appellent kohaku."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moscow"
+            "value": "Rosso su bianco in campi ampi e netti: lo stesso disegno che gli allevatori di koi chiamano kohaku."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "モスコー"
+            "value": "白地に紅の大きな斑。錦鯉でいう紅白と同じ柄です。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moscow"
+            "value": "Vermelho sobre branco em campos amplos e limpos - o mesmo padrão que os criadores de koi chamam de kohaku."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "莫斯科"
+            "value": "白底上大块分明的红斑，与锦鲤所说的红白同一种花纹。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "莫斯科"
+            "value": "白底上大塊分明的紅斑，與錦鯉所說的紅白同一種花紋。"
+          }
+        }
+      }
+    },
+    "Morph.sarasa.Fact1": {
+      "comment": "Sarasa fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa ist ein Muster, keine Rasse: derselbe Name beschreibt das Rot-Weiß bei Goldfischen wie bei Koi."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa names a pattern, not a breed - the same word describes red-and-white in goldfish and in koi."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa nombra un patrón, no una raza: la misma palabra describe el rojo y blanco en el pez dorado y en el koi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa désigne un motif, pas une race : le même mot décrit le rouge et blanc chez le poisson rouge comme chez le koï."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa indica un disegno, non una razza: la stessa parola descrive il rosso e bianco nei pesci rossi e nei koi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更紗は品種ではなく柄の名前。金魚でも錦鯉でも、紅白の柄を同じ言葉で呼びます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa nomeia um padrão, não uma raça - a mesma palavra descreve o vermelho e branco no peixe-dourado e no koi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更纱指的是花纹而非品种——金鱼和锦鲤的红白花纹用的是同一个词。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更紗指的是花紋而非品種──金魚和錦鯉的紅白花紋用的是同一個詞。"
+          }
+        }
+      }
+    },
+    "Morph.sarasa.Fact2": {
+      "comment": "Sarasa fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gute Exemplare werden nach der Kante bewertet: Züchter achten darauf, wie scharf das Rot ans Weiß stößt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good ones are judged on the edge - breeders look for how cleanly the red meets the white."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los buenos ejemplares se juzgan por el borde: los criadores miran con qué nitidez el rojo encuentra el blanco."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les bons sujets se jugent à la bordure : les éleveurs regardent la netteté de la rencontre entre rouge et blanc."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli esemplari migliori si giudicano dal bordo: gli allevatori guardano quanto netto è l'incontro fra rosso e bianco."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "良し悪しは境目で決まります。紅と白の際がどれだけ切れているかを見るのです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os bons são julgados pela borda - os criadores olham quão nítido o vermelho encontra o branco."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好坏看边界：养鱼人挑的是红白交界处有多干净利落。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好壞看邊界：養魚人挑的是紅白交界處有多乾淨俐落。"
+          }
+        }
+      }
+    },
+    "Morph.sarasa.Fact3": {
+      "comment": "Sarasa fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Weiß kommt nicht sofort: Jungfische starten oft bronzefarben und färben sich erst im ersten Jahr um."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The white does not arrive at once - young fish often start out bronze and only turn during their first year."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El blanco no llega de golpe: los alevines suelen empezar bronceados y solo cambian durante el primer año."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le blanc n'arrive pas d'un coup : les jeunes démarrent souvent bronze et ne virent qu'au cours de leur première année."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il bianco non arriva subito: i giovani partono spesso bronzei e virano solo nel primo anno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白はすぐには出ません。稚魚の多くは褐色で生まれ、最初の一年で色が変わります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O branco não chega de uma vez - os jovens começam bronzeados e só viram durante o primeiro ano."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白色不是一开始就有：幼鱼多为古铜色，要到第一年才转色。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白色不是一開始就有：幼魚多為古銅色，要到第一年才轉色。"
+          }
+        }
+      }
+    },
+    "Morph.sarasa.Name": {
+      "comment": "Display name for the sarasa goldfish colour morph - a proper noun, adapted per locale rather than translated",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更紗"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更纱"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更紗"
+          }
+        }
+      }
+    },
+    "Morph.sarasa.Origin": {
+      "comment": "Provenance line under the sarasa's name - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus der japanischen Zuchttradition"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the Japanese breeding tradition"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De la tradición japonesa de cría"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De la tradition d'élevage japonaise"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalla tradizione giapponese di selezione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本の観賞魚づくりから"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da tradição japonesa de criação"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源自日本育种传统"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源自日本育種傳統"
           }
         }
       }
@@ -5402,6 +6602,186 @@
         }
       }
     },
+    "Morph.shubunkin.Fact1": {
+      "comment": "Shubunkin fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um 1900 von Yoshigoro Akiyama in Tokio gezüchtet, aus einer Kreuzung von Calico-Teleskopauge und gewöhnlichem Goldfisch."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bred by Yoshigoro Akiyama in Tokyo around 1900, from a calico telescope-eye crossed with a common goldfish."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criado por Yoshigoro Akiyama en Tokio hacia 1900, cruzando un telescopio calicó con un pez dorado común."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenu par Yoshigoro Akiyama à Tokyo vers 1900, en croisant un télescope calico avec un poisson rouge commun."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selezionato da Yoshigoro Akiyama a Tokyo verso il 1900, incrociando un telescopio calicò con un pesce rosso comune."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1900年頃、東京の秋山吉五郎がキャリコ出目金と和金を交配して作出しました。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criado por Yoshigoro Akiyama em Tóquio por volta de 1900, cruzando um telescópio calicó com um peixe-dourado comum."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约1900年由东京的秋山吉五郎用三色龙睛与草金鱼杂交育成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約1900年由東京的秋山吉五郎用三色龍睛與草金魚雜交育成。"
+          }
+        }
+      }
+    },
+    "Morph.shubunkin.Fact2": {
+      "comment": "Shubunkin fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Calico-Muster entsteht durch Perlmuttschuppen - teils metallisch, teils durchsichtig - sodass die Farbe in Schichten liegt statt auf der Oberfläche."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The calico look comes from nacreous scales - part metallic, part transparent - so the colour sits in layers rather than on the surface."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El aspecto calicó viene de escamas nacaradas, en parte metálicas y en parte transparentes, así que el color queda en capas y no en la superficie."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'aspect calico vient d'écailles nacrées, mi-métalliques mi-transparentes : la couleur se dépose en couches plutôt qu'en surface."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'aspetto calicò nasce da squame madreperlacee, in parte metalliche e in parte trasparenti: il colore sta a strati, non in superficie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キャリコ模様は、金属質と透明が混じった真珠鱗によるもの。色は表面ではなく層になって見えます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O visual calicó vem de escamas nacaradas - parte metálicas, parte transparentes - por isso a cor fica em camadas e não na superfície."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三色外观来自珍珠鳞——半金属半透明，颜色是分层的，而非浮在表面。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "三色外觀來自珍珠鱗──半金屬半透明，顏色是分層的，而非浮在表面。"
+          }
+        }
+      }
+    },
+    "Morph.shubunkin.Fact3": {
+      "comment": "Shubunkin fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine zwei sind gleich gezeichnet, und das Muster verschiebt sich in den ersten Lebensjahren weiter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No two are marked alike, and the pattern keeps shifting through the first few years of life."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay dos iguales, y el patrón sigue cambiando durante los primeros años de vida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n'y en a pas deux identiques, et le motif continue d'évoluer pendant les premières années."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ce ne sono due uguali, e il disegno continua a cambiare nei primi anni di vita."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じ模様の個体は二匹といません。模様は生後数年のあいだ変わり続けます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não há dois iguais, e o padrão continua mudando nos primeiros anos de vida."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有两条花纹相同，而且图案在最初几年里还会不断变化。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有兩條花紋相同，而且圖案在最初幾年裡還會不斷變化。"
+          }
+        }
+      }
+    },
     "Morph.shubunkin.Name": {
       "comment": "Display name for the shubunkin goldfish colour morph - a proper noun, adapted per locale rather than translated",
       "extractionState": "manual",
@@ -5458,6 +6838,426 @@
           "stringUnit": {
             "state": "translated",
             "value": "朱文金"
+          }
+        }
+      }
+    },
+    "Morph.shubunkin.Origin": {
+      "comment": "Provenance line under the shubunkin's name on the offer sheet - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gezüchtet in Tokio, um 1900"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bred in Tokyo, c. 1900"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criado en Tokio, h. 1900"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionné à Tokyo, v. 1900"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selezionato a Tokyo, 1900 ca."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1900年頃、東京で作出"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criado em Tóquio, c. 1900"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约1900年育成于东京"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約1900年育成於東京"
+          }
+        }
+      }
+    },
+    "Morph.tuxedo.Blurb": {
+      "comment": "One-line description of the tuxedo morph",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die hintere Körperhälfte trägt einen dunklen Block, die vordere bleibt blass."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A solid dark block over the back half of the body, with the front left pale."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bloque oscuro y compacto en la mitad trasera del cuerpo, con la delantera pálida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bloc sombre et net sur l'arrière du corps, l'avant restant pâle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un blocco scuro e compatto sulla metà posteriore del corpo, con la parte anteriore chiara."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体の後ろ半分に濃色のブロック、前半分は淡いまま。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um bloco escuro e sólido na metade traseira do corpo, com a frente clara."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身体后半段是一整块深色，前半段保持淡色。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身體後半段是一整塊深色，前半段保持淡色。"
+          }
+        }
+      }
+    },
+    "Morph.tuxedo.Fact1": {
+      "comment": "Tuxedo fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Name kommt von der dunklen Rückenhälfte, die wie ein Jackett über dem blassen Vorderkörper sitzt - ein Block, kein Muster."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The name comes from the dark rear half sitting over a pale front like a dinner jacket - a block, not a pattern."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El nombre viene de la mitad trasera oscura sobre un frente pálido, como una chaqueta: un bloque, no un patrón."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nom vient de l'arrière sombre posé sur un avant pâle comme une veste : un bloc, pas un motif."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il nome viene dalla metà posteriore scura sopra un davanti chiaro, come una giacca: un blocco, non un disegno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "淡い前半身の上に濃い後半身が乗る様子が礼服のよう。柄ではなく面です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O nome vem da metade traseira escura sobre a frente clara, como um paletó - um bloco, não um padrão."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名字来自深色后半身覆在淡色前身之上，像件礼服——是色块，不是花纹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名字來自深色後半身覆在淡色前身之上，像件禮服──是色塊，不是花紋。"
+          }
+        }
+      }
+    },
+    "Morph.tuxedo.Fact2": {
+      "comment": "Tuxedo fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er füllt sich mit dem Alter: Jungfische zeigen kaum mehr als einen Schatten, der Block schließt sich erst später."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It fills in with age - juveniles show little more than a smudge, and the block only closes up later."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se completa con la edad: los juveniles apenas muestran una mancha, y el bloque solo se cierra más tarde."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il se remplit avec l'âge : les juvéniles ne montrent guère qu'une ombre, le bloc ne se referme que plus tard."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si riempie con l'età: i giovani mostrano poco più di un'ombra, e il blocco si chiude solo più tardi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "色は成長とともに入ります。稚魚のうちは影程度で、面が締まるのは後になってから。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preenche com a idade - os juvenis mostram pouco mais que uma sombra, e o bloco só fecha depois."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颜色随年龄填满：幼鱼只有一点阴影，色块要更晚才收拢。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顏色隨年齡填滿：幼魚只有一點陰影，色塊要更晚才收攏。"
+          }
+        }
+      }
+    },
+    "Morph.tuxedo.Fact3": {
+      "comment": "Tuxedo fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Körperzeichnung und Schwanzfarbe werden bei Guppys getrennt vererbt - deshalb taucht Tuxedo mit fast jeder Schwanzform auf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Body pattern and tail colour are inherited separately in guppies, which is why tuxedo turns up with nearly every tail."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En los guppys el patrón corporal y el color de la cola se heredan por separado, y por eso el tuxedo aparece con casi cualquier cola."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chez les guppys, le motif du corps et la couleur de la queue s'héritent séparément : le tuxedo se retrouve donc avec presque toutes les queues."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nei guppy il disegno del corpo e il colore della coda si ereditano separatamente: per questo il tuxedo compare con quasi ogni coda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グッピーでは体の柄と尾の色が別々に遺伝します。だからタキシードはほぼどんな尾とも組み合わさります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nos guppies o padrão do corpo e a cor da cauda são herdados separadamente, e por isso o tuxedo aparece com quase qualquer cauda."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "孔雀鱼的体纹与尾色分开遗传，所以礼服几乎能与任何尾型搭配出现。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "孔雀魚的體紋與尾色分開遺傳，所以禮服幾乎能與任何尾型搭配出現。"
+          }
+        }
+      }
+    },
+    "Morph.tuxedo.Name": {
+      "comment": "Display name for the tuxedo guppy colour morph - a proper noun, adapted per locale rather than translated",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuxedo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuxedo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuxedo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuxedo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuxedo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タキシード"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuxedo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "礼服"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "禮服"
+          }
+        }
+      }
+    },
+    "Morph.tuxedo.Origin": {
+      "comment": "Provenance line under the tuxedo's name - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein klassischer Zuchtstamm"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A classic show strain"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una estirpe clásica de exposición"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une lignée d'exposition classique"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una linea classica da esposizione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "古典的なショー系統"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma linhagem clássica de exposição"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经典展示品系"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "經典展示品系"
           }
         }
       }
