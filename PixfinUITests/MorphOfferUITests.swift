@@ -3,7 +3,7 @@ import SharedUI
 import XCTest
 
 /// End-to-end coverage for the $0.99 colour morph, across both surfaces that
-/// sell it: the row on the new-tank flow's naming step, and the Colors capsule
+/// sell it: the row on the new-tank flow's naming step, and the morph button
 /// on a running tank.
 ///
 /// **No StoreKit, and no `.storekit` configuration file.** Every launch swaps
@@ -16,7 +16,7 @@ import XCTest
 /// in a dev run would otherwise replay into these tests as a free credit.
 ///
 /// The seeded active tank is a betta, which is one of the three species that
-/// carry morphs - so the capsule is on screen for `seedActiveTank`.
+/// carry morphs - so the button is on screen for `seedActiveTank`.
 final class MorphOfferUITests: PixfinUITestCase {
 
     // MARK: - The naming step
@@ -76,32 +76,32 @@ final class MorphOfferUITests: PixfinUITestCase {
                        "The subscription pitch must not show to someone who already paid")
     }
 
-    // MARK: - The tank capsule
+    // MARK: - The tank button
 
-    /// The capsule is the *existing* user's only route in - they have no naming
+    /// The button is the *existing* user's only route in - they have no naming
     /// step until their current tank ends, which is five to fifteen days away.
-    func testCapsuleOnARunningTankOpensTheSheet() {
+    func testMorphButtonOnARunningTankOpensTheSheet() {
         launch(onboardingSeen: true, seedActiveTank: true)
 
-        tapAny(AccessibilityID.Tank.morphCapsule)
+        tapAny(AccessibilityID.Tank.morphButton)
         XCTAssertTrue(element(AccessibilityID.MorphOffer.root).waitForExistence(timeout: 5),
-                      "Colors capsule did not open the offer sheet")
+                      "morph button did not open the offer sheet")
     }
 
     /// Applying mid-tank closes the sheet and leaves the tank running. Nothing
     /// is created, nothing is abandoned - a morph is pigment, so this is a field
     /// write and a sprite swap on a creature that keeps swimming.
-    func testApplyingFromTheCapsuleClosesTheSheetAndKeepsTheTank() {
+    func testApplyingFromTheMorphButtonClosesTheSheetAndKeepsTheTank() {
         launch(onboardingSeen: true, seedActiveTank: true, morphCredit: true)
 
-        tapAny(AccessibilityID.Tank.morphCapsule)
+        tapAny(AccessibilityID.Tank.morphButton)
         let sheet = element(AccessibilityID.MorphOffer.root)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5))
 
         tapAny(AccessibilityID.MorphOffer.buy)
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "Applying did not dismiss the sheet")
-        // Still a running tank, so the capsule is still there to change it again.
-        XCTAssertTrue(element(AccessibilityID.Tank.morphCapsule).waitForExistence(timeout: 5),
+        // Still a running tank, so the button is still there to change it again.
+        XCTAssertTrue(element(AccessibilityID.Tank.morphButton).waitForExistence(timeout: 5),
                       "The tank did not survive applying a morph to it")
     }
 
@@ -117,14 +117,14 @@ final class MorphOfferUITests: PixfinUITestCase {
         walkToNaming(speciesID: "betta")
 
         // The naming row hides itself when it cannot price the morph, so the
-        // capsule is the surface that has to cope. Confirm the tank, then reach
+        // button is the surface that has to cope. Confirm the tank, then reach
         // the sheet the way an existing user does.
         XCTAssertFalse(element(AccessibilityID.CreateTank.morphRow).exists,
                        "An unpriceable morph must not be offered as a row")
         tapButton(AccessibilityID.CreateTank.nameConfirm)
         assertTankCreated()
 
-        tapAny(AccessibilityID.Tank.morphCapsule)
+        tapAny(AccessibilityID.Tank.morphButton)
         let sheet = element(AccessibilityID.MorphOffer.root)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5))
 

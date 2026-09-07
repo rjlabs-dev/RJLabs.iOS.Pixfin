@@ -256,16 +256,11 @@ public struct TankFeature {
 
         /// Whether the morph button is on the bottom row.
         ///
-        /// The `capsule` in this and the two properties below is inherited: the
-        /// control was a labelled capsule before it became a circle, and the
-        /// analytics event and accessibility id it feeds are spelled that way
-        /// too. Kept rather than renamed so those two stay one string each.
-        ///
         /// Active tanks only, per the rule that a morph is editable right up
         /// until the tank completes and frozen the moment it archives. Also
         /// hidden when the species has no drawable morph, which is every
         /// premium species in v1.
-        public var showsMorphCapsule: Bool {
+        public var showsMorphButton: Bool {
             phase == .active && !morphOffers.isEmpty
         }
 
@@ -275,7 +270,7 @@ public struct TankFeature {
         /// The tank already renders the creature at full size, so the button's
         /// art has to be the *alternative* - a second picture of the fish you
         /// are looking at says nothing.
-        public var capsuleVariant: CreatureVariant? {
+        public var morphButtonVariant: CreatureVariant? {
             morphOffers.first { $0.id == currentTank?.variantID } ?? morphOffers.first
         }
 
@@ -284,7 +279,7 @@ public struct TankFeature {
         /// Reaches the button's VoiceOver label, which is now the only thing
         /// naming this control in words at all: it is one picture, and a picture
         /// reads as nothing without a label.
-        public var capsuleHasAppliedMorph: Bool {
+        public var hasAppliedMorph: Bool {
             currentTank?.variantID != nil
         }
 
@@ -533,7 +528,7 @@ public struct TankFeature {
         /// The morph button on the bottom row was tapped — opens the morph
         /// sheet on a running tank, which is the surface the naming step's row
         /// cannot be: that step opens once per tank, and a tank runs a fortnight.
-        case morphCapsuleTapped
+        case morphButtonTapped
 
         // Effect results
         case waterLogResult(Result<WaterLogOutcome, Error>)
@@ -713,7 +708,7 @@ extension TankFeature {
             guard state.currentTank?.isCompleted == true else { return .none }
             return .send(.simulation(.completionBloom))
 
-        case .morphCapsuleTapped:
+        case .morphButtonTapped:
             // Re-read the guard rather than trusting the view: a step delivery
             // or a watch log can complete the tank between the render that drew
             // the button and the tap that reaches here.
@@ -1737,14 +1732,14 @@ extension TankFeature {
         case .connectAppleHealthTapped:
             return [.track(.init(id: .tankConnectHealthTapped))]
 
-        case .morphCapsuleTapped:
+        case .morphButtonTapped:
             // Re-checks the reducer's own guard so a tap that opens nothing
             // reports nothing - otherwise the button's tap-through rate would
             // be measured against opens that never happened.
             guard
                 let tank = state.currentTank,
                 !tank.isCompleted,
-                let variant = state.capsuleVariant
+                let variant = state.morphButtonVariant
             else { return [] }
             // Deliberately not carrying "is this a switch": a repeat
             // `morph_applied` on the same `tank_id` already says that, and
@@ -1752,7 +1747,7 @@ extension TankFeature {
             // property names are global, so reusing one would mix two
             // vocabularies in a single breakdown.
             return [.track(.init(
-                id: .morphCapsuleTapped,
+                id: .morphButtonTapped,
                 properties: [
                     .speciesId:        .string(tank.companionSpecies.id),
                     .variantId:        .string(variant.id),
@@ -2476,17 +2471,17 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // heavy slab over the glass tab bar — the full-width bars stay the
             // one calm element above the tab bar. (The sound toggle now lives
             // as the rightmost pill in the top row.)
-            // The Colors capsule balances the FAB on the row that already
+            // The morph button balances the FAB on the row that already
             // exists rather than floating beside the creature, and its leading
             // alignment is what keeps the water between them readable.
             HStack {
-                if let variant = store.capsuleVariant, store.showsMorphCapsule {
+                if let variant = store.morphButtonVariant, store.showsMorphButton {
                     MorphButton(
                         species: tank.companionSpecies,
                         variant: variant,
-                        hasAppliedMorph: store.capsuleHasAppliedMorph
+                        hasAppliedMorph: store.hasAppliedMorph
                     ) {
-                        store.send(.morphCapsuleTapped)
+                        store.send(.morphButtonTapped)
                     }
                 }
                 Spacer()

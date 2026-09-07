@@ -99,13 +99,13 @@ struct TankFeatureTests {
         #expect(store.state.pendingMorph?.transactionID == 42, "the credit is untouched")
     }
 
-    // MARK: Mid-tank apply (the Colors capsule)
+    // MARK: Mid-tank apply (the morph button)
 
-    /// The whole reason the capsule exists. The naming step opens once per tank
+    /// The whole reason the button exists. The naming step opens once per tank
     /// against a tank that runs about a fortnight, so before this a mis-tapped
     /// Continue cost two weeks with no way back.
-    @Test("the capsule opens the sheet on a running tank, for that tank's species")
-    func capsuleOpensTheSheet() async {
+    @Test("the button opens the sheet on a running tank, for that tank's species")
+    func morphButtonOpensTheSheet() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
@@ -116,9 +116,9 @@ struct TankFeatureTests {
 
         await store.send(.onLoad)
         #expect(store.state.morphOffers.count == 2)
-        #expect(store.state.showsMorphCapsule)
+        #expect(store.state.showsMorphButton)
 
-        await store.send(.morphCapsuleTapped)
+        await store.send(.morphButtonTapped)
         #expect(store.state.morphOffer?.species.id == "goldfish")
         #expect(store.state.morphOffer?.variants == Self.goldfishMorphs)
         // The funnel's whole question is whether this surface converts better
@@ -129,7 +129,7 @@ struct TankFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded.contains { command in
-            if case let .track(event) = command { return event.id == .morphCapsuleTapped }
+            if case let .track(event) = command { return event.id == .morphButtonTapped }
             return false
         })
     }
@@ -149,7 +149,7 @@ struct TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad)
-        await store.send(.morphCapsuleTapped)
+        await store.send(.morphButtonTapped)
         await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))
         await store.finish()
 
@@ -157,10 +157,11 @@ struct TankFeatureTests {
         #expect(store.state.currentTank?.purchasedMorphs == ["sarasa": 42])
         #expect(committed.value == [42], "the credit is closed only once the tank carries it")
         #expect(store.state.morphOffer == nil)
-        // The capsule's word stays "Colors" - it names the action, not the fish -
-        // but VoiceOver now has a morph to announce.
-        #expect(store.state.capsuleHasAppliedMorph)
-        #expect(store.state.capsuleVariant?.id == "sarasa")
+        // The button carries no word at all, so its VoiceOver label is the only
+        // thing that changes when a morph is applied - and it now has one to
+        // announce.
+        #expect(store.state.hasAppliedMorph)
+        #expect(store.state.morphButtonVariant?.id == "sarasa")
     }
 
     /// $0.99 buys ONE morph, so a second variety is a second purchase - and the
@@ -182,7 +183,7 @@ struct TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad)
-        await store.send(.morphCapsuleTapped)
+        await store.send(.morphButtonTapped)
         // The sheet prices per selection, so it has to be told which varieties
         // are already bought: a free user's credit is spent and gone by the
         // time they come back, and nothing else on the sheet remembers.
@@ -220,7 +221,7 @@ struct TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad)
-        await store.send(.morphCapsuleTapped)
+        await store.send(.morphButtonTapped)
         await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "shubunkin")))))
         await store.finish()
 
@@ -246,7 +247,7 @@ struct TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad)
-        await store.send(.morphCapsuleTapped)
+        await store.send(.morphButtonTapped)
         await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "shubunkin")))))
         await store.finish()
 
@@ -260,7 +261,7 @@ struct TankFeatureTests {
     /// completes*. After that the record is frozen and re-colouring it would be
     /// revisionism - the creature's earlier stages, its share cards and its
     /// gallery entry all happened to a different fish.
-    @Test("a completed tank shows no capsule and refuses a morph")
+    @Test("a completed tank shows no button and refuses a morph")
     func completedTankRefusesAMorph() async {
         let store = Self.makeStore(
             currentTank: Self.activeTank(completedAt: Self.fixedNow),
@@ -269,9 +270,9 @@ struct TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad)
-        #expect(!store.state.showsMorphCapsule, "the offers resolve; the capsule does not show")
+        #expect(!store.state.showsMorphButton, "the offers resolve; the button does not show")
 
-        await store.send(.morphCapsuleTapped)
+        await store.send(.morphButtonTapped)
         #expect(store.state.morphOffer == nil)
 
         // And even reached some other way, the write is refused.
@@ -2812,7 +2813,7 @@ extension TankFeatureTests {
         morphPurchaseService: any MorphPurchaseService & Sendable = UnimplementedMorphPurchaseService(),
         // Empty by default rather than the bundled catalog, mirroring the naming
         // step's own harness: with nothing on offer `.onLoad` populates no
-        // offers and no capsule, so every pre-existing assertion here stays
+        // offers and no button, so every pre-existing assertion here stays
         // about tanks. The morph tests pass their own roster.
         variantRepository: any VariantRepository & Sendable = StubVariantRepository(),
         continuousClock: any Clock<Duration> = ImmediateClock(),
@@ -2881,7 +2882,7 @@ extension TankFeatureTests {
 /// Scriptable morph roster.
 ///
 /// Empty by default, so a test that says nothing about morphs gets a tank with
-/// no capsule on it - the shape every pre-existing assertion here was written
+/// no button on it - the shape every pre-existing assertion here was written
 /// against, and the one a premium species has for real.
 private struct StubVariantRepository: VariantRepository {
     var variants: [CreatureVariant] = []

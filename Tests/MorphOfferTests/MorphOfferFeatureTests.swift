@@ -241,9 +241,9 @@ struct MorphOfferFeatureTests {
     }
 
     /// The sheet is opened from two surfaces, and the whole reason the tank's
-    /// capsule was built is the guess that it converts better than a screen
-    /// that opens once per tank. One merged count cannot report that, so every
-    /// event in the funnel names where it came from.
+    /// morph button was built is the guess that it converts better than a
+    /// screen that opens once per tank. One merged count cannot report that, so
+    /// every event in the funnel names where it came from.
     @Test("every tracked event names the surface the sheet was opened from")
     func entryPointRidesTheWholeFunnel() async {
         let recorder = RecordingAnalyticsProvider()

@@ -61,7 +61,7 @@ struct MorphButton: View {
         // charge on a screen opened dozens of times a day reframes the tank as
         // a shop. The sheet is where a price is a decision rather than a demand.
         .accessibilityLabel(accessibilityLabel)
-        .accessibilityIdentifier(AccessibilityID.Tank.morphCapsule)
+        .accessibilityIdentifier(AccessibilityID.Tank.morphButton)
     }
 
     /// The **hero**, not a growth-stage sprite, and the shape is the reason.
@@ -101,9 +101,9 @@ struct MorphButton: View {
     private var accessibilityLabel: Text {
         hasAppliedMorph
             ? Text(
-                "Tank.Morph.Capsule.AppliedAccessibility \(Text(LocalizedStringKey(variant.displayNameKey), bundle: .sharedUI))",
+                "Tank.Morph.Button.AppliedAccessibility \(Text(LocalizedStringKey(variant.displayNameKey), bundle: .sharedUI))",
                 bundle: .module
             )
-            : Text("Tank.Morph.Capsule.Accessibility", bundle: .module)
+            : Text("Tank.Morph.Button.Accessibility", bundle: .module)
     }
 }

@@ -24,8 +24,8 @@ import SwiftUI
 /// Which surface opened the offer sheet.
 ///
 /// Carried so the two can be told apart in the funnel, which is the entire
-/// question the tank capsule was built to answer: the naming step opens once
-/// per tank and a tank runs about a fortnight, so a capsule that converts even
+/// question the tank button was built to answer: the naming step opens once
+/// per tank and a tank runs about a fortnight, so a surface that converts even
 /// weakly could still be most of the revenue. One merged count cannot say that.
 ///
 /// Same shape as `PaywallEntryPoint`, including the deliberate absence of a
@@ -34,7 +34,7 @@ import SwiftUI
 public enum MorphOfferEntryPoint: String, Hashable, Sendable {
     /// The naming step of the new-tank flow, before the tank exists.
     case creatureNaming = "creature_naming"
-    /// The Colors capsule on a running tank.
+    /// The morph button on a running tank.
     case tank
 }
 

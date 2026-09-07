@@ -180,10 +180,10 @@ public enum AnalyticsEventId: String, Sendable {
     // `declined` is what gives it a shape, and `applied` is the only one that
     // says a tank actually carries the thing that was paid for.
     case morphOfferViewed                  = "morph_offer_viewed"
-    /// The Colors capsule on the tank, which is the only morph surface a user
+    /// The morph button on the tank, which is the only morph surface a user
     /// meets more than once a fortnight - the naming step it shares the sheet
     /// with opens once per tank, and a tank runs about fifteen days.
-    case morphCapsuleTapped                = "morph_capsule_tapped"
+    case morphButtonTapped                 = "morph_button_tapped"
     case morphOfferOpened                  = "morph_offer_opened"
     case morphPurchaseTapped               = "morph_purchase_tapped"
     case morphPurchaseSucceeded            = "morph_purchase_succeeded"
@@ -490,11 +490,11 @@ public enum AnalyticsParameterId: String, Sendable {
     /// does-a-small-purchase-lead-to-a-subscription question is unanswerable.
     case hasBoughtMorph        = "has_bought_morph"
     /// Where a morph event happened - the naming step or the tank's Colors
-    /// capsule. Its own axis rather than folded into `source`, which already
+    /// button. Its own axis rather than folded into `source`, which already
     /// means "which of three water-logging surfaces" and would mix two
     /// unrelated vocabularies in one global property name.
     ///
-    /// The whole reason the tank capsule exists is the guess that it converts
+    /// The whole reason the tank button exists is the guess that it converts
     /// better than a screen opened once per tank; without this the two are
     /// indistinguishable and that guess stays unmeasured.
     case morphEntryPoint       = "morph_entry_point"

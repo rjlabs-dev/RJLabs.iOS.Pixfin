@@ -220,7 +220,7 @@ public struct TankNavigationStackFeature {
             // Tank, so the sheet's action passes through it.
             //
             // Tank sees the same action first and handles the OTHER surface -
-            // the Colors capsule on a running tank, where the morph is written
+            // the morph button on a running tank, where the morph is written
             // straight onto `currentTank`. The two never both fire: mid-tank
             // this path is empty, because a tank cannot be started while one is
             // running, and mid-creation there is no active tank to write to.

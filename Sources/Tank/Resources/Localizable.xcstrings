@@ -1081,8 +1081,8 @@
         }
       }
     },
-    "Tank.Morph.Capsule.Accessibility": {
-      "comment": "VoiceOver label for the Colors capsule when the creature is canonical. The visible word is one noun over a picture, so the label has to say what tapping does.",
+    "Tank.Morph.Button.Accessibility": {
+      "comment": "VoiceOver label for the morph button on a running tank, when the creature is canonical. The button is a picture and nothing else, so this label is the only thing naming the control in words.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1141,8 +1141,8 @@
         }
       }
     },
-    "Tank.Morph.Capsule.AppliedAccessibility %@": {
-      "comment": "VoiceOver label for the Colors capsule once a morph is applied. %@ is the morph's name, e.g. Shubunkin.",
+    "Tank.Morph.Button.AppliedAccessibility %@": {
+      "comment": "VoiceOver label for the morph button once a morph is applied. %@ is the morph's name, e.g. Shubunkin - said here because the art carries it for everyone else.",
       "extractionState": "manual",
       "localizations": {
         "de": {

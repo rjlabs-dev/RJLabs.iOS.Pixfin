@@ -102,7 +102,7 @@ struct TankFeatureSnapshotTests {
     /// that the art differs between the two states, since the art is the only
     /// thing left saying which morph this is.
     @Test(arguments: SnapshotLanguage.allCases, [nil, "shubunkin"] as [String?])
-    func snapshotActiveStateMorphCapsule(language: SnapshotLanguage, variantID: String?) {
+    func snapshotActiveStateMorphButton(language: SnapshotLanguage, variantID: String?) {
         for theme in language.themes {
             for device in DeviceConfig.allCases {
                 let height: CGFloat = device.width > 500 ? 1366 : 844
@@ -128,7 +128,7 @@ struct TankFeatureSnapshotTests {
                         layout: .fixed(width: device.width, height: height),
                         traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                     ),
-                    named: "morph-capsule-\(variantID ?? "offered")-\(theme.label)-\(device.label)",
+                    named: "morph-button-\(variantID ?? "offered")-\(theme.label)-\(device.label)",
                     language: language
                 )
             }
@@ -414,7 +414,7 @@ extension TankFeatureSnapshotTests {
         canReadSteps: Bool = true,
         /// Colour morphs the tank's species offers. Empty by default, so every
         /// pre-existing baseline keeps the bottom row it was recorded with -
-        /// the capsule has its own variant below.
+        /// the button has its own variant below.
         morphOffers: [CreatureVariant] = []
     ) -> StoreOf<TankFeature> {
         // Water lives in the lifetime log; seed it so the water bar renders at

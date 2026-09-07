@@ -184,9 +184,7 @@ public enum AccessibilityID {
         /// The morph button on the active tank's bottom row, opposite the water
         /// FAB - a clear-glass circle carrying the hero of the morph on offer, or
         /// of the one applied. Opens the same sheet the naming step's row does.
-        /// The name is inherited from the labelled capsule it replaced; the value
-        /// is what a shipped build will freeze, so it is left alone.
-        public static let morphCapsule = "tank.morph-capsule"
+        public static let morphButton = "tank.morph-button"
         /// The connect-Health prompt shown under the steps bar when steps are
         /// unreadable. Opens the Health app.
         public static let connectHealth = "tank.connect-health"
