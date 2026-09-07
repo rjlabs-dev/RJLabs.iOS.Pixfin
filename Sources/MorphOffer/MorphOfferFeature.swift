@@ -285,6 +285,22 @@ public struct MorphOfferFeature {
         /// buries the thing they came to apply.
         public var showsPremiumUpsell: Bool { !morphIsFree }
 
+        /// Whether to credit premium for this one being free.
+        ///
+        /// Only a subscriber is told why it cost nothing - someone applying a
+        /// credit, or coming back to a variety this tank already paid for,
+        /// knows why. And **never on the way back**, which is free on nobody's
+        /// account: crediting a subscription for taking a morph off would be
+        /// claiming a benefit for the one thing on this sheet premium has
+        /// nothing to do with.
+        ///
+        /// A named rule rather than three conditions inline in the view, so the
+        /// canonical clause is something a test can hold: it is copy that would
+        /// otherwise only be wrong in a rendering nobody asserts on.
+        public var showsPremiumIncludedNote: Bool {
+            entitlement.isPremium && !selectedIsOwned && !isCanonicalSelected
+        }
+
         /// The creature as it will actually look at the end of the tank. The
         /// terminal stage rather than the hero, because that is the promise
         /// being made: the buyer sees the exact sprite before paying.
@@ -805,13 +821,7 @@ struct MorphOfferScreenContent: View {
                 .glassProminentButtonStyle()
                 .accessibilityIdentifier(AccessibilityID.MorphOffer.buy)
 
-                // Only a subscriber is told why it was free. Someone applying a
-                // credit, or coming back to a tank they already paid for,
-                // already knows why - they paid for it. And the canonical entry
-                // is free for nobody's account, so crediting premium for it
-                // would be claiming a subscription benefit for taking a morph
-                // off.
-                if store.entitlement.isPremium, !store.selectedIsOwned, !store.isCanonicalSelected {
+                if store.showsPremiumIncludedNote {
                     Text("MorphOffer.Premium.Included", bundle: .module)
                         .font(.footnote)
                         .foregroundStyle(.secondary)

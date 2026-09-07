@@ -225,10 +225,10 @@ struct MorphOfferFeatureTests {
         })
     }
 
-    /// A picker of one is furniture, so a species with a single morph shows
-    /// none - and the sheet still works, because the selection is just the
-    /// first entry.
-    @Test("a species with one morph shows no selector")
+    /// A picker of one is furniture, so a sheet with a single entry shows none -
+    /// and it still works, because the selection is just that entry. What counts
+    /// is entries rather than morphs: the way back is one of them.
+    @Test("the selector shows only when there is more than one entry to pick")
     func singleMorphShowsNoSelector() async {
         let recorder = RecordingAnalyticsProvider()
 
@@ -238,6 +238,19 @@ struct MorphOfferFeatureTests {
 
         let (two, _) = Self.makeStore(recorder: recorder)
         #expect(two.state.showsSelector)
+
+        // One morph and the way back off it is two entries, so the strip comes
+        // back - the rule is about how many choices there are, not how many
+        // morphs the species has.
+        let (onePlusWayBack, _) = Self.makeStore(
+            variants: [Self.shubunkin],
+            entryPoint: .tank,
+            ownedVariantIDs: ["shubunkin"],
+            selecting: "shubunkin",
+            recorder: recorder
+        )
+        #expect(onePlusWayBack.state.showsSelector)
+        await onePlusWayBack.finish()
     }
 
     /// The sheet is opened from two surfaces, and the whole reason the tank's
@@ -619,7 +632,18 @@ struct MorphOfferFeatureTests {
             recorder: recorder
         )
 
+        #expect(
+            store.state.showsPremiumIncludedNote,
+            "on a morph, premium is why it costs nothing"
+        )
+
         await store.send(.variantSelected(nil)) { $0.selectedVariantID = nil }
+        // The note follows the selection off the morph. Taking one off is free
+        // on nobody's account, so crediting the subscription for it would claim
+        // a benefit for the one action premium has nothing to do with.
+        #expect(!store.state.showsPremiumIncludedNote)
+        #expect(!store.state.showsPremiumUpsell, "and there is still nothing to sell them")
+
         await store.send(.keepCanonicalTapped)
         await store.receive(\.delegate.dismissed)
         await store.finish()
