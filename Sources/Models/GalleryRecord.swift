@@ -78,8 +78,11 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     /// species art. Frozen from the tank at archival, like everything else on
     /// this record - the gallery is a photo album, not a live mutation surface.
     ///
-    /// Also what exempts the record from the free-tier gallery cap: veiling a
-    /// creature the user paid for is the one withholding this app cannot do.
+    /// Not what exempts the record from the free-tier gallery cap, though it
+    /// reads like it should be: a morph can be taken back off before the tank
+    /// completes, so `everCarriedMorph` below is what that gate asks. Veiling a
+    /// creature the user paid for is the one withholding this app cannot do,
+    /// and a change of colour is not a refund.
     public let variantID: String?
 
     /// Every morph bought for this tank, variant id to the transaction that
@@ -90,6 +93,22 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     /// The whole map rather than the applied one's transaction: each morph is
     /// its own purchase, and a replay of any of them has to be recognised.
     public let purchasedMorphs: [String: UInt64]
+
+    /// Whether the tank behind this record ever carried a colour morph: one on
+    /// it at archival, or one it bought and had since taken back off.
+    ///
+    /// **"Ever" rather than "now", because a morph can be reverted.** The two
+    /// readers of this both ask about the money, not about the sprite: the
+    /// free-tier gallery cap exempts a creature its owner commissioned, and the
+    /// paywall's buyer cohort is the whole measurement the $0.99 morph exists
+    /// for. Reading `variantID` alone would drop a payer out of both the moment
+    /// they changed their mind, which is a rug-pull on one and a hole in the
+    /// other.
+    ///
+    /// Both halves are kept rather than just the purchases: a subscriber is
+    /// charged nothing and so records none, and taking their applied morph out
+    /// of the cap exemption would withhold something they used to keep.
+    public var everCarriedMorph: Bool { variantID != nil || !purchasedMorphs.isEmpty }
 
     public init(
         id: UUID = UUID(),

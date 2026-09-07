@@ -231,6 +231,71 @@ struct TankFeatureTests {
         #expect(store.state.pendingMorph?.transactionID == 7, "the unrelated credit is untouched")
     }
 
+    /// The way back off a morph. Until this existed, $0.99 bought a colour the
+    /// user was then stuck with for the rest of the tank - a fortnight, with no
+    /// undo - which is the one thing a purchase made to be *changed* mid-tank
+    /// could not be.
+    @Test("taking a morph off charges nothing and keeps what the tank has bought")
+    func revertingToCanonicalCostsNothing() async {
+        let committed = LockIsolated<[UInt64]>([])
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(
+                variantID: "sarasa",
+                purchasedMorphs: ["shubunkin": 42, "sarasa": 99]
+            ),
+            pendingMorph: PendingMorph(variantID: "marble", transactionID: 7),
+            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
+            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs),
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.send(.morphButtonTapped)
+        // The sheet can only offer the way back if it is told what this tank has
+        // bought, which is also what keeps putting the morph back on free.
+        #expect(store.state.morphOffer?.offersCanonical == true)
+
+        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: nil)))))
+        await store.finish()
+
+        #expect(store.state.currentTank?.variantID == nil)
+        #expect(
+            store.state.currentTank?.purchasedMorphs == ["shubunkin": 42, "sarasa": 99],
+            "the record of what was paid for survives, so putting either back on is free"
+        )
+        #expect(committed.value.isEmpty, "nothing was bought, so no transaction is closed")
+        #expect(store.state.pendingMorph?.transactionID == 7, "and no credit is spent")
+        #expect(!store.state.hasAppliedMorph)
+
+        let recorded = await recorder.commands
+        // Its own id, and it names the morph that came OFF - the funnel's
+        // terminal step is not something a change of mind completes.
+        #expect(recorded.contains { command in
+            if case let .track(event) = command, event.id == .morphReverted {
+                return event.properties[.variantId] == .string("sarasa")
+            }
+            return false
+        })
+        #expect(!recorded.contains { command in
+            if case let .track(event) = command { return event.id == .morphApplied }
+            return false
+        })
+    }
+
+    /// The cap exemption and the buyer cohort both ask about the money rather
+    /// than the sprite, so neither may be revoked by a change of colour.
+    @Test("a tank that has taken its morph off still counts as having carried one")
+    func revertedTankStillCountsAsCommissioned() {
+        let reverted = Self.activeTank(purchasedMorphs: ["shubunkin": 42])
+        #expect(reverted.variantID == nil)
+        #expect(reverted.everCarriedMorph)
+
+        #expect(Self.activeTank(variantID: "sarasa").everCarriedMorph, "a subscriber records no purchase")
+        #expect(!Self.activeTank().everCarriedMorph)
+    }
+
     /// Premium is free on every tank, on its own account rather than through a
     /// credit - so a subscriber switching costs nothing and touches nothing.
     @Test("a subscriber applying a morph mid-tank stamps no transaction")

@@ -451,6 +451,23 @@ struct GalleryListFeatureTests {
         #expect(state.lockedRecordIDs.count == 1)
     }
 
+    /// The exemption follows the money, not the colour. A morph can be taken
+    /// back off mid-tank, so a creature can be archived canonical by someone who
+    /// paid $0.99 for it - and veiling that is the same rug-pull, one change of
+    /// mind further along.
+    @Test("a morph bought and then taken back off is still exempt from the cap")
+    func revertedMorphIsStillExemptFromTheCap() {
+        var state = GalleryListFeature.State()
+        var roster = Self.roster(count: 5)
+        roster[0] = Self.purchased(roster[0], variantID: nil)
+        state.records = roster
+        state.$entitlement.withLock { $0 = .notSubscribed }
+
+        #expect(roster[0].variantID == nil, "it archived wearing nothing")
+        #expect(!state.lockedRecordIDs.contains(roster[0].id))
+        #expect(state.lockedRecordIDs.count == 1, "and it cost no kept slot either")
+    }
+
     /// With four creatures of which one was bought, nothing is withheld - so a
     /// tappable banner reading "4 of 4 creatures kept" would be nonsense.
     @Test("the cap banner is hidden when a morph means nothing is actually withheld")
@@ -629,8 +646,10 @@ struct GalleryListFeatureTests {
         )
     }
 
-    /// The same record, with a colour morph frozen onto it.
-    fileprivate static func purchased(_ record: GalleryRecord, variantID: String) -> GalleryRecord {
+    /// The same record, with a colour morph frozen onto it. A nil `variantID`
+    /// is a morph that was bought and then taken back off before the tank
+    /// completed - still paid for, and archived with the purchase on it.
+    fileprivate static func purchased(_ record: GalleryRecord, variantID: String?) -> GalleryRecord {
         GalleryRecord(
             id: record.id,
             tankID: record.tankID,

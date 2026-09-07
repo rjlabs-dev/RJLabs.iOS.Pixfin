@@ -105,6 +105,41 @@ final class MorphOfferUITests: PixfinUITestCase {
                       "The tank did not survive applying a morph to it")
     }
 
+    /// The way back. A morph is bought to be *changed* mid-tank, so being unable
+    /// to change it back to the creature you started with left $0.99 buying a
+    /// colour you were stuck with for the rest of a fortnight-long tank.
+    func testAMorphCanBeTakenBackOffAfterItHasBeenBought() {
+        launch(onboardingSeen: true, seedActiveTank: true, morphCredit: true)
+
+        tapAny(AccessibilityID.Tank.morphButton)
+        let sheet = element(AccessibilityID.MorphOffer.root)
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5))
+
+        // Nothing bought yet, so the strip offers no way back - the creature
+        // already is canonical, and the dismiss button says so in words.
+        XCTAssertFalse(element(AccessibilityID.MorphOffer.option(nil)).exists,
+                       "the way back must not be offered before there is one to take")
+        tapAny(AccessibilityID.MorphOffer.buy)
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 5))
+
+        // Now it is on the creature, so the strip carries the species' own
+        // colouring and applying it puts the creature back.
+        tapAny(AccessibilityID.Tank.morphButton)
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5))
+        let canonical = element(AccessibilityID.MorphOffer.option(nil))
+        XCTAssertTrue(canonical.waitForExistence(timeout: 5),
+                      "a bought morph has to be reversible")
+        tapAny(AccessibilityID.MorphOffer.option(nil))
+        tapAny(AccessibilityID.MorphOffer.buy)
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "reverting did not dismiss the sheet")
+
+        // And the tank is still running, so the morph can go straight back on -
+        // the record of what was paid for outlives the colour it bought.
+        tapAny(AccessibilityID.Tank.morphButton)
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5))
+        XCTAssertTrue(element(AccessibilityID.MorphOffer.option(nil)).waitForExistence(timeout: 5))
+    }
+
     // MARK: - The unpriced sheet
 
     /// The CTA used to have a branch for "free" and one for "priced" and none

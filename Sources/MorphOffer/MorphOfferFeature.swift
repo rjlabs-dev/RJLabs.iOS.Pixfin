@@ -56,15 +56,25 @@ public struct MorphOfferFeature {
         public let species: Species
         /// Every morph this species offers, in catalog order.
         public let variants: [CreatureVariant]
-        /// The roster's first entry, held rather than re-read.
+        /// Whether the strip carries the species' own colouring alongside the
+        /// morphs, as the way back off one.
         ///
-        /// Every fallback in here needs a *particular* morph to land on, and an
-        /// array cannot promise one - which is why `variant` used to end in
-        /// `variants[0]`, a force index sitting in the paid path. Holding it as
-        /// a `let` moves that promise into the type: the failable init below is
-        /// the only place that can come up empty, and it declines to build a
-        /// state at all rather than leaving a trap for every reader after it.
-        private let leadVariant: CreatureVariant
+        /// **Only once this tank has a morph to come back from** - one worn now,
+        /// or one it bought earlier and has since taken off. Before that the
+        /// creature already is canonical, so the entry would be an option to
+        /// keep what you have, and the dismiss button underneath already says
+        /// that in words. It is therefore always false at the naming step, where
+        /// nothing has been raised and nothing has been bought.
+        ///
+        /// Both halves are load-bearing. Applied alone would strand a free user
+        /// who has reverted: their tank wears nothing, so the entry would vanish
+        /// and the sheet would re-open describing a morph the fish is not
+        /// wearing. Owned alone would strand a subscriber, who is charged
+        /// nothing and so records no purchase at all. The one case left over is
+        /// a subscriber who has reverted - their tank keeps no record of the
+        /// morph either way, so it is back to a state genuinely indistinguishable
+        /// from never having worn one, and re-applying costs them nothing.
+        public let offersCanonical: Bool
         /// Which surface opened this sheet. Drives the funnel's `entry_point`
         /// and the one piece of copy that cannot be shared: the dismiss button
         /// says "keep the standard look" about a creature that does not exist
@@ -84,8 +94,11 @@ public struct MorphOfferFeature {
         ///
         /// Empty at the naming step: no tank exists yet to have bought anything.
         public let ownedVariantIDs: Set<String>
-        /// Which one the sheet is showing. Defaults to the first.
-        public var selectedVariantID: String
+        /// Which one the sheet is showing. **Nil is the species' own colouring**
+        /// rather than "nothing selected": the strip always has exactly one
+        /// entry ringed, and where `offersCanonical` that entry can be the
+        /// creature with no morph on it.
+        public var selectedVariantID: String?
 
         /// An unspent credit makes this morph free - the offer becomes a
         /// redemption. Read live rather than captured so a credit that lands
@@ -150,16 +163,22 @@ public struct MorphOfferFeature {
             entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements)
         ) {
             guard let lead = variants.first else { return nil }
+            // Resolved rather than taken raw. A stale id from a species change
+            // names a morph this roster does not have, which is no more reason
+            // to offer the way back than a tank wearing nothing is.
+            let applied = variants.first { $0.id == appliedVariantID }
+            let offersCanonical = applied != nil || !ownedVariantIDs.isEmpty
             self.species = species
             self.variants = variants
-            self.leadVariant = lead
             self.entryPoint = entryPoint
             self.ownedVariantIDs = ownedVariantIDs
-            // A stale id from a species change cannot leave the sheet with
-            // nothing selected: it falls through to the roster's own first
-            // entry, which is now a value rather than another optional.
-            self.selectedVariantID =
-                variants.first { $0.id == appliedVariantID }?.id ?? lead.id
+            self.offersCanonical = offersCanonical
+            // Whatever the creature is actually wearing, including nothing: a
+            // tank that has been reverted opens on the canonical entry rather
+            // than on the morph it used to have. Where there is no way back to
+            // land on, a stale id falls through to the roster's first entry,
+            // which the guard above proves exists.
+            self.selectedVariantID = applied?.id ?? (offersCanonical ? nil : lead.id)
             self._pendingMorph = pendingMorph
             self._entitlement = entitlement
             self.productInfo = nil
@@ -168,16 +187,32 @@ public struct MorphOfferFeature {
             self.isAwaitingApproval = false
         }
 
-        /// The morph currently on show. Falls back to the roster's first entry,
-        /// which the init guarantees exists, so the sheet always has something
-        /// to draw and this never has to index into a possibly-empty array.
-        public var variant: CreatureVariant {
-            variants.first { $0.id == selectedVariantID } ?? leadVariant
+        /// The morph currently on show, or **nil for the species' own
+        /// colouring**. Total by construction rather than by a fallback:
+        /// `variants` is a `let` and the only writer is the strip, which draws
+        /// its ids from that same array - so a non-nil id always resolves, and
+        /// nil is a choice rather than a failure to find one.
+        public var variant: CreatureVariant? {
+            selectedVariantID.flatMap { id in variants.first { $0.id == id } }
         }
 
-        /// Whether the sheet offers a choice at all. A species with one morph
+        /// Whether the sheet is showing the creature with no morph on it.
+        public var isCanonicalSelected: Bool { selectedVariantID == nil }
+
+        /// Every entry the strip draws, canonical **first** where it is offered:
+        /// it is the baseline the morphs vary from, and a way back that trails
+        /// the choices reads as a third choice rather than as the way back.
+        public var selectorOptions: [String?] {
+            // `Optional(_:)` rather than a bare `map(\.id)`: an array of
+            // non-optionals will not concatenate with one of optionals, and a
+            // key-path map cannot promote its result on the way out.
+            let morphs = variants.map { Optional($0.id) }
+            return offersCanonical ? [nil] + morphs : morphs
+        }
+
+        /// Whether the sheet offers a choice at all. One morph and no way back
         /// shows no selector - a picker of one is furniture.
-        public var showsSelector: Bool { variants.count > 1 }
+        public var showsSelector: Bool { selectorOptions.count > 1 }
 
         /// Whether an unspent credit is in hand.
         public var hasCredit: Bool { pendingMorph != nil }
@@ -185,17 +220,25 @@ public struct MorphOfferFeature {
         /// Whether the morph currently selected was already bought for this
         /// tank. Re-selecting one you own is free; a different variety is a
         /// second purchase.
-        public var selectedIsOwned: Bool { ownedVariantIDs.contains(selectedVariantID) }
+        public var selectedIsOwned: Bool {
+            guard let id = selectedVariantID else { return false }
+            return ownedVariantIDs.contains(id)
+        }
 
-        /// Whether the SELECTED morph costs the user nothing - because they
-        /// subscribe, because they hold an unspent credit, or because they
-        /// already bought this particular variety for this tank.
+        /// Whether the SELECTED morph costs the user nothing - because there is
+        /// no morph selected at all, because they subscribe, because they hold
+        /// an unspent credit, or because they already bought this particular
+        /// variety for this tank.
         ///
         /// Per selection rather than per sheet: moving along the selector strip
         /// can flip it, which is exactly what makes the CTA honest about the
         /// morph under the cursor.
         public var morphIsFree: Bool {
-            entitlement.isPremium || hasCredit || selectedIsOwned
+            // Taking a morph off is never a charge, and it leads rather than
+            // folding into `selectedIsOwned` because it is free on nobody's
+            // account - not premium, not a credit, not a repeat of something
+            // already bought. There is simply nothing being sold.
+            isCanonicalSelected || entitlement.isPremium || hasCredit || selectedIsOwned
         }
 
         /// Whether *some* selection on this sheet could cost money, which is
@@ -261,7 +304,9 @@ public struct MorphOfferFeature {
         /// analytics on every tap.
         case retryPriceTapped
         case productResponse(Result<MorphProductInfo, Error>)
-        case variantSelected(String)
+        /// Nil selects the species' own colouring - the way back off a morph,
+        /// which the strip offers only once this tank has one to come back from.
+        case variantSelected(String?)
         case buyTapped
         case purchaseResponse(Result<Void, Error>)
         case keepCanonicalTapped
@@ -278,11 +323,13 @@ public struct MorphOfferFeature {
         /// second channel saying the same thing is a second channel that can
         /// disagree.
         case dismissed
-        /// The user confirmed this morph. Carried explicitly rather than left to
-        /// the credit, because a subscriber applies one without a credit
+        /// The user confirmed this morph, or **nil to take the morph off** and
+        /// go back to the species' own colouring. Carried explicitly rather than
+        /// left to the credit, because a subscriber applies one without a credit
         /// existing at all - so the credit cannot be the only channel once more
-        /// than one morph is on offer.
-        case applied(variantID: String)
+        /// than one morph is on offer, and it says nothing at all about a
+        /// revert, which spends nothing.
+        case applied(variantID: String?)
     }
 
     @Dependency(\.morphPurchaseService) var morphPurchaseService
@@ -341,13 +388,15 @@ public struct MorphOfferFeature {
 
             case .buyTapped:
                 guard state.canBuy else { return .none }
-                // A subscriber, or a credit already in hand: applied rather
-                // than charged.
-                guard !state.morphIsFree else {
+                // A subscriber, a credit already in hand, a morph this tank has
+                // already bought - or the way back to no morph at all, which is
+                // never a sale. Applied rather than charged. The `let` is what
+                // the charge below needs and is redundant as a guard: canonical
+                // is free by construction, so it can never reach past here.
+                guard !state.morphIsFree, let variantID = state.selectedVariantID else {
                     return .send(.delegate(.applied(variantID: state.selectedVariantID)))
                 }
                 state.isPurchasing = true
-                let variantID = state.variant.id
                 return .run { [morphPurchaseService] send in
                     await send(.purchaseResponse(Result {
                         try await morphPurchaseService.purchase(variantID: variantID)
@@ -416,11 +465,17 @@ public struct MorphOfferFeature {
         }
         .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
         .analytics { state, action in
-            let base: [AnalyticsParameterId: AnalyticsValue] = [
+            var base: [AnalyticsParameterId: AnalyticsValue] = [
                 .speciesId:       .string(state.species.id),
-                .variantId:       .string(state.variant.id),
                 .morphEntryPoint: .string(state.entryPoint.rawValue),
             ]
+            // Absent rather than blank on the canonical entry: an empty string
+            // would read as its own variety in a breakdown. Only two events can
+            // fire from there - the sheet opening on it, and the dismiss - and
+            // neither is about any particular morph.
+            if let variant = state.variant {
+                base[.variantId] = .string(variant.id)
+            }
             switch action {
             case .onLoad:
                 return [
@@ -558,32 +613,48 @@ struct MorphOfferScreenContent: View {
         CreatureHeroArt(
             species: store.species,
             stage: store.terminalStage,
-            variantID: store.variant.id,
+            variantID: store.selectedVariantID,
             metrics: .heroCard
         )
     }
 
     private var copy: some View {
         VStack(spacing: 8) {
-            Text(LocalizedStringKey(store.variant.displayNameKey), bundle: .sharedUI)
-                .font(.title2.weight(.semibold))
-                .accessibilityAddTraits(.isHeader)
+            if let variant = store.variant {
+                Text(LocalizedStringKey(variant.displayNameKey), bundle: .sharedUI)
+                    .font(.title2.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
 
-            // Where the variety came from, and roughly when. This is how the
-            // sheet says "rare" - a named cultivated variety with a history -
-            // without a tier or a star rating, which is the gacha vocabulary
-            // this app is defined against.
-            Text(LocalizedStringKey(store.variant.originKey), bundle: .sharedUI)
-                .font(.caption)
-                .textCase(.uppercase)
-                .kerning(0.6)
-                .foregroundStyle(.tint)
+                // Where the variety came from, and roughly when. This is how the
+                // sheet says "rare" - a named cultivated variety with a history -
+                // without a tier or a star rating, which is the gacha vocabulary
+                // this app is defined against.
+                Text(LocalizedStringKey(variant.originKey), bundle: .sharedUI)
+                    .font(.caption)
+                    .textCase(.uppercase)
+                    .kerning(0.6)
+                    .foregroundStyle(.tint)
 
-            Text(LocalizedStringKey(store.variant.blurbKey), bundle: .sharedUI)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+                Text(LocalizedStringKey(variant.blurbKey), bundle: .sharedUI)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                // The species itself, under its own name and one line of copy.
+                // Deliberately no origin badge and no facts below: those say
+                // where a *cultivated variety* came from, and this one came from
+                // nowhere - it is the animal the others are varieties of.
+                store.species.displayNameText
+                    .font(.title2.weight(.semibold))
+                    .accessibilityAddTraits(.isHeader)
+
+                Text("MorphOffer.Canonical.Blurb", bundle: .module)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             if store.isAwaitingApproval {
                 // Ask to Buy. Said plainly rather than dressed as a failure:
@@ -599,21 +670,22 @@ struct MorphOfferScreenContent: View {
         }
     }
 
-    /// The morphs this species offers, as a row of thumbnails.
+    /// The morphs this species offers, as a row of thumbnails - led by the
+    /// species' own colouring once this tank has a morph to come back off.
     ///
-    /// Hidden for a species with only one - a picker of one is furniture. The
-    /// selected entry is ringed rather than merely brightened, so selection
+    /// Hidden when that leaves only one entry - a picker of one is furniture.
+    /// The selected entry is ringed rather than merely brightened, so selection
     /// survives a morph whose own colours are pale.
     @ViewBuilder
     private var selector: some View {
         if store.showsSelector {
             HStack(spacing: 12) {
-                ForEach(store.variants) { variant in
-                    let isSelected = variant.id == store.selectedVariantID
+                ForEach(store.selectorOptions, id: \.self) { variantID in
+                    let isSelected = variantID == store.selectedVariantID
                     Button {
-                        store.send(.variantSelected(variant.id))
+                        store.send(.variantSelected(variantID))
                     } label: {
-                        thumbnail(variant)
+                        thumbnail(variantID)
                             .frame(width: 56, height: 56)
                             .padding(4)
                             .background {
@@ -626,19 +698,32 @@ struct MorphOfferScreenContent: View {
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    // The glyph carries no name, so the morph's own is the label,
-                    // and selection is a trait rather than a second announcement.
-                    .accessibilityLabel(Text(LocalizedStringKey(variant.displayNameKey), bundle: .sharedUI))
+                    // The glyph carries no name, so the morph's own is the label
+                    // - or the species' own, which is exactly what the canonical
+                    // entry means. Selection is a trait rather than a second
+                    // announcement.
+                    .accessibilityLabel(optionLabel(variantID))
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
+                    .accessibilityIdentifier(AccessibilityID.MorphOffer.option(variantID))
                 }
             }
         }
     }
 
-    private func thumbnail(_ variant: CreatureVariant) -> some View {
+    /// The strip's label for one entry: the morph's name, or the species' own
+    /// for the canonical entry.
+    private func optionLabel(_ variantID: String?) -> Text {
+        guard
+            let variantID,
+            let variant = store.variants.first(where: { $0.id == variantID })
+        else { return store.species.displayNameText }
+        return Text(LocalizedStringKey(variant.displayNameKey), bundle: .sharedUI)
+    }
+
+    private func thumbnail(_ variantID: String?) -> some View {
         Group {
             if let stage = store.terminalStage,
-               let art = store.species.image(.stage(stage), variant: variant.id) {
+               let art = store.species.image(.stage(stage), variant: variantID) {
                 art.resizable().scaledToFit()
             } else {
                 Image(systemName: store.species.symbolPlaceholder)
@@ -654,24 +739,31 @@ struct MorphOfferScreenContent: View {
     /// Left-aligned sparkle bullets, deliberately the same shape the
     /// Encyclopedia uses for species facts - a morph is the same kind of
     /// content as a species, so it should not invent its own presentation.
+    ///
+    /// Absent on the canonical entry, which has no facts of its own: three
+    /// bullets about the species would be the Encyclopedia's job, and putting
+    /// them here would make the way back look like a fourth variety on sale.
+    @ViewBuilder
     private var facts: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ForEach(1...CreatureVariant.factCount, id: \.self) { index in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Image(systemName: "sparkle")
-                        .font(.footnote)
-                        .foregroundStyle(.tint)
-                        .accessibilityHidden(true)
-                    Text(LocalizedStringKey(store.variant.factKey(index)), bundle: .sharedUI)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+        if let variant = store.variant {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(1...CreatureVariant.factCount, id: \.self) { index in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Image(systemName: "sparkle")
+                            .font(.footnote)
+                            .foregroundStyle(.tint)
+                            .accessibilityHidden(true)
+                        Text(LocalizedStringKey(variant.factKey(index)), bundle: .sharedUI)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// The CTA is in the same two registers the dismiss button is, and for the
@@ -715,8 +807,11 @@ struct MorphOfferScreenContent: View {
 
                 // Only a subscriber is told why it was free. Someone applying a
                 // credit, or coming back to a tank they already paid for,
-                // already knows why - they paid for it.
-                if store.entitlement.isPremium, !store.selectedIsOwned {
+                // already knows why - they paid for it. And the canonical entry
+                // is free for nobody's account, so crediting premium for it
+                // would be claiming a subscription benefit for taking a morph
+                // off.
+                if store.entitlement.isPremium, !store.selectedIsOwned, !store.isCanonicalSelected {
                     Text("MorphOffer.Premium.Included", bundle: .module)
                         .font(.footnote)
                         .foregroundStyle(.secondary)

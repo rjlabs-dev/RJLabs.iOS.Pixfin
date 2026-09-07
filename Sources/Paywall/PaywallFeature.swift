@@ -66,6 +66,11 @@ public struct PaywallFeature {
     /// for free. The one case it misses is someone who bought a credit and
     /// never spent it - they paid, but never received the creature.
     ///
+    /// It reads whether a tank *ever* carried a morph rather than whether one
+    /// is on it now, because the offer sheet lets a morph be taken back off. A
+    /// buyer who reverts is still a buyer, and dropping them is dropping them
+    /// out of the one comparison this whole purchase exists to make.
+    ///
     /// Read here rather than stored on `State`. It is needed at exactly two
     /// analytics moments and nowhere in the view, so two whole shared slices in
     /// State would be plumbing for one Bool - and `Shared` is deliberately not
@@ -75,7 +80,8 @@ public struct PaywallFeature {
     static func hasBoughtMorph() -> Bool {
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
         @Shared(.currentTank) var currentTank: Tank?
-        return currentTank?.variantID != nil || galleryRecords.contains { $0.variantID != nil }
+        return currentTank?.everCarriedMorph == true
+            || galleryRecords.contains(where: \.everCarriedMorph)
     }
 
     public init() {}

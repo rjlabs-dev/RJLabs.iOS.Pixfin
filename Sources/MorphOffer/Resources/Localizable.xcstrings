@@ -420,6 +420,66 @@
         }
       }
     },
+    "MorphOffer.Canonical.Blurb": {
+      "comment": "Blurb under the creature when the sheet is showing the species' own colouring - the way back off a purchased morph. Takes the place of a morph's origin line and blurb.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die natürliche Färbung der Art, ganz ohne Farbschlag."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The species' own colouring, with no colour morph applied."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La coloración propia de la especie, sin ninguna variedad de color."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La coloration propre à l'espèce, sans aucune variété de couleur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La colorazione propria della specie, senza alcuna varietà di colore."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種本来の色。色彩変異はありません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A coloração natural da espécie, sem nenhuma variedade de cor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个物种本来的配色，没有任何色彩变异。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個物種本來的配色，沒有任何色彩變異。"
+          }
+        }
+      }
+    },
     "MorphOffer.Error.Body": {
       "comment": "Body of the alert shown when a morph purchase fails for a reason other than cancellation",
       "extractionState": "manual",

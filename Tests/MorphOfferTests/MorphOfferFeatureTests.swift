@@ -193,9 +193,9 @@ struct MorphOfferFeatureTests {
         await store.send(.onLoad)
         await store.receive(\.productResponse.success) { $0.productInfo = Self.price }
 
-        #expect(store.state.variant.id == "shubunkin", "the sheet opens on the first entry")
+        #expect(store.state.variant?.id == "shubunkin", "the sheet opens on the first entry")
         await store.send(.variantSelected("sarasa")) { $0.selectedVariantID = "sarasa" }
-        #expect(store.state.variant.id == "sarasa")
+        #expect(store.state.variant?.id == "sarasa")
 
         await store.send(.buyTapped) { $0.isPurchasing = true }
         await store.receive(\.purchaseResponse.success) {
@@ -234,7 +234,7 @@ struct MorphOfferFeatureTests {
 
         let (one, _) = Self.makeStore(variants: [Self.shubunkin], recorder: recorder)
         #expect(!one.state.showsSelector)
-        #expect(one.state.variant.id == "shubunkin")
+        #expect(one.state.variant?.id == "shubunkin")
 
         let (two, _) = Self.makeStore(recorder: recorder)
         #expect(two.state.showsSelector)
@@ -283,7 +283,7 @@ struct MorphOfferFeatureTests {
         )
 
         #expect(store.state.selectedVariantID == "sarasa")
-        #expect(store.state.variant.id == "sarasa")
+        #expect(store.state.variant?.id == "sarasa")
         #expect(store.state.morphIsFree, "and it is the one they already bought")
         await store.finish()
     }
@@ -469,9 +469,13 @@ struct MorphOfferFeatureTests {
     @Test("a morph already bought applies free; the one beside it still charges")
     func freenessFollowsTheSelection() async {
         let recorder = RecordingAnalyticsProvider()
+        // Wearing the one it bought, which is the shape a tank is actually in
+        // after a purchase - and what keeps the sheet opening on the morph
+        // rather than on the way back off it.
         let (store, credit) = Self.makeStore(
             entryPoint: .tank,
             ownedVariantIDs: ["shubunkin"],
+            selecting: "shubunkin",
             recorder: recorder
         )
 
@@ -499,6 +503,135 @@ struct MorphOfferFeatureTests {
             }
             return false
         })
+    }
+
+    // MARK: - The way back
+
+    /// The strip carries the species' own colouring only once the tank has a
+    /// morph to come back from. Before that the creature already is canonical,
+    /// so the entry would offer to keep what you have - which the dismiss button
+    /// underneath already says in words.
+    @Test("the way back appears only once this tank has a morph to take off")
+    func canonicalIsOfferedOnlyAfterAMorph() async {
+        let recorder = RecordingAnalyticsProvider()
+        // Typed locals rather than array literals inline: `#expect` type-checks
+        // its operands separately, so a bare `["shubunkin", "sarasa"]` would
+        // settle on `[String]` and refuse to compare with `[String?]`.
+        let morphsOnly: [String?] = ["shubunkin", "sarasa"]
+        let withWayBack: [String?] = [nil, "shubunkin", "sarasa"]
+
+        // The naming step: nothing raised, nothing bought.
+        let (naming, _) = Self.makeStore(recorder: recorder)
+        #expect(!naming.state.offersCanonical)
+        #expect(naming.state.selectorOptions == morphsOnly)
+
+        // A running tank that has never had one.
+        let (untouched, _) = Self.makeStore(entryPoint: .tank, recorder: recorder)
+        #expect(!untouched.state.offersCanonical)
+
+        // Wearing one. Canonical leads the strip, and the sheet still opens on
+        // the morph the creature is actually in.
+        let (wearing, _) = Self.makeStore(
+            entryPoint: .tank,
+            ownedVariantIDs: ["shubunkin"],
+            selecting: "shubunkin",
+            recorder: recorder
+        )
+        #expect(wearing.state.offersCanonical)
+        #expect(wearing.state.selectorOptions == withWayBack)
+        #expect(wearing.state.selectedVariantID == "shubunkin")
+
+        // Bought one and already taken it off. The entry has to survive that or
+        // the sheet would re-open describing a morph the fish is not wearing.
+        let (reverted, _) = Self.makeStore(
+            entryPoint: .tank,
+            ownedVariantIDs: ["shubunkin"],
+            recorder: recorder
+        )
+        #expect(reverted.state.offersCanonical)
+        #expect(reverted.state.isCanonicalSelected)
+
+        // A subscriber records no purchase, so the morph they are wearing is the
+        // only thing that can offer them the way off it.
+        let (subscriber, _) = Self.makeStore(
+            entitlement: .lifetime,
+            entryPoint: .tank,
+            selecting: "sarasa",
+            recorder: recorder
+        )
+        #expect(subscriber.state.offersCanonical)
+
+        for store in [naming, untouched, wearing, reverted, subscriber] {
+            await store.finish()
+        }
+    }
+
+    /// The point of the whole entry: a morph can be taken back off. Nothing is
+    /// charged, no credit is spent, and the tank keeps its record of what it
+    /// bought - which is what makes putting the morph back on free.
+    @Test("reverting applies no morph, charges nothing and spends no credit")
+    func revertingCostsNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, credit) = Self.makeStore(
+            credit: PendingMorph(variantID: nil, transactionID: 7),
+            entryPoint: .tank,
+            ownedVariantIDs: ["shubunkin"],
+            selecting: "shubunkin",
+            recorder: recorder
+        )
+
+        await store.send(.variantSelected(nil)) { $0.selectedVariantID = nil }
+        #expect(store.state.isCanonicalSelected)
+        #expect(store.state.morphIsFree)
+        #expect(store.state.variant == nil, "there is no morph to describe")
+        #expect(!store.state.showsPremiumUpsell, "there is nothing to make free")
+
+        await store.send(.buyTapped)
+        // The payload is the assertion: nil is what tells the tank to take the
+        // morph off, as distinct from `.dismissed`, which changes nothing.
+        let noMorph: String? = nil
+        await store.receive(\.delegate.applied, noMorph)
+        await store.finish()
+
+        #expect(
+            credit.wrappedValue?.transactionID == 7,
+            "an unspent credit is left standing - taking a morph off buys nothing"
+        )
+        let recorded = await recorder.commands
+        #expect(!recorded.contains { command in
+            if case let .track(event) = command {
+                return [.morphPurchaseTapped, .morphPurchaseSucceeded].contains(event.id)
+            }
+            return false
+        })
+    }
+
+    /// Events that can fire while the way back is selected name no morph at all,
+    /// rather than naming one with a blank id that would read as its own variety
+    /// in a breakdown.
+    @Test("events fired from the way back carry no variant id")
+    func canonicalEventsNameNoMorph() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, _) = Self.makeStore(
+            entitlement: .lifetime,
+            entryPoint: .tank,
+            selecting: "sarasa",
+            recorder: recorder
+        )
+
+        await store.send(.variantSelected(nil)) { $0.selectedVariantID = nil }
+        await store.send(.keepCanonicalTapped)
+        await store.receive(\.delegate.dismissed)
+        await store.finish()
+
+        let recorded = await recorder.commands
+        #expect(recorded.contains(.track(.init(
+            id: .morphDeclined,
+            properties: [
+                .speciesId: .string("goldfish"),
+                .morphEntryPoint: .string("tank"),
+            ]
+        ))))
     }
 
     // MARK: - Premium

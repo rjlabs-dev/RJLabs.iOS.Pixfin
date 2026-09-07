@@ -202,6 +202,11 @@ public enum AnalyticsEventId: String, Sendable {
     /// in the new-tank flow, and again on a mid-tank apply, so its
     /// `entry_point` is what separates the two surfaces' conversion.
     case morphApplied                      = "morph_applied"
+    /// A morph taken back off, leaving the species' own colouring. Its own id
+    /// rather than a `morph_applied` carrying no morph: that event is the
+    /// purchase funnel's terminal step, and a change of mind is not a
+    /// completion of it. `variant_id` is the morph that was removed.
+    case morphReverted                     = "morph_reverted"
 
     // MARK: Tank
     case tankViewed                        = "tank_viewed"

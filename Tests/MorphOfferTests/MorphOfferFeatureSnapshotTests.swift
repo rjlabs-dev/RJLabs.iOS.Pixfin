@@ -80,6 +80,11 @@ struct MorphOfferFeatureSnapshotTests {
         /// A subscriber. Same free CTA, but a different caption under it, and no
         /// upsell - telling somebody who already pays to subscribe is noise.
         case includedByPremium
+        /// The way back off a morph, which is the one rendering with no morph in
+        /// it: the species' own name and a single line where a variety has an
+        /// origin badge and three facts, and a strip carrying a third circle
+        /// that the other five never draw.
+        case canonical
 
         var label: String { rawValue }
 
@@ -104,6 +109,10 @@ struct MorphOfferFeatureSnapshotTests {
                 )
             case .includedByPremium:
                 return Self.make(entitlement: .lifetime)
+            case .canonical:
+                // Bought a morph and already taken it off, which is what keeps
+                // the entry on the strip and opens the sheet on it.
+                return Self.make(entryPoint: .tank, ownedVariantIDs: ["shubunkin"])
             }
         }
 
@@ -127,12 +136,14 @@ struct MorphOfferFeatureSnapshotTests {
         private static func make(
             entryPoint: MorphOfferEntryPoint = .creatureNaming,
             credit: PendingMorph? = nil,
-            entitlement: Entitlement = .notSubscribed
+            entitlement: Entitlement = .notSubscribed,
+            ownedVariantIDs: Set<String> = []
         ) -> MorphOfferFeature.State {
             MorphOfferFeature.State(
                 species: goldfish,
                 variants: morphs,
                 entryPoint: entryPoint,
+                ownedVariantIDs: ownedVariantIDs,
                 pendingMorph: Shared(value: credit),
                 entitlement: Shared(value: entitlement)
             )!

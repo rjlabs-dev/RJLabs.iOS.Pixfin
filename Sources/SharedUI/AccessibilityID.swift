@@ -114,6 +114,13 @@ public enum AccessibilityID {
         /// The line telling a free user that a subscription makes every morph
         /// free. Absent for subscribers and for anyone holding a credit.
         public static let upsell = "morph-offer.upsell"
+        /// One entry in the selector strip, by morph id. `nil` is the species'
+        /// own colouring - the way back off a morph, which the strip carries
+        /// only once the tank has one to come back from, so its presence is
+        /// itself the assertion that the revert is reachable.
+        public static func option(_ variantID: String?) -> String {
+            "morph-offer.option.\(variantID ?? "canonical")"
+        }
     }
 
     /// `Paywall` target — the premium subscription sheet.

@@ -1068,12 +1068,20 @@ extension TankFeature {
             // its own account, so an unspent credit they happen to be holding
             // from before they subscribed survives untouched, waiting if they
             // ever lapse.
-            let purchase = tank.purchasedMorphs[variantID] == nil
-                ? Self.purchase(
-                    of: variantID,
-                    payingWith: state.entitlement.isPremium ? nil : state.pendingMorph
-                )
-                : [:]
+            //
+            // A nil id is the way back to the species' own colouring, which is
+            // never a sale: nothing is charged, no credit is spent, and the
+            // record of what this tank bought is deliberately left standing
+            // below - so the morph they paid for stays free to put back on.
+            let purchase: [String: UInt64] =
+                if let variantID, tank.purchasedMorphs[variantID] == nil {
+                    Self.purchase(
+                        of: variantID,
+                        payingWith: state.entitlement.isPremium ? nil : state.pendingMorph
+                    )
+                } else {
+                    [:]
+                }
 
             state.$currentTank.withLock { live in
                 // id-equality guards the window where a new tank was started
@@ -1088,7 +1096,7 @@ extension TankFeature {
             // it, and only now that the tank carrying it is on disk: the write
             // above is synchronous, so it has landed before this effect starts.
             // Burning the credit any earlier would leave a payer with nothing.
-            guard let spent = purchase[variantID] else { return .none }
+            guard let variantID, let spent = purchase[variantID] else { return .none }
             return .run { [morphPurchaseService] _ in
                 await morphPurchaseService.commitSpentMorph(transactionID: spent)
             }
@@ -1483,18 +1491,28 @@ extension TankFeature {
     /// one so they cannot describe the same event differently. `entry_point` is
     /// the only thing that separates them, and it is the whole reason the tank
     /// button can be judged against the naming step at all.
+    ///
+    /// `morph_reverted` carries the same shape, so the two are readable against
+    /// each other - there the `variantID` is the morph that came off.
     static func morphAppliedProperties(
         tank: Tank,
-        variantID: String,
+        variantID: String?,
         entryPoint: MorphOfferEntryPoint
     ) -> [AnalyticsParameterId: AnalyticsValue] {
-        [
+        var properties: [AnalyticsParameterId: AnalyticsValue] = [
             .tankId:          .string(tank.id.uuidString),
             .speciesId:       .string(tank.companionSpecies.id),
-            .variantId:       .string(variantID),
             .tankOrdinal:     .int(tank.tankOrdinal),
             .morphEntryPoint: .string(entryPoint.rawValue),
         ]
+        // Absent rather than blank, the same rule the creature context follows:
+        // an empty string would read as its own variety in a breakdown. Only a
+        // revert can arrive here without one, and only on a tank that somehow
+        // wore nothing to begin with.
+        if let variantID {
+            properties[.variantId] = .string(variantID)
+        }
+        return properties
     }
 
     /// `tank_viewed`'s payload, shared by the launch report and the post-restore one so the
@@ -1766,11 +1784,22 @@ extension TankFeature {
                 !tank.isCompleted,
                 state.morphOffer?.species.id == tank.companionSpecies.id
             else { return [] }
+            // Taking a morph off gets its own id rather than a `morph_applied`
+            // carrying no morph. One is the purchase funnel's terminal step and
+            // the other is how often the way back is used, so folding them
+            // together would put a completion in that funnel that no purchase
+            // produced - and would quietly inflate it every time somebody
+            // changed their mind. `variant_id` still names a morph on both, the
+            // one now worn or the one just taken off, which stays readable
+            // because the event id says which.
             return [.track(.init(
-                id: .morphApplied,
+                id: variantID == nil ? .morphReverted : .morphApplied,
                 properties: Self.morphAppliedProperties(
                     tank: tank,
-                    variantID: variantID,
+                    // The OUTGOING morph on a revert, which this closure is the
+                    // one place that can still see: it runs ahead of the
+                    // reducer, so the tank here is the one still wearing it.
+                    variantID: variantID ?? tank.variantID,
                     entryPoint: .tank
                 )
             ))]

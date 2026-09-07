@@ -190,6 +190,22 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     /// for every purchase the tank has taken rather than only the last.
     public var purchasedMorphs: [String: UInt64]
 
+    /// Whether this tank ever carried a colour morph: one on it now, or one it
+    /// bought and has since taken back off.
+    ///
+    /// **"Ever" rather than "now", because a morph can be reverted.** The two
+    /// readers of this both ask about the money, not about the sprite: the
+    /// free-tier gallery cap exempts a creature its owner commissioned, and the
+    /// paywall's buyer cohort is the whole measurement the $0.99 morph exists
+    /// for. Reading `variantID` alone would drop a payer out of both the moment
+    /// they changed their mind, which is a rug-pull on one and a hole in the
+    /// other.
+    ///
+    /// Both halves are kept rather than just the purchases: a subscriber is
+    /// charged nothing and so records none, and taking their applied morph out
+    /// of the cap exemption would withhold something they used to keep.
+    public var everCarriedMorph: Bool { variantID != nil || !purchasedMorphs.isEmpty }
+
     public init(
         id: UUID = UUID(),
         startedAt: Date,

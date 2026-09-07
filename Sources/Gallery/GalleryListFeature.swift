@@ -133,13 +133,18 @@ public struct GalleryListFeature {
         /// moment for it. `purchased` is drawn from `candidates` rather than
         /// from the whole roster, so a morph is exempt from the *cap* without
         /// escaping the *biome gate*.
+        ///
+        /// It asks whether the creature *ever* carried a morph rather than
+        /// whether it is wearing one, because the sheet lets a morph be taken
+        /// back off: reading the applied id alone would revoke the exemption
+        /// the moment a payer changed their mind about the colour.
         var lockedRecordIDs: Set<UUID> {
             guard !entitlement.isPremium else { return [] }
             let reachable = reachableSpeciesIDs
             let candidates = sortedRecords.filter { reachable?.contains($0.species.id) ?? true }
-            let purchased = candidates.filter { $0.variantID != nil }.map(\.id)
+            let purchased = candidates.filter(\.everCarriedMorph).map(\.id)
             let kept = candidates
-                .filter { $0.variantID == nil }
+                .filter { !$0.everCarriedMorph }
                 .prefix(Self.freeCapLimit)
                 .map(\.id)
             return Set(sortedRecords.map(\.id))
