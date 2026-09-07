@@ -303,6 +303,20 @@ struct TankParticleDriverTests {
         scene.children.first { $0.name == RainCurtain.aerationNodeName } as? SKEmitterNode
     }
 
+    /// A drop's bulb and wake hang off its `body` child, **not off the drop**.
+    /// The base x is written once per cycle by `respawn` and the wind offset
+    /// every frame by `step`, so the two coordinates live on separate nodes -
+    /// see `RainCurtain.dropBodyName`. Reaching one level down finds an
+    /// unnamed `SKNode` and no sprite, which reads as "the drop was never
+    /// built" rather than "the traversal is one level short".
+    private func dropBody(of drop: SKNode) -> SKNode? {
+        drop.children.first { $0.name == RainCurtain.dropBodyName }
+    }
+
+    private func dropTrail(of drop: SKNode) -> SKEmitterNode? {
+        dropBody(of: drop)?.children.compactMap { $0 as? SKEmitterNode }.first
+    }
+
     /// **A falling band's drops are nodes, not particles**, and that is the whole
     /// reason it exists as a separate case: a drop and the wake it sheds move
     /// differently, and one particle can only have one motion. The bubbles are
@@ -329,8 +343,10 @@ struct TankParticleDriverTests {
         // must target the scene — without that the bubbles ride along and the
         // whole column slides down with the drop.
         let drop = dropNodes(in: scene)[0]
-        #expect(drop.children.contains { $0 is SKSpriteNode }, "the drop has no bulb")
-        let trail = drop.children.compactMap { $0 as? SKEmitterNode }.first
+        let body = dropBody(of: drop)
+        #expect(body != nil, "the drop has no body to hang its bulb and wake on")
+        #expect(body?.children.contains { $0 is SKSpriteNode } == true, "the drop has no bulb")
+        let trail = dropTrail(of: drop)
         #expect(trail != nil, "the drop sheds nothing")
         #expect(trail?.targetNode === scene, "bubbles must be deposited in scene space")
     }
@@ -341,9 +357,8 @@ struct TankParticleDriverTests {
     func fallingBandBubblesOutlastTheFall() throws {
         let (driver, scene) = fallingBand(steps: 1)
         let settings = try #require(driver.rainCurtain.settings)
-        let trail = try #require(
-            dropNodes(in: scene).first?.children.compactMap { $0 as? SKEmitterNode }.first
-        )
+        let drop = try #require(dropNodes(in: scene).first)
+        let trail = try #require(dropTrail(of: drop))
         #expect(Double(trail.particleLifetime) > settings.duration,
                 "the oldest bubble dies before the drop lands")
     }

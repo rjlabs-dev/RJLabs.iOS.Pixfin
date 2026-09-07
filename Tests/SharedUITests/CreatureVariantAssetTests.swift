@@ -2,6 +2,7 @@ import AppDependencies
 import Foundation
 import Models
 import Testing
+import UIKit
 
 @testable import SharedUI
 
@@ -50,7 +51,15 @@ struct CreatureVariantAssetTests {
             variant: "not-a-real-morph"
         )
         #expect(canonical != nil, "the goldfish's shipped art should resolve")
-        #expect(withNonsenseVariant === canonical)
+        #expect(withNonsenseVariant != nil, "an absent variant falls back, never to nil")
+        // Compared by rendered bytes rather than by `===`. `UIImage(named:in:with:)`
+        // promises nothing about vending the same instance twice, and in practice
+        // it does not - two lookups of the identical name from the identical
+        // bundle come back as different objects wrapping the same asset. An
+        // identity check therefore asserts a caching detail rather than the
+        // fallback, and fails on a build where the cache happens to miss. Same
+        // pixels is what "resolves the canonical sprite" actually means.
+        #expect(withNonsenseVariant?.pngData() == canonical?.pngData())
     }
 
     /// The gate the offer is conditioned on. It must probe the variant name

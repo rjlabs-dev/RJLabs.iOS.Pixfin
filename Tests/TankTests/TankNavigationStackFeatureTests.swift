@@ -196,6 +196,14 @@ struct TankNavigationStackFeatureTests {
         }
 
         await store.finish()
+        // Drained rather than left queued. A `TestStore` holds an effect-emitted
+        // action until it is received, and this is the one flow in this file that
+        // depends on a chain: `.applied` records the pick and sends
+        // `confirmTapped`, which sends `.confirmed`, which collapses the path.
+        // Without this the assertions below describe the first step and call it
+        // the outcome - which is how the blank-name test below passed while
+        // asserting nothing at all.
+        await store.skipReceivedActions()
         #expect(store.state.path.isEmpty, "the purchase finishes the flow - there is nothing left to confirm")
         #expect(store.state.tank.currentTank?.variantID == "sarasa")
     }
@@ -228,6 +236,9 @@ struct TankNavigationStackFeatureTests {
         }
 
         await store.finish()
+        // See the test above: without draining, the guard this test exists to
+        // prove is never reached and the assertion holds for the wrong reason.
+        await store.skipReceivedActions()
         #expect(store.state.path.count == 1, "no name, no tank - the user stays where they are")
         #expect(
             store.state.path[id: namingID, case: \.creatureNaming]?.chosenVariantID == "sarasa",

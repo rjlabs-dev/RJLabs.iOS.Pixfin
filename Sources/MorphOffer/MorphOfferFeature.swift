@@ -324,7 +324,22 @@ public struct MorphOfferFeature {
         /// which the strip offers only once this tank has one to come back from.
         case variantSelected(String?)
         case buyTapped
-        case purchaseResponse(Result<Void, Error>)
+        /// Carries the variant that was bought rather than `Void`, and the
+        /// payload is load-bearing even though the reducer reads
+        /// `selectedVariantID` instead of it.
+        ///
+        /// `Result<Void, _>` cannot be reached by a case path: `Void` is a
+        /// non-nominal empty tuple, so `\.purchaseResponse.success` sends the
+        /// constraint solver into a blow-up that emits **no diagnostic at all** -
+        /// Xcode reports a bare "Command SwiftCompile failed with a nonzero exit
+        /// code" against the whole test target with nothing under it. That took
+        /// five assertions out of `MorphOfferFeatureTests` before it was traced
+        /// here. A concrete success type makes the case path resolve normally.
+        ///
+        /// Same reason `WaterLogFeature.deleteComplete` is `Result<UUID, Error>`
+        /// and returns the id it deleted. Keep every `Result` in an `Action`
+        /// concrete on both sides.
+        case purchaseResponse(Result<String, Error>)
         case keepCanonicalTapped
         case subscribeTapped
         case errorAlert(ErrorAlert.Action)
@@ -416,6 +431,7 @@ public struct MorphOfferFeature {
                 return .run { [morphPurchaseService] send in
                     await send(.purchaseResponse(Result {
                         try await morphPurchaseService.purchase(variantID: variantID)
+                        return variantID
                     }))
                 }
 

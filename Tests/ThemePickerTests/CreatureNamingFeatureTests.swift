@@ -253,12 +253,13 @@ struct CreatureNamingFeatureTests {
         await store.send(.confirmTapped)
         // The delegate carries the CLAMPED name, not the pasted one. Asserted at
         // the `\.delegate` level with the whole expected value, since
-        // `.confirmed`'s case-path Value is a non-Equatable four-tuple.
+        // `.confirmed`'s case-path Value is a non-Equatable five-tuple.
         await store.receive(\.delegate, .confirmed(
             theme: .freshwater,
             journey: Self.journey,
             species: Self.goldfish,
-            name: clamped
+            name: clamped,
+            variantID: nil
         ))
 
         await store.finish()

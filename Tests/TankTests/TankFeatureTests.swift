@@ -109,8 +109,8 @@ struct TankFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            recorder: recorder,
-            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
+            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs),
+            recorder: recorder
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -326,8 +326,8 @@ struct TankFeatureTests {
     /// completes*. After that the record is frozen and re-colouring it would be
     /// revisionism - the creature's earlier stages, its share cards and its
     /// gallery entry all happened to a different fish.
-    @Test("a completed tank shows no button and refuses a morph")
-    func completedTankRefusesAMorph() async {
+    @Test("a completed tank shows no morph button")
+    func completedTankShowsNoMorphButton() async {
         let store = Self.makeStore(
             currentTank: Self.activeTank(completedAt: Self.fixedNow),
             variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
@@ -339,11 +339,47 @@ struct TankFeatureTests {
 
         await store.send(.morphButtonTapped)
         #expect(store.state.morphOffer == nil)
+    }
 
-        // And even reached some other way, the write is refused.
+    /// The other half of that bound. Reached some other way - a sheet left
+    /// standing as the tank completes underneath it - the write is refused
+    /// too, so the button's absence is a convenience rather than the only
+    /// thing holding the line.
+    ///
+    /// Split from the button test rather than tacked onto it: `.presented`
+    /// cannot be delivered to an absent destination, and that test's whole
+    /// point is that the sheet is absent. So this one seeds the sheet through
+    /// `configureState`, which is the same shape `applyIgnoresAMismatchedSpecies`
+    /// uses below.
+    ///
+    /// Seeded on the tank's OWN species deliberately. The reducer guards on
+    /// completion *and* on a species match, so a betta sheet over a goldfish
+    /// tank would be refused by the second - which is that neighbouring test's
+    /// subject, and would let this one pass without the completion guard
+    /// existing at all.
+    @Test("a completed tank refuses a morph")
+    func completedTankRefusesAMorph() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
+        ) {
+            $0.morphOffer = MorphOfferFeature.State(
+                species: Self.goldfish,
+                variants: Self.goldfishMorphs,
+                entryPoint: .tank
+            )
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
         await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))
         await store.finish()
+
         #expect(store.state.currentTank?.variantID == nil)
+        #expect(
+            store.state.currentTank?.purchasedMorphs.isEmpty == true,
+            "and nothing was charged for the morph it refused"
+        )
+        #expect(store.state.morphOffer == nil, "the sheet closes either way")
     }
 
     /// The creation flow reaches the same delegate, and must fall straight

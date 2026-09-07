@@ -1149,7 +1149,12 @@ extension PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(id: .paywallRecoveryAccepted,  properties: [.plan: .string("monthly"), .entryPoint: Self.entryPoint])),
             .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: .string("monthly"), .entryPoint: Self.entryPoint])),
-            .track(.init(id: .paywallPurchaseSucceeded, properties: [.plan: .string("monthly"), .isPremium: .bool(true), .entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallPurchaseSucceeded, properties: [
+                .plan: .string("monthly"),
+                .isPremium: .bool(true),
+                .entryPoint: Self.entryPoint,
+                .hasBoughtMorph: .bool(false),
+            ])),
         ])
     }
 
