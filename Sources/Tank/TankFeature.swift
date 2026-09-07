@@ -254,7 +254,12 @@ public struct TankFeature {
             return tank.isCompleted ? .completed : .active
         }
 
-        /// Whether the Colors capsule is on the bottom row.
+        /// Whether the morph button is on the bottom row.
+        ///
+        /// The `capsule` in this and the two properties below is inherited: the
+        /// control was a labelled capsule before it became a circle, and the
+        /// analytics event and accessibility id it feeds are spelled that way
+        /// too. Kept rather than renamed so those two stay one string each.
         ///
         /// Active tanks only, per the rule that a morph is editable right up
         /// until the tank completes and frozen the moment it archives. Also
@@ -264,21 +269,21 @@ public struct TankFeature {
             phase == .active && !morphOffers.isEmpty
         }
 
-        /// The morph the capsule draws: the one applied, else the first on
+        /// The morph the button draws: the one applied, else the first on
         /// offer.
         ///
-        /// The tank already renders the creature at full size, so the capsule's
-        /// thumbnail has to be the *alternative* - a second picture of the fish
-        /// you are looking at says nothing.
+        /// The tank already renders the creature at full size, so the button's
+        /// art has to be the *alternative* - a second picture of the fish you
+        /// are looking at says nothing.
         public var capsuleVariant: CreatureVariant? {
             morphOffers.first { $0.id == currentTank?.variantID } ?? morphOffers.first
         }
 
         /// Whether the creature is currently wearing a morph.
         ///
-        /// Reaches the capsule's VoiceOver label only - the visible word stays
-        /// "Colors" whatever is applied, because it names the action rather
-        /// than the fish.
+        /// Reaches the button's VoiceOver label, which is now the only thing
+        /// naming this control in words at all: it is one picture, and a picture
+        /// reads as nothing without a label.
         public var capsuleHasAppliedMorph: Bool {
             currentTank?.variantID != nil
         }
@@ -525,7 +530,7 @@ public struct TankFeature {
         /// The in-scene speaker toggle was tapped — flips `soundEnabled` and
         /// starts/stops the soundscape accordingly.
         case soundToggled
-        /// The Colors capsule on the bottom row was tapped — opens the morph
+        /// The morph button on the bottom row was tapped — opens the morph
         /// sheet on a running tank, which is the surface the naming step's row
         /// cannot be: that step opens once per tank, and a tank runs a fortnight.
         case morphCapsuleTapped
@@ -711,7 +716,7 @@ extension TankFeature {
         case .morphCapsuleTapped:
             // Re-read the guard rather than trusting the view: a step delivery
             // or a watch log can complete the tank between the render that drew
-            // the capsule and the tap that reaches here.
+            // the button and the tap that reaches here.
             guard
                 let tank = state.currentTank,
                 !tank.isCompleted,
@@ -773,7 +778,7 @@ extension TankFeature {
                     payingWith: state.entitlement.isPremium ? nil : state.pendingMorph
                 )
             )
-            // The species just changed, so the capsule's offers have to be
+            // The species just changed, so the button's offers have to be
             // re-derived before the tank screen draws one for the wrong fish.
             state.resolveMorphOffers(using: variantRepository)
             if let newTank = state.currentTank {
@@ -1038,7 +1043,7 @@ extension TankFeature {
         // MARK: Morph offer
 
         // A morph confirmed on a RUNNING tank - the mid-tank apply, which is
-        // what the Colors capsule opens.
+        // what the morph button opens.
         //
         // The creation flow reaches this same delegate and never gets past the
         // guard: a tank cannot be started while one is running, so through the
@@ -1482,7 +1487,7 @@ extension TankFeature {
     /// `morph_applied`'s payload, shared by the two surfaces that can apply
     /// one so they cannot describe the same event differently. `entry_point` is
     /// the only thing that separates them, and it is the whole reason the tank
-    /// capsule can be judged against the naming step at all.
+    /// button can be judged against the naming step at all.
     static func morphAppliedProperties(
         tank: Tank,
         variantID: String,
@@ -1734,7 +1739,7 @@ extension TankFeature {
 
         case .morphCapsuleTapped:
             // Re-checks the reducer's own guard so a tap that opens nothing
-            // reports nothing - otherwise the capsule's tap-through rate would
+            // reports nothing - otherwise the button's tap-through rate would
             // be measured against opens that never happened.
             guard
                 let tank = state.currentTank,
@@ -2476,7 +2481,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // alignment is what keeps the water between them readable.
             HStack {
                 if let variant = store.capsuleVariant, store.showsMorphCapsule {
-                    MorphCapsuleButton(
+                    MorphButton(
                         species: tank.companionSpecies,
                         variant: variant,
                         hasAppliedMorph: store.capsuleHasAppliedMorph

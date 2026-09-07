@@ -93,12 +93,14 @@ struct TankFeatureSnapshotTests {
         }
     }
 
-    /// The Colors capsule, in both of the states it has: offering a morph on a
-    /// canonical creature, and naming the one applied.
+    /// The morph button, in both of the states it has: offering a morph on a
+    /// canonical creature, and showing the one applied.
     ///
-    /// It shares the bottom row with the water FAB, which is the constraint the
-    /// baseline is really pinning - the capsule grows with its label, and a
-    /// morph name in German is a good deal longer than "Farben".
+    /// A fixed 56pt circle now, so it cannot overflow the way the labelled
+    /// capsule it replaced could - what the baseline pins is that it is there at
+    /// all, that two circles balance the bottom row against the water FAB, and
+    /// that the art differs between the two states, since the art is the only
+    /// thing left saying which morph this is.
     @Test(arguments: SnapshotLanguage.allCases, [nil, "shubunkin"] as [String?])
     func snapshotActiveStateMorphCapsule(language: SnapshotLanguage, variantID: String?) {
         for theme in language.themes {

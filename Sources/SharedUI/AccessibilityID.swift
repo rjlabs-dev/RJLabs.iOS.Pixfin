@@ -181,10 +181,11 @@ public enum AccessibilityID {
         public static let stepsBar = "tank.bar.steps"
         /// In-scene speaker toggle (ambient sound on/off).
         public static let soundToggle = "tank.sound-toggle"
-        /// The Colors capsule on the active tank's bottom row, opposite the water
-        /// FAB - the sprite of the morph on offer (or applied) plus a word. Opens
-        /// the same sheet the naming step does. A combined a11y element, so query
-        /// it with `tapAny`, not `tapButton`.
+        /// The morph button on the active tank's bottom row, opposite the water
+        /// FAB - a clear-glass circle carrying the hero of the morph on offer, or
+        /// of the one applied. Opens the same sheet the naming step's row does.
+        /// The name is inherited from the labelled capsule it replaced; the value
+        /// is what a shipped build will freeze, so it is left alone.
         public static let morphCapsule = "tank.morph-capsule"
         /// The connect-Health prompt shown under the steps bar when steps are
         /// unreadable. Opens the Health app.

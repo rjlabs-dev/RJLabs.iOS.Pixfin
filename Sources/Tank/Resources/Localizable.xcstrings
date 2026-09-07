@@ -1081,66 +1081,6 @@
         }
       }
     },
-    "Tank.Morph.Capsule": {
-      "comment": "Colour-morph capsule on the tank's bottom row. One short word - it shares the row with the water FAB. A category, not a pitch.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Farben"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colors"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colores"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Couleurs"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colori"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "色"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cores"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "配色"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "配色"
-          }
-        }
-      }
-    },
     "Tank.Morph.Capsule.Accessibility": {
       "comment": "VoiceOver label for the Colors capsule when the creature is canonical. The visible word is one noun over a picture, so the label has to say what tapping does.",
       "extractionState": "manual",
@@ -3665,16 +3605,16 @@
       "comment": "Shown under the water bar once the day's fourth water log lands, and until midnight. %@ is the creature's user-chosen name. Frames the daily progression cap as done rather than refused, and MUST keep the keep-drinking clause - this is a hydration app and the cap is about the tank, never about how much the user should drink.",
       "extractionState": "manual",
       "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Today's water is in - keep sipping, %@ grows again tomorrow."
-          }
-        },
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Das Wasser für heute ist geschafft – trinke ruhig weiter, %@ wächst morgen weiter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's water is in - keep sipping, %@ grows again tomorrow."
           }
         },
         "es": {
@@ -3695,16 +3635,16 @@
             "value": "L’acqua di oggi è completa. Continua a bere acqua: %@ crescerà ancora domani."
           }
         },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A água de hoje está completa. Continue se hidratando: %@ continua crescendo amanhã."
-          }
-        },
         "ja": {
           "stringUnit": {
             "state": "translated",
             "value": "今日の水分はここまで記録しました。引き続き水分をとってください。%@ は明日また成長します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A água de hoje está completa. Continue se hidratando: %@ continua crescendo amanhã."
           }
         },
         "zh-Hans": {
