@@ -31,7 +31,7 @@ struct GalleryEntrySnapshotTests {
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshot(language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 // Pin the stage scrubber to the mature (terminal) index so the
                 // snapshot mirrors the live feature's first-paint default
                 // (`State.init(record:)` lands on the same index).
@@ -64,7 +64,7 @@ struct GalleryEntrySnapshotTests {
     @Test(arguments: SnapshotLanguage.allCases)
     func withoutBreakdownSnapshot(language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let record = Self.recordWithoutBreakdown
                 let matureIndex = max(0, record.species.growthStages.count - 1)
                 let view = GalleryEntryContent(

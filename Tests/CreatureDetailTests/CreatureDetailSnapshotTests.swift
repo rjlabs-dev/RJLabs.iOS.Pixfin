@@ -63,7 +63,7 @@ struct CreatureDetailSnapshotTests {
     @Test(arguments: RenameVariant.allCases, SnapshotLanguage.allCases)
     func snapshot(variant: RenameVariant, language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let view = CreatureDetailContent(
                     tank: Self.tank,
                     stageIndex: 2,

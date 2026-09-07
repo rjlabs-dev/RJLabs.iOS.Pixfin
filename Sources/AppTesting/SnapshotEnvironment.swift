@@ -165,6 +165,44 @@ public enum SnapshotLanguage: String, CaseIterable, Sendable {
     /// no new signal. Loop this rather than `Theme.allCases` in any suite that
     /// takes a language.
     public var themes: [Theme] { self == .en ? Theme.allCases : [.light] }
+
+    /// Devices to capture for this language and theme.
+    ///
+    /// The axes multiply out to 2 themes x 2 devices x 8 languages per frame.
+    /// What actually renders is nine of those thirty-two cells:
+    ///
+    ///     en    light   iPhone
+    ///     en    dark    iPad
+    ///     rest  light   iPhone
+    ///
+    /// Two cuts get there, and each drops a cell that cannot fail on its own.
+    ///
+    /// **Non-English never renders iPad.** A language baseline exists to catch a
+    /// string that no longer fits, and `DeviceConfig` already picks the iPhone
+    /// case as the narrowest canvas the app runs on - so a layout that holds
+    /// there holds on the iPad, which has 2.7x the width for the same string.
+    /// The reverse is what a baseline is for, and the iPad cannot report it.
+    ///
+    /// **English pairs the two axes diagonally instead of crossing them.** Device
+    /// and theme test different things - device tests whether the layout fits,
+    /// theme tests whether the colour tokens resolve - and neither depends on the
+    /// other, so covering each axis once is enough and the full product is three
+    /// restatements of two facts. light/iPhone is the canonical narrow-canvas
+    /// layout check; dark/iPad carries the dark palette and the wide layout in
+    /// one image. Cross them instead and you pay four renders for the same two
+    /// signals.
+    ///
+    /// The residual risk is a bug that needs *both* halves of a dropped cell -
+    /// a colour that only misresolves in the wide layout, say. Nothing in the app
+    /// picks its palette off the size class, so that pairing is not currently
+    /// reachable; a suite that ever does size-class-dependent theming should take
+    /// the full cross locally rather than widen this.
+    ///
+    /// Loop this rather than `DeviceConfig.allCases` in any suite that takes a
+    /// language, nested inside the `themes` loop.
+    public func devices(for theme: Theme) -> [DeviceConfig] {
+        self == .en && theme == .dark ? [.iPad] : [.iPhone]
+    }
 }
 
 /// Per-language snapshot directory: `__Snapshots__/<SuiteFile>/<language>/`.

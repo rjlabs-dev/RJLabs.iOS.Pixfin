@@ -23,7 +23,7 @@ struct TankFeatureSnapshotTests {
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotEmptyState(language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 // reduceMotion: true freezes the CTA's attention pulse to a static
                 // rim so the baseline is deterministic (the repeatForever breath
                 // has no stable frame to capture offscreen).
@@ -62,7 +62,7 @@ struct TankFeatureSnapshotTests {
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotActiveState(language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let height: CGFloat = device.width > 500 ? 1366 : 844
                 let tank = Self.activeTank()
                 let store = Self.store(currentTank: tank)
@@ -104,7 +104,7 @@ struct TankFeatureSnapshotTests {
     @Test(arguments: SnapshotLanguage.allCases, [nil, "shubunkin"] as [String?])
     func snapshotActiveStateMorphButton(language: SnapshotLanguage, variantID: String?) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let height: CGFloat = device.width > 500 ? 1366 : 844
                 let tank = Self.activeTank(variantID: variantID)
                 let store = Self.store(currentTank: tank, morphOffers: Self.goldfishMorphs)
@@ -146,7 +146,7 @@ struct TankFeatureSnapshotTests {
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotActiveStateNoStepAccess(language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let height: CGFloat = device.width > 500 ? 1366 : 844
                 let tank = Self.activeTank()
                 let store = Self.store(currentTank: tank, canReadSteps: false)
@@ -238,7 +238,7 @@ struct TankFeatureSnapshotTests {
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotActiveStateDailyWaterCapReached(language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let height: CGFloat = device.width > 500 ? 1366 : 844
                 let tank = Self.activeTank(dailyWaterLogCap: 4)
                 // Eight logged today against a cap of four, so the allowance is
@@ -280,7 +280,7 @@ struct TankFeatureSnapshotTests {
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotCompletedState(language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let height: CGFloat = device.width > 500 ? 1366 : 844
                 let tank = Self.completedTank()
                 let store = Self.store(

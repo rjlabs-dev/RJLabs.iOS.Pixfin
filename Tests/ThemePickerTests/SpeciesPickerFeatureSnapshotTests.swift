@@ -17,7 +17,7 @@ struct SpeciesPickerFeatureSnapshotTests {
     @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
     func snapshot(variant: Variant, language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let store = withDependencies {
                     // The content view doesn't call `.onLoad`, so the repository is
                     // never read here (species are pre-populated on the state).

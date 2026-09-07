@@ -45,7 +45,7 @@ struct SpeciesDetailCalloutSnapshotTests {
     func calloutSnapshot(variant: CalloutVariant, language: SnapshotLanguage) {
         let species = BundledSpeciesRepository().species(id: "goldfish")!
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let view = VStack(spacing: 24) {
                     SpeciesCollectionStrip(raisedCount: variant.raisedCount, species: species)
                     if !variant.canRaise {

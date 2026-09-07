@@ -24,7 +24,7 @@ struct EncyclopediaSpeciesDetailSnapshotTests {
     @Test(arguments: SampleSpecies.allCases, SnapshotLanguage.allCases)
     func detailSnapshot(sample: SampleSpecies, language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let view = SpeciesDetailContent(species: sample.species)
                     .frame(width: device.width)
                     .background(.background)

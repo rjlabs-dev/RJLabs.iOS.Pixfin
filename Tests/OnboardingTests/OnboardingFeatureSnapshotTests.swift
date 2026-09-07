@@ -18,7 +18,7 @@ struct OnboardingFeatureSnapshotTests {
     @Test(arguments: OnboardingFeature.Step.allCases, SnapshotLanguage.allCases)
     func snapshot(step: OnboardingFeature.Step, language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let store = withDependencies {
                     $0.healthKitService = InertHealthKitService()
                     $0.notificationsService = InertNotificationsService()
@@ -59,7 +59,7 @@ struct OnboardingFeatureSnapshotTests {
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotPermissionStates(language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 for variant in PermissionVariant.allCases {
                     var state = OnboardingFeature.State(startingOn: variant.step)
                     variant.apply(to: &state)

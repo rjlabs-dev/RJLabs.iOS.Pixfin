@@ -18,7 +18,7 @@ struct WhatsNewSnapshotTests {
     @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
     func snapshot(variant: Variant, language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let view = WhatsNewScreenContent(releases: variant.releases, seenUpTo: variant.seenUpTo)
                     .frame(width: device.width)
                     .background(.background)

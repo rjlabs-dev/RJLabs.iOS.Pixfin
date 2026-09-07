@@ -18,7 +18,7 @@ struct GalleryListFeatureSnapshotTests {
     @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
     func snapshot(variant: Variant, language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let store = withDependencies {
                     $0.galleryRepository = InertGalleryRepository()
                     $0.galleryStatsRepository = InertGalleryStatsRepository()

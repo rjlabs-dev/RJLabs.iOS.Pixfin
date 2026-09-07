@@ -27,7 +27,7 @@ struct MorphOfferFeatureSnapshotTests {
     @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
     func snapshot(variant: Variant, language: SnapshotLanguage) {
         for theme in language.themes {
-            for device in DeviceConfig.allCases {
+            for device in language.devices(for: theme) {
                 let store = withDependencies {
                     // The content view dispatches nothing - `.onLoad` lives on
                     // the outer `MorphOfferView` - but override both anyway, so
