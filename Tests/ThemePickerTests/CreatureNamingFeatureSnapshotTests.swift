@@ -3,6 +3,7 @@ import AppDependencies
 import AppTesting
 import ComposableArchitecture
 import Models
+import Sharing
 import SnapshotTesting
 import SwiftUI
 import Testing
@@ -58,6 +59,17 @@ struct CreatureNamingFeatureSnapshotTests {
         /// renders the `symbolPlaceholder` SF Symbol fallback. Locks that
         /// branch now that all 14 real species ship heroes.
         case heroMissingFallback
+        /// The colour-morph row, priced. It renders only once the offers are
+        /// resolved and a price has come back, and this suite renders the
+        /// content view directly - which dispatches no `.onLoad` - so the row
+        /// was absent from every baseline until this variant seeded both by
+        /// hand. Its trailing text is where the locale risk sits: a price on one
+        /// side of the row and a species name on the other, in nine languages.
+        case morphRowPriced
+        /// The same row for someone holding an unspent credit, which swaps that
+        /// price for "Included" - a word, where the other is four characters and
+        /// a symbol.
+        case morphRowIncluded
 
         var state: CreatureNamingFeature.State {
             switch self {
@@ -73,8 +85,36 @@ struct CreatureNamingFeatureSnapshotTests {
                     journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
                     species: Self.noHeroSpecies
                 )
+            case .morphRowPriced:
+                var state = Self.goldfishState()
+                state.offers = Self.goldfishMorphs
+                state.morphPrice = "$0.99"
+                return state
+            case .morphRowIncluded:
+                // No price needed: `showsMorphRow` accepts either a price or a
+                // morph that is already free, and a credit is the second.
+                var state = Self.goldfishState(
+                    credit: PendingMorph(variantID: nil, transactionID: 1)
+                )
+                state.offers = Self.goldfishMorphs
+                return state
             }
         }
+
+        private static func goldfishState(credit: PendingMorph? = nil) -> CreatureNamingFeature.State {
+            CreatureNamingFeature.State(
+                theme: .freshwater,
+                journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
+                species: BundledSpeciesRepository().species(in: .freshwater)[0],
+                pendingMorph: Shared(value: credit)
+            )
+        }
+
+        /// Both shipped goldfish morphs. The row previews the first.
+        private static let goldfishMorphs = [
+            CreatureVariant(id: "shubunkin", speciesID: "goldfish"),
+            CreatureVariant(id: "sarasa", speciesID: "goldfish"),
+        ]
 
         var label: String { rawValue }
 
