@@ -421,7 +421,7 @@
       }
     },
     "MorphOffer.Canonical.Blurb": {
-      "comment": "Blurb under the creature when the sheet is showing the species' own colouring - the way back off a purchased morph. Takes the place of a morph's origin line and blurb.",
+      "comment": "Blurb under the creature when the offer sheet is showing the species' own colouring - the way back off a purchased morph. Sits in the slot a morph's blurb occupies; the provenance line above it is the species' scientific name, and the three bullets below are MorphOffer.Canonical.Fact1-3, so the sheet does not reflow as the strip moves.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -476,6 +476,186 @@
           "stringUnit": {
             "state": "translated",
             "value": "這個物種本來的配色，沒有任何色彩變異。"
+          }
+        }
+      }
+    },
+    "MorphOffer.Canonical.Fact1": {
+      "comment": "Way-back bullet 1 of 3, shown when the offer sheet is on the species' own colouring. Reassurance that reverting is not a sale - avoid the word 'credit', which is an internal concept the user never sees named.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es wird nichts berechnet. Einen Farbschlag wieder abzulegen ist nie ein Kauf."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing is charged. Taking a colour morph back off is never a purchase."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se cobra nada. Quitar una variedad de color nunca es una compra."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n'est facturé. Retirer une variété de couleur n'est jamais un achat."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non viene addebitato nulla. Togliere una varietà di colore non è mai un acquisto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "料金はかかりません。色彩変異を外すことは購入ではありません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada é cobrado. Tirar uma variedade de cor nunca é uma compra."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不会收取任何费用。取下色彩变异从来都不是一次购买。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不會收取任何費用。取下色彩變異從來都不是一次購買。"
+          }
+        }
+      }
+    },
+    "MorphOffer.Canonical.Fact2": {
+      "comment": "Way-back bullet 2 of 3. A morph the tank has already bought stays bought, so re-applying it later costs nothing.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein gekaufter Farbschlag bleibt dir erhalten. Ihn später wieder anzulegen ist kostenlos."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A morph you have bought stays bought - putting it back on later is free."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una variedad que ya has comprado sigue siendo tuya, y volver a ponerla más adelante es gratis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une variété déjà achetée te reste acquise, et la remettre plus tard est gratuit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una varietà già acquistata resta tua, e rimetterla più avanti è gratis."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一度購入した色彩変異はそのまま残ります。あとで付け直すのは無料です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma variedade que você já comprou continua sua, e colocá-la de volta depois é grátis."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已经买过的色彩变异会一直保留，之后再换回来是免费的。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已經買過的色彩變異會一直保留，之後再換回來是免費的。"
+          }
+        }
+      }
+    },
+    "MorphOffer.Canonical.Fact3": {
+      "comment": "Way-back bullet 3 of 3. Colours stay changeable until the tank completes, and freeze into the archived record at that point.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst die Farben deines Tiers bis zum Abschluss des Beckens jederzeit ändern. Danach wird es genau so archiviert, wie es aussieht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can change your creature's colours right up until the tank completes. After that it is archived exactly as it looks."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puedes cambiar los colores de tu criatura hasta que el acuario se complete. Después se archiva tal y como se ve."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu peux changer les couleurs de ta créature jusqu'à ce que l'aquarium soit terminé. Ensuite, elle est archivée telle quelle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi cambiare i colori della tua creatura fino al completamento dell'acquario. Dopo viene archiviata esattamente com'è."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水槽が完成するまでは、いつでも色を変えられます。完成後はその姿のまま記録されます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você pode mudar as cores da sua criatura até o aquário ser concluído. Depois disso ela é arquivada exatamente como está."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在鱼缸完成之前，你随时可以更换颜色。完成之后就会以当时的样子永久保存。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在魚缸完成之前，你隨時可以更換顏色。完成之後就會以當時的樣子永久保存。"
           }
         }
       }

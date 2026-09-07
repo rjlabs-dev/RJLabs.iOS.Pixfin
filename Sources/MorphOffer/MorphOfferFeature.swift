@@ -625,6 +625,14 @@ struct MorphOfferScreenContent: View {
     /// The creature at its **terminal** stage, in the morph. This is the promise
     /// the purchase makes - what the tank ends on - so it is shown before any
     /// money moves rather than being left to a reveal.
+    ///
+    /// Pinned to the hero band's height, the way every other hero surface in
+    /// the app pins it. Left unpinned it takes whatever height the sprite's own
+    /// aspect and resolution cap happen to give it, so moving along the
+    /// selector strip resized the artwork and shoved the whole sheet up and
+    /// down beneath it - the strip itself, the copy, the facts and both
+    /// buttons. What this screen exists to compare is colour, and colour is the
+    /// one thing that cannot be compared while everything around it is moving.
     private var creature: some View {
         CreatureHeroArt(
             species: store.species,
@@ -632,6 +640,11 @@ struct MorphOfferScreenContent: View {
             variantID: store.selectedVariantID,
             metrics: .heroCard
         )
+        // Width first, then height, matching the gallery entry and the creature
+        // detail: `scaledToFit` on a landscape sprite otherwise proposes its own
+        // natural width outward before the height frame ever sees it.
+        .frame(maxWidth: .infinity)
+        .frame(height: CreatureHeroArt.Metrics.heroCard.bandHeight)
     }
 
     private var copy: some View {
@@ -657,13 +670,27 @@ struct MorphOfferScreenContent: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                // The species itself, under its own name and one line of copy.
-                // Deliberately no origin badge and no facts below: those say
-                // where a *cultivated variety* came from, and this one came from
-                // nowhere - it is the animal the others are varieties of.
+                // The species itself, filling the same three slots a morph
+                // fills, so moving along the strip changes the words and
+                // nothing else. This entry used to drop the provenance line and
+                // the facts, on the reasoning that both describe where a
+                // *cultivated variety* came from - true, and it cost more than
+                // it bought: the sheet collapsed upward on the one entry whose
+                // whole job is to be compared against its neighbours.
                 store.species.displayNameText
                     .font(.title2.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
+
+                // The provenance slot, saying the analogous thing about the
+                // animal rather than about a variety of it: a morph's line is
+                // where it was bred, and this one is what the creature actually
+                // is. Italic rather than the morph's uppercase, because a
+                // binomial is set italic and that is how every other screen in
+                // the app draws this one - same size and the same single line,
+                // so the slot holds still either way.
+                Text(verbatim: store.species.scientificName)
+                    .font(.caption.italic())
+                    .foregroundStyle(.tint)
 
                 Text("MorphOffer.Canonical.Blurb", bundle: .module)
                     .font(.subheadline)
@@ -750,36 +777,57 @@ struct MorphOfferScreenContent: View {
         .accessibilityHidden(true)
     }
 
-    /// The morph's three "did you know" facts.
+    /// Three "did you know" bullets, on every entry the strip offers - the way
+    /// back included.
     ///
     /// Left-aligned sparkle bullets, deliberately the same shape the
     /// Encyclopedia uses for species facts - a morph is the same kind of
     /// content as a species, so it should not invent its own presentation.
     ///
-    /// Absent on the canonical entry, which has no facts of its own: three
-    /// bullets about the species would be the Encyclopedia's job, and putting
-    /// them here would make the way back look like a fourth variety on sale.
-    @ViewBuilder
+    /// **The canonical entry carries three of its own rather than none**, which
+    /// reverses an earlier call. Dropping them was defensible on content
+    /// grounds - a morph's facts are about a cultivated variety and the way
+    /// back is not one - but it made this the only entry that resized the
+    /// sheet, so the thing being compared moved every time somebody compared
+    /// it. What fills the slot is not the species' biology, which belongs to
+    /// the Encyclopedia, but the three things somebody hovering over the way
+    /// back actually wants settled: it is not a sale, what they bought stays
+    /// bought, and nothing here is final yet. Leading with "nothing is charged"
+    /// is also what stops the entry reading as a fourth variety on offer, which
+    /// was the other half of the original worry.
     private var facts: some View {
-        if let variant = store.variant {
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(1...CreatureVariant.factCount, id: \.self) { index in
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Image(systemName: "sparkle")
-                            .font(.footnote)
-                            .foregroundStyle(.tint)
-                            .accessibilityHidden(true)
-                        Text(LocalizedStringKey(variant.factKey(index)), bundle: .sharedUI)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(1...CreatureVariant.factCount, id: \.self) { index in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Image(systemName: "sparkle")
+                        .font(.footnote)
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
+                    factText(index)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// One bullet: the selected morph's fact, or the way back's own.
+    ///
+    /// Both keys are assembled as a `String` and handed to
+    /// `LocalizedStringKey(_ value:)`. Writing the interpolation inside the
+    /// literal instead picks the `StringInterpolation` initializer, which turns
+    /// the index into a `%@` placeholder and looks up a key nothing has - and a
+    /// key nothing has is drawn on screen as itself rather than failing.
+    private func factText(_ index: Int) -> Text {
+        guard let variant = store.variant else {
+            let key = "MorphOffer.Canonical.Fact\(index)"
+            return Text(LocalizedStringKey(key), bundle: .module)
+        }
+        return Text(LocalizedStringKey(variant.factKey(index)), bundle: .sharedUI)
     }
 
     /// The CTA is in the same two registers the dismiss button is, and for the
