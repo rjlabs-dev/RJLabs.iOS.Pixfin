@@ -522,6 +522,12 @@ final class VideoUITests: PixfinUITestCase {
             args += UITestLaunchArgument.screenshotStats.launchArguments
         case .ladder, .waterMorph, .completion:
             break                            // the video seed handles these entirely
+        case .newTank:
+            // Belongs to the Satoyama creator clip set (`SatoyamaClipUITests`), not to this
+            // reel, whose opener deliberately skips the new-tank flow. Listed rather than
+            // folded into a `default:` so a shot added later still fails this switch instead
+            // of silently launching with no seed of its own.
+            break
         }
 
         // Language AND region. `-AppleLanguages` alone would give, say, Japanese copy over US

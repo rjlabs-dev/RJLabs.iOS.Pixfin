@@ -565,6 +565,27 @@ public enum AppLaunch {
         // once the cut runs them back to back.
         Shared(wrappedValue: false, .soundEnabled).withLock { $0 = true }
 
+        // `newTank` seats no tank, but the take that uses it ENDS by creating one, and a tank
+        // created in a zero-step world renders the "Pixfin no recibe tus pasos" prompt under the
+        // steps bar. `hasReadableSteps()` is a successful read (`cumulativeSteps > 0`), and the
+        // mock's store is only ever filled by the tank branch below, which this shot returns
+        // before - so the world it hands the new-tank flow claims Health is disconnected.
+        //
+        // The probe needs any positive total; 8,000 is chosen because a second reader takes this
+        // same store at face value - the progress share card asks `cumulativeSteps(since:` start
+        // of today `)` - so it should be a plausible day's walking rather than a bare `1`.
+        //
+        // It does NOT reach the steps bar. The tank this flow creates is created live, and
+        // `MockHealthKitService.stepUpdates` returns 0 for this shot precisely so the bar reads
+        // 0 / 40.000, which is what a real device shows on a fresh tank. See the note there for
+        // why the two reads are allowed to disagree.
+        //
+        // Only the mock, deliberately: tank creation resets `currentLifetimeSteps` to 0 and
+        // re-anchors the observer, so seeding the shared counter here would be overwritten.
+        if shot == .newTank {
+            MockHealthKitService.setSteps(8_000)
+        }
+
         // The screen beats (gallery / encyclopedia / stats) take their state from the paired
         // `screenshot*` seed the test passes alongside — reusing proven fixtures instead of
         // duplicating them, and keeping two seeds from fighting over the same hydration log.
@@ -597,7 +618,7 @@ public enum AppLaunch {
         case .ladder:      defaultLogs = 3;               defaultSteps = stepsPartial  // still stage 1; 12 taps walk the ladder, first morph on tap 1
         case .waterMorph:  defaultLogs = waterBudget - 1; defaultSteps = stepsPartial  // one tap → terminal stage
         case .completion:  defaultLogs = waterBudget - 1; defaultSteps = stepsTerminal // one tap → AND-gate → bloom
-        case .gallery, .encyclopedia, .stats: return                                   // handled by the guard above
+        case .newTank, .gallery, .encyclopedia, .stats: return                         // handled by the guard above
         }
 
         // `videoWaterLogs` aims the tap at a specific crossing when the shot's default one isn't

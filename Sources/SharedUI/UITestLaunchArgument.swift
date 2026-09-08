@@ -383,6 +383,20 @@ public enum UITestLaunchValue: String {
 /// paths never fight over the same `@Shared` slices.
 public enum VideoShot: String, CaseIterable, Sendable {
 
+    /// No tank at all, so the Home tab opens on its empty state and the
+    /// new-tank flow is walkable from the top: theme → journey → species →
+    /// naming. The one shot that seeds *less* than the launch reset leaves,
+    /// rather than more.
+    ///
+    /// It exists because the Satoyama creator clips (`SatoyamaClipUITests`)
+    /// need the two picker screens the promoter reel deliberately cuts, and
+    /// because the screenshot deck's `screenshotMeet` - which reaches the same
+    /// flow - is wrong for video in exactly the way it is right for a still:
+    /// that flag suppresses the name field's auto-focus and prefills a name,
+    /// so the frame is keyboard-free.
+    /// A video of somebody naming a creature is a video of the keyboard.
+    case newTank = "new-tank"
+
     /// The opener — one creature's whole life. Seeds 2 of the 15-log budget, which is still
     /// stage 1 (the first segment doesn't cross until log 4), so tapping to 15 walks the complete
     /// visible ladder: hatchling → fry → juvenile → sub-adult → mature.
@@ -417,6 +431,11 @@ public enum VideoShot: String, CaseIterable, Sendable {
         switch speciesID {
         case "goldfish":  return "Goldie"
         case "clownfish": return "Sunny"
+        // The creator clips are recorded in Spanish and star a koi, so the
+        // seeded tanks carry the same Spanish name the naming clip is filmed
+        // typing - otherwise the creature is called "Luna" in one clip and
+        // "Koi" in the next three, which is a continuity break in her cut.
+        case "koi":       return "Luna"
         default:          return nil
         }
     }
@@ -425,8 +444,8 @@ public enum VideoShot: String, CaseIterable, Sendable {
     /// from the paired `screenshot*` flag the test passes alongside.
     public var seedsTank: Bool {
         switch self {
-        case .ladder, .waterMorph, .completion:  return true
-        case .gallery, .encyclopedia, .stats:    return false
+        case .ladder, .waterMorph, .completion:            return true
+        case .newTank, .gallery, .encyclopedia, .stats:    return false
         }
     }
 
