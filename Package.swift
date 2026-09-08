@@ -574,7 +574,7 @@ let package = Package(
             // if AppFeature dropped what it forwards.
             dependencies: [
                 "AppRoot", "Models", "AppDependencies", "AppTesting", "Analytics",
-                "Tank", "ThemePicker", "Settings", "WhatsNew",
+                "Tank", "ThemePicker", "Settings", "WhatsNew", "MorphOffer",
             ]
         ),
         .testTarget(

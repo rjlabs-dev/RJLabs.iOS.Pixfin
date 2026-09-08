@@ -145,6 +145,11 @@ public struct AppFeature {
     @Dependency(\.subscriptionService) var subscriptionService
     @Dependency(\.morphPurchaseService) var morphPurchaseService
     @Dependency(\.widgetInfoService)   var widgetInfoService
+    // Only for the encyclopedia's "use this look" hop: the Tank tab resolves
+    // its own morph roster on load, and a user who launched onto the Gallery
+    // tab has never triggered that - so the hop re-derives it rather than
+    // trusting a possibly-empty array.
+    @Dependency(\.variantRepository)   var variantRepository
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -346,6 +351,30 @@ public struct AppFeature {
                 // user lands on the tank they have, and nothing else would say so.
                 let pushed = state.tank.path.count != depthBefore
                 return switched && !pushed ? .send(.tabAppeared(.tank)) : .none
+
+            // Gallery → Tank: "Use this look" on a browsed colour morph.
+            //
+            // Same shape as the raise hop above and for the same reasons: the
+            // Gallery announces the intent because it cannot open the offer
+            // sheet (Tank owns it, so a purchase outlives the screen that
+            // started it), and what the Tank tab looks like on arrival belongs
+            // to the Tank stack, so the helper decides.
+            //
+            // The helper is a no-op unless a tank of that species is still
+            // running and can still draw the variety, so the tab switches
+            // either way and the user lands on the tank they have - which is
+            // the honest answer when the creature finished between the tap and
+            // this line. Announced only when nothing opened, exactly as above:
+            // a presented sheet announces itself.
+            case let .gallery(.delegate(.wearMorphRequested(species, variantID))):
+                let switched = state.selectedTab != .tank
+                state.selectedTab = .tank
+                let opened = state.tank.openMorphOffer(
+                    species: species,
+                    variantID: variantID,
+                    using: variantRepository
+                )
+                return switched && !opened ? .send(.tabAppeared(.tank)) : .none
 
             // Tank → HealthSync: every water log mirrors to Apple Health via
             // the count-based write (HealthSync owns the canonical sample

@@ -162,6 +162,45 @@ struct SpeciesDetailFeatureTests {
         #expect(await recorder.commands == [])
     }
 
+    // MARK: - The Varieties list
+
+    /// The morph entry's denominator, and the only measure of whether the
+    /// Varieties list - which sits below a life-stage list at the bottom of a
+    /// long entry - is one anybody reaches.
+    @Test("varietyTapped delegates the species and the variant upward, and tracks it")
+    func varietyTappedDelegatesAndTracks() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: nil, recorder: recorder)
+        let shubunkin = CreatureVariant(id: "shubunkin", speciesID: "goldfish")
+
+        await store.send(.varietyTapped(shubunkin))
+        await store.receive(\.delegate.varietySelected)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .encyclopediaVarietyTapped,
+                properties: [
+                    .speciesId: .string("goldfish"),
+                    .theme:     .string("freshwater"),
+                    .variantId: .string("shubunkin"),
+                ]
+            )),
+        ])
+    }
+
+    /// Unlike the raise CTA, this one is live in every tank state: reading about
+    /// a variety is not raising anything, so the mid-tank rule has no bearing on
+    /// it.
+    @Test("varietyTapped still delegates while a tank is in flight",
+          arguments: [Date?.none, Date(timeIntervalSince1970: 86_400)])
+    func varietyTappedIgnoresTankState(completedAt: Date?) async {
+        let store = Self.makeStore(currentTank: Self.tank(completedAt: completedAt))
+
+        await store.send(.varietyTapped(CreatureVariant(id: "tancho", speciesID: "goldfish")))
+        await store.receive(\.delegate.varietySelected)
+    }
+
     // MARK: - Derived state
 
     @Test("canRaiseNext across the three tank states")

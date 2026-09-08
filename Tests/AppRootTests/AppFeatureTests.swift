@@ -12,6 +12,7 @@ import Testing
 // seeded theme step; the HealthKit-access case asserts the tank's prompt flag
 // and the Settings status row. All are internal to their own targets, so
 // without these the tests would pass even if AppFeature stopped forwarding.
+@testable import MorphOffer
 @testable import Settings
 @testable import Tank
 @testable import ThemePicker
@@ -691,6 +692,121 @@ struct AppFeatureTests {
 
         await store.finish()
     }
+    // MARK: - Gallery to Tank ("use this look")
+
+    /// The offer sheet is owned by Tank, not by the encyclopedia that asked for
+    /// it, because a purchase has to outlive the screen that started it. So the
+    /// hop is a tab switch plus a sheet, and the sheet has to open on the
+    /// variety the user was reading rather than on the roster's first entry.
+    @Test("wearMorphRequested switches to the Tank tab and opens the offer on that variety")
+    func wearMorphRequestedSwitchesTabAndOpensOffer() async {
+        let recorder = RecordingAnalyticsProvider()
+        let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .gallery
+            state.tank.tank.$currentTank.withLock {
+                $0 = Tank(
+                    startedAt: Self.tankStart,
+                    tankStartStepsSnapshot: 0,
+                    tankOrdinal: 1,
+                    companionSpecies: goldfish,
+                    companionName: "Goldie"
+                )
+            }
+        }
+
+        await store.send(.gallery(.delegate(.wearMorphRequested(
+            species: goldfish,
+            variantID: "shubunkin"
+        ))))
+
+        #expect(store.state.selectedTab == .tank)
+        #expect(store.state.tank.tank.morphOffer?.selectedVariantID == "shubunkin")
+        // A third entry point, not `.tank`: the whole reason it exists is that
+        // "did reading about a variety sell one" cannot be answered by a count
+        // merged with the tank button's.
+        #expect(store.state.tank.tank.morphOffer?.entryPoint == .encyclopedia)
+        // The tank has never worn or bought a morph, so the strip offers no way
+        // back to the species' own colouring - which is what would have broken
+        // had the requested variety been passed as `selecting:` rather than
+        // moved into the selection afterwards.
+        #expect(store.state.tank.tank.morphOffer?.offersCanonical == false)
+
+        await store.finish()
+    }
+
+    /// Every precondition is re-checked on this side: the entry's CTA is drawn
+    /// against a live read, but a wrist log or a background step delivery can
+    /// finish that tank between the render and the tap, and the trip through two
+    /// reducers is another window again.
+    @Test("wearMorphRequested still switches tabs when the tank can't take it, but opens nothing",
+          arguments: [true, false])
+    func wearMorphRequestedRefusesWhenTankCannotTakeIt(completed: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let repository = BundledSpeciesRepository()
+        let goldfish = repository.species(id: "goldfish")!
+        // Completed: a finished tank freezes its morph at archival.
+        // Otherwise: a tank of a different species - mid-tank abandonment is
+        // forbidden, so there is nothing to put the colour on.
+        let species = completed ? goldfish : repository.species(id: "betta")!
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .gallery
+            state.tank.tank.$currentTank.withLock {
+                $0 = Tank(
+                    startedAt: Self.tankStart,
+                    tankStartStepsSnapshot: 0,
+                    tankOrdinal: 1,
+                    companionSpecies: species,
+                    companionName: "Goldie",
+                    completedAt: completed ? Self.tankStart.addingTimeInterval(86_400) : nil
+                )
+            }
+        }
+
+        await store.send(.gallery(.delegate(.wearMorphRequested(
+            species: goldfish,
+            variantID: "shubunkin"
+        ))))
+
+        #expect(store.state.selectedTab == .tank)
+        #expect(store.state.tank.tank.morphOffer == nil)
+
+        await store.finish()
+    }
+
+    /// The roster is re-derived on the way in rather than read off
+    /// `morphOffers`, which the Tank tab only fills on its own load - so a user
+    /// who launched onto the Gallery tab and browsed straight to a variety would
+    /// otherwise have the tap dropped on exactly the path this hop exists for.
+    @Test("wearMorphRequested works before the Tank tab has ever loaded")
+    func wearMorphRequestedResolvesTheRosterItself() async {
+        let recorder = RecordingAnalyticsProvider()
+        let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .gallery
+            state.tank.tank.$currentTank.withLock {
+                $0 = Tank(
+                    startedAt: Self.tankStart,
+                    tankStartStepsSnapshot: 0,
+                    tankOrdinal: 1,
+                    companionSpecies: goldfish,
+                    companionName: "Goldie"
+                )
+            }
+        }
+        // The precondition the test is about: nothing has resolved the roster.
+        #expect(store.state.tank.tank.morphOffers.isEmpty)
+
+        await store.send(.gallery(.delegate(.wearMorphRequested(
+            species: goldfish,
+            variantID: "tancho"
+        ))))
+
+        #expect(store.state.tank.tank.morphOffer?.selectedVariantID == "tancho")
+
+        await store.finish()
+    }
+
     // MARK: - What's New auto-present
 
     /// The whole mechanic in one case: a minor update presents, snapshots the

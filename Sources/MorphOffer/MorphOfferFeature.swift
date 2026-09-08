@@ -36,6 +36,16 @@ public enum MorphOfferEntryPoint: String, Hashable, Sendable {
     case creatureNaming = "creature_naming"
     /// The morph button on a running tank.
     case tank
+    /// A variety's encyclopedia entry, which routes to the Tank tab and opens
+    /// this sheet over the tank it found there.
+    ///
+    /// A third value rather than folding into `.tank`, on the same argument
+    /// that separated the first two: the encyclopedia is a *reading* surface
+    /// reached from another tab, and whether reading about a variety makes
+    /// anyone put it on their fish is exactly the question a merged count
+    /// cannot answer. The copy it takes is the tank's - there is a creature
+    /// swimming either way - so every branch here pairs the two.
+    case encyclopedia
 }
 
 @Reducer
@@ -894,15 +904,15 @@ struct MorphOfferScreenContent: View {
     /// label is swapped for a spinner is nameless to VoiceOver otherwise.
     private var freeCTALabel: Text {
         switch store.entryPoint {
-        case .creatureNaming: Text("MorphOffer.CTA.Apply", bundle: .module)
-        case .tank:           Text("MorphOffer.CTA.Use", bundle: .module)
+        case .creatureNaming:      Text("MorphOffer.CTA.Apply", bundle: .module)
+        case .tank, .encyclopedia: Text("MorphOffer.CTA.Use", bundle: .module)
         }
     }
 
     private func paidCTALabel(_ price: String) -> Text {
         switch store.entryPoint {
-        case .creatureNaming: Text("MorphOffer.CTA.Buy \(price)", bundle: .module)
-        case .tank:           Text("MorphOffer.CTA.BuyForTank \(price)", bundle: .module)
+        case .creatureNaming:      Text("MorphOffer.CTA.Buy \(price)", bundle: .module)
+        case .tank, .encyclopedia: Text("MorphOffer.CTA.BuyForTank \(price)", bundle: .module)
         }
     }
 
@@ -1056,7 +1066,7 @@ struct MorphOfferScreenContent: View {
                 switch store.entryPoint {
                 case .creatureNaming:
                     Text("MorphOffer.CTA.KeepCanonical", bundle: .module)
-                case .tank:
+                case .tank, .encyclopedia:
                     Text("MorphOffer.CTA.NotNow", bundle: .module)
                 }
             }

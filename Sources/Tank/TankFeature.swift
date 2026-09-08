@@ -1782,7 +1782,8 @@ extension TankFeature {
             guard
                 let tank = state.currentTank,
                 !tank.isCompleted,
-                state.morphOffer?.species.id == tank.companionSpecies.id
+                let offer = state.morphOffer,
+                offer.species.id == tank.companionSpecies.id
             else { return [] }
             // Taking a morph off gets its own id rather than a `morph_applied`
             // carrying no morph. One is the purchase funnel's terminal step and
@@ -1800,7 +1801,11 @@ extension TankFeature {
                     // one place that can still see: it runs ahead of the
                     // reducer, so the tank here is the one still wearing it.
                     variantID: variantID ?? tank.variantID,
-                    entryPoint: .tank
+                    // Read off the sheet, not hardcoded: a mid-tank apply can
+                    // now start on the tank's own morph button OR on a variety's
+                    // encyclopedia entry, and the whole point of a third entry
+                    // point is that the two are separable in the funnel.
+                    entryPoint: offer.entryPoint
                 )
             ))]
 

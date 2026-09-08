@@ -127,4 +127,37 @@ struct GalleryEntryFeatureTests {
             )),
         ])
     }
+
+    /// The same tap on the same row as the species entry's, so it fires the same
+    /// id: the two screens draw one Varieties list and a breakdown of it should
+    /// not have to union two events. `$screen_name` already separates them.
+    ///
+    /// The archived record's own species is what goes up, not the variant's
+    /// `speciesID` string - the entry behind the row needs a `Species`, and this
+    /// screen is the one holding it.
+    @Test("varietyTapped → delegates the record's species with the variant, and tracks it")
+    func varietyTappedDelegatesAndTracks() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: GalleryEntryFeature.State(record: Self.record)) {
+            GalleryEntryFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        let variant = CreatureVariant(id: "shubunkin", speciesID: "goldfish")
+
+        await store.send(.varietyTapped(variant))
+        await store.receive(\.delegate.varietySelected)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .encyclopediaVarietyTapped,
+                properties: [
+                    .speciesId: .string(Self.record.species.id),
+                    .theme:     .string(Self.record.theme.analyticsName),
+                    .variantId: .string("shubunkin"),
+                ]
+            )),
+        ])
+    }
 }

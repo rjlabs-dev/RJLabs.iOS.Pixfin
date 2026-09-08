@@ -1976,6 +1976,366 @@
         }
       }
     },
+    "Encyclopedia.Morph.PigmentNote": {
+      "comment": "Closing line on a morph entry, saying why it is shorter than a species entry: a morph is pigment and pattern only, so everything else belongs to the species.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Zuchtform unterscheidet sich nur in Farbe und Muster. Größe, Lebensraum und Verhalten sind die der Art."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A variety differs only in color and pattern. Size, habitat and behavior are the species'."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una variedad solo se diferencia en color y patrón. El tamaño, el hábitat y el comportamiento son los de la especie."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une variété ne diffère que par la couleur et le motif. La taille, l'habitat et le comportement sont ceux de l'espèce."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una varietà differisce solo per colore e disegno. Taglia, habitat e comportamento sono quelli della specie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "品種によって違うのは色と模様だけです。大きさ・生息地・行動はその種と同じです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma variedade difere apenas na cor e no padrão. Tamanho, hábitat e comportamento são os da espécie."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "品种之间只有颜色和花纹不同。体型、栖息地和行为都与该物种相同。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "品種之間只有顏色和花紋不同。體型、棲息地和行為都與該物種相同。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Morph.Status.NoTank": {
+      "comment": "Morph entry status line when there is no running tank, or the tank is finished - a completed tank freezes its morph at archival.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starte ein Becken mit dieser Art, dann kannst du diese Zuchtform großziehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start a tank with this species and you can raise this variety."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza un acuario con esta especie y podrás criar esta variedad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lancez un aquarium avec cette espèce et vous pourrez élever cette variété."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvia un acquario con questa specie e potrai allevare questa varietà."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この種で水槽を始めると、この品種を育てられます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comece um aquário com esta espécie e você poderá criar esta variedade."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用这个物种开一个鱼缸，就能养出这个品种。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用這個物種開一個魚缸，就能養出這個品種。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Morph.Status.OtherSpecies": {
+      "comment": "Morph entry status line when a tank is running but of another species. Mid-tank abandonment is forbidden, so it states the rule rather than offering anything.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du ziehst gerade eine andere Art groß. Farben ändert man am laufenden Becken."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You're raising a different species right now. Colors are changed on the tank you have."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora mismo estás criando otra especie. Los colores se cambian en el acuario que tienes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous élevez une autre espèce en ce moment. Les couleurs se changent sur l'aquarium en cours."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In questo momento stai allevando un'altra specie. I colori si cambiano nell'acquario che hai."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いまは別の種を育てています。色は育てている水槽で変えられます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você está criando outra espécie agora. As cores são alteradas no aquário que você tem."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你正在养另一个物种。颜色要在当前的鱼缸里更改。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你正在養另一個物種。顏色要在目前的魚缸裡更改。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Morph.Status.Worn": {
+      "comment": "Morph entry status line when the creature in the running tank is already wearing this variety.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Tier trägt gerade diese Zuchtform."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your creature is wearing this variety right now."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu criatura lleva ahora mismo esta variedad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre créature porte cette variété en ce moment."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua creatura sta indossando questa varietà."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いま育てている生き物がこの品種です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua criatura está com esta variedade agora."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你正在养的伙伴就是这个品种。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你正在養的夥伴就是這個品種。"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Morph.Wear.CTA": {
+      "comment": "Accessibility label for the morph entry's bar CTA, so VoiceOver hears which 'use' this is rather than a bare verb.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Look in deinem Becken verwenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use this look in your tank"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar este aspecto en tu acuario"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adopter cet aspect dans votre aquarium"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa questo aspetto nel tuo acquario"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この姿を水槽で使う"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar este visual no seu aquário"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你的鱼缸里使用这个样子"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你的魚缸裡使用這個樣子"
+          }
+        }
+      }
+    },
+    "Encyclopedia.Morph.Wear.Short": {
+      "comment": "Navigation-bar CTA on a colour-morph entry: puts this variety on the creature in the running tank. Short because a bar item has to be; the full sentence is the accessibility label.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adopter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使う"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用"
+          }
+        }
+      }
+    },
     "Encyclopedia.Section.Amazon": {
       "comment": "Encyclopedia section header - matches the theme card's title",
       "extractionState": "manual",

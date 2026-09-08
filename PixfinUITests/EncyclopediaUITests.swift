@@ -104,6 +104,80 @@ final class EncyclopediaUITests: PixfinUITestCase {
                       "A premium-section species did not open its detail")
     }
 
+    // MARK: - The Varieties list
+
+    /// A variety row pushes that morph's own entry, which is the only place its
+    /// provenance, its prose and its three facts can be read without owning a
+    /// creature wearing it.
+    ///
+    /// With no tank seated the entry is in its `noTank` state, so the wear CTA is
+    /// **removed** and the status line stands in its place. Asserting both is how
+    /// this proves the guard is a rule rather than a style - the same thing
+    /// `raiseNextBlocked` does one screen up.
+    func testTapVarietyPushesMorphEntryAndBack() {
+        openEncyclopedia()
+
+        tapButton(AccessibilityID.Encyclopedia.speciesCell(Fixtures.freshwaterSpecies))
+        let detail = element(AccessibilityID.Encyclopedia.speciesDetail)
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "Species detail did not open")
+
+        tapButton(AccessibilityID.Encyclopedia.varietyRow(Fixtures.freshwaterVariety))
+        let morphEntry = element(AccessibilityID.Encyclopedia.morphDetail)
+        XCTAssertTrue(morphEntry.waitForExistence(timeout: 5),
+                      "Tapping a variety did not push the morph entry")
+        XCTAssertTrue(
+            element(AccessibilityID.Encyclopedia.morphWearStatus).waitForExistence(timeout: 5),
+            "With no tank running the morph entry should explain why it cannot offer the colour"
+        )
+        XCTAssertFalse(app.buttons[AccessibilityID.Encyclopedia.morphWear].exists,
+                       "The wear CTA must be removed, not merely disabled, with no tank to wear it on")
+
+        tapBackButton()
+        XCTAssertTrue(morphEntry.waitForNonExistence(timeout: 5), "Back did not pop the morph entry")
+        XCTAssertTrue(detail.waitForExistence(timeout: 5), "Back did not return to the species detail")
+    }
+
+    /// The cross-tab hop: over a running tank of that species the entry offers the
+    /// colour, and taking it lands on the Tank tab with the offer sheet open on
+    /// the variety that was being read.
+    ///
+    /// The seeded tank is a betta, so this browses the betta's varieties - a
+    /// goldfish morph over a betta tank is the `otherSpecies` refusal instead.
+    func testMorphEntryOffersTheColourOverAMatchingTank() {
+        openEncyclopedia(seedActiveTank: true)
+
+        tapButton(AccessibilityID.Encyclopedia.speciesCell(Fixtures.seededTankSpecies))
+        XCTAssertTrue(element(AccessibilityID.Encyclopedia.speciesDetail).waitForExistence(timeout: 5),
+                      "Species detail did not open")
+
+        tapButton(AccessibilityID.Encyclopedia.varietyRow(Fixtures.seededTankVariety))
+        XCTAssertTrue(element(AccessibilityID.Encyclopedia.morphDetail).waitForExistence(timeout: 5),
+                      "Tapping a variety did not push the morph entry")
+        XCTAssertFalse(element(AccessibilityID.Encyclopedia.morphWearStatus).exists,
+                       "With a matching tank running the CTA says it; the status line should be absent")
+
+        tapButton(AccessibilityID.Encyclopedia.morphWear)
+        XCTAssertTrue(element(AccessibilityID.MorphOffer.root).waitForExistence(timeout: 5),
+                      "The wear CTA did not open the colour offer over the tank")
+    }
+
+    /// The refusal that is not about the tank being finished: mid-tank
+    /// abandonment is forbidden, so a variety of some *other* species has nothing
+    /// to be worn on either.
+    func testMorphEntryRefusesAVarietyOfAnotherSpecies() {
+        openEncyclopedia(seedActiveTank: true)   // a betta tank
+
+        tapButton(AccessibilityID.Encyclopedia.speciesCell(Fixtures.freshwaterSpecies))
+        tapButton(AccessibilityID.Encyclopedia.varietyRow(Fixtures.freshwaterVariety))
+
+        XCTAssertTrue(element(AccessibilityID.Encyclopedia.morphDetail).waitForExistence(timeout: 5),
+                      "Tapping a variety did not push the morph entry")
+        XCTAssertTrue(element(AccessibilityID.Encyclopedia.morphWearStatus).waitForExistence(timeout: 5),
+                      "A variety of another species should explain itself rather than offer the colour")
+        XCTAssertFalse(app.buttons[AccessibilityID.Encyclopedia.morphWear].exists,
+                       "A variety of another species must not offer the colour")
+    }
+
     // MARK: - Helpers
 
     /// Launches past onboarding, opens the Gallery tab, taps "Browse all species", and asserts the
@@ -111,8 +185,10 @@ final class EncyclopediaUITests: PixfinUITestCase {
     /// the seeded roster.
     @discardableResult
     private func openEncyclopedia(premium: Bool = false,
+                                  seedActiveTank: Bool = false,
                                   file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        launch(onboardingSeen: true, premium: premium, emptyGallery: true)
+        launch(onboardingSeen: true, premium: premium,
+               seedActiveTank: seedActiveTank, emptyGallery: true)
         openTab(AccessibilityID.Tab.gallery, label: "Gallery", file: file, line: line)
         tapButton(AccessibilityID.Gallery.browseAllSpecies, file: file, line: line)
         let encyclopedia = element(AccessibilityID.Encyclopedia.root)
@@ -129,4 +205,12 @@ private enum Fixtures {
     static let freshwaterSpecies = "goldfish"
     /// A Tropical Reef (premium) species.
     static let tropicalReefSpecies = "clownfish"
+    /// A colour morph of `freshwaterSpecies`. Frozen post-ship like the species
+    /// ids, for the same two reasons: it is the sprite-asset infix and the
+    /// segment in `Morph.<id>.Name`.
+    static let freshwaterVariety = "shubunkin"
+    /// The species `seedActiveTank` seats, and one of its morphs - the pair the
+    /// wear CTA is live for.
+    static let seededTankSpecies = "betta"
+    static let seededTankVariety = "marble"
 }

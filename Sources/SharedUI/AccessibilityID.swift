@@ -394,6 +394,30 @@ public enum AccessibilityID {
         /// The line that replaces that CTA while a tank is already in progress. Asserting on this
         /// is how a suite proves the mid-tank guard is live rather than merely styled.
         public static let raiseNextBlocked = "encyclopedia.species-detail.raise-next-blocked"
+
+        /// A row in the Varieties list, which pushes that variety's own entry. Per variety,
+        /// because a suite driving this has to pick one of five and the id is the only thing
+        /// that tells them apart - the rows differ by name and colour, neither of which a
+        /// selector can match on across nine languages.
+        ///
+        /// Present only where the row actually goes somewhere: the tank's creature-detail
+        /// sheet draws the same rows as plain reference lines, with no chevron and no id.
+        public static func varietyRow(_ variantID: String) -> String {
+            "encyclopedia.variety-row.\(variantID)"
+        }
+
+        /// The pushed morph entry (root anchor on its `ScrollView`). Dismissed via the system
+        /// back chevron, so there's no dedicated close-button id.
+        public static let morphDetail = "encyclopedia.morph-detail"
+
+        /// The "Wear" CTA on the morph entry - switches to the Tank tab and opens the colour
+        /// offer sheet on this variety.
+        public static let morphWear = "encyclopedia.morph-detail.wear"
+
+        /// The line that stands in for that CTA in the three states with nothing to wear the
+        /// variety onto. Asserting on it is how a suite proves the guard is live rather than
+        /// merely styled, exactly as `raiseNextBlocked` does one level up.
+        public static let morphWearStatus = "encyclopedia.morph-detail.wear-status"
     }
 
     /// `CreatureDetailFeature` — the "Your creature" long-press detail sheet.

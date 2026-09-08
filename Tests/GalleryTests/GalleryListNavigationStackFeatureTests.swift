@@ -19,6 +19,7 @@ struct GalleryListNavigationStackFeatureTests {
 
     private static let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
     private static let octopus = BundledSpeciesRepository().species(id: "octopus")!
+    private static let shubunkin = CreatureVariant(id: "shubunkin", speciesID: "goldfish")
 
     private static func makeStore(
         _ initial: GalleryListNavigationStackFeature.State = .init(),
@@ -342,7 +343,7 @@ struct GalleryListNavigationStackFeatureTests {
     ///
     /// `analyticsScreen` returns an Optional and `revealedScreen` walks down past a `nil`
     /// rather than reading the top - machinery that is currently unexercised, because all
-    /// four destinations announce one. It stays because the cost of a future destination
+    /// five destinations announce one. It stays because the cost of a future destination
     /// forgetting is a silent misattribution rather than a failure, and because the guard is
     /// what kept browsing the encyclopedia from double-counting when the species entry was
     /// the one that did forget. This test pins the premise: the moment a case returns `nil`
@@ -358,6 +359,7 @@ struct GalleryListNavigationStackFeatureTests {
             )),
             .encyclopedia(EncyclopediaFeature.State()),
             .speciesDetail(SpeciesDetailFeature.State(species: Self.goldfish)),
+            .morphDetail(MorphDetailFeature.State(species: Self.goldfish, variant: Self.shubunkin)),
         ]
         for destination in destinations {
             #expect(
@@ -497,6 +499,78 @@ struct GalleryListNavigationStackFeatureTests {
         await store.send(.path(.element(id: id, action: .encyclopedia(.delegate(.speciesSelected(Self.goldfish)))))) {
             $0.path.append(.speciesDetail(SpeciesDetailFeature.State(species: Self.goldfish)))
         }
+    }
+
+    // MARK: - Morph entry
+
+    /// Both screens that draw a Varieties list push the *same* destination.
+    /// They draw identical rows, so a tap on one has to land in the same place
+    /// as a tap on the other - the alternative is two cells that look the same
+    /// and behave differently, which is the unpredictability this app keeps
+    /// getting caught by.
+    @Test("speciesDetail .varietySelected → pushes the morph entry")
+    func speciesDetailVarietySelectedPushesMorphEntry() async {
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.speciesDetail(SpeciesDetailFeature.State(species: Self.goldfish)))
+        let store = Self.makeStore(initial)
+
+        let detailID = store.state.path.ids[0]
+        await store.send(.path(.element(id: detailID, action: .speciesDetail(.delegate(
+            .varietySelected(species: Self.goldfish, variant: Self.shubunkin)
+        ))))) {
+            $0.path.append(.morphDetail(MorphDetailFeature.State(
+                species: Self.goldfish,
+                variant: Self.shubunkin
+            )))
+        }
+
+        // Nothing is popped, unlike the raise hand-off below: coming back to a
+        // variety entry is not a dead end - it re-reads the tank live, so it
+        // simply says something different once the morph is on.
+        #expect(store.state.path.count == 2)
+    }
+
+    @Test("entryDetails .varietySelected → pushes the same morph entry")
+    func galleryEntryVarietySelectedPushesMorphEntry() async {
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.entryDetails(GalleryEntryFeature.State(
+            record: Self.record(species: Self.goldfish, index: 0)
+        )))
+        let store = Self.makeStore(initial)
+
+        let entryID = store.state.path.ids[0]
+        await store.send(.path(.element(id: entryID, action: .entryDetails(.delegate(
+            .varietySelected(species: Self.goldfish, variant: Self.shubunkin)
+        ))))) {
+            $0.path.append(.morphDetail(MorphDetailFeature.State(
+                species: Self.goldfish,
+                variant: Self.shubunkin
+            )))
+        }
+    }
+
+    /// The Gallery cannot apply a morph: the offer sheet is owned by Tank, so a
+    /// purchase outlives the screen that started it. So this rides up to
+    /// `AppFeature`, which owns cross-tab routing - and the entry is left
+    /// standing, because the sheet it opens can be dismissed without buying and
+    /// popping would have destroyed the page for nothing.
+    @Test("morphDetail .wearRequested → delegates upward without popping")
+    func wearRequestedDelegatesUpward() async {
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.speciesDetail(SpeciesDetailFeature.State(species: Self.goldfish)))
+        initial.path.append(.morphDetail(MorphDetailFeature.State(
+            species: Self.goldfish,
+            variant: Self.shubunkin
+        )))
+        let store = Self.makeStore(initial)
+
+        let morphID = store.state.path.ids[1]
+        await store.send(.path(.element(id: morphID, action: .morphDetail(.delegate(
+            .wearRequested(species: Self.goldfish, variantID: "shubunkin")
+        )))))
+        await store.receive(\.delegate.wearMorphRequested)
+
+        #expect(store.state.path.count == 2)
     }
 
     // MARK: - Raise-next hand-off

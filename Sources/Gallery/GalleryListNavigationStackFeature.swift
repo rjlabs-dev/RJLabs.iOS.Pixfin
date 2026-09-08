@@ -24,6 +24,11 @@ public struct GalleryListNavigationStackFeature {
         case speciesRoster(SpeciesRosterFeature)
         case encyclopedia(EncyclopediaFeature)
         case speciesDetail(SpeciesDetailFeature)
+        /// One colour morph's entry, pushed from a Varieties row on either of
+        /// the two screens above that draw one. Both push the same destination
+        /// on purpose: the rows are identical, so a tap on one has to land in
+        /// the same place as a tap on the other.
+        case morphDetail(MorphDetailFeature)
     }
 
     @ObservableState
@@ -57,6 +62,12 @@ public struct GalleryListNavigationStackFeature {
         /// on another tab - so this rides up to `AppFeature`, which owns
         /// cross-tab routing.
         case raiseSpeciesRequested(Species)
+        /// A pushed morph entry asked for this variety to go on the creature in
+        /// the running tank. The Gallery cannot apply one - the offer sheet is
+        /// owned by Tank, because a purchase has to outlive the screen that
+        /// started it - so this rides up to `AppFeature`, which owns cross-tab
+        /// routing.
+        case wearMorphRequested(species: Species, variantID: String)
     }
 
     public var body: some ReducerOf<Self> {
@@ -124,6 +135,25 @@ public struct GalleryListNavigationStackFeature {
             case let .path(.element(id, action: .speciesDetail(.delegate(.raiseNextRequested(species))))):
                 state.path.pop(from: id)
                 return .send(.delegate(.raiseSpeciesRequested(species)))
+
+            // A Varieties row, from either screen that draws one. Nothing is
+            // popped: unlike "raise this one next", coming back to a variety
+            // entry is not a dead end - it re-reads the tank live, so it simply
+            // says something different once the morph is on.
+            case let .path(.element(_, action: .speciesDetail(.delegate(.varietySelected(species, variant))))):
+                state.path.append(.morphDetail(MorphDetailFeature.State(species: species, variant: variant)))
+                return .none
+
+            case let .path(.element(_, action: .entryDetails(.delegate(.varietySelected(species, variant))))):
+                state.path.append(.morphDetail(MorphDetailFeature.State(species: species, variant: variant)))
+                return .none
+
+            // The morph entry's "Use" CTA. Left standing rather than popped, for
+            // the reason above - and because the sheet it opens can be dismissed
+            // without buying, in which case popping would have destroyed the page
+            // the user was reading for nothing.
+            case let .path(.element(_, action: .morphDetail(.delegate(.wearRequested(species, variantID))))):
+                return .send(.delegate(.wearMorphRequested(species: species, variantID: variantID)))
 
             // Tapping back reveals whatever is under the popped screen, and a pushed
             // destination has to re-report itself: the stack announces the screen (only it
@@ -278,7 +308,7 @@ extension GalleryListNavigationStackFeature {
             return .send(.path(.element(id: id, action: .encyclopedia(.screenReappeared))))
         case .speciesRoster:
             return .send(.path(.element(id: id, action: .speciesRoster(.screenReappeared))))
-        case .entryDetails, .speciesDetail:
+        case .entryDetails, .speciesDetail, .morphDetail:
             return .none
         }
     }
@@ -321,6 +351,7 @@ extension GalleryListNavigationStackFeature.Path.State {
         case .speciesRoster: return .gallerySpeciesRoster
         case .encyclopedia:  return .encyclopedia
         case .speciesDetail: return .speciesDetail
+        case .morphDetail:   return .morphDetail
         }
     }
 }
@@ -350,6 +381,8 @@ public struct GalleryListNavigationStack: View {
                 EncyclopediaView(store: encyclopediaStore)
             case let .speciesDetail(detailStore):
                 SpeciesDetailView(store: detailStore)
+            case let .morphDetail(morphStore):
+                MorphDetailView(store: morphStore)
             }
         }
         .sheet(item: $store.scope(\.paywall, action: \.paywall)) { paywallStore in

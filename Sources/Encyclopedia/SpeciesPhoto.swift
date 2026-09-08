@@ -21,3 +21,27 @@ extension Species {
         UIImage(named: assetName(.photo), in: .module, with: nil)
     }
 }
+
+extension Species {
+
+    /// The real-world photograph for one of this species' colour morphs -
+    /// `goldfish-shubunkin-photo`, built by the same `assetName(.photo,
+    /// variant:)` the sprite names come from, resolved against this target's
+    /// bundle like the species photo above.
+    ///
+    /// Deliberately does **not** fall back to the species photo, where
+    /// `Species.uiImage(_:variant:)` does fall back for sprites. A sprite falls
+    /// back because a half-delivered morph should still look like the animal;
+    /// a photograph cannot, because the species photo is a picture of a
+    /// *different* variety - an orange common goldfish standing in for a Black
+    /// Moor contradicts the page it would be heading.
+    ///
+    /// `nil` sends the caller to the morph's own terminal-stage sprite, which
+    /// is guaranteed to exist (the whole morph is gated on
+    /// `resolvesEveryStage`) and is unambiguously this variety. So the morph
+    /// photographs can land later as a pure asset commit, exactly as the
+    /// sprites did.
+    func encyclopediaPhotoImage(variant: String) -> UIImage? {
+        UIImage(named: assetName(.photo, variant: variant), in: .module, with: nil)
+    }
+}

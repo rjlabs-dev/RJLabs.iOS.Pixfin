@@ -322,6 +322,24 @@ public enum AnalyticsEventId: String, Sendable {
     /// conversion, and the only measure of whether surfacing un-raised species
     /// makes anyone go and raise one.
     case encyclopediaRaiseNextTapped       = "encyclopedia_raise_next_tapped"
+    /// A row in a species entry's Varieties list. The denominator
+    /// `morph_detail_viewed` needs, and the only measure of whether that list -
+    /// which sits below a life-stage list at the bottom of a long entry - is one
+    /// anybody reaches.
+    case encyclopediaVarietyTapped         = "encyclopedia_variety_tapped"
+    /// A colour morph's own entry was opened, with the wear state that decides
+    /// whether it can offer to do anything.
+    ///
+    /// Its own screen as well as its own event: without one, `$screen_name` read
+    /// `species_detail` for the whole time somebody spent reading a variety,
+    /// misattributing every event fired there to the species entry that pushed
+    /// it - the same gap the species entry itself had against `gallery`.
+    case morphDetailViewed                 = "morph_detail_viewed"
+    /// "Wear" on a morph entry - the browse-to-wear conversion, and the head of
+    /// the third morph funnel. Everything downstream carries
+    /// `morph_entry_point: encyclopedia`, so reading a variety and then buying
+    /// it is separable from the naming step and from the tank's morph button.
+    case encyclopediaWearMorphTapped       = "encyclopedia_wear_morph_tapped"
 
     // MARK: Stats
     /// The Stats screen appeared, with the tier that decides what it looks like.
@@ -511,6 +529,16 @@ public enum AnalyticsParameterId: String, Sendable {
     /// quantities - and the question this answers is whether a choice converts
     /// better than a single take-it-or-leave-it, which needs the two apart.
     case morphChoiceCount      = "morph_choice_count"
+    /// What a morph entry could offer to do when it was opened - `wearable`,
+    /// `worn`, `other_species` or `no_tank`.
+    ///
+    /// The Wear button exists in exactly one of the four, so it is what makes
+    /// `encyclopedia_wear_morph_tapped` divisible: pooling views that could
+    /// never have converted understates the rate by however many people read a
+    /// variety between tanks, which is most of them. Same job `can_raise_next`
+    /// does on `species_detail_viewed`, with four answers instead of two because
+    /// the three refusals have different fixes.
+    case wearState             = "wear_state"
 }
 
 public enum AnalyticsScreen: String, Sendable {
@@ -530,6 +558,7 @@ public enum AnalyticsScreen: String, Sendable {
     case galleryEntry        = "gallery_entry"
     case gallerySpeciesRoster = "gallery_species_roster"
     case speciesDetail       = "species_detail"
+    case morphDetail         = "morph_detail"
     case tank                = "tank"
     case stats               = "stats"
     case watch               = "watch"

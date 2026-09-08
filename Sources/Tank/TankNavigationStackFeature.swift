@@ -2,6 +2,7 @@ import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Models
+import MorphOffer
 // For `PaywallEntryPoint` — this feature never builds a paywall itself, but it
 // is the one that knows WHICH locked card the user tapped, so it names the
 // entry point when asking Tank to present.
@@ -90,6 +91,64 @@ public struct TankNavigationStackFeature {
             path.append(.themePicker(ThemePickerFeature.State(
                 selectedTheme: preferred?.theme ?? defaultTheme
             )))
+        }
+
+        /// Opens the colour-morph sheet on one particular variety, for the
+        /// cross-tab hop out of that variety's encyclopedia entry. Returns
+        /// whether the sheet actually opened, so the caller can tell a silent
+        /// refusal from a presentation without reaching into Tank's own state
+        /// to look.
+        ///
+        /// Lives here rather than on `TankFeature` for the reason
+        /// `openNewTankFlow` does: `AppFeature` owns cross-tab routing and this
+        /// state owns what the Tank tab looks like when it arrives, so the
+        /// caller announces an intent and this decides what to open.
+        ///
+        /// **The sheet is built exactly as the tank's own morph button builds
+        /// it, and only then is the selection moved.** `selecting:` is not a
+        /// "show me this one" argument - it means the morph the creature is
+        /// *already wearing*, and it is also what decides whether the strip
+        /// offers the way back to the species' own colouring. Passing the
+        /// requested variety in there would tell the sheet the fish is wearing
+        /// something it is not, and hand a tank that has never owned a morph a
+        /// revert entry with nothing to revert to.
+        ///
+        /// Every precondition is re-checked here rather than trusted from the
+        /// other tab: the entry's CTA is drawn against a live read of the tank,
+        /// but a wrist log or a background step delivery can complete that tank
+        /// between the render and the tap, and the trip through two reducers is
+        /// another window again. A refusal is silent - the user lands on the
+        /// Tank tab, which is the honest answer to "put this on my creature"
+        /// when the creature has just finished.
+        @discardableResult
+        public mutating func openMorphOffer(
+            species: Species,
+            variantID: String,
+            using repository: any VariantRepository
+        ) -> Bool {
+            guard
+                let currentTank = tank.currentTank,
+                !currentTank.isCompleted,
+                currentTank.companionSpecies.id == species.id
+            else { return false }
+
+            // Re-derived rather than read: `morphOffers` is resolved by the Tank
+            // tab's own load, and a user who launched onto the Gallery tab and
+            // browsed straight to a variety has never triggered it - so trusting
+            // the stored array would drop the tap on exactly the path this
+            // feature exists to serve.
+            tank.resolveMorphOffers(using: repository)
+            guard tank.morphOffers.contains(where: { $0.id == variantID }) else { return false }
+
+            tank.morphOffer = MorphOfferFeature.State(
+                species: currentTank.companionSpecies,
+                variants: tank.morphOffers,
+                entryPoint: .encyclopedia,
+                ownedVariantIDs: Set(currentTank.purchasedMorphs.keys),
+                selecting: currentTank.variantID
+            )
+            tank.morphOffer?.selectedVariantID = variantID
+            return tank.morphOffer != nil
         }
     }
 

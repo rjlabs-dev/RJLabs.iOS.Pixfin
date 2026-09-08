@@ -5162,6 +5162,66 @@
         }
       }
     },
+    "Morph.albino.Description": {
+      "comment": "Two-paragraph encyclopedia prose for this colour morph, shown on its own entry in place of the species' description. Same register as the species entries: what the variety is and where the name comes from, then a second angle on it.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albino ist ein Fehlen und keine Farbe. Der Fisch bildet überhaupt kein Melanin, also fehlt schlicht das Schwarz, das die Zeichnung eines Guppys umreißt und seine Augen dunkel macht, und übrig bleibt alles andere: die Gelbtöne, die er frisst, und die Rottöne, die er selbst herstellt, ohne irgendetwas darüber, was sie dämpfen würde. Ein Albino wirkt deshalb meist wärmer als seine Geschwister, nicht blasser, also genau das Gegenteil dessen, was das Wort vermuten lässt.\n\nEs ist ein rezessives Merkmal und kein Zuchtstamm, es fährt also in jedem Fisch mit, in dem es landet, und zwei völlig gewöhnlich aussehende Eltern können dir ein ganzes Becken davon bescheren. Außerdem steht es am äußersten Ende einer Familie milderer Aufhellungen, die in der Aquaristik eigene Namen tragen, darunter blond und golden, und als Einziges nimmt es das Pigment ganz weg. Deshalb brauchen diese Fische weicheres Licht: Melanin hat im Auge eine Aufgabe, und ohne es sehen sie schlecht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Albino is an absence rather than a colour. The fish makes no melanin at all, so the black that outlines a guppy's markings and darkens its eye is simply not there, and what is left is everything else: the yellows it eats and the reds it makes itself, with nothing above them to mute them. An albino usually reads warmer than its siblings rather than paler, which is the opposite of what the word suggests.\n\nIt is a recessive trait rather than a strain, so it rides on whatever fish it lands in, and two entirely ordinary-looking parents can produce a tank of them. It also sits at the far end of a family of milder reductions the hobby names separately, blond and golden among them, and it is the only one that removes the pigment outright. That is why these fish want softer light: melanin does work in the eye, and without it they see poorly."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El albino es una ausencia y no un color. El pez no fabrica nada de melanina, así que sencillamente falta el negro que perfila el patrón de un guppy y le oscurece el ojo, y lo que queda es todo lo demás: los amarillos que come y los rojos que él mismo produce, sin nada por encima que los apague. Por eso un albino suele leerse más cálido que sus hermanos, no más pálido, justo lo contrario de lo que sugiere la palabra.\n\nEs un rasgo recesivo y no una estirpe, así que viaja en cualquier pez en el que caiga, y dos peces de aspecto de lo más corriente pueden darte un acuario entero. Además está en el extremo de una familia de diluciones más suaves a las que los aficionados dan nombres aparte, entre ellas el blond y el golden, y es el único que retira el pigmento del todo. Por eso estos peces agradecen una luz más tenue: la melanina cumple una función en el ojo, y sin ella ven mal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'albinos est une absence et non une couleur. Le poisson ne fabrique aucune mélanine, si bien que le noir qui souligne le motif d'un guppy et lui assombrit l'œil n'est tout simplement pas là, et tout le reste demeure : les jaunes qu'il mange et les rouges qu'il fabrique lui-même, sans rien au-dessus pour les éteindre. Un albinos paraît donc le plus souvent plus chaud que ses congénères plutôt que plus pâle, l'inverse exact de ce que le mot laisse entendre.\n\nC'est un caractère récessif et non une lignée : il voyage sur n'importe quel poisson qui le porte, et deux parents parfaitement ordinaires peuvent vous en donner un aquarium entier. Il occupe aussi l'extrémité d'une famille de dilutions plus douces que l'aquariophilie nomme à part, dont le blond et le golden, et il est le seul à retirer le pigment pour de bon. D'où la lumière plus douce que ces poissons réclament : la mélanine joue un rôle dans l'œil, et sans elle ils voient mal."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'albino è un'assenza e non un colore. Il pesce non produce affatto melanina, quindi manca semplicemente il nero che contorna il disegno di un guppy e gli scurisce l'occhio, e rimane tutto il resto: i gialli che mangia e i rossi che si fabbrica da sé, senza nulla sopra che li smorzi. Per questo un albino di solito si legge più caldo dei fratelli anziché più pallido, l'esatto contrario di quello che la parola lascia intendere.\n\nÈ un carattere recessivo e non una linea, quindi viaggia su qualunque pesce lo porti, e due genitori dall'aspetto del tutto ordinario possono darti un acquario intero. Sta anche all'estremo di una famiglia di diluizioni più lievi che l'acquariofilia nomina a parte, blond e golden fra queste, ed è l'unico che toglie il pigmento del tutto. Per questo gli albini vogliono una luce più morbida: nell'occhio la melanina ha un ruolo, e senza di essa vedono male."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アルビノは色ではなく、欠けていることそのものです。この魚はメラニンをまったくつくらないので、グッピーの模様を縁取り、目を黒くしているはずの色がそもそもありません。残るのはそれ以外のすべて、つまり餌から取り込んだ黄と、自分でつくり出した赤で、その上を覆って抑えるものが何もないのです。だからアルビノは同じ腹の兄弟より淡いというより、たいていは暖かく見えます。名前の響きとはちょうど逆です。\n\nこれは系統ではなく劣性形質なので、どの魚に入っても、その魚とともに受け継がれていきます。ごく普通に見える両親から、水槽いっぱいに生まれてくることもあります。色素が薄くなる形質は他にもあって、この趣味ではブロンドやゴールデンと別々に呼び分けられています。アルビノはその一番端で、色素を丸ごと取り去るのはアルビノだけです。メラニンは目の中でも働いているので、それがないこの魚たちは光に弱く、柔らかい明かりを好みます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O albino é uma ausência e não uma cor. O peixe não fabrica melanina nenhuma, então simplesmente falta o preto que contorna o padrão de um guppy e escurece o olho dele, e sobra todo o resto: os amarelos que ele come e os vermelhos que ele mesmo produz, sem nada por cima para abafá-los. Por isso um albino costuma se ler mais quente que os irmãos, não mais pálido, exatamente o contrário do que a palavra sugere.\n\nÉ um traço recessivo e não uma linhagem, então ele viaja em qualquer peixe em que caia, e dois peixes de aparência completamente comum podem te dar um aquário inteiro. Ele também fica na ponta de uma família de diluições mais suaves a que os aquaristas dão nomes próprios, o blond e o golden entre elas, e é o único que retira o pigmento por completo. É por isso que esses peixes pedem uma luz mais fraca: a melanina tem uma função no olho, e sem ela eles enxergam mal."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白化不是一种颜色，而是一种缺失。这条鱼完全不制造黑色素，所以本该勾勒孔雀鱼花纹、把眼睛染暗的黑，根本就不在那里；剩下的一切都还在：它吃进去的黄，和它自己造出来的红，上头再没有什么把它们压住。所以白化个体往往显得比同胞更暖，而不是更淡，恰好与这个词给人的印象相反。\n\n它是一个隐性性状而不是一个品系，落到哪条鱼身上就随哪条鱼走，两条看上去再普通不过的亲鱼，也可能给你生出满满一缸白化来。它还处在一族更温和的淡化性状的最末端，玩家把那些分别叫作 blond、golden 之类，而只有它把色素整个拿走。这些鱼需要更柔和的光，原因也在这里：黑色素在眼睛里也有自己的活儿，少了它，这些鱼就看不清楚。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "白化不是一種顏色，而是一種缺失。這條魚完全不製造黑色素，所以本該勾勒孔雀魚花紋、把眼睛染暗的黑，根本就不在那裡；剩下的一切都還在：牠吃進去的黃，和牠自己造出來的紅，上面再沒有什麼把它們壓住。所以白化個體往往顯得比同胞更暖，而不是更淡，恰好與這個詞給人的印象相反。\n\n它是一個隱性性狀而不是一個品系，落到哪條魚身上就隨哪條魚走，兩條看上去再普通不過的親魚，也可能給你生出滿滿一缸白化來。它還處在一族更溫和的淡化性狀的最末端，玩家把那些分別叫作 blond、golden 之類，而只有它把色素整個拿走。這些魚需要更柔和的光，原因也在這裡：黑色素在眼睛裡也有自己的工作，少了它，這些魚就看不清楚。"
+          }
+        }
+      }
+    },
     "Morph.albino.Fact1": {
       "comment": "Albino fact 1 of 3",
       "extractionState": "manual",
@@ -10978,6 +11038,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "身體後半段是一整塊深色，前半段保持淡色。"
+          }
+        }
+      }
+    },
+    "Morph.tuxedo.Description": {
+      "comment": "Two-paragraph encyclopedia prose for this colour morph, shown on its own entry in place of the species' description. Same register as the species entries: what the variety is and where the name comes from, then a second angle on it.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Tuxedo ist ein Block und kein Muster. Die hintere Körperhälfte wird durchgehend dunkel, die vordere bleibt hell, und der Name meint schlicht den Smoking: Der Fisch trägt einen, auf Taillenhöhe abgeschnitten. Was das Dunkel genau ist, hängt vom Stamm darunter ab – bei manchen Fischen ein Schwarz, bei anderen ein Blauschwarz, bei wieder anderen ein tiefes, mattes Grau. Zwei Tuxedos aus verschiedenen Stämmen können sich deshalb wie zwei verschiedene Merkmale lesen.\n\nEs ist ein reines Körpermerkmal, und ein Guppy vererbt Körper und Beflossung getrennt, deshalb taucht Tuxedo mit so ziemlich jeder Schwanzflosse auf, die es gibt. Auf dem amerikanischen Schautisch gibt es überhaupt keine Tuxedo-Klasse: Dasselbe Merkmal, stark genug ausgeprägt, wird als Half Black gewertet, und die Klasse wird dann nach der Flosse dahinter benannt. So ist ein und derselbe Fisch für den Züchter ein Tuxedo und auf dem Tisch ein Half Black Red. Tuxedo kommt außerdem spät: Ein junger Tuxedo trägt kaum mehr als einen Schatten, und der Block schließt sich erst, wenn der Fisch ausgewachsen ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tuxedo is a block, not a pattern. The rear half of the body goes solid and dark and the front half is left pale, and the name is simply the dinner jacket - the fish is wearing one, cut off at the waist. What the dark actually is depends on the strain underneath: black on some fish, a blue-black on others, a deep flat grey on others again, so two tuxedos out of different lines can read as different traits altogether.\n\nIt is a body trait and nothing more, and a guppy inherits body and finnage separately, so a tuxedo turns up with very nearly every tail there is. The American show bench has no tuxedo class at all: the same trait carried far enough is judged a Half Black, and the class is then named for the tail behind it, so one fish is a tuxedo to a breeder and a Half Black Red on a bench. It arrives late, too - a young tuxedo carries little more than a smudge, and the block only closes up as the fish fills out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tuxedo es un bloque, no un patrón. La mitad trasera del cuerpo se vuelve compacta y oscura, y la delantera se queda pálida; el nombre es sencillamente el del esmoquin: el pez lleva uno, cortado a la altura de la cintura. El tono exacto de ese oscuro depende de la estirpe que haya debajo, un negro en unos peces, un negro azulado en otros, un gris profundo y mate en otros más, de modo que dos tuxedos de estirpes distintas pueden leerse como dos rasgos distintos.\n\nEs un rasgo del cuerpo y nada más, y el guppy hereda el cuerpo y las aletas por separado, así que el tuxedo aparece con casi cualquier cola que exista. En la mesa de los concursos americanos no hay clase de tuxedo en absoluto: el mismo rasgo llevado lo bastante lejos se juzga como half black, y la clase toma entonces el nombre de la cola que va detrás. Por eso un mismo pez es un tuxedo para el criador y un Half Black Red en la mesa. Además tarda en llegar: un tuxedo joven no lleva mucho más que una mancha difusa, y el bloque solo se cierra cuando el pez termina de crecer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tuxedo est un bloc, pas un motif. La moitié arrière du corps devient pleine et sombre, la moitié avant reste claire, et le nom est tout simplement celui du smoking : le poisson en porte un, coupé à la taille. La teinte exacte de ce bloc dépend de la lignée en dessous, un noir chez certains poissons, un noir bleuté chez d'autres, un gris profond et mat chez d'autres encore, si bien que deux tuxedos issus de lignées différentes peuvent se lire comme deux traits différents.\n\nC'est un trait du corps et rien d'autre, et le guppy hérite du corps et des nageoires séparément : le tuxedo se retrouve donc avec à peu près toutes les caudales existantes. Les concours américains n'ont pas de classe tuxedo : le même trait poussé assez loin est jugé en half black, et la classe tire alors son nom de la caudale qui vient derrière. Un même poisson est donc un tuxedo pour l'éleveur et un Half Black Red en concours. Et il arrive tard : un jeune tuxedo ne porte guère plus qu'une ombre, et le bloc ne se referme qu'à mesure que le poisson grandit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tuxedo è un blocco, non un disegno. La metà posteriore del corpo diventa piena e scura, quella anteriore resta chiara, e il nome è semplicemente quello dello smoking: il pesce ne indossa uno, tagliato in vita. La tinta esatta di quello scuro dipende dalla linea che sta sotto, un nero in certi pesci, un nero-blu in altri, un grigio profondo e spento in altri ancora, tanto che due tuxedo di linee diverse possono leggersi come due tratti diversi.\n\nÈ un tratto del corpo e nient'altro, e il guppy eredita corpo e pinne separatamente, quindi il tuxedo compare con quasi ogni coda esistente. I concorsi americani non hanno alcuna classe tuxedo: lo stesso tratto spinto abbastanza in là viene giudicato come half black, e la classe prende allora il nome dalla coda che sta dietro. Così uno stesso pesce è un tuxedo per l'allevatore e un Half Black Red in concorso. E arriva tardi: un tuxedo giovane porta poco più di un'ombra, e il blocco si chiude solo man mano che il pesce cresce."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タキシードは柄ではなく、ひとつの面です。体の後ろ半分がべったりと濃くなり、前半分は淡いまま残ります。名前はそのまま礼装のタキシードから来ています。上着を腰で断ち切って着せたような姿です。その濃い面が実際に何色になるかは、下地の系統次第です。黒くなる魚もいれば、青みを帯びた黒になる魚も、深く沈んだ灰色になる魚もいて、系統が違えば同じタキシードでも別の形質のように見えます。\n\nこれは体の形質であって、グッピーでは体の柄と尾の色が別々に遺伝するので、タキシードはほぼどんな尾びれとも組み合わさります。アメリカの品評会には、タキシードというクラスがそもそもありません。同じ形質が十分に強く出たものはハーフブラックとして審査され、クラス名は、その後ろに続く尾びれの色から取られます。つまり同じ一匹が、育てる人にとってはタキシードで、品評会の審査ではハーフブラックレッドになります。色が入るのも遅く、若いうちは影程度にしか出ておらず、面が締まるのは魚が仕上がってからです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um tuxedo é um bloco, não um padrão. A metade traseira do corpo fica sólida e escura, e a da frente fica pálida, e o nome é simplesmente o do smoking: o peixe está usando um, cortado na cintura. O tom exato desse escuro depende da linhagem que está por baixo, um preto em alguns peixes, um preto azulado em outros, um cinza profundo e fosco em outros ainda, de modo que dois tuxedos de linhagens diferentes podem se ler como dois traços diferentes.\n\nÉ um traço do corpo e nada mais, e o guppy herda o corpo e as nadadeiras separadamente, então o tuxedo aparece com quase qualquer cauda. A mesa de julgamento americana não tem classe de tuxedo nenhuma: o mesmo traço levado longe o bastante é julgado como half black, e a classe leva então o nome da cauda que vem atrás. É assim que um mesmo peixe é um tuxedo para o criador e um Half Black Red na mesa. Ele também demora a chegar: um tuxedo jovem mostra pouco mais que uma sombra, e o bloco só fecha quando o peixe termina de crescer."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "礼服是一整块，而不是一种花纹。身体的后半截整个变暗，前半截仍旧是淡色，名字就是取自那身礼服：这条鱼穿着一件，齐腰而止。那一块暗到底是什么颜色，取决于底下的品系，有的鱼是黑，有的是带蓝的黑，还有的是又深又浊的灰，所以出自不同血统的两条礼服，看上去可以像是两种不同的性状。\n\n它只是一种体性状，而孔雀鱼的身体和鳍是分开遗传的，所以礼服几乎能和任何一种尾鳍搭在一起。美国的赛场上根本没有礼服这个组别：同一个性状走得够远，就按半黑来评，组别名则取自它后面的那条尾。于是同一条鱼，在繁殖者眼里是礼服，在赛场上却是半黑红。它来得也晚：年幼时不过一片模糊的影，那一块要等鱼长成才会收拢。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "禮服是一整塊，而不是一種花紋。身體的後半截整個變暗，前半截仍舊是淡色，名字就是取自那身禮服：這條魚穿著一件，齊腰而止。那一塊暗到底是什麼顏色，取決於底下的品系，有的魚是黑，有的是帶藍的黑，還有的是又深又濁的灰，所以出自不同血統的兩條禮服，看上去可以像是兩種不同的性狀。\n\n它只是一種體性狀，而孔雀魚的身體和鰭是分開遺傳的，所以禮服幾乎能和任何一種尾鰭搭在一起。美國的賽場上根本沒有禮服這個組別：同一個性狀走得夠遠，就按半黑來評，組別名則取自它後面的那條尾。於是同一條魚，在繁殖者眼裡是禮服，在賽場上卻是半黑紅。它來得也晚：年幼時不過一片模糊的影，那一塊要等魚長成才會收攏。"
           }
         }
       }

@@ -555,6 +555,10 @@ public struct SpeciesDetailFeature {
     public enum Action: Sendable {
         case onLoad
         case raiseNextTapped
+        /// A row in the Varieties list. Carries the variant rather than its id
+        /// so the stack above can build the entry without re-resolving the
+        /// catalog - the row already held the value.
+        case varietyTapped(CreatureVariant)
         case delegate(Delegate)
     }
 
@@ -564,6 +568,10 @@ public struct SpeciesDetailFeature {
         /// tank. Named in this screen's own vocabulary - it knows nothing about
         /// tabs or navigation stacks; whoever hosts it decides where that goes.
         case raiseNextRequested(Species)
+        /// A variety row was tapped. Carries the species too, because the entry
+        /// behind it is about a variety *of* something and the variant alone
+        /// holds only an id.
+        case varietySelected(species: Species, variant: CreatureVariant)
     }
 
     public var body: some ReducerOf<Self> {
@@ -580,6 +588,12 @@ public struct SpeciesDetailFeature {
                 // enforced here and not only in the view.
                 guard state.canRaiseNext else { return .none }
                 return .send(.delegate(.raiseNextRequested(state.species)))
+
+            case let .varietyTapped(variant):
+                return .send(.delegate(.varietySelected(
+                    species: state.species,
+                    variant: variant
+                )))
 
             case .delegate:
                 return .none
@@ -625,6 +639,21 @@ public struct SpeciesDetailFeature {
                         .theme:     .string(state.species.theme.analyticsName),
                     ]
                 ))]
+
+            // The denominator for `morph_detail_viewed`, and the only measure of
+            // whether the Varieties list is a list anyone reads *past*. It sat
+            // under a life-stage list at the bottom of a long entry with nothing
+            // to tap, so "does anyone get there" was unanswerable either way.
+            case let .varietyTapped(variant):
+                return [.track(.init(
+                    id: .encyclopediaVarietyTapped,
+                    properties: [
+                        .speciesId: .string(state.species.id),
+                        .theme:     .string(state.species.theme.analyticsName),
+                        .variantId: .string(variant.id),
+                    ]
+                ))]
+
             default:
                 return []
             }
@@ -683,7 +712,10 @@ public struct SpeciesDetailView: View {
                         .padding(.top, 6)
                 }
 
-                SpeciesDetailContent(species: store.species)
+                SpeciesDetailContent(
+                    species: store.species,
+                    onVarietySelected: { store.send(.varietyTapped($0)) }
+                )
             }
             .containerRelativeFrame(.horizontal)
         }
@@ -799,120 +831,36 @@ struct SpeciesDetailContent: View {
 
     let species: Species
 
-    @Environment(\.displayScale) private var displayScale
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    /// Passed straight through to `SpeciesInfoSections`; see there for why a
+    /// closure and not a store. Defaulted so the snapshot suites, which render
+    /// this view directly, keep constructing it with a species alone.
+    var onVarietySelected: ((CreatureVariant) -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 24) {
             hero
-            SpeciesInfoSections(species: species)
+            SpeciesInfoSections(species: species, onVarietySelected: onVarietySelected)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Self.contentPadding)
         .padding(.vertical, 24)
     }
 
-    /// The photograph, in one of two shapes.
-    ///
-    /// **A compact width bleeds**, which is the phone idiom this screen was
-    /// built around: the photo runs edge to edge and keeps square corners,
-    /// because a rounded corner cut off by the screen edge reads as a mistake.
-    /// Nothing is enlarged there - the widest compact canvas is around 678 pt,
-    /// and even at scale 2 that is 1356 px against a 1448 px photograph.
-    ///
-    /// **A regular width does not bleed, because it cannot do so honestly.** A
-    /// 13-inch iPad in landscape asks for 2752 px and enlarged the photograph
-    /// 1.90x, and a 4:3 photo at that width fills the whole viewport, leaving
-    /// the species' name below the fold on the screen whose job is to name it.
-    /// So it drops the negative inset, sits inside the text column, is capped at
-    /// its own resolution on top of that, and takes the same corner radius as
-    /// the placeholder tile below - once it is a plate rather than a bleed,
-    /// square corners read as unstyled.
-    ///
-    /// Insetting to the *column* and not only to the cap is what keeps the two
-    /// states clean. Capping alone lands the photo 724 pt inside a 744 pt iPad
-    /// mini, leaving a 10 pt sliver of background either side that reads as a
-    /// misalignment; sharing the column's edges reads as a decision. The cap
-    /// still does the work wherever the column is the wider of the two, which
-    /// is every iPad canvas past about 764 pt.
+    /// The inset this entry's column sits at, which the bleeding hero has to
+    /// cancel. Named so the two cannot drift apart.
+    static let contentPadding: CGFloat = 20
+
     @ViewBuilder
     private var heroArt: some View {
         if let photo = species.encyclopediaPhotoImage() {
-            if horizontalSizeClass == .regular {
-                photoAtOwnResolution(photo)
-                    // Clipped before the centring frame, so the corners are the
-                    // photo's own and not the column's.
-                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .frame(maxWidth: .infinity)
-            } else {
-                photoAtOwnResolution(photo)
-                    .frame(maxWidth: .infinity)
-                    // Negative inset cancels SpeciesDetailContent's .padding(.horizontal, 20)
-                    // so the photo bleeds to both screen edges.
-                    .padding(.horizontal, -20)
-            }
+            EncyclopediaPhotoHero(photo: photo, contentPadding: Self.contentPadding)
         } else {
-            Image(systemName: species.symbolPlaceholder)
-                .font(.system(size: 96, weight: .light))
-                .foregroundStyle(.tint)
-                .symbolRenderingMode(.hierarchical)
-                .frame(width: 160, height: 160)
-                .background {
-                    RoundedRectangle(cornerRadius: 24, style: .continuous)
-                        .fill(.tertiary)
-                }
+            EncyclopediaHeroPlate {
+                Image(systemName: species.symbolPlaceholder)
+                    .font(.system(size: 96, weight: .light))
+                    .foregroundStyle(.tint)
+                    .symbolRenderingMode(.hierarchical)
+            }
         }
-    }
-
-    /// The photograph, never drawn wider than it has pixels for.
-    ///
-    /// The cap sits after `scaledToFit` so it narrows the proposal the aspect
-    /// fit resolves against, and it is a `maxWidth` rather than a `width` so a
-    /// canvas narrower than the photograph is left alone. Coalesced to
-    /// `.infinity` rather than passed through as nil, because a frame with every
-    /// size characteristic absent is documented to trap.
-    private func photoAtOwnResolution(_ photo: UIImage) -> some View {
-        Image(uiImage: photo)
-            .resizable()
-            // A named ratio rather than a bare `scaledToFit`, which is the same
-            // modifier with the ratio left for the child's ideal size to supply.
-            // Stating it means the height resolves from the width without the
-            // parent having to propose one. Read off the image rather than
-            // hardcoded: every encyclopedia photo is 4:3 today, and one that
-            // isn't still resolves.
-            //
-            // This is NOT the fix for the `Failed to create 1290x0 image slot`
-            // CoreAnimation warning seen around this screen - it was tried as
-            // one and changed neither the count nor the geometry.
-            //
-            // What is known, and deliberately no more than that. It is
-            // INTERMITTENT: one device log fired it three times across five
-            // pushes of this entry, the next five times across six. And it does
-            // not follow the route - the second log warned on an entry pushed
-            // from the encyclopedia catalog and stayed silent on another pushed
-            // the same way, which is what disproved the tidy rule the first log
-            // suggested. One further datum survives both: the warning reports
-            // `alpha=1` and every encyclopedia photo is an alpha-less JPEG, so
-            // the zero-height layer is unlikely to be the hero itself.
-            //
-            // Two mechanisms have now been asserted here from a single log's
-            // correlation and both were broken by the next one. Do not write a
-            // third down until something reproduces on demand.
-            //
-            // Where to start if it ever matters: 1290 px is 430 pt at scale 3,
-            // the full screen width, which only the negative inset below and
-            // the `containerRelativeFrame` above reach. Dropping that inset for
-            // one run discriminates - `1170x0` would mean it is in here after
-            // all - but it has to be run enough times to beat the intermittency.
-            .aspectRatio(
-                photo.size.height > 0 ? photo.size.width / photo.size.height : 4.0 / 3.0,
-                contentMode: .fit
-            )
-            .frame(
-                maxWidth: CreatureArtSizing.naturalWidth(
-                    of: photo,
-                    displayScale: displayScale
-                ) ?? .infinity
-            )
     }
 
     private var hero: some View {
@@ -966,9 +914,31 @@ public struct SpeciesInfoSections: View {
     /// they otherwise have no use for.
     @Dependency(\.variantRepository) private var variantRepository
 
-    public init(species: Species, variantID: String? = nil) {
+    /// What to do when a variety row is tapped, or `nil` to leave the rows as
+    /// plain reference lines.
+    ///
+    /// A closure rather than a store because this view is store-less and reused
+    /// verbatim by three screens, only two of which can push. The Gallery tab's
+    /// two hosts - the species entry and the archived-creature entry - pass one
+    /// and get the morph entry; the tank's creature-detail sheet passes nothing,
+    /// because there the tank's own morph button is the way to change colours
+    /// and a page offering to do it again from inside a modal is a second door
+    /// to the same room.
+    ///
+    /// **The chevron follows this, not the other way round.** A row that looks
+    /// tappable and is not is the failure this app has been caught by four
+    /// times, so the disclosure indicator appears only where a tap goes
+    /// somewhere.
+    var onVarietySelected: ((CreatureVariant) -> Void)?
+
+    public init(
+        species: Species,
+        variantID: String? = nil,
+        onVarietySelected: ((CreatureVariant) -> Void)? = nil
+    ) {
         self.species = species
         self.variantID = variantID
+        self.onVarietySelected = onVarietySelected
     }
 
     public var body: some View {
@@ -998,26 +968,6 @@ public struct SpeciesInfoSections: View {
         variantRepository
             .variants(forSpeciesID: species.id)
             .filter { species.resolvesEveryStage(variant: $0.id) }
-    }
-
-    /// The morph's encyclopedia prose where it has been written, and its
-    /// one-line blurb where it has not.
-    ///
-    /// The probe is an **existence check only** - the value it resolves is
-    /// thrown away, and the chosen key is still rendered through
-    /// `Text(LocalizedStringKey:)`, so the prose the reader sees follows the
-    /// environment locale rather than the process language. That distinction is
-    /// what makes an eager lookup safe here: a key is in the catalog for every
-    /// localization or for none, so asking the default bundle whether it exists
-    /// answers for all nine.
-    private func prose(for variant: CreatureVariant) -> String {
-        let sentinel = "\u{1}pixfin.missing"
-        let probe = Bundle.sharedUI.localizedString(
-            forKey: variant.descriptionKey,
-            value: sentinel,
-            table: nil
-        )
-        return probe == sentinel ? variant.blurbKey : variant.descriptionKey
     }
 
     /// The variety this page's creature is wearing, if it is wearing one that
@@ -1072,7 +1022,7 @@ public struct SpeciesInfoSections: View {
                     .kerning(0.6)
                     .foregroundStyle(.tint)
 
-                Text(LocalizedStringKey(prose(for: variant)), bundle: .sharedUI)
+                Text(LocalizedStringKey(variant.encyclopediaProseKey), bundle: .sharedUI)
                     .font(.body)
                     .foregroundStyle(.primary)
                     .multilineTextAlignment(.leading)
@@ -1184,20 +1134,24 @@ public struct SpeciesInfoSections: View {
     /// lists of the forms one animal takes, the first by age and the second by
     /// breeding.
     ///
-    /// Deliberately read-only, and deliberately priceless. A row does not open
-    /// the offer sheet and shows no cost, because this is the reference surface
-    /// and a variety is a thing that exists in the world rather than a thing
-    /// for sale - the same reasoning that keeps a price off the tank's morph
-    /// button. Where a morph is bought is the offer sheet; this is where you
-    /// read about one.
+    /// Deliberately priceless. A row shows no cost and never opens the offer
+    /// sheet, because this is the reference surface and a variety is a thing
+    /// that exists in the world rather than a thing for sale - the same
+    /// reasoning that keeps a price off the tank's morph button. Where a morph
+    /// is bought is the offer sheet; this is where you read about one.
+    ///
+    /// It is no longer read-*only*: where the host can push, a row opens the
+    /// variety's own entry (`MorphDetailFeature`). Nothing about that is a
+    /// sale - the entry is a page of prose, art and facts, and the one action
+    /// on it hands the tank a morph the user may already own.
     ///
     /// Name, provenance and description are the morph's own strings, resolved
     /// from `SharedUI` exactly as the growth-stage names above are, so the
     /// offer sheet and the encyclopedia can never describe one variety two
-    /// ways. The three "did you know" facts are left to the sheet: at five
-    /// varieties they would put fifteen more bullets on a page that already
-    /// carries three, and this section is a list of what exists rather than an
-    /// entry per variety.
+    /// ways. The three "did you know" facts are left to the row's own entry: at
+    /// five varieties they would put fifteen more bullets on a page that
+    /// already carries three, and this section is a list of what exists with a
+    /// door on each line rather than an entry per variety.
     private var varietySection: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Encyclopedia.Detail.Varieties", bundle: .module)
@@ -1206,24 +1160,41 @@ public struct SpeciesInfoSections: View {
 
             VStack(alignment: .leading, spacing: 16) {
                 ForEach(varieties) { variant in
-                    varietyRow(variant, isWorn: variant.id == variantID)
+                    if let onVarietySelected {
+                        Button {
+                            onVarietySelected(variant)
+                        } label: {
+                            varietyRow(variant, isWorn: variant.id == variantID, isTappable: true)
+                        }
+                        // `.plain` so the row keeps its own colours: the accent
+                        // tint a bordered style applies would repaint the
+                        // provenance line, the name and the badge in one
+                        // colour, which is most of what the row says.
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier(AccessibilityID.Encyclopedia.varietyRow(variant.id))
+                    } else {
+                        varietyRow(variant, isWorn: variant.id == variantID, isTappable: false)
+                    }
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// One variety. The one the creature on this page is wearing is marked and
-    /// carries its three facts; the rest are a name, a provenance and a line.
+    /// One variety: a thumbnail, a name, a provenance and a line, marked when
+    /// the creature on this page is wearing it.
     ///
-    /// **Only the worn variety gets its facts**, which is what turns this from
-    /// a roster into an entry. A page about a creature that *is* a Shubunkin
-    /// should say something about Shubunkins, and giving every row its three
-    /// would put fifteen bullets under a page that already carries three - so
-    /// the depth goes where the creature is. On the species page nothing is
-    /// worn and every row stays a line, which is right: that screen is about
-    /// the species.
-    private func varietyRow(_ variant: CreatureVariant, isWorn: Bool) -> some View {
+    /// **The chevron is conditional on the row actually going somewhere.** It
+    /// is not decoration - three times over this app has found an unlabelled
+    /// control to be one nobody uses, and the inverse is worse: a row that
+    /// advertises a destination it does not have. So the indicator tracks
+    /// `onVarietySelected` exactly.
+    ///
+    /// The morph's full prose and its three facts live on the entry behind the
+    /// row rather than in it. Where a page's own creature *is* wearing one, the
+    /// "did you know" block above has already swapped to that morph's - so the
+    /// depth is where the creature is either way, and this stays a roster.
+    private func varietyRow(_ variant: CreatureVariant, isWorn: Bool, isTappable: Bool) -> some View {
         HStack(alignment: .top, spacing: 12) {
             varietyThumbnail(variant, isWorn: isWorn)
             VStack(alignment: .leading, spacing: 3) {
@@ -1263,20 +1234,53 @@ public struct SpeciesInfoSections: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+
+            if isTappable {
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    // Centred against the whole row, not against the name.
+                    //
+                    // The stack is `.top`-aligned so the disc lines up with the
+                    // name, which is right for those two and wrong for the
+                    // disclosure indicator - a chevron pinned to the top of a
+                    // three-line block reads as belonging to the first line
+                    // rather than to the row. `maxHeight: .infinity` makes this
+                    // the one flexible child, so it takes the height the text
+                    // block sets and centres inside it. **Not a `.padding`
+                    // nudge**, which is what it was: a fixed offset is only
+                    // correct for one row height, and these rows vary by name
+                    // length, locale and Dynamic Type.
+                    .frame(maxHeight: .infinity)
+                    .accessibilityHidden(true)
+            }
         }
         // Name, provenance and description read as one entry, the way the stage
-        // rows above read as one row each.
+        // rows above read as one row each. Combining also gives the enclosing
+        // button a name, which it has none of otherwise.
         .accessibilityElement(children: .combine)
     }
 
-    /// The variety at its terminal stage, in the disc the offer sheet's strip
-    /// uses - smaller here, because this is a line in a list rather than a
-    /// thing being chosen between. The worn one takes that strip's ring too, so
-    /// the mark means the same thing on both screens.
+    /// The variety's **hero** art in a disc, smaller than the offer sheet's
+    /// strip because this is a line in a list rather than a thing being chosen
+    /// between. The worn one takes that strip's ring, so the mark means the
+    /// same thing on both screens.
+    ///
+    /// **Hero rather than the terminal-stage sprite, for the shape reason the
+    /// tank's morph button is under.** A fish in profile is roughly 3:1, so
+    /// fitting one into a circle leaves a thin band of colour and a lot of
+    /// empty disc - and colour is the entire subject of this row. The hero is
+    /// the simplified, near-square card art drawn to read at exactly this size.
+    ///
+    /// The `image(_:variant:)` fallback to the canonical hero is bounded by the
+    /// same thing the morph button and the naming step's sheet already depend
+    /// on: every shipped morph has one. Note the art gate above probes *stages*,
+    /// so it does not itself prove a hero exists - if a morph ever ships without
+    /// one it would draw a plain orange goldfish beside the word "Shubunkin" on
+    /// three surfaces at once, and the gate is where that gets fixed.
     private func varietyThumbnail(_ variant: CreatureVariant, isWorn: Bool) -> some View {
         Group {
-            if let stage = species.growthStages.last,
-               let art = species.image(.stage(stage), variant: variant.id) {
+            if let art = species.image(.hero, variant: variant.id) {
                 art.resizable().scaledToFit()
             } else {
                 Image(systemName: species.symbolPlaceholder)

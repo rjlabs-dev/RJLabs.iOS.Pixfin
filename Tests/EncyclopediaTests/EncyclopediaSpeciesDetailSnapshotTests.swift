@@ -25,7 +25,14 @@ struct EncyclopediaSpeciesDetailSnapshotTests {
     func detailSnapshot(sample: SampleSpecies, language: SnapshotLanguage) {
         for theme in language.themes {
             for device in language.devices(for: theme) {
-                let view = SpeciesDetailContent(species: sample.species)
+                // A closure is passed so the Varieties rows render the way the
+                // shipping screen does - tappable, with a disclosure chevron.
+                // Only the goldfish sample has varieties at all, so this moves
+                // one sample's baselines and leaves the other four alone.
+                let view = SpeciesDetailContent(
+                    species: sample.species,
+                    onVarietySelected: { _ in }
+                )
                     .frame(width: device.width)
                     .background(.background)
                     .snapshotLanguage(language)

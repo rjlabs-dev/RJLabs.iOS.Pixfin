@@ -37,16 +37,32 @@ public struct GalleryEntryFeature {
         }
     }
 
-    /// No `Delegate`, and no dismissal action. This screen is only ever pushed onto
-    /// the gallery's navigation stack, so the system back chevron is its exit and
-    /// nothing about leaving it reaches the reducer. A `dismissTapped` lived here
-    /// once, wired to a close button that was never built, which left it and the
+    /// No dismissal action. This screen is only ever pushed onto the gallery's
+    /// navigation stack, so the system back chevron is its exit and nothing about
+    /// leaving it reaches the reducer. A `dismissTapped` lived here once, wired to a
+    /// close button that was never built, which left it and the
     /// `gallery_entry_dismissed` event it fired permanently unreachable. Re-add the
     /// pair together with a real close affordance, or not at all.
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
         case shareTapped
+        /// A row in the species reference's Varieties list. Carries the variant
+        /// rather than its id so the stack above builds the entry without
+        /// re-resolving the catalog - the row already held the value.
+        case varietyTapped(CreatureVariant)
+        case delegate(Delegate)
+    }
+
+    @CasePathable
+    public enum Delegate: Equatable, Sendable {
+        /// A variety row was tapped. Carries the species too, because the entry
+        /// behind it is about a variety *of* something and the variant alone
+        /// holds only an id. Identical to the species entry's own delegate, and
+        /// the stack above handles both the same way - which is the point: the
+        /// two screens draw the same rows, so tapping one has to land in the
+        /// same place.
+        case varietySelected(species: Species, variant: CreatureVariant)
     }
 
     @Dependency(\.journeyRepository) var journeyRepository
@@ -81,6 +97,15 @@ public struct GalleryEntryFeature {
                         .creaturePortrait(record, stageIndex: stageIndex, scene: scene)
                     )
                 }
+
+            case let .varietyTapped(variant):
+                return .send(.delegate(.varietySelected(
+                    species: state.record.species,
+                    variant: variant
+                )))
+
+            case .delegate:
+                return .none
             }
         }
         .analytics { state, action in
@@ -118,6 +143,20 @@ public struct GalleryEntryFeature {
                     ]
                 ))]
 
+            // Same id the species entry fires, because it is the same tap on the
+            // same row - the two screens draw one list and a breakdown of it
+            // should not have to union two events. `$screen_name` already
+            // separates them.
+            case let .varietyTapped(variant):
+                return [.track(.init(
+                    id: .encyclopediaVarietyTapped,
+                    properties: [
+                        .speciesId: .string(state.record.species.id),
+                        .theme:     .string(state.record.theme.analyticsName),
+                        .variantId: .string(variant.id),
+                    ]
+                ))]
+
             default:
                 return []
             }
@@ -146,7 +185,8 @@ public struct GalleryEntryView: View {
         ScrollView(.vertical) {
             GalleryEntryContent(
                 record: store.record,
-                stageIndex: $store.stagePreviewIndex
+                stageIndex: $store.stagePreviewIndex,
+                onVarietySelected: { store.send(.varietyTapped($0)) }
             )
             .padding(.horizontal, 20)
             .padding(.vertical, 24)
@@ -187,6 +227,11 @@ struct GalleryEntryContent: View {
     /// `.constant(_)`; the live feature passes `$store.stagePreviewIndex`.
     @Binding var stageIndex: Int
 
+    /// Passed straight through to `SpeciesInfoSections`; see there for why a
+    /// closure and not a store. Defaulted so the snapshot suites, which render
+    /// this view directly, keep their existing construction.
+    var onVarietySelected: ((CreatureVariant) -> Void)? = nil
+
     var body: some View {
         VStack(spacing: 24) {
             // The portrait and its caption are one unit, so they sit closer to
@@ -202,7 +247,11 @@ struct GalleryEntryContent: View {
             if !record.dailyEffort.isEmpty {
                 TankBreakdownView(dailyEffort: record.dailyEffort)
             }
-            SpeciesInfoSections(species: record.species, variantID: record.variantID)
+            SpeciesInfoSections(
+                species: record.species,
+                variantID: record.variantID,
+                onVarietySelected: onVarietySelected
+            )
         }
         // Clamp the column to the parent's proposed width so the Slider's
         // and quick-facts row's natural "fill available" appetite can't
