@@ -98,8 +98,14 @@ public struct GalleryListNavigationStackFeature {
                 state.path.append(.encyclopedia(EncyclopediaFeature.State()))
                 return .none
 
-            case let .gallery(.delegate(.requestPaywall(entryPoint))):
-                state.paywall = PaywallFeature.State(entryPoint: entryPoint)
+            case let .gallery(.delegate(.requestPaywall(entryPoint, lockedSpecies))):
+                // The biome is read off the species rather than threaded beside
+                // it: one value cannot disagree with itself.
+                state.paywall = PaywallFeature.State(
+                    entryPoint: entryPoint,
+                    lockedTheme: lockedSpecies?.theme,
+                    lockedSpecies: lockedSpecies
+                )
                 return .none
 
             case .gallery:
@@ -123,8 +129,13 @@ public struct GalleryListNavigationStackFeature {
                 state.path.append(.speciesDetail(SpeciesDetailFeature.State(species: species)))
                 return .none
 
-            case .path(.element(_, action: .encyclopedia(.delegate(.subscribePromptTapped)))):
-                state.paywall = PaywallFeature.State(entryPoint: .encyclopediaLocked)
+            case let .path(.element(_, action: .encyclopedia(.delegate(.subscribePromptTapped(theme))))):
+                // The locked section's own theme, which this delegate has always
+                // carried and the paywall used to drop on the floor.
+                state.paywall = PaywallFeature.State(
+                    entryPoint: .encyclopediaLocked,
+                    lockedTheme: theme
+                )
                 return .none
 
             // The species detail's "raise this one next" CTA. Pop just that

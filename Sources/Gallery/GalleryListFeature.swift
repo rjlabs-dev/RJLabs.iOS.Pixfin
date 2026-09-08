@@ -277,7 +277,20 @@ public struct GalleryListFeature {
         /// Carries its own entry point rather than letting the stack assume
         /// one - the Gallery now opens the paywall for two different reasons,
         /// and a surface that mislabels itself makes the conversion numbers lie.
-        case requestPaywall(PaywallEntryPoint)
+        ///
+        /// `lockedSpecies` is the creature that did the gating, which only the
+        /// locked-cell tap has. It rides the paywall's whole funnel beside the
+        /// entry point - as does its biome, which the paywall reads off it - so
+        /// "which creature sells" and "which biome sells" are breakdowns rather
+        /// than a join onto `gallery_locked_biome_tapped` that nothing can run:
+        /// the two events share no person, because analytics carries no
+        /// profiles. `nil` on the free-cap tap, which is gated by a count of
+        /// creatures rather than by any one of them.
+        ///
+        /// The species carries both, rather than a species and a theme side by
+        /// side, because `Species.theme` already answers the second - and two
+        /// parameters could disagree where one cannot.
+        case requestPaywall(PaywallEntryPoint, lockedSpecies: Species?)
     }
 
     @Dependency(\.galleryRepository)      var galleryRepository
@@ -332,7 +345,10 @@ public struct GalleryListFeature {
             case let .speciesTapped(species):
                 switch state.route(for: species) {
                 case .lockedBiome:
-                    return .send(.delegate(.requestPaywall(.galleryLockedBiome)))
+                    return .send(.delegate(.requestPaywall(
+                        .galleryLockedBiome,
+                        lockedSpecies: species
+                    )))
                 case .preview:
                     return .send(.delegate(.openSpeciesPreview(species)))
                 case .roster:
@@ -340,7 +356,7 @@ public struct GalleryListFeature {
                 }
 
             case .capBannerTapped:
-                return .send(.delegate(.requestPaywall(.galleryFreeCap)))
+                return .send(.delegate(.requestPaywall(.galleryFreeCap, lockedSpecies: nil)))
 
             case .browseSpeciesTapped:
                 return .send(.delegate(.openEncyclopedia))

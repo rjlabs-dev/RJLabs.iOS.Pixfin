@@ -198,8 +198,13 @@ public struct TankNavigationStackFeature {
             // the theme picker. Paywall is a sheet on Tank, so it overlays
             // the pushed theme picker; dismissing it returns the user to the
             // picker with their stack position intact.
-            case .path(.element(_, action: .themePicker(.delegate(.subscribePromptTapped)))):
-                state.tank.presentPaywall(entryPoint: .themeLocked)
+            case let .path(.element(_, action: .themePicker(.delegate(.subscribePromptTapped(theme))))):
+                // The tapped theme rides the paywall's whole funnel. The picker
+                // has always carried it on this delegate and the paywall used to
+                // throw it away, which left `theme_picker_locked` as the only
+                // event naming the biome - and with no person profiles, nothing
+                // could stitch that to the presentation it caused.
+                state.tank.presentPaywall(entryPoint: .themeLocked, lockedTheme: theme)
                 return .none
 
             // Journey step Continue → push the species step. Theme and
@@ -221,8 +226,13 @@ public struct TankNavigationStackFeature {
             // never exercises this (free users only reach the journey step
             // via Freshwater, where both journeys are free) but kept for
             // forward-compat with v1.1+ premium journeys under free themes.
-            case .path(.element(_, action: .journeyPicker(.delegate(.subscribePromptTapped)))):
-                state.tank.presentPaywall(entryPoint: .journeyLocked)
+            case let .path(.element(_, action: .journeyPicker(.delegate(.subscribePromptTapped(journey))))):
+                // The journey's own theme, so a locked-journey paywall is
+                // comparable with a locked-theme one on the same column. (The
+                // journey id is deliberately not carried: this path cannot fire
+                // in v1, so a second property for it would be plumbing for a
+                // question nobody can ask yet.)
+                state.tank.presentPaywall(entryPoint: .journeyLocked, lockedTheme: journey.theme)
                 return .none
 
             // (A successful paywall purchase needs no fan-out here: the

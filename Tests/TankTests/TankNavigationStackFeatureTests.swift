@@ -109,7 +109,12 @@ struct TankNavigationStackFeatureTests {
             id: id,
             action: .themePicker(.delegate(.subscribePromptTapped(.tropicalReef)))
         ))) {
-            $0.tank.paywall = PaywallFeature.State(entryPoint: .themeLocked)
+            // The tapped theme rides the presentation, so the paywall's whole
+            // funnel can be split by which paid biome gated the user.
+            $0.tank.paywall = PaywallFeature.State(
+                entryPoint: .themeLocked,
+                lockedTheme: .tropicalReef
+            )
         }
         // Path untouched — the theme picker stays put under the sheet.
         #expect(store.state.path.count == 1)
@@ -282,7 +287,12 @@ struct TankNavigationStackFeatureTests {
             id: id,
             action: .journeyPicker(.delegate(.subscribePromptTapped(journey: Self.tropicalReefSwim)))
         ))) {
-            $0.tank.paywall = PaywallFeature.State(entryPoint: .journeyLocked)
+            // The journey's own theme, so a locked journey is comparable with a
+            // locked theme on the same column.
+            $0.tank.paywall = PaywallFeature.State(
+                entryPoint: .journeyLocked,
+                lockedTheme: .tropicalReef
+            )
         }
 
         await store.finish()
@@ -403,7 +413,10 @@ struct TankNavigationStackFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         var initial = TankNavigationStackFeature.State()
         initial.path.append(.themePicker(ThemePickerFeature.State()))
-        initial.tank.presentPaywall(entryPoint: .themeLocked)
+        // Seated the way the real locked-theme route seats it, with the tapped
+        // biome, so the dismissal below proves the attribution rides the whole
+        // funnel rather than the impression alone.
+        initial.tank.presentPaywall(entryPoint: .themeLocked, lockedTheme: .tropicalReef)
         let store = Self.makeStore(initial, recorder: recorder)
 
         await store.send(dismissal.action)
@@ -434,7 +447,10 @@ struct TankNavigationStackFeatureTests {
         // Both directions, because the rule is conditional: subscribing closes the sheet
         // too and is a conversion rather than an abandonment, so it must NOT be counted.
         let recordedDismissal = recorded.contains(
-            .track(.init(id: .paywallDismissed, properties: [.entryPoint: .string("theme_locked")]))
+            .track(.init(id: .paywallDismissed, properties: [
+                .entryPoint: .string("theme_locked"),
+                .theme:      .string("tropical-reef"),
+            ]))
         )
         #expect(
             recordedDismissal == (dismissal == .swipeDown),

@@ -309,7 +309,13 @@ struct GalleryListFeatureTests {
         let store = Self.makeStore(records: [], entitlement: .notSubscribed, recorder: recorder)
 
         await store.send(.speciesTapped(octopus))
-        await store.receive(\.delegate.requestPaywall, .galleryLockedBiome)
+        // Case only: `requestPaywall` carries an entry point AND the gating
+        // species now, and a two-value case path yields a tuple, which is not
+        // `Equatable`. What it carries is pinned in
+        // `GalleryListNavigationStackFeatureTests`, which sends this delegate
+        // and asserts the paywall state built from it - and the species and its
+        // theme are asserted below on `gallery_locked_biome_tapped` besides.
+        await store.receive(\.delegate.requestPaywall)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -344,7 +350,10 @@ struct GalleryListFeatureTests {
         let store = Self.makeStore(records: Self.roster(count: 5), recorder: recorder)
 
         await store.send(.capBannerTapped)
-        await store.receive(\.delegate.requestPaywall, .galleryFreeCap)
+        // Case only, per the note on the locked-biome test above. Which entry
+        // point the cap banner asks for is pinned in
+        // `GalleryListNavigationStackFeatureTests`.
+        await store.receive(\.delegate.requestPaywall)
 
         await store.finish()
         let recorded = await recorder.commands

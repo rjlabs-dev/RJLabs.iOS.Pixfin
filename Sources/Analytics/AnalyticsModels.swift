@@ -397,6 +397,16 @@ public enum AnalyticsParameterId: String, Sendable {
     case mode                  = "mode"
     case healthKitGranted      = "health_kit_granted"
     case notificationsGranted  = "notifications_granted"
+    /// A tank theme, kebab-case (`SpeciesTheme.analyticsName`). It means two
+    /// related things depending on the event, and the event id is what says
+    /// which: on `tank_created` / `tank_archived_to_gallery` it is the biome the
+    /// tank IS, and on every locked-tap event (`theme_picker_locked`,
+    /// `gallery_locked_biome_tapped`) plus the whole `paywall_*` funnel it is the
+    /// paid biome that GATED the user. Never both on one event, so no breakdown
+    /// mixes the two.
+    ///
+    /// On the paywall it is a refinement of `entry_point` and is present only on
+    /// the four themed entry points; the rest leave it absent rather than blank.
     case theme                 = "theme"
     case speciesId             = "species_id"
     case journeyId             = "journey_id"

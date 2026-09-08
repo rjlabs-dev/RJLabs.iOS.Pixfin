@@ -24,16 +24,41 @@ struct PaywallFeatureTests {
 
     init() {
         uncheckedUseMainSerialExecutor = true
-        // `has_bought_morph` is read from the tank and gallery slices at event
-        // time rather than stored on State (see `PaywallFeature.hasBoughtMorph`),
-        // so those slices are ambient here. Cleared once per test - Swift Testing
-        // makes a fresh instance for each - so the cohort flag every assertion
-        // below expects to be `false` cannot be flipped by leftover state.
+        // Two things on `paywall_viewed` are read from the tank and gallery
+        // slices at event time rather than stored on State - `has_bought_morph`
+        // and the tank context (see `PaywallFeature.hasBoughtMorph` /
+        // `.tankContext`) - so those slices are ambient here. Cleared once per
+        // test, Swift Testing making a fresh instance for each, so neither the
+        // cohort flag every assertion below expects to be `false` nor the
+        // absent-tank payload they expect can be moved by leftover state.
         @Shared(.currentTank) var currentTank: Tank?
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
         $currentTank.withLock { $0 = nil }
         $galleryRecords.withLock { $0 = [] }
     }
+
+    private static let octopus = Species(
+        id: "octopus",
+        theme: .tropicalReef,
+        scientificName: "Octopus vulgaris",
+        conservationStatus: .leastConcern,
+        growthStages: [
+            GrowthStage(id: "paralarva", nameKey: "GrowthStage.Paralarva"),
+            GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
+            GrowthStage(id: "adult",     nameKey: "GrowthStage.Adult"),
+        ],
+        symbolPlaceholder: "circle.hexagongrid.fill"
+    )
+
+    private static let octopusTank = Tank(
+        id: UUID(uuidString: "00000000-0000-0000-0000-0000000000AB")!,
+        startedAt: Date(timeIntervalSince1970: 0),
+        tankStartStepsSnapshot: 0,
+        tankOrdinal: 3,
+        companionSpecies: octopus,
+        journeyID: "tropical-reef-swim",
+        companionName: "Octavia"
+    )
 
     private static let trialEntitlement = Entitlement(
         status: .trialActive(until: Date(timeIntervalSince1970: 1_800_000_000))
@@ -78,6 +103,11 @@ struct PaywallFeatureTests {
 
     // MARK: - onLoad → products + entitlement resolution
 
+    /// Also the absent-tank baseline for `paywall_viewed`: the suite clears
+    /// `currentTank`, so an exact payload match here is what pins the tank
+    /// context to absent-rather-than-blank when there is no tank - which is the
+    /// state onboarding's own placement fires in. A blank species id would show
+    /// up as its own species in a breakdown.
     @Test("onLoad loads prices and attributes the impression to its entry point",
           arguments: [PaywallEntryPoint.settingsSubscription, .onboardingCompleted, .tankCompleted])
     func onLoadLoadsPricesAndResolvesEntitlement(entryPoint: PaywallEntryPoint) async {
@@ -143,6 +173,103 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .screen(.paywall),
             .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("theme_locked"), .hasBoughtMorph: .bool(false)])),
+        ])
+    }
+
+    /// The impression says which tank the person was on, not just which surface
+    /// presented the sheet - so a paywall view can be grouped by how far into
+    /// the product they are, and joined to that tank's own lifecycle on
+    /// `tank_id`.
+    ///
+    /// Deliberately only those two. `theme` and `species_id` are spent on the
+    /// *gate* (see `lockedGateRidesTheFunnel`), so the tank's own copies would
+    /// contradict them on the one event that has both; they are a join away on
+    /// `tank_created`. No growth stage either: `Paywall` links no feature
+    /// target, so it cannot reach `ProgressionBudgets`.
+    @Test("paywall_viewed carries the tank in hand")
+    func paywallViewedCarriesTheTank() async {
+        @Shared(.currentTank) var currentTank: Tank?
+        $currentTank.withLock { $0 = Self.octopusTank }
+
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .galleryFreeCap)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) { $0.didLoad = true }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = SubscriptionProductInfo.mocksByPlan
+            $0.priceLoadState = .loaded
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.paywall),
+            .track(.init(id: .paywallViewed, properties: [
+                .tankId:         .string("00000000-0000-0000-0000-0000000000AB"),
+                .tankOrdinal:    .int(3),
+                .entryPoint:     .string("gallery_free_cap"),
+                .hasBoughtMorph: .bool(false),
+            ])),
+        ])
+    }
+
+    /// What gated the user, on every step of the funnel rather than the
+    /// impression alone - a gate on the view gives a count of views per biome
+    /// and no rate, and the locked-tap event that names the same biome and
+    /// creature fires milliseconds earlier on a different event that nothing
+    /// can stitch to this presentation, because analytics runs with person
+    /// profiles off.
+    ///
+    /// Both halves, on the one entry point that has both: the locked-biome cell
+    /// is gated by a creature, and its biome is read off that creature rather
+    /// than passed beside it. A theme-only gate carries just the theme, and the
+    /// six that gate on nothing themed carry neither - every other test in this
+    /// suite leaves both nil and asserts an exact payload, which is what pins
+    /// that half.
+    @Test("a gated entry point carries the gate on the whole funnel")
+    func lockedGateRidesTheFunnel() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .galleryLockedBiome,
+            lockedTheme: Self.octopus.theme,
+            lockedSpecies: Self.octopus
+        )) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) { $0.didLoad = true }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = SubscriptionProductInfo.mocksByPlan
+            $0.priceLoadState = .loaded
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+        await store.send(.planSelected(.lifetime)) { $0.selectedPlan = .lifetime }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.paywall),
+            .track(.init(id: .paywallViewed, properties: [
+                .entryPoint:     .string("gallery_locked_biome"),
+                .theme:          .string("tropical-reef"),
+                .speciesId:      .string("octopus"),
+                .hasBoughtMorph: .bool(false),
+            ])),
+            .track(.init(id: .paywallPlanSelected, properties: [
+                .plan:       .string("lifetime"),
+                .entryPoint: .string("gallery_locked_biome"),
+                .theme:      .string("tropical-reef"),
+                .speciesId:  .string("octopus"),
+            ])),
         ])
     }
 

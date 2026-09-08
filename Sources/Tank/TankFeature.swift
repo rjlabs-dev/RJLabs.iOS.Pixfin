@@ -2071,11 +2071,21 @@ extension TankFeature.State {
     /// Public entry point for the parent to open the paywall on this feature
     /// (e.g. when the pushed ThemePicker hits a locked theme). The paywall
     /// stays a sheet `@Presents`-style on this feature.
+    /// `lockedTheme` is the paid biome that gated the user, where one did - the
+    /// tapped theme card, or the theme of a tapped premium journey. It rides
+    /// every paywall event beside `entry_point`, which is what makes "which
+    /// biome sells" a breakdown rather than a cross-event join nobody can run.
+    /// `nil` for every entry point that is not gated by a theme.
     public mutating func presentPaywall(
         entryPoint: PaywallEntryPoint,
+        lockedTheme: SpeciesTheme? = nil,
         presentation: PaywallFeature.Presentation = .standard
     ) {
-        self.paywall = PaywallFeature.State(entryPoint: entryPoint, presentation: presentation)
+        self.paywall = PaywallFeature.State(
+            entryPoint: entryPoint,
+            lockedTheme: lockedTheme,
+            presentation: presentation
+        )
     }
 }
 

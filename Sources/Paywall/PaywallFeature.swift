@@ -84,6 +84,53 @@ public struct PaywallFeature {
             || galleryRecords.contains(where: \.everCarriedMorph)
     }
 
+    /// The tank in hand when the sheet opened, or nothing at all.
+    ///
+    /// The impression used to say only which surface presented it, so a paywall
+    /// view could not be read against the creature the person was raising, and
+    /// "does this convert better on someone's third tank than on their first"
+    /// had no column to group by. `tank_id` is what makes it joinable to that
+    /// tank's own lifecycle; `tank_ordinal` is the one that reads on its own,
+    /// because every lever the paywall has is keyed to it - the free gallery cap
+    /// bites at tank four, and the guided placements fire at completions 1, 3,
+    /// 6, 9.
+    ///
+    /// **Two properties, not the five `tank_created` carries, and the cut is the
+    /// point.** `theme` and `species_id` on a paywall event mean the biome and
+    /// the creature that *gated* the user (`State.attribution`), so the tank's
+    /// own copies cannot also live here: carrying both put
+    /// `theme: tropical-reef` beside `species_id: goldfish` on a single
+    /// locked-biome impression, which describes nothing that exists. The tank's
+    /// species, journey and theme are one join away on `tank_created`, keyed by
+    /// the `tank_id` below; the gate is not recoverable from anywhere, so the
+    /// gate is what the names are spent on.
+    ///
+    /// `journey_id` went with it rather than being renamed - it is recoverable
+    /// through the same join, and a paywall view has no journey of its own to
+    /// mean instead.
+    ///
+    /// No growth stage either. Deriving one needs `ProgressionBudgets` and the
+    /// hydration log, and `Paywall` links no feature target - which is the
+    /// thing that lets every surface in the app present it. `tank_id` reaches
+    /// the stage through `tank_viewed` instead.
+    ///
+    /// Read at event time rather than stored on `State`, exactly as
+    /// `hasBoughtMorph` above is and for the same reasons.
+    ///
+    /// Absent, never blank, when there is no tank: onboarding's placement has
+    /// none at all, and a zero ordinal would read as a tank that exists. Note
+    /// the new-tank flow has not created its tank yet, so on `theme_locked` and
+    /// `journey_locked` this is the tank just *finished* rather than the one
+    /// about to start - `entry_point` is what says which.
+    static func tankContext() -> [AnalyticsParameterId: AnalyticsValue] {
+        @Shared(.currentTank) var currentTank: Tank?
+        guard let tank = currentTank else { return [:] }
+        return [
+            .tankId:      .string(tank.id.uuidString),
+            .tankOrdinal: .int(tank.tankOrdinal),
+        ]
+    }
+
     public init() {}
 
     /// Tracks the StoreKit price fetch so the view can show a skeleton while
@@ -118,6 +165,50 @@ public struct PaywallFeature {
         /// Which surface opened this paywall. Set once at presentation and
         /// never mutated; every conversion event reads it.
         public let entryPoint: PaywallEntryPoint
+        /// The paid theme that gated this person, when one did. Set once at
+        /// presentation beside `entryPoint`, never mutated, and carried on every
+        /// event that carries the entry point.
+        ///
+        /// It is a *refinement of the attribution*, not a fact about the user's
+        /// tank: `entry_point` says which surface opened the sheet and this says
+        /// which locked biome behind it did the gating, so "does Satoyama sell
+        /// better than Deep Sea" is a breakdown rather than a cross-event join
+        /// nobody can run - analytics carries no person profiles, so
+        /// `theme_picker_locked` firing a moment earlier cannot be stitched to
+        /// this presentation.
+        ///
+        /// Four entry points have one and pass it: `themeLocked` (the tapped
+        /// card), `journeyLocked` (its journey's theme), `galleryLockedBiome`
+        /// (the tapped cell's biome) and `encyclopediaLocked` (the tapped
+        /// section). The other six are gated by nothing themed - the free
+        /// gallery cap, a stats card, Settings, onboarding, a completed tank,
+        /// the morph sheet - and leave it `nil`, which keeps the property absent
+        /// rather than blank on those events.
+        ///
+        /// **Adding a theme-gated entry point means passing this too.** It is
+        /// defaulted rather than required because six of the ten genuinely have
+        /// no theme and 79 construction sites would otherwise all have to write
+        /// `lockedTheme: nil`; the trade is that the compiler cannot catch an
+        /// eleventh that forgets.
+        public let lockedTheme: SpeciesTheme?
+        /// The creature that gated this person - the species cell they tapped
+        /// in a locked biome, and nothing else. **One** entry point has one:
+        /// `galleryLockedBiome`. Every other gate is a theme, a journey, a
+        /// creature count or a price, none of which names a species.
+        ///
+        /// Reported as `species_id`, and on a paywall event that means the
+        /// species that **gated** you rather than the one you are raising -
+        /// exactly as `theme` means the gating biome. That is why the tank
+        /// context stops at `tank_id` and `tank_ordinal`: carrying the tank's
+        /// own species under the same name put `theme: tropical-reef` beside
+        /// `species_id: goldfish` on one event, which is not a fact about
+        /// anything. The tank's species and journey are one join on `tank_id`
+        /// away, on `tank_created`.
+        ///
+        /// A whole `Species` rather than its id because that is what the caller
+        /// is holding, and because the sheet could reasonably grow to name the
+        /// creature it is withholding.
+        public let lockedSpecies: Species?
         /// See `Presentation`. Settings, onboarding and recurring tank prompts use `.guided`.
         public let presentation: Presentation
 
@@ -236,11 +327,15 @@ public struct PaywallFeature {
         /// a literal.
         public init(
             entryPoint: PaywallEntryPoint,
+            lockedTheme: SpeciesTheme? = nil,
+            lockedSpecies: Species? = nil,
             presentation: Presentation = .standard,
             speciesCount: Int = BundledSpeciesRepository.catalogCount
         ) {
             self.speciesCount = speciesCount
             self.entryPoint = entryPoint
+            self.lockedTheme = lockedTheme
+            self.lockedSpecies = lockedSpecies
             self.presentation = presentation
             self.selectedPlan = .yearly
             self.isLoading = false
@@ -251,6 +346,28 @@ public struct PaywallFeature {
             self.productInfos = [:]
             self.priceLoadState = .loading
             self.legalDocument = nil
+        }
+
+        /// **What gated this person**, and the only thing every funnel event is
+        /// split by: which surface opened the sheet, plus the paid biome and the
+        /// creature behind it where those exist.
+        ///
+        /// Every property here describes the *gate*, never the user's own tank -
+        /// which is what makes them readable together. Each is absent rather
+        /// than blank when this gate does not have one, so the six entry points
+        /// nothing themed gates do not grow a blank biome of their own in a
+        /// breakdown.
+        var attribution: [AnalyticsParameterId: AnalyticsValue] {
+            var properties: [AnalyticsParameterId: AnalyticsValue] = [
+                .entryPoint: .string(entryPoint.rawValue),
+            ]
+            if let lockedTheme {
+                properties[.theme] = .string(lockedTheme.analyticsName)
+            }
+            if let lockedSpecies {
+                properties[.speciesId] = .string(lockedSpecies.id)
+            }
+            return properties
         }
     }
 
@@ -510,18 +627,38 @@ public struct PaywallFeature {
             }
         }
         .analytics { state, action in
-            // Every funnel step carries it, not just the view: attribution is
-            // only useful if the impression AND the conversion can be split by
-            // the same key.
-            let entryPoint: AnalyticsValue = .string(state.entryPoint.rawValue)
+            // Every funnel step carries the attribution, not just the view: it
+            // is only useful if the impression AND the conversion can be split
+            // by the same key.
+            //
+            // Two properties, not one. `entry_point` is which surface opened the
+            // sheet; `theme` is which paid biome did the gating, present only on
+            // the four entry points that have one. The second is a refinement of
+            // the first and travels with it for the same reason - a theme on the
+            // impression alone would give a count of views per biome and no rate,
+            // and `theme_picker_locked` firing milliseconds earlier cannot be
+            // stitched to this presentation, because analytics runs with person
+            // profiles off.
+            let attribution = state.attribution
+            // Merged in rather than written at each site: `theme` is optional, so
+            // a dictionary literal cannot carry it conditionally. The event's own
+            // properties win a collision - nothing sets `theme` itself today, and
+            // if something ever does it means the event's own reading, not this.
+            func attributed(
+                _ properties: [AnalyticsParameterId: AnalyticsValue]
+            ) -> [AnalyticsParameterId: AnalyticsValue] {
+                properties.merging(attribution) { own, _ in own }
+            }
             switch action {
             // `$screen` alone carried no properties, so paywall traffic was a
-            // bare count with nothing to segment. This is the impression event.
-            // Deliberately just the entry point: `is_premium` and the selected
-            // plan are both still at their initial values on this pass (the
-            // entitlement fetch hasn't landed and the plan is the yearly
-            // default), so recording them here would only ever log the
-            // defaults.
+            // bare count with nothing to segment. This is the impression event:
+            // which surface presented it, which tank the person was on, and
+            // whether they have ever bought a morph.
+            //
+            // Deliberately NOT `is_premium` or the selected plan - both are
+            // still at their initial values on this pass (the entitlement fetch
+            // hasn't landed and the plan is the yearly default), so recording
+            // them here would only ever log the defaults.
             case .onLoad:
                 // Pre-base, so the flag still reads false on the delivery that counts and
                 // true on any duplicate - the same read `retryProductsTapped` below uses.
@@ -529,15 +666,11 @@ public struct PaywallFeature {
                 // funnel there is, and only on one of its entry points, which skews the
                 // comparison between them rather than merely inflating a total.
                 guard !state.didLoad else { return [] }
+                var properties = attributed(Self.tankContext())
+                properties[.hasBoughtMorph] = .bool(Self.hasBoughtMorph())
                 return [
                     .screen(.paywall),
-                    .track(.init(
-                        id: .paywallViewed,
-                        properties: [
-                            .entryPoint:      entryPoint,
-                            .hasBoughtMorph:  .bool(Self.hasBoughtMorph()),
-                        ]
-                    )),
+                    .track(.init(id: .paywallViewed, properties: properties)),
                 ]
 
             case let .productsResponse(.success(infos)):
@@ -561,29 +694,22 @@ public struct PaywallFeature {
             case let .planSelected(plan):
                 return [.track(.init(
                     id: .paywallPlanSelected,
-                    properties: [
-                        .plan:       .string(plan.rawValue),
-                        .entryPoint: entryPoint,
-                    ]
+                    properties: attributed([.plan: .string(plan.rawValue)])
                 ))]
 
             case .subscribeTapped:
                 guard !state.isLoading, !state.isRestoring else { return [] }
                 return [.track(.init(
                     id: .paywallSubscribeTapped,
-                    properties: [
-                        .plan:       .string(state.selectedPlan.rawValue),
-                        .entryPoint: entryPoint,
-                    ]
+                    properties: attributed([.plan: .string(state.selectedPlan.rawValue)])
                 ))]
 
             case let .purchaseComplete(.success(entitlement)):
-                var properties: [AnalyticsParameterId: AnalyticsValue] = [
-                    .plan:       .string(state.selectedPlan.rawValue),
+                var properties = attributed([
+                    .plan:           .string(state.selectedPlan.rawValue),
                     .isPremium:      .bool(entitlement.isPremium),
-                    .entryPoint:     entryPoint,
                     .hasBoughtMorph: .bool(Self.hasBoughtMorph()),
-                ]
+                ])
                 // Revenue rides along only when the price fetch landed. Purchase
                 // works independently of that fetch (it re-reads the product), so
                 // this really can be missing — and an absent property is far
@@ -612,10 +738,7 @@ public struct PaywallFeature {
                 // answer. Seen on a 2026-09-04 device log as a bare
                 // `paywall_purchase_cancelled { plan: lifetime }` between a subscribe tap
                 // and a dismissal that both named `encyclopedia_locked`.
-                var properties: [AnalyticsParameterId: AnalyticsValue] = [
-                    .plan:       .string(state.selectedPlan.rawValue),
-                    .entryPoint: entryPoint,
-                ]
+                var properties = attributed([.plan: .string(state.selectedPlan.rawValue)])
                 // `error_code` rides only the genuine failure, exactly as it does on the
                 // restore branch below and for the same reason: on a cancel or a deferral it
                 // could only repeat what the event id already says. Without it a purchase
@@ -632,10 +755,7 @@ public struct PaywallFeature {
                 if Self.offersRecovery(after: error, state: state) {
                     commands.append(.track(.init(
                         id: .paywallRecoveryShown,
-                        properties: [
-                            .plan:       .string(state.selectedPlan.rawValue),
-                            .entryPoint: entryPoint,
-                        ]
+                        properties: attributed([.plan: .string(state.selectedPlan.rawValue)])
                     )))
                 }
                 return commands
@@ -646,10 +766,7 @@ public struct PaywallFeature {
             case let .stepAppeared(step):
                 return [.track(.init(
                     id: .paywallStepViewed,
-                    properties: [
-                        .step:       .string(step.rawValue),
-                        .entryPoint: entryPoint,
-                    ]
+                    properties: attributed([.step: .string(step.rawValue)])
                 ))]
 
             // The plan carried is the one being taken, not the one cancelled from - the
@@ -661,10 +778,7 @@ public struct PaywallFeature {
                 guard state.showsRecovery else { return [] }
                 return [.track(.init(
                     id: .paywallRecoveryAccepted,
-                    properties: [
-                        .plan:       .string(SubscriptionPlan.monthly.rawValue),
-                        .entryPoint: entryPoint,
-                    ]
+                    properties: attributed([.plan: .string(SubscriptionPlan.monthly.rawValue)])
                 ))]
 
             // Restoring carries the entry point too, which completes the rule at the top of
@@ -681,13 +795,13 @@ public struct PaywallFeature {
                 guard !state.isLoading, !state.isRestoring else { return [] }
                 return [.track(.init(
                     id: .paywallRestoreTapped,
-                    properties: [.entryPoint: entryPoint]
+                    properties: attribution
                 ))]
 
             case let .restoreComplete(.success(entitlement)):
                 return [.track(.init(
                     id: entitlement.isPremium ? .paywallRestoreSucceeded : .paywallRestoreEmpty,
-                    properties: [.entryPoint: entryPoint]
+                    properties: attribution
                 ))]
 
             case let .restoreComplete(.failure(error)):
@@ -700,15 +814,14 @@ public struct PaywallFeature {
                 guard (error as? SubscriptionError) != .cancelled else {
                     return [.track(.init(
                         id: .paywallRestoreCancelled,
-                        properties: [.entryPoint: entryPoint]
+                        properties: attribution
                     ))]
                 }
                 return [.track(.init(
                     id: .paywallRestoreFailed,
-                    properties: [
-                        .entryPoint: entryPoint,
-                        .errorCode:  .string(SubscriptionError.analyticsCode(for: error)),
-                    ]
+                    properties: attributed([
+                        .errorCode: .string(SubscriptionError.analyticsCode(for: error)),
+                    ])
                 ))]
 
             case .termsTapped:
@@ -766,7 +879,7 @@ extension PaywallFeature {
     public static func dismissedCommand(state: State) -> AnalyticsCommand {
         .track(.init(
             id: .paywallDismissed,
-            properties: [.entryPoint: .string(state.entryPoint.rawValue)]
+            properties: state.attribution
         ))
     }
 }

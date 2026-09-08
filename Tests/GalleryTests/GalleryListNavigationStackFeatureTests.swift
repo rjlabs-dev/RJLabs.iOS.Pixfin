@@ -428,7 +428,10 @@ struct GalleryListNavigationStackFeatureTests {
     func requestPaywallFreeCap() async {
         let store = Self.makeStore()
 
-        await store.send(.gallery(.delegate(.requestPaywall(.galleryFreeCap)))) {
+        // No gating creature: the free cap is gated by a count of them rather
+        // than by any one, so neither the species nor the biome it would imply
+        // is carried - both stay absent rather than blank on that entry point.
+        await store.send(.gallery(.delegate(.requestPaywall(.galleryFreeCap, lockedSpecies: nil)))) {
             $0.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
         }
     }
@@ -439,8 +442,18 @@ struct GalleryListNavigationStackFeatureTests {
 
         // The stack must not assume one reason - the Gallery opens the paywall
         // for two, and conflating them would hide which of them converts.
-        await store.send(.gallery(.delegate(.requestPaywall(.galleryLockedBiome)))) {
-            $0.paywall = PaywallFeature.State(entryPoint: .galleryLockedBiome)
+        // The tapped creature rides the presentation, and the stack reads its
+        // biome off it rather than being handed a second value that could
+        // disagree.
+        await store.send(.gallery(.delegate(.requestPaywall(
+            .galleryLockedBiome,
+            lockedSpecies: Self.octopus
+        )))) {
+            $0.paywall = PaywallFeature.State(
+                entryPoint: .galleryLockedBiome,
+                lockedTheme: .tropicalReef,
+                lockedSpecies: Self.octopus
+            )
         }
     }
 
@@ -485,7 +498,12 @@ struct GalleryListNavigationStackFeatureTests {
 
         let id = store.state.path.ids[0]
         await store.send(.path(.element(id: id, action: .encyclopedia(.delegate(.subscribePromptTapped(.tropicalReef)))))) {
-            $0.paywall = PaywallFeature.State(entryPoint: .encyclopediaLocked)
+            // The locked section's theme, which this delegate always carried and
+            // the paywall used to drop.
+            $0.paywall = PaywallFeature.State(
+                entryPoint: .encyclopediaLocked,
+                lockedTheme: .tropicalReef
+            )
         }
     }
 
