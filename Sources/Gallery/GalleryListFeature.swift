@@ -73,27 +73,29 @@ public struct GalleryListFeature {
             records.sorted { $0.completedAt > $1.completedAt }
         }
 
-        /// Free-tier cap predicate: past 3 archived creatures AND not premium
-        /// AND something is actually withheld.
+        /// Free-tier cap predicate: past 3 archived creatures AND not premium.
         ///
-        /// That last conjunct exists for purchased morphs, which are kept
-        /// without spending a slot: a free user with four creatures of which one
-        /// was paid for has nothing veiled, and a tappable banner reading "4 of
-        /// 4 creatures kept" would be nonsense.
+        /// **A count, deliberately, and not `!lockedRecordIDs.isEmpty`.** The
+        /// shorter form looks equivalent and is not: a lapsed subscriber with
+        /// two creatures both in premium biomes has a non-empty
+        /// `lockedRecordIDs`, so it would switch a *cap* banner on for someone
+        /// the cap is not biting - reading "0 of 2 kept" when the biome gate is
+        /// what withheld them. The two withhold independently, and this
+        /// predicate answers for one of them.
         ///
-        /// **It has to be an added conjunct rather than a rewrite to
-        /// `!lockedRecordIDs.isEmpty` alone.** The shorter form looks equivalent
-        /// and is not: a lapsed subscriber with two creatures both in premium
-        /// biomes has a count of 2 and a non-empty `lockedRecordIDs`, so it
-        /// would switch a *cap* banner on for someone the cap is not biting -
-        /// reading "0 of 2 kept" when the biome gate is what withheld them.
-        /// Adding a conjunct can only ever turn the banner off. And it is a
-        /// no-op for everyone without a morph: with a count of 4 or more and at
-        /// most 3 kept, `lockedRecordIDs` is never empty.
+        /// **There used to be a third conjunct, `!lockedRecordIDs.isEmpty`, and
+        /// it is gone rather than kept as a guard.** It was added for purchased
+        /// morphs back when one was exempt from the cap and spent no kept slot,
+        /// so four creatures including a paid-for one had nothing veiled and a
+        /// banner reading "4 of 4 creatures kept" would have been nonsense. A
+        /// morph now wins a kept slot rather than adding one, so at most three
+        /// are ever kept and a roster past the limit always has at least one
+        /// locked record - the conjunct could not fire, and a condition that
+        /// cannot fire is one nobody can reason about correctly later. Dropping
+        /// it also stops this predicate building the locked set at all, which
+        /// `capStatus` then rebuilds a line later.
         var freeCapApplies: Bool {
-            !entitlement.isPremium
-                && sortedRecords.count > Self.freeCapLimit
-                && !lockedRecordIDs.isEmpty
+            !entitlement.isPremium && sortedRecords.count > Self.freeCapLimit
         }
 
         static let freeCapLimit: Int = 3

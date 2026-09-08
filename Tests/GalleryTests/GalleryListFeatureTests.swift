@@ -429,12 +429,18 @@ struct GalleryListFeatureTests {
 
     // MARK: - Purchased morphs and the free cap
 
-    /// A purchased colour morph is never withheld by the cap and never spends a
-    /// kept slot. Veiling a creature someone paid $0.99 to commission is a
-    /// rug-pull, and it would land around the fourth tank - weeks after the
-    /// purchase, which is the worst possible moment for it.
-    @Test("a purchased morph is kept and does not consume one of the three slots")
-    func purchasedMorphIsExemptFromTheCap() {
+    /// A purchased colour morph gets **first claim on a kept slot**, never a
+    /// fourth one. Veiling a creature someone paid $0.99 to commission is a
+    /// rug-pull that would land weeks after the purchase, so the morph is
+    /// preferred over a canonical creature - but the gallery still keeps
+    /// exactly three, because an exemption turned a stream of consumables into
+    /// unlimited gallery: the headline benefit of a $29.99/yr subscription, had
+    /// for a third of the price.
+    ///
+    /// The visible consequence, asserted below, is that the newest creature is
+    /// no longer always kept.
+    @Test("a purchased morph wins a kept slot rather than adding one")
+    func purchasedMorphWinsAKeptSlot() {
         var state = GalleryListFeature.State()
         var roster = Self.roster(count: 5)
         // The oldest record, so under the plain newest-three rule it would be
@@ -444,19 +450,20 @@ struct GalleryListFeatureTests {
         state.$entitlement.withLock { $0 = .notSubscribed }
 
         #expect(!state.lockedRecordIDs.contains(roster[0].id))
-        // And it did not cost a slot: the three newest canonical creatures are
-        // still kept alongside it, so four of five are readable.
-        let keptCanonical = state.sortedRecords.filter { $0.variantID == nil }.prefix(3)
-        #expect(keptCanonical.allSatisfy { !state.lockedRecordIDs.contains($0.id) })
-        #expect(state.lockedRecordIDs.count == 1)
+        // And it cost a slot: only the two newest canonical creatures are kept
+        // beside it, so the third-newest is veiled in the morph's favour.
+        let canonical = state.sortedRecords.filter { $0.variantID == nil }
+        #expect(canonical.prefix(2).allSatisfy { !state.lockedRecordIDs.contains($0.id) })
+        #expect(state.lockedRecordIDs.contains(canonical[2].id))
+        #expect(state.lockedRecordIDs.count == 2)
     }
 
-    /// The exemption follows the money, not the colour. A morph can be taken
-    /// back off mid-tank, so a creature can be archived canonical by someone who
-    /// paid $0.99 for it - and veiling that is the same rug-pull, one change of
-    /// mind further along.
-    @Test("a morph bought and then taken back off is still exempt from the cap")
-    func revertedMorphIsStillExemptFromTheCap() {
+    /// The claim follows the money, not the colour. A morph can be taken back
+    /// off mid-tank, so a creature can be archived canonical by someone who
+    /// paid $0.99 for it - and passing that over for a newer creature is the
+    /// same rug-pull, one change of mind further along.
+    @Test("a morph bought and then taken back off still wins a kept slot")
+    func revertedMorphStillWinsAKeptSlot() {
         var state = GalleryListFeature.State()
         var roster = Self.roster(count: 5)
         roster[0] = Self.purchased(roster[0], variantID: nil)
@@ -465,28 +472,28 @@ struct GalleryListFeatureTests {
 
         #expect(roster[0].variantID == nil, "it archived wearing nothing")
         #expect(!state.lockedRecordIDs.contains(roster[0].id))
-        #expect(state.lockedRecordIDs.count == 1, "and it cost no kept slot either")
+        #expect(state.lockedRecordIDs.count == 2, "and it spent a slot like any other kept creature")
     }
 
-    /// With four creatures of which one was bought, nothing is withheld - so a
-    /// tappable banner reading "4 of 4 creatures kept" would be nonsense.
-    @Test("the cap banner is hidden when a morph means nothing is actually withheld")
-    func capBannerHiddenWhenNothingIsWithheld() {
+    /// The same rule from the other side: $0.99 buys a place in the three, not
+    /// a fourth place. Four creatures still keep three however many of them
+    /// were paid for, and the banner still says so.
+    @Test("a purchased morph does not enlarge the free gallery")
+    func purchasedMorphDoesNotEnlargeTheFreeGallery() {
         var state = GalleryListFeature.State()
         var roster = Self.roster(count: 4)
         roster[0] = Self.purchased(roster[0], variantID: "shubunkin")
         state.records = roster
         state.$entitlement.withLock { $0 = .notSubscribed }
 
-        #expect(state.lockedRecordIDs.isEmpty)
-        #expect(!state.freeCapApplies)
-        #expect(state.capStatus == nil)
+        // The morph is kept, and the oldest canonical creature is what pays for
+        // it - not the morph's own owner, and not nobody.
+        #expect(!state.lockedRecordIDs.contains(roster[0].id))
+        #expect(state.lockedRecordIDs == [roster[1].id])
+        #expect(state.freeCapApplies)
+        #expect(state.capStatus == GalleryCapStatus(kept: 3, total: 4))
     }
 
-    /// The conjunct added for the case above must not switch a *cap* banner on
-    /// for someone the cap is not biting. A lapsed subscriber with two premium
-    /// creatures has a non-empty `lockedRecordIDs` and a count of two, and the
-    /// biome gate - not the cap - is what withheld them.
     @Test("a lapsed subscriber under the limit still sees no cap banner")
     func capBannerHiddenWhenOnlyTheBiomeGateWithholds() {
         var state = GalleryListFeature.State()
@@ -501,8 +508,9 @@ struct GalleryListFeatureTests {
         #expect(!state.freeCapApplies, "two creatures is under the cap; the biome gate did this")
     }
 
-    /// A morph is exempt from the **cap**, not from the **biome gate**. The two
-    /// withhold independently and must keep doing so.
+    /// A morph's claim is on a **cap** slot, and buys nothing at all against the
+    /// **biome gate**. The two withhold independently and must keep doing so -
+    /// paying $0.99 for a Deep Sea creature does not open Deep Sea.
     @Test("a purchased morph in a locked biome stays locked")
     func purchasedMorphStillObeysTheBiomeGate() {
         var state = GalleryListFeature.State()
