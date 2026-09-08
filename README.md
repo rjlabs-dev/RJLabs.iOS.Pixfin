@@ -2097,11 +2097,11 @@ Every creature image — growth-stage sprites, the hero card, and the (future) r
 - **Ids are frozen post-ship.** `Species.id` / `GrowthStage.id` are snapshotted by value into persisted `Tank` / `GalleryRecord`s and emitted as analytics parameter values, so they obey the same permanent-registry rule as `Journey.id` — never change an id once a species ships. The kebab spelling was finalized pre-launch so it never has to.
 - **Morph art is the one thing on disk that is a placeholder.** The fifteen colour morphs (Features §3.7.1) ship **85 imagesets** - a sprite per growth stage plus a hero, per morph - generated from each species' canonical art rather than drawn, by **`tools/generate_morph_placeholders.py`**. Each set ramps per stage, 0.15 at the first to 1.0 at the terminal one, so a morph is near-invisible on day one and unmistakable at maturity.
 
-  The generator is **tracked**, unlike the two ad-hoc rounds that preceded it, and the guppy is why: both of its original placeholders shipped **corrupt**, each with its caudal half replaced by magenta scanline garbage, and nothing catches that - `resolvesEveryStage` asks whether an imageset resolves, never whether it is right. All five of that species' sets were regenerated when the last three landed. Three things in it are worth not re-deriving. It **measures the caudal peduncle per sprite** (the narrowest column between 15% and 50% of the fish's length) rather than splitting at a fixed fraction, because a guppy's fan is a quarter of the newborn and a third of the mature. It drives tone from **V = max(r,g,b)**, never luma, which weights blue at 0.114 and took a saturated blue body near-black on the betta round. And it **authors in HSV but mixes in RGB**: interpolating a hue takes the shortest way round the wheel, and the shortest way from olive to blue runs through green, so a half-strength Japan Blue came out with a green band down it and a half-black-red grew a yellow seam where its red tail met its black body. They are real files that resolve, which is deliberate: `resolvesEveryStage` is what gates the offer, so placeholder art is what lets the whole purchase flow be exercised end to end before the drawn set exists. Replacing them is a pure asset commit, exactly as the original delivery would have been. The art contract they have to satisfy is in Features §3.7.1: identical body, fins, pose and on-screen size; **pigment and pattern only**; legible at ~40pt; and developing across the stages rather than switching on at the terminal one.
+  The generator is **tracked**, unlike the two ad-hoc rounds that preceded it, and the guppy is why: both of its original placeholders shipped **corrupt**, each with its caudal half replaced by magenta scanline garbage, and nothing catches that - `resolvesEveryStage` asks whether an imageset resolves, never whether it is right. All five of that species' sets were regenerated when the last three landed. Three things in it are worth not re-deriving. It **measures the caudal peduncle per sprite** (the narrowest column between 15% and 50% of the fish's length) rather than splitting at a fixed fraction, because a guppy's fan is a quarter of the newborn and a third of the mature. It drives tone from **V = max(r,g,b)**, never luma, which weights blue at 0.114 and took a saturated blue body near-black on the betta round. And it **authors in HSV but mixes in RGB**: interpolating a hue takes the shortest way round the wheel, and the shortest way from olive to blue runs through green, so a half-strength Japan Blue came out with a green band down it and a half-black-red grew a yellow seam where its red tail met its black body. They are real files that resolve, which is deliberate: `resolvesEveryStage` is what gates the offer, so placeholder art is what lets the whole purchase flow be exercised end to end before the drawn set exists. Replacing them is a pure asset commit, exactly as the original delivery would have been. The art contract they have to satisfy is in Features §3.7.1: identical body, fins, pose and on-screen size; **pigment and pattern only**; legible at ~40pt; and developing across the stages rather than switching on at the terminal one. **Drawing one is §5.3.3**, which takes a single `morph-id` and repaints that species' canonical sprites rather than redrawing them.
 - **Status: complete.** **All 32 species ship the full asset set** - a stage sprite per growth stage plus a `-hero` card in `CreatureArt`, and a `-photo` in `Encyclopedia`. That is 185 imagesets, every one of which resolves, and no shipped species renders a placeholder on any surface. *(This supersedes a long run of per-theme "art is outstanding" notes that stood here: Satoyama's 33 stage sprites, Amazon's 38, and the four later additions to Tropical Reef and Deep Sea have all landed, and the reasoning those notes carried is compressed into the two bullets below.)*
 - **The `symbolPlaceholder` fallback stays, and it is defensive again rather than load-bearing.** `Species.image(_:)` returns `nil` for an imageset that has not shipped and every call site falls back to the species' SF Symbol, so **a theme can ship playable before its art exists**. That is exactly what Satoyama and Amazon did, for weeks. Journey audio has the same property: a missing `<journeyID>.m4a` resolves to silence rather than crashing, so a theme can ship audible-later too. Keep both. The rule that travels with the field is **choose the symbol per silhouette, never `fish.fill` for everything**, which is what produced `tortoise.fill` for the pond turtle, `ladybug.fill` for the firefly, `ant.fill` for the two arthropods, `oval.fill` for the sea pig, `diamond.fill` for the ray and `bolt.fill` for the electric eel. A grey glyph that is at least the right *shape* reads as art in progress; a fish standing in for a frog reads as a bug.
 - **The two hand-kept "which species have art" lists are gone. Do not reintroduce them.** `MockGalleryRepository.unillustratedSpeciesIDs` (which fed an `illustratedSeed` filter meant to keep grey glyphs off marketing surfaces) and `CreatureSpriteResolutionTests.shippedSpeciesIDs` were both a hand-maintained mirror of the filesystem, and both drifted **in opposite directions at the same time**. The first still named eleven species as art-less that had shipped art, so the filter was quietly dropping *finished* creatures out of the dev gallery and the App Store deck, the precise opposite of its purpose. The second still named only 21, so the resolution suite had stopped checking a third of the catalog. Both tests now iterate the bundled catalog with **no allowlist at all**, which is the shape that cannot go stale. **The generalisable rule: never keep a hand-written list of what is on disk. Iterate the catalog and let the filesystem answer.**
-- **Generation pipeline:** stage sprites are produced via GPT Image 2 (see project memory `feedback_gpt_image_2_for_stage_sprites.md` — NOT the Flux/LoRA path), background-cleaned, and dropped into `…/Assets.xcassets/<id>/<id>-<token>.imageset/` under the exact contract name. No code change needed when assets land. **The full working prompt is §5.3.2** — it carries the dimensions, the compression pass and the paths, so drive a new species from that rather than from this paragraph.
+- **Generation pipeline:** stage sprites are produced via GPT Image 2 (see project memory `feedback_gpt_image_2_for_stage_sprites.md` — NOT the Flux/LoRA path), background-cleaned, and dropped into `…/Assets.xcassets/<id>/<id>-<token>.imageset/` under the exact contract name. No code change needed when assets land. **The full working prompt is §5.3.2** — it carries the dimensions, the compression pass and the paths, so drive a new species from that rather than from this paragraph. **A colour morph is §5.3.3 instead** - a different shape of job, because the anatomy is already settled and only the pigment is open.
 
 ### 5.3.2 Creature asset generation prompt
 
@@ -2424,6 +2424,261 @@ In the final response:
 - State that the Encyclopedia cross-check passed.
 - State that asset-catalog compilation passed.
 - Summarize the generation prompts and whether the built-in image workflow or a fallback was used.
+````
+
+### 5.3.3 Colour-morph asset generation prompt
+
+The prompt below generates the asset set for **one colour morph** (Features §3.7.1) - every lifecycle sprite, the hero, and the Encyclopedia photograph. It is the sibling of §5.3.2 and inherits that section's style rules, compression pass and validation shape; what follows records only where it deliberately departs. **Keep this section as the source of truth**, for the reason §5.3.2 gives about itself.
+
+**Scope: 15 morphs, one run each.** Goldfish and betta carry five growth stages, so seven assets per morph; the guppy is a livebearer with four, so six. **85 of the 100 overwrite the placeholders** `tools/generate_morph_placeholders.py` produced - the imagesets and their `Contents.json` already exist, so a sprite or hero is a PNG written in place. **The 15 photographs are new imagesets**; none has shipped, and `Species.encyclopediaPhotoImage(variant:)` deliberately does not fall back to the species photo, so until one lands the morph entry heads itself with the morph's own terminal-stage sprite.
+
+**The base image is the canonical sprite, and that inverts §5.3.2's whole shape.** The species prompt generates a photorealistic baseline and draws from it because *anatomy* is the open question. Here anatomy is settled by the canonical and the open question is *pigment*, so every stage is a **repaint** of `<species>-<stage>.png` rather than a fresh drawing, and the real-world reference is scoped to colour and pattern at that age. It is the same relationship the placeholder script already has to the art, done by hand instead of by hue rotation.
+
+**So a morph matches its canonical's exact pixel dimensions, not §5.3.2's 1024-1280 range.** The free species' canonical sprites run roughly 1360-1580 px on the long edge - pre-measurement files, per the note in §5.3.2 - and a morph that obeyed the cap while its canonical did not would be a different-sized fish that could no longer be compared pixel for pixel. **Do not normalise this back to the species rule.** If the canonical set is ever renormalised, the morphs follow it.
+
+**The `VariantRepository.swift` code comments are the drawing brief, and the prompt sends the generator there before the localized prose.** They are written to whoever draws the morph and carry directives that appear nowhere else: keep the butterfly's fin band opaque with a crisp boundary, keep the mustard gas fin border thin, leave the tuxedo's caudal alone or half-black-red collapses into it, keep the japan-blue demarcation sharp or the fish is the canonical one again. Several of them say so in those words.
+
+**Silhouette parity is checked with a number, because it is the one failure a morph can have that nothing else catches.** An alpha-mask IoU against the canonical at 0.99, with a deterministic fallback when a generative edit drifts: flatten the canonical over an opaque background so every pixel carries defined RGB, repaint that, then transplant the canonical's alpha, which makes parity exact by construction and cannot fringe. The check exists because **`resolvesEveryStage` asks whether an imageset resolves, never whether it is right** - which is how the guppy's first two placeholders shipped with their caudal half replaced by magenta scanline garbage. `bubble-eye` is the single exemption: its sacs *are* the variety, so they are meant to extend the silhouette, and it is checked by overlay instead.
+
+**Two checks are aimed at pairs rather than at the morph alone.** The terminal sprite is read at ~120 px against the canonical - roughly what the widget and the complication draw, which is the constraint every morph in the roster was selected over better-known alternatives to survive - and then against its four siblings, because four pairs on this roster are deliberate near-mirrors that each live on one specific difference holding (`tuxedo`/`japan-blue`, `tuxedo`/`half-black-red`, `red-koi`/`half-black-red`, `cambodian`/`mustard-gas`).
+
+Two things the species prompt has to worry about and this one does not: **all 105 morph strings already exist in all nine languages**, so there is no localization step; and both asset catalogs are `.process("Resources")` SPM resources, so a new photo imageset needs no Xcode or project-file work.
+
+````markdown
+Generate the complete colour-morph asset set for this project.
+
+MORPH: [morph-id]
+
+Workspace:
+- /Users/rokas/Projects/RJLabs.iOS.Pixfin
+
+Use the image-generation skill and complete the entire workflow without stopping after one stage. Do not ask me for the species, the growth stages, the filenames, or the asset dimensions when they can be discovered from the repository. Only ask if an unavoidable tool limitation blocks completion.
+
+Goal:
+- Generate every lifecycle sprite for this one morph.
+- Generate its hero asset.
+- Generate its photorealistic Encyclopedia asset.
+- Do not commit unless I request it separately.
+
+One morph per run. Do not process the species' other morphs.
+
+1. Discover the morph configuration
+
+Find the morph in the repository and determine:
+
+- Its species, from the `CreatureVariant(id: "<morph-id>", speciesID: ...)` entry in `Sources/AppDependencies/VariantRepository.swift`.
+- That species' complete ordered growth-stage list, from `Sources/AppDependencies/SpeciesRepository.swift`. Read it; do not assume. Goldfish and betta run hatchling, fry, juvenile, sub-adult, mature. Guppy is a livebearer and runs newborn, juvenile, sub-adult, mature.
+- Its scientific name and the existing canonical art for the species.
+- The exact `Contents.json` structure used by the neighbouring imagesets.
+
+Asset locations:
+
+- Stage sprites and hero:
+  `Packages/CreatureArt/Sources/CreatureArt/Resources/Assets.xcassets/<species-id>/<species-id>-<morph-id>-<stage-id>.imageset/`
+  `Packages/CreatureArt/Sources/CreatureArt/Resources/Assets.xcassets/<species-id>/<species-id>-<morph-id>-hero.imageset/`
+
+- Photorealistic Encyclopedia image:
+  `Sources/Encyclopedia/Resources/Assets.xcassets/<species-id>-<morph-id>-photo.imageset/`
+
+The morph id is an infix, and the species id and stage id are used verbatim. `goldfish-shubunkin-mature`, `betta-butterfly-hero`, `guppy-tuxedo-newborn`.
+
+Two things about what is already on disk:
+
+- **Every stage imageset and the hero imageset already exist**, holding a machine-generated placeholder produced by `tools/generate_morph_placeholders.py`. Overwrite the PNG in place, keeping the same filename and leaving its `Contents.json` untouched. **Ignore the placeholder as reference material entirely** - it is a mechanical recolour of the canonical, not a drawing of the variety, and treating it as a guide would reproduce its mistakes.
+- **The photo imageset does not exist.** Create it and its `Contents.json`, following a neighbouring `<species-id>-photo.imageset`.
+
+Both asset catalogs are `.process("Resources")` SPM resources, so a new imageset is picked up automatically. There is no Xcode or project-file step.
+
+The morph's localized strings already exist in all nine languages. Do not add any.
+
+Preserve unrelated user changes.
+
+2. Read the morph's brief before generating anything
+
+Two sources, and both matter.
+
+**The code comment above the morph's `CreatureVariant` entry in `VariantRepository.swift`.** This is written to whoever draws the morph and carries directives that appear nowhere else: which features are the variety and which are forbidden, what fails at thumbnail size, and which sibling morph it must not be confused with. Read it as a drawing brief, because that is what it is. Examples of the kind of instruction it holds: keep the butterfly's fin band opaque with a crisp boundary, keep the mustard gas fin border thin, leave the tuxedo's caudal fin alone, keep the japan-blue demarcation sharp.
+
+**The `Morph.<morph-id>.*` English strings in `Sources/SharedUI/Resources/Localizable.xcstrings`.** Seven keys: `Name`, `Origin`, `Blurb`, `Description`, `Fact1`, `Fact2`, `Fact3`. `Blurb` is the one-line statement of what it looks like. `Description` is two paragraphs and usually says how the colouring is produced and how it develops with age. The facts often carry a developmental detail that decides the stage ramp.
+
+Build an internal checklist from both: which fields of colour sit where, how sharp each boundary is, which fins are affected, and at what age each element arrives.
+
+**The brief is the source of truth.** If a generated sprite contradicts it, fix the sprite. Do not rewrite the brief to accommodate an incorrect generated image unless I explicitly request a content change.
+
+3. The morph contract
+
+A morph is one real, named cultivated variety of the species. Three rules govern every sprite, and they are not stylistic preferences.
+
+**Pigment and pattern only.** A morph shares its species' body, fins, pose and on-screen size exactly. Only its colouring differs. The app reads the creature's growth stage from its *form* at a constant size, so a silhouette that changed with the morph would corrupt the one signal the sprite carries. This rules out finnage, body shape and eye structure even when the real-world variety is defined by them. A Black Moor is a telescope-eyed, egg-bodied, double-tailed fish and the sprite draws none of that: it draws the black, on the shipped single-tail body.
+
+**One deliberate exception: `bubble-eye`.** Its variety is two fluid-filled sacs under the eyes and nothing else - bubble eyes are bred in every colour there is, so there is no colouring that identifies one. It ships on an explicit product call rather than on the rule above. Draw the sacs. Decide how much of the silhouette they carry, knowing that the further that goes the more of the growth-stage signal it spends, and change nothing else about the fish.
+
+**The morph develops across the stages.** Near-indistinguishable from the canonical at the first stage, unmistakable at the terminal one. This is biologically true - a goldfish hatches bronze and turns, a tuxedo guppy carries little more than a smudge when young, a betta hatches with almost no finnage for a fin band to sit on - and it makes the purchase a slow reveal rather than an instant swap. Read the morph's own `Description` and facts for how its particular variety arrives; several state it outright.
+
+The corollary is that the first-stage sprite is very nearly the canonical first-stage sprite. That is correct, not a failure.
+
+**Legibility at small size is a hard constraint, not a nicety.** The widget and the watch complication draw a creature at roughly 40 pt. Every morph in this catalog was chosen over better-known alternatives because it survives that. Prefer large fields of flat colour and crisp boundaries; fine barring, soft gradients and low-contrast detail turn to mush.
+
+4. Generate every lifecycle sprite
+
+Process every growth stage in order. Do not stop after the first successful stage.
+
+For each stage:
+
+A. Establish what the variety actually looks like at that age
+
+Generate or reason from a scientifically credible photographic reference of that named variety at that developmental stage. The anatomy is already settled by the canonical sprite, so this reference is about **colour and pattern only**: which pigment is present, where the boundaries fall, how far the pattern has developed at that age.
+
+Where the variety's development at a given age is undocumented, follow the `Description` and the facts, and interpolate the ramp smoothly between the canonical-looking first stage and the fully expressed terminal one.
+
+B. Repaint the canonical sprite
+
+The base image is the canonical stage sprite:
+`Packages/CreatureArt/Sources/CreatureArt/Resources/Assets.xcassets/<species-id>/<species-id>-<stage-id>.png`
+
+Repaint it. Do not redraw it. The instruction to the model is a recolour: keep the outline, the pose, the fin shapes, the eye position and the framing exactly as they are, and change only the colours and markings on the body and fins.
+
+Style, inherited unchanged from the canonical set:
+
+- Smooth vector-gradient cartoon on a fully transparent background.
+- No outline or contour stroke. Form is defined by the silhouette, the internal colour shapes and smooth shading.
+- Shade through hue rotation rather than neutral darkening: shadows move toward the deeper, more saturated end of the colour, highlights toward a pale warm desaturated tint. Avoid muddy grey or brown shading. Genuine dark markings are allowed where the variety has them.
+- One soft light source from above and slightly in front, matching the canonical.
+- Scales, rays and skin structure stay as restrained low-contrast tonal detail following the body's curvature.
+- The eye keeps its canonical size, shape and position. A morph may change iris or eye colour where the variety genuinely does - an albino's eyes are red - and may change nothing else about it.
+
+Do not draw an outline, a cast shadow, water, scenery, props, photorealistic texture, a 3D-rendered look, a mascot expression, enlarged eyes, or any text, logo, border or watermark.
+
+If the variety involves metallic, nacreous or iridescent scales, render that as a deeper and more layered version of the colour rather than as specular highlights or a chrome effect - it must still read as flat cartoon shading.
+
+C. Prepare the sprite for the catalog
+
+Each final sprite must be:
+
+- PNG, real transparency, straight (non-premultiplied) alpha.
+- **Exactly the same pixel dimensions as the canonical sprite it was painted from.** Not the 1024-1280 range in the species prompt: a morph has to be silhouette-identical to its canonical, and matching dimensions is what makes that checkable pixel for pixel. The canonical free-species sprites run roughly 1360-1580 px on the long edge, from before that range was measured. If the canonical set is ever renormalised, the morphs follow it.
+- Free from chroma-key halos and coloured edge fringes.
+- Compressed with the same two-step pass the shipped catalog uses:
+
+```
+pngquant --quality 85-100 --skip-if-larger --force --ext .png <file>
+oxipng -o max --strip safe <file>
+```
+
+Both are Homebrew formulae (`brew install pngquant oxipng`). `pngquant` is the step that matters: Xcode decodes and re-encodes every image, so a lossless-only pass leaves the compiled `Assets.car` byte-identical. `--skip-if-larger` will decline a gradient-heavy sprite it cannot palettize at the quality floor; that is correct, leave it RGBA and do not lower the floor to force it.
+
+- Named `<species-id>-<morph-id>-<stage-id>.png` and written over the existing placeholder.
+
+D. Verify silhouette parity
+
+Run this on every stage before moving on:
+
+```
+python3 - <<'PY'
+from PIL import Image, ImageChops
+canon = "Packages/CreatureArt/Sources/CreatureArt/Resources/Assets.xcassets/<species>/<species>-<stage>.imageset/<species>-<stage>.png"
+morph = "Packages/CreatureArt/Sources/CreatureArt/Resources/Assets.xcassets/<species>/<species>-<morph>-<stage>.imageset/<species>-<morph>-<stage>.png"
+c = Image.open(canon).convert("RGBA"); m = Image.open(morph).convert("RGBA")
+assert c.size == m.size, f"size mismatch {c.size} vs {m.size}"
+b = lambda im: im.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
+a1, a2 = b(c), b(m)
+i = ImageChops.darker(a1, a2).histogram()[255]
+u = ImageChops.lighter(a1, a2).histogram()[255]
+print(f"IoU {i/u:.4f}")
+PY
+```
+
+- **0.99 or above passes.**
+- **Below 0.99 means the model redrew the fish rather than repainting it.** Do not nudge it. Use the deterministic route instead: flatten the canonical over an opaque background so every pixel carries defined RGB, repaint that, then transplant the canonical's alpha channel onto the result (`out.putalpha(canon.getchannel("A"))`). That makes parity exact by construction and cannot fringe, because the RGB is defined everywhere the new alpha is opaque.
+
+**`bubble-eye` is exempt**, since its sacs are meant to extend the silhouette. Check it by overlaying against the canonical by eye instead: the body, fins, pose and overall size must be unchanged, and the sacs must be the only addition.
+
+5. Check the ramp and the small-size read
+
+With every stage sprite in place:
+
+- View them together in stage order. The morph must arrive gradually and plausibly, in the way this particular variety actually arrives. Nothing should switch on between two stages.
+- Confirm the first stage is very nearly the canonical first stage, and that the terminal stage is unmistakable.
+- Confirm nothing in the silhouette changed anywhere along the ladder.
+- Downscale the terminal sprite to about 120 px on the long edge - roughly what the widget and the complication draw - and put it beside the canonical terminal sprite at the same size. The two must still be plainly different fish. If they are not, the morph has failed the constraint it was selected for.
+- Put it beside the species' other morph sprites at that same small size. Each of a species' five morphs must be distinguishable from all four of its siblings, not merely from the canonical. Several pairs in this catalog are deliberate near-mirrors and rely on one specific difference holding - check the brief for which.
+
+If anything contradicts the brief or breaks the ramp, regenerate or edit the sprite.
+
+6. Generate the hero asset
+
+Inspect the species' canonical hero:
+`Packages/CreatureArt/Sources/CreatureArt/Resources/Assets.xcassets/<species-id>/<species-id>-hero.imageset/<species-id>-hero.png`
+
+The hero is dramatically simpler than the lifecycle sprites - broad smooth shapes, a very small palette, mostly flat fills, no micro-texture, no fine markings, strong silhouette at thumbnail size. It is drawn to read in a 56 pt circle on the tank's morph button and in a 36 pt disc on a roster row, so it is the one asset whose entire job is to be recognised as a colour at very small size.
+
+Repaint the canonical hero the same way the stage sprites were repainted, applying the morph at **full strength** - the hero carries no stage and is always the fully expressed variety. Keep the pose, the silhouette, the padding and the simplification exactly. Retain only the variety's large defining fields of colour; do not add detail the canonical hero does not have.
+
+Final hero requirements:
+
+- Transparent PNG, 512 x 512, matching the canonical hero exactly.
+- Same compression pass as section 4C.
+- Silhouette parity checked the same way as section 4D.
+- Named `<species-id>-<morph-id>-hero.png`, written over the existing placeholder.
+
+7. Generate the photorealistic Encyclopedia asset
+
+Generate one real-world photograph of **this named variety** - not the species. A Shubunkin goldfish, a Marble betta, a Half Black Red guppy. Getting the variety right is the whole point of the asset: the app deliberately refuses to fall back to the species photograph here, because a picture of a different variety contradicts the page it heads.
+
+The image must be:
+
+- Genuinely photorealistic photography, scientifically credible, one clearly identifiable adult animal.
+- Correct for the variety: the right pattern, the right colour fields, the right boundaries, and the finnage and body shape the real variety has (unlike the sprite, the photograph is under no silhouette constraint - a photographed Black Moor really does have telescope eyes and a double tail).
+- Shown in an appropriate context. These are cultivated ornamental varieties, so a planted aquarium, a show tank or a clean studio tank is the right setting - this is a deliberate departure from the wild-habitat rule that governs species photographs.
+- Prominent enough to work as an edge-to-edge header, fully visible, without cutting off defining anatomy.
+- Naturally lit, with realistic optical depth and texture.
+- Free from text, logos, borders and watermarks. Not an illustration, painting, plastic model or 3D render.
+
+Final photo requirements:
+
+- JPEG, never PNG. RGB with no alpha channel.
+- 4:3 landscape, 1448 x 1086 pixels, progressive, approximately quality 88.
+- Named `<species-id>-<morph-id>-photo.jpg`.
+
+Save it in `Sources/Encyclopedia/Resources/Assets.xcassets/<species-id>-<morph-id>-photo.imageset/` and create the project-standard `Contents.json`.
+
+8. Final validation
+
+Before finishing:
+
+- Visually inspect every generated asset.
+- Confirm every growth stage has a sprite, plus the hero and the photo.
+- Confirm the stage sprites and hero overwrote the placeholders in place, with their `Contents.json` files unchanged, and that the new photo imageset's `Contents.json` matches its neighbours.
+- Confirm every sprite and the hero have working transparency and transparent corners.
+- Confirm every sprite matches its canonical's exact dimensions, and that the hero is 512 x 512.
+- Confirm the silhouette parity check passes for every stage and the hero (`bubble-eye` excepted, checked by overlay).
+- Confirm each PNG is either colour type 3 (palette, the normal result) or colour type 6 (RGBA, meaning `pngquant` correctly declined it). Read this from the IHDR rather than trusting the tool's output.
+- Confirm the Encyclopedia image is a progressive RGB JPEG at 1448 x 1086.
+- Check for chroma-key halos, clipped anatomy, malformed eyes and markings that contradict the brief.
+- Run `git diff --check`.
+- Compile both affected asset catalogs with `xcrun actool` for iPhone and iPad and report the resulting `Assets.car` size:
+
+```
+xcrun actool --output-format human-readable-text --notices --warnings \
+  --target-device iphone --target-device ipad --minimum-deployment-target 26.0 \
+  --platform iphoneos --compile <outdir> \
+  Packages/CreatureArt/Sources/CreatureArt/Resources/Assets.xcassets
+```
+
+- Do not commit unless separately requested.
+
+Continue iterating until every validation passes. Do not report partial completion as finished.
+
+In the final response:
+
+- Show the hero, the terminal-stage sprite and the photorealistic image.
+- Show the full stage ladder in order.
+- List every written asset path.
+- Report dimensions, colour type and file sizes.
+- Report the silhouette-parity IoU per stage.
+- State that the brief cross-check passed and that the small-size read against the canonical and the sibling morphs passed.
+- State that asset-catalog compilation passed.
+- Summarize the generation prompts used and whether the built-in image workflow or a fallback was used.
 ````
 
 ### 5.4 If we outgrow file-based storage
