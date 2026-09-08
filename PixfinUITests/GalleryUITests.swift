@@ -9,14 +9,14 @@ import XCTest
 /// launch, so "no cells" is never a valid state and positional selection is meaningless - cells
 /// are addressed by `Species.id` (`Gallery.cell(_:)` / `Gallery.lockedCell(_:)`).
 ///
-/// DEBUG launches seed all 32 species across 44 records, so the default launch lands on a
+/// DEBUG launches seed all 32 species across 45 records, so the default launch lands on a
 /// populated, free-tier gallery: Freshwater's three cells are collected and reachable, the four
 /// premium biomes are locked, and the roster is past the 3-creature cap so the banner shows.
 /// `premium: true` unlocks every biome; `emptyGallery: true` leaves every cell un-raised.
 ///
 /// **Every collected cell routes to the per-species roster**, however many creatures it holds,
 /// and the creature's entry is one row further in. **Seven species are raised more than once** -
-/// goldfish 5, clownfish and koi 3, and betta, seahorse, jellyfish and angelfish 2 apiece - so
+/// goldfish 5, betta, clownfish and koi 3, and seahorse, jellyfish and angelfish 2 apiece - so
 /// those are the cells whose roster holds a choice. Guppy is the single-record cell these tests
 /// reach for; betta was, until the seed's repeat-raisings block gave it a second creature.
 /// Re-check that block before picking a species for a single- or multi-record path.
@@ -39,9 +39,9 @@ final class GalleryUITests: PixfinUITestCase {
     /// species with five. It used to skip straight to the entry, which made two identical-looking
     /// cells behave differently and hid the "Raised 1 time" header. Guppy, because it is the
     /// Freshwater species the seed raises exactly once - goldfish is there five times and betta
-    /// twice.
+    /// three times.
     ///
-    /// Premium, because the seed is 44 records and a free user keeps 3: Pip the guppy is 197 days
+    /// Premium, because the seed is 45 records and a free user keeps 3: Pip the guppy is 197 days
     /// back, well past the cap, so on the free tier that one row would arrive veiled and this
     /// would be testing the cap rather than the navigation.
     func testSingleCreatureCellOpensRosterThenEntry() {

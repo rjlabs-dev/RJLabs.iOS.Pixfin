@@ -488,16 +488,16 @@
         "de": {
           "variations": {
             "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Noch nicht großgezogen · %lld Wachstumsstadien"
-                }
-              },
               "one": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Noch nicht großgezogen · %lld Wachstumsstadium"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Noch nicht großgezogen · %lld Wachstumsstadien"
                 }
               }
             }
@@ -506,16 +506,16 @@
         "en": {
           "variations": {
             "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Not raised yet · %lld growth stages"
-                }
-              },
               "one": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Not raised yet · %lld growth stage"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Not raised yet · %lld growth stages"
                 }
               }
             }
@@ -524,16 +524,16 @@
         "es": {
           "variations": {
             "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Aún sin criar · %lld etapas de crecimiento"
-                }
-              },
               "one": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Aún sin criar · %lld etapa de crecimiento"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Aún sin criar · %lld etapas de crecimiento"
                 }
               }
             }
@@ -542,16 +542,16 @@
         "fr": {
           "variations": {
             "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Espèce pas encore élevée · %lld stades de croissance"
-                }
-              },
               "one": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Espèce pas encore élevée · %lld stade de croissance"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Espèce pas encore élevée · %lld stades de croissance"
                 }
               }
             }
@@ -560,16 +560,16 @@
         "it": {
           "variations": {
             "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Specie non ancora allevata · %lld fasi di crescita"
-                }
-              },
               "one": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Specie non ancora allevata · %lld fase di crescita"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Specie non ancora allevata · %lld fasi di crescita"
                 }
               }
             }
@@ -590,16 +590,16 @@
         "pt": {
           "variations": {
             "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Espécie ainda não criada · %lld fases de crescimento"
-                }
-              },
               "one": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Espécie ainda não criada · %lld fase de crescimento"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Espécie ainda não criada · %lld fases de crescimento"
                 }
               }
             }
@@ -638,13 +638,13 @@
         "de": {
           "variations": {
             "plural": {
-              "other": {
+              "one": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Mal großgezogen"
                 }
               },
-              "one": {
+              "other": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "%lld Mal großgezogen"
@@ -656,16 +656,16 @@
         "en": {
           "variations": {
             "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Raised %lld times"
-                }
-              },
               "one": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Raised %lld time"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Raised %lld times"
                 }
               }
             }
@@ -674,16 +674,16 @@
         "es": {
           "variations": {
             "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Especie criada %lld veces"
-                }
-              },
               "one": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Especie criada %lld vez"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Especie criada %lld veces"
                 }
               }
             }
@@ -692,13 +692,13 @@
         "fr": {
           "variations": {
             "plural": {
-              "other": {
+              "one": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Espèce élevée %lld fois"
                 }
               },
-              "one": {
+              "other": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Espèce élevée %lld fois"
@@ -710,16 +710,16 @@
         "it": {
           "variations": {
             "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Specie allevata %lld volte"
-                }
-              },
               "one": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Specie allevata %lld volta"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Specie allevata %lld volte"
                 }
               }
             }
@@ -740,16 +740,16 @@
         "pt": {
           "variations": {
             "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Espécie criada %lld vezes"
-                }
-              },
               "one": {
                 "stringUnit": {
                   "state": "translated",
                   "value": "Espécie criada %lld vez"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Espécie criada %lld vezes"
                 }
               }
             }
@@ -3158,7 +3158,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它們的生物螢光誘餌，由寄居在肉質球體內的共生細菌供能。"
+            "value": "牠們的生物螢光誘餌，由寄居在肉質球體內的共生細菌供能。"
           }
         }
       }
@@ -4260,7 +4260,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solitaire et territorial ; les mâles défendent leur coin et se dressent face au moindre rival."
+            "value": "Solitaire et territorial ; les mâles défendent leur coin et déploient leurs opercules face au moindre rival."
           }
         },
         "it": {
@@ -4302,55 +4302,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der wissenschaftlich als Betta splendens bezeichnete Siamesische Kampffisch wird für die wehenden Flossen und satten Farben der Männchen geschätzt, die von Rot über Blau und Türkis bis zu metallischem Kupfer reichen. Männchen sind ausgeprägt territorial – zwei von ihnen spreizen beim Anblick des anderen die Kiemendeckel und gehen aufeinander los –, woher der Name und eine lange Tradition südostasiatischer Fischkämpfe rühren.\n\nGenerationen gezielter Zucht haben zahlreiche Flossenformen hervorgebracht, vom breiten Halfmoon über den zackigen Crowntail bis zum lang herabhängenden Veiltail. Männchen bauen schwimmende „Schaumnester“ aus speichelumhüllten Luftblasen für ihre Eier; die meisten gehaltenen Kampffische werden zwei bis vier Jahre alt."
+            "value": "Der wissenschaftlich als Betta splendens bezeichnete Siamesische Kampffisch wird für die wehenden Flossen und satten Farben der Männchen geschätzt, die von Rot über Blau und Türkis bis zu metallischem Kupfer reichen. Männchen sind ausgeprägt territorial – zwei von ihnen spreizen beim Anblick des anderen die Kiemendeckel und gehen aufeinander los –, woher der Name und eine lange Tradition südostasiatischer Fischkämpfe rühren.\n\nGenerationen gezielter Zucht haben zahlreiche Flossenformen hervorgebracht, vom breiten Halfmoon über den zackigen Crowntail bis zum lang herabhängenden Veiltail. Farbe und Zeichnung wurden ebenso gezielt gezüchtet und tragen eigene Namen: Ein Kampffisch kann von Cremeweiß bis fast Schwarz alles sein, einfarbig, gebändert oder gefleckt. Männchen bauen schwimmende „Schaumnester“ aus speichelumhüllten Luftblasen für ihre Eier; die meisten gehaltenen Kampffische werden zwei bis vier Jahre alt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Known scientifically as Betta splendens, the Siamese fighting fish is prized for the male's billowing fins and saturated colors, which range across red, blue, turquoise, and metallic copper. Males are intensely territorial - two will flare their gills and spar on sight - which is how the fish earned both its common name and a long history in Southeast Asian fish-fighting traditions.\n\nGenerations of selective breeding have produced an array of tail types, from the broad halfmoon to the spiky crowntail and the trailing veiltail. Males build floating \"bubble nests\" of saliva-coated air pockets to hold their eggs, and most kept bettas live two to four years."
+            "value": "Known scientifically as Betta splendens, the Siamese fighting fish is prized for the male's billowing fins and saturated colors, which range across red, blue, turquoise, and metallic copper. Males are intensely territorial - two will flare their gills and spar on sight - which is how the fish earned both its common name and a long history in Southeast Asian fish-fighting traditions.\n\nGenerations of selective breeding have produced an array of tail types, from the broad halfmoon to the spiky crowntail and the trailing veiltail. Color and pattern were bred just as hard and carry names of their own: a betta may be anything from cream to near-black, and plain, banded or patched. Males build floating \"bubble nests\" of saliva-coated air pockets to hold their eggs, and most kept bettas live two to four years."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conocido científicamente como Betta splendens, el pez luchador de Siam destaca por las amplias aletas del macho y sus colores saturados, que van del rojo al azul, el turquesa y el cobre metálico. Los machos son intensamente territoriales (dos de ellos despliegan las branquias y se enfrentan nada más verse), y de ahí vienen tanto su nombre común como una larga tradición de peleas de peces en el Sudeste Asiático.\n\nGeneraciones de cría selectiva han producido multitud de tipos de cola, desde la amplia media luna hasta la puntiaguda corona y la cola de velo. Los machos construyen «nidos de burbujas» flotantes, hechos de bolsas de aire recubiertas de saliva, donde depositan los huevos, y la mayoría de los bettas en cautividad viven entre dos y cuatro años."
+            "value": "Conocido científicamente como Betta splendens, el pez luchador de Siam destaca por las amplias aletas del macho y sus colores saturados, que van del rojo al azul, el turquesa y el cobre metálico. Los machos son intensamente territoriales (dos de ellos despliegan las branquias y se enfrentan nada más verse), y de ahí vienen tanto su nombre común como una larga tradición de peleas de peces en el sudeste asiático.\n\nGeneraciones de cría selectiva han producido multitud de tipos de cola, desde la amplia media luna hasta la puntiaguda corona y la cola de velo. El color y el patrón se criaron con el mismo empeño y tienen nombres propios: un betta puede ser cualquier cosa entre el crema y el casi negro, y liso, con banda o moteado. Los machos construyen «nidos de burbujas» flotantes, hechos de bolsas de aire recubiertas de saliva, donde depositan los huevos, y la mayoría de los bettas en cautividad viven entre dos y cuatro años."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scientifiquement connu sous le nom de Betta splendens, le combattant du Siam est prisé pour les nageoires flottantes du mâle et ses couleurs saturées, du rouge au bleu en passant par le turquoise et le cuivre métallisé. Les mâles sont farouchement territoriaux - deux d’entre eux déploient leurs opercules et s’affrontent à vue - ce qui a valu à ce poisson son nom commun et une longue histoire dans les traditions de combats de poissons d’Asie du Sud-Est.\n\nDes générations de sélection ont produit toute une gamme de formes de nageoire caudale, du large halfmoon au crowntail hérissé en passant par le voile traînant. Les mâles construisent des « nids de bulles » flottants faits de poches d’air enrobées de salive pour y déposer leurs œufs, et la plupart des bettas maintenus en aquarium vivent de deux à quatre ans."
+            "value": "Scientifiquement connu sous le nom de Betta splendens, le combattant du Siam est prisé pour les nageoires flottantes du mâle et ses couleurs saturées, du rouge au bleu en passant par le turquoise et le cuivre métallisé. Les mâles sont farouchement territoriaux - deux d’entre eux déploient leurs opercules et s’affrontent à vue - ce qui a valu à ce poisson son nom commun et une longue histoire dans les traditions de combats de poissons d’Asie du Sud-Est.\n\nDes générations de sélection ont produit toute une gamme de formes de nageoire caudale, du large halfmoon au crowntail hérissé en passant par le voile traînant. La couleur et le motif ont été travaillés tout autant et portent leurs propres noms : un betta peut aller du crème au presque noir, uni, bordé ou tacheté. Les mâles construisent des « nids de bulles » flottants faits de poches d’air enrobées de salive pour y déposer leurs œufs, et la plupart des bettas maintenus en aquarium vivent de deux à quatre ans."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noto scientificamente come Betta splendens, il pesce combattente del Siam è apprezzato per le ampie pinne del maschio e per i colori saturi, che spaziano dal rosso al blu, al turchese e al rame metallico. I maschi sono intensamente territoriali (due di loro aprono gli opercoli e si affrontano a vista) ed è da qui che vengono sia il nome comune sia una lunga tradizione di combattimenti di pesci nel Sud-est asiatico.\n\nGenerazioni di selezione hanno prodotto un’intera gamma di code, dall’ampia halfmoon alla crowntail spinosa fino alla coda a velo. I maschi costruiscono «nidi di bolle» galleggianti, fatti di sacche d’aria rivestite di saliva, per accogliere le uova, e la maggior parte dei betta d’acquario vive dai due ai quattro anni."
+            "value": "Noto scientificamente come Betta splendens, il pesce combattente del Siam è apprezzato per le ampie pinne del maschio e per i colori saturi, che spaziano dal rosso al blu, al turchese e al rame metallico. I maschi sono intensamente territoriali (due di loro aprono gli opercoli e si affrontano a vista) ed è da qui che vengono sia il nome comune sia una lunga tradizione di combattimenti di pesci nel Sud-est asiatico.\n\nGenerazioni di selezione hanno prodotto un’intera gamma di code, dall’ampia halfmoon alla crowntail spinosa fino alla coda a velo. Colore e disegno sono stati selezionati con altrettanta cura e hanno nomi propri: un betta può andare dal crema al quasi nero, ed essere in tinta unita, bordato o macchiato. I maschi costruiscono «nidi di bolle» galleggianti, fatti di sacche d’aria rivestite di saliva, per accogliere le uova, e la maggior parte dei betta d’acquario vive dai due ai quattro anni."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "学名を Betta splendens というトウギョは、オスの大きくなびくひれと、赤、青、ターコイズ、メタリックな銅色にわたる濃い体色で親しまれています。オスは非常に縄張り意識が強く、二匹が出会えばえらぶたを広げて争います。これが「闘魚」という名前と、東南アジアで魚を戦わせる長い伝統の由来です。\n\n何世代もの選抜育種によって、幅の広いハーフムーンから、とげのようなクラウンテール、長く垂れるベールテールまで、さまざまな尾の形が生まれました。オスは唾液で包んだ泡を集めて水面に泡巣をつくり、そこに卵を産みつけます。飼育されるベタの多くは2〜4年生きます。"
+            "value": "学名を Betta splendens というベタは、オスの大きくなびくひれと、赤、青、ターコイズ、メタリックな銅色にわたる濃い体色で親しまれています。オスは非常に縄張り意識が強く、二匹が出会えばえらぶたを広げて争います。これが「闘魚」という名前と、東南アジアで魚を戦わせる長い伝統の由来です。\n\n何世代もの選抜育種によって、幅の広いハーフムーンから、とげのようなクラウンテール、長く垂れるベールテールまで、さまざまな尾の形が生まれました。色と柄も同じだけ手がかけられ、それぞれに名前があります。クリーム色から漆黒近くまで、単色のものも、縁取りのあるものも、斑のものもいます。オスは唾液で包んだ泡を集めて水面に泡巣をつくり、そこに卵を産みつけます。飼育されるベタの多くは2〜4年生きます。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conhecido cientificamente como Betta splendens, o peixe-de-briga-siamês é valorizado pelas nadadeiras esvoaçantes e pelas cores intensas do macho, que vão do vermelho ao azul, ao turquesa e ao cobre metálico. Os machos são intensamente territoriais - dois deles abrem as guelras e brigam assim que se veem, o que rendeu ao peixe tanto o nome popular quanto uma longa história nas tradições de rinha de peixes do Sudeste Asiático.\n\nGerações de criação seletiva produziram uma variedade de formatos de cauda, do halfmoon largo ao crowntail espetado e ao veiltail esvoaçante. Os machos constroem “ninhos de bolhas” flutuantes, feitos de bolsas de ar revestidas de saliva, para abrigar os ovos, e a maioria dos bettas de aquário vive de dois a quatro anos."
+            "value": "Conhecido cientificamente como Betta splendens, o peixe-de-briga-siamês é valorizado pelas nadadeiras esvoaçantes e pelas cores intensas do macho, que vão do vermelho ao azul, ao turquesa e ao cobre metálico. Os machos são intensamente territoriais - dois deles abrem as guelras e brigam assim que se veem, o que rendeu ao peixe tanto o nome popular quanto uma longa história nas tradições de rinha de peixes do Sudeste Asiático.\n\nGerações de criação seletiva produziram uma variedade de formatos de cauda, do halfmoon largo ao crowntail espetado e ao veiltail esvoaçante. A cor e o padrão foram criados com o mesmo empenho e têm nomes próprios: um betta pode ir do creme ao quase preto, e ser liso, debruado ou manchado. Os machos constroem “ninhos de bolhas” flutuantes, feitos de bolsas de ar revestidas de saliva, para abrigar os ovos, e a maioria dos bettas de aquário vive de dois a quatro anos."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "暹罗斗鱼学名 Betta splendens，以雄鱼飘逸的鱼鳍和浓郁的色彩闻名，从红色、蓝色、绿松石色到金属铜色应有尽有。雄鱼领域意识极强——两条相遇便会张开鳃盖、互相较量——这既是它俗名的由来，也让它在东南亚的斗鱼传统中有着悠久的历史。\n\n世代的选育培育出各式尾型，从宽大的半月尾到尖锐的皇冠尾，再到飘逸的面纱尾。雄鱼会用唾液包裹的气泡在水面筑起「泡巢」来安放鱼卵，大多数饲养的斗鱼可活两到四年。"
+            "value": "暹罗斗鱼学名 Betta splendens，以雄鱼飘逸的鱼鳍和浓郁的色彩闻名，从红色、蓝色、绿松石色到金属铜色应有尽有。雄鱼领域意识极强——两条相遇便会张开鳃盖、互相较量——这既是它俗名的由来，也让它在东南亚的斗鱼传统中有着悠久的历史。\n\n世代的选育培育出各式尾型，从宽大的半月尾到尖锐的皇冠尾，再到飘逸的面纱尾。体色与花纹同样被下过苦功，各自都有名字：从米白到近乎全黑，有单色的，有镶边的，也有带斑块的。雄鱼会用唾液包裹的气泡在水面筑起「泡巢」来安放鱼卵，大多数饲养的斗鱼可活两到四年。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "暹羅鬥魚學名 Betta splendens，以雄魚飄逸的魚鰭和濃郁的色彩聞名，從紅色、藍色、綠松石色到金屬銅色應有盡有。雄魚領域意識極強——兩條相遇便會張開鰓蓋、互相較量——這既是它俗名的由來，也讓它在東南亞的鬥魚傳統中有著悠久的歷史。\n\n世代的選育培育出各式尾型，從寬大的半月尾到尖銳的皇冠尾，再到飄逸的面紗尾。雄魚會用唾液包裹的氣泡在水面築起「泡巢」來安放魚卵，大多數飼養的鬥魚可活兩到四年。"
+            "value": "暹羅鬥魚學名 Betta splendens，以雄魚飄逸的魚鰭和濃郁的色彩聞名，從紅色、藍色、綠松石色到金屬銅色應有盡有。雄魚領域意識極強——兩條相遇便會張開鰓蓋、互相較量——這既是牠俗名的由來，也讓牠在東南亞的鬥魚傳統中有著悠久的歷史。\n\n世代的選育培育出各式尾型，從寬大的半月尾到尖銳的皇冠尾，再到飄逸的面紗尾。體色與花紋同樣被下過苦功，各自都有名字：從米白到近乎全黑，有單色的，有鑲邊的，也有帶斑塊的。雄魚會用唾液包裹的氣泡在水面築起「泡巢」來安放魚卵，大多數飼養的鬥魚可活兩到四年。"
           }
         }
       }
@@ -4432,7 +4432,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los bettas pueden tragar aire desde la superficie gracias a su órgano laberinto, muy útil en arrozales pobres en oxígeno."
+            "value": "Los bettas pueden tragar aire desde la superficie gracias a su órgano laberíntico, muy útil en arrozales pobres en oxígeno."
           }
         },
         "fr": {
@@ -4745,7 +4745,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "トウギョ（ベタ）"
+            "value": "ベタ"
           }
         },
         "pt": {
@@ -4786,7 +4786,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sudeste Asiático"
+            "value": "Sudeste asiático"
           }
         },
         "fr": {
@@ -6320,7 +6320,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "擬刺尾鯛（Paracanthurus hepatus）又稱藍倒吊、藍唐王魚，以深邃的寶藍色身體、醒目的黑色「調色盤」紋路和亮黃色尾鰭而一眼可辨。自從多莉這一角色讓它廣為人知後，它的名氣更是大增。\n\n作為礁區的植食者，它扮演著重要的生態角色，抑制生長迅速的藻類，避免珊瑚礁被覆蓋。藍倒吊在人工環境下極難繁殖，因此水族箱中的個體多半仍來自野外採捕——這一壓力促使愛好者與科學家著手培育出首批人工繁殖的種源。"
+            "value": "擬刺尾鯛（Paracanthurus hepatus）又稱藍倒吊、藍唐王魚，以深邃的寶藍色身體、醒目的黑色「調色盤」紋路和亮黃色尾鰭而一眼可辨。自從多莉這一角色讓牠廣為人知後，牠的名氣更是大增。\n\n作為礁區的植食者，牠扮演著重要的生態角色，抑制生長迅速的藻類，避免珊瑚礁被覆蓋。藍倒吊在人工環境下極難繁殖，因此水族箱中的個體多半仍來自野外採捕——這一壓力促使愛好者與科學家著手培育出首批人工繁殖的種源。"
           }
         }
       }
@@ -6910,7 +6910,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在一朵海葵中形成小小的等級秩序，很少離開它。"
+            "value": "在一朵海葵中形成小小的等級秩序，很少離開牠。"
           }
         }
       }
@@ -6970,7 +6970,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "小丑魚——也叫海葵魚——是約三十種體型小巧、花紋醒目的礁區魚類的統稱，其中最廣為人知的是因電影而走紅的橙白相間的公子小丑魚。它們體質強健、活動範圍小，是最容易辨認、也最適合新手的海水觀賞魚之一。\n\n它們與海葵著名的夥伴關係是真正的互利共生：海葵帶刺細胞的觸手為小丑魚提供庇護，小丑魚則驅趕啃食海葵的魚類、清除寄生蟲，並留下食物碎屑供宿主吸收。小丑魚很少離開自己的海葵超過一公尺遠。"
+            "value": "小丑魚——也叫海葵魚——是約三十種體型小巧、花紋醒目的礁區魚類的統稱，其中最廣為人知的是因電影而走紅的橙白相間的公子小丑魚。牠們體質強健、活動範圍小，是最容易辨認、也最適合新手的海水觀賞魚之一。\n\n牠們與海葵著名的夥伴關係是真正的互利共生：海葵帶刺細胞的觸手為小丑魚提供庇護，小丑魚則驅趕啃食海葵的魚類、清除寄生蟲，並留下食物碎屑供宿主吸收。小丑魚很少離開自己的海葵超過一公尺遠。"
           }
         }
       }
@@ -7088,7 +7088,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "小丑魚皮膚表面有一層保護性黏液，讓它們不懼海葵的刺細胞。"
+            "value": "小丑魚皮膚表面有一層保護性黏液，讓牠們不懼海葵的刺細胞。"
           }
         }
       }
@@ -7206,7 +7206,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它們成對或以小群體住在同一朵海葵中，並會兇猛地驅趕入侵者。"
+            "value": "牠們成對或以小群體住在同一朵海葵中，並會兇猛地驅趕入侵者。"
           }
         }
       }
@@ -10260,7 +10260,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "大王烏賊（Architeuthis dux）是已知最大的無脊椎動物之一，據報導全長可達十二至十三公尺——不過其中大部分來自兩條長長的攝食觸腕。除此之外，它還有八條較短的腕，全都佈滿帶尖銳齒環的吸盤。\n\n數百年來，人們只能從衝上岸的屍體或漁網撈起的殘骸認識它，這也催生了古老的海怪傳說。直到 2004 年，人類才首次在它生活的自然水深拍到活體照片，又過了數年才拍到影像——這足以說明人類對深海的瞭解有多麼有限。"
+            "value": "大王烏賊（Architeuthis dux）是已知最大的無脊椎動物之一，據報導全長可達十二至十三公尺——不過其中大部分來自兩條長長的攝食觸腕。除此之外，牠還有八條較短的腕，全都佈滿帶尖銳齒環的吸盤。\n\n數百年來，人們只能從衝上岸的屍體或漁網撈起的殘骸認識牠，這也催生了古老的海怪傳說。直到 2004 年，人類才首次在牠生活的自然水深拍到活體照片，又過了數年才拍到影像——這足以說明人類對深海的瞭解有多麼有限。"
           }
         }
       }
@@ -10378,7 +10378,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它們的眼睛是動物界中最大的——足有餐盤大小——用以捕捉深海中的微弱光線。"
+            "value": "牠們的眼睛是動物界中最大的——足有餐盤大小——用以捕捉深海中的微弱光線。"
           }
         }
       }
@@ -10496,7 +10496,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "抹香鯨會潛入深海捕食它們，許多鯨的身上都留有烏賊吸盤造成的環形傷疤。"
+            "value": "抹香鯨會潛入深海捕食牠們，許多鯨的身上都留有烏賊吸盤造成的環形傷疤。"
           }
         }
       }
@@ -10862,55 +10862,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Goldfisch ist einer der ältesten domestizierten Fische und wurde in China über mehr als tausend Jahre aus einem unscheinbar gefärbten Wildkarpfen gezüchtet. Jahrhunderte der Zucht haben Dutzende Zierformen hervorgebracht – vom schlanken Gemeinen Goldfisch und Kometenschweif bis zu Hochzuchtformen wie Schleierschwanz, Oranda und Blasenauge, jede mit ihren eigenen übersteigerten Flossen, ihrer Körperform und Färbung.\n\nSie sind bemerkenswert robust und langlebig: Ein gut gehaltener Goldfisch erreicht 10 bis 15 Jahre, Teichfische leben mitunter Jahrzehnte und werden über 30 Zentimeter groß. Trotz ihres Rufs als Fische fürs Goldfischglas sind sie aktive, gesellige Tiere, die viel Platz und gut gefiltertes Wasser brauchen und das Wasser für ihre Größe erstaunlich stark belasten."
+            "value": "Der Goldfisch ist einer der ältesten domestizierten Fische und wurde in China über mehr als tausend Jahre aus einem wilden, unscheinbar gefärbten Karpfenverwandten gezüchtet. Jahrhunderte der Zucht haben Dutzende Zierformen hervorgebracht – vom schlanken Gemeinen Goldfisch und Kometenschweif bis zu Hochzuchtformen wie Schleierschwanz, Oranda und Blasenauge, jede mit ihren eigenen übersteigerten Flossen, ihrer Körperform und Färbung. Ganz gleich, welche Form: Alle schlüpfen noch immer in demselben unscheinbaren Bronzeton und färben sich erst im ersten Lebensjahr um.\n\nSie sind bemerkenswert robust und langlebig: Ein gut gehaltener Goldfisch erreicht 10 bis 15 Jahre, Teichfische leben mitunter Jahrzehnte und werden über 30 Zentimeter groß. Trotz ihres Rufs als Fische fürs Goldfischglas sind sie aktive, gesellige Tiere, die viel Platz und gut gefiltertes Wasser brauchen und das Wasser für ihre Größe erstaunlich stark belasten."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The goldfish is one of the oldest domesticated fish, selectively bred in China for well over a thousand years from a dull-colored wild carp. Centuries of breeding have produced dozens of ornamental forms - from the streamlined common and comet goldfish to fancy varieties like the fantail, oranda, and bubble-eye, each with its own exaggerated fins, body shape, and coloring.\n\nThey are remarkably hardy and long-lived: a well-kept goldfish can reach 10 to 15 years, and pond fish sometimes live for decades and grow past 30 centimeters. Despite their reputation as \"bowl\" fish, they are active, social animals that thrive in spacious, well-filtered water and produce a surprising amount of waste for their size."
+            "value": "The goldfish is one of the oldest domesticated fish, selectively bred in China for well over a thousand years from a dull-colored wild carp. Centuries of breeding have produced dozens of ornamental forms - from the streamlined common and comet goldfish to fancy varieties like the fantail, oranda, and bubble-eye, each with its own exaggerated fins, body shape, and coloring. Whatever the variety, they all still hatch the same dull bronze and only turn during their first year.\n\nThey are remarkably hardy and long-lived: a well-kept goldfish can reach 10 to 15 years, and pond fish sometimes live for decades and grow past 30 centimeters. Despite their reputation as \"bowl\" fish, they are active, social animals that thrive in spacious, well-filtered water and produce a surprising amount of waste for their size."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El pez dorado es uno de los peces domesticados más antiguos: se cría de forma selectiva en China desde hace más de mil años, a partir de una carpa salvaje de color apagado. Siglos de cría han dado lugar a decenas de formas ornamentales, desde el estilizado pez dorado común y el cometa hasta variedades de fantasía como el cola de abanico, el oranda y el ojos de burbuja, cada una con sus propias aletas, forma del cuerpo y coloración exageradas.\n\nSon notablemente resistentes y longevos: un pez dorado bien cuidado puede llegar a los 10 o 15 años, y los de estanque a veces viven décadas y superan los 30 centímetros. Pese a su fama de peces de pecera, son animales activos y sociables que prosperan en aguas amplias y bien filtradas, y generan una cantidad de residuos sorprendente para su tamaño."
+            "value": "El pez dorado es uno de los peces domesticados más antiguos: se cría de forma selectiva en China desde hace más de mil años, a partir de una carpa salvaje de color apagado. Siglos de cría han dado lugar a decenas de formas ornamentales, desde el estilizado pez dorado común y el cometa hasta variedades de fantasía como el cola de abanico, el oranda y el ojos de burbuja, cada una con sus propias aletas, forma del cuerpo y coloración exageradas. Sea cual sea la variedad, todas siguen naciendo con ese mismo bronce apagado y solo cambian de color durante su primer año.\n\nSon notablemente resistentes y longevos: un pez dorado bien cuidado puede llegar a los 10 o 15 años, y los de estanque a veces viven décadas y superan los 30 centímetros. Pese a su fama de peces de pecera, son animales activos y sociables que prosperan en aguas amplias y bien filtradas, y generan una cantidad de residuos sorprendente para su tamaño."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le poisson rouge est l’un des plus anciens poissons domestiqués, sélectionné en Chine depuis bien plus de mille ans à partir d’une carpe sauvage terne. Des siècles d’élevage ont produit des dizaines de formes ornementales - du poisson rouge commun et de la comète, tout en longueur, aux variétés fantaisie comme le queue-de-voile, l’oranda ou le bulle-d’eau, chacune avec ses nageoires, sa silhouette et ses couleurs exagérées.\n\nIls sont remarquablement robustes et vivent longtemps : un poisson rouge bien entretenu peut atteindre 10 à 15 ans, et les poissons de bassin vivent parfois des décennies et dépassent 30 centimètres. Malgré leur réputation de poissons de bocal, ce sont des animaux actifs et sociables qui s’épanouissent dans une eau spacieuse et bien filtrée, et qui produisent une quantité surprenante de déchets pour leur taille."
+            "value": "Le poisson rouge est l’un des plus anciens poissons domestiqués, sélectionné en Chine depuis bien plus de mille ans à partir d’une carpe sauvage terne. Des siècles d’élevage ont produit des dizaines de formes ornementales - du poisson rouge commun et de la comète, tout en longueur, aux variétés fantaisie comme le queue-de-voile, l’oranda ou le bulle-d’eau, chacune avec ses nageoires, sa silhouette et ses couleurs exagérées. Quelle que soit la variété, toutes éclosent encore dans ce même bronze terne et ne virent qu’au cours de leur première année.\n\nIls sont remarquablement robustes et vivent longtemps : un poisson rouge bien entretenu peut atteindre 10 à 15 ans, et les poissons de bassin vivent parfois des décennies et dépassent 30 centimètres. Malgré leur réputation de poissons de bocal, ce sont des animaux actifs et sociables qui s’épanouissent dans une eau spacieuse et bien filtrée, et qui produisent une quantité surprenante de déchets pour leur taille."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il pesce rosso è uno dei pesci addomesticati più antichi: in Cina viene selezionato da ben oltre mille anni a partire da una carpa selvatica dai colori spenti. Secoli di selezione hanno prodotto decine di forme ornamentali: dal pesce rosso comune e dal cometa, affusolati, alle varietà di fantasia come il coda a ventaglio, l’oranda e l’occhio a bolla, ognuna con pinne, forma del corpo e colorazione tutte sue, portate all’eccesso.\n\nSono straordinariamente robusti e longevi: un pesce rosso ben tenuto può arrivare a 10 o 15 anni, e quelli da laghetto a volte vivono decenni e superano i 30 centimetri. Nonostante la fama di pesci «da boccia», sono animali attivi e socievoli che stanno bene in acque ampie e ben filtrate, e producono una quantità sorprendente di rifiuti organici per la loro taglia."
+            "value": "Il pesce rosso è uno dei pesci addomesticati più antichi: in Cina viene selezionato da ben oltre mille anni a partire da una carpa selvatica dai colori spenti. Secoli di selezione hanno prodotto decine di forme ornamentali: dal pesce rosso comune e dal cometa, affusolati, alle varietà di fantasia come il coda a ventaglio, l’oranda e l’occhio a bolla, ognuna con pinne, forma del corpo e colorazione tutte sue, portate all’eccesso. Qualunque sia la varietà, nascono tutte ancora in quello stesso bronzo spento e cambiano colore solo nel corso del primo anno.\n\nSono straordinariamente robusti e longevi: un pesce rosso ben tenuto può arrivare a 10 o 15 anni, e quelli da laghetto a volte vivono decenni e superano i 30 centimetri. Nonostante la fama di pesci «da boccia», sono animali attivi e socievoli che stanno bene in acque ampie e ben filtrate, e producono una quantità sorprendente di rifiuti organici per la loro taglia."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キンギョは、地味な色のフナから千年以上にわたって中国で選抜育種されてきた、もっとも古い家畜化された魚のひとつです。何世紀もの改良によって、すらりとした和金やコメットから、リュウキン、オランダシシガシラ、スイホウガンといった観賞用まで、ひれや体型、色がそれぞれ異なる何十もの品種が生まれました。\n\nとても丈夫で長生きします。よく世話をされたキンギョは10〜15年生き、池の魚は数十年生きて30cmを超えることもあります。金魚鉢の魚という印象とは違い、活発で社交的な動物で、広くてよくろ過された水で元気に育ち、体の大きさのわりに驚くほど多くの排せつ物を出します。"
+            "value": "キンギョは、地味な色のフナから千年以上にわたって中国で選抜育種されてきた、もっとも古い家畜化された魚のひとつです。何世紀もの改良によって、すらりとした和金やコメットから、リュウキン、オランダシシガシラ、スイホウガンといった観賞用まで、ひれや体型、色がそれぞれ異なる何十もの品種が生まれました。どの品種であっても、孵化したときはあの地味な褐色で、色が変わるのは最初の一年のあいだです。\n\nとても丈夫で長生きします。よく世話をされたキンギョは10〜15年生き、池の魚は数十年生きて30cmを超えることもあります。金魚鉢の魚という印象とは違い、活発で社交的な動物で、広くてよくろ過された水で元気に育ち、体の大きさのわりに驚くほど多くの排せつ物を出します。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O peixe-dourado é um dos peixes domesticados mais antigos, criado seletivamente na China há bem mais de mil anos a partir de uma carpa selvagem de cor apagada. Séculos de criação produziram dezenas de formas ornamentais - do comum e do cometa, de corpo alongado, às variedades exóticas como o cauda-de-véu, o oranda e o olho-de-bolha, cada uma com nadadeiras, formato de corpo e coloração exagerados à sua maneira.\n\nEle é notavelmente resistente e longevo: um peixe-dourado bem cuidado pode chegar aos 10 ou 15 anos, e os de lago às vezes vivem décadas e passam dos 30 centímetros. Apesar da fama de peixe “de aquário de bolinha”, são animais ativos e sociáveis, que prosperam em água espaçosa e bem filtrada e produzem uma quantidade surpreendente de resíduos para o seu tamanho."
+            "value": "O peixe-dourado é um dos peixes domesticados mais antigos, criado seletivamente na China há bem mais de mil anos a partir de uma carpa selvagem de cor apagada. Séculos de criação produziram dezenas de formas ornamentais - do comum e do cometa, de corpo alongado, às variedades exóticas como o cauda-de-véu, o oranda e o olho-de-bolha, cada uma com nadadeiras, formato de corpo e coloração exagerados à sua maneira. Seja qual for a variedade, todas ainda nascem com aquele mesmo bronze apagado e só mudam de cor durante o primeiro ano.\n\nSão notavelmente resistentes e longevos: um peixe-dourado bem cuidado pode chegar aos 10 ou 15 anos, e os de lago às vezes vivem décadas e passam dos 30 centímetros. Apesar da fama de peixe “de aquário de bolinha”, são animais ativos e sociáveis, que prosperam em água espaçosa e bem filtrada e produzem uma quantidade surpreendente de resíduos para o seu tamanho."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "金鱼是最早被人类驯化的鱼类之一，一千多年来在中国由体色暗淡的野生鲫鱼选育而来。数百年的育种造就了几十个观赏品系——从体型流畅的草金鱼、彗星金鱼，到风格夸张的文种金鱼，如文鱼、荷兰狮头和水泡眼，各有其独特的鳍型、体态与体色。\n\n它们出奇地强健长寿：照料得当的金鱼可活 10 到 15 年，池养个体有时能活上数十年、长到 30 厘米以上。尽管有着「鱼缸金鱼」的刻板印象，它们其实是活泼的社会性动物，需要宽敞、过滤良好的水体，而且相对体型来说排泄量惊人。"
+            "value": "金鱼是最早被人类驯化的鱼类之一，一千多年来在中国由体色暗淡的野生鲫鱼选育而来。数百年的育种造就了几十个观赏品系——从体型流畅的草金鱼、彗星金鱼，到风格夸张的文种金鱼，如文鱼、荷兰狮头和水泡眼，各有其独特的鳍型、体态与体色。无论哪个品系，孵出时都还是那身暗淡的古铜色，要到第一年里才会转色。\n\n它们出奇地强健长寿：照料得当的金鱼可活 10 到 15 年，池养个体有时能活上数十年、长到 30 厘米以上。尽管有着「鱼缸金鱼」的刻板印象，它们其实是活泼的社会性动物，需要宽敞、过滤良好的水体，而且相对体型来说排泄量惊人。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "金魚是最早被人類馴化的魚類之一，一千多年來在中國由體色暗淡的野生鯽魚選育而來。數百年的育種造就了幾十個觀賞品系——從體型流暢的草金魚、彗星金魚，到風格誇張的文種金魚，如文魚、荷蘭獅頭和水泡眼，各有其獨特的鰭型、體態與體色。\n\n它們出奇地強健長壽：照料得當的金魚可活 10 到 15 年，池養個體有時能活上數十年、長到 30 公分以上。儘管有著「魚缸金魚」的刻板印象，它們其實是活潑的社會性動物，需要寬敞、過濾良好的水體，而且相對體型來說排泄量驚人。"
+            "value": "金魚是最早被人類馴化的魚類之一，一千多年來在中國由體色暗淡的野生鯽魚選育而來。數百年的育種造就了幾十個觀賞品系——從體型流暢的草金魚、彗星金魚，到風格誇張的文種金魚，如文魚、荷蘭獅頭和水泡眼，各有其獨特的鰭型、體態與體色。無論哪個品系，孵出時都還是那身暗淡的古銅色，要到第一年裡才會轉色。\n\n牠們出奇地強健長壽：照料得當的金魚可活 10 到 15 年，池養個體有時能活上數十年、長到 30 公分以上。儘管有著「魚缸金魚」的刻板印象，牠們其實是活潑的社會性動物，需要寬敞、過濾良好的水體，而且相對體型來說排泄量驚人。"
           }
         }
       }
@@ -11346,7 +11346,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Asia Oriental"
+            "value": "Asia oriental"
           }
         },
         "fr": {
@@ -11560,7 +11560,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "寬咽魚，又稱「鵜鶘鰻」（Eurypharynx pelecanoides），是深海中最奇特的居民之一——它身體的大部分是一條細長如鞭的軀幹，拖在一個被巨大、鬆弛、氣球般大口主宰的頭部之後。相比之下，它的眼睛極小，只能捕捉微弱的光影，而無法形成清晰的影像。\n\n雖然那張大口看上去是為吞食巨獸而生，寬咽魚其實主要吃小型甲殼類等細小獵物，牙齒也相應地很小。人們極少遇見活體；關於它的幾乎一切認識，都來自深海拖網撈起的個體和深潛相機的少數偶遇。"
+            "value": "寬咽魚，又稱「鵜鶘鰻」（Eurypharynx pelecanoides），是深海中最奇特的居民之一——牠身體的大部分是一條細長如鞭的軀幹，拖在一個被巨大、鬆弛、氣球般大口主宰的頭部之後。相比之下，牠的眼睛極小，只能捕捉微弱的光影，而無法形成清晰的影像。\n\n雖然那張大口看上去是為吞食巨獸而生，寬咽魚其實主要吃小型甲殼類等細小獵物，牙齒也相應地很小。人們極少遇見活體；關於牠的幾乎一切認識，都來自深海拖網撈起的個體和深潛相機的少數偶遇。"
           }
         }
       }
@@ -11678,7 +11678,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它的頜能像鵜鶘的喙一樣張開脫位，形成一個大口袋，把眼前的海水連同其中漂浮的小型獵物一併吞下。"
+            "value": "牠的頜能像鵜鶘的喙一樣張開脫位，形成一個大口袋，把眼前的海水連同其中漂浮的小型獵物一併吞下。"
           }
         }
       }
@@ -12210,7 +12210,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "孔雀魚（Poecilia reticulata）是世界上最受歡迎、飼養最廣的觀賞魚之一，因體型小巧、性情溫和、花色變化無窮而備受喜愛。雄魚是當之無愧的主角——體長不過幾公分，卻佈滿虹彩斑點，拖著色彩斑斕的尾鰭；雌魚則體型更大、樸素得多。\n\n孔雀魚繁殖力驚人，因而得了「百萬魚」的外號；強健的體質讓它們能適應很寬的水溫和水質範圍。也正是這份耐受力，讓它們成為生物課堂上的常客，並被用於蚊蟲防治——人們引入它們來吃掉孑孓。"
+            "value": "孔雀魚（Poecilia reticulata）是世界上最受歡迎、飼養最廣的觀賞魚之一，因體型小巧、性情溫和、花色變化無窮而備受喜愛。雄魚是當之無愧的主角——體長不過幾公分，卻佈滿虹彩斑點，拖著色彩斑斕的尾鰭；雌魚則體型更大、樸素得多。\n\n孔雀魚繁殖力驚人，因而得了「百萬魚」的外號；強健的體質讓牠們能適應很寬的水溫和水質範圍。也正是這份耐受力，讓牠們成為生物課堂上的常客，並被用於蚊蟲防治——人們引入牠們來吃掉孑孓。"
           }
         }
       }
@@ -13520,7 +13520,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "海月水母（海月水母屬 Aurelia）就是大多數人腦海中那種蒼白的碟形水母——幾乎透明，透過傘頂可以看到四個淡粉色的馬蹄形環。那些環是它的生殖腺，隔著薄得近乎透明的組織清晰可見。\n\n它以傘面上一層黏液捕捉浮游生物和微小動物，再把獵物送進口中；其刺細胞的毒性太弱，觸碰人類皮膚最多只有輕微刺痛感。海月水母要先經歷固著的螅狀體階段，才會變成自由游動的成體；條件適宜時，它們會聚集成數以百萬計的「水母潮」。"
+            "value": "海月水母（海月水母屬 Aurelia）就是大多數人腦海中那種蒼白的碟形水母——幾乎透明，透過傘頂可以看到四個淡粉色的馬蹄形環。那些環是牠的生殖腺，隔著薄得近乎透明的組織清晰可見。\n\n牠以傘面上一層黏液捕捉浮游生物和微小動物，再把獵物送進口中；其刺細胞的毒性太弱，觸碰人類皮膚最多只有輕微刺痛感。海月水母要先經歷固著的螅狀體階段，才會變成自由游動的成體；條件適宜時，牠們會聚集成數以百萬計的「水母潮」。"
           }
         }
       }
@@ -16150,7 +16150,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "章魚約有三百個物種，是頭足類中最負盛名的一支。由於沒有內骨骼，章魚能把整個柔軟的身體擠過任何容得下它鸚鵡喙狀口器的縫隙——那是它身上唯一堅硬的部分。\n\n它們也是無與倫比的變裝大師：充滿色素的色素細胞疊加在反光細胞之上，讓章魚能在幾分之一秒內改變體色，甚至改變皮膚質感，從而在岩石、沙地或珊瑚礁上憑空消失。章魚大部分神經元位於腕足而非大腦中，因此每條腕都能在相當程度上獨立地品嚐、觸控和反應。\n\n多數物種壽命短暫，只能活一到兩年，繁殖後不久便會死去。"
+            "value": "章魚約有三百個物種，是頭足類中最負盛名的一支。由於沒有內骨骼，章魚能把整個柔軟的身體擠過任何容得下牠鸚鵡喙狀口器的縫隙——那是牠身上唯一堅硬的部分。\n\n牠們也是無與倫比的變裝大師：充滿色素的色素細胞疊加在反光細胞之上，讓章魚能在幾分之一秒內改變體色，甚至改變皮膚質感，從而在岩石、沙地或珊瑚礁上憑空消失。章魚大部分神經元位於腕足而非大腦中，因此每條腕都能在相當程度上獨立地品嚐、觸控和反應。\n\n多數物種壽命短暫，只能活一到兩年，繁殖後不久便會死去。"
           }
         }
       }
@@ -16209,7 +16209,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "肉食性獵手，捕食螃蟹、蛤蜊等貝類，用撬或鑽的方式開啟它們。"
+            "value": "肉食性獵手，捕食螃蟹、蛤蜊等貝類，用撬或鑽的方式開啟牠們。"
           }
         }
       }
@@ -16386,7 +16386,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "三顆心臟中有兩顆把血液泵向鰓部；第三顆在它們游泳時會停止跳動。"
+            "value": "三顆心臟中有兩顆把血液泵向鰓部；第三顆在牠們游泳時會停止跳動。"
           }
         }
       }
@@ -20760,7 +20760,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "海馬（海馬屬 Hippocampus）是海洋中最不尋常的魚類之一——它們直立游動，靠快速振動的背鰭推進，用頭後方的小胸鰭掌握方向。海馬約有四十六個物種，大的比手掌還長，小的不比指甲大。\n\n它們是耐心的伏擊獵手，用長長的管狀吻部把小蝦和浮游生物吸入口中，還會發出清脆可聞的「咔噠」聲。有些物種會結成長期伴侶，每天清晨用緩慢的求偶舞向伴侶問好。由於游動緩慢、活動範圍又侷限在同一小片棲息地，海馬容易受到棲息地喪失，以及為傳統醫藥和觀賞品交易而遭採捕的威脅。"
+            "value": "海馬（海馬屬 Hippocampus）是海洋中最不尋常的魚類之一——牠們直立游動，靠快速振動的背鰭推進，用頭後方的小胸鰭掌握方向。海馬約有四十六個物種，大的比手掌還長，小的不比指甲大。\n\n牠們是耐心的伏擊獵手，用長長的管狀吻部把小蝦和浮游生物吸入口中，還會發出清脆可聞的「咔噠」聲。有些物種會結成長期伴侶，每天清晨用緩慢的求偶舞向伴侶問好。由於游動緩慢、活動範圍又侷限在同一小片棲息地，海馬容易受到棲息地喪失，以及為傳統醫藥和觀賞品交易而遭採捕的威脅。"
           }
         }
       }
@@ -20937,7 +20937,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它們的雙眼可以獨立轉動，因此能同時朝兩個方向搜尋獵物與掠食者。"
+            "value": "牠們的雙眼可以獨立轉動，因此能同時朝兩個方向搜尋獵物與掠食者。"
           }
         }
       }
@@ -20996,7 +20996,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它們沒有鱗片——取而代之的是皮下環狀排列的骨板，抵禦捕食者的攻擊。"
+            "value": "牠們沒有鱗片——取而代之的是皮下環狀排列的骨板，抵禦捕食者的攻擊。"
           }
         }
       }
@@ -22070,7 +22070,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "雪花斑裸胸鱔（Echidna nebulosa）是一種體型較小、相對溫和的鰻類，身上佈滿乳白與黑色相間的花紋，也因此成為少數常見於家庭水族箱的裸胸鱔之一。它體長通常不足一公尺，白天躲在礁石縫隙中，主要在夜間出沒。\n\n由於視力不佳，它主要靠嗅覺捕獵，把頭探入礁石之間搜尋食物。讓裸胸鱔顯得兇惡的那副「張口」姿態，其實多半只是在呼吸——它靠反覆張合上下頜把水推送過鰓部，而非威嚇周圍的任何東西。"
+            "value": "雪花斑裸胸鱔（Echidna nebulosa）是一種體型較小、相對溫和的鰻類，身上佈滿乳白與黑色相間的花紋，也因此成為少數常見於家庭水族箱的裸胸鱔之一。牠體長通常不足一公尺，白天躲在礁石縫隙中，主要在夜間出沒。\n\n由於視力不佳，牠主要靠嗅覺捕獵，把頭探入礁石之間搜尋食物。讓裸胸鱔顯得兇惡的那副「張口」姿態，其實多半只是在呼吸——牠靠反覆張合上下頜把水推送過鰓部，而非威嚇周圍的任何東西。"
           }
         }
       }
@@ -22188,7 +22188,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它們葉片狀的柳葉鰻幼體，可在大洋洋流中漂流數月，然後才定居到珊瑚礁上。"
+            "value": "牠們葉片狀的柳葉鰻幼體，可在大洋洋流中漂流數月，然後才定居到珊瑚礁上。"
           }
         }
       }
@@ -22247,7 +22247,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "與許多裸胸鱔不同，雪花斑裸胸鱔專攻硬殼獵物——鈍牙讓它們得以捕食螃蟹、蝦和小型軟體動物。"
+            "value": "與許多裸胸鱔不同，雪花斑裸胸鱔專攻硬殼獵物——鈍牙讓牠們得以捕食螃蟹、蝦和小型軟體動物。"
           }
         }
       }
@@ -22720,7 +22720,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "儘管長著一副噩夢般的面孔，蝰魚（蝰魚屬 Chauliodus）其實是一種細長的動物，體長僅約三十公分。大約九個物種巡游於深海，憑超大的獠牙和背鰭那根細長拖曳的第一鰭條一眼可辨。\n\n和許多深海獵手一樣，它每天上下通勤：夜幕掩護下上升到食物更豐富的表層水域，白天再沉回黑暗之中。它頭後方的一節脊椎特化成了內建的避震器，在這條魚猛衝、用獠牙刺穿快速游動的獵物時緩衝衝擊。"
+            "value": "儘管長著一副噩夢般的面孔，蝰魚（蝰魚屬 Chauliodus）其實是一種細長的動物，體長僅約三十公分。大約九個物種巡游於深海，憑超大的獠牙和背鰭那根細長拖曳的第一鰭條一眼可辨。\n\n和許多深海獵手一樣，牠每天上下通勤：夜幕掩護下上升到食物更豐富的表層水域，白天再沉回黑暗之中。牠頭後方的一節脊椎特化成了內建的避震器，在這條魚猛衝、用獠牙刺穿快速游動的獵物時緩衝衝擊。"
           }
         }
       }
@@ -22838,7 +22838,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "它下頜的獠牙長到會彎過眼睛——蝰魚吞食獵物時，會把整個頭骨向後翻轉，把嘴張到最大。"
+            "value": "牠下頜的獠牙長到會彎過眼睛——蝰魚吞食獵物時，會把整個頭骨向後翻轉，把嘴張到最大。"
           }
         }
       }

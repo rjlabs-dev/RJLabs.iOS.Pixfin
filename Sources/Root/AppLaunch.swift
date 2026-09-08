@@ -258,7 +258,7 @@ public enum AppLaunch {
     /// (`ScreenshotUITests` + fastlane snapshot). Each `screenshot*` flag seats a full
     /// tank / gallery / stats state in the App-Group slices so the captured screen needs no
     /// manual setup — mirroring a real experienced-user state (tank #3+ → 60k / 30 budgets, a
-    /// 44-creature roster, 470 active days). Runs only under `uiTestRun`, after the clean-slate
+    /// 45-creature roster, 480 active days). Runs only under `uiTestRun`, after the clean-slate
     /// reset, so a normal dev launch is untouched.
     private static func seedScreenshotStateIfRequested() {
         let now = Date()
@@ -406,22 +406,22 @@ public enum AppLaunch {
 
         // 05_Gallery — the collection header atop the FULL 32-species grid. The header's numbers
         // are chosen to agree with each other rather than picked independently: the seed's
-        // 44 records sum to 446 days-to-complete, 4,606,900 steps and 1,298 water logs, so the
-        // baseline is 470 days active (446 plus slack for gaps) and the hydration log is seeded
-        // with exactly those 1,298 logs. Steps needs no seeding here — the header sums it off the
-        // records. Note the two counts differ on purpose: 32 species collected, 44 creatures
-        // raised, because six species are in there more than once. At ~10 days a tank that is precisely the §3.7.1 steady-state pace, so "32
-        // creatures raised in 340 days" is a claim the app's own ramp supports. Seeded explicitly
-        // rather than left to `seedGalleryIfEmpty` (which runs after this and skips a non-empty
-        // slice), for a reason that has changed since this branch was written: it used to filter
-        // out the species whose sprites hadn't shipped, and now every species in the catalog has
-        // art, so the filter is gone and the curation is about ORDER instead — see
-        // `screenshotRoster()`.
+        // 45 records sum to 456 days-to-complete, 4,703,700 steps and 1,328 water logs, so the
+        // baseline is 480 days active (456 plus slack for gaps) and the hydration log is seeded
+        // with exactly those 1,328 logs. Steps needs no seeding here — the header sums it off the
+        // records. Note the two counts differ on purpose: 32 species collected, 45 creatures
+        // raised, because seven species are in there more than once. At ~10 days a tank that is
+        // precisely the §3.7.1 steady-state pace, so "45 creatures raised in 480 days" is a claim
+        // the app's own ramp supports. Seeded explicitly rather than left to `seedGalleryIfEmpty`
+        // (which runs after this and skips a non-empty slice), for a reason that has changed
+        // since this branch was written: it used to filter out the species whose sprites hadn't
+        // shipped, and now every species in the catalog has art, so the filter is gone and the
+        // curation is about ORDER instead — see `screenshotRoster()`.
         if UITestLaunchArgument.screenshotGallery.isEnabled {
             Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
                 .withLock { $0 = screenshotRoster() }
-            setDays(daysActive(470))
-            setLogs(logs(1_298, since: cal.date(byAdding: .day, value: -470, to: now) ?? now))
+            setDays(daysActive(480))
+            setLogs(logs(1_328, since: cal.date(byAdding: .day, value: -480, to: now) ?? now))
         }
 
         // 06_Stats — a trailing-12-month water history + an active tank so the days pill opens the
@@ -722,7 +722,7 @@ public enum AppLaunch {
     }
 
     /// Dev only: the gallery slice is in-memory in DEBUG (resets each launch),
-    /// so seed it with the 44-creature roster at launch so the gallery always
+    /// so seed it with the 45-creature roster at launch so the gallery always
     /// opens onto a full set of sprites. Writing the value (rather than baking
     /// the seed into the key's `default`) keeps every binding consistent — the
     /// gallery repo and Tank's archive view read the same written slice, so

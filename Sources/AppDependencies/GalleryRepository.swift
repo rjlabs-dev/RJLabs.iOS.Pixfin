@@ -532,19 +532,21 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             daysToComplete: 6,
             totalSteps: 80_200,
             totalWaterLogs: 23,
-            seed: 0x0000_0000_0000_0002
+            seed: 0x0000_0000_0000_0002,
+            variantID: "butterfly"
         ),
         // MARK: Repeat raisings
         //
-        // Twelve records that give seven species more than one creature, so the
-        // grid shows a believable spread of `xN` badges rather than a uniform
-        // wall of ones. The distribution is deliberately lopsided - goldfish 5,
-        // clownfish and koi 3, betta / seahorse / jellyfish / angelfish 2, and
-        // the remaining 25 species exactly 1 - because that is what a real
-        // roster looks like: a couple of favourites returned to, and a long
-        // tail raised once. A grid where every cell carried a badge would say
-        // nothing, and one where none did could not demo the per-species roster
-        // at all, since a cell holding one creature routes straight past it.
+        // Thirteen records that give seven species more than one creature, so
+        // the grid shows a believable spread of `xN` badges rather than a
+        // uniform wall of ones. The distribution is deliberately lopsided -
+        // goldfish 5, betta / clownfish / koi 3, seahorse / jellyfish /
+        // angelfish 2, and the remaining 25 species exactly 1 - because that is
+        // what a real roster looks like: a couple of favourites returned to,
+        // and a long tail raised once. A grid where every cell carried a badge
+        // would say nothing, and one where none did could not demo the
+        // per-species roster at all, since a cell holding one creature routes
+        // straight past it.
         //
         // The repeats are placed where the App Store gallery frame can see
         // them. The grid renders in catalog order - Freshwater first, then
@@ -642,7 +644,9 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             totalSteps: 91_200,
             totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0025,
-            journeyID: "quiet-pond"
+            journeyID: "quiet-pond",
+            // The newest betta, so this is the morph the grid cell draws.
+            variantID: "nemo"
         ),
         record(
             id: "6a000000-0000-0000-0000-000000000038",
@@ -741,6 +745,31 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             totalWaterLogs: 30,
             seed: 0x0000_0000_0000_002C,
             journeyID: "blackwater-night"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000045",
+            tankID: "6b000000-0000-0000-0000-000000000045",
+            ordinal: 45,
+            // The betta's third raising, added when it went to five morphs.
+            // Two records could only ever show two of them, and the species
+            // roster is where a morph is actually read - one row per raising,
+            // each with its own disc - so a species carrying as many varieties
+            // as the goldfish wants as many rows as the archive can spare.
+            //
+            // Dated behind Marigold rather than at the head of the roster, and
+            // that is load-bearing: the free cap keeps the newest three
+            // reachable creatures, so a betta any newer than 16 days would
+            // take a kept slot off the goldfish and turn its roster from two
+            // live rows into one. `GalleryUITests` asserts that 2/3 split.
+            name: "Blaze",
+            speciesID: "betta",
+            theme: .freshwater,
+            completedDaysAgo: 20,
+            daysToComplete: 10,
+            totalSteps: 96_800,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_002D,
+            variantID: "mustard-gas"
         ),
         record(
             id: "66666666-6666-6666-6666-666666666666",

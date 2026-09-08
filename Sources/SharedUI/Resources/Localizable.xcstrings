@@ -5289,7 +5289,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ohne Melanin bleiben die roten und gelben Farbzellen sichtbar - deshalb wirken Albinos oft wärmer, nicht farbloser."
+            "value": "Ohne Melanin bleiben die roten und gelben Farbzellen sichtbar – deshalb wirken Albinos oft wärmer, nicht farbloser."
           }
         },
         "en": {
@@ -5337,7 +5337,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "缺的只是黑色素，紅黃色素細胞仍在──所以白化個體往往顯得更暖，而非更淡。"
+            "value": "缺的只是黑色素，紅黃色素細胞仍在——所以白化個體往往顯得更暖，而非更淡。"
           }
         }
       }
@@ -5529,7 +5529,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Black Moor stammt aus den chinesischen Drachenaugen-Linien, in denen hervorstehende Augen seit mindestens dem 18. Jahrhundert gezüchtet werden; die schwarze Färbung und der westliche Handelsname kamen viel später dazu. Darunter steckt ein Zuchtgoldfisch wie jeder andere - eiförmiger Körper, Doppelschwanz und ein langsamer, bedächtiger Schwimmer.\n\nDas samtige Schwarz ist das Unbeständigste an ihm. Es liegt über metallischen Schuppen, die Farbe ist also tief und spiegelnd statt flach, doch die meisten Tiere hellen mit dem Alter zu Bronze oder Orange auf - viele sind nur im ersten Lebensjahr wirklich schwarz - und warmes, hell beleuchtetes Wasser beschleunigt das. Die Teleskopaugen sehen schlecht, also findet er Futter über Geruch und Tastsinn und kommt zwischen flinken Mitbewohnern schlecht zurecht."
+            "value": "Der Black Moor stammt aus den chinesischen Drachenaugen-Linien, in denen hervorstehende Augen seit mindestens dem 18. Jahrhundert gezüchtet werden; die schwarze Färbung und der westliche Handelsname kamen viel später dazu. Darunter steckt ein Zuchtgoldfisch wie jeder andere – eiförmiger Körper, Doppelschwanz und ein langsamer, bedächtiger Schwimmer.\n\nDas samtige Schwarz ist das Unbeständigste an ihm. Es liegt über metallischen Schuppen, die Farbe ist also tief und spiegelnd statt flach, doch die meisten Tiere hellen mit dem Alter zu Bronze oder Orange auf – viele sind nur im ersten Lebensjahr wirklich schwarz – und warmes, hell beleuchtetes Wasser beschleunigt das. Die Teleskopaugen sehen schlecht, also findet er Futter über Geruch und Tastsinn und kommt zwischen flinken Mitbewohnern schlecht zurecht."
           }
         },
         "en": {
@@ -5949,7 +5949,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Bubble Eye wurde im frühen 20. Jahrhundert in China aus dem Krötenkopf entwickelt, einem Fisch, der bereits nach oben gerichtete Augen und kleine blasenartige Säckchen hatte - ob die Linie dahinter auf das Teleskopauge oder das Himmelsauge zurückgeht, ist bis heute umstritten. Die Säckchen sind seine ganze Identität. Es sind mit Flüssigkeit gefüllte Hautbeutel und keine Augen; sie zeigen sich ab etwa drei Monaten und wachsen den Rest des Fischlebens weiter.\n\nDie Augen selbst zeigen nach oben statt nach vorn, der Fisch frisst also mit Blick zur Oberfläche und nicht zum Boden. Er hat keine Rückenflosse, schwimmt langsam und etwas unsicher, und ein geplatztes Säckchen wächst nur selten auf die alte Größe nach. Halter geben ihm glatte Einrichtung, wenig Strömung und ruhige Mitbewohner; er gehört zu den empfindlichsten aller Zuchtformen."
+            "value": "Das Bubble Eye wurde im frühen 20. Jahrhundert in China aus dem Krötenkopf entwickelt, einem Fisch, der bereits nach oben gerichtete Augen und kleine blasenartige Säckchen hatte – ob die Linie dahinter auf das Teleskopauge oder das Himmelsauge zurückgeht, ist bis heute umstritten. Die Säckchen sind seine ganze Identität. Es sind mit Flüssigkeit gefüllte Hautbeutel und keine Augen; sie zeigen sich ab etwa drei Monaten und wachsen den Rest des Fischlebens weiter.\n\nDie Augen selbst zeigen nach oben statt nach vorn, der Fisch frisst also mit Blick zur Oberfläche und nicht zum Boden. Er hat keine Rückenflosse, schwimmt langsam und etwas unsicher, und ein geplatztes Säckchen wächst nur selten auf die alte Größe nach. Halter geben ihm glatte Einrichtung, wenig Strömung und ruhige Mitbewohner; er gehört zu den empfindlichsten aller Zuchtformen."
           }
         },
         "en": {
@@ -6302,6 +6302,426 @@
         }
       }
     },
+    "Morph.butterfly.Blurb": {
+      "comment": "One-line description of the butterfly morph, shown under its name on the offer sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein einfarbiger Körper, und jede Flosse endet in einem sauberen Band aus einer zweiten Farbe."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A solid body, and every fin finished with a clean band of a second colour."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cuerpo de un solo color y cada aleta rematada por una banda limpia de otro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un corps uni, et chaque nageoire terminée par une bande nette d'une seconde couleur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un corpo in tinta unita e ogni pinna chiusa da una banda netta di un secondo colore."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "体は単色、そしてどの鰭も縁がきれいな別色の帯で終わります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um corpo de cor única e cada nadadeira rematada por uma faixa limpa de outra cor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身体单色，每一片鳍都以一道干净的异色镶边收尾。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身體單色，每一片鰭都以一道乾淨的異色鑲邊收尾。"
+          }
+        }
+      }
+    },
+    "Morph.butterfly.Description": {
+      "comment": "Full encyclopedia prose for the butterfly morph, standing in for the species' own on a creature wearing it",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Butterfly ist über den Körper und den Ansatz jeder Flosse hinweg einfarbig und trägt dann rundum am Außenrand ein sauberes Band in einer zweiten Farbe, meist Weiß. Gezogen wurde er aus Cambodian-Linien, die Körper- und Flossenfarbe bereits getrennt hatten, und er treibt das weiter, indem er die Flosse selbst teilt. Beurteilt wird genau diese Teilung: eine gleichmäßige Linie, ringsum ohne Unterbrechung, etwa auf halber Länge des Strahls.\n\nDas Muster hängt am Gen für gescheckte Flossen, Vf, das Pigmentzellen auf halbem Weg durch den Strahl abschaltet, sodass die Farbe aufhört und der Rest der Flosse klar bleibt. Gute Exemplare waren selten, bis Züchter es isoliert hatten. Es ist außerdem die einzige Zeichnung hier, die ein junger Fisch nicht tragen kann: Ein Kampffisch schlüpft fast ohne Flossen, das Band kommt also mit ihnen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A butterfly is one solid colour over the body and the base of every fin, then a clean band of a second colour - usually white - around the outer edge. It was bred out of cambodian stock, which had already split body colour from fin colour, and takes that split further by dividing the fin itself. The division is what the pattern is judged on: an even line, unbroken all the way round, falling about halfway along the ray.\n\nIt rides on the variegated fin gene, Vf, which switches pigment cells off partway along the ray, so the colour stops and the fin runs clear beyond it. Good ones were rare until breeders isolated it. It is also the one marking here a young fish cannot carry: a betta hatches with almost no finnage, so the band arrives as the fins do."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un butterfly es de un solo color en el cuerpo y en el arranque de cada aleta, y luego lleva una banda limpia de un segundo color, normalmente blanco, por todo el borde exterior. Se crió a partir de líneas cambodian, que ya habían separado el color del cuerpo del de las aletas, y lleva esa separación un paso más allá al dividir la aleta misma. Lo que se juzga es esa división: una línea pareja, sin cortes en todo el contorno, cayendo hacia la mitad del radio.\n\nDepende del gen de aleta variegada, Vf, que apaga las células de pigmento a media aleta, de modo que el color se detiene y el resto queda transparente. Los buenos eran raros hasta que los criadores lo aislaron; hoy están entre los bettas más comunes a la venta. Es además la única marca de aquí que no puede existir en un pez joven: un betta nace casi sin aletas, así que la banda llega con ellas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un butterfly est d'une seule couleur sur le corps et à la base de chaque nageoire, puis porte une bande nette d'une seconde couleur - le plus souvent blanche - tout autour du bord extérieur. Il a été obtenu à partir de souches cambodian, qui avaient déjà séparé la couleur du corps de celle des nageoires, et il pousse cette séparation d'un cran en divisant la nageoire elle-même. C'est cette division que l'on juge : une ligne régulière, sans rupture sur tout le pourtour, tombant à peu près à mi-rayon.\n\nIl repose sur le gène de nageoire panachée, Vf, qui éteint les cellules pigmentaires à mi-rayon : la couleur s'arrête et le reste de la nageoire demeure clair. Les beaux sujets étaient rares avant que les éleveurs ne l'isolent ; ils comptent aujourd'hui parmi les combattants les plus vendus. C'est aussi la seule marque d'ici qui ne peut pas exister chez un jeune poisson : un combattant éclôt presque sans nageoires, la bande arrive donc avec elles."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un butterfly è in tinta unita sul corpo e alla base di ogni pinna, e porta poi una banda netta di un secondo colore, di solito bianco, lungo tutto il bordo esterno. È stato ottenuto da ceppi cambodian, che avevano già separato il colore del corpo da quello delle pinne, e spinge quella separazione oltre dividendo la pinna stessa. È quella divisione a essere giudicata: una linea uniforme, senza interruzioni lungo tutto il contorno, che cade a metà del raggio.\n\nDipende dal gene della pinna variegata, Vf, che spegne le cellule di pigmento a metà raggio, così il colore si ferma e il resto della pinna resta trasparente. I begli esemplari erano rari finché gli allevatori non lo isolarono. È anche l'unica marcatura qui che un pesce giovane non può portare: un betta nasce quasi senza pinne, così la banda arriva insieme a loro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バタフライは、体から各鰭のつけ根までが単色で、その外縁をぐるりと別色の、たいていは白い帯が縁取る柄です。体の色と鰭の色をすでに分けていたカンボジアンの系統から作られ、その分け方をもう一歩進めて鰭そのものを二つに割ります。評価されるのはその境目です。ぐるりと均一で途切れず、鰭条のおよそ半ばに落ちる線が良しとされます。\n\nこの柄は斑入り鰭の遺伝子Vfに乗っており、鰭条の途中で色素細胞の働きを止めるので、そこで色が止まり、先は透明のまま残ります。育種家がこれを固定するまで良い個体は稀でした。ここに並ぶ柄のなかで、若魚には存在しえない唯一の柄でもあります。ベタは鰭をほとんど持たずに孵化するので、帯は鰭とともにやってきます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um butterfly é de uma cor só no corpo e na base de cada nadadeira, e depois leva uma faixa limpa de uma segunda cor - normalmente branca - por toda a borda externa. Foi criado a partir de linhagens cambodian, que já tinham separado a cor do corpo da cor das nadadeiras, e leva essa separação um passo adiante ao dividir a própria nadadeira. É essa divisão que se julga: uma linha uniforme, sem quebras em toda a volta, caindo mais ou menos no meio do raio.\n\nDepende do gene de nadadeira variegada, Vf, que desliga as células de pigmento no meio do raio, de modo que a cor para e o resto da nadadeira fica transparente. Os bons eram raros até os criadores o isolarem; hoje estão entre os bettas mais vendidos. É também a única marcação daqui que não pode existir num peixe jovem: um betta nasce quase sem nadadeiras, então a faixa chega junto com elas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝴蝶是身体连同每片鳍的根部都是单色，再由一道干净的异色镶边——通常是白色——绕着整个外缘走一圈。它由柬埔寨型血系育成，那一系已把体色与鳍色分开，而蝴蝶再推进一步，直接把鳍本身一分为二。要评判的正是这条分界：宽窄一致、绕鳍一周不断口，最好落在鳍条的一半处。\n\n它依赖于斑鳍基因Vf，这个基因在鳍条中途把色素细胞关掉，颜色就此打住，余下的鳍面保持透明。它也是这里唯一不可能出现在幼鱼身上的花纹：斗鱼孵化时几乎没有鳍，镶边是跟着鳍一起来的。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝴蝶是身體連同每片鰭的根部都是單色，再由一道乾淨的異色鑲邊——通常是白色——繞著整個外緣走一圈。牠由柬埔寨型血系育成，那一系已把體色與鰭色分開，而蝴蝶再推進一步，直接把鰭本身一分為二。要評判的正是這條分界：寬窄一致、繞鰭一周不斷口，最好落在鰭條的一半處。\n\n牠依賴於斑鰭基因Vf，這個基因在鰭條中途把色素細胞關掉，顏色就此打住，餘下的鰭面保持透明。牠也是這裡唯一不可能出現在幼魚身上的花紋：鬥魚孵化時幾乎沒有鰭，鑲邊是跟著鰭一起來的。"
+          }
+        }
+      }
+    },
+    "Morph.butterfly.Fact1": {
+      "comment": "Butterfly fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Band ist das ganze Muster: ringsum gleichmäßig, ohne Unterbrechung und im Idealfall die Flosse etwa auf halber Länge teilend."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The band is the whole of the pattern: even all the way round, unbroken, and ideally dividing the fin about halfway along."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La banda es todo el patrón: pareja en todo el contorno, sin cortes y dividiendo la aleta idealmente por la mitad."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La bande est tout le motif : régulière sur tout le pourtour, sans rupture, et divisant idéalement la nageoire à peu près par la moitié."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La banda è tutto il disegno: uniforme lungo tutto il bordo, senza interruzioni e idealmente a dividere la pinna a metà."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帯こそが柄のすべてです。ぐるりと均一で、途切れず、鰭のちょうど半ばで分けるものが良しとされます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A faixa é todo o padrão: uniforme em toda a volta, sem quebras e dividindo a nadadeira idealmente ao meio."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那道镶边就是花纹的全部：绕鳍一周宽窄一致、不断口，最好正好把鳍分成两半。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那道鑲邊就是花紋的全部：繞鰭一周寬窄一致、不斷口，最好正好把鰭分成兩半。"
+          }
+        }
+      }
+    },
+    "Morph.butterfly.Fact2": {
+      "comment": "Butterfly fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Muster hängt am Gen für gescheckte Flossen, Vf, das Pigmentzellen auf halbem Weg durch die Flosse abschaltet. Gute Butterflys waren selten, bis Züchter es isoliert hatten – heute sind sie überall."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It rides on the variegated fin gene, Vf, which switches pigment cells off partway down the fin. Good butterflies were rare until breeders isolated it; now they are everywhere."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depende del gen de aleta variegada, Vf, que apaga las células de pigmento a media aleta. Los buenos butterfly eran raros hasta que los criadores lo aislaron; hoy están por todas partes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il repose sur le gène de nageoire panachée, Vf, qui éteint les cellules pigmentaires à mi-nageoire. Les beaux butterfly étaient rares avant que les éleveurs ne l'isolent ; on en voit partout aujourd'hui."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dipende dal gene della pinna variegata, Vf, che spegne le cellule di pigmento a metà pinna. I bei butterfly erano rari finché gli allevatori non lo isolarono; oggi sono ovunque."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この柄は斑入り鰭の遺伝子Vfに乗っており、鰭の途中で色素細胞の働きを止めます。育種家がこれを固定するまで良い個体は稀でしたが、いまではどこにでもいます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depende do gene de nadadeira variegada, Vf, que desliga as células de pigmento no meio da nadadeira. Bons butterfly eram raros até os criadores o isolarem; hoje estão por toda parte."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它依赖于斑鳍基因Vf，这个基因会在鳍的中途把色素细胞关掉。在育种者把它分离出来之前，好的蝴蝶极为少见；如今随处可见。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠依賴於斑鰭基因Vf，這個基因會在鰭的中途把色素細胞關掉。在育種者把它分離出來之前，好的蝴蝶極為少見；如今隨處可見。"
+          }
+        }
+      }
+    },
+    "Morph.butterfly.Fact3": {
+      "comment": "Butterfly fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein junger Kampffisch zeigt überhaupt kein Band. Er hat kaum Flossen, auf denen eines sitzen könnte, das Muster kommt also erst mit den Flossen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A young betta shows no band at all. It has almost no finnage for one to sit on, so the pattern arrives only as the fins grow out."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un betta joven no muestra banda alguna. Casi no tiene aletas donde asentarla, así que el patrón solo llega cuando estas crecen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un jeune combattant ne montre aucune bande. Il n'a presque pas de nageoires pour la porter : le motif n'arrive qu'avec elles."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un betta giovane non mostra alcuna banda. Non ha quasi pinne su cui poggiarla, così il disegno arriva solo quando queste crescono."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "若いベタには帯がまったく出ません。帯を載せる鰭がほとんどないからで、柄は鰭が伸びてはじめて現れます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um betta jovem não mostra faixa nenhuma. Quase não tem nadadeiras para sustentá-la, então o padrão só chega quando elas crescem."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼鱼身上根本看不到镶边。它几乎还没有可供镶边落脚的鳍，花纹要等鳍长开了才出现。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "幼魚身上根本看不到鑲邊。牠幾乎還沒有可供鑲邊落腳的鰭，花紋要等鰭長開了才出現。"
+          }
+        }
+      }
+    },
+    "Morph.butterfly.Name": {
+      "comment": "Display name for the butterfly betta colour morph - a proper noun, adapted per locale rather than translated",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butterfly"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butterfly"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butterfly"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butterfly"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butterfly"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バタフライ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Butterfly"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝴蝶"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蝴蝶"
+          }
+        }
+      }
+    },
+    "Morph.butterfly.Origin": {
+      "comment": "Provenance line under the butterfly betta's name - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Cambodian-Zuchtlinien gezogen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bred out of Cambodian stock"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criado a partir de líneas cambodian"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenu à partir de souches cambodian"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ottenuto da ceppi cambodian"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カンボジアンの系統から"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criado a partir de linhagens cambodian"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由柬埔寨型血系育成"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由柬埔寨型血系育成"
+          }
+        }
+      }
+    },
     "Morph.cambodian.Blurb": {
       "comment": "One-line description of the cambodian morph",
       "extractionState": "manual",
@@ -6339,7 +6759,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ほとんど色のない肉色の体に、彩度いっぱいのヒレ。"
+            "value": "ほとんど色のない肉色の体に、彩度いっぱいの鰭。"
           }
         },
         "pt": {
@@ -6358,6 +6778,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "近乎無色的肉色身體，配上飽和度極高的鰭。"
+          }
+        }
+      }
+    },
+    "Morph.cambodian.Description": {
+      "comment": "Full encyclopedia prose for the cambodian morph, standing in for the species' own on a creature wearing it",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Cambodian ist ein zweifarbiger Fisch: ein blasser, fast farbloser Körper – fleischfarben oder cremeweiß – und dazu Flossen in voller Farbe, meist Rot. Er ist eine der ältesten benannten Formen der Aquaristik und war lange der Maßstab für jeden zweifarbigen Kampffisch. Der blasse Körper ist keine Farbe, sondern deren Fehlen: Das Melanin, das ihn dunkeln würde, ist schlicht nicht da, und die Flossen bleiben unberührt.\n\nDer Name ist eine Bezeichnung, keine Herkunft. Er stammt aus der frühen Kampffisch-Literatur als Wort für cremefarbene Fische, und der International Betta Congress sagt bis heute klar, dass die Bewertungsbedeutung nichts darüber aussagt, wo ein Fisch gezüchtet wurde. Vieles von dem, was später kam, beginnt hier: Der Butterfly wurde aus Cambodian-Linien gezogen und übertrug dieselbe Trennung auf die Flosse selbst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cambodian is a two-tone fish: a pale, almost colourless body - flesh or cream - carrying fins in full colour, usually red. It is one of the oldest named forms in the hobby, and long the benchmark any two-tone betta was measured against. The pale body is an absence rather than a colour: the melanin that would darken it is simply not there, and the fins are untouched.\n\nThe name is a label, not a provenance. It came out of the early betta literature as a word for cream-bodied fish, and the International Betta Congress still says plainly that the judging sense - a flesh body with fins of another colour - is no claim about where a fish was bred. Much of what came later starts here: the butterfly was bred out of cambodian stock, taking the same split onto the fin itself."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cambodian es un pez de dos tonos: un cuerpo pálido, casi sin color - carne o crema - con aletas de color pleno, normalmente rojo. Es una de las formas con nombre más antiguas de la afición y durante mucho tiempo fue la vara con la que se medía cualquier betta bicolor. El cuerpo pálido es una ausencia más que un color: la melanina que lo oscurecería sencillamente no está, y las aletas quedan intactas.\n\nEl nombre es una etiqueta, no una procedencia. Salió de la primera literatura sobre bettas como palabra para los peces de cuerpo crema, y el International Betta Congress sigue diciendo con claridad que el sentido de concurso - cuerpo color carne con aletas de otro color - no afirma nada sobre dónde se crió un pez. Buena parte de lo que vino después arranca aquí: el butterfly se crió a partir de líneas cambodian, llevando la misma separación a la aleta misma."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cambodian est un poisson à deux tons : un corps pâle, presque incolore - chair ou crème - portant des nageoires en pleine couleur, le plus souvent rouges. C'est l'une des plus anciennes formes nommées du loisir, et elle a longtemps servi d'étalon à tout combattant bicolore. Le corps pâle est une absence plutôt qu'une couleur : la mélanine qui l'assombrirait n'est tout simplement pas là, et les nageoires n'en sont pas touchées.\n\nLe nom est une étiquette, pas une provenance. Il vient des premiers écrits sur le combattant, où il désignait les poissons au corps crème, et l'International Betta Congress répète clairement que le sens de concours - corps couleur chair, nageoires d'une autre couleur - n'affirme rien sur le lieu d'élevage. Beaucoup de ce qui a suivi part d'ici : le butterfly a été obtenu à partir de souches cambodian, en portant la même coupure sur la nageoire elle-même."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cambodian è un pesce a due toni: un corpo pallido, quasi privo di colore - carne o crema - con pinne di colore pieno, di solito rosse. È una delle forme con un nome più antiche dell'hobby e per parecchio tempo è stata il metro su cui si misurava ogni betta bicolore. Il corpo pallido è un'assenza più che un colore: la melanina che lo scurirebbe semplicemente non c'è, e le pinne restano intatte.\n\nIl nome è un'etichetta, non una provenienza. Viene dalla prima letteratura sui betta, come parola per i pesci dal corpo crema, e l'International Betta Congress ripete con chiarezza che il senso di concorso - corpo color carne con pinne di un altro colore - non afferma nulla su dove un pesce sia stato allevato. Buona parte di quel che è venuto dopo parte da qui: il butterfly è stato ottenuto da ceppi cambodian, portando la stessa separazione sulla pinna stessa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カンボジアンは二色の魚です。ほとんど色のない淡い体、肌色か生成りの体に、たいていは赤の、しっかり色の乗った鰭が付きます。趣味の世界でもっとも古くから名のある型のひとつで、長いあいだ、二色のベタはこの魚を物差しに測られてきました。淡い体は色ではなく色の欠如です。体を暗くするはずのメラニンがそもそもなく、鰭はその影響を受けません。\n\n名前は産地ではなく呼び名です。初期のベタ文献で生成り色の魚を指す言葉として使われはじめたもので、国際ベタ協会もいまなお、審査上の意味はどこで殖やされた魚かを述べるものではないと明記しています。バタフライもこの系統から作られ、同じ切り分けを鰭の上へ移しました。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um cambodian é um peixe de dois tons: um corpo pálido, quase sem cor - carne ou creme -, com nadadeiras de cor plena, normalmente vermelhas. É uma das formas nomeadas mais antigas do hobby e por muito tempo foi a régua com que se media qualquer betta bicolor. O corpo pálido é uma ausência, não uma cor: a melanina que o escureceria simplesmente não está lá, e as nadadeiras ficam intactas.\n\nO nome é um rótulo, não uma procedência. Saiu da primeira literatura sobre bettas como palavra para os peixes de corpo creme, e o International Betta Congress ainda diz com clareza que o sentido de julgamento - corpo cor de carne com nadadeiras de outra cor - não afirma nada sobre onde um peixe foi criado. Boa parte do que veio depois começa aqui: o butterfly foi criado a partir de linhagens cambodian, levando a mesma separação para a própria nadadeira."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "柬埔寨型是一条双色鱼：身体淡到几乎没有颜色，肉色或米白，配上颜色饱满的鳍，通常是红色。它是这个爱好里最早有名字的型之一，很长一段时间里，任何一条双色斗鱼都要拿它来作尺子。那身淡色不是颜色，而是颜色的缺席——本该让身体变深的黑色素根本不在，鳍则完全不受影响。\n\n这个名字是称呼，不是产地。它出自早期的斗鱼文献，用来指称米白体色的鱼；国际斗鱼协会至今仍明确写着，它在审查上的含义并不表示鱼是在哪里育成的。蝴蝶也是由它育成的，把同一道分界搬到了鳍上面。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "柬埔寨型是一條雙色魚：身體淡到幾乎沒有顏色，肉色或米白，配上顏色飽滿的鰭，通常是紅色。牠是這個愛好裡最早有名字的型之一，很長一段時間裡，任何一條雙色鬥魚都要拿牠來作尺子。那身淡色不是顏色，而是顏色的缺席——本該讓身體變深的黑色素根本不在，鰭則完全不受影響。\n\n這個名字是稱呼，不是產地。它出自早期的鬥魚文獻，用來指稱米白體色的魚；國際鬥魚協會至今仍明確寫著，它在審查上的含義並不表示魚是在哪裡育成的。蝴蝶也是由牠育成的，把同一道分界搬到了鰭上面。"
           }
         }
       }
@@ -6429,7 +6909,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der blasse Körper entsteht durch fehlendes Melanin - die Farbe der Flossen bleibt davon unberührt."
+            "value": "Der blasse Körper entsteht durch fehlendes Melanin – die Farbe der Flossen bleibt davon unberührt."
           }
         },
         "en": {
@@ -6459,7 +6939,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "淡い体色はメラニンを欠くため。ヒレの色はそのまま残ります。"
+            "value": "淡い体色はメラニンを欠くため。鰭の色はそのまま残ります。"
           }
         },
         "pt": {
@@ -6489,55 +6969,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Name geht auf den Handel zurück, nicht auf die Herkunft: Kampffische stammen aus dem gesamten Mekongbecken."
+            "value": "Der Name ist eine Farbbezeichnung aus der frühen Kampffisch-Literatur, keine Herkunftsangabe – der International Betta Congress sagt ausdrücklich, dass er nichts darüber aussagt, wo ein Fisch gezüchtet wurde."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The name comes from the trade rather than the fish - wild bettas range across the whole Mekong basin."
+            "value": "The name is a colour label out of the early betta literature, not a provenance - the International Betta Congress says outright that it is no claim about where a fish was bred."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El nombre viene del comercio, no del pez: los bettas silvestres se extienden por toda la cuenca del Mekong."
+            "value": "El nombre es una etiqueta de color salida de la primera literatura sobre bettas, no una procedencia: el International Betta Congress dice sin rodeos que no afirma nada sobre dónde se crió un pez."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le nom vient du commerce et non du poisson : les combattants sauvages occupent tout le bassin du Mékong."
+            "value": "Le nom est une étiquette de couleur venue des premiers écrits sur le combattant, pas une provenance : l'International Betta Congress dit clairement qu'il n'affirme rien sur le lieu d'élevage."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il nome viene dal commercio, non dal pesce: i betta selvatici occupano tutto il bacino del Mekong."
+            "value": "Il nome è un'etichetta di colore uscita dalla prima letteratura sui betta, non una provenienza: l'International Betta Congress dice apertamente che non afferma nulla su dove un pesce sia stato allevato."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "名前は流通に由来し、産地ではありません。野生のベタはメコン川流域一帯に分布します。"
+            "value": "この名前は初期のベタ文献から来た色の呼び名であって、産地ではありません。国際ベタ協会も、どこで殖やされた魚かについては何も述べていない、とはっきり書いています。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O nome vem do comércio, não do peixe - os bettas selvagens ocupam toda a bacia do Mekong."
+            "value": "O nome é um rótulo de cor saído da primeira literatura sobre bettas, não uma procedência: o International Betta Congress diz sem rodeios que não afirma nada sobre onde um peixe foi criado."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这个名字来自贸易而非产地——野生斗鱼分布于整个湄公河流域。"
+            "value": "这个名字来自早期斗鱼文献，是一个颜色称呼而非产地——国际斗鱼协会明确说过，它并不表示鱼是在哪里育成的。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這個名字來自貿易而非產地──野生鬥魚分布於整個湄公河流域。"
+            "value": "這個名字來自早期鬥魚文獻，是一個顏色稱呼而非產地——國際鬥魚協會明確說過，它並不表示魚是在哪裡育成的。"
           }
         }
       }
@@ -6669,7 +7149,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unregelmäßige dunkle Flecken auf hellem Grund - ein Muster, das sich zeitlebens weiter verschiebt."
+            "value": "Unregelmäßige dunkle Flecken auf hellem Grund – ein Muster, das sich zeitlebens weiter verschiebt."
           }
         },
         "en": {
@@ -6722,6 +7202,66 @@
         }
       }
     },
+    "Morph.marble.Description": {
+      "comment": "Full encyclopedia prose for the marble morph, standing in for the species' own on a creature wearing it",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Marble sind unregelmäßige dunkle Flecken auf hellem Körper, und keine zwei Fische tragen dieselbe Anordnung. Orville Gulley fand ihn in den 1970ern, als er in einem Resozialisierungsprogramm eines Gefängnisses in Indiana Kampffische in ausgespülten Erdnussbuttergläsern züchtete. Er wollte schwarze Butterflys und bekam stattdessen das hier; er gab Fische an andere Züchter weiter, und vieles von dem, was heute gehandelt wird, geht darauf zurück – Koi und Nemo eingeschlossen.\n\nWas einen Marble ausmacht, ist ein Transposon, ein Gen, das seine Position im Genom wechselt und dabei Pigmentzellen an- und abschaltet. Das Muster wird nie fertig: Es zeichnet sich neu, solange der Fisch lebt, und das Tier, das du in einem halben Jahr hast, ist dasselbe in anderer Zeichnung. Darum lässt sich ein Marble auch nicht nach Bild züchten – die Eltern sagen wenig über die Brut."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A marble is irregular dark patches over a pale body, and no two are alike. Orville Gulley found it in the 1970s, breeding bettas in cleaned-out peanut butter jars on a rehabilitation programme in an Indiana prison. He was after black butterfly bettas and got this instead; he sent fish to other breeders, and much of what is sold today descends from it, koi and nemo included.\n\nA marble is made by a transposon, a gene that moves about the genome, switching pigment cells on and off as it goes. The pattern is never finished: it redraws itself for as long as the fish lives, so the fish you have in six months is the same one in different markings. It is also why a marble cannot be bred to a picture: the parents say little about the fry."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un marble son manchas oscuras irregulares sobre un cuerpo claro, y no hay dos peces con la misma disposición. Orville Gulley dio con él en los años setenta, criando bettas en tarros de mantequilla de cacahuete vacíos dentro de un programa de reinserción en una prisión de Indiana. Buscaba butterfly negros y le salió esto; repartió peces entre otros criadores, y buena parte de lo que hoy se vende viene de ahí, koi y nemo incluidos.\n\nLo que hace a un marble es un transposón, un gen que cambia de sitio dentro del genoma y va encendiendo y apagando células de pigmento a su paso. El patrón nunca queda terminado: se redibuja mientras el pez viva, y el animal que tengas en seis meses será el mismo con otras marcas. Es también la razón de que un marble no pueda criarse a imagen: los padres dicen muy poco de los alevines."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un marble, ce sont des taches sombres irrégulières sur un corps clair, et deux poissons n'en portent jamais le même agencement. Orville Gulley l'a trouvé dans les années 1970, en élevant des combattants dans des pots de beurre de cacahuète rincés, au sein d'un programme de réinsertion d'une prison de l'Indiana. Il cherchait des butterfly noirs et a obtenu ceci ; il a envoyé des poissons à d'autres éleveurs, et une grande part de ce qui se vend aujourd'hui en descend - koi et nemo compris.\n\nCe qui fait un marble, c'est un transposon, un gène qui change de place dans le génome et allume ou éteint des cellules pigmentaires au passage. Le motif n'est jamais fini : il se redessine tant que le poisson vit, et l'animal que l'on a six mois plus tard est le même sous d'autres marques. C'est aussi pourquoi un marble ne s'élève pas sur image : les parents disent peu de chose des alevins."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un marble sono macchie scure irregolari su un corpo chiaro, e non ci sono due pesci con la stessa disposizione. Orville Gulley lo trovò negli anni Settanta, allevando betta in barattoli di burro d'arachidi svuotati, dentro un programma di reinserimento in un carcere dell'Indiana. Cercava dei butterfly neri e ottenne questo; passò dei pesci ad altri allevatori, e buona parte di ciò che si vende oggi ne discende, koi e nemo compresi.\n\nCiò che fa un marble è un trasposone, un gene che cambia posizione nel genoma e nel farlo accende e spegne cellule di pigmento. Il disegno non è mai concluso: si ridisegna finché il pesce vive, e l'animale che si ha dopo sei mesi è lo stesso con altre marcature. È anche il motivo per cui un marble non si alleva su immagine: i genitori dicono ben poco degli avannotti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マーブルは、淡い体に不規則な暗色の斑が乗る柄で、同じ並びの個体は二匹といません。オーヴィル・ガリーが1970年代、インディアナの刑務所の更生プログラムで、洗ったピーナッツバターの空き瓶にベタを殖やしていて見つけました。狙いは黒いバタフライで、出てきたのがこれです。彼が他の育種家に魚を送り、いま売られている柄の多くはここから下っています。コイもニモもそうです。\n\nマーブルをマーブルたらしめるのはトランスポゾン、ゲノムの中で位置を変える遺伝子です。移動しながら色素細胞をつけたり消したりするので、柄が完成することはありません。魚が生きているあいだじゅう描き直され、半年後の一匹は別の模様をまとった同じ個体です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um marble são manchas escuras irregulares sobre um corpo claro, e não há dois peixes com o mesmo arranjo. Orville Gulley deu com ele nos anos setenta, criando bettas em potes de manteiga de amendoim lavados, dentro de um programa de reinserção numa prisão de Indiana. Ele queria butterfly pretos e saiu isto; mandou peixes para outros criadores, e boa parte do que se vende hoje vem daí - koi e nemo entre eles.\n\nO que faz um marble é um transposão, um gene que muda de lugar dentro do genoma e vai ligando e desligando células de pigmento pelo caminho. O padrão nunca fica pronto: ele se redesenha enquanto o peixe viver, e o animal que você tiver em seis meses será o mesmo com outras marcas. É também por isso que um marble não se cria por imagem: os pais dizem muito pouco sobre os alevinos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大理石是淡色身体上散着不规则的暗斑，没有两条鱼是一样的。奥维尔·格利在1970年代发现了它——当时他在印第安纳一座监狱的改造项目里，用洗净的花生酱空罐繁殖斗鱼。他想要的是黑色的蝴蝶，出来的却是这个；他把鱼分送给别的育种者，如今在售的花纹有很大一部分出自它的下游。\n\n让大理石成为大理石的，是一个转座子：一个会在基因组里挪位置的基因，一路把色素细胞开开关关。所以花纹永远不会完成，只要鱼还活着就一直在重画自己，半年后那条仍是同一条，只是换了一身斑纹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大理石是淡色身體上散著不規則的暗斑，沒有兩條魚是一樣的。奧維爾·格利在1970年代發現了牠——當時他在印第安納一座監獄的更生計畫裡，用洗淨的花生醬空罐繁殖鬥魚。他想要的是黑色的蝴蝶，出來的卻是這個；他把魚分送給別的育種者，如今在售的花紋有很大一部分出自牠的下游。\n\n讓大理石成為大理石的，是一個轉座子：一個會在基因組裡挪位置的基因，一路把色素細胞開開關關。所以花紋永遠不會完成，只要魚還活著就一直在重畫自己，半年後那條仍是同一條，只是換了一身斑紋。"
+          }
+        }
+      }
+    },
     "Morph.marble.Fact1": {
       "comment": "Marble fact 1 of 3",
       "extractionState": "manual",
@@ -6729,55 +7269,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zurückverfolgt auf Orville Gulley, der in den 1970ern in einem Keller in Indiana Kampffische in Einmachgläsern züchtete."
+            "value": "Zurückverfolgt auf Orville Gulley, der in einem Resozialisierungsprogramm eines Gefängnisses in Indiana Kampffische in ausgespülten Erdnussbuttergläsern züchtete."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Traced to Orville Gulley, who was breeding bettas in jars in an Indiana basement in the 1970s."
+            "value": "Traced to Orville Gulley, who bred bettas in cleaned-out peanut butter jars on a rehabilitation programme in an Indiana prison."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se atribuye a Orville Gulley, que criaba bettas en tarros en un sótano de Indiana en los años setenta."
+            "value": "Se remonta a Orville Gulley, que criaba bettas en tarros de mantequilla de cacahuete vacíos dentro de un programa de reinserción en una prisión de Indiana."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attribué à Orville Gulley, qui élevait des combattants dans des bocaux, dans une cave de l'Indiana, dans les années 1970."
+            "value": "Remonte à Orville Gulley, qui élevait des combattants dans des pots de beurre de cacahuète rincés, au sein d'un programme de réinsertion d'une prison de l'Indiana."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si deve a Orville Gulley, che negli anni Settanta allevava betta in barattoli in una cantina dell'Indiana."
+            "value": "Risale a Orville Gulley, che allevava betta in barattoli di burro d'arachidi svuotati, dentro un programma di reinserimento in un carcere dell'Indiana."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1970年代、インディアナ州の地下室で瓶を使ってベタを繁殖させていたオービル・ガリーに遡ります。"
+            "value": "オーヴィル・ガリーにさかのぼります。インディアナの刑務所の更生プログラムのなかで、洗ったピーナッツバターの空き瓶を使ってベタを殖やしていた人です。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atribuído a Orville Gulley, que criava bettas em potes num porão de Indiana nos anos 1970."
+            "value": "Remonta a Orville Gulley, que criava bettas em potes de manteiga de amendoim lavados, dentro de um programa de reinserção numa prisão de Indiana."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "可追溯到奥维尔·格利——1970年代他在印第安纳的地下室用罐子繁殖斗鱼。"
+            "value": "可追溯到奥维尔·格利——他在印第安纳一座监狱的改造项目里，用洗净的花生酱空罐繁殖斗鱼。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "可追溯到奧維爾·格利──1970年代他在印第安納的地下室用罐子繁殖鬥魚。"
+            "value": "可追溯到奧維爾·格利——他在印第安納一座監獄的更生計畫裡，用洗淨的花生醬空罐繁殖鬥魚。"
           }
         }
       }
@@ -6789,7 +7329,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verursacht wird es von einem Transposon - einem Gen, das seine Position wechselt - weshalb sich die Zeichnung ein Leben lang verändert."
+            "value": "Verursacht wird es von einem Transposon – einem Gen, das seine Position wechselt – weshalb sich die Zeichnung ein Leben lang verändert."
           }
         },
         "en": {
@@ -6837,7 +7377,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "成因是會移動的基因──轉座子，所以大理石鬥魚的花紋終生都在變。"
+            "value": "成因是會移動的基因——轉座子，所以大理石鬥魚的花紋終生都在變。"
           }
         }
       }
@@ -6849,7 +7389,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zwei Marbles gleichen sich nie - und derselbe Fisch gleicht sich von Monat zu Monat nicht."
+            "value": "Zwei Marbles gleichen sich nie – und derselbe Fisch gleicht sich von Monat zu Monat nicht."
           }
         },
         "en": {
@@ -6969,55 +7509,895 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entdeckt in einem Keller in Indiana, 1970er"
+            "value": "Von Orville Gulley gefunden, 1970er"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Found in an Indiana basement, 1970s"
+            "value": "Found by Orville Gulley, 1970s"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hallado en un sótano de Indiana, años 70"
+            "value": "Hallado por Orville Gulley, años setenta"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Découvert dans une cave de l'Indiana, années 1970"
+            "value": "Trouvé par Orville Gulley, années 1970"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scoperto in una cantina dell'Indiana, anni '70"
+            "value": "Trovato da Orville Gulley, anni Settanta"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1970年代、インディアナの地下室で"
+            "value": "オーヴィル・ガリーが発見、1970年代"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descoberto num porão de Indiana, anos 1970"
+            "value": "Achado por Orville Gulley, anos setenta"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "1970年代，发现于印第安纳的地下室"
+            "value": "由奥维尔·格利发现，1970年代"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "1970年代，發現於印第安納的地下室"
+            "value": "由奧維爾·格利發現，1970年代"
+          }
+        }
+      }
+    },
+    "Morph.mustard-gas.Blurb": {
+      "comment": "One-line description of the mustard gas morph, shown under its name on the offer sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein dunkler Stahlkörper unter gelben Flossen, jede von einer dünnen dunklen Linie gesäumt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A dark steel body under yellow fins, each one edged in a thin dark line."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un cuerpo de acero oscuro bajo aletas amarillas, cada una ribeteada por una fina línea oscura."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un corps acier sombre sous des nageoires jaunes, chacune bordée d'un liseré foncé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un corpo acciaio scuro sotto pinne gialle, ciascuna orlata da una sottile linea scura."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黄色い鰭の下に鋼色の濃い体、鰭の縁はどれも細い暗色の線で締まっています。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um corpo de aço escuro sob nadadeiras amarelas, cada uma debruada por uma linha escura fina."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黄鳍之下是钢青色的深体，每片鳍的边缘都收着一道细细的暗线。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黃鰭之下是鋼青色的深體，每片鰭的邊緣都收著一道細細的暗線。"
+          }
+        }
+      }
+    },
+    "Morph.mustard-gas.Description": {
+      "comment": "Full encyclopedia prose for the mustard gas morph, standing in for the species' own on a creature wearing it",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Mustard Gas ist ein Zweifarbiger mit voll aufgedrehtem Kontrast: ein stahlblauer oder grüner Körper, Flossen in sattem Gelb und eine dünne dunkle Linie am Rand jeder Flosse. Jude Als hat ihn gezielt gezüchtet, dreizehn Jahre dafür gebraucht und 1999 die fertige Linie gezeigt. Der Name meint die Farbe und sonst nichts – dieses Senfgelb, das sich über einen dunkleren Körper legt.\n\nDer dunkle Flossenrand ist das ganze Erkennungszeichen und auch der Grund, warum die Varietät so oft mit einem Butterfly verwechselt wird. Beide säumen die Flosse, aber der Saum des Butterfly ist breit und hell, dieser eine dünne dunkle Linie. Sauberes Gelb bis zur Kante ist ein gewöhnlicher Zweifarbiger unter fremdem Namen. Jude Als war nie wohl dabei, wie frei der Name läuft; das meiste, was heute darunter verkauft wird, stammt aus Südostasien."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mustard gas is a bicolour with the contrast turned all the way up: a steel-blue or green body, fins of solid yellow, and a thin dark line finishing each fin. Jude Als bred it deliberately and spent thirteen years getting there, showing the finished line in 1999. The name is about the colour and nothing else: that mustard yellow spreading over a darker body.\n\nThe dark fin edge is the whole tell, and why the variety is so often taken for a butterfly: both border the fin, but a butterfly's band is broad and pale where this is a thin dark line. Clean yellow to the edge is an ordinary bicolour wearing the name. Als has never been easy about how freely it is used, and most fish sold under it now trace to Southeast Asian stock."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un mustard gas es un bicolor con el contraste subido al máximo: cuerpo azul acero o verde, aletas de amarillo macizo y una fina línea oscura que remata cada aleta. Jude Als lo crió a propósito y tardó trece años en llegar; presentó la línea terminada en 1999. El nombre habla del color y de nada más: ese amarillo mostaza extendiéndose sobre un cuerpo más oscuro.\n\nEl borde oscuro de la aleta es toda la clave, y es la razón de que la variedad se confunda tan a menudo con un butterfly: ambos ponen un ribete alrededor de la aleta, pero el del butterfly es ancho y claro donde este es una fina línea oscura. Amarillo limpio hasta el filo es un bicolor corriente con el nombre prestado. A Als nunca le ha gustado la libertad con que se usa, y hoy casi todos los peces vendidos bajo él proceden del sudeste asiático."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un mustard gas est un bicolore au contraste poussé à fond : un corps bleu acier ou vert, des nageoires d'un jaune plein, et un fin liseré foncé qui termine chacune d'elles. Jude Als l'a obtenu délibérément, au terme de treize ans de travail, et a présenté la lignée achevée en 1999. Le nom ne parle que de la couleur : ce jaune moutarde qui s'étale sur un corps plus sombre.\n\nLe liseré foncé est tout le signe distinctif, et c'est pourquoi la variété est si souvent confondue avec un butterfly : les deux bordent la nageoire, mais celle du butterfly est large et claire, quand celle du mustard gas est une fine ligne foncée. Du jaune net jusqu'à l'extrémité, c'est un bicolore ordinaire sous un nom d'emprunt. Als n'a jamais apprécié la liberté avec laquelle il circule, et la plupart des poissons vendus ainsi viennent d'Asie du Sud-Est."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un mustard gas è un bicolore con il contrasto spinto al massimo: corpo blu acciaio o verde, pinne di un giallo pieno e una sottile linea scura a chiudere ciascuna pinna. Jude Als lo ottenne di proposito, dopo tredici anni di lavoro, e presentò la linea finita nel 1999. Il nome parla del colore e di nient'altro: quel giallo senape che si stende su un corpo più scuro.\n\nL'orlo scuro della pinna è tutto il segno di riconoscimento, ed è il motivo per cui la varietà viene così spesso confusa con un butterfly: entrambi bordano la pinna, ma quello del butterfly è largo e chiaro dove questo è una sottile linea scura. Giallo pulito fino all'estremità è un comune bicolore che ne usa il nome. Ad Als non è mai andata giù la libertà con cui viene usato, e oggi quasi tutti i pesci venduti così vengono dal Sud-est asiatico."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マスタードガスは、コントラストを目一杯まで上げた二色魚です。体は鋼のような青か緑、鰭は詰まった黄色、そしてどの鰭も細い暗色の線で縁が締まります。ジュード・アルスが狙って作り出した系統で、たどり着くまでに十三年、完成形を発表したのが1999年でした。名前が指しているのは色だけです。あの芥子色が、より暗い体の上に広がっていく様子です。\n\n暗い鰭の縁こそがすべての決め手であり、この品種がバタフライとよく混同される理由でもあります。どちらも鰭に縁取りを置きますが、バタフライのそれは幅広く淡く、こちらは細く暗い線です。縁までまっさらな黄色なら、それは名前だけ借りたただの二色個体です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um mustard gas é um bicolor com o contraste no máximo: corpo azul-aço ou verde, nadadeiras de amarelo cheio e uma linha escura fina rematando cada nadadeira. Jude Als o criou de propósito e levou treze anos até chegar lá, apresentando a linhagem pronta em 1999. O nome fala da cor e de mais nada - aquele amarelo mostarda se espalhando sobre um corpo mais escuro.\n\nA borda escura da nadadeira é todo o sinal, e é por isso que a variedade tantas vezes se confunde com um butterfly: os dois debruam a nadadeira, mas o do butterfly é largo e claro onde este é uma linha escura fina. Amarelo limpo até a ponta é um bicolor comum usando o nome. Als nunca gostou da liberdade com que ele é usado, e hoje quase todos os peixes vendidos assim vêm do Sudeste Asiático."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "芥末是一条把反差推到顶的双色鱼：钢青或墨绿的身体，实心黄的鳍，每片鳍再由一道细细的暗线收边。裘德·阿尔斯是刻意育成它的，前后花了十三年，1999年才拿出完成的血系。这个名字说的只是颜色——那片芥末黄在更深的体色之上铺开的样子。\n\n暗色的鳍缘就是全部的凭据，也正是它老被认成蝴蝶的原因：两者都在鳍上镶边，可蝴蝶那道宽而浅，这一道细而暗。黄到边缘干干净净，那只是借了名字的普通双色鱼。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "芥末是一條把反差推到頂的雙色魚：鋼青或墨綠的身體，實心黃的鰭，每片鰭再由一道細細的暗線收邊。裘德·阿爾斯是刻意育成牠的，前後花了十三年，1999年才拿出完成的血系。這個名字說的只是顏色——那片芥末黃在更深的體色之上鋪開的樣子。\n\n暗色的鰭緣就是全部的憑據，也正是牠老被認成蝴蝶的原因：兩者都在鰭上鑲邊，可蝴蝶那道寬而淺，這一道細而暗。黃到邊緣乾乾淨淨，那只是借了名字的普通雙色魚。"
+          }
+        }
+      }
+    },
+    "Morph.mustard-gas.Fact1": {
+      "comment": "Mustard gas fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jude Als arbeitete dreizehn Jahre an der Linie, bevor er den fertigen Fisch 1999 zeigte."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jude Als spent thirteen years on the line before showing the finished fish in 1999."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jude Als dedicó trece años a la línea antes de presentar el pez terminado en 1999."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jude Als a passé treize ans sur la lignée avant de présenter le poisson achevé en 1999."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jude Als lavorò tredici anni sulla linea prima di presentare il pesce finito nel 1999."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジュード・アルスはこの系統に十三年をかけ、完成した魚を1999年に発表しました。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jude Als passou treze anos na linhagem antes de apresentar o peixe pronto em 1999."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裘德·阿尔斯在这一血系上花了十三年，1999年才把成品鱼拿出来。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裘德·阿爾斯在這一血系上花了十三年，1999年才把成品魚拿出來。"
+          }
+        }
+      }
+    },
+    "Morph.mustard-gas.Fact2": {
+      "comment": "Mustard gas fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Erkennungszeichen ist der Flossenrand. Ein echter trägt einen dünnen dunklen Saum; sauberes Gelb bis zur Kante ist ein gewöhnlicher Zweifarbiger unter fremdem Namen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tell is the fin edge. A true one carries a thin dark border; clean yellow to the edge is an ordinary bicolour wearing the name."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clave está en el borde de la aleta. Uno auténtico lleva un fino ribete oscuro; amarillo limpio hasta el filo es un bicolor corriente con el nombre prestado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout se joue au bord de la nageoire. Un vrai porte un fin liseré foncé ; du jaune net jusqu'à l'extrémité, c'est un bicolore ordinaire sous un nom d'emprunt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il segno è il bordo della pinna. Uno vero porta un sottile orlo scuro; giallo pulito fino all'estremità è un comune bicolore che ne usa il nome."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "見分けどころは鰭の縁です。本物には細い暗色の縁取りがあり、縁までまっさらな黄色ならそれは名前だけ借りたただの二色個体です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O sinal está na borda da nadadeira. Um verdadeiro leva um debrum escuro fino; amarelo limpo até a ponta é um bicolor comum usando o nome."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分辨的关键在鳍缘。真正的芥末带着一道细细的暗色镶边；黄到边缘干干净净，那只是借了名字的普通双色鱼。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分辨的關鍵在鰭緣。真正的芥末帶著一道細細的暗色鑲邊；黃到邊緣乾乾淨淨，那只是借了名字的普通雙色魚。"
+          }
+        }
+      }
+    },
+    "Morph.mustard-gas.Fact3": {
+      "comment": "Mustard gas fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jude Als war nie wohl dabei, wie frei der Name verwendet wird, und die meisten Fische, die heute darunter verkauft werden, stammen aus südostasiatischen Beständen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als has never been easy about how freely the name gets used, and most fish sold under it now trace to Southeast Asian stock."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Als nunca le ha gustado la libertad con que se usa el nombre, y hoy casi todos los peces vendidos bajo él proceden de criaderos del sudeste asiático."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als n'a jamais apprécié la liberté avec laquelle le nom circule, et la plupart des poissons vendus sous cette étiquette viennent aujourd'hui d'élevages d'Asie du Sud-Est."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ad Als non è mai andata giù la libertà con cui il nome viene usato, e oggi quasi tutti i pesci venduti così vengono da allevamenti del Sud-est asiatico."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アルスはこの名前が気軽に使われることをよく思っておらず、いまその名で売られる魚のほとんどは東南アジアの系統に行き着きます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als nunca gostou da liberdade com que o nome é usado, e hoje quase todos os peixes vendidos assim vêm de criadouros do Sudeste Asiático."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阿尔斯一直不太乐意这个名字被随便用，如今挂着这名字出售的鱼，多半都出自东南亚的血系。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阿爾斯一直不太樂意這個名字被隨便用，如今掛著這名字出售的魚，多半都出自東南亞的血系。"
+          }
+        }
+      }
+    },
+    "Morph.mustard-gas.Name": {
+      "comment": "Display name for the mustard gas betta colour morph - a proper noun, adapted per locale rather than translated",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mustard Gas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mustard Gas"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mustard Gas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mustard Gas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mustard Gas"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マスタードガス"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mustard Gas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "芥末"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "芥末"
+          }
+        }
+      }
+    },
+    "Morph.mustard-gas.Origin": {
+      "comment": "Provenance line under the mustard gas betta's name - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von Jude Als gezüchtet, späte 1990er"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bred by Jude Als, late 1990s"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criado por Jude Als, finales de los noventa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenu par Jude Als, fin des années 1990"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ottenuto da Jude Als, fine anni Novanta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジュード・アルス作出、1990年代末"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criado por Jude Als, fim dos anos 1990"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由裘德·阿尔斯育成，1990年代末"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由裘德·阿爾斯育成，1990年代末"
+          }
+        }
+      }
+    },
+    "Morph.nemo.Blurb": {
+      "comment": "One-line description of the nemo morph, shown under its name on the offer sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blöcke aus Orange und Rot, von Schwarz durchzogen – ein Muster, das nie zur Ruhe kommt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocks of orange and red cut through with black - a pattern that never settles."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloques de naranja y rojo atravesados por negro: un patrón que nunca se asienta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des plages d'orange et de rouge traversées de noir - un motif qui ne se fixe jamais."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocchi di arancio e rosso attraversati dal nero: un disegno che non si ferma mai."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "橙と赤の塊を黒が横切る、決して落ち着かない柄です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocos de laranja e vermelho cortados por preto - um padrão que nunca se acomoda."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "橙与红的色块被黑色切开——一种永不定型的花纹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "橙與紅的色塊被黑色切開——一種永不定型的花紋。"
+          }
+        }
+      }
+    },
+    "Morph.nemo.Description": {
+      "comment": "Full encyclopedia prose for the nemo morph, standing in for the species' own on a creature wearing it",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Nemo ist Orange und Rot in Blöcken, von Schwarz unterbrochen und oft mit Gelb aufgehellt. Er tauchte 2015 in Thailand auf, als einer der Koi-Kampffische – und die sind Gulleys Marble, von thailändischen Züchtern weitergeführt und verfeinert; unter den Farben ist ein Nemo also ein Marble. Der Name ist vom Clownfisch aus dem Zeichentrickfilm geliehen, wegen des Orange, und damit hört die Ähnlichkeit auf.\n\nDiese Herkunft ist auch der Grund, warum er nie zur Ruhe kommt. Ein Muster aus der Marble-Linie bleibt ein Fischleben lang in Bewegung: Die Anordnung der Flecken, die du aussuchst, ist nicht die, die du behältst. Das Schwarz breitet sich aus oder zieht sich zurück, das Gelb kommt und geht, und ein Jahr später ist es dasselbe Tier in einem anderen Kleid."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A nemo is orange and red laid down in blocks, broken by black and often lifted with yellow. It turned up in Thailand in 2015, one of the koi bettas - which are Gulley's marble carried on and refined by Thai breeders - so a nemo is a marble underneath, whatever the colours say. The name is borrowed from the cartoon clownfish, on the strength of the orange, and the likeness stops there.\n\nThat ancestry is also why it never settles. A marble-derived pattern keeps moving for the whole of a fish's life, so the arrangement of patches you choose is not the one you keep: the black spreads or retreats, the yellow arrives and goes again, and the fish a year on is the same animal in a different coat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nemo es naranja y rojo puestos en bloques, rotos por el negro y a menudo levantados con amarillo. Apareció en Tailandia en 2015, como uno de los bettas koi, que son el marble de Gulley continuado y afinado por criadores tailandeses: bajo los colores, un nemo es un marble. El nombre está tomado del pez payaso de dibujos animados, por el naranja, y ahí acaba el parecido.\n\nEse origen es también la razón de que nunca se asiente. Un patrón que viene del marble sigue moviéndose durante toda la vida del pez, así que la disposición de manchas que eliges no es la que conservas: el negro se extiende o se retira, el amarillo aparece y vuelve a irse, y al cabo de un año es el mismo animal con otro traje."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nemo, c'est de l'orange et du rouge posés par plages, coupés de noir et souvent relevés de jaune. Il est apparu en Thaïlande en 2015, parmi les combattants koi - qui sont le marble de Gulley repris et affiné par les éleveurs thaïlandais : sous les couleurs, un nemo est un marble. Le nom est emprunté au poisson-clown du dessin animé, pour l'orange, et la ressemblance s'arrête là.\n\nCette ascendance explique aussi qu'il ne se fixe jamais. Un motif issu du marble continue de bouger toute la vie du poisson : l'agencement de taches que l'on choisit n'est pas celui que l'on garde. Le noir gagne ou recule, le jaune arrive puis repart, et un an plus tard c'est le même animal dans un autre habit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nemo è arancio e rosso stesi a blocchi, spezzati dal nero e spesso alleggeriti dal giallo. È comparso in Thailandia nel 2015, come uno dei betta koi, che sono il marble di Gulley ripreso e affinato dagli allevatori thailandesi: sotto i colori, un nemo è un marble. Il nome è preso in prestito dal pesce pagliaccio dei cartoni animati, per via dell'arancio, e la somiglianza finisce lì.\n\nQuella discendenza è anche il motivo per cui non si ferma mai. Un disegno che viene dal marble continua a muoversi per tutta la vita del pesce, così la disposizione di macchie che si sceglie non è quella che si conserva: il nero avanza o si ritira, il giallo arriva e se ne va di nuovo, e dopo un anno è lo stesso animale con un altro abito."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ニモは橙と赤を塊で置き、そこに黒が割って入り、しばしば黄が差す柄です。2015年にタイで現れた、コイ柄のベタのひとつで、そのコイ柄はガリーのマーブルをタイの育種家が受け継いで磨いたものですから、ニモは色の下ではマーブルそのものです。名はアニメのカクレクマノミから、橙つながりで借りたもので、似ているのはそこまでです。\n\nその出自は、この柄が決して落ち着かない理由でもあります。マーブル由来の柄は魚が生きているあいだずっと動き続けるので、選んだときの斑の並びがそのまま残るわけではありません。黒は広がったり退いたりし、黄は現れてはまた消え、一年後には同じ魚が別の装いをしています。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um nemo é laranja e vermelho postos em blocos, quebrados pelo preto e muitas vezes levantados com amarelo. Surgiu na Tailândia em 2015, como um dos bettas koi - que são o marble de Gulley retomado e afinado por criadores tailandeses, então sob as cores um nemo é um marble. O nome é emprestado do peixe-palhaço do desenho animado, por causa do laranja, e a semelhança para por aí.\n\nEssa ascendência é também o motivo de ele nunca se acomodar. Um padrão vindo do marble continua se mexendo por toda a vida do peixe, então o arranjo de manchas que você escolhe não é o que você guarda: o preto avança ou recua, o amarelo aparece e some de novo, e um ano depois é o mesmo animal com outra roupa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尼莫是把橙与红铺成色块，中间被黑色打断，常常还提上一笔黄。它2015年出现在泰国，是锦鲤斗鱼的一种，而锦鲤斗鱼正是格利那条大理石被泰国育种者接手打磨出来的——所以尼莫在颜色底下就是一条大理石。名字是冲着那身橙色，从动画里的小丑鱼借来的，相似之处也就到此为止。\n\n这样的来历，也正是它永不定型的原因。大理石一系的花纹终生都在移动，所以你挑中时的那副斑块排布，并不是你最终留下的那副：黑色时进时退，黄色来了又走，一年之后仍是同一条鱼，只换了一身衣裳。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尼莫是把橙與紅鋪成色塊，中間被黑色打斷，常常還提上一筆黃。牠2015年出現在泰國，是錦鯉鬥魚的一種，而錦鯉鬥魚正是格利那條大理石被泰國育種者接手打磨出來的——所以尼莫在顏色底下就是一條大理石。名字是衝著那身橙色，從動畫裡的小丑魚借來的，相似之處也就到此為止。\n\n這樣的來歷，也正是牠永不定型的原因。大理石一系的花紋終生都在移動，所以你挑中時的那副斑塊排布，並不是你最終留下的那副：黑色時進時退，黃色來了又走，一年之後仍是同一條魚，只換了一身衣裳。"
+          }
+        }
+      }
+    },
+    "Morph.nemo.Fact1": {
+      "comment": "Nemo fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er tauchte 2015 in Thailand auf, als einer der Koi-Kampffische – und die sind Gulleys Marble, von thailändischen Züchtern weitergeführt und verfeinert."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It appeared in Thailand in 2015, as one of the koi bettas - which are Gulley's marble carried on and refined by Thai breeders."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apareció en Tailandia en 2015, como uno de los bettas koi, que son el marble de Gulley continuado y afinado por criadores tailandeses."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il est apparu en Thaïlande en 2015, parmi les combattants koi - qui sont le marble de Gulley repris et affiné par les éleveurs thaïlandais."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "È comparso in Thailandia nel 2015, come uno dei betta koi, che sono il marble di Gulley ripreso e affinato dagli allevatori thailandesi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2015年にタイで現れました。コイ柄のベタのひとつで、そのコイ柄はガリーのマーブルをタイの育種家が受け継いで磨いたものです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Surgiu na Tailândia em 2015, como um dos bettas koi - que são o marble de Gulley retomado e afinado por criadores tailandeses."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它于2015年出现在泰国，是锦鲤斗鱼的一种，而锦鲤斗鱼正是格利那条大理石，被泰国育种者接手打磨出来的。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠於2015年出現在泰國，是錦鯉鬥魚的一種，而錦鯉鬥魚正是格利那條大理石，被泰國育種者接手打磨出來的。"
+          }
+        }
+      }
+    },
+    "Morph.nemo.Fact2": {
+      "comment": "Nemo fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Name ist vom Clownfisch aus dem Zeichentrickfilm geliehen. Das Vorbild ist ein Riffbewohner aus dem Salzwasser und nicht mit dem Kampffisch verwandt – einer davon steht ebenfalls in diesem Katalog."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The name is borrowed from the cartoon clownfish. The real thing is a saltwater reef fish and no relation to a betta - this catalog has one of those too."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El nombre está tomado del pez payaso de dibujos animados. El de verdad es un pez de arrecife de agua salada y no tiene parentesco con el betta: en este catálogo también hay uno."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nom est emprunté au poisson-clown du dessin animé. Le vrai est un poisson de récif d'eau salée, sans lien de parenté avec le combattant - il figure lui aussi dans ce catalogue."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il nome è preso in prestito dal pesce pagliaccio dei cartoni animati. Quello vero è un pesce di barriera d'acqua salata e non è imparentato con il betta: anche lui è in questo catalogo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名前はアニメのカクレクマノミから借りたものです。本物は海水のサンゴ礁の魚で、ベタとは縁もゆかりもありません。この図鑑にもちゃんと載っています。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O nome é emprestado do peixe-palhaço do desenho animado. O de verdade é um peixe de recife de água salgada e não tem parentesco com o betta - neste catálogo também há um."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名字借自动画里的小丑鱼。真正的小丑鱼是海水珊瑚礁鱼类，与斗鱼毫无亲缘关系——本图鉴里也收了一条。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名字借自動畫裡的小丑魚。真正的小丑魚是海水珊瑚礁魚類，與鬥魚毫無親緣關係——本圖鑑裡也收了一條。"
+          }
+        }
+      }
+    },
+    "Morph.nemo.Fact3": {
+      "comment": "Nemo fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weil er von der Marble-Linie abstammt, wird er nie fertig. Das Schwarz breitet sich aus oder zieht sich zurück, das Gelb kommt und geht, ein Fischleben lang."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Being marble-derived, it never finishes. The black spreads or retreats and the yellow comes and goes for as long as the fish lives."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al venir del marble, nunca termina de hacerse. El negro se extiende o se retira y el amarillo va y viene mientras el pez viva."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comme il descend du marble, il n'est jamais fini. Le noir gagne ou recule et le jaune va et vient tant que le poisson vit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Venendo dal marble, non si conclude mai. Il nero avanza o si ritira e il giallo va e viene per tutta la vita del pesce."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "マーブル譲りなので、完成することがありません。黒は広がったり退いたりし、黄はその魚が生きているあいだじゅう出たり消えたりします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por vir do marble, nunca fica pronto. O preto avança ou recua e o amarelo vai e volta enquanto o peixe viver."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "因为出自大理石系统，它永远不会定型。黑色时进时退，黄色时有时无，只要鱼还活着就一直如此。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "因為出自大理石系統，牠永遠不會定型。黑色時進時退，黃色時有時無，只要魚還活著就一直如此。"
+          }
+        }
+      }
+    },
+    "Morph.nemo.Name": {
+      "comment": "Display name for the nemo betta colour morph - a proper noun, adapted per locale rather than translated",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemo"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ニモ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nemo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尼莫"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "尼莫"
+          }
+        }
+      }
+    },
+    "Morph.nemo.Origin": {
+      "comment": "Provenance line under the nemo betta's name - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Thailands Koi-Linien, 2015"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Out of Thailand's koi lines, 2015"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De las líneas koi de Tailandia, 2015"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Issu des lignées koi de Thaïlande, 2015"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalle linee koi thailandesi, 2015"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タイのコイ系統から、2015年"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das linhagens koi da Tailândia, 2015"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出自泰国的锦鲤系统，2015年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出自泰國的錦鯉系統，2015年"
           }
         }
       }
@@ -7029,7 +8409,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rot auf Weiß in großen, klaren Feldern - dasselbe Muster, das Koi-Halter kohaku nennen."
+            "value": "Rot auf Weiß in großen, klaren Feldern – dasselbe Muster, das Koi-Halter kohaku nennen."
           }
         },
         "en": {
@@ -7089,7 +8469,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sarasa benennt ein Muster und keine Zuchtform. Das Wort ist japanisch für bedruckten Kattun und wird für jeden rot-weißen Fisch verwendet - bei Goldfischen wie bei Koi, wo dieselbe Zeichnung kohaku heißt. Ein Sarasa-Kometenschweif ist die verbreitete Teichform: Rot über Weiß in großen, klaren Feldern.\n\nÜber einen guten Sarasa entscheidet die Kante, an der Rot auf Weiß trifft: je sauberer und entschiedener diese Grenze, desto besser der Fisch. Koi-Halter haben ein Wort dafür, kiwa, und bewerten ihre Kohaku nach genau derselben Sache. Zu sehen ist davon anfangs allerdings nichts. Goldfische schlüpfen bronzefarben und färben sich im ersten Lebensjahr um, ein junger Sarasa verrät also kaum etwas über das Muster, das er am Ende annehmen wird."
+            "value": "Sarasa benennt ein Muster und keine Zuchtform. Das Wort ist japanisch für bedruckten Kattun und wird für jeden rot-weißen Fisch verwendet – bei Goldfischen wie bei Koi, wo dieselbe Zeichnung kohaku heißt. Ein Sarasa-Kometenschweif ist die verbreitete Teichform: Rot über Weiß in großen, klaren Feldern.\n\nÜber einen guten Sarasa entscheidet die Kante, an der Rot auf Weiß trifft: je sauberer und entschiedener diese Grenze, desto besser der Fisch. Koi-Halter haben ein Wort dafür, kiwa, und bewerten ihre Kohaku nach genau derselben Sache. Zu sehen ist davon anfangs allerdings nichts. Goldfische schlüpfen bronzefarben und färben sich im ersten Lebensjahr um, ein junger Sarasa verrät also kaum etwas über das Muster, das er am Ende annehmen wird."
           }
         },
         "en": {
@@ -7509,7 +8889,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Shubunkin wurde um 1900 von Yoshigoro Akiyama in Tokio gezüchtet, aus einem Calico-Teleskopauge, gekreuzt mit Kometenschweif und gewöhnlichem Goldfisch. Die Calico-Zeichnung stammt vom Teleskopauge, der lange einfache Schwanz vom Kometenschweif. Der Name bedeutet ungefähr \"zinnoberroter Brokat\" - ein Stoffwort für einen Fisch, der gemustert und nicht einfach gefärbt ist.\n\nSein Aussehen beruht auf perlmuttartigen Schuppen, teils metallisch und teils durchscheinend, sodass das Pigment in Schichten statt an der Oberfläche liegt und Blau von unten durchscheint. Blau ist die begehrteste dieser Schichten und in einer Blutlinie am schwersten festzuhalten. Keine zwei Fische sind gleich gezeichnet, und das Muster verschiebt sich in den ersten Lebensjahren immer weiter."
+            "value": "Der Shubunkin wurde um 1900 von Yoshigoro Akiyama in Tokio gezüchtet, aus einem Calico-Teleskopauge, gekreuzt mit Kometenschweif und gewöhnlichem Goldfisch. Die Calico-Zeichnung stammt vom Teleskopauge, der lange einfache Schwanz vom Kometenschweif. Der Name bedeutet ungefähr \"zinnoberroter Brokat\" – ein Stoffwort für einen Fisch, der gemustert und nicht einfach gefärbt ist.\n\nSein Aussehen beruht auf perlmuttartigen Schuppen, teils metallisch und teils durchscheinend, sodass das Pigment in Schichten statt an der Oberfläche liegt und Blau von unten durchscheint. Blau ist die begehrteste dieser Schichten und in einer Blutlinie am schwersten festzuhalten. Keine zwei Fische sind gleich gezeichnet, und das Muster verschiebt sich in den ersten Lebensjahren immer weiter."
           }
         },
         "en": {
@@ -7629,7 +9009,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Calico-Muster entsteht durch Perlmuttschuppen - teils metallisch, teils durchsichtig - sodass die Farbe in Schichten liegt statt auf der Oberfläche."
+            "value": "Das Calico-Muster entsteht durch Perlmuttschuppen – teils metallisch, teils durchsichtig – sodass die Farbe in Schichten liegt statt auf der Oberfläche."
           }
         },
         "en": {
@@ -7929,7 +9309,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Tancho ist ein weißer Fisch mit einer einzelnen roten Kappe, benannt nach dem tanchō, dem Mandschurenkranich - einem überwiegend weißen Vogel mit schwarzem Hals und einer nackten roten Stelle auf dem Scheitel. Der Name sagt genau das: tan heißt rot, chō der Scheitel. Der Kranich ist in Japan ein Besonderes Naturdenkmal, und der Fisch übernimmt von ihm sowohl die Zeichnung als auch etwas von seinem Rang.\n\nBewertet wird allein die Kappe: ein sauberer Kreis, mittig zwischen den Augen und ohne sie zu berühren, und sonst nirgends Rot am Körper. Gezielt züchten lässt sie sich ohnehin nicht. Die Kappe fällt beim Ablaichen zufällig, ein guter Tancho wird also unter der Brut gefunden und aufgezogen, nicht geplant."
+            "value": "Ein Tancho ist ein weißer Fisch mit einer einzelnen roten Kappe, benannt nach dem tanchō, dem Mandschurenkranich – einem überwiegend weißen Vogel mit schwarzem Hals und einer nackten roten Stelle auf dem Scheitel. Der Name sagt genau das: tan heißt rot, chō der Scheitel. Der Kranich ist in Japan ein Besonderes Naturdenkmal, und der Fisch übernimmt von ihm sowohl die Zeichnung als auch etwas von seinem Rang.\n\nBewertet wird allein die Kappe: ein sauberer Kreis, mittig zwischen den Augen und ohne sie zu berühren, und sonst nirgends Rot am Körper. Gezielt züchten lässt sie sich ohnehin nicht. Die Kappe fällt beim Ablaichen zufällig, ein guter Tancho wird also unter der Brut gefunden und aufgezogen, nicht geplant."
           }
         },
         "en": {
@@ -7989,7 +9369,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Benannt nach dem tanchō, dem Mandschurenkranich - der Name heißt wörtlich Rot plus Scheitel, und genau dort sitzt die einzige nackte rote Stelle des Vogels."
+            "value": "Benannt nach dem tanchō, dem Mandschurenkranich – der Name heißt wörtlich Rot plus Scheitel, und genau dort sitzt die einzige nackte rote Stelle des Vogels."
           }
         },
         "en": {
@@ -8349,7 +9729,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Name kommt von der dunklen Rückenhälfte, die wie ein Jackett über dem blassen Vorderkörper sitzt - ein Block, kein Muster."
+            "value": "Der Name kommt von der dunklen Rückenhälfte, die wie ein Jackett über dem blassen Vorderkörper sitzt – ein Block, kein Muster."
           }
         },
         "en": {
@@ -8397,7 +9777,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "名字來自深色後半身覆在淡色前身之上，像件禮服──是色塊，不是花紋。"
+            "value": "名字來自深色後半身覆在淡色前身之上，像件禮服——是色塊，不是花紋。"
           }
         }
       }
@@ -8469,7 +9849,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Körperzeichnung und Schwanzfarbe werden bei Guppys getrennt vererbt - deshalb taucht Tuxedo mit fast jeder Schwanzform auf."
+            "value": "Körperzeichnung und Schwanzfarbe werden bei Guppys getrennt vererbt – deshalb taucht Tuxedo mit fast jeder Schwanzform auf."
           }
         },
         "en": {

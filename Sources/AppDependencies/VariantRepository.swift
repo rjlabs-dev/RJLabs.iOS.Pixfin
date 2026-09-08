@@ -29,7 +29,7 @@ extension BundledVariantRepository {
 
     /// The v1 morph roster: at least two per free species, so every free tank
     /// start carries a real choice rather than a single take-it-or-leave-it.
-    /// The goldfish carries five, because it is the archetype and so the
+    /// The goldfish and the betta carry five each, because they are the two
     /// most-picked free species - depth belongs where the tanks are.
     ///
     /// **The roster is capped at the free species and must stay capped.** A
@@ -69,9 +69,10 @@ extension BundledVariantRepository {
         // those are silhouette, which a morph may not touch: growth stage is
         // read from form at a constant size, so a shape that moved with the
         // morph would corrupt the one signal the sprite carries. What is
-        // drawable is the matte melanin on the shipped single-tail body; the
-        // protruding eyes stay in the facts, where they cost the sprite
-        // nothing.
+        // drawable is the black itself on the shipped single-tail body - deep
+        // and reflective rather than flat, because it lies over metallic
+        // scales; the protruding eyes stay in the facts, where they cost the
+        // sprite nothing.
         //
         // It also sits awkwardly against develop-across-stages, because a real
         // moor usually *loses* its black with age - so the honest terminal
@@ -103,6 +104,48 @@ extension BundledVariantRepository {
         // classic betta bicolour. It reads at any size because the contrast is
         // between body and fin rather than within either.
         CreatureVariant(id: "cambodian", speciesID: "betta"),
+
+        // Orange and red in blocks, cut through with black. It came out of the
+        // Thai koi bettas, which came out of marble, so it inherits the same
+        // moving gene and the same never-settling pattern - the second-best
+        // fit in the catalog for develop-across-stages after the marble it
+        // descends from. Also the most in-demand betta pattern there is, which
+        // is why it leads the three added here.
+        //
+        // The name is borrowed from the cartoon clownfish. Worth knowing that
+        // this catalog also ships an actual clownfish, in Tropical Reef, and
+        // that the two have nothing to do with each other; the encyclopedia
+        // prose says so rather than leaving the reader to wonder.
+        CreatureVariant(id: "nemo", speciesID: "betta"),
+
+        // A solid body, then a clean band of a second colour around the outer
+        // edge of every fin. The only entry on this species whose pattern
+        // lives on the fin *edge* rather than in a field, so it reads as a
+        // distinct shape of colour at the ~40pt the widget and the
+        // complication draw a creature at, even where the hues repeat.
+        //
+        // It is also the strongest develop-across-stages fit in the whole
+        // catalog, marble included: a betta hatches with almost no finnage, so
+        // there is nothing for a band to sit on and the pattern *cannot*
+        // exist until the fish grows into it.
+        //
+        // The band must be drawn opaque with a crisp boundary. A soft pale
+        // edge reads as the sprite fading out rather than as a marking, and
+        // that is the one way this morph can fail at thumbnail size.
+        CreatureVariant(id: "butterfly", speciesID: "betta"),
+
+        // A dark steel-blue body under fully saturated yellow fins, each one
+        // finished with a thin dark border. Picked over Dragon Scale, the
+        // better-known candidate, because a metallic pale body under saturated
+        // fins is the Cambodian's exact read at thumbnail size - where this
+        // one inverts it, dark against bright, and so cannot be confused with
+        // anything else on the strip.
+        //
+        // The thin dark fin border is the variety, not a detail: without it
+        // the fish is an ordinary bicolour, which is also why it is so
+        // routinely mistaken for a butterfly. Whoever draws it should keep
+        // that line and keep it thin - a broad pale band is the other morph.
+        CreatureVariant(id: "mustard-gas", speciesID: "betta"),
 
         // A solid dark block over the rear half of the body against a pale
         // front, where a wild guppy is pale all over with the colour in its
