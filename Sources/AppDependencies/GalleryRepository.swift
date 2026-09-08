@@ -469,7 +469,8 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             daysToComplete: 7,
             totalSteps: 104_900,
             totalWaterLogs: 30,
-            seed: 0x0000_0000_0000_0006
+            seed: 0x0000_0000_0000_0006,
+            variantID: "japan-blue"
         ),
         record(
             id: "cccccccc-cccc-cccc-cccc-cccccccccccc",
@@ -537,11 +538,11 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         ),
         // MARK: Repeat raisings
         //
-        // Thirteen records that give seven species more than one creature, so
+        // Fifteen records that give eight species more than one creature, so
         // the grid shows a believable spread of `xN` badges rather than a
         // uniform wall of ones. The distribution is deliberately lopsided -
-        // goldfish 5, betta / clownfish / koi 3, seahorse / jellyfish /
-        // angelfish 2, and the remaining 25 species exactly 1 - because that is
+        // goldfish 5, betta / clownfish / guppy / koi 3, seahorse / jellyfish /
+        // angelfish 2, and the remaining 24 species exactly 1 - because that is
         // what a real roster looks like: a couple of favourites returned to,
         // and a long tail raised once. A grid where every cell carried a badge
         // would say nothing, and one where none did could not demo the
@@ -551,9 +552,17 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // The repeats are placed where the App Store gallery frame can see
         // them. The grid renders in catalog order - Freshwater first, then
         // Tropical Reef - so goldfish, betta, clownfish and seahorse all land
-        // in the first two rows, while guppy, blue-tang and octopus stay at one
-        // beside them. Contrast is the point: a badge only reads as meaningful
-        // next to a cell without one.
+        // in the first two rows, while blue-tang and octopus stay at one beside
+        // them. Contrast is the point: a badge only reads as meaningful next to
+        // a cell without one.
+        //
+        // **Freshwater's whole row carries a badge now, and that is a cost
+        // taken deliberately.** The guppy was the bare cell in row one until it
+        // went to five morphs, at which point one record could show one of
+        // them - and the roster, where a morph is actually read, had no second
+        // row to compare against. Three rows against a slightly weaker first
+        // row was the trade. Blue-tang carries the contrast in row two now, so
+        // if that species ever gains a repeat, put one of these back.
         //
         // Journeys alternate within a species. The roster's rows differ by
         // name, scene, days and date; five goldfish all on `freshwater-drift`
@@ -770,6 +779,56 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             totalWaterLogs: 30,
             seed: 0x0000_0000_0000_002D,
             variantID: "mustard-gas"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000046",
+            tankID: "6b000000-0000-0000-0000-000000000046",
+            ordinal: 46,
+            // The guppy's second and third raisings, added when it went to
+            // five morphs and for the same reason the betta got a third: the
+            // species roster is where a morph is read, one row per raising
+            // with its own disc, and a species holding one record can only
+            // ever show one variety of the five it offers.
+            //
+            // Both are dated well behind Marigold, which is load-bearing for
+            // the same reason Blaze above is: the free cap keeps the newest
+            // three *reachable* creatures, so anything newer than 16 days
+            // would take a kept slot off the goldfish and turn the 2 live / 3
+            // locked split `GalleryUITests` asserts into 1 / 4.
+            //
+            // Ruby is the newest of the three, so this is the morph the grid
+            // cell draws - red on white being the one that survives the ~40pt
+            // a cell is rendered at.
+            name: "Ruby",
+            speciesID: "guppy",
+            theme: .freshwater,
+            completedDaysAgo: 34,
+            daysToComplete: 9,
+            totalSteps: 97_400,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_002E,
+            variantID: "red-koi"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000047",
+            tankID: "6b000000-0000-0000-0000-000000000047",
+            ordinal: 47,
+            // Not "Sable": that is the seahorse's name, and while the two
+            // never share a screen, `screenshotRoster()` re-orders this roster
+            // for the App Store frame and can land both in the visible rows.
+            name: "Onyx",
+            speciesID: "guppy",
+            theme: .freshwater,
+            completedDaysAgo: 96,
+            daysToComplete: 11,
+            totalSteps: 112_600,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_002F,
+            // Freshwater ships two journeys and the guppy now has three rows,
+            // so one pair has to share. Putting the pond in the middle leaves
+            // the roster alternating rather than ending on a repeat.
+            journeyID: "quiet-pond",
+            variantID: "half-black-red"
         ),
         record(
             id: "66666666-6666-6666-6666-666666666666",

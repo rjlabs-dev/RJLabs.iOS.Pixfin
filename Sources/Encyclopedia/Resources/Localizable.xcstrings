@@ -12198,7 +12198,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O guppy (Poecilia reticulata) está entre os peixes de aquário mais populares e mais criados do mundo, valorizado por ser pequeno, pacífico e infinitamente variado. Os machos são o espetáculo - mal chegam a alguns centímetros, mas são salpicados de manchas iridescentes e têm caudas longas e estampadas, enquanto as fêmeas são maiores e bem mais discretas.\n\nOs guppies se reproduzem com tanta facilidade que ganharam o apelido de “peixe-milhão”, e sua rusticidade permite que tolerem uma ampla faixa de temperaturas e condições da água. Essa mesma resistência os tornou presença constante em aulas de biologia e uma ferramenta no controle de mosquitos, onde são introduzidos para comer as larvas."
+            "value": "O guppy (Poecilia reticulata) está entre os peixes de aquário mais populares e mais criados do mundo, valorizado por ser pequeno, pacífico e infinitamente variado. Os machos são o espetáculo - mal chegam a alguns centímetros, mas são salpicados de manchas iridescentes e têm caudas longas e estampadas - enquanto as fêmeas são maiores e bem mais discretas.\n\nOs guppies se reproduzem com tanta facilidade que ganharam o apelido de “peixe-milhão”, e sua rusticidade permite que tolerem uma ampla faixa de temperaturas e condições da água. Essa mesma resistência os tornou presença constante em aulas de biologia e uma ferramenta no controle de mosquitos, onde são introduzidos para comer as larvas."
           }
         },
         "zh-Hans": {
@@ -12693,55 +12693,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "3–6 cm"
+            "value": "1,5–6 cm"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "3–6 cm"
+            "value": "1.5–6 cm"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "3–6 cm"
+            "value": "1,5–6 cm"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "3–6 cm"
+            "value": "1,5–6 cm"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "3–6 cm"
+            "value": "1,5–6 cm"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "3〜6cm"
+            "value": "1.5〜6cm"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "3–6 cm"
+            "value": "1,5–6 cm"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "3–6厘米"
+            "value": "1.5–6厘米"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "3–6公分"
+            "value": "1.5–6公分"
           }
         }
       }

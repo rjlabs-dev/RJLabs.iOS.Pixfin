@@ -27,10 +27,16 @@ public struct BundledVariantRepository: VariantRepository {
 
 extension BundledVariantRepository {
 
-    /// The v1 morph roster: at least two per free species, so every free tank
-    /// start carries a real choice rather than a single take-it-or-leave-it.
-    /// The goldfish and the betta carry five each, because they are the two
-    /// most-picked free species - depth belongs where the tanks are.
+    /// The v1 morph roster: five per free species, so every free tank start
+    /// carries a real choice rather than a single take-it-or-leave-it.
+    ///
+    /// It reached five everywhere one species at a time, and the guppy came
+    /// last for a reason worth keeping: it is the species whose *varieties* are
+    /// hardest to use. Roughly half of what the hobby sells as a guppy "type"
+    /// is a fin shape - delta, lyretail, roundtail, fantail, and the dumbo ear
+    /// that is pectoral rather than caudal - and every one is silhouette, which a morph may not touch. Same
+    /// constraint the betta is under, and it takes the same way out: the roster
+    /// comes from the colour half of the field.
     ///
     /// **The roster is capped at the free species and must stay capped.** A
     /// morph is roughly 620KB per growth stage plus a hero, so the goldfish's
@@ -159,6 +165,85 @@ extension BundledVariantRepository {
         // at thumbnail size, because it changes the fish by *removing* colour -
         // kept as a second choice rather than a species' only offer.
         CreatureVariant(id: "albino", speciesID: "guppy"),
+
+        // Saturated red over the head and shoulders, the body and the caudal
+        // fan behind it left clean platinum. Two large fields of flat colour,
+        // which is the most legible thing a sprite this small can do - the
+        // same argument that picked the goldfish's sarasa - and the strongest
+        // possible read against a canonical guppy that is a busy blue, orange
+        // and black mosaic from snout to tail tip.
+        //
+        // It is the mirror of half-black-red below, deliberately: red at the
+        // head end against red at the tail end, so the two can never be
+        // confused on the selector strip however small it is drawn. That is
+        // the move mustard-gas made against the cambodian.
+        //
+        // The name is borrowed from kohaku koi, and this catalog ships an
+        // actual koi, in Satoyama. The nemo precedent covers that - a borrowed
+        // name is fine as long as the prose says so rather than leaving the
+        // reader to wonder - but the *display* name is "Red Koi" rather than
+        // "Koi" for a reason nemo did not have: nemo and clownfish are at
+        // least different words, where a morph called Koi and a species called
+        // Koi are the same one, one tap apart.
+        CreatureVariant(id: "red-koi", speciesID: "guppy"),
+
+        // Metallic blue over the back half of the body, breaking off near the
+        // dorsal, above a pale tail.
+        //
+        // **It shares tuxedo's placement, and this entry says so rather than
+        // claiming a shape the species does not have.** An earlier cut of it
+        // was argued for as a *band* down the flank - the one read tuxedo,
+        // red-koi and albino between them left open - and the fact-check
+        // killed that: in any Japan Blue strain the pattern is almost
+        // exclusively half the body, with a clean line of demarcation at or
+        // just before the dorsal, running from there over the whole peduncle.
+        // That is where tuxedo's black sits too.
+        //
+        // What separates them is the treatment rather than the shape, and it
+        // separates them completely: dense melanin against structural
+        // iridescence, near-black against bright metallic blue, and a caudal
+        // left pale here against one tuxedo does not touch at all. The pair is
+        // worth having for that - one morph is the absence of light and the
+        // other is light being split, in the same place on the same fish.
+        //
+        // Still the one to watch at thumbnail size, for a reason that did not
+        // change: the canonical guppy already carries blue on the flank, so
+        // this lives or dies on the demarcation being crisp. Fade it and the
+        // fish is the canonical one again.
+        //
+        // It also has the best provenance on this species. Guppy colours are
+        // named for what they look like; the accepted account has this one
+        // turning up as a Y-linked mutation in feral guppies living wild in
+        // Japan, which is a history rather than a star rating - exactly what
+        // the offer sheet conveys rarity with.
+        CreatureVariant(id: "japan-blue", speciesID: "guppy"),
+
+        // A body blacked out from the middle back under one solid red caudal
+        // fan. The largest visual delta on this species by some way: the tail
+        // is roughly half the sprite at the size the widget and the
+        // complication draw a creature, and it goes from the canonical's
+        // mosaic to a single unbroken field.
+        //
+        // **It is a tuxedo body, and the entry says so rather than hiding it.**
+        // Not a reading, either: the hobby's own sources have half blacks as
+        // fish carrying the tuxedo trait, sorted by their finnage colour, and
+        // shows routinely judge the two in one class. The IFGA standard asks
+        // for a true half black body - black from the dorsal back over at
+        // least sixty per cent of the way to the tail - plus clean red
+        // finnage, and the second half is where the class name comes from:
+        // the same body gives Half Black Blue, Green, Purple or Yellow.
+        //
+        // Which is the whole relationship with tuxedo, and it is the
+        // interesting thing about both. Tuxedo's own third fact is that body
+        // pattern and tail colour are inherited separately in guppies, so it
+        // turns up with nearly every tail there is; this is that body with one
+        // particular tail specified. Turning the adjacency into the entry's
+        // subject beats pretending two neighbours on one strip are unrelated.
+        //
+        // Which is also why the tuxedo sprite must keep leaving the caudal
+        // alone. If it ever recolours the tail the two morphs collapse into
+        // each other and this one stops being drawable.
+        CreatureVariant(id: "half-black-red", speciesID: "guppy"),
     ]
 }
 

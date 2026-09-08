@@ -7142,6 +7142,846 @@
         }
       }
     },
+    "Morph.half-black-red.Blurb": {
+      "comment": "One-line description of the half black red morph, shown under its name on the offer sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Körper ab der Rückenflosse nach hinten geschwärzt, dahinter eine einzige saubere rote Schwanzflosse."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The body blacked out from the dorsal back, under one clean red tail."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El cuerpo ennegrecido de la dorsal hacia atrás, y detrás una cola roja limpia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le corps noirci de la dorsale vers l'arrière, avec derrière lui une caudale d'un rouge net."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il corpo annerito dalla dorsale in poi, con dietro una coda rossa pulita."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "背びれから後ろを黒く塗り潰した胴に、濁りのない赤い尾がひとつ。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O corpo escurecido da dorsal para trás, com uma cauda vermelha limpa atrás."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身体自背鳍往后整个抹黑，后面配一条干净的红尾。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身體自背鰭往後整個抹黑，後面配一條乾淨的紅尾。"
+          }
+        }
+      }
+    },
+    "Morph.half-black-red.Description": {
+      "comment": "Full encyclopedia prose for the half-black-red morph, standing in for the species' own on a creature wearing it",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half Black Red sind zwei Hälften, gezeigt als ein Fisch. Der Standard verlangt einen echten halbschwarzen Körper – schwarz ab der Rückenflosse über mindestens sechzig Prozent des Weges zur Schwanzflosse – und dahinter saubere rote Flossen. Benannt ist die Klasse nach dieser zweiten Hälfte: derselbe Körper trägt Half Black Blue, Green, Purple oder Yellow, je nachdem, welche Farbe die Schwanzflosse trägt.\n\nDie beiden Hälften erledigen zusammen eine Aufgabe. Dasselbe Rot wirkt über einem hellen Körper schwächer, weil ein guter Teil davon Kontrast ist und nicht Farbe. Deshalb zählt die Kante, an der beide aufeinandertreffen, genauso viel wie jede Seite für sich. Ist sie weich oder ausgefranst, kostet das den Fisch beide Hälften auf einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half Black Red is two halves shown as one fish. The standard asks for a true half black body, black from the dorsal back over at least sixty per cent of the way to the tail, and clean red finnage behind it - and the class is named for that second half, so the same body carries Half Black Blue, Green, Purple or Yellow depending on what the tail does.\n\nThe halves are doing one job between them. The same red over a pale body reads weaker, because a good part of the work is contrast rather than colour, so the break where the two meet matters as much as either side does. A soft or ragged one costs the fish both halves at once."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Half Black Red son dos mitades enseñadas como un solo pez. El estándar pide un cuerpo medio negro de verdad, negro de la dorsal hacia atrás sobre al menos el sesenta por ciento del camino hasta la cola, y detrás unas aletas rojas limpias. La clase toma el nombre de esa segunda mitad: el mismo cuerpo lleva Half Black Blue, Green, Purple o Yellow según el color de la cola.\n\nLas dos mitades hacen entre ambas un solo trabajo. Ese mismo rojo sobre un cuerpo claro se lee más flojo, porque buena parte del efecto es contraste y no color. Por eso la línea donde se encuentran cuenta tanto como cualquiera de los lados. Si sale blanda o deshilachada, le cuesta al pez las dos mitades a la vez."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Half Black Red, ce sont deux moitiés montrées comme un seul poisson. Le standard demande un vrai corps mi-noir - noir de la dorsale vers l'arrière sur au moins soixante pour cent du trajet jusqu'à la queue - et derrière lui des nageoires d'un rouge net. La classe tire son nom de cette seconde moitié : le même corps donne Half Black Blue, Green, Purple ou Yellow selon la couleur de la caudale.\n\nLes deux moitiés font ensemble un seul travail. Le même rouge sur un corps clair paraît plus faible, parce qu'une bonne part tient au contraste et non à la couleur. La ligne où elles se rejoignent compte donc autant que chaque côté. Molle ou effilochée, elle coûte au poisson ses deux moitiés d'un coup."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half Black Red sono due metà mostrate come un pesce solo. Lo standard chiede un corpo davvero mezzo nero, nero dalla dorsale in poi per almeno il sessanta per cento del tratto fino alla coda, e dietro, pinne di un rosso pulito. La classe prende il nome da questa seconda metà: lo stesso corpo dà Half Black Blue, Green, Purple o Yellow a seconda del colore della coda.\n\nLe due metà fanno insieme un lavoro solo. Quello stesso rosso su un corpo chiaro si legge più debole, perché buona parte dell'effetto è contrasto e non colore. Per questo la linea dove si incontrano conta quanto ciascun lato. Se viene morbida o sfrangiata, costa al pesce entrambe le metà in una volta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハーフブラックレッドは、二つの半身をひとつの魚として見せるものです。基準が求めるのは、本物の半黒の胴、つまり背びれから後ろ、尾までの少なくとも六割を黒く染めた胴と、その後ろに続く濁りのない赤いひれ。クラス名はこの後半から取られていて、同じ胴でも尾の色しだいで、ハーフブラックのブルー、グリーン、パープル、イエローになります。\n\n二つの半身は、合わせてひとつの仕事をしています。同じ赤でも淡い体の上では弱く見えるのは、効果のかなりの部分が色ではなく対比だからです。だから両者が出会う境目は、どちらの側にも劣らず大事なのです。その境目がぼやけたり毛羽立ったりすれば、魚は二つの半身を一度に失います。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Half Black Red são duas metades mostradas como um peixe só. O padrão pede um corpo meio preto de verdade, preto da dorsal para trás por pelo menos sessenta por cento do caminho até a cauda, e atrás dele nadadeiras de um vermelho limpo. A classe tira o nome dessa segunda metade: o mesmo corpo dá Half Black Blue, Green, Purple ou Yellow conforme a cor da cauda.\n\nAs duas metades fazem juntas um trabalho só. Esse mesmo vermelho sobre um corpo claro se lê mais fraco, porque boa parte do efeito é contraste e não cor. Por isso a linha onde elas se encontram vale tanto quanto qualquer um dos lados. Se ela sai macia ou esgarçada, custa ao peixe as duas metades de uma vez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半黑红是把两个半身当作一条鱼来展示。标准要的是一具真正的半黑身体：自背鳍往后，至少六成的路程都染成黑色；再往后，是一副干净的红鳍。组别名取自后半这一段，所以同一具身体，随尾色不同便成了半黑蓝、半黑绿、半黑紫或半黑黄。\n\n两个半身合起来只做一件事。同样的红搭在浅色身体上会显得弱，因为其中很大一部分是对比而不是颜色。所以两者相接的那道界线，和任何一侧同样要紧。那道界线一旦发虚或毛糙，两个半身就一起废了。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半黑紅是把兩個半身當作一條魚來展示。標準要的是一具真正的半黑身體：自背鰭往後，至少六成的路程都染成黑色；再往後，是一副乾淨的紅鰭。組別名取自後半這一段，所以同一具身體，隨尾色不同便成了半黑藍、半黑綠、半黑紫或半黑黃。\n\n兩個半身合起來只做一件事。同樣的紅搭在淺色身體上會顯得弱，因為其中很大一部分是對比而不是顏色。所以兩者相接的那道界線，和任何一側同樣要緊。那道界線一旦發虛或毛糙，兩個半身就一起廢了。"
+          }
+        }
+      }
+    },
+    "Morph.half-black-red.Fact1": {
+      "comment": "Half black red fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die schwarze Hälfte ist das Tuxedo-Merkmal unter einem Ausstellungsnamen, und den Rest ihres Namens bekommt die Klasse von den Flossen: Half Black Red, Blue, Green, Purple, Yellow."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The black half is the tuxedo trait under a show name, and the class takes the rest of its name from the finnage - Half Black Red, Blue, Green, Purple, Yellow."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mitad negra es el rasgo tuxedo con nombre de concurso, y el resto del nombre se lo pone a la clase el color de las aletas: Half Black Red, Blue, Green, Purple, Yellow."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La moitié noire est le trait tuxedo sous un nom d'exposition, et la classe tient le reste de son nom des nageoires : Half Black Red, Blue, Green, Purple, Yellow."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La metà nera è il tratto tuxedo sotto un nome da concorso, e il resto del nome la classe lo prende dalle pinne: Half Black Red, Blue, Green, Purple, Yellow."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黒い後半は品評会での呼び名をまとったタキシード形質であり、クラス名の残りはひれの色から取られます。ハーフブラックのレッド、ブルー、グリーン、パープル、イエロー。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A metade preta é o traço tuxedo com nome de exposição, e o resto do nome a classe tira das nadadeiras: Half Black Red, Blue, Green, Purple, Yellow."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑掉的后半身就是赛场上换了名字的礼服性状，而组别名的后半取自鳍色：半黑红、半黑蓝、半黑绿、半黑紫、半黑黄。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑掉的後半身就是賽場上換了名字的禮服性狀，而組別名的後半取自鰭色：半黑紅、半黑藍、半黑綠、半黑紫、半黑黃。"
+          }
+        }
+      }
+    },
+    "Morph.half-black-red.Fact2": {
+      "comment": "Half black red fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Half Black trägt kein besonderes Pigment. Sein Schwarz ist das gewöhnliche Melanin jedes Guppys in weit dichter gepackten Melanophoren, und diese Zellen breiten sich aus oder ziehen sich zusammen: derselbe Fisch ist über dunklem Bodengrund schwärzer als über blankem."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A half black carries no special pigment - it is the ordinary melanin of any guppy in melanophores packed far denser, and those cells spread and gather, so the same fish is blacker over a dark bottom than over a bare one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un half black no lleva ningún pigmento especial: es la melanina corriente de cualquier guppy en melanóforos mucho más apretados, y esas células se extienden y se recogen, así que el mismo pez sale más negro sobre un fondo oscuro que sobre uno desnudo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un half black ne porte aucun pigment particulier - c'est la mélanine ordinaire de n'importe quel guppy, dans des mélanophores bien plus serrés, et ces cellules s'étalent ou se rassemblent : le même poisson est plus noir sur un fond sombre que sur un fond nu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un half black non porta alcun pigmento speciale: è la melanina comune a ogni guppy, in melanofori molto più fitti, e quelle cellule si allargano e si raccolgono, così lo stesso pesce viene più nero su un fondo scuro che su uno spoglio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハーフブラックが特別な色素を持っているわけではありません。どのグッピーにもある普通のメラニンが、はるかに密に詰まった黒色素胞に収まっているだけです。しかもその細胞は広がったり集まったりするので、同じ魚でも暗い底砂の上では、むき出しの底の上より黒くなります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um half black não carrega nenhum pigmento especial - é a melanina comum de qualquer guppy em melanóforos bem mais apertados, e essas células se espalham e se recolhem, então o mesmo peixe fica mais preto sobre um fundo escuro do que sobre um fundo nu."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半黑并不带什么特别的色素——那就是任何一条孔雀鱼都有的普通黑色素，只是装在密集得多的黑色素细胞里；这些细胞会舒展也会收拢，所以同一条鱼在深色底砂上比在裸缸底上更黑。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半黑並不帶什麼特別的色素——那就是任何一條孔雀魚都有的普通黑色素，只是裝在密集得多的黑色素細胞裡；這些細胞會舒展也會收攏，所以同一條魚在深色底砂上比在裸缸底上更黑。"
+          }
+        }
+      }
+    },
+    "Morph.half-black-red.Fact3": {
+      "comment": "Half black red fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die beiden Hälften erledigen eine einzige Aufgabe: dasselbe Rot wirkt über einem hellen Körper schwächer, weil ein guter Teil der Arbeit auf den Kontrast entfällt und nicht auf die Farbe."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The two halves do one job - the same red over a pale body reads weaker, because a good part of the work is contrast rather than colour."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las dos mitades hacen un solo trabajo: ese mismo rojo sobre un cuerpo claro se lee más flojo, porque buena parte del efecto es contraste y no color."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les deux moitiés font un seul travail : le même rouge sur un corps clair paraît plus faible, parce qu'une bonne part de l'effet tient au contraste et non à la couleur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le due metà fanno un lavoro solo: quello stesso rosso su un corpo chiaro si legge più debole, perché buona parte dell'effetto è contrasto e non colore."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "二つの半身はひとつの仕事をしています。同じ赤でも淡い体の上では弱く見えるのは、効果のかなりの部分が色ではなく対比によるものだからです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As duas metades fazem um trabalho só: esse mesmo vermelho sobre um corpo claro se lê mais fraco, porque boa parte do efeito é contraste e não cor."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "两个半身合起来只做一件事：同样的红搭在浅色身体上会显得弱，因为其中很大一部分靠的是对比而不是颜色。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兩個半身合起來只做一件事：同樣的紅搭在淺色身體上會顯得弱，因為其中很大一部分靠的是對比而不是顏色。"
+          }
+        }
+      }
+    },
+    "Morph.half-black-red.Name": {
+      "comment": "Display name for the half black red guppy colour morph - kept as the international trade name in the Latin-script locales, localized in ja and zh",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half Black Red"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half Black Red"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half Black Red"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half Black Red"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half Black Red"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ハーフブラックレッド"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half Black Red"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半黑红"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "半黑紅"
+          }
+        }
+      }
+    },
+    "Morph.half-black-red.Origin": {
+      "comment": "Provenance line under the half black red's name - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine amerikanische Ausstellungsklasse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An American show class"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una categoría de concurso estadounidense"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une catégorie de concours américaine"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una categoria da concorso americana"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アメリカの品評会クラス"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma categoria de concurso norte-americana"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "美国赛事上的一个组别"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "美國賽事上的一個組別"
+          }
+        }
+      }
+    },
+    "Morph.japan-blue.Blurb": {
+      "comment": "One-line description of the japan blue morph, shown under its name on the offer sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metallisches Blau auf der hinteren Körperhälfte, das nahe der Rückenflosse sauber abbricht, über einer blassen Schwanzflosse."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Metallic blue over the back half of the body, breaking off cleanly near the dorsal, above a pale tail."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azul metálico sobre la mitad trasera del cuerpo, cortado en limpio cerca de la dorsal, encima de una cola pálida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un bleu métallique sur la moitié arrière du corps, coupé net près de la dorsale, au-dessus d'une caudale pâle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blu metallico sulla metà posteriore del corpo, tagliato netto vicino alla dorsale, sopra una coda pallida."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胴の後ろ半分を覆う金属質の青。背びれのあたりですっぱりと切れ、その先の尾は淡いまま。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azul metálico sobre a metade traseira do corpo, cortado em limpo perto da dorsal, acima de uma cauda pálida."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金属质感的蓝覆住身体后半，在背鳍附近利落收边，其后是一条淡色的尾。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金屬質感的藍覆住身體後半，在背鰭附近俐落收邊，其後是一條淡色的尾。"
+          }
+        }
+      }
+    },
+    "Morph.japan-blue.Description": {
+      "comment": "Full encyclopedia prose for the japan-blue morph, standing in for the species' own on a creature wearing it",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japan Blue ist eine Farbe und kein Zuchtstamm, und benannt ist sie nach dem Ort, an dem sie auftauchte, statt nach ihrem Aussehen. Sie nimmt sich die hintere Hälfte des Fisches: ein metallisches Blau, das an der Rückenflosse oder kurz davor sauber abbricht und von dort über den ganzen Schwanzstiel läuft, meist ein Stück weit in die Schwanzflosse hinein. Sie ist ein Baustein für andere Stämme: Kommt Gelb dazu, liest sich das Blau als Grün, kommt Rot dazu, verdünnt es sich Richtung Lavendel.\n\nNichts davon ist Pigment. Ein Guppy hat kein Blau zu vergeben, die Farbe sind gestapelte Guaninplättchen in der Haut, die dir das Licht zurückwerfen. Deshalb gleitet sie mit, wenn der Fisch sich dreht, und erlischt im Dunkeln ganz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japan Blue is a colour rather than a strain, and it is named for where it turned up rather than for what it looks like. It takes the back half of the fish: a metallic blue that breaks off cleanly at or just before the dorsal and runs the length of the peduncle from there, usually bleeding a little way into the tail. It is a building block for other strains: add yellow to it and the blue reads green, add red and it dilutes toward lavender.\n\nNone of it is pigment. A guppy has no blue to spend, so the colour is stacked guanine platelets in the skin splitting the light back at you, which is why it slides as the fish turns and goes out altogether in the dark."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Japan Blue es un color y no una estirpe, y lleva el nombre del sitio donde apareció en vez del de su aspecto. Se queda con la mitad trasera del pez: un azul metálico que corta en limpio en la dorsal o justo antes y recorre desde ahí todo el pedúnculo, casi siempre metiéndose un poco en la cola. Es una pieza de construcción para otras estirpes: si se le añade amarillo el azul se lee verde, y si se le añade rojo se diluye hacia el lavanda.\n\nNada de eso es pigmento. Un guppy no tiene azul que gastar, así que el color son plaquetas de guanina apiladas en la piel que te devuelven la luz. Por eso se desliza cuando el pez gira y se apaga del todo a oscuras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Japan Blue est une couleur et non une lignée, et il porte le nom de l'endroit où il est apparu plutôt que celui de son aspect. Il prend la moitié arrière du poisson : un bleu métallique qui se coupe net à la dorsale ou juste avant et court de là sur tout le pédoncule, en débordant le plus souvent un peu sur la caudale. Il sert de brique de base à d'autres lignées : ajoutez du jaune et le bleu se lit vert, ajoutez du rouge et il se dilue vers le lavande.\n\nRien de tout cela n'est du pigment. Un guppy n'a pas de bleu à dépenser : la couleur, ce sont des plaquettes de guanine empilées dans la peau qui vous renvoient la lumière. D'où le glissement quand le poisson tourne, et l'extinction totale dans le noir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il Japan Blue è un colore e non una linea, e prende il nome dal luogo in cui è comparso invece che dal suo aspetto. Si prende la metà posteriore del pesce: un blu metallico che si taglia netto sulla dorsale o poco prima e da lì corre per tutto il peduncolo, di solito sconfinando un poco nella coda. È un mattone da costruzione per altre linee: aggiungici del giallo e il blu si legge verde, aggiungici del rosso e si diluisce verso il lavanda.\n\nDi pigmento non c'è nulla. Un guppy non ha blu da spendere, quindi il colore sono piastrine di guanina impilate nella pelle che ti restituiscono la luce. Per questo scivola quando il pesce gira e al buio si spegne del tutto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャパンブルーは系統ではなく色であり、しかも見た目ではなく現れた土地の名で呼ばれています。この色が取るのは魚の後ろ半分です。背びれのあたり、あるいはその少し手前ですっぱりと切れ、そこから尾の付け根までを走り抜け、たいていは尾びれにも少しだけ滲み出します。この色は他の系統の土台になります。黄が加われば青は緑に見え、赤が加わればラベンダーの方へと薄まっていきます。\n\nそのどこにも色素はありません。グッピーに使える青はないので、この色は皮膚に積み重なったグアニンの板が光をこちらへ返しているだけです。だから魚が向きを変えると色は滑るように動き、暗闇では完全に消えてしまいます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Japan Blue é uma cor e não uma linhagem, e leva o nome do lugar onde apareceu em vez do da sua aparência. Ele fica com a metade traseira do peixe: um azul metálico que corta em limpo na dorsal ou pouco antes e corre dali por todo o pedúnculo, quase sempre invadindo um pouco a cauda. Ele é uma peça de construção para outras linhagens: junte amarelo e o azul se lê verde, junte vermelho e ele se dilui na direção do lavanda.\n\nNada disso é pigmento. Um guppy não tem azul para gastar, então a cor são placas de guanina empilhadas na pele que devolvem a luz para você. É por isso que ela desliza quando o peixe vira e se apaga por completo no escuro."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本蓝是一种颜色而不是一个品系，而且它以出现的地方命名，而不是以模样命名。它占去的是鱼的后半身：金属质感的蓝在背鳍处或稍稍靠前利落收边，自那里一路铺满尾柄，通常还会往尾鳍里渗出一小截。它是其他品系的一块基石：给它添上黄，这蓝便显得发绿；添上红，它就朝薰衣草色稀释过去。\n\n这里头没有一点色素。孔雀鱼没有蓝色可用，这颜色是皮肤里层层叠起的鸟嘌呤薄板把光送还给你。所以鱼一转身，颜色便滑动起来；到了暗处，它就整个熄灭。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本藍是一種顏色而不是一個品系，而且它以出現的地方命名，而不是以模樣命名。它佔去的是魚的後半身：金屬質感的藍在背鰭處或稍稍靠前俐落收邊，自那裡一路鋪滿尾柄，通常還會往尾鰭裡滲出一小截。它是其他品系的一塊基石：給它添上黃，這藍便顯得發綠；添上紅，它就朝薰衣草色稀釋過去。\n\n這裡頭沒有一點色素。孔雀魚沒有藍色可用，這顏色是皮膚裡層層疊起的鳥嘌呤薄板把光送還給你。所以魚一轉身，顏色便滑動起來；到了暗處，它就整個熄滅。"
+          }
+        }
+      }
+    },
+    "Morph.japan-blue.Fact1": {
+      "comment": "Japan blue fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Guppy hat überhaupt kein blaues Pigment. Die Farbe entsteht aus Kristallplättchen in der Haut, die das Licht brechen, und wandert deshalb mit, wenn sich der Fisch dreht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There is no blue pigment in a guppy at all - the colour is crystal platelets in the skin splitting the light, so it moves as the fish turns."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En un guppy no hay ningún pigmento azul: el color son plaquetas cristalinas de la piel que descomponen la luz, así que se desplaza cuando el pez gira."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il n'existe aucun pigment bleu chez le guppy - la couleur vient de plaquettes cristallines de la peau qui décomposent la lumière, et se déplace donc quand le poisson tourne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In un guppy non esiste alcun pigmento blu: il colore sono piastrine cristalline nella pelle che scompongono la luce, e per questo si sposta quando il pesce gira."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "グッピーに青い色素は一切ありません。皮膚の結晶板が光を分けて生まれる色なので、魚が向きを変えるたびに動きます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não existe pigmento azul nenhum em um guppy - a cor são placas cristalinas na pele que decompõem a luz, e por isso ela se desloca quando o peixe vira."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "孔雀鱼身上根本没有蓝色素——那是皮下的结晶薄板把光分开而成的颜色，所以鱼一转身，它就跟着挪动。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "孔雀魚身上根本沒有藍色素——那是皮下的結晶薄板把光分開而成的顏色，所以魚一轉身，它就跟著挪動。"
+          }
+        }
+      }
+    },
+    "Morph.japan-blue.Fact2": {
+      "comment": "Japan blue fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine der beiden Guppy-Farben, die jeder unter einem Ortsnamen kennt – und sie benennt das Gegenteil der anderen: Moskau steht dafür, wo der Stamm gezüchtet wurde, Japan Blue dafür, wo die Farbe gefunden wurde."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One of the two guppy colours everyone knows by a place name, and it names the opposite thing to the other: a Moscow is where the strain was bred, a Japan Blue is where the colour was found."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno de los dos colores de guppy que todo el mundo conoce por un topónimo, y nombra lo contrario que el otro: Moscú dice dónde se crió la estirpe, Japan Blue dice dónde se encontró el color."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'une des deux couleurs de guppy que tout le monde connaît par un nom de lieu, et elle nomme le contraire de l'autre : Moscou dit où la lignée a été créée, Japan Blue dit où la couleur a été trouvée."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno dei due colori di guppy che tutti conoscono con un nome di luogo, e nomina l'opposto dell'altro: Mosca dice dove la linea è stata allevata, Japan Blue dice dove il colore è stato trovato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地名で知られるグッピーの色は二つあり、この色はもう一方と正反対のことを名指しています。モスクワは系統が作られた場所、ジャパンブルーは色が見つかった場所です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma das duas cores de guppy que todo mundo conhece por um nome de lugar, e ela nomeia o oposto da outra: Moscou diz onde a linhagem foi criada, Japan Blue diz onde a cor foi encontrada."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以地名闻名的孔雀鱼颜色只有两种，而这一种指的正好与另一种相反：莫斯科说的是品系在哪里育成，日本蓝说的是颜色在哪里被发现。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以地名聞名的孔雀魚顏色只有兩種，而這一種指的正好與另一種相反：莫斯科說的是品系在哪裡育成，日本藍說的是顏色在哪裡被發現。"
+          }
+        }
+      }
+    },
+    "Morph.japan-blue.Fact3": {
+      "comment": "Japan blue fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfunden wurde sie nicht im Becken. Nach der gängigen Darstellung tauchte sie als Mutation auf dem Y-Chromosom bei verwilderten Guppys in Japan auf, weshalb sie auch direkt in der männlichen Linie weitergegeben wird."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It was not invented in a tank: the accepted account has it turning up as a mutation on the Y chromosome in feral guppies living wild in Japan, which is also why it passes straight down the male line."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se inventó en un acuario: la versión aceptada dice que apareció como una mutación en el cromosoma Y en guppys asilvestrados de Japón, y por eso pasa directamente por línea masculina."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elle n'a pas été inventée en bac : la version admise la fait apparaître comme une mutation du chromosome Y chez des guppys retournés à l'état sauvage au Japon, ce qui explique aussi qu'elle se transmette en ligne mâle."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato inventato in vasca: la versione accettata lo fa comparire come mutazione sul cromosoma Y in guppy inselvatichiti in Giappone, ed è anche il motivo per cui passa dritto per linea maschile."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水槽の中で発明された色ではありません。定説では、日本で野生化したグッピーのY染色体に生じた突然変異として現れたとされ、だからこそオスの系統をまっすぐ伝わっていきます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi inventada num aquário: a versão aceita diz que ela surgiu como uma mutação no cromossomo Y em guppies asselvajados do Japão, e é também por isso que passa direto pela linha masculina."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这颜色并非在鱼缸里发明：通行的说法是它作为Y染色体上的突变，出现在日本野化的孔雀鱼身上，这也正是它只沿雄鱼一线传递的原因。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這顏色並非在魚缸裡發明：通行的說法是它作為Y染色體上的突變，出現在日本野化的孔雀魚身上，這也正是它只沿雄魚一線傳遞的原因。"
+          }
+        }
+      }
+    },
+    "Morph.japan-blue.Name": {
+      "comment": "Display name for the japan blue guppy colour morph - kept as the international trade name in the Latin-script locales, localized in ja and zh",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japan Blue"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japan Blue"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japan Blue"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japan Blue"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japan Blue"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャパンブルー"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Japan Blue"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本蓝"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本藍"
+          }
+        }
+      }
+    },
+    "Morph.japan-blue.Origin": {
+      "comment": "Provenance line under the japan blue's name - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei verwilderten Guppys in Japan entdeckt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Found in feral Japanese guppies"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hallado en guppys asilvestrados de Japón"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouvé au Japon, chez des guppys sauvages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trovato tra i guppy inselvatichiti del Giappone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本の野生化グッピーの中から発見"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Achado entre guppies asselvajados do Japão"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发现于日本的野化孔雀鱼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "發現於日本的野化孔雀魚"
+          }
+        }
+      }
+    },
     "Morph.marble.Blurb": {
       "comment": "One-line description of the marble morph, shown under its name on the offer sheet",
       "extractionState": "manual",
@@ -8398,6 +9238,426 @@
           "stringUnit": {
             "state": "translated",
             "value": "出自泰國的錦鯉系統，2015年"
+          }
+        }
+      }
+    },
+    "Morph.red-koi.Blurb": {
+      "comment": "One-line description of the red koi morph, shown under its name on the offer sheet",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein satt roter Kopf über Körper und Schwanzflosse, die rein weiß bleiben – das Koi-Muster, ausgeliehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A saturated red head over a body and tail left clean white - the koi pattern, borrowed."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una cabeza de rojo intenso sobre un cuerpo y una cola de blanco limpio: el patrón del koi, tomado prestado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une tête d'un rouge saturé sur un corps et une caudale d'un blanc net - le motif du koï, emprunté."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una testa rosso pieno su corpo e coda lasciati bianco pulito: il disegno della carpa koi, preso in prestito."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頭だけが濃い赤で、胴も尾も清らかな白のまま。錦鯉の模様を借りてきた姿です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma cabeça vermelho intenso sobre um corpo e uma cauda deixados brancos e limpos - o padrão do koi, emprestado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浓红只落在头部，身体与尾鳍留白干净——借来的锦鲤花色。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "濃紅只落在頭部，身體與尾鰭留白乾淨——借來的錦鯉花色。"
+          }
+        }
+      }
+    },
+    "Morph.red-koi.Description": {
+      "comment": "Full encyclopedia prose for the red-koi morph, standing in for the species' own on a creature wearing it",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Koi-Guppy ist Rot auf Weiß: eine satt rote Kappe, die von der Schnauze über Kopf und Schultern zurückläuft, und dahinter ein Körper und eine Schwanzflosse, die rein platinweiß bleiben. Das Muster ist unverändert vom Kohaku-Nishikigoi übernommen und der Name gleich mit – was du wissen solltest, denn dieser Katalog zieht auch einen echten Koi groß, und die beiden Fische haben außer dem Geschmack bei der Zeichnung nichts gemeinsam.\n\nEr ist mit Abstand der jüngste Eintrag auf dieser Seite. Ein Leipziger Aquarienverein schrieb um 1920 das erste Punktesystem für die Guppy-Bewertung und richtete im November 1922 die erste dokumentierte Guppy-Schau aus; die Koi-Stämme sind ein Jahrhundert jünger."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A koi guppy is red on white: a saturated red cap running from the snout back across the head and shoulders, and a body and caudal fan left clean platinum behind it. The pattern is lifted whole from kohaku nishikigoi and the name came with it, which is worth knowing, because this catalog raises an actual koi as well and the two fish have nothing in common beyond a taste in markings.\n\nIt is much the newest thing on this page. A Leipzig aquarium club wrote the first points system for judging guppies around 1920 and held the first recorded guppy show in November 1922; the koi strains are a century younger than that."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un guppy koi es rojo sobre blanco: un casquete rojo intenso que va del hocico hacia atrás por la cabeza y los hombros, y detrás un cuerpo y una cola dejados de un platino limpio. El diseño está tomado íntegro del nishikigoi kohaku, y el nombre vino con él. Conviene saberlo, porque este catálogo también cría un koi de verdad y los dos peces no comparten nada más que el gusto por las marcas.\n\nEs con diferencia lo más reciente de esta página. Un club acuarista de Leipzig redactó hacia 1920 el primer sistema de puntos para juzgar guppys y celebró en noviembre de 1922 la primera exposición registrada; las estirpes koi son un siglo más jóvenes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un guppy koi, c'est du rouge sur du blanc : une calotte d'un rouge saturé qui part du museau et court sur la tête et les épaules, puis un corps et une caudale laissés d'un platine net. Le motif est repris tel quel au nishikigoi kohaku, et le nom avec lui - ce qu'il vaut mieux savoir, car ce catalogue élève aussi un vrai koï, et les deux poissons n'ont en commun qu'un goût pour les marques.\n\nC'est de loin ce qu'il y a de plus récent sur cette page. Un club aquariophile de Leipzig a rédigé vers 1920 le premier barème de jugement du guppy et tenu en novembre 1922 la première exposition connue ; les lignées koi ont un siècle de moins."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un guppy koi è rosso su bianco: una calotta di un rosso pieno che parte dal muso e corre su testa e spalle, e dietro un corpo e una coda lasciati di un platino pulito. Il disegno è preso di peso dal nishikigoi kohaku, e con esso il nome. Vale la pena saperlo, perché questo catalogo alleva anche una carpa koi vera, e i due pesci non hanno in comune altro che il gusto per le marcature.\n\nÈ di gran lunga la cosa più recente di questa pagina. Un circolo acquariofilo di Lipsia scrisse intorno al 1920 il primo sistema a punti per giudicare i guppy e tenne nel novembre 1922 la prima mostra documentata; le linee koi hanno un secolo in meno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レッドコイのグッピーは紅白そのものです。吻先から頭、肩へと後ろに走る濃い赤の冠。その後ろに続く胴と尾びれは、清らかなプラチナホワイトのまま残されます。模様は紅白の錦鯉からそっくり借りたもので、名前も一緒についてきました。このカタログでは本物の錦鯉も育てられますが、二匹に共通するのは模様の趣味だけで、血のつながりはありません。\n\nこのページで飛び抜けて新しいのも、この魚です。ライプツィヒの熱帯魚クラブが1920年ごろにグッピー審査の点数制を定め、1922年11月に記録に残る最初のグッピー品評会を開きました。錦鯉系統はそれより一世紀ほど若いのです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um guppy koi é vermelho sobre branco: uma calota de vermelho intenso que sai do focinho e corre pela cabeça e pelos ombros, e atrás dela um corpo e uma cauda deixados de um platina limpo. O padrão foi tirado inteiro do nishikigoi kohaku, e o nome veio junto - vale saber disso, porque este catálogo também cria um koi de verdade, e os dois peixes não têm nada em comum além do gosto pelas marcas.\n\nÉ de longe o mais recente desta página. Um clube aquarista de Leipzig escreveu por volta de 1920 o primeiro sistema de pontos para julgar guppies e realizou em novembro de 1922 a primeira exposição registrada; as linhagens koi são um século mais novas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "红锦鲤孔雀鱼就是一身红白：浓红自吻端起，向后覆过头部与肩背；再往后，身体和尾鳍都留成干净的铂白。这套花色是从红白锦鲤那里整个搬过来的，名字也一并带了过来——这一点值得知道，因为这份图鉴里还养着一条真正的锦鲤，而两条鱼之间除了对斑纹的品味，别无关系。\n\n它也是这一页上最年轻的一条。莱比锡的一家水族俱乐部在1920年前后拟出了孔雀鱼评分制度，并于1922年11月办了有记载的第一场孔雀鱼品评会；锦鲤系统比那晚了整整一个世纪。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紅錦鯉孔雀魚就是一身紅白：濃紅自吻端起，向後覆過頭部與肩背；再往後，身體和尾鰭都留成乾淨的鉑白。這套花色是從紅白錦鯉那裡整個搬過來的，名字也一併帶了過來——這一點值得知道，因為這份圖鑑裡還養著一條真正的錦鯉，而兩條魚之間除了對斑紋的品味，別無關係。\n\n牠也是這一頁上最年輕的一條。萊比錫的一家水族俱樂部在1920年前後擬出了孔雀魚評分制度，並於1922年11月辦了有記載的第一場孔雀魚品評會；錦鯉系統比那晚了整整一個世紀。"
+          }
+        }
+      }
+    },
+    "Morph.red-koi.Fact1": {
+      "comment": "Red koi fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muster und Name sind beide vom Kohaku-Koi geborgt, Rot auf Weiß, obwohl dieser Katalog auch einen echten Koi großzieht und die beiden Fische nichts miteinander zu tun haben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both the pattern and the name are borrowed from kohaku koi, red on white, though this catalog raises an actual koi as well and the two fish are unrelated."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanto el patrón como el nombre están tomados del koi kohaku, rojo sobre blanco, aunque este catálogo también cría un koi de verdad y los dos peces no guardan ninguna relación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le motif et le nom sont tous deux empruntés au koï kohaku, rouge sur blanc, alors que ce catalogue élève aussi un vrai koï, sans le moindre rapport avec ce guppy."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sia il disegno sia il nome vengono dalla carpa koi kohaku, rossa su bianco, anche se questo catalogo alleva pure una koi vera e i due pesci non hanno alcun legame."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模様も名前も紅白の錦鯉から借りたものですが、このカタログでは本物の錦鯉も育てられ、両者に血のつながりはありません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanto o padrão quanto o nome vêm do koi kohaku, vermelho sobre branco, embora este catálogo também crie um koi de verdade e os dois peixes não tenham relação nenhuma."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "花色和名字都借自红白锦鲤，而这份图鉴里另有一条真正的锦鲤，两者之间并无亲缘。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "花色和名字都借自紅白錦鯉，而這份圖鑑裡另有一條真正的錦鯉，兩者之間並無親緣。"
+          }
+        }
+      }
+    },
+    "Morph.red-koi.Fact2": {
+      "comment": "Red koi fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Koi-Guppy-Jungfisch ist so unscheinbar wie jeder andere. Das Muster ist ein Merkmal der Männchen und kommt erst mit der Reife; die Weibchen tragen davon nie mehr als eine Andeutung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A koi guppy fry is as plain as any other: the pattern is a male trait that arrives with maturity, and the females never carry more than a trace of it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una cría de koi es tan sencilla como cualquier otra: el patrón es un rasgo de los machos que llega con la madurez, y las hembras nunca llevan de él más que un rastro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un alevin koi est aussi terne que n'importe quel autre - le motif est un trait des mâles qui vient avec la maturité, et les femelles n'en portent jamais plus qu'une trace."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un avannotto koi è anonimo quanto ogni altro: il disegno è un tratto dei maschi che arriva con la maturità, e le femmine non ne portano mai più di una traccia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レッドコイの稚魚は他と変わらない地味な姿です。この模様は成熟とともに現れるオスの形質で、メスに現れるのはごくわずかな痕跡だけです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um filhote koi é tão simples quanto qualquer outro: o padrão é um traço dos machos que chega com a maturidade, e as fêmeas nunca carregam mais do que um vestígio dele."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "红锦鲤的幼鱼与寻常小鱼并无二致：这套花色是雄鱼随成熟才显现的特征，雌鱼身上至多只留下一点痕迹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紅錦鯉的幼魚與尋常小魚並無二致：這套花色是雄魚隨成熟才顯現的特徵，雌魚身上至多只留下一點痕跡。"
+          }
+        }
+      }
+    },
+    "Morph.red-koi.Fact3": {
+      "comment": "Red koi fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Orange sind zwei Pigmente auf einmal: ein gelbes Carotinoid, das der Fisch fressen muss, und ein rotes Drosopterin, das er selbst herstellt. Guppys halten das Verhältnis stabil, deshalb kommt der Farbton überall ungefähr gleich heraus."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The orange is two pigments at once - a yellow carotenoid the fish has to eat and a red drosopterin it makes itself - and guppies hold the ratio steady, so the hue comes out much the same wherever they live."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El naranja son dos pigmentos a la vez: un carotenoide amarillo que el pez tiene que comer y una drosopterina roja que fabrica él mismo. El guppy mantiene estable la proporción, así que el tono sale casi igual viva donde viva."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'orange, ce sont deux pigments à la fois - un caroténoïde jaune que le poisson doit manger et une drosoptérine rouge qu'il fabrique lui-même - et le guppy en tient le rapport stable, si bien que la teinte sort à peu près la même partout."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'arancione sono due pigmenti insieme: un carotenoide giallo che il pesce deve mangiare e una drosopterina rossa che si fabbrica da sé. Il guppy tiene stabile il rapporto, così la tonalità viene fuori quasi identica ovunque viva."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オレンジは二つの色素が重なった色です。餌から取り込むしかない黄色いカロテノイドと、自分で作り出す赤いドロソプテリン。グッピーはこの比率を一定に保つので、どこに暮らしていても色合いはほぼ同じに仕上がります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O laranja são dois pigmentos ao mesmo tempo - um carotenoide amarelo que o peixe precisa comer e uma drosopterina vermelha que ele mesmo fabrica - e o guppy mantém a proporção estável, então o tom sai quase igual onde quer que ele viva."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这抹橙其实是两种色素叠在一起——必须靠吃才能获得的黄色类胡萝卜素，和鱼自己合成的红色果蝇蝶呤。孔雀鱼会把两者的比例维持稳定，所以无论生活在哪里，色调都大致相同。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這抹橙其實是兩種色素疊在一起——必須靠吃才能獲得的黃色類胡蘿蔔素，和魚自己合成的紅色果蠅蝶呤。孔雀魚會把兩者的比例維持穩定，所以無論生活在哪裡，色調都大致相同。"
+          }
+        }
+      }
+    },
+    "Morph.red-koi.Name": {
+      "comment": "Display name for the red koi guppy colour morph - kept as the international trade name in the Latin-script locales, localized in ja and zh",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red Koi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red Koi"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red Koi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red Koi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red Koi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レッドコイ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red Koi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "红锦鲤"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紅錦鯉"
+          }
+        }
+      }
+    },
+    "Morph.red-koi.Origin": {
+      "comment": "Provenance line under the red koi's name - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benannt nach dem Koi, den er kopiert"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Named for the koi it copies"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llamado así por el koi que copia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nommé d'après le koï qu'il copie"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prende il nome dalla koi che copia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "真似た錦鯉にちなむ名"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Batizado com o nome do koi que copia"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名字取自它所模仿的锦鲤"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名字取自牠所模仿的錦鯉"
           }
         }
       }
@@ -9729,7 +10989,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Name kommt von der dunklen Rückenhälfte, die wie ein Jackett über dem blassen Vorderkörper sitzt – ein Block, kein Muster."
+            "value": "Der Name kommt von der dunklen hinteren Hälfte, die wie ein Smoking über dem blassen Vorderkörper sitzt – ein Block, kein Muster."
           }
         },
         "en": {
@@ -9741,19 +11001,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El nombre viene de la mitad trasera oscura sobre un frente pálido, como una chaqueta: un bloque, no un patrón."
+            "value": "El nombre viene de la mitad trasera oscura sobre un frente pálido, como un esmoquin: un bloque, no un patrón."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le nom vient de l'arrière sombre posé sur un avant pâle comme une veste : un bloc, pas un motif."
+            "value": "Le nom vient de l'arrière sombre posé sur un avant pâle comme un smoking : un bloc, pas un motif."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il nome viene dalla metà posteriore scura sopra un davanti chiaro, come una giacca: un blocco, non un disegno."
+            "value": "Il nome viene dalla metà posteriore scura sopra un davanti chiaro, come uno smoking: un blocco, non un disegno."
           }
         },
         "ja": {
@@ -9765,7 +11025,7 @@
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "O nome vem da metade traseira escura sobre a frente clara, como um paletó - um bloco, não um padrão."
+            "value": "O nome vem da metade traseira escura sobre a frente clara, como um smoking - um bloco, não um padrão."
           }
         },
         "zh-Hans": {
@@ -9849,7 +11109,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Körperzeichnung und Schwanzfarbe werden bei Guppys getrennt vererbt – deshalb taucht Tuxedo mit fast jeder Schwanzform auf."
+            "value": "Körperzeichnung und Schwanzfarbe werden bei Guppys getrennt vererbt – deshalb taucht Tuxedo mit fast jeder Schwanzfärbung auf."
           }
         },
         "en": {
@@ -9891,13 +11151,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "孔雀鱼的体纹与尾色分开遗传，所以礼服几乎能与任何尾型搭配出现。"
+            "value": "孔雀鱼的体纹与尾色分开遗传，所以礼服几乎能与任何尾色搭配出现。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "孔雀魚的體紋與尾色分開遺傳，所以禮服幾乎能與任何尾型搭配出現。"
+            "value": "孔雀魚的體紋與尾色分開遺傳，所以禮服幾乎能與任何尾色搭配出現。"
           }
         }
       }
@@ -9969,55 +11229,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein klassischer Zuchtstamm"
+            "value": "Ein Körpermerkmal, mit jeder Schwanzflosse"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A classic show strain"
+            "value": "A body trait, worn with any tail"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una estirpe clásica de exposición"
+            "value": "Un rasgo del cuerpo, con cualquier cola"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une lignée d'exposition classique"
+            "value": "Un trait du corps, avec n'importe quelle caudale"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una linea classica da esposizione"
+            "value": "Un tratto del corpo, con qualunque coda"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "古典的なショー系統"
+            "value": "体の形質、尾はどれでも"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uma linhagem clássica de exposição"
+            "value": "Um traço do corpo, com qualquer cauda"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "经典展示品系"
+            "value": "一种体性状，可配任何尾鳍"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "經典展示品系"
+            "value": "一種體性狀，可配任何尾鰭"
           }
         }
       }

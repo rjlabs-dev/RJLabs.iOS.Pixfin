@@ -9,17 +9,18 @@ import XCTest
 /// launch, so "no cells" is never a valid state and positional selection is meaningless - cells
 /// are addressed by `Species.id` (`Gallery.cell(_:)` / `Gallery.lockedCell(_:)`).
 ///
-/// DEBUG launches seed all 32 species across 45 records, so the default launch lands on a
+/// DEBUG launches seed all 32 species across 47 records, so the default launch lands on a
 /// populated, free-tier gallery: Freshwater's three cells are collected and reachable, the four
 /// premium biomes are locked, and the roster is past the 3-creature cap so the banner shows.
 /// `premium: true` unlocks every biome; `emptyGallery: true` leaves every cell un-raised.
 ///
 /// **Every collected cell routes to the per-species roster**, however many creatures it holds,
-/// and the creature's entry is one row further in. **Seven species are raised more than once** -
-/// goldfish 5, betta, clownfish and koi 3, and seahorse, jellyfish and angelfish 2 apiece - so
-/// those are the cells whose roster holds a choice. Guppy is the single-record cell these tests
-/// reach for; betta was, until the seed's repeat-raisings block gave it a second creature.
-/// Re-check that block before picking a species for a single- or multi-record path.
+/// and the creature's entry is one row further in. **Eight species are raised more than once** -
+/// goldfish 5, betta, clownfish, guppy and koi 3, and seahorse, jellyfish and angelfish 2 apiece
+/// - so those are the cells whose roster holds a choice. Blue-tang is the single-record cell
+/// these tests reach for; betta was, then guppy, and each lost the role when the seed's
+/// repeat-raisings block gave it another creature. Re-check that block before picking a species
+/// for a single- or multi-record path.
 final class GalleryUITests: PixfinUITestCase {
 
     /// The grid draws every biome, not just the collected part of it - that whole-catalog view is
@@ -37,17 +38,18 @@ final class GalleryUITests: PixfinUITestCase {
 
     /// A species with exactly **one** creature opens the roster too - the same two-hop path as a
     /// species with five. It used to skip straight to the entry, which made two identical-looking
-    /// cells behave differently and hid the "Raised 1 time" header. Guppy, because it is the
-    /// Freshwater species the seed raises exactly once - goldfish is there five times and betta
-    /// three times.
+    /// cells behave differently and hid the "Raised 1 time" header. Blue-tang, because it is one
+    /// of the three species the seed still raises exactly once; every Freshwater cell now holds
+    /// several, the guppy included since it went to five colour morphs.
     ///
-    /// Premium, because the seed is 45 records and a free user keeps 3: Pip the guppy is 197 days
-    /// back, well past the cap, so on the free tier that one row would arrive veiled and this
-    /// would be testing the cap rather than the navigation.
+    /// Premium, because the seed is 47 records and a free user keeps 3: Azure the blue-tang is
+    /// 208 days back, well past the cap, and Tropical Reef is a paid biome besides - so on the
+    /// free tier that one row would arrive veiled behind both gates and this would be testing
+    /// them rather than the navigation.
     func testSingleCreatureCellOpensRosterThenEntry() {
         let gallery = openGallery(premium: true)
 
-        tapCell(AccessibilityID.Gallery.cell("guppy"))
+        tapCell(AccessibilityID.Gallery.cell("blue-tang"))
 
         let roster = element(AccessibilityID.SpeciesRoster.root)
         XCTAssertTrue(roster.waitForExistence(timeout: 5),
@@ -200,10 +202,11 @@ final class GalleryUITests: PixfinUITestCase {
     /// The detail's growth-stage scrubber moves through the species's lifecycle. The screen opens
     /// on the mature (last) stage; dragging to the first updates the caption.
     ///
-    /// Guppy and premium for the same reasons as the single-creature case above: it is the one
-    /// Freshwater species the seed raises exactly once, and it sits past the free cap. The entry
-    /// is two hops in whatever the count - this test is about the scrubber, so it takes the
-    /// shortest route to one rather than re-testing the routing.
+    /// Guppy because its four-stage ladder is the shortest in the catalog, so the scrubber has
+    /// the fewest positions to travel; premium because the whole guppy roster now sits past the
+    /// free cap. It stopped being a single-record cell when the species went to five colour
+    /// morphs, which costs this test nothing - the entry is two hops in whatever the count, and
+    /// the row this taps is simply the newest of the three.
     func testStageSliderScrubsStages() {
         openGallery(premium: true)
         tapCell(AccessibilityID.Gallery.cell("guppy"))
