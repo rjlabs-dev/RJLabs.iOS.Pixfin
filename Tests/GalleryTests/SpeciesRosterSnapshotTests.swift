@@ -73,9 +73,21 @@ struct SpeciesRosterSnapshotTests {
             case .single:
                 records = [Self.record(species: goldfish, index: 0, journeyID: "freshwater-drift")]
             case .several:
+                // The middle row wears a colour morph and the other two do not,
+                // so one image covers both branches of the row's morph line.
+                // Nothing had ever put a variant in front of that branch, which
+                // is how it shipped assembling its `LocalizedStringKey` inline
+                // and drawing `Morph.shubunkin.Name` on screen instead of the
+                // name - invisible to every baseline, because every fixture
+                // record was canonical.
                 records = [
                     Self.record(species: goldfish, index: 2, journeyID: "quiet-pond"),
-                    Self.record(species: goldfish, index: 1, journeyID: "freshwater-drift"),
+                    Self.record(
+                        species: goldfish,
+                        index: 1,
+                        journeyID: "freshwater-drift",
+                        variantID: "shubunkin"
+                    ),
                     Self.record(species: goldfish, index: 0, journeyID: "quiet-pond"),
                 ]
             case .cappedFree:
@@ -105,7 +117,8 @@ struct SpeciesRosterSnapshotTests {
         private static func record(
             species: Species,
             index: Int,
-            journeyID: String
+            journeyID: String,
+            variantID: String? = nil
         ) -> GalleryRecord {
             GalleryRecord(
                 id: UUID(uuidString: "AAAA0000-0000-0000-0000-\(String(format: "%012d", index))")!,
@@ -120,7 +133,8 @@ struct SpeciesRosterSnapshotTests {
                 daysToComplete: 5 + index * 2,
                 totalSteps: 40_000,
                 totalWaterLogs: 15,
-                seed: UInt64(index)
+                seed: UInt64(index),
+                variantID: variantID
             )
         }
 

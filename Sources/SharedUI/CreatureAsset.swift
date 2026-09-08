@@ -212,3 +212,48 @@ extension Species {
         }
     }
 }
+
+// MARK: - Morph names
+
+extension CreatureVariant {
+
+    /// The morph's display name, deferred to render time exactly as
+    /// `Species.displayNameText` is - so it follows the environment locale
+    /// rather than the process language.
+    public var displayNameText: Text { Self.displayNameText(id: id) }
+
+    /// The same, for a caller holding only the id.
+    ///
+    /// A `Tank` and a `GalleryRecord` store the id and nothing else, and naming
+    /// the morph a creature is wearing is the one thing they need it for - so
+    /// the two screens that describe a creature can put the variety's name at
+    /// the top without resolving the catalog entry behind it.
+    public static func displayNameText(id: String) -> Text {
+        Text(LocalizedStringKey(displayNameKey(id: id)), bundle: .module)
+    }
+}
+
+// MARK: - Species caption
+
+extension Species {
+
+    /// "Goldfish · *Carassius auratus*" as **one** `Text`, so the pair wraps as
+    /// a single line rather than breaking into two.
+    ///
+    /// Built by interpolating the two halves into a localized format rather than
+    /// concatenating them with `+`, which iOS 26 deprecates. The separator earns
+    /// the round trip on its own, though: `ja` and both `zh` catalogs join with
+    /// the fullwidth `・` and no spaces, exactly as the roster row's caption
+    /// already does, so a ` · ` hardcoded in Swift was wrong in three locales
+    /// before the deprecation ever arrived.
+    ///
+    /// The font goes on each half rather than on the result: applied to the
+    /// whole thing it can clear a trait a segment set for itself, and the
+    /// binomial's italic is the one thing this line cannot lose.
+    public func nameWithScientificNameText(font: Font) -> Text {
+        Text(
+            "Species.NameWithScientific \(displayNameText.font(font)) \(Text(verbatim: scientificName).font(font.italic()))",
+            bundle: .module
+        )
+    }
+}

@@ -946,8 +946,29 @@ public struct SpeciesInfoSections: View {
 
     let species: Species
 
-    public init(species: Species) {
+    /// The morph the creature on this page is actually wearing, where there is
+    /// a creature - the tank's own, or the one frozen into an archived record.
+    ///
+    /// `nil` on the Encyclopedia's species page, which describes the species
+    /// rather than any one animal, so that screen keeps the plain roster it had.
+    /// Both other callers already had this and were already drawing the hero
+    /// art with it; the reference block underneath was the one part still
+    /// describing a generic goldfish to somebody looking at their Shubunkin.
+    let variantID: String?
+
+    /// Resolved here rather than passed in, on the precedent
+    /// `HostedWebPageLinkPolicy` sets for a `@Dependency` outside a reducer.
+    /// The three screens that mount this view - the species page, the creature
+    /// detail sheet and the gallery entry - all describe the same species the
+    /// same way, so which varieties it has is a fact about the species rather
+    /// than something a caller should be able to get wrong. Threading it
+    /// through would also have made two of those callers resolve a repository
+    /// they otherwise have no use for.
+    @Dependency(\.variantRepository) private var variantRepository
+
+    public init(species: Species, variantID: String? = nil) {
         self.species = species
+        self.variantID = variantID
     }
 
     public var body: some View {
@@ -959,7 +980,56 @@ public struct SpeciesInfoSections: View {
             infoSection("Encyclopedia.Detail.Diet", field: "Diet")
             infoSection("Encyclopedia.Detail.Behavior", field: "Behavior")
             stageSection
+            if !varieties.isEmpty {
+                varietySection
+            }
         }
+    }
+
+    /// The cultivated varieties this species has, gated on their art the same
+    /// way the offer is - so the reference can never name a variety it cannot
+    /// draw, and a delivery of sprites lights up both surfaces at once.
+    ///
+    /// Gating matters more here than it looks: `image(_:variant:)` falls back
+    /// to the canonical sprite, so an ungated row would put a plain orange
+    /// goldfish next to the word "Shubunkin", which reads as wrong rather than
+    /// as pending.
+    private var varieties: [CreatureVariant] {
+        variantRepository
+            .variants(forSpeciesID: species.id)
+            .filter { species.resolvesEveryStage(variant: $0.id) }
+    }
+
+    /// The morph's encyclopedia prose where it has been written, and its
+    /// one-line blurb where it has not.
+    ///
+    /// The probe is an **existence check only** - the value it resolves is
+    /// thrown away, and the chosen key is still rendered through
+    /// `Text(LocalizedStringKey:)`, so the prose the reader sees follows the
+    /// environment locale rather than the process language. That distinction is
+    /// what makes an eager lookup safe here: a key is in the catalog for every
+    /// localization or for none, so asking the default bundle whether it exists
+    /// answers for all nine.
+    private func prose(for variant: CreatureVariant) -> String {
+        let sentinel = "\u{1}pixfin.missing"
+        let probe = Bundle.sharedUI.localizedString(
+            forKey: variant.descriptionKey,
+            value: sentinel,
+            table: nil
+        )
+        return probe == sentinel ? variant.blurbKey : variant.descriptionKey
+    }
+
+    /// The variety this page's creature is wearing, if it is wearing one that
+    /// this build can draw.
+    ///
+    /// Resolved out of `varieties` rather than the repository directly, so it
+    /// inherits the art gate: a morph whose sprites have not shipped leaves the
+    /// page species-level instead of retitling it after a variety it cannot
+    /// show. Same rule the offer is under.
+    private var wornVariety: CreatureVariant? {
+        guard let variantID else { return nil }
+        return varieties.first { $0.id == variantID }
     }
 
     private var metadata: some View {
@@ -974,20 +1044,53 @@ public struct SpeciesInfoSections: View {
         }
     }
 
+    /// The page's did-you-know block, which belongs to **whichever animal the
+    /// reader is actually looking at**.
+    ///
+    /// On a creature wearing a morph that is the morph: its provenance, its
+    /// description and its three facts, in place of the species'. Somebody
+    /// raising a Shubunkin opening this sheet was being told that goldfish were
+    /// domesticated in China - true, and not what they came for. The species'
+    /// own facts are not lost, they are on the Encyclopedia's species page,
+    /// which is the screen about the species.
+    ///
+    /// Everything else on this page stays species-level on purpose. A morph is
+    /// pigment, so the habitat, diet, behaviour, size, lifespan, range and
+    /// conservation status of a Shubunkin *are* the goldfish's, and there is no
+    /// morph-specific version of any of them to swap in.
+    @ViewBuilder
     private var facts: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Encyclopedia.Detail.DidYouKnow", bundle: .module)
                 .font(.title3.bold())
                 .accessibilityAddTraits(.isHeader)
 
-            speciesText("Encyclopedia.Species.\(species.id).Description")
-                .font(.body)
-                .foregroundStyle(.primary)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
+            if let variant = wornVariety {
+                Text(LocalizedStringKey(variant.originKey), bundle: .sharedUI)
+                    .font(.caption)
+                    .textCase(.uppercase)
+                    .kerning(0.6)
+                    .foregroundStyle(.tint)
 
-            ForEach(1...3, id: \.self) { index in
-                FactBullet(speciesID: species.id, index: index)
+                Text(LocalizedStringKey(prose(for: variant)), bundle: .sharedUI)
+                    .font(.body)
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                ForEach(1...CreatureVariant.factCount, id: \.self) { index in
+                    FactBullet(morphFactKey: variant.factKey(index))
+                }
+            } else {
+                speciesText("Encyclopedia.Species.\(species.id).Description")
+                    .font(.body)
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                ForEach(1...3, id: \.self) { index in
+                    FactBullet(speciesID: species.id, index: index)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1077,6 +1180,117 @@ public struct SpeciesInfoSections: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// The species' named cultivated varieties, under its life stages: two
+    /// lists of the forms one animal takes, the first by age and the second by
+    /// breeding.
+    ///
+    /// Deliberately read-only, and deliberately priceless. A row does not open
+    /// the offer sheet and shows no cost, because this is the reference surface
+    /// and a variety is a thing that exists in the world rather than a thing
+    /// for sale - the same reasoning that keeps a price off the tank's morph
+    /// button. Where a morph is bought is the offer sheet; this is where you
+    /// read about one.
+    ///
+    /// Name, provenance and description are the morph's own strings, resolved
+    /// from `SharedUI` exactly as the growth-stage names above are, so the
+    /// offer sheet and the encyclopedia can never describe one variety two
+    /// ways. The three "did you know" facts are left to the sheet: at five
+    /// varieties they would put fifteen more bullets on a page that already
+    /// carries three, and this section is a list of what exists rather than an
+    /// entry per variety.
+    private var varietySection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Encyclopedia.Detail.Varieties", bundle: .module)
+                .font(.title3.bold())
+                .accessibilityAddTraits(.isHeader)
+
+            VStack(alignment: .leading, spacing: 16) {
+                ForEach(varieties) { variant in
+                    varietyRow(variant, isWorn: variant.id == variantID)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// One variety. The one the creature on this page is wearing is marked and
+    /// carries its three facts; the rest are a name, a provenance and a line.
+    ///
+    /// **Only the worn variety gets its facts**, which is what turns this from
+    /// a roster into an entry. A page about a creature that *is* a Shubunkin
+    /// should say something about Shubunkins, and giving every row its three
+    /// would put fifteen bullets under a page that already carries three - so
+    /// the depth goes where the creature is. On the species page nothing is
+    /// worn and every row stays a line, which is right: that screen is about
+    /// the species.
+    private func varietyRow(_ variant: CreatureVariant, isWorn: Bool) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            varietyThumbnail(variant, isWorn: isWorn)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 6) {
+                    Text(LocalizedStringKey(variant.displayNameKey), bundle: .sharedUI)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    if isWorn {
+                        // The ring alone would be an unlabelled marker, which
+                        // this app has been caught by three times. The word is
+                        // deliberately about the *variety* rather than the
+                        // animal: a possessive agreeing with a species name
+                        // would need a gender per species in German, Italian
+                        // and Portuguese, where one agreeing with the fixed
+                        // noun "variety" is invariant in every catalog.
+                        Text("Encyclopedia.Detail.Varieties.Yours", bundle: .module)
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.tint)
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 2)
+                            .background(.tint.opacity(0.15), in: Capsule())
+                    }
+                }
+
+                // Same treatment the offer sheet gives it, so the provenance
+                // line reads as one piece of content across the two screens
+                // rather than two.
+                Text(LocalizedStringKey(variant.originKey), bundle: .sharedUI)
+                    .font(.caption2)
+                    .textCase(.uppercase)
+                    .kerning(0.6)
+                    .foregroundStyle(.tint)
+
+                Text(LocalizedStringKey(variant.blurbKey), bundle: .sharedUI)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        // Name, provenance and description read as one entry, the way the stage
+        // rows above read as one row each.
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The variety at its terminal stage, in the disc the offer sheet's strip
+    /// uses - smaller here, because this is a line in a list rather than a
+    /// thing being chosen between. The worn one takes that strip's ring too, so
+    /// the mark means the same thing on both screens.
+    private func varietyThumbnail(_ variant: CreatureVariant, isWorn: Bool) -> some View {
+        Group {
+            if let stage = species.growthStages.last,
+               let art = species.image(.stage(stage), variant: variant.id) {
+                art.resizable().scaledToFit()
+            } else {
+                Image(systemName: species.symbolPlaceholder)
+                    .font(.system(size: 18, weight: .regular))
+                    .symbolRenderingMode(.hierarchical)
+            }
+        }
+        .frame(width: 44, height: 44)
+        .padding(5)
+        .background { Circle().fill(Color(uiColor: .secondarySystemBackground)) }
+        .overlay { Circle().strokeBorder(.tint, lineWidth: isWorn ? 2 : 0) }
+        .accessibilityHidden(true)
+    }
+
     private var themeKey: LocalizedStringKey {
         switch species.theme {
         case .freshwater:   return "Encyclopedia.Section.Freshwater"
@@ -1090,8 +1304,24 @@ public struct SpeciesInfoSections: View {
 
 private struct FactBullet: View {
 
-    let speciesID: String
-    let index: Int
+    private let text: Text
+    private let font: Font
+
+    /// A species fact, out of this target's own catalog.
+    init(speciesID: String, index: Int) {
+        text = speciesText("Encyclopedia.Species.\(speciesID).Fact\(index)")
+        font = .body
+    }
+
+    /// A morph fact, out of `SharedUI`'s. It takes the assembled key rather
+    /// than a variant id because the two catalogs have different key shapes and
+    /// live in different bundles - the bullet is what the two share, so that is
+    /// what this type owns. Same size as a species fact, because on a creature
+    /// wearing a morph these stand in the same slot.
+    init(morphFactKey: String) {
+        text = Text(LocalizedStringKey(morphFactKey), bundle: .sharedUI)
+        font = .body
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -1099,8 +1329,8 @@ private struct FactBullet: View {
                 .font(.footnote)
                 .foregroundStyle(.tint)
                 .accessibilityHidden(true)
-            speciesText("Encyclopedia.Species.\(speciesID).Fact\(index)")
-                .font(.body)
+            text
+                .font(font)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)

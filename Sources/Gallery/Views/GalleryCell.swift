@@ -21,7 +21,10 @@ import SwiftUI
 struct GalleryCell: View {
 
     enum Presentation: Equatable {
-        case collected(raisedCount: Int)
+        /// `variantID` is the morph of the most recent raising, `nil` where it
+        /// was canonical. Only this case carries one: an unraised species has
+        /// no creature to have worn a colour.
+        case collected(raisedCount: Int, variantID: String?)
         case undiscovered
         case locked
     }
@@ -63,6 +66,11 @@ struct GalleryCell: View {
         return false
     }
 
+    private var collectedVariantID: String? {
+        if case let .collected(_, variantID) = presentation { return variantID }
+        return nil
+    }
+
     private var tile: some View {
         ZStack {
             LinearGradient(
@@ -87,7 +95,7 @@ struct GalleryCell: View {
                     .accessibilityHidden(true)
             }
 
-            if case let .collected(count) = presentation, count > 1 {
+            if case let .collected(count, _) = presentation, count > 1 {
                 countBadge(count)
             }
         }
@@ -114,16 +122,23 @@ struct GalleryCell: View {
     /// to the species' SF Symbol when the imageset has not shipped.
     @ViewBuilder
     private var creatureSprite: some View {
-        // Canonical art, deliberately, even when the user has raised a colour
-        // morph of this species. The grid is keyed by SPECIES - one cell per
-        // catalog entry, joined against the archived records - so drawing a
-        // morph here would either add a thirty-third cell or make one cell mean
-        // two different things. Either way it would turn a bought cosmetic into
-        // set completion, which is the collection loop this app does not sell.
-        // The morph shows on the surfaces that draw one particular creature:
-        // the gallery entry, the share cards, the tank, the widget, the wrist.
+        // A collected cell draws the morph of the LATEST raising; an
+        // undiscovered or locked one has no creature, so it draws the canonical
+        // sprite by construction.
+        //
+        // This reverses an earlier decision that kept the cell canonical
+        // always, on the grounds that the grid is keyed by species and a bought
+        // cosmetic must not become set completion. That still holds for what
+        // the cell *counts* - a morph adds no cell, fills no extra slot, and
+        // moves no number in the "11 / 32 species collected" header. What it
+        // does not survive is what the cell *shows*: a user whose only goldfish
+        // was a Shubunkin was being shown an orange fish they never raised.
+        //
+        // The consequence to know about is that collecting a species can now
+        // change the sprite as well as un-dim it, where the grammar used to be
+        // one silhouette at two opacities.
         if let mature = species.growthStages.last,
-           let art = species.image(.stage(mature)) {
+           let art = species.image(.stage(mature), variant: collectedVariantID) {
             art
                 .resizable()
                 .scaledToFit()
@@ -155,9 +170,15 @@ struct GalleryCell: View {
     /// name can stay the label - VoiceOver then reads "Goldfish, raised 3 times,
     /// button" without a composite key whose plural would have two arguments to
     /// agree with.
+    /// It deliberately does **not** name the morph the sprite is now drawn in.
+    /// This cell is a species in a set, and how many times you have raised it is
+    /// the whole of what the set knows; which colour the most recent one wore is
+    /// a fact about a creature, and lives one tap in on the roster, where every
+    /// row states its own. Reading it here would describe the picture rather
+    /// than the slot.
     private var stateDescription: Text {
         switch presentation {
-        case let .collected(count):
+        case let .collected(count, _):
             return Text("Gallery.Roster.RaisedCount \(count)", bundle: .module)
         case .undiscovered:
             return Text("Gallery.Cell.NotRaised", bundle: .module)

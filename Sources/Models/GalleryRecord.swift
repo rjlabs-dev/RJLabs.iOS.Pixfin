@@ -78,11 +78,11 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     /// species art. Frozen from the tank at archival, like everything else on
     /// this record - the gallery is a photo album, not a live mutation surface.
     ///
-    /// Not what exempts the record from the free-tier gallery cap, though it
-    /// reads like it should be: a morph can be taken back off before the tank
-    /// completes, so `everCarriedMorph` below is what that gate asks. Veiling a
-    /// creature the user paid for is the one withholding this app cannot do,
-    /// and a change of colour is not a refund.
+    /// Read by every surface that draws this one creature - the gallery cell
+    /// for the species' most recent raising, the roster row, the entry, the
+    /// share cards. It buys no extra slot: a morph creature counts toward the
+    /// free-tier gallery cap like any other, and only wins its kept place ahead
+    /// of a canonical one.
     public let variantID: String?
 
     /// Every morph bought for this tank, variant id to the transaction that
@@ -97,17 +97,17 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     /// Whether the tank behind this record ever carried a colour morph: one on
     /// it at archival, or one it bought and had since taken back off.
     ///
-    /// **"Ever" rather than "now", because a morph can be reverted.** The two
-    /// readers of this both ask about the money, not about the sprite: the
-    /// free-tier gallery cap exempts a creature its owner commissioned, and the
-    /// paywall's buyer cohort is the whole measurement the $0.99 morph exists
-    /// for. Reading `variantID` alone would drop a payer out of both the moment
-    /// they changed their mind, which is a rug-pull on one and a hole in the
-    /// other.
+    /// **"Ever" rather than "now", because a morph can be reverted**, and its
+    /// one reader asks about the money rather than the sprite: the paywall's
+    /// buyer cohort is the whole measurement the $0.99 morph exists for, and
+    /// reading `variantID` alone would drop a payer out of it the moment they
+    /// changed their mind about the colour.
     ///
-    /// Both halves are kept rather than just the purchases: a subscriber is
-    /// charged nothing and so records none, and taking their applied morph out
-    /// of the cap exemption would withhold something they used to keep.
+    /// It also decides the free-tier cap's **kept-slot preference**: within the
+    /// three creatures the cap keeps, a commissioned one is preferred over a
+    /// canonical one. That is deliberately a preference and no longer an
+    /// exemption - exempting them outright let a $0.99 consumable buyable on
+    /// every tank purchase the unlimited gallery a subscription sells.
     public var everCarriedMorph: Bool { variantID != nil || !purchasedMorphs.isEmpty }
 
     public init(

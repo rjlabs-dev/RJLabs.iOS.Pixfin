@@ -56,7 +56,7 @@ struct GallerySectionView: View {
         // cap is on creatures, and it surfaces on the header banner and inside
         // the species roster - never by taking a filled cell back.
         return entry.isCollected
-            ? .collected(raisedCount: entry.raisedCount)
+            ? .collected(raisedCount: entry.raisedCount, variantID: entry.latestVariantID)
             : .undiscovered
     }
 

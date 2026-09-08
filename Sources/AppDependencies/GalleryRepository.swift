@@ -580,7 +580,8 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             totalSteps: 112_600,
             totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0021,
-            journeyID: "quiet-pond"
+            journeyID: "quiet-pond",
+            variantID: "bubble-eye"
         ),
         record(
             id: "66666666-6666-6666-6666-666666666034",
@@ -597,7 +598,8 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             daysToComplete: 10,
             totalSteps: 97_500,
             totalWaterLogs: 30,
-            seed: 0x0000_0000_0000_0022
+            seed: 0x0000_0000_0000_0022,
+            variantID: "tancho"
         ),
         record(
             id: "66666666-6666-6666-6666-666666666035",
@@ -611,7 +613,8 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             totalSteps: 104_800,
             totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0023,
-            journeyID: "quiet-pond"
+            journeyID: "quiet-pond",
+            variantID: "sarasa"
         ),
         record(
             id: "66666666-6666-6666-6666-666666666036",
@@ -624,7 +627,8 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             daysToComplete: 9,
             totalSteps: 92_400,
             totalWaterLogs: 30,
-            seed: 0x0000_0000_0000_0024
+            seed: 0x0000_0000_0000_0024,
+            variantID: "shubunkin"
         ),
         record(
             id: "6a000000-0000-0000-0000-000000000037",
@@ -749,7 +753,12 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             daysToComplete: 5,
             totalSteps: 50_100,
             totalWaterLogs: 15,
-            seed: 0x0000_0000_0000_0001
+            seed: 0x0000_0000_0000_0001,
+            variantID: "black-moor",
+            // The only paid morph in the roster. Ordinal 1 is the first-ever
+            // tank, long before this user subscribed, so it is the one record
+            // where a transaction is the realistic shape.
+            purchasedMorphs: ["black-moor": 2_000_000_000_000_001]
         ),
     ]
 
@@ -783,7 +792,17 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // `""`. An empty id resolves to no journey at all, which is invisible
         // everywhere except a species roster, where it is the row caption - so
         // the dev fixture would demo that screen with every scene name missing.
-        journeyID: String? = nil
+        journeyID: String? = nil,
+        // The colour morph this creature was raised in, frozen at archival.
+        // Defaulted, so the thirty-odd canonical records below are untouched.
+        variantID: String? = nil,
+        // Which morphs this tank *paid* for. Empty on a subscriber's tank,
+        // whose morphs are free and record no transaction - which is what the
+        // dev roster mostly is. It is worth populating on at least one record
+        // even so: the paywall's buyer cohort asks `everCarriedMorph`, and a
+        // purchase with no applied variant (a buyer who reverted) is the one
+        // shape `variantID` alone cannot represent.
+        purchasedMorphs: [String: UInt64] = [:]
     ) -> GalleryRecord {
         let completedAt = anchor.addingTimeInterval(-Double(completedDaysAgo) * secondsPerDay)
         let startedAt = completedAt.addingTimeInterval(-Double(daysToComplete) * secondsPerDay)
@@ -809,7 +828,9 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
                 totalSteps: totalSteps,
                 totalWaterLogs: totalWaterLogs,
                 seed: seed
-            )
+            ),
+            variantID: variantID,
+            purchasedMorphs: purchasedMorphs
         )
     }
 

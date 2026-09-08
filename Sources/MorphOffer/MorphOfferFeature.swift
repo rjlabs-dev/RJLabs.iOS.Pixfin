@@ -620,6 +620,13 @@ public struct MorphOfferView: View {
 /// natural height instead of clipping to a viewport.
 struct MorphOfferScreenContent: View {
 
+    /// The sheet's own inset. Named rather than written twice because the
+    /// selector's scrolling branch cancels it to reach the screen edges and
+    /// then restores it as a content margin - two numbers that have to be the
+    /// same one, or the carousel comes to rest out of line with the copy above
+    /// and below it.
+    static let horizontalPadding: CGFloat = 20
+
     @Bindable var store: StoreOf<MorphOfferFeature>
 
     var body: some View {
@@ -634,7 +641,7 @@ struct MorphOfferScreenContent: View {
             // they read as peers.
             keepCanonical
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, Self.horizontalPadding)
         .padding(.vertical, 24)
     }
 
@@ -735,36 +742,68 @@ struct MorphOfferScreenContent: View {
     /// Hidden when that leaves only one entry - a picker of one is furniture.
     /// The selected entry is ringed rather than merely brightened, so selection
     /// survives a morph whose own colours are pale.
+    ///
+    /// A plain centred row while the entries fit, a horizontal carousel once
+    /// they do not. The goldfish carries five morphs, and with the way back
+    /// that is six entries of 64pt at 12pt spacing - 444pt against the 335pt of
+    /// content a 375pt phone leaves, and the 390pt a 430pt one does. Reaching
+    /// straight for a scroll view would fix that and charge every *other*
+    /// species for it: a betta's three would sit against the leading edge where
+    /// they are centred today. `ViewThatFits` takes the row while it fits, so
+    /// only the species that overflows pays.
+    ///
+    /// The scrolling branch bleeds to the screen edges - a negative outer
+    /// padding against the sheet's own, restored as a content margin - so
+    /// entries scroll out under the margin instead of stopping short of it, and
+    /// it opens scrolled to the entry the sheet opened on. Without that a user
+    /// wearing the last morph would find their own creature's swatch off
+    /// screen on a sheet whose whole job is comparing it against its
+    /// neighbours.
     @ViewBuilder
     private var selector: some View {
         if store.showsSelector {
-            HStack(spacing: 12) {
-                ForEach(store.selectorOptions, id: \.self) { variantID in
-                    let isSelected = variantID == store.selectedVariantID
-                    Button {
-                        store.send(.variantSelected(variantID))
-                    } label: {
-                        thumbnail(variantID)
-                            .frame(width: 56, height: 56)
-                            .padding(4)
-                            .background {
-                                Circle().fill(Color(uiColor: .secondarySystemBackground))
-                            }
-                            .overlay {
-                                Circle()
-                                    .strokeBorder(.tint, lineWidth: isSelected ? 3 : 0)
-                            }
-                            .contentShape(Circle())
+            ViewThatFits(in: .horizontal) {
+                selectorRow
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal) {
+                        selectorRow
                     }
-                    .buttonStyle(.plain)
-                    // The glyph carries no name, so the morph's own is the label
-                    // - or the species' own, which is exactly what the canonical
-                    // entry means. Selection is a trait rather than a second
-                    // announcement.
-                    .accessibilityLabel(optionLabel(variantID))
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                    .accessibilityIdentifier(AccessibilityID.MorphOffer.option(variantID))
+                    .contentMargins(.horizontal, Self.horizontalPadding, for: .scrollContent)
+                    .scrollIndicators(.hidden)
+                    .padding(.horizontal, -Self.horizontalPadding)
+                    .onAppear { proxy.scrollTo(store.selectedVariantID, anchor: .center) }
                 }
+            }
+        }
+    }
+
+    private var selectorRow: some View {
+        HStack(spacing: 12) {
+            ForEach(store.selectorOptions, id: \.self) { variantID in
+                let isSelected = variantID == store.selectedVariantID
+                Button {
+                    store.send(.variantSelected(variantID))
+                } label: {
+                    thumbnail(variantID)
+                        .frame(width: 56, height: 56)
+                        .padding(4)
+                        .background {
+                            Circle().fill(Color(uiColor: .secondarySystemBackground))
+                        }
+                        .overlay {
+                            Circle()
+                                .strokeBorder(.tint, lineWidth: isSelected ? 3 : 0)
+                        }
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                // The glyph carries no name, so the morph's own is the label
+                // - or the species' own, which is exactly what the canonical
+                // entry means. Selection is a trait rather than a second
+                // announcement.
+                .accessibilityLabel(optionLabel(variantID))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+                .accessibilityIdentifier(AccessibilityID.MorphOffer.option(variantID))
             }
         }
     }

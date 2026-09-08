@@ -143,4 +143,94 @@ struct MorphDisplayNameTests {
             )
         }
     }
+
+    // MARK: - Translations
+
+    /// The nine shipped localizations, mirroring `EncyclopediaContentTests`.
+    private static let localizations = [
+        "en", "de", "es", "fr", "it", "ja", "pt", "zh-Hans", "zh-Hant",
+    ]
+
+    /// Every key a morph can be asked for. The offer sheet renders all six; the
+    /// Encyclopedia's varieties list renders the first three.
+    private static func keys(for variant: CreatureVariant) -> [String] {
+        [variant.displayNameKey, variant.blurbKey, variant.originKey]
+            + (1...CreatureVariant.factCount).map(variant.factKey)
+    }
+
+    /// `Morph.<id>.Description` is the one optional key: where it is absent the
+    /// species page falls back to the morph's blurb, so a morph without one is
+    /// a shape the app handles rather than a defect. A morph with one in
+    /// English and not in German is not - that renders the raw key on a screen
+    /// the English reader saw prose on. So this asserts all-or-nothing per
+    /// morph, where the test below asserts presence.
+    @Test("a morph that has encyclopedia prose has it in every localization")
+    func morphProseIsAllOrNothing() throws {
+        let sentinel = "\u{1}pixfin.missing"
+        for variant in BundledVariantRepository().allVariants() {
+            var localizationsWithProse: [String] = []
+            for localization in Self.localizations {
+                let path = try #require(Bundle.module.path(forResource: localization, ofType: "lproj"))
+                let localized = try #require(Bundle(path: path))
+                let value = localized.localizedString(
+                    forKey: variant.descriptionKey,
+                    value: sentinel,
+                    table: nil
+                )
+                if value != sentinel, value != variant.descriptionKey, !value.isEmpty {
+                    localizationsWithProse.append(localization)
+                }
+            }
+            #expect(
+                localizationsWithProse.isEmpty
+                    || localizationsWithProse.count == Self.localizations.count,
+                """
+                \(variant.id): \(variant.descriptionKey) resolves in \
+                \(localizationsWithProse) but not the rest. Write it everywhere \
+                or nowhere - a partial one draws the raw key.
+                """
+            )
+        }
+    }
+
+    /// The tests above prove a key exists. They cannot prove it was
+    /// *translated*, because they resolve through the default bundle and so
+    /// only ever ask English - and an untranslated key has the same no-fallback
+    /// hazard as a missing one, drawing itself on screen rather than degrading.
+    ///
+    /// That got sharper when the Encyclopedia grew a varieties list: a morph's
+    /// name, provenance and description are no longer only on a sheet somebody
+    /// opens deliberately, they are on the species page, which is the app's
+    /// educational surface and the one place raw keys would be least excusable.
+    ///
+    /// Iterates the catalog rather than naming morphs, so a tenth is covered
+    /// the moment it exists.
+    @Test("every morph's copy is translated into all nine localizations")
+    func everyMorphIsTranslatedEverywhere() throws {
+        // Not a plausible string: `localizedString(forKey:value:)` hands this
+        // straight back when the key is absent, which is the only signal it
+        // gives - it neither throws nor returns nil.
+        let sentinel = "\u{1}pixfin.missing"
+        let variants = BundledVariantRepository().allVariants()
+        #expect(!variants.isEmpty)
+
+        for localization in Self.localizations {
+            let path = try #require(
+                Bundle.module.path(forResource: localization, ofType: "lproj"),
+                "\(localization).lproj is not in the SharedUI bundle: the localization did not ship"
+            )
+            let localized = try #require(Bundle(path: path))
+            for variant in variants {
+                for key in Self.keys(for: variant) {
+                    let value = localized.localizedString(forKey: key, value: sentinel, table: nil)
+                    // Key-echo and empty both count as absent: each renders as
+                    // the raw key or as nothing, which is the defect either way.
+                    #expect(
+                        value != sentinel && value != key && !value.isEmpty,
+                        "\(key) is missing from \(localization)"
+                    )
+                }
+            }
+        }
+    }
 }

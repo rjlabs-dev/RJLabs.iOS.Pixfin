@@ -31,6 +31,14 @@ public struct SpeciesCollection: Hashable, Sendable {
 
         public var id: String { species.id }
         public var raisedCount: Int { records.count }
+
+        /// The colour morph of the most recent raising, or `nil` where that one
+        /// was canonical - which is what the grid cell draws.
+        ///
+        /// Safe to read as `records.first` only because the array above is
+        /// sorted newest-matured first; an unsorted one would make the cell's
+        /// sprite depend on insertion order.
+        public var latestVariantID: String? { records.first?.variantID }
         public var isCollected: Bool { !records.isEmpty }
 
         public init(species: Species, records: [GalleryRecord]) {

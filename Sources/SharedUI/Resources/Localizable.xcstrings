@@ -5462,6 +5462,846 @@
         }
       }
     },
+    "Morph.black-moor.Blurb": {
+      "comment": "One-line description of the black moor morph",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samtiges Schwarz über den ganzen Fisch, Flossen eingeschlossen, auf metallischen Schuppen, die der Farbe einen tiefen Glanz geben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velvet black over the whole fish, fins included, on metallic scales that give the colour a deep sheen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un negro aterciopelado por todo el pez, aletas incluidas, sobre escamas metálicas que dan al color un brillo profundo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un noir velouté sur tout le poisson, nageoires comprises, posé sur des écailles métalliques qui donnent à la couleur un éclat profond."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un nero vellutato su tutto il pesce, pinne comprese, su squame metalliche che danno al colore una lucentezza profonda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鰭まで含めて全身がビロードのような黒。金属光沢のある鱗が、その色に深い艶を与えています。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um preto aveludado por todo o peixe, nadadeiras incluídas, sobre escamas metálicas que dão à cor um brilho profundo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连鳍在内通体天鹅绒般的黑，底下是带金属光泽的鳞片，让这层黑显得格外深邃。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連鰭在內通體天鵝絨般的黑，底下是帶金屬光澤的鱗片，讓這層黑顯得格外深邃。"
+          }
+        }
+      }
+    },
+    "Morph.black-moor.Description": {
+      "comment": "Full encyclopedia prose for the black-moor morph, standing in for the species' own on a creature wearing it",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Black Moor stammt aus den chinesischen Drachenaugen-Linien, in denen hervorstehende Augen seit mindestens dem 18. Jahrhundert gezüchtet werden; die schwarze Färbung und der westliche Handelsname kamen viel später dazu. Darunter steckt ein Zuchtgoldfisch wie jeder andere - eiförmiger Körper, Doppelschwanz und ein langsamer, bedächtiger Schwimmer.\n\nDas samtige Schwarz ist das Unbeständigste an ihm. Es liegt über metallischen Schuppen, die Farbe ist also tief und spiegelnd statt flach, doch die meisten Tiere hellen mit dem Alter zu Bronze oder Orange auf - viele sind nur im ersten Lebensjahr wirklich schwarz - und warmes, hell beleuchtetes Wasser beschleunigt das. Die Teleskopaugen sehen schlecht, also findet er Futter über Geruch und Tastsinn und kommt zwischen flinken Mitbewohnern schlecht zurecht."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The black moor comes out of the Chinese dragon-eye lines, where protruding eyes have been bred since at least the 1700s; the black colouring and the Western trade name came much later. Underneath it is a fancy goldfish like any other - egg-bodied, double-tailed, and a slow, deliberate swimmer.\n\nThe velvet black is the least permanent thing about it. It lies over metallic scales, so the colour is deep and reflective rather than flat, but most individuals lighten toward bronze or orange as they age - many are properly black only through their first year - and warm, brightly lit water hurries it along. The telescope eyes see poorly, so it finds food by smell and touch and fares badly among quick tankmates."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El black moor procede de las líneas chinas de ojo de dragón, donde los ojos salientes se crían desde al menos el siglo XVIII; el color negro y el nombre comercial occidental llegaron mucho después. Por debajo es un pez dorado de fantasía como cualquier otro: cuerpo ovoide, cola doble y nadador lento y deliberado.\n\nEl negro aterciopelado es lo menos permanente que tiene. Se asienta sobre escamas metálicas, así que el color es profundo y reflectante en vez de plano, pero la mayoría se aclara hacia el bronce o el naranja con la edad, y muchos solo son verdaderamente negros durante su primer año; el agua cálida y muy iluminada lo acelera. Los ojos de telescopio ven mal, así que encuentra la comida por olfato y tacto y le va mal entre compañeros rápidos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le black moor sort des lignées chinoises d'yeux de dragon, où les yeux saillants sont sélectionnés depuis le XVIIIe siècle au moins ; la couleur noire et le nom commercial occidental sont venus bien plus tard. En dessous, c'est un poisson rouge de fantaisie comme un autre - corps en œuf, queue double, nageur lent et posé.\n\nLe noir velouté est ce qu'il a de moins durable. Il repose sur des écailles métalliques, si bien que la couleur est profonde et réfléchissante plutôt que plate, mais la plupart des sujets virent au bronze ou à l'orange en vieillissant - beaucoup ne sont vraiment noirs que la première année - et une eau chaude et très éclairée accélère les choses. Les yeux télescopiques voient mal, si bien qu'il trouve sa nourriture à l'odeur et au toucher et supporte mal des compagnons rapides."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il black moor discende dalle linee cinesi dell'occhio di drago, dove gli occhi sporgenti si selezionano almeno dal Settecento; il colore nero e il nome commerciale occidentale sono arrivati molto dopo. Sotto è un pesce rosso di fantasia come gli altri: corpo a uovo, coda doppia e nuotatore lento e misurato.\n\nIl nero vellutato è la cosa meno duratura che abbia. Sta sopra squame metalliche, così il colore è profondo e riflettente anziché piatto, ma la maggior parte degli esemplari schiarisce verso il bronzo o l'arancio con l'età, e molti sono davvero neri solo nel primo anno; l'acqua calda e molto illuminata accelera il passaggio. Gli occhi telescopici vedono male, così trova il cibo con olfatto e tatto e se la cava male fra compagni veloci."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黒出目金は中国の龍睛系から出た魚で、突き出た目は遅くとも18世紀から選抜されてきました。黒い体色と Black Moor という西洋の商業名がついたのは、ずっとあとのことです。その下にいるのはごく普通の丸手の金魚で、丸みのある体と二股の尾を持ち、ゆっくりと落ち着いて泳ぎます。\n\nいちばん長持ちしないのが、あのビロードのような黒です。金属光沢のある鱗の上に乗っているので、色は平板ではなく深く光を返しますが、多くの個体は歳とともに銅色や橙へと褪せていきます。しっかり黒いのは最初の一年だけ、という個体も少なくありません。暖かく明るい水はそれをさらに早めます。出目は視力が弱いので、餌は嗅覚と触覚で探します。動きの速い同居魚とはうまくいきません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O black moor vem das linhagens chinesas de olho de dragão, onde olhos salientes são criados desde pelo menos o século XVIII; a cor preta e o nome comercial ocidental chegaram bem depois. Por baixo é um peixe-dourado de fantasia como outro qualquer: corpo ovalado, cauda dupla e nadador lento e comedido.\n\nO preto aveludado é a coisa menos permanente nele. Ele assenta sobre escamas metálicas, então a cor é profunda e reflexiva em vez de chapada, mas a maioria clareia para bronze ou laranja com a idade - muitos só são realmente pretos no primeiro ano - e água quente e muito iluminada apressa isso. Os olhos de telescópio enxergam mal, então ele acha comida pelo cheiro e pelo tato e se dá mal entre companheiros rápidos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑龙睛出自中国的龙睛品系，凸出的眼睛至少从18世纪起就被选育；黑色体色与「Black Moor」这个西方商品名都是很久以后才有的。剥开这一层，它就是一条普通的花色金鱼：蛋形的身体、双尾，游动缓慢而从容。\n\n那身天鹅绒般的黑，恰恰是它最不持久的东西。黑色覆在金属鳞之上，所以颜色深邃而会反光，并不平板；但多数个体会随年龄褪成古铜或橙色，不少鱼只在头一年里是真正的黑，温暖明亮的水更会加快这个过程。凸眼视力很差，觅食靠嗅觉和触觉，与动作迅速的同缸鱼相处得并不好。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑龍睛出自中國的龍睛品系，凸出的眼睛至少從18世紀起就被選育；黑色體色與「Black Moor」這個西方商品名都是很久以後才有的。剝開這一層，牠就是一條普通的花色金魚：蛋形的身體、雙尾，游動緩慢而從容。\n\n那身天鵝絨般的黑，恰恰是牠最不持久的東西。黑色覆在金屬鱗之上，所以顏色深邃而會反光，並不平板；但多數個體會隨年齡褪成古銅或橙色，不少魚只在頭一年裡是真正的黑，溫暖明亮的水更會加快這個過程。凸眼視力很差，覓食靠嗅覺和觸覺，與動作迅速的同缸魚相處得並不好。"
+          }
+        }
+      }
+    },
+    "Morph.black-moor.Fact1": {
+      "comment": "Black moor fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Schuppen sind metallisch und voller Guaninkristalle, die einen Goldfisch glänzen lassen, deshalb ist das Schwarz tief und spiegelnd statt flach."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The scales are metallic, packed with the guanine crystals that make a goldfish shine, so the black is a deep reflective colour rather than a flat one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las escamas son metálicas, cargadas de los cristales de guanina que hacen brillar a un pez dorado, así que el negro es un color profundo y reflectante en vez de plano."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les écailles sont métalliques, chargées des cristaux de guanine qui font briller un poisson rouge, si bien que le noir est une couleur profonde et réfléchissante plutôt que plate."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le squame sono metalliche, cariche dei cristalli di guanina che fanno brillare un pesce rosso, così il nero è un colore profondo e riflettente anziché piatto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鱗は金属光沢を持つタイプで、金魚を輝かせるグアニン結晶を豊富に含みます。そのため黒も平板ではなく、深く光を返す色になります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As escamas são metálicas, carregadas dos cristais de guanina que fazem um peixe-dourado brilhar, então o preto é uma cor profunda e reflexiva em vez de chapada."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它的鳞片属于金属鳞，富含让金鱼发亮的鸟嘌呤结晶，所以这层黑不是平板的黑，而是深邃而会反光的。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠的鱗片屬於金屬鱗，富含讓金魚發亮的鳥嘌呤結晶，所以這層黑不是平板的黑，而是深邃而會反光的。"
+          }
+        }
+      }
+    },
+    "Morph.black-moor.Fact2": {
+      "comment": "Black moor fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur wenige behalten es ein Leben lang. Mit dem Alter hellt das Schwarz meist zu Bronze oder Orange auf, und warmes, helles Wasser beschleunigt das."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Few keep it for life. The black usually lightens toward bronze or orange as the fish ages, and warm bright water hurries it along."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pocos lo conservan de por vida. Con la edad el negro suele aclararse hacia el bronce o el naranja, y el agua cálida y luminosa lo acelera."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peu le gardent toute leur vie. Avec l'âge, le noir vire le plus souvent au bronze ou à l'orange, et une eau chaude et lumineuse accélère les choses."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pochi lo conservano per tutta la vita. Con l'età il nero di solito schiarisce verso il bronzo o l'arancio, e l'acqua calda e luminosa accelera il passaggio."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生涯保つ個体は多くありません。歳とともに黒は褪せて銅色や橙に変わり、明るく暖かい水はそれを早めます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poucos o mantêm a vida toda. Com a idade o preto costuma clarear para bronze ou laranja, e água quente e muito iluminada apressa isso."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "能保持一辈子的不多。随着年龄增长，黑色多半会褪成古铜或橙色，明亮温暖的水会加快这个过程。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "能保持一輩子的不多。隨著年齡增長，黑色多半會褪成古銅或橙色，明亮溫暖的水會加快這個過程。"
+          }
+        }
+      }
+    },
+    "Morph.black-moor.Fact3": {
+      "comment": "Black moor fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die hervorstehenden Augen, die ihm den Namen geben, sehen schlecht, also findet er Futter eher über Geruch und Tastsinn als über das Auge."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The protruding eyes it is named for see poorly, so it finds food more by smell and touch than by sight."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los ojos salientes que le dan nombre ven mal, así que encuentra la comida más por olfato y tacto que por vista."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les yeux saillants qui lui valent son nom voient mal - il trouve sa nourriture davantage à l'odeur et au toucher qu'à la vue."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli occhi sporgenti che gli danno il nome vedono male, così trova il cibo più con l'olfatto e il tatto che con la vista."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名の由来である突き出た目は視力が弱く、餌は目よりも嗅覚と触覚で探します。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os olhos salientes que lhe dão o nome enxergam mal, então ele acha comida mais pelo cheiro e pelo tato do que pela visão."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "让它得名的那对凸眼视力很差，觅食更多靠嗅觉和触觉，而不是靠看。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "讓牠得名的那對凸眼視力很差，覓食更多靠嗅覺和觸覺，而不是靠看。"
+          }
+        }
+      }
+    },
+    "Morph.black-moor.Name": {
+      "comment": "Display name for the black moor goldfish colour morph - kept as the international trade name in the Latin-script locales, localized in ja and zh",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Moor"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Moor"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Moor"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Moor"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Moor"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黒出目金"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Black Moor"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑龙睛"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "黑龍睛"
+          }
+        }
+      }
+    },
+    "Morph.black-moor.Origin": {
+      "comment": "Provenance line under the black moor's name - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus den chinesischen Drachenaugen-Linien"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the Chinese dragon-eye lines"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De las líneas chinas de ojo de dragón"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Issu des lignées chinoises d'yeux de dragon"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalle linee cinesi dell'occhio di drago"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中国の龍睛系から"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das linhagens chinesas de olho de dragão"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出自中国龙睛品系"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出自中國龍睛品系"
+          }
+        }
+      }
+    },
+    "Morph.bubble-eye.Blurb": {
+      "comment": "One-line description of the bubble eye morph",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei flüssigkeitsgefüllte Säckchen unter den Augen, die ein Fischleben lang weiterwachsen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two fluid-filled sacs beneath the eyes, which keep growing for the whole of the fish's life."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos sacos llenos de líquido bajo los ojos, que siguen creciendo toda la vida del pez."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deux poches remplies de liquide sous les yeux, qui grossissent toute la vie du poisson."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Due sacche piene di liquido sotto gli occhi, che continuano a crescere per tutta la vita del pesce."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目の下に液体の詰まった袋が二つ。生涯にわたって大きくなり続けます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dois sacos cheios de líquido sob os olhos, que continuam crescendo por toda a vida do peixe."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "双眼下方各有一个充满液体的囊袋，终其一生都在长大。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "雙眼下方各有一個充滿液體的囊袋，終其一生都在長大。"
+          }
+        }
+      }
+    },
+    "Morph.bubble-eye.Description": {
+      "comment": "Full encyclopedia prose for the bubble-eye morph, standing in for the species' own on a creature wearing it",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bubble Eye wurde im frühen 20. Jahrhundert in China aus dem Krötenkopf entwickelt, einem Fisch, der bereits nach oben gerichtete Augen und kleine blasenartige Säckchen hatte - ob die Linie dahinter auf das Teleskopauge oder das Himmelsauge zurückgeht, ist bis heute umstritten. Die Säckchen sind seine ganze Identität. Es sind mit Flüssigkeit gefüllte Hautbeutel und keine Augen; sie zeigen sich ab etwa drei Monaten und wachsen den Rest des Fischlebens weiter.\n\nDie Augen selbst zeigen nach oben statt nach vorn, der Fisch frisst also mit Blick zur Oberfläche und nicht zum Boden. Er hat keine Rückenflosse, schwimmt langsam und etwas unsicher, und ein geplatztes Säckchen wächst nur selten auf die alte Größe nach. Halter geben ihm glatte Einrichtung, wenig Strömung und ruhige Mitbewohner; er gehört zu den empfindlichsten aller Zuchtformen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bubble eye was developed in China in the early twentieth century from the toadhead, a fish that already had upturned eyes and small bladder-like sacs - whether the line behind that ran back to the telescope or the celestial is still argued. The sacs are its whole identity. They are pouches of skin filled with fluid rather than eyes, and they begin to show at around three months and keep enlarging for the rest of the fish's life.\n\nThe eyes themselves point upward instead of forward, so the fish feeds looking at the surface rather than the floor. It has no dorsal fin and swims slowly and a little unsteadily, and a sac that bursts regrows only rarely to its old size. Keepers give it smooth decor, a gentle current and calm tankmates; it is among the most delicate of all the fancy varieties."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El bubble eye se desarrolló en China a comienzos del siglo XX a partir del cabeza de sapo, un pez que ya tenía los ojos vueltos hacia arriba y pequeños sacos a modo de vejiga; si la línea detrás de aquello se remonta al telescopio o al ojo celeste sigue discutiéndose. Los sacos son toda su identidad. Son bolsas de piel llenas de líquido y no ojos: asoman hacia los tres meses y siguen agrandándose el resto de la vida del pez.\n\nLos ojos en sí miran hacia arriba y no al frente, así que el pez come mirando a la superficie en vez de al fondo. No tiene aleta dorsal, nada despacio y con cierta inestabilidad, y un saco que revienta rara vez vuelve a su tamaño anterior. Se le da decoración lisa, poca corriente y compañeros tranquilos; es de los más delicados de todas las variedades de fantasía."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le bubble eye a été mis au point en Chine au début du XXe siècle à partir de la tête de crapaud, un poisson qui portait déjà des yeux relevés et de petites poches en forme de vessie - savoir si la lignée derrière remonte au télescope ou à l'œil céleste se discute encore. Les poches font toute son identité. Ce sont des replis de peau remplis de liquide et non des yeux ; ils apparaissent vers trois mois et continuent de grossir tout le reste de la vie du poisson.\n\nLes yeux eux-mêmes regardent vers le haut et non vers l'avant, si bien que le poisson se nourrit en fixant la surface plutôt que le fond. Il n'a pas de nageoire dorsale, nage lentement et un peu de travers, et une poche crevée ne repousse que rarement à sa taille d'origine. On lui donne un décor sans aspérités, un courant faible et des compagnons calmes ; c'est l'une des variétés de fantaisie les plus fragiles."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il bubble eye fu messo a punto in Cina all'inizio del Novecento a partire dalla testa di rospo, un pesce che aveva già gli occhi rivolti in alto e piccole sacche a mo' di vescica; se la linea dietro risalga al telescopio o all'occhio celeste si discute ancora. Le sacche sono tutta la sua identità. Sono tasche di pelle piene di liquido e non occhi: compaiono verso i tre mesi e continuano a ingrandirsi per tutto il resto della vita del pesce.\n\nGli occhi veri e propri guardano in alto anziché in avanti, così il pesce mangia rivolto alla superficie e non al fondo. Non ha pinna dorsale, nuota lentamente e un po' incerto, e una sacca che scoppia torna di rado alle dimensioni di prima. Gli si danno arredi lisci, poca corrente e compagni tranquilli: è fra le più delicate di tutte le varietà di fantasia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水泡眼は20世紀の初めに中国で、すでに上向きの目と小さな袋を備えていた蛤蟆頭（ハマトウ）から作り出されました。その先が出目金にさかのぼるのか頂天眼にさかのぼるのかは、いまも議論が分かれています。あの袋こそがこの魚のすべてです。袋は目ではなく、液体の詰まった皮膚の嚢で、生後三か月ほどで現れ、その後は生涯にわたって大きくなり続けます。\n\n目そのものは前ではなく上を向いているので、この魚は底ではなく水面を見ながら餌を食べます。背鰭がないため、泳ぎはゆっくりで少し頼りなく見えます。袋が破れると再生はしますが、元の大きさに戻ることはまれです。飼育では角のない飾りと緩やかな水流、おだやかな同居魚が用意されます。数ある品種のなかでも、とりわけ繊細な魚です。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O bubble eye foi desenvolvido na China no início do século XX a partir da cabeça de sapo, um peixe que já tinha os olhos voltados para cima e pequenos sacos em forma de bexiga; se a linhagem por trás disso remonta ao telescópio ou ao olho celeste ainda se discute. Os sacos são toda a sua identidade. São bolsas de pele cheias de líquido e não olhos: aparecem por volta dos três meses e continuam aumentando pelo resto da vida do peixe.\n\nOs olhos em si apontam para cima em vez de para a frente, então o peixe come olhando para a superfície e não para o fundo. Não tem nadadeira dorsal, nada devagar e um pouco instável, e um saco que estoura raramente volta ao tamanho de antes. Dá-se a ele decoração lisa, pouca correnteza e companheiros calmos; é dos mais delicados entre todas as variedades de fantasia."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水泡眼于20世纪初在中国育成，前身是蛤蟆头，一种已经长着朝上的眼睛和小小囊泡的鱼；再往前究竟接的是龙睛还是朝天眼，至今仍有争论。那两个囊袋就是它的全部身份。囊袋并不是眼睛，而是充满液体的皮肤褶囊，约三个月大时开始显现，此后终其一生都在长大。\n\n真正的眼睛朝上而不朝前，所以它进食时看的是水面而不是缸底。它没有背鳍，游得慢，也略显不稳；囊袋一旦破裂虽能重新长出，却很少回到原来的大小。养它要用没有棱角的造景、平缓的水流和性情温和的同缸鱼。在所有花色品种当中，它属于最娇气的一类。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水泡眼於20世紀初在中國育成，前身是蛤蟆頭，一種已經長著朝上的眼睛和小小囊泡的魚；再往前究竟接的是龍睛還是朝天眼，至今仍有爭論。那兩個囊袋就是牠的全部身份。囊袋並不是眼睛，而是充滿液體的皮膚褶囊，約三個月大時開始顯現，此後終其一生都在長大。\n\n真正的眼睛朝上而不朝前，所以牠進食時看的是水面而不是缸底。牠沒有背鰭，游得慢，也略顯不穩；囊袋一旦破裂雖能重新長出，卻很少回到原來的大小。養牠要用沒有稜角的造景、平緩的水流和性情溫和的同缸魚。在所有花色品種當中，牠屬於最嬌氣的一類。"
+          }
+        }
+      }
+    },
+    "Morph.bubble-eye.Fact1": {
+      "comment": "Bubble eye fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Säckchen sind mit Flüssigkeit gefüllte Hautbeutel, keine Augen. Sie zeigen sich ab etwa drei Monaten und hören nie auf zu wachsen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sacs are pouches of skin filled with fluid, not eyes. They begin to show at about three months and never stop enlarging."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los sacos son bolsas de piel llenas de líquido, no ojos. Asoman hacia los tres meses y no dejan de agrandarse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les poches sont des replis de peau remplis de liquide, pas des yeux. Elles apparaissent vers trois mois et ne cessent plus de grossir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le sacche sono tasche di pelle piene di liquido, non occhi. Compaiono verso i tre mesi e non smettono più di ingrandirsi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あの袋は目ではなく、液体の入った皮膚の嚢です。生後三か月ほどで現れ、その後も大きくなり続けます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os sacos são bolsas de pele cheias de líquido, não olhos. Aparecem por volta dos três meses e nunca param de aumentar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那两个囊袋是充满液体的皮肤褶囊，并不是眼睛。约三个月大时显现，此后一直长大。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那兩個囊袋是充滿液體的皮膚褶囊，並不是眼睛。約三個月大時顯現，此後一直長大。"
+          }
+        }
+      }
+    },
+    "Morph.bubble-eye.Fact2": {
+      "comment": "Bubble eye fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein geplatztes Säckchen wächst nach, selten aber auf die alte Größe, deshalb bekommt ein Bubble Eye glatte Einrichtung und wenig Strömung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A burst sac will regrow, though rarely to its old size, so keepers give a bubble eye smooth decor and a gentle current."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un saco reventado vuelve a crecer, rara vez hasta su tamaño anterior, así que a un bubble eye se le da decoración lisa y poca corriente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une poche crevée repousse, rarement à sa taille d'origine, aussi lui donne-t-on un décor sans aspérités et un courant faible."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una sacca che scoppia ricresce, ma di rado alle dimensioni di prima, perciò a un bubble eye si danno arredi lisci e poca corrente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "破れた袋は再生しますが、元の大きさに戻ることはまれです。そのため水泡眼には角のない飾りと緩やかな水流が用意されます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um saco que estoura volta a crescer, raramente ao tamanho de antes, então se dá a um bubble eye decoração lisa e pouca correnteza."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "囊袋破了会重新长出，但很少能回到原来的大小，所以养水泡眼要用没有棱角的造景和平缓的水流。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "囊袋破了會重新長出，但很少能回到原來的大小，所以養水泡眼要用沒有稜角的造景和平緩的水流。"
+          }
+        }
+      }
+    },
+    "Morph.bubble-eye.Fact3": {
+      "comment": "Bubble eye fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seine Augen zeigen nach oben statt nach vorn, es frisst also mit Blick zur Oberfläche und nicht zum Boden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Its eyes point upward rather than forward, so it feeds looking at the surface rather than the floor."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sus ojos miran hacia arriba y no al frente, así que come mirando a la superficie en vez de al fondo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses yeux regardent vers le haut plutôt que vers l'avant, il se nourrit donc en fixant la surface et non le fond."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I suoi occhi guardano in alto anziché in avanti, così mangia rivolto alla superficie e non al fondo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目は前ではなく上を向いているので、底ではなく水面を見ながら餌を食べます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os olhos dele apontam para cima em vez de para a frente, então ele come olhando para a superfície e não para o fundo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "它的眼睛朝上而不朝前，所以进食时看的是水面而不是缸底。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "牠的眼睛朝上而不朝前，所以進食時看的是水面而不是缸底。"
+          }
+        }
+      }
+    },
+    "Morph.bubble-eye.Name": {
+      "comment": "Display name for the bubble eye goldfish colour morph - kept as the international trade name in the Latin-script locales, localized in ja and zh",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bubble Eye"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bubble Eye"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bubble Eye"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bubble Eye"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bubble Eye"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水泡眼"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bubble Eye"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水泡眼"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水泡眼"
+          }
+        }
+      }
+    },
+    "Morph.bubble-eye.Origin": {
+      "comment": "Provenance line under the bubble eye's name - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gezüchtet in China, um 1900"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bred in China, c. 1900"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criado en China, h. 1900"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionné en Chine, v. 1900"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selezionato in Cina, 1900 ca."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1900年頃、中国で作出"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criado na China, c. 1900"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "约1900年育成于中国"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約1900年育成於中國"
+          }
+        }
+      }
+    },
     "Morph.cambodian.Blurb": {
       "comment": "One-line description of the cambodian morph",
       "extractionState": "manual",
@@ -6242,6 +7082,66 @@
         }
       }
     },
+    "Morph.sarasa.Description": {
+      "comment": "Full encyclopedia prose for the sarasa morph, standing in for the species' own on a creature wearing it",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa benennt ein Muster und keine Zuchtform. Das Wort ist japanisch für bedruckten Kattun und wird für jeden rot-weißen Fisch verwendet - bei Goldfischen wie bei Koi, wo dieselbe Zeichnung kohaku heißt. Ein Sarasa-Kometenschweif ist die verbreitete Teichform: Rot über Weiß in großen, klaren Feldern.\n\nÜber einen guten Sarasa entscheidet die Kante, an der Rot auf Weiß trifft: je sauberer und entschiedener diese Grenze, desto besser der Fisch. Koi-Halter haben ein Wort dafür, kiwa, und bewerten ihre Kohaku nach genau derselben Sache. Zu sehen ist davon anfangs allerdings nichts. Goldfische schlüpfen bronzefarben und färben sich im ersten Lebensjahr um, ein junger Sarasa verrät also kaum etwas über das Muster, das er am Ende annehmen wird."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa names a pattern rather than a breed. The word is Japanese for printed chintz, and it is used for any red-and-white fish - goldfish and koi alike, where the same marking is called kohaku. A sarasa comet is the common pond form: red laid over white in large, clean fields.\n\nWhat decides a good one is the edge where red meets white: the cleaner and more definite that boundary, the better the fish. Koi keepers have a word for it, kiwa, and judge their kohaku on exactly the same thing. None of it is visible early on, though. Goldfish hatch bronze and turn during their first year, so a young sarasa gives very little away about the pattern it will finally settle into."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa nombra un patrón, no una raza. La palabra es japonesa y designa la zaraza estampada; se aplica a cualquier pez rojo y blanco, tanto peces dorados como koi, donde la misma marca se llama kohaku. Un cometa sarasa es la forma de estanque más común: rojo sobre blanco en campos amplios y nítidos.\n\nLo que decide un buen ejemplar es el borde donde el rojo se encuentra con el blanco: cuanto más limpio y definido sea ese límite, mejor el pez. Los criadores de koi tienen una palabra para eso, kiwa, y juzgan sus kohaku exactamente por lo mismo. Al principio, eso sí, no se ve nada. Los peces dorados nacen bronceados y viran durante su primer año, así que un sarasa joven revela muy poco del patrón en el que acabará asentándose."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa désigne un motif et non une race. Le mot est japonais et nomme l'indienne imprimée ; on l'emploie pour tout poisson rouge et blanc, chez le poisson rouge comme chez la carpe koï, où la même marque s'appelle kohaku. Un comète sarasa est la forme de bassin la plus répandue, du rouge posé sur du blanc en larges plages nettes.\n\nCe qui fait un beau sujet, c'est l'arête où le rouge rencontre le blanc : plus cette limite est nette et décidée, meilleur est le poisson. Les éleveurs de koï ont un mot pour cela, kiwa, et jugent leurs kohaku exactement sur le même critère. Rien de tout cela ne se voit tôt, cependant. Les poissons rouges éclosent bronze et virent au cours de leur première année, si bien qu'un jeune sarasa ne laisse presque rien deviner du motif sur lequel il finira par se fixer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa indica un disegno e non una razza. La parola è giapponese e nomina l'indiana stampata; si usa per qualunque pesce rosso e bianco, tanto nei pesci rossi quanto nelle carpe koi, dove la stessa marcatura si chiama kohaku. Un cometa sarasa è la forma da laghetto più diffusa: rosso steso sul bianco in campi ampi e netti.\n\nA decidere un buon esemplare è il bordo dove il rosso incontra il bianco: più quel confine è netto e deciso, migliore è il pesce. Gli allevatori di koi hanno una parola per questo, kiwa, e giudicano i loro kohaku esattamente sulla stessa cosa. All'inizio, però, non se ne vede nulla. I pesci rossi nascono bronzei e virano nel primo anno di vita, così un giovane sarasa lascia intuire ben poco del disegno su cui si assesterà."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更紗は品種ではなく柄の名前です。もとは更紗染めの布を指す言葉で、紅白の魚全般に使われます。金魚でも錦鯉でも同じで、鯉のほうではこの柄を紅白と呼びます。池でよく見かけるのは更紗和金で、白地に紅が大きくすっきりと乗ります。\n\n良し悪しを決めるのは紅と白の境目です。この境が切れよく決まっているほど良い魚とされます。錦鯉の世界にはこれを指す「際」という言葉があり、紅白もまったく同じ点で評価されます。ただし早い時期には何もわかりません。金魚は褪色前の黒っぽい体で生まれ、最初の一年のうちに色変わりするので、若い更紗は最終的にどんな柄に落ち着くかをほとんど教えてくれません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarasa nomeia um padrão, não uma raça. A palavra é japonesa e designa o chita estampado; serve para qualquer peixe vermelho e branco, tanto peixes-dourados quanto carpas koi, onde a mesma marcação se chama kohaku. Um cometa sarasa é a forma de lago mais comum: vermelho sobre branco em campos amplos e limpos.\n\nO que decide um bom exemplar é a borda onde o vermelho encontra o branco: quanto mais limpo e definido esse limite, melhor o peixe. Os criadores de koi têm uma palavra para isso, kiwa, e julgam seus kohaku exatamente pela mesma coisa. No começo, porém, não se vê nada disso. Peixes-dourados nascem bronzeados e viram durante o primeiro ano, então um sarasa jovem entrega muito pouco sobre o padrão em que vai finalmente se firmar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更纱指的是花纹而不是品种。这个词在日语里本指印花棉布，用来称呼一切红白相间的鱼，金鱼和锦鲤都一样，在锦鲤那边同样的花色叫作红白。池塘里最常见的是更纱草金鱼，白底之上大块分明的红斑。\n\n决定一条鱼好坏的，是红与白交界的那道边：界线越干净、越果断，鱼就越好。锦鲤界给它起了名字，叫作「际」，评判红白用的正是同一条标准。不过这些早期一概看不出来。金鱼孵化时是暗褐色的，要在头一年里褪色转色，所以一条幼年更纱几乎透露不出它最终会定成什么花纹。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更紗指的是花紋而不是品種。這個詞在日語裡本指印花棉布，用來稱呼一切紅白相間的魚，金魚和錦鯉都一樣，在錦鯉那邊同樣的花色叫作紅白。池塘裡最常見的是更紗草金魚，白底之上大塊分明的紅斑。\n\n決定一條魚好壞的，是紅與白交界的那道邊：界線越乾淨、越果斷，魚就越好。錦鯉界給它起了名字，叫作「際」，評判紅白用的正是同一條標準。不過這些早期一概看不出來。金魚孵化時是暗褐色的，要在頭一年裡褪色轉色，所以一條幼年更紗幾乎透露不出牠最終會定成什麼花紋。"
+          }
+        }
+      }
+    },
     "Morph.sarasa.Fact1": {
       "comment": "Sarasa fact 1 of 3",
       "extractionState": "manual",
@@ -6297,7 +7197,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "更紗指的是花紋而非品種──金魚和錦鯉的紅白花紋用的是同一個詞。"
+            "value": "更紗指的是花紋而非品種——金魚和錦鯉的紅白花紋用的是同一個詞。"
           }
         }
       }
@@ -6549,7 +7449,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Calico: ein blaugraues Perlmuttmuster mit schwarzer Sprenkelung und roten Flecken."
+            "value": "Calico: eine blaugraue Perlmuttgrundfarbe unter schwarzer Sprenkelung und roten Flecken."
           }
         },
         "en": {
@@ -6602,6 +7502,66 @@
         }
       }
     },
+    "Morph.shubunkin.Description": {
+      "comment": "Full encyclopedia prose for the shubunkin morph, standing in for the species' own on a creature wearing it",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Shubunkin wurde um 1900 von Yoshigoro Akiyama in Tokio gezüchtet, aus einem Calico-Teleskopauge, gekreuzt mit Kometenschweif und gewöhnlichem Goldfisch. Die Calico-Zeichnung stammt vom Teleskopauge, der lange einfache Schwanz vom Kometenschweif. Der Name bedeutet ungefähr \"zinnoberroter Brokat\" - ein Stoffwort für einen Fisch, der gemustert und nicht einfach gefärbt ist.\n\nSein Aussehen beruht auf perlmuttartigen Schuppen, teils metallisch und teils durchscheinend, sodass das Pigment in Schichten statt an der Oberfläche liegt und Blau von unten durchscheint. Blau ist die begehrteste dieser Schichten und in einer Blutlinie am schwersten festzuhalten. Keine zwei Fische sind gleich gezeichnet, und das Muster verschiebt sich in den ersten Lebensjahren immer weiter."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shubunkin was bred by Yoshigoro Akiyama in Tokyo around 1900, from a calico telescope-eye crossed with comet and common goldfish. The calico came from the telescope-eye and the long single tail from the comet, and the name means roughly \"vermilion brocade\" - a fabric word, for a fish that is patterned rather than simply coloured.\n\nIts look depends on nacreous scales, which are part metallic and part transparent, so the pigment sits in layers instead of on the surface and blue shows through from underneath. Blue is the most prized of those layers and the hardest to fix in a bloodline. No two fish are marked alike, and the pattern keeps shifting through the first few years of life."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El shubunkin fue criado por Yoshigoro Akiyama en Tokio hacia 1900, a partir de un telescopio calicó cruzado con cometa y pez dorado común. El calicó viene del telescopio y la cola larga y única del cometa. El nombre significa algo así como \"brocado bermellón\": una palabra de tejidos, para un pez que está estampado y no simplemente coloreado.\n\nSu aspecto depende de escamas nacaradas, en parte metálicas y en parte transparentes, así que el pigmento se dispone en capas en vez de quedarse en la superficie y el azul asoma desde abajo. El azul es la más apreciada de esas capas y la más difícil de fijar en una línea. No hay dos ejemplares con la misma marca, y el patrón sigue cambiando durante los primeros años de vida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le shubunkin a été obtenu par Yoshigoro Akiyama à Tokyo vers 1900, à partir d'un télescope calico croisé avec du comète et du poisson rouge commun. Le calico vient du télescope et la longue queue simple du comète. Le nom signifie à peu près \"brocart vermillon\" - un mot d'étoffe, pour un poisson qui est à motifs plutôt que simplement coloré.\n\nSon allure tient à des écailles nacrées, en partie métalliques et en partie transparentes, si bien que le pigment se dispose en couches au lieu de rester en surface et que le bleu transparaît par en dessous. Le bleu est la plus recherchée de ces couches et la plus difficile à fixer dans une lignée. Deux sujets ne sont jamais marqués pareil, et le motif continue de bouger pendant les premières années."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo shubunkin fu ottenuto da Yoshigoro Akiyama a Tokyo intorno al 1900, da un telescopio calicò incrociato con cometa e pesce rosso comune. Il calicò viene dal telescopio e la lunga coda singola dal cometa. Il nome significa più o meno \"broccato vermiglio\": una parola da tessuti, per un pesce che è fantasia e non semplicemente colorato.\n\nIl suo aspetto dipende da squame madreperlacee, in parte metalliche e in parte trasparenti, così il pigmento sta a strati anziché in superficie e il blu affiora da sotto. Il blu è il più pregiato di quegli strati e il più difficile da fissare in una linea. Non ci sono due esemplari con la stessa marcatura, e il disegno continua a spostarsi nei primi anni di vita."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朱文金は1900年頃、秋山吉五郎が東京でキャリコ出目金にコメットと和金を交配して作り出した品種です。斑模様は出目金から、長く伸びた一枚尾はコメットから受け継ぎました。名は「朱色の錦」ほどの意味で、単に色がついているのではなく柄のある魚を指す織物の言葉です。\n\nその見え方を支えているのが半透明鱗で、金属質の部分と透明な部分が混ざるため、色素は表面ではなく層として重なり、青が下から透けて見えます。この青がもっとも尊ばれ、血統として固定するのがもっとも難しい色でもあります。同じ柄の個体は二匹といませんし、模様は生まれてから数年のあいだ変わり続けます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O shubunkin foi criado por Yoshigoro Akiyama em Tóquio por volta de 1900, a partir de um telescópio calicó cruzado com cometa e peixe-dourado comum. O calicó veio do telescópio e a cauda longa e única veio do cometa. O nome quer dizer mais ou menos \"brocado vermelhão\": uma palavra de tecidos, para um peixe que é estampado e não simplesmente colorido.\n\nSeu visual depende de escamas nacaradas, em parte metálicas e em parte transparentes, então o pigmento fica em camadas em vez de na superfície e o azul aparece por baixo. O azul é a mais valorizada dessas camadas e a mais difícil de fixar numa linhagem. Não existem dois peixes com a mesma marcação, e o padrão continua mudando ao longo dos primeiros anos de vida."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朱文金由秋山吉五郎于约1900年在东京育成，以三色龙睛与彗星金鱼、草金鱼杂交而来。花纹取自龙睛，修长的单尾则来自彗星金鱼。名字大意为「朱色的锦缎」，是一个织物用词，指的是有花纹而非仅仅有颜色的鱼。\n\n它的外观依赖于半透明鳞：一部分呈金属光泽，一部分近乎透明，因此色素是层层叠加而不是浮在表面，蓝色得以自下透出。蓝色是其中最受推崇、也最难在血统中固定的一层。没有两条鱼的花纹相同，而且图案在最初几年里会一直变化。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "朱文金由秋山吉五郎於約1900年在東京育成，以三色龍睛與彗星金魚、草金魚雜交而來。花紋取自龍睛，修長的單尾則來自彗星金魚。名字大意為「朱色的錦緞」，是一個織物用詞，指的是有花紋而非僅僅有顏色的魚。\n\n牠的外觀依賴於半透明鱗：一部分呈金屬光澤，一部分近乎透明，因此色素是層層疊加而不是浮在表面，藍色得以自下透出。藍色是其中最受推崇、也最難在血統中固定的一層。沒有兩條魚的花紋相同，而且圖案在最初幾年裡會一直變化。"
+          }
+        }
+      }
+    },
     "Morph.shubunkin.Fact1": {
       "comment": "Shubunkin fact 1 of 3",
       "extractionState": "manual",
@@ -6609,55 +7569,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Um 1900 von Yoshigoro Akiyama in Tokio gezüchtet, aus einer Kreuzung von Calico-Teleskopauge und gewöhnlichem Goldfisch."
+            "value": "Um 1900 von Yoshigoro Akiyama in Tokio gezüchtet, aus einem Calico-Teleskopauge, gekreuzt mit Kometenschweif und gewöhnlichem Goldfisch."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bred by Yoshigoro Akiyama in Tokyo around 1900, from a calico telescope-eye crossed with a common goldfish."
+            "value": "Bred by Yoshigoro Akiyama in Tokyo around 1900, from a calico telescope-eye crossed with comet and common goldfish."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Criado por Yoshigoro Akiyama en Tokio hacia 1900, cruzando un telescopio calicó con un pez dorado común."
+            "value": "Criado por Yoshigoro Akiyama en Tokio hacia 1900, a partir de un telescopio calicó cruzado con cometa y pez dorado común."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obtenu par Yoshigoro Akiyama à Tokyo vers 1900, en croisant un télescope calico avec un poisson rouge commun."
+            "value": "Obtenu par Yoshigoro Akiyama à Tokyo vers 1900, à partir d'un télescope calico croisé avec du comète et du poisson rouge commun."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Selezionato da Yoshigoro Akiyama a Tokyo verso il 1900, incrociando un telescopio calicò con un pesce rosso comune."
+            "value": "Ottenuto da Yoshigoro Akiyama a Tokyo intorno al 1900, da un telescopio calicò incrociato con cometa e pesce rosso comune."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1900年頃、東京の秋山吉五郎がキャリコ出目金と和金を交配して作出しました。"
+            "value": "1900年頃、秋山吉五郎が東京でキャリコ出目金にコメットと和金を交配して作出しました。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Criado por Yoshigoro Akiyama em Tóquio por volta de 1900, cruzando um telescópio calicó com um peixe-dourado comum."
+            "value": "Criado por Yoshigoro Akiyama em Tóquio por volta de 1900, a partir de um telescópio calicó cruzado com cometa e peixe-dourado comum."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "约1900年由东京的秋山吉五郎用三色龙睛与草金鱼杂交育成。"
+            "value": "由秋山吉五郎于约1900年在东京育成，以三色龙睛与彗星金鱼、草金鱼杂交而来。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "約1900年由東京的秋山吉五郎用三色龍睛與草金魚雜交育成。"
+            "value": "由秋山吉五郎於約1900年在東京育成，以三色龍睛與彗星金魚、草金魚雜交而來。"
           }
         }
       }
@@ -6699,7 +7659,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "キャリコ模様は、金属質と透明が混じった真珠鱗によるもの。色は表面ではなく層になって見えます。"
+            "value": "キャリコ模様は、金属質と透明が混じった半透明鱗によるもの。色は表面ではなく層になって見えます。"
           }
         },
         "pt": {
@@ -6711,13 +7671,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "三色外观来自珍珠鳞——半金属半透明，颜色是分层的，而非浮在表面。"
+            "value": "三色外观来自半透明鳞——半金属半透明，颜色是分层的，而非浮在表面。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "三色外觀來自珍珠鱗──半金屬半透明，顏色是分層的，而非浮在表面。"
+            "value": "三色外觀來自半透明鱗——半金屬半透明，顏色是分層的，而非浮在表面。"
           }
         }
       }
@@ -6898,6 +7858,426 @@
           "stringUnit": {
             "state": "translated",
             "value": "約1900年育成於東京"
+          }
+        }
+      }
+    },
+    "Morph.tancho.Blurb": {
+      "comment": "One-line description of the tancho morph",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganz in Weiß, nur auf dem Kopf ein einzelner roter Fleck."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "White all over but for a single red cap on the head."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo blanco salvo por una única mancha roja en la cabeza."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout blanc, à l'exception d'une seule tache rouge sur la tête."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto bianco tranne una sola macchia rossa sulla testa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全身が白く、頭にただ一つ紅い斑があります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo branco, exceto por uma única mancha vermelha na cabeça."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通体雪白，只在头顶有一块红斑。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通體雪白，只在頭頂有一塊紅斑。"
+          }
+        }
+      }
+    },
+    "Morph.tancho.Description": {
+      "comment": "Full encyclopedia prose for the tancho morph, standing in for the species' own on a creature wearing it",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Tancho ist ein weißer Fisch mit einer einzelnen roten Kappe, benannt nach dem tanchō, dem Mandschurenkranich - einem überwiegend weißen Vogel mit schwarzem Hals und einer nackten roten Stelle auf dem Scheitel. Der Name sagt genau das: tan heißt rot, chō der Scheitel. Der Kranich ist in Japan ein Besonderes Naturdenkmal, und der Fisch übernimmt von ihm sowohl die Zeichnung als auch etwas von seinem Rang.\n\nBewertet wird allein die Kappe: ein sauberer Kreis, mittig zwischen den Augen und ohne sie zu berühren, und sonst nirgends Rot am Körper. Gezielt züchten lässt sie sich ohnehin nicht. Die Kappe fällt beim Ablaichen zufällig, ein guter Tancho wird also unter der Brut gefunden und aufgezogen, nicht geplant."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tancho is a white fish carrying a single red cap, and it takes its name from the tanchō, the red-crowned crane - a mostly white bird, black at the neck, with one patch of bare red skin on the crown of its head. The name says as much: tan is red and chō is the top of the head. The crane is a Special Natural Monument in Japan, and the fish borrows both its marking and something of its standing.\n\nIt is judged on the cap alone: a clean circle, centred between the eyes and stopping short of them, with no other red anywhere on the body. It cannot be bred to order either. The cap turns up by chance in a spawning, so a good tancho is found among the young and grown on rather than planned."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tancho es un pez blanco con una única mancha roja en la cabeza, y toma su nombre del tanchō, la grulla de coronilla roja: un ave mayormente blanca, negra en el cuello, con una sola zona desnuda de color rojo en lo alto de la cabeza. El nombre lo dice: tan es rojo y chō es lo alto de la cabeza. La grulla es Monumento Natural Especial en Japón, y el pez le toma prestada tanto la marca como algo de su prestigio.\n\nSe juzga solo por la mancha: un círculo limpio, centrado entre los ojos y sin llegar a tocarlos, sin nada de rojo en el resto del cuerpo. Tampoco se puede criar a voluntad. La mancha aparece por azar en una puesta, así que un buen tancho se encuentra entre los alevines y se cría, no se planea."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tancho est un poisson blanc portant une unique tache rouge, et il tient son nom du tanchō, la grue du Japon - un oiseau surtout blanc, noir au cou, arborant une seule plage de peau rouge au sommet du crâne. Le nom le dit : tan signifie rouge et chō le sommet de la tête. La grue est Monument naturel spécial au Japon, et le poisson lui emprunte à la fois sa marque et un peu de son prestige.\n\nOn ne juge que la tache, un cercle net, centré entre les yeux et s'arrêtant avant eux, sans aucun autre rouge sur le corps. Impossible d'ailleurs de l'obtenir à la demande. La tache surgit au hasard d'une ponte, si bien qu'un beau tancho se repère parmi les alevins et s'élève, plutôt qu'il ne se prévoit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un tancho è un pesce bianco con una sola macchia rossa, e prende il nome dal tanchō, la gru della Manciuria: un uccello in gran parte bianco, nero al collo, con una sola area di pelle rossa sulla sommità del capo. Il nome lo dice: tan è rosso e chō è la sommità del capo. La gru è Monumento Naturale Speciale in Giappone, e il pesce le prende in prestito sia la marcatura sia un po' del suo prestigio.\n\nSi giudica solo la macchia: un cerchio netto, centrato fra gli occhi e senza arrivare a toccarli, e nessun altro rosso sul corpo. Non si può nemmeno ottenere a comando. La macchia compare per caso in una frega, così un buon tancho si trova fra gli avannotti e si alleva, non si programma."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丹頂は白い体に紅い斑をひとつだけ乗せた魚で、名はタンチョウに由来します。おおむね白く、首は黒く、頭頂だけが赤く裸出したあの鶴です。名前がそのまま表しています。丹は赤、頂は頭のてっぺんです。タンチョウは日本の特別天然記念物であり、魚のほうはその柄と、いくらかの格式をあわせて借りています。\n\n評価されるのは斑だけです。両目の中央にきれいな円を描き、目にはかからず、体のほかの場所に紅は出ません。しかも狙って作ることはできません。斑は産卵のたびに偶然現れるものなので、良い丹頂は稚魚のなかから見つけ出して育てるもので、計画して得るものではないのです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um tancho é um peixe branco com uma única mancha vermelha, e leva o nome do tanchō, o grou-do-japão: uma ave em boa parte branca, preta no pescoço, com uma só área de pele vermelha no alto da cabeça. O nome diz isso mesmo: tan é vermelho e chō é o alto da cabeça. O grou é Monumento Natural Especial no Japão, e o peixe toma dele emprestada tanto a marcação quanto um pouco do prestígio.\n\nJulga-se apenas a mancha: um círculo limpo, centrado entre os olhos e sem chegar a tocá-los, sem nenhum vermelho no resto do corpo. Também não dá para criar sob encomenda. A mancha aparece por acaso numa desova, então um bom tancho é achado entre os alevinos e criado, não planejado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丹顶是一身白、头顶只有一块红斑的鱼，得名于丹顶鹤：一种大体雪白、颈部黑色、唯有头顶一块裸露红色皮肤的鸟。名字本身就说明了一切：丹是红，顶是头顶。丹顶鹤是日本的特别天然纪念物，这条鱼借来的既是它的花纹，也有几分它的身份。\n\n评判只看那块红斑：轮廓干净的圆形，居于双眼正中，又不与眼相连，身上别处不见一点红。而且它无法按需培育。红斑在每一次产卵中偶然出现，所以好的丹顶是从鱼苗里挑出来养大的，不是计划出来的。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丹頂是一身白、頭頂只有一塊紅斑的魚，得名於丹頂鶴：一種大體雪白、頸部黑色、唯有頭頂一塊裸露紅色皮膚的鳥。名字本身就說明了一切：丹是紅，頂是頭頂。丹頂鶴是日本的特別天然紀念物，這條魚借來的既是牠的花紋，也有幾分牠的身份。\n\n評判只看那塊紅斑：輪廓乾淨的圓形，居於雙眼正中，又不與眼相連，身上別處不見一點紅。而且牠無法按需培育。紅斑在每一次產卵中偶然出現，所以好的丹頂是從魚苗裡挑出來養大的，不是計劃出來的。"
+          }
+        }
+      }
+    },
+    "Morph.tancho.Fact1": {
+      "comment": "Tancho fact 1 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benannt nach dem tanchō, dem Mandschurenkranich - der Name heißt wörtlich Rot plus Scheitel, und genau dort sitzt die einzige nackte rote Stelle des Vogels."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Named after the tanchō, the red-crowned crane - the name is literally red plus top-of-the-head, which is exactly where the bird's one bare patch of red sits."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su nombre viene del tanchō, la grulla de coronilla roja: significa literalmente rojo más lo alto de la cabeza, que es justo donde el ave tiene su única zona desnuda de color rojo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nommé d'après le tanchō, la grue du Japon - le nom signifie littéralement rouge plus sommet du crâne, précisément là où l'oiseau porte son unique plage de peau rouge."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prende il nome dal tanchō, la gru della Manciuria: significa letteralmente rosso più sommità del capo, che è esattamente dove l'uccello ha la sua unica area di pelle rossa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名はタンチョウに由来します。丹は赤、頂は頭のてっぺんという意味で、あの鶴の唯一赤く裸出した部分がまさにそこにあります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leva o nome do tanchō, o grou-do-japão: quer dizer literalmente vermelho mais alto da cabeça, que é exatamente onde a ave tem sua única área de pele vermelha."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "得名于丹顶鹤：丹是红，顶是头顶，而那只鸟唯一裸露的红色皮肤正好就长在那里。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "得名於丹頂鶴：丹是紅，頂是頭頂，而那隻鳥唯一裸露的紅色皮膚正好就長在那裡。"
+          }
+        }
+      }
+    },
+    "Morph.tancho.Fact2": {
+      "comment": "Tancho fact 2 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewertet wird allein die Kappe: ein sauberer Kreis, mittig zwischen den Augen und ohne sie zu berühren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is judged on the cap alone: a clean circle, centred between the eyes and not running into them."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se juzga solo por la mancha: un círculo limpio, centrado entre los ojos y sin llegar a tocarlos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On ne juge que la tache - un cercle net, centré entre les yeux et sans les atteindre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si giudica solo la macchia: un cerchio netto, centrato fra gli occhi e senza toccarli."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "評価されるのは斑だけです。両目の中央にきれいな円を描き、目にかからないものが良しとされます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Julga-se apenas a mancha: um círculo limpo, centrado entre os olhos e sem tocá-los."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "评判只看那块红斑：轮廓干净的圆形，居于双眼正中，且不与眼相连。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "評判只看那塊紅斑：輪廓乾淨的圓形，居於雙眼正中，且不與眼相連。"
+          }
+        }
+      }
+    },
+    "Morph.tancho.Fact3": {
+      "comment": "Tancho fact 3 of 3",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gezielt züchten lässt sich das nicht. Die Kappe fällt beim Ablaichen zufällig, ein guter Tancho wird also gefunden und nicht geplant."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It cannot be bred to order. The cap turns up by chance in a spawning, so a good tancho is found rather than planned."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede criar a voluntad. La mancha aparece por azar en una puesta, así que un buen tancho se encuentra, no se planea."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de l'obtenir à la demande. La tache surgit au hasard d'une ponte, si bien qu'un beau tancho se trouve plus qu'il ne se prévoit."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non si può ottenere a comando. La macchia compare per caso in una frega: un buon tancho lo si trova, non lo si programma."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "狙って作ることはできません。斑は産卵のたびに偶然現れるもので、良い丹頂は計画ではなく巡り合わせです。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não dá para criar sob encomenda. A mancha aparece por acaso numa desova, então um bom tancho é encontrado, não planejado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法按需培育。红斑在每一次产卵中偶然出现，好的丹顶是遇上的，不是计划出来的。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法按需培育。紅斑在每一次產卵中偶然出現，好的丹頂是遇上的，不是計劃出來的。"
+          }
+        }
+      }
+    },
+    "Morph.tancho.Name": {
+      "comment": "Display name for the tancho goldfish colour morph - a proper noun, adapted per locale rather than translated",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tancho"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tancho"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tancho"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tancho"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tancho"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丹頂"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tancho"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丹顶"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "丹頂"
+          }
+        }
+      }
+    },
+    "Morph.tancho.Origin": {
+      "comment": "Provenance line under the tancho's name - rendered uppercase",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benannt nach Japans Mandschurenkranich"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Named for Japan's red-crowned crane"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por la grulla de coronilla roja de Japón"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D'après la grue du Japon"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalla gru della Manciuria"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日本のタンチョウにちなむ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do grou-do-japão"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "得名于日本的丹顶鹤"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "得名於日本的丹頂鶴"
           }
         }
       }
@@ -8110,6 +9490,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@至%2$@"
+          }
+        }
+      }
+    },
+    "Species.NameWithScientific %@ %@": {
+      "comment": "Joins a species' display name to its scientific name. %1$@ = display name, %2$@ = the binomial, italic.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@・%2$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@・%2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@・%2$@"
           }
         }
       }

@@ -202,7 +202,7 @@ struct GalleryEntryContent: View {
             if !record.dailyEffort.isEmpty {
                 TankBreakdownView(dailyEffort: record.dailyEffort)
             }
-            SpeciesInfoSections(species: record.species)
+            SpeciesInfoSections(species: record.species, variantID: record.variantID)
         }
         // Clamp the column to the parent's proposed width so the Slider's
         // and quick-facts row's natural "fill available" appetite can't
@@ -250,24 +250,42 @@ struct GalleryEntryContent: View {
     /// it keeps the name it was given; the species belongs to the reference
     /// material below it - and on the page background it reads in normal
     /// semantic colours instead of white-on-whatever-the-sprite-is-doing.
+    /// A morph frozen into this record takes the top line and demotes the
+    /// species to the second, matching the creature detail. What was raised
+    /// here was a Shubunkin, and the archive should say so.
     private var speciesCaption: some View {
         VStack(alignment: .leading, spacing: 2) {
-            record.species.displayNameText
-                .font(.title3.weight(.semibold))
-                // Catalog-bounded (25 characters at the German longest), so both
-                // lines wrap freely. The fixedSize is the documented guard
-                // against a Text collapsing to one line and tail-truncating when
-                // its height proposal is ambiguous, which is how the offscreen
-                // snapshot path proposes.
-                .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: record.species.scientificName)
-                .font(.subheadline.italic())
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if let variantID = record.variantID {
+                CreatureVariant.displayNameText(id: variantID)
+                    .font(.title3.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                // One `Text` built by interpolation rather than `+`, which
+                // iOS 26 deprecates - and the separator is the catalog's, so
+                // ja and both zh get their fullwidth interpunct instead of the
+                // spaced middle dot that was hardcoded here.
+                record.species
+                    .nameWithScientificNameText(font: .subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                record.species.displayNameText
+                    .font(.title3.weight(.semibold))
+                    // Catalog-bounded (25 characters at the German longest), so
+                    // both lines wrap freely. The fixedSize is the documented
+                    // guard against a Text collapsing to one line and
+                    // tail-truncating when its height proposal is ambiguous,
+                    // which is how the offscreen snapshot path proposes.
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: record.species.scientificName)
+                    .font(.subheadline.italic())
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The two read as one identity phrase ("Goldfish, Carassius auratus").
+        // The lines read as one identity phrase ("Shubunkin, Goldfish ·
+        // Carassius auratus").
         .accessibilityElement(children: .combine)
     }
 

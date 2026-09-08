@@ -43,11 +43,29 @@ public struct CreatureVariant: Hashable, Codable, Sendable, Identifiable {
     /// `leptocephalus` and the koi age classes get. Shubunkin is 朱文金 in `ja`;
     /// the Latin-script locales keep the romanization the international hobby
     /// already uses.
-    public var displayNameKey: String { "Morph.\(id).Name" }
+    public var displayNameKey: String { Self.displayNameKey(id: id) }
+
+    /// The same key for a caller holding only the id, which is what a `Tank`
+    /// and a `GalleryRecord` store. Naming the morph a creature is wearing
+    /// should not require resolving the catalog entry behind it, and the key
+    /// shape lives here either way so the two cannot drift.
+    public static func displayNameKey(id: String) -> String { "Morph.\(id).Name" }
 
     /// Localization key for the one-line description of what the morph looks
     /// like. Unlike the name this is prose and really is translated.
     public var blurbKey: String { "Morph.\(id).Blurb" }
+
+    /// Localization key for the morph's full encyclopedia prose - a couple of
+    /// paragraphs in the register of `Encyclopedia.Species.<id>.Description`,
+    /// which is what it stands in for on a creature wearing this morph.
+    ///
+    /// **Optional, unlike every other key here.** The blurb is written for the
+    /// offer sheet, where one line under a large name is the right size; the
+    /// species page it replaces carries two paragraphs, and a one-liner there
+    /// reads as a stub. Where this has not been written the reader gets the
+    /// blurb, which is what shipped before it existed - so the prose can land
+    /// per morph rather than all at once, the same way the art does.
+    public var descriptionKey: String { "Morph.\(id).Description" }
 
     /// Localization key for a short provenance line - where and roughly when
     /// the variety was bred, e.g. "Bred in Tokyo, c. 1900".

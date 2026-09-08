@@ -190,20 +190,19 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     /// for every purchase the tank has taken rather than only the last.
     public var purchasedMorphs: [String: UInt64]
 
-    /// Whether this tank ever carried a colour morph: one on it now, or one it
-    /// bought and has since taken back off.
+    /// Whether the tank behind this record ever carried a colour morph: one on
+    /// it at archival, or one it bought and had since taken back off.
     ///
-    /// **"Ever" rather than "now", because a morph can be reverted.** The two
-    /// readers of this both ask about the money, not about the sprite: the
-    /// free-tier gallery cap exempts a creature its owner commissioned, and the
-    /// paywall's buyer cohort is the whole measurement the $0.99 morph exists
-    /// for. Reading `variantID` alone would drop a payer out of both the moment
-    /// they changed their mind, which is a rug-pull on one and a hole in the
-    /// other.
+    /// **"Ever" rather than "now", because a morph can be reverted**, and its
+    /// one reader asks about the money rather than the sprite: the paywall's
+    /// buyer cohort is the whole measurement the $0.99 morph exists for, and
+    /// reading `variantID` alone would drop a payer out of it the moment they
+    /// changed their mind about the colour.
     ///
-    /// Both halves are kept rather than just the purchases: a subscriber is
-    /// charged nothing and so records none, and taking their applied morph out
-    /// of the cap exemption would withhold something they used to keep.
+    /// The active tank is not in the gallery yet, so nothing here touches the
+    /// free-tier cap - that reads the archived record's own copy of this. This
+    /// one exists so the cohort still recognises a buyer whose only purchase is
+    /// on the tank they are currently raising.
     public var everCarriedMorph: Bool { variantID != nil || !purchasedMorphs.isEmpty }
 
     public init(

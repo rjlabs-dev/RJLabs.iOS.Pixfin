@@ -38,7 +38,7 @@ public struct SpeciesRosterFeature {
         /// never re-derives a rule it can only see part of.
         public let lockedRecordIDs: Set<UUID>
 
-        /// Journeys resolved by id, for the row captions and spine tints.
+        /// Journeys resolved by id, for the row captions.
         /// Populated synchronously on `.onLoad`; a journey id that no longer
         /// resolves simply drops its caption rather than blocking the row.
         var journeysByID: [String: Journey] = [:]
@@ -160,11 +160,10 @@ public struct SpeciesRosterFeature {
 
             case let .recordTapped(record):
                 guard !state.isLocked(record) else { return [] }
-                // Journey rides along because on this screen it is the whole
-                // visual axis: every row is the same species, so the journey's
-                // palette spine is the one thing that tells two rows apart. An
-                // event about which row was tapped that can't name the journey
-                // can't say which scene people go back to.
+                // Journey rides along because every row here is the same
+                // species, so the scene is one of the few things that separates
+                // two of them. An event about which row was tapped that can't
+                // name the journey can't say which scene people go back to.
                 return [.track(.init(
                     id: .galleryRecordTapped,
                     properties: [

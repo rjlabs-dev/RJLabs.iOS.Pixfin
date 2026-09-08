@@ -288,7 +288,7 @@ struct CreatureDetailContent: View {
             }
             speciesCaption
             statsGrid
-            SpeciesInfoSections(species: tank.companionSpecies)
+            SpeciesInfoSections(species: tank.companionSpecies, variantID: tank.variantID)
         }
         .frame(maxWidth: .infinity)
     }
@@ -325,24 +325,48 @@ struct CreatureDetailContent: View {
     /// Centred rather than leading-aligned, unlike the gallery entry's: it sits
     /// directly under the name field, which is centred, and a leading caption
     /// beneath a centred title reads as a mistake.
+    /// A morph takes the top line and demotes the species to the second, so a
+    /// creature wearing one is named as what it is. "Goldfish" over
+    /// "Carassius auratus" is not wrong for a Shubunkin - it is just not the
+    /// answer to "what am I raising", which is the question this caption exists
+    /// to answer.
+    ///
+    /// The demoted line is a concatenation rather than a third row: the middle
+    /// dot is the separator the day counter already uses, and it keeps the
+    /// caption at the two lines it has always been.
     private var speciesCaption: some View {
         VStack(spacing: 2) {
-            tank.companionSpecies.displayNameText
-                .font(.title3.weight(.semibold))
-                // Catalog-bounded (25 characters at the German longest), so both
-                // lines wrap freely. The fixedSize is the documented guard
-                // against a Text collapsing to one line and tail-truncating when
-                // its height proposal is ambiguous, which is how the offscreen
-                // snapshot path proposes.
-                .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: tank.companionSpecies.scientificName)
-                .font(.subheadline.italic())
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            if let variantID = tank.variantID {
+                CreatureVariant.displayNameText(id: variantID)
+                    .font(.title3.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                // One `Text` built by interpolation rather than `+`, which
+                // iOS 26 deprecates - and the separator is the catalog's, so
+                // ja and both zh get their fullwidth interpunct instead of the
+                // spaced middle dot that was hardcoded here.
+                tank.companionSpecies
+                    .nameWithScientificNameText(font: .subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                tank.companionSpecies.displayNameText
+                    .font(.title3.weight(.semibold))
+                    // Catalog-bounded (25 characters at the German longest), so
+                    // both lines wrap freely. The fixedSize is the documented
+                    // guard against a Text collapsing to one line and
+                    // tail-truncating when its height proposal is ambiguous,
+                    // which is how the offscreen snapshot path proposes.
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: tank.companionSpecies.scientificName)
+                    .font(.subheadline.italic())
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        // The two read as one identity phrase ("Goldfish, Carassius auratus").
+        // The lines read as one identity phrase ("Shubunkin, Goldfish ·
+        // Carassius auratus").
         .accessibilityElement(children: .combine)
     }
 

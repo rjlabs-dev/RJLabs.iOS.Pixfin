@@ -126,30 +126,46 @@ public struct GalleryListFeature {
         /// roster has, and what any lapsed subscriber has the day their premium
         /// creatures stop being the ones they can open. Filtering first means the
         /// cap can only ever withhold on its own account.
-        /// **A purchased colour morph is never withheld by the cap, and does
-        /// not consume a kept slot either.** Veiling a creature someone paid
-        /// $0.99 to commission is a rug-pull, and it would land weeks after the
-        /// purchase - around the fourth tank - which is the worst possible
-        /// moment for it. `purchased` is drawn from `candidates` rather than
-        /// from the whole roster, so a morph is exempt from the *cap* without
-        /// escaping the *biome gate*.
+        /// **A colour morph counts as an ordinary raised creature here.** It
+        /// used not to: a creature that ever carried one was exempt from the cap
+        /// *and* spent no kept slot, on the reasoning that veiling something
+        /// somebody paid $0.99 to commission is a rug-pull landing weeks after
+        /// the purchase.
         ///
-        /// It asks whether the creature *ever* carried a morph rather than
-        /// whether it is wearing one, because the sheet lets a morph be taken
-        /// back off: reading the applied id alone would revoke the exemption
-        /// the moment a payer changed their mind about the colour.
+        /// That reasoning was sound about the creature and wrong about the
+        /// product. A morph is $0.99 and buyable on every tank, so a permanent
+        /// exemption made a stream of consumables into unlimited gallery - the
+        /// headline benefit of a $29.99/yr subscription, bought for a third of
+        /// the price and undercutting the thing it is supposed to advertise. The
+        /// cap is the free tier's whole conversion lever and it had a hole in it
+        /// exactly the width of the cheapest thing in the app.
+        ///
+        /// **So a morph wins a kept slot rather than adding one.** The cap still
+        /// keeps exactly three, which is what closes the hole - no number of
+        /// $0.99 purchases enlarges the free gallery - but within those three a
+        /// commissioned creature is preferred over a canonical one, so nothing
+        /// somebody paid for is veiled until they have bought a fourth. That
+        /// keeps almost all of the anti-rug-pull intent at none of the cost.
+        ///
+        /// A stable partition rather than a sort: `candidates` is already
+        /// newest-first and `filter` preserves order, so each group stays in
+        /// date order and the two concatenate into "commissioned newest-first,
+        /// then canonical newest-first". A comparator would have to re-encode
+        /// the date ordering to say the same thing.
+        ///
+        /// The visible consequence is that **the newest creature is no longer
+        /// always kept**: a canonical creature finished yesterday can be veiled
+        /// in favour of three morph creatures finished weeks ago. That is the
+        /// trade being made rather than a side effect of it.
         var lockedRecordIDs: Set<UUID> {
             guard !entitlement.isPremium else { return [] }
             let reachable = reachableSpeciesIDs
             let candidates = sortedRecords.filter { reachable?.contains($0.species.id) ?? true }
-            let purchased = candidates.filter(\.everCarriedMorph).map(\.id)
-            let kept = candidates
-                .filter { !$0.everCarriedMorph }
+            let kept = (candidates.filter(\.everCarriedMorph)
+                + candidates.filter { !$0.everCarriedMorph })
                 .prefix(Self.freeCapLimit)
                 .map(\.id)
-            return Set(sortedRecords.map(\.id))
-                .subtracting(purchased)
-                .subtracting(kept)
+            return Set(sortedRecords.map(\.id)).subtracting(kept)
         }
 
         /// Non-nil only while the cap is biting: what the header banner states.

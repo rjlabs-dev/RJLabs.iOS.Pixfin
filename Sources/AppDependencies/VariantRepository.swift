@@ -27,13 +27,16 @@ public struct BundledVariantRepository: VariantRepository {
 
 extension BundledVariantRepository {
 
-    /// The v1 morph roster: two per free species, so every free tank start
-    /// carries a real choice rather than a single take-it-or-leave-it.
+    /// The v1 morph roster: at least two per free species, so every free tank
+    /// start carries a real choice rather than a single take-it-or-leave-it.
+    /// The goldfish carries five, because it is the archetype and so the
+    /// most-picked free species - depth belongs where the tanks are.
     ///
     /// **The roster is capped at the free species and must stay capped.** A
-    /// morph is roughly 620KB per growth stage plus a hero, so three species is
-    /// about 9MB of catalog. All thirty-two would be another whole `CreatureArt`
-    /// - an on-demand-resources project, not a bundle feature.
+    /// morph is roughly 620KB per growth stage plus a hero, so the goldfish's
+    /// five alone are about 19MB once their art lands. All thirty-two species
+    /// would be another whole `CreatureArt` - an on-demand-resources project,
+    /// not a bundle feature.
     ///
     /// Entries can sit here before their art does. Nothing is offered until
     /// every one of the species' stage sprites resolves (see
@@ -50,6 +53,43 @@ extension BundledVariantRepository {
         // Two large fields of flat colour, which is the most legible thing a
         // sprite this small can do.
         CreatureVariant(id: "sarasa", speciesID: "goldfish"),
+
+        // White body, one red cap, named for the tanchō crane. The only
+        // goldfish pattern that resolves to a single mark, which is what makes
+        // it the entry here that still reads at the ~40pt the widget and the
+        // complication draw a creature at - everything else on this species is
+        // busy and mid-tone. It develops correctly too: a goldfish is bronze
+        // at hatching, so the white arrives and the cap settles last.
+        CreatureVariant(id: "tancho", speciesID: "goldfish"),
+
+        // Velvet black over the whole fish, fins included.
+        //
+        // The sprite draws the colour, not the eyes. Black Moor is a
+        // telescope-eyed, egg-bodied, double-tailed variety and all three of
+        // those are silhouette, which a morph may not touch: growth stage is
+        // read from form at a constant size, so a shape that moved with the
+        // morph would corrupt the one signal the sprite carries. What is
+        // drawable is the matte melanin on the shipped single-tail body; the
+        // protruding eyes stay in the facts, where they cost the sprite
+        // nothing.
+        //
+        // It also sits awkwardly against develop-across-stages, because a real
+        // moor usually *loses* its black with age - so the honest terminal
+        // sprite would be paler than the juvenile. The stages darken instead,
+        // and the fading is stated as a fact rather than drawn.
+        CreatureVariant(id: "black-moor", speciesID: "goldfish"),
+
+        // Two fluid-filled sacs under the eyes.
+        //
+        // The one entry in this catalog with no pigment component at all.
+        // Bubble eyes are bred in every colour there is, so unlike every other
+        // morph here there is no colouring that identifies one: the sacs are
+        // the whole variety, and they are shape. Shipped on an explicit
+        // product call rather than on the pigment-and-pattern rule, which it
+        // does not meet. Whoever draws it decides how much of the sac the
+        // silhouette carries, and the further that goes the more of the
+        // growth-stage signal it spends.
+        CreatureVariant(id: "bubble-eye", speciesID: "goldfish"),
 
         // Irregular dark patches over a pale body. Picked over the far
         // better-known finnage varieties (halfmoon, crowntail, plakat) because
