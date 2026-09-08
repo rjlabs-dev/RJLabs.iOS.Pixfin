@@ -36,7 +36,30 @@ public struct SpeciesRosterFeature {
         /// Computed once by the gallery list (which is the only place that
         /// knows the whole roster's ordering) and handed down, so this screen
         /// never re-derives a rule it can only see part of.
+        ///
+        /// It is a **snapshot**, taken when this screen was pushed, which is why
+        /// `isLocked` reads the entitlement below rather than this set alone.
         public let lockedRecordIDs: Set<UUID>
+
+        /// App-wide premium entitlement, read live off the same slice every
+        /// other premium surface reads.
+        ///
+        /// **This screen used to gate on the snapshot alone, and a purchase made
+        /// from it did not release the rows that prompted it.** A locked row
+        /// opens the paywall, the paywall publishes the new entitlement to this
+        /// slice, the grid underneath unlocks in place - and the roster the user
+        /// was actually looking at stayed veiled, because its set was captured
+        /// on push and nothing was pushing a new one down.
+        ///
+        /// Reading the entitlement here is not re-deriving the cap. The cap
+        /// itself still belongs to the list; what this applies is the premium
+        /// short-circuit the list's own computation starts with, and that is a
+        /// rule this screen can see in full. Doing it here rather than fanning a
+        /// fresh set down from the stack on `.subscribed` also covers every
+        /// other way premium can arrive while this screen is up - a restore from
+        /// Settings, a launch reconcile, a renewal landing - none of which pass
+        /// through that one delegate.
+        @Shared(.iapEntitlements) var entitlement: Entitlement
 
         /// Journeys resolved by id, for the row captions.
         /// Populated synchronously on `.onLoad`; a journey id that no longer
@@ -54,11 +77,23 @@ public struct SpeciesRosterFeature {
         }
 
         func isLocked(_ record: GalleryRecord) -> Bool {
-            lockedRecordIDs.contains(record.id)
+            guard !entitlement.isPremium else { return false }
+            return lockedRecordIDs.contains(record.id)
         }
 
         func journey(for record: GalleryRecord) -> Journey? {
             journeysByID[record.journeyID]
+        }
+
+        // `@Shared` isn't `Hashable`, so the compiler can't synthesize
+        // `Hashable` through the wrapper. Hash the wrapped entitlement value
+        // (what the synthesized `==` already compares) with the rest.
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(species)
+            hasher.combine(records)
+            hasher.combine(lockedRecordIDs)
+            hasher.combine(journeysByID)
+            hasher.combine(entitlement)
         }
     }
 

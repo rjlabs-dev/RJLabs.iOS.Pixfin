@@ -49,6 +49,37 @@ final class SettingsUITests: PixfinUITestCase {
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "Did not return to Settings")
     }
 
+    /// Buying from the premium card updates the card itself, on the screen the
+    /// user comes back to. Settings reads the shared entitlement live, so this is
+    /// a regression guard rather than a fix - and the card is the one surface
+    /// where a stale gate would be unmissable, since it is what the user just
+    /// paid through.
+    ///
+    /// Asserts the row's *label changes* rather than matching copy: the free and
+    /// subscribed states are localized strings this suite has no business
+    /// pinning, and "it stopped saying what it said" is the whole claim.
+    func testPurchasingFromTheSubscriptionCardUpdatesItInPlace() {
+        let settings = openSettings()   // free tier - no entitlement seeded
+
+        let card = element(AccessibilityID.Settings.subscriptionRow)
+        XCTAssertTrue(card.waitForExistence(timeout: 5), "Premium card missing")
+        let freeTierLabel = card.label
+
+        tapButton(AccessibilityID.Settings.subscriptionRow)
+        let paywall = element(AccessibilityID.Paywall.guided)
+        XCTAssertTrue(paywall.waitForExistence(timeout: 5), "Premium card did not open the guided paywall")
+        tapButton(AccessibilityID.Paywall.guidedValueNext)
+        tapButton(AccessibilityID.Paywall.guidedTrialNext)
+        tapButton(AccessibilityID.Paywall.subscribe)
+
+        // The free-tier mock sleeps a second inside `purchase` before publishing
+        // the entitlement, so these wait well past the default.
+        XCTAssertTrue(paywall.waitForNonExistence(timeout: 10),
+                      "A successful purchase must dismiss the guided paywall")
+        XCTAssertTrue(settings.waitForExistence(timeout: 10), "Did not return to Settings")
+        assertLabelChanges(card, from: freeTierLabel)
+    }
+
     /// The ambient-sound row turns the soundscape on — its switch flips off → on (it starts off
     /// after the launch reset). The whole row is the tap target; the switch is a read-only mirror.
     func testSoundToggleTurnsSoundOn() {

@@ -76,6 +76,36 @@ final class MorphOfferUITests: PixfinUITestCase {
                        "The subscription pitch must not show to someone who already paid")
     }
 
+    /// Subscribing from the sheet's own pitch applies the morph and closes both
+    /// layers. The paywall opens *over* the sheet rather than replacing it, so
+    /// this is the one entry point where two presentations have to unwind in
+    /// order - and the yes the user gave on the paywall is the same yes the Buy
+    /// button is, so returning them to a CTA would be asking somebody who just
+    /// paid for a year to confirm what they paid for.
+    func testSubscribingFromTheMorphPitchAppliesTheMorph() {
+        launch(onboardingSeen: true)
+        walkToNaming(speciesID: "betta")
+
+        tapAny(AccessibilityID.CreateTank.morphRow)
+        XCTAssertTrue(element(AccessibilityID.MorphOffer.root).waitForExistence(timeout: 5))
+        XCTAssertTrue(element(AccessibilityID.MorphOffer.upsell).waitForExistence(timeout: 5),
+                      "A free user who would be charged must be told premium makes it free")
+
+        tapAny(AccessibilityID.MorphOffer.upsell)
+        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
+                      "The pitch did not open the paywall over the sheet")
+
+        tapButton(AccessibilityID.Paywall.subscribe)
+
+        // The free-tier mock sleeps a second inside `purchase` before publishing
+        // the entitlement, so these wait well past the default.
+        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForNonExistence(timeout: 10),
+                      "A successful purchase must dismiss the paywall")
+        XCTAssertTrue(element(AccessibilityID.MorphOffer.root).waitForNonExistence(timeout: 10),
+                      "Subscribing applies the selected morph, so the sheet closes with it")
+        assertTankCreated()
+    }
+
     // MARK: - The tank button
 
     /// The button is the *existing* user's only route in - they have no naming

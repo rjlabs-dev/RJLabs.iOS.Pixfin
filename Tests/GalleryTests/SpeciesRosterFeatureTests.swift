@@ -268,14 +268,68 @@ struct SpeciesRosterFeatureTests {
     func isLockedReadsHandedDownIDs() {
         let goldfish = Self.species("goldfish")
         let records = (0..<3).map { Self.record(species: goldfish, index: $0) }
-        let state = SpeciesRosterFeature.State(
+        var state = SpeciesRosterFeature.State(
             species: goldfish,
             records: records,
             lockedRecordIDs: [records[2].id]
         )
+        state.$entitlement.withLock { $0 = .notSubscribed }
 
         #expect(state.isLocked(records[0]) == false)
         #expect(state.isLocked(records[1]) == false)
         #expect(state.isLocked(records[2]))
+    }
+
+    /// The regression behind "the screen is not refreshed after the purchase".
+    ///
+    /// `lockedRecordIDs` is a snapshot taken when this screen was pushed, so a
+    /// purchase made *from* a locked row - the tap that opens the paywall in the
+    /// first place - left the rows that prompted it still veiled: the gallery
+    /// grid underneath unlocked in place off the shared slice, and the roster
+    /// the user was actually looking at did not.
+    ///
+    /// The state is deliberately left holding its stale set rather than being
+    /// rebuilt, because that is exactly the shape the bug had: nothing pushes a
+    /// fresh one down, so the entitlement has to be what decides.
+    @Test("going premium releases every locked row without the handed-down set changing")
+    func premiumReleasesLockedRowsWithoutANewSet() {
+        let goldfish = Self.species("goldfish")
+        let records = (0..<3).map { Self.record(species: goldfish, index: $0) }
+        var state = SpeciesRosterFeature.State(
+            species: goldfish,
+            records: records,
+            lockedRecordIDs: [records[1].id, records[2].id]
+        )
+        state.$entitlement.withLock { $0 = .notSubscribed }
+        #expect(state.isLocked(records[1]))
+        #expect(state.isLocked(records[2]))
+
+        state.$entitlement.withLock { $0 = .lifetime }
+
+        #expect(state.lockedRecordIDs == [records[1].id, records[2].id],
+                "the handed-down snapshot is untouched - the entitlement is what releases the rows")
+        #expect(state.isLocked(records[0]) == false)
+        #expect(state.isLocked(records[1]) == false, "a purchase must release the row that prompted it")
+        #expect(state.isLocked(records[2]) == false)
+    }
+
+    /// A trial is premium too. The free-tier mock the paywall's own UI test buys
+    /// through returns `.trialActive` for either recurring plan, so gating on
+    /// `.lifetime` alone would pass the test above and still leave every row
+    /// veiled for the plan most people actually take.
+    @Test("a trial releases the rows exactly as a paid entitlement does")
+    func trialAlsoReleasesLockedRows() {
+        let goldfish = Self.species("goldfish")
+        let records = (0..<3).map { Self.record(species: goldfish, index: $0) }
+        var state = SpeciesRosterFeature.State(
+            species: goldfish,
+            records: records,
+            lockedRecordIDs: [records[2].id]
+        )
+        state.$entitlement.withLock {
+            $0 = Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 4_102_444_800)))
+        }
+
+        #expect(state.isLocked(records[2]) == false)
     }
 }

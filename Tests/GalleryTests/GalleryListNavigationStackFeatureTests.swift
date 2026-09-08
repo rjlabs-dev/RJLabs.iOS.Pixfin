@@ -535,6 +535,57 @@ struct GalleryListNavigationStackFeatureTests {
         }
     }
 
+    /// The destination underneath has to come back unlocked, and for a long time
+    /// only the Tank stack asserted that. `TankNavigationStackFeatureTests` has
+    /// had the equivalent since the pickers landed; this stack pushes gated
+    /// screens over the same sheet and checked nothing but the dismissal, which
+    /// is precisely the gap the roster's stale locked set lived in - a purchase
+    /// made *from* a capped row closed the sheet and left the row veiled.
+    ///
+    /// The paywall is presented from the roster's own delegate rather than
+    /// seeded, so the test walks the path the bug was reported on.
+    @Test("buying from a capped roster row releases that row on the screen underneath")
+    func paywallSubscribedReleasesTheRosterUnderneath() async {
+        let records = (0..<3).map { Self.record(species: Self.goldfish, index: $0) }
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.speciesRoster(SpeciesRosterFeature.State(
+            species: Self.goldfish,
+            records: records,
+            lockedRecordIDs: [records[2].id]
+        )))
+        let store = Self.makeStore(initial)
+        let rosterID = store.state.path.ids[0]
+
+        func roster() -> SpeciesRosterFeature.State? {
+            store.state.path[id: rosterID, case: \.speciesRoster]
+        }
+        roster()?.$entitlement.withLock { $0 = .notSubscribed }
+        #expect(roster()?.isLocked(records[2]) == true, "precondition: the capped row is veiled")
+
+        await store.send(.path(.element(
+            id: rosterID,
+            action: .speciesRoster(.delegate(.requestPaywall(.galleryFreeCap)))
+        ))) {
+            $0.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
+        }
+
+        // In production the service publishes the fresh entitlement to
+        // @Shared(.iapEntitlements) before the paywall emits `.subscribed`;
+        // mirror that ordering, as the Tank stack's own test does.
+        roster()?.$entitlement.withLock { $0 = .lifetime }
+        await store.send(.paywall(.presented(.delegate(.subscribed(.lifetime))))) {
+            $0.paywall = nil
+        }
+
+        #expect(store.state.path.count == 1, "the roster stays: the user goes back to it, not past it")
+        #expect(roster()?.lockedRecordIDs == [records[2].id],
+                "no fresh set is fanned down - the entitlement is what releases the row")
+        #expect(roster()?.isLocked(records[2]) == false,
+                "the row that opened the paywall must be released by the purchase it prompted")
+
+        await store.finish()
+    }
+
     @Test("paywall delegate(.dismissed) → clears sheet")
     func paywallDismissedClearsSheet() async {
         var initial = GalleryListNavigationStackFeature.State()

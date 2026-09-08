@@ -128,6 +128,40 @@ final class GalleryUITests: PixfinUITestCase {
                       "Tapping a capped roster row did not present the paywall")
     }
 
+    /// Buying from a capped row releases that row, on the screen the user is
+    /// still looking at.
+    ///
+    /// The regression this exists for: the roster's locked set is a snapshot
+    /// taken when the screen was pushed, and nothing pushed a fresh one down
+    /// after a purchase - so the paywall closed, the grid underneath unlocked
+    /// off the shared entitlement, and the five goldfish rows the user had just
+    /// paid to keep stayed veiled behind "Subscribe to keep".
+    ///
+    /// It has to buy from the *roster* rather than from the grid's cap banner:
+    /// the banner's paywall closes onto the grid, which was never stale, so that
+    /// path passes either way.
+    func testPurchasingFromACappedRowUnlocksTheRosterInPlace() {
+        openGallery()   // default launch is free tier
+
+        tapCell(AccessibilityID.Gallery.cell("goldfish"))
+        XCTAssertTrue(element(AccessibilityID.SpeciesRoster.root).waitForExistence(timeout: 5),
+                      "The goldfish cell did not open the species roster")
+        assertCount(elements(AccessibilityID.SpeciesRoster.lockedRow), equals: 3)
+
+        tapAny(AccessibilityID.SpeciesRoster.lockedRow)
+        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
+                      "Tapping a capped roster row did not present the paywall")
+
+        tapButton(AccessibilityID.Paywall.subscribe)
+
+        // The free-tier mock sleeps a second inside `purchase` before publishing
+        // the entitlement, so this waits well past that rather than the default.
+        XCTAssertTrue(element(AccessibilityID.SpeciesRoster.root).waitForExistence(timeout: 10),
+                      "The paywall did not dismiss back onto the roster after a successful purchase")
+        assertCount(elements(AccessibilityID.SpeciesRoster.lockedRow), equals: 0, timeout: 10)
+        assertCount(elements(AccessibilityID.SpeciesRoster.row), equals: 5, timeout: 10)
+    }
+
     /// An un-raised species opens its page rather than a dead cell - the screen that has to make
     /// the user want to go and raise it.
     func testUnraisedCellOpensSpeciesDetail() {
@@ -220,6 +254,49 @@ final class GalleryUITests: PixfinUITestCase {
 
         XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
                       "The cap banner did not present the paywall")
+    }
+
+    /// Buying from a locked biome cell unlocks the grid in place. `testPremiumUnlocksEveryBiome`
+    /// below *launches* premium, which never exercises an entitlement arriving mid-session.
+    func testPurchasingFromALockedBiomeCellUnlocksTheGrid() {
+        let gallery = openGallery()   // default launch is free tier
+
+        let locked = element(AccessibilityID.Gallery.lockedCell("octopus"))
+        XCTAssertTrue(locked.waitForExistence(timeout: 5), "Free tier should have a locked reef cell")
+        tapCell(AccessibilityID.Gallery.lockedCell("octopus"))
+        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
+                      "Tapping a locked biome's cell did not present the paywall")
+
+        tapButton(AccessibilityID.Paywall.subscribe)
+
+        XCTAssertTrue(gallery.waitForExistence(timeout: 10),
+                      "A successful purchase did not dismiss back onto the gallery")
+        XCTAssertTrue(locked.waitForNonExistence(timeout: 10),
+                      "The cell that opened the paywall is still locked after buying")
+        XCTAssertTrue(element(AccessibilityID.Gallery.cell("octopus")).waitForExistence(timeout: 10),
+                      "The octopus should route like any other cell once the purchase lands")
+    }
+
+    /// Buying from the cap banner clears the banner and releases every veiled row behind it.
+    func testPurchasingFromTheCapBannerClearsIt() {
+        openGallery()   // the dev seed is well past the 3-creature cap
+
+        let banner = element(AccessibilityID.Gallery.capBanner)
+        XCTAssertTrue(banner.waitForExistence(timeout: 5), "The dev seed should be past the cap")
+        tapAny(AccessibilityID.Gallery.capBanner)
+        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
+                      "The cap banner did not present the paywall")
+
+        tapButton(AccessibilityID.Paywall.subscribe)
+
+        XCTAssertTrue(banner.waitForNonExistence(timeout: 10),
+                      "The cap banner survived the purchase that was meant to lift the cap")
+
+        // And the rows it was speaking for: the roster is the screen the cap actually veils.
+        tapCell(AccessibilityID.Gallery.cell("goldfish"))
+        XCTAssertTrue(element(AccessibilityID.SpeciesRoster.root).waitForExistence(timeout: 5),
+                      "The goldfish cell did not open the species roster")
+        assertCount(elements(AccessibilityID.SpeciesRoster.lockedRow), equals: 0, timeout: 10)
     }
 
     /// Premium unlocks every biome: nothing is locked, the cap banner is gone, and a premium
