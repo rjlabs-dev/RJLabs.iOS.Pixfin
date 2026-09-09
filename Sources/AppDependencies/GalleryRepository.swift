@@ -830,6 +830,156 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             journeyID: "quiet-pond",
             variantID: "half-black-red"
         ),
+        // The last four morphs the dev roster was missing. Eleven of the
+        // fifteen already had a record; these are betta `marble` and
+        // `cambodian` and guppy `tuxedo` and `albino`, so every variety the
+        // catalog sells is now readable on a species roster without buying one.
+        //
+        // **All four are dated older than Marigold's 16 days, and that is the
+        // one constraint on them.** The free cap keeps the newest three
+        // reachable creatures, which on this seed are Cinder (6), Nugget (8)
+        // and Marigold (16); anything newer would take a kept slot off the
+        // goldfish and turn the 2 live / 3 locked split
+        // `GalleryUITests.testCappedRosterRowOpensPaywall` asserts into 1 / 4.
+        // It also leaves each species' newest raising untouched, so no grid
+        // cell changes the morph it draws.
+        //
+        // Journeys follow the Onyx rule. The guppy comes out alternating
+        // outright - drift, pond, drift, pond, drift - because its two fixed
+        // ends happen to differ. The betta's do not: its newest is the pond and
+        // its oldest is the drift, so five rows over two scenes must repeat
+        // once, and it goes in the middle (pond, drift, drift, pond, drift)
+        // rather than at the tail.
+        //
+        // Pepper is dated behind Ruby rather than ahead of it, which is the
+        // other constraint here: the grid cell draws the species' most recent
+        // raising, and Ruby's own note picks red-koi for that job because red
+        // on white is what survives the ~40pt a cell renders at. A newer guppy
+        // would silently take that cell over.
+        //
+        // Names stay in Freshwater's colour-and-material register (Saffron,
+        // Cinder, Onyx, Ivory) rather than naming the variety - the same rule
+        // that renamed Pirarucu, and the reason none of these is "Marble".
+        record(
+            id: "6a000000-0000-0000-0000-000000000048",
+            tankID: "6b000000-0000-0000-0000-000000000048",
+            ordinal: 48,
+            name: "Magpie",
+            speciesID: "betta",
+            theme: .freshwater,
+            completedDaysAgo: 28,
+            daysToComplete: 11,
+            totalSteps: 103_900,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0030,
+            journeyID: "quiet-pond",
+            variantID: "marble"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000049",
+            tankID: "6b000000-0000-0000-0000-000000000049",
+            ordinal: 49,
+            name: "Blush",
+            speciesID: "betta",
+            theme: .freshwater,
+            completedDaysAgo: 62,
+            daysToComplete: 10,
+            totalSteps: 94_600,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0031,
+            variantID: "cambodian"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000050",
+            tankID: "6b000000-0000-0000-0000-000000000050",
+            ordinal: 50,
+            name: "Pepper",
+            speciesID: "guppy",
+            theme: .freshwater,
+            completedDaysAgo: 48,
+            daysToComplete: 12,
+            totalSteps: 108_300,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0032,
+            journeyID: "quiet-pond",
+            variantID: "tuxedo"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000051",
+            tankID: "6b000000-0000-0000-0000-000000000051",
+            ordinal: 51,
+            name: "Ivory",
+            speciesID: "guppy",
+            theme: .freshwater,
+            completedDaysAgo: 66,
+            daysToComplete: 9,
+            totalSteps: 88_500,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0033,
+            variantID: "albino"
+        ),
+        // One canonical raising per free species, and the only records in the
+        // seed that deliberately carry no morph on a species that sells them.
+        //
+        // The roster row renders `variantID: nil` differently rather than just
+        // less: the 36pt disc draws the canonical sprite, and the morph-name
+        // line under the creature's own name is *absent* rather than empty. No
+        // Freshwater record demonstrated that until now, because every one of
+        // the fifteen morph records covers a variety - so the one row state a
+        // user reaches by never opening the offer sheet, or by reverting, was
+        // the one state the dev gallery could not show. It is also the
+        // comparison the strip's first entry is for: a roster that is six
+        // morphs deep with no plain fish in it cannot show what the morphs are
+        // a departure *from*.
+        //
+        // Dated mid-roster rather than oldest. The narrative pull is to make
+        // the plain fish the first-ever tank, but ordinal 1 is already Goldie
+        // and is already spoken for as the roster's one real purchase, so these
+        // sit between the newer morphs and the oldest records instead - old
+        // enough to stay clear of both the free cap's three kept slots and each
+        // species' newest raising, which is what decides the grid cell's art.
+        record(
+            id: "6a000000-0000-0000-0000-000000000052",
+            tankID: "6b000000-0000-0000-0000-000000000052",
+            ordinal: 52,
+            name: "Copper",
+            speciesID: "goldfish",
+            theme: .freshwater,
+            completedDaysAgo: 120,
+            daysToComplete: 10,
+            totalSteps: 98_200,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0034,
+            journeyID: "quiet-pond"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000053",
+            tankID: "6b000000-0000-0000-0000-000000000053",
+            ordinal: 53,
+            name: "Cobalt",
+            speciesID: "betta",
+            theme: .freshwater,
+            completedDaysAgo: 140,
+            daysToComplete: 12,
+            totalSteps: 111_400,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0035,
+            journeyID: "quiet-pond"
+        ),
+        record(
+            id: "6a000000-0000-0000-0000-000000000054",
+            tankID: "6b000000-0000-0000-0000-000000000054",
+            ordinal: 54,
+            name: "Opal",
+            speciesID: "guppy",
+            theme: .freshwater,
+            completedDaysAgo: 150,
+            daysToComplete: 9,
+            totalSteps: 89_600,
+            totalWaterLogs: 30,
+            seed: 0x0000_0000_0000_0036,
+            journeyID: "quiet-pond"
+        ),
         record(
             id: "66666666-6666-6666-6666-666666666666",
             tankID: "76666666-6666-6666-6666-666666666666",

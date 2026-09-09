@@ -106,7 +106,9 @@ final class GalleryUITests: PixfinUITestCase {
     /// The goldfish roster is deliberately **mixed**, and asserting the split is the point. The
     /// cap's three kept slots go to the newest creatures a free user can actually open - on this
     /// seed Cinder the betta (6 days back) and the goldfish Nugget (8) and Marigold (16) - so two
-    /// goldfish rows stay live and the three older ones (25, 35 and 263 days) are veiled. Until
+    /// goldfish rows stay live and the four older ones (25, 35, 120 and 263 days) are veiled. The
+    /// 120 is Copper, the canonical raising the seed carries so the roster shows what the five
+    /// morphs are a departure from; it is why this count is four rather than the three it was. Until
     /// the cap was fixed to choose the kept set from reachable records only, the slots went to the
     /// three newest records outright - the sea pig, the blobfish and the reef shark, every one of
     /// them in a premium biome the user could not open anyway - and the whole reachable roster
@@ -122,7 +124,7 @@ final class GalleryUITests: PixfinUITestCase {
         let locked = elements(AccessibilityID.SpeciesRoster.lockedRow)
         XCTAssertTrue(locked.firstMatch.waitForExistence(timeout: 5),
                       "A free user past the cap should have locked roster rows")
-        assertCount(locked, equals: 3)
+        assertCount(locked, equals: 4)
         assertCount(elements(AccessibilityID.SpeciesRoster.row), equals: 2)
 
         tapAny(AccessibilityID.SpeciesRoster.lockedRow)
@@ -136,7 +138,7 @@ final class GalleryUITests: PixfinUITestCase {
     /// The regression this exists for: the roster's locked set is a snapshot
     /// taken when the screen was pushed, and nothing pushed a fresh one down
     /// after a purchase - so the paywall closed, the grid underneath unlocked
-    /// off the shared entitlement, and the five goldfish rows the user had just
+    /// off the shared entitlement, and the six goldfish rows the user had just
     /// paid to keep stayed veiled behind "Subscribe to keep".
     ///
     /// It has to buy from the *roster* rather than from the grid's cap banner:
@@ -148,7 +150,7 @@ final class GalleryUITests: PixfinUITestCase {
         tapCell(AccessibilityID.Gallery.cell("goldfish"))
         XCTAssertTrue(element(AccessibilityID.SpeciesRoster.root).waitForExistence(timeout: 5),
                       "The goldfish cell did not open the species roster")
-        assertCount(elements(AccessibilityID.SpeciesRoster.lockedRow), equals: 3)
+        assertCount(elements(AccessibilityID.SpeciesRoster.lockedRow), equals: 4)
 
         tapAny(AccessibilityID.SpeciesRoster.lockedRow)
         XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
@@ -161,7 +163,7 @@ final class GalleryUITests: PixfinUITestCase {
         XCTAssertTrue(element(AccessibilityID.SpeciesRoster.root).waitForExistence(timeout: 10),
                       "The paywall did not dismiss back onto the roster after a successful purchase")
         assertCount(elements(AccessibilityID.SpeciesRoster.lockedRow), equals: 0, timeout: 10)
-        assertCount(elements(AccessibilityID.SpeciesRoster.row), equals: 5, timeout: 10)
+        assertCount(elements(AccessibilityID.SpeciesRoster.row), equals: 6, timeout: 10)
     }
 
     /// An un-raised species opens its page rather than a dead cell - the screen that has to make
