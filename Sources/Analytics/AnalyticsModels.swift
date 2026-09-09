@@ -120,6 +120,25 @@ public enum AnalyticsEventId: String, Sendable {
     /// It replaced a sheet-side success event that fired on the identical act, one
     /// for one, and carried nothing.
     case waterLogDeleted                   = "water_log_deleted"
+    /// A log the cooldown refused: a tap that landed within ten seconds of the
+    /// previous log (`WaterLogCooldown`). Nothing was persisted, so it is
+    /// deliberately NOT a `water_logged` with a flag - it is the absence of one,
+    /// and folding it in would inflate the app's central number with taps that
+    /// recorded nothing.
+    ///
+    /// It exists because the guard is otherwise invisible. The mashing it
+    /// removes was only ever discoverable in analytics, so a fix that silently
+    /// erased its own evidence would leave "did the guard work, and is it
+    /// costing anyone a real log?" unanswerable.
+    ///
+    /// Emitted from `TankFeature` only, so `source` is `tank_fab` or `watch` and
+    /// never `sheet`. The sheet persists its own logs and holds no tank, so it
+    /// could carry neither this payload nor the tank identity that makes it
+    /// joinable - and it does not need to: a sheet tap the cooldown refused is
+    /// already a `water_log_log_tapped` with no `water_logged` and no
+    /// `water_log_log_failed` behind it, which is the sheet's own success rate
+    /// the way that pair was always meant to be read.
+    case waterLogThrottled                 = "water_log_throttled"
     case waterLogLogTapped                 = "water_log_log_tapped"
     case waterLogLogFailed                 = "water_log_log_failed"
     case waterLogDeleteSwiped              = "water_log_delete_swiped"

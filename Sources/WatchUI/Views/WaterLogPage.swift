@@ -41,18 +41,58 @@ struct WaterLogPage: View {
                     .textCase(.uppercase)
             }
 
-            Button {
-                store.send(.logTapped)
-            } label: {
-                Label {
-                    Text("WatchApp.Water.LogButton", bundle: .module)
-                } icon: {
-                    Image(systemName: "plus")
+            // The same ten-second guard the phone's FAB carries, drawn the same
+            // way. The wrist is where the mashing was worst - one device sent
+            // 655 queued transfers across eleven minutes of it - and without the
+            // ring the button simply stops working with nothing to say why.
+            CooldownTimeline(endsAt: store.cooldownEndsAt) { remaining in
+                // From STATE, never from `remaining` - the animation clock can
+                // stop a frame short of zero and freeze the flag on. The
+                // reducer's timer definitely clears this; `remaining` is only
+                // ever the arc's progress, where a frozen frame is harmless.
+                let isCoolingDown = store.cooldownEndsAt != nil
+                VStack(spacing: 8) {
+                    // Deliberately NOT gated on `isCoolingDown`, by `.disabled`
+                    // or `.allowsHitTesting`: `remaining` comes from an
+                    // animation schedule, and one that stops a frame early
+                    // leaves the control inert forever. The reducer's guard
+                    // reads timestamps and cannot get stuck.
+                    Button {
+                        store.send(.logTapped)
+                    } label: {
+                        Label {
+                            Text("WatchApp.Water.LogButton", bundle: .module)
+                        } icon: {
+                            Image(systemName: "plus")
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .glassProminentButtonStyle()
+                    // The style fills from the tint, so this IS the button's
+                    // background: grey while it waits, cyan when it is ready.
+                    .tint(isCoolingDown ? Color.secondary : Color.cyan)
+                    // A circle, not a trace of the capsule's edge - the edge
+                    // version spreads ten seconds around a long outline and
+                    // reads as a static hairline. White because it sits ON the
+                    // fill and has to carry against both the cyan and the grey.
+                    .overlay(alignment: .leading) {
+                        if isCoolingDown {
+                            CooldownBorder(
+                                progress: remaining / WaterLogCooldown.interval,
+                                lineWidth: 2,
+                                tint: .white
+                            )
+                            .frame(width: 16, height: 16)
+                            .padding(.leading, 10)
+                        }
+                    }
+
+                    if isCoolingDown {
+                        WaterPraiseLine(position: store.todayWaterCount, tint: .cyan)
+                            .font(.caption2)
+                    }
                 }
-                .frame(maxWidth: .infinity)
             }
-            .glassProminentButtonStyle()
-            .tint(.cyan)
 
             if store.lastDelivery == .queued {
                 Label {

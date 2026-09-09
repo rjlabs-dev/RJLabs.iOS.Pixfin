@@ -976,6 +976,321 @@ struct TankFeatureTests {
         await store.receive(\.delegate.waterLogged)
     }
 
+    // MARK: - Water log cooldown
+
+    /// A log made `age` seconds before `fixedNow`, for seeding the cooldown.
+    private static func recentEntry(age: TimeInterval) -> HydrationEntry {
+        HydrationEntry(
+            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000001")!,
+            loggedAt: fixedNow.addingTimeInterval(-age)
+        )
+    }
+
+    @Test("a tap inside the ten-second cooldown records nothing")
+    func quickAddInsideCooldownIsNoOp() async {
+        let log = Shared<[HydrationEntry]>(value: [Self.recentEntry(age: 2)])
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            hydrationLog: log,
+            now: Self.fixedNow,
+            // Unimplemented: reaching the repository at all is the failure this
+            // test is looking for.
+            hydrationRepository: UnimplementedHydrationRepository()
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.finish()
+
+        // No effect ran, so nothing was persisted and no praise was raised —
+        // a refused tap pays out in no currency at all.
+        #expect(log.wrappedValue.count == 1)
+        #expect(store.state.waterPraise == nil)
+        // And it does not open or extend a window of its own: the ring belongs
+        // to the log that landed, so a refused tap cannot keep resetting it.
+        #expect(store.state.waterCooldownEndsAt == nil)
+    }
+
+    @Test(
+        "a refused tap emits water_log_throttled with its tank and source, and no water_logged",
+        arguments: [WaterLogSource.tankFab, .watch]
+    )
+    func quickAddInsideCooldownTracksThrottled(_ source: WaterLogSource) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            hydrationLog: Shared(value: [Self.recentEntry(age: 2)]),
+            now: Self.fixedNow,
+            hydrationRepository: UnimplementedHydrationRepository(),
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(source))
+        await store.finish()
+
+        #expect(await recorder.commands == [.track(.init(
+            id: .waterLogThrottled,
+            properties: [
+                .source:      .string(source.rawValue),
+                .tankId:      .string(Self.tankID.uuidString),
+                .tankOrdinal: .int(1),
+                .speciesId:   .string("goldfish"),
+                .dayNumber:   .int(2),
+                // The seeded log only — this tap persisted nothing.
+                .todayCount:  .int(1),
+            ]
+        ))])
+    }
+
+    @Test("a tap once the cooldown has elapsed logs normally")
+    func quickAddAfterCooldownLogs() async {
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000002")!,
+            loggedAt: Self.fixedNow
+        )
+        let log = Shared<[HydrationEntry]>(value: [Self.recentEntry(age: 10)])
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            hydrationLog: log,
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log)
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.receive(\.waterLogResult.success)
+        await store.finish()
+
+        #expect(log.wrappedValue.count == 2)
+    }
+
+    /// The cooldown is a rule about the person, not the tank, so a tap on a
+    /// tankless or completed home screen must still fall out as a plain no-op
+    /// rather than reporting itself as throttled.
+    @Test("a tap on a completed tank is a no-op and emits nothing, not even a throttle")
+    func quickAddOnCompletedTankTracksNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            hydrationLog: Shared(value: [Self.recentEntry(age: 2)]),
+            now: Self.fixedNow,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.finish()
+
+        #expect(await recorder.commands == [])
+    }
+
+    // MARK: - Water praise
+
+    @Test("a counted log opens the cooldown window and raises the praise; the clock closes both")
+    func waterCooldownAndPraiseClearTogether() async {
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000003")!,
+            loggedAt: Self.fixedNow
+        )
+        let log = Shared<[HydrationEntry]>(value: [])
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            hydrationLog: log,
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.receive(\.waterLogResult.success)
+        #expect(store.state.waterPraise == 1)
+        // The button's ring reads off this, so it has to be a real end date
+        // rather than a bool - the ring is a countdown, not an indicator.
+        #expect(store.state.waterCooldownEndsAt
+            == Self.fixedNow.addingTimeInterval(WaterLogCooldown.interval))
+
+        await clock.advance(by: .seconds(WaterLogCooldown.interval))
+        await store.receive(\.waterCooldownFinished)
+        #expect(store.state.waterPraise == nil)
+        #expect(store.state.waterCooldownEndsAt == nil)
+    }
+
+    /// A sheet log opens the same window and raises the same congratulation as a
+    /// FAB log. Both branches call `beginWaterCooldown`, and only the FAB one was
+    /// covered - so the sheet path could have lost it silently.
+    @Test("a log made in the sheet opens the window and raises the praise too")
+    func sheetLogOpensTheWindow() async {
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000007")!,
+            loggedAt: Self.fixedNow
+        )
+        let log = Shared<[HydrationEntry]>(value: [entry])
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            hydrationLog: log,
+            now: Self.fixedNow,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Present through the real path so the delegate lands on a mounted
+        // sheet rather than tripping TCA's nil-child runtime warning.
+        await store.send(.viewWaterLogsTapped)
+        await store.send(.waterLog(.presented(.delegate(.logged(entry)))))
+        #expect(store.state.waterPraise == 1)
+        #expect(store.state.waterCooldownEndsAt
+            == Self.fixedNow.addingTimeInterval(WaterLogCooldown.interval))
+
+        await clock.advance(by: .seconds(WaterLogCooldown.interval))
+        await store.receive(\.waterCooldownFinished)
+        #expect(store.state.waterCooldownEndsAt == nil)
+    }
+
+    /// `cancelInFlight` on the window's timer. Two logs seven seconds apart must
+    /// leave the button waiting until ten seconds after the SECOND one - without
+    /// it the first log's timer closes the window three seconds early, so the
+    /// ring clears while the reducer's guard is still refusing.
+    @Test("a second log restarts the window rather than inheriting the first one's timer")
+    func secondLogRestartsTheWindow() async {
+        let first = HydrationEntry(
+            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000008")!,
+            loggedAt: Self.fixedNow
+        )
+        let later = Self.fixedNow.addingTimeInterval(7)
+        let second = HydrationEntry(
+            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000009")!,
+            loggedAt: later
+        )
+        let log = Shared<[HydrationEntry]>(value: [])
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            hydrationLog: log,
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(first), log: log),
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.receive(\.waterLogResult.success)
+        #expect(store.state.waterCooldownEndsAt
+            == Self.fixedNow.addingTimeInterval(WaterLogCooldown.interval))
+
+        await clock.advance(by: .seconds(7))
+        store.dependencies.date.now = later
+        store.dependencies.hydrationRepository =
+            StubHydrationRepository(addOutcome: .success(second), log: log)
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.receive(\.waterLogResult.success)
+        #expect(store.state.waterCooldownEndsAt
+            == later.addingTimeInterval(WaterLogCooldown.interval))
+
+        // The first log's timer would have fired here. It was cancelled, so the
+        // window is still open.
+        await clock.advance(by: .seconds(3))
+        #expect(store.state.waterCooldownEndsAt != nil)
+
+        await clock.advance(by: .seconds(7))
+        #expect(store.state.waterCooldownEndsAt == nil)
+    }
+
+    /// The praise position is today's raw count - the same number the "Today"
+    /// pill shows - so the line agrees with what the user is looking at.
+    @Test("the praise counts the day's logs")
+    func waterPraiseCountsTodaysLogs() async {
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000004")!,
+            loggedAt: Self.fixedNow
+        )
+        // Two earlier logs today, the newest well outside the cooldown, so this
+        // tap lands as the day's third.
+        let log = Shared<[HydrationEntry]>(value: [
+            Self.recentEntry(age: 600),
+            HydrationEntry(
+                id: UUID(uuidString: "CC000000-0000-0000-0000-000000000005")!,
+                loggedAt: Self.fixedNow.addingTimeInterval(-300)
+            ),
+        ])
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(dailyWaterLogCap: 4),
+            hydrationLog: log,
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.receive(\.waterLogResult.success)
+        #expect(store.state.waterPraise == 3)
+
+        await clock.advance(by: .seconds(WaterLogCooldown.interval))
+    }
+
+    /// Praise is raised for EVERY persisted log, including one past the daily
+    /// allowance. It was gated below the cap at first, which meant a tank that
+    /// had already met its allowance never showed a congratulation at all — and
+    /// it was the wrong rule besides: the cap is about the tank, so a log past it
+    /// grew no creature but was still a glass of water the person drank.
+    ///
+    /// The copy is what keeps it honest — past the cap the position lands on the
+    /// variant that praises the habit and claims no progress — and the praise
+    /// takes the shared slot for its ten seconds before the standing cap notice
+    /// returns.
+    @Test("a log past the daily allowance still raises praise, and takes the slot from the cap notice")
+    func waterPraiseIsRaisedPastTheCap() async {
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000006")!,
+            loggedAt: Self.fixedNow
+        )
+        let log = Shared<[HydrationEntry]>(value: (1...3).map { i in
+            HydrationEntry(
+                id: UUID(uuidString: "CC000000-0000-0000-0000-00000000001\(i)")!,
+                loggedAt: Self.fixedNow.addingTimeInterval(-TimeInterval(i) * 300)
+            )
+        })
+        // A TestClock, not the makeStore default: an `ImmediateClock` closes the
+        // window in the same breath it opens, so both fields would read back nil
+        // and the test would pass for the wrong reason.
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(dailyWaterLogCap: 4),
+            hydrationLog: log,
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.receive(\.waterLogResult.success)
+
+        // Four logs today, so the `More` copy — which claims no tank progress.
+        #expect(store.state.waterPraise == 4)
+        // The cap notice is still the standing state underneath; the view gives
+        // the slot to the praise only while it is up.
+        #expect(store.state.showsDailyWaterCapNotice(now: Self.fixedNow))
+        // And the ring runs here too. Past the allowance is exactly when someone
+        // is hammering the button, so it is the one state the countdown is most
+        // needed in - a ring that went quiet here would go quiet when it matters
+        // most.
+        #expect(store.state.waterCooldownEndsAt
+            == Self.fixedNow.addingTimeInterval(WaterLogCooldown.interval))
+
+        // Drain the window so no effect is left in flight, and confirm the cap
+        // notice is what the slot falls back to.
+        await clock.advance(by: .seconds(WaterLogCooldown.interval))
+        await store.receive(\.waterCooldownFinished)
+        #expect(store.state.waterPraise == nil)
+        #expect(store.state.showsDailyWaterCapNotice(now: Self.fixedNow))
+    }
+
     /// The canonical `water_logged` payload for a log made on `activeTank()` —
     /// tank #1, a goldfish, started a day before `fixedNow` (so Day 2), with
     /// exactly one log recorded today.
@@ -1400,6 +1715,11 @@ struct TankFeatureTests {
         await clock.advance(by: StageTransition.duration)
         await store.receive(\.simulation.stageTransitionFinished)
         #expect(store.state.simulation.activeStageTransition == nil)
+
+        // The counted log also raised the water praise, whose clear rides the
+        // same injected clock. Advance past its window so no effect is left in
+        // flight; the expiry itself is asserted in `waterPraiseClearsAfterCooldown`.
+        await clock.advance(by: .seconds(WaterLogCooldown.interval))
     }
 
     // MARK: - Pill taps

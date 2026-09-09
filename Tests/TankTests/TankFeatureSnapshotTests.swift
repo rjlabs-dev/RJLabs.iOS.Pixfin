@@ -271,6 +271,65 @@ struct TankFeatureSnapshotTests {
         }
     }
 
+    /// The ten seconds after a log: the quick-add button in its waiting state -
+    /// grey fill, countdown ring on its edge - with the congratulation in the
+    /// notice slot under the water bar.
+    ///
+    /// This state had no baseline at all through three rounds of device-found
+    /// visual defects (a ring dimmed to invisibility by `.disabled`, an edge
+    /// trace too thin to read, a fill that never reset), which is the argument
+    /// for having one.
+    ///
+    /// What it can and cannot catch is worth stating. It pins the fill, the
+    /// ring's presence and weight, the praise copy and the layout around them.
+    /// It cannot catch the failure that actually shipped twice - a state stuck
+    /// ON - because a still frame of a stuck button and a still frame of a
+    /// working one are the same image. That belongs to the reducer tests, which
+    /// assert the window closes.
+    ///
+    /// The praise takes the slot from the cap notice while it is up, so this
+    /// renders on an uncapped tank to keep the two cases apart: the cap-notice
+    /// baseline above is the standing state, this is the transient one.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotActiveStateCoolingDown(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                let height: CGFloat = device.width > 500 ? 1366 : 844
+                let tank = Self.activeTank()
+                // Position 3, so the copy is the variant that praises the habit
+                // and claims no tank progress - the one a burst tapper sees.
+                let store = Self.store(
+                    currentTank: tank,
+                    waterPraise: 3,
+                    isCoolingDown: true
+                )
+                let view = ActiveTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    now: Self.fixedNow,
+                    minContentHeight: height
+                ) {
+                    ScenePlaceholder()
+                }
+                .frame(width: device.width)
+                .background(.background)
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .fixed(width: device.width, height: height),
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "active-cooling-down-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
     /// Completed state — matured creature, celebration header, glass stats grid,
     /// and the "Start a new tank" / share CTAs, full-bleed like the active
     /// screen. Rendered with `reduceMotion: true` so the header entrance is
@@ -415,7 +474,13 @@ extension TankFeatureSnapshotTests {
         /// Colour morphs the tank's species offers. Empty by default, so every
         /// pre-existing baseline keeps the bottom row it was recorded with -
         /// the button has its own variant below.
-        morphOffers: [CreatureVariant] = []
+        morphOffers: [CreatureVariant] = [],
+        /// Today's log position a congratulation is owed to, and whether the
+        /// quick-add button is inside its ten-second window. Both nil/false by
+        /// default, so every pre-existing baseline keeps the ready button and
+        /// the empty notice slot it was recorded with.
+        waterPraise: Int? = nil,
+        isCoolingDown: Bool = false
     ) -> StoreOf<TankFeature> {
         // Water lives in the lifetime log; seed it so the water bar renders at
         // `waterLogCount`/budget. Logs dated after the tank's start so they count
@@ -460,6 +525,14 @@ extension TankFeatureSnapshotTests {
         state.reduceMotion = reduceMotion
         state.reduce(canReadSteps: canReadSteps)
         state.morphOffers = morphOffers
+        state.waterPraise = waterPraise
+        // Deliberately in the PAST relative to the real clock a baseline is
+        // recorded on, so `CooldownSchedule` yields one static frame at zero
+        // progress: the ring renders as its bare track and the image is
+        // reproducible. The waiting *state* - the grey fill, the swapped
+        // accessibility label - reads off this being non-nil rather than off the
+        // clock, which is exactly the split that image is here to pin.
+        state.waterCooldownEndsAt = isCoolingDown ? fixedNow : nil
         return withDependencies {
             $0.date.now = fixedNow
             $0.continuousClock = ImmediateClock()

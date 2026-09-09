@@ -17,6 +17,16 @@ public struct WaterLogFeature {
         var todaysEntries: [HydrationEntry]
         var isLoading: Bool
         var errorAlert: ErrorAlert.State
+        /// When the most recent water log was made, for the ten-second
+        /// `WaterLogCooldown`.
+        ///
+        /// Tracked here rather than read off `todaysEntries`, because a sheet
+        /// log is persisted at `entryDate` - the moment the sheet was *opened* -
+        /// so every entry made in one sitting carries the same timestamp and
+        /// the elapsed time between two of them reads as zero. Seeded from
+        /// today's entries on load, so a log made at the FAB moments before the
+        /// sheet was opened still counts against the next tap here.
+        var lastLoggedAt: Date?
         @Presents var reminders: WaterRemindersFeature.State?
 
         public init(entryDate: Date = Date()) {
@@ -24,9 +34,24 @@ public struct WaterLogFeature {
             self.todaysEntries = []
             self.isLoading = false
             self.errorAlert = ErrorAlert.State()
+            self.cooldownEndsAt = nil
         }
 
         var todaysCount: Int { todaysEntries.count }
+
+        /// When the ten-second `WaterLogCooldown` runs out, or `nil` when the
+        /// button is ready. Drives the countdown ring and the waiting fill.
+        ///
+        /// **Stored and cleared by the reducer, deliberately not derived.** It
+        /// was computed from `lastLoggedAt` at first, with the ring's
+        /// terminating `CooldownSchedule` expected to run it to zero and stop.
+        /// On device it stopped a frame short: `remaining` froze a hair above
+        /// zero, so the button stayed grey and inert for as long as the sheet
+        /// was open. Anything a control's *state* depends on has to be cleared
+        /// by something that definitely runs - a reducer effect - never by the
+        /// last frame of an animation clock. The clock now supplies only the
+        /// arc's progress, which can freeze harmlessly.
+        var cooldownEndsAt: Date?
     }
 
     public enum Action: BindableAction, Sendable {
@@ -37,6 +62,9 @@ public struct WaterLogFeature {
         case loadComplete(Result<[HydrationEntry], Error>)
         case logTapped
         case logComplete(Result<HydrationEntry, Error>)
+        /// The ten-second window a log opened has closed: the button is live
+        /// again and the congratulation is owed no longer.
+        case cooldownFinished
         case deleteSwiped(UUID)
         case deleteComplete(Result<UUID, Error>)
         /// The screen behind a sheet is showing again, so it announces itself.
@@ -60,6 +88,24 @@ public struct WaterLogFeature {
     }
 
     @Dependency(\.hydrationRepository) var hydrationRepository
+    @Dependency(\.date.now) var now
+    @Dependency(\.continuousClock) var clock
+
+    /// Closes the cooldown window after `seconds`.
+    ///
+    /// `cancelInFlight` so back-to-back logs restart the window rather than
+    /// letting the first one's timer cut the second one short.
+    private func cooldownTimer(seconds: TimeInterval) -> Effect<Action> {
+        .run { [clock] send in
+            try await clock.sleep(for: .seconds(seconds))
+            await send(.cooldownFinished)
+        }
+        .cancellable(id: CancelID.cooldown, cancelInFlight: true)
+    }
+
+    private enum CancelID: Hashable {
+        case cooldown
+    }
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -82,7 +128,28 @@ public struct WaterLogFeature {
             case .loadComplete(.success(let entries)):
                 state.isLoading = false
                 state.todaysEntries = entries
-                return .none
+                // The latest entry, not the last element: the lifetime slice is
+                // appended to by three surfaces and merged by CloudKit, so array
+                // order is not a guarantee about time.
+                //
+                // Folded into whatever is already there rather than replacing
+                // it, so a reload can only move the cooldown forward. The
+                // delete-failure path re-dispatches `.onLoad` to revert its
+                // optimistic remove, and a sheet entry carries `entryDate` -
+                // older than a log made from this sheet moments ago - so a plain
+                // assignment would let a failed swipe reopen the gate.
+                state.lastLoggedAt = [state.lastLoggedAt, entries.map(\.loggedAt).max()]
+                    .compactMap { $0 }
+                    .max()
+                // A log made at the tank's FAB moments before this sheet opened
+                // still has a window running, and the button has to show it -
+                // otherwise it looks ready and then silently refuses the tap.
+                guard let remaining = WaterLogCooldown.remaining(
+                    after: state.lastLoggedAt,
+                    now: now
+                ) else { return .none }
+                state.cooldownEndsAt = now.addingTimeInterval(remaining)
+                return cooldownTimer(seconds: remaining)
 
             case .loadComplete(.failure):
                 state.isLoading = false
@@ -93,6 +160,13 @@ public struct WaterLogFeature {
 
             case .logTapped:
                 guard !state.isLoading else { return .none }
+                // Two drinks cannot be ten seconds apart, so this tap records
+                // nothing - and does so silently, for the reason the tank's own
+                // guard records: a refused tap that still paid out in some other
+                // currency is the same slot machine with a different token.
+                guard WaterLogCooldown.remaining(after: state.lastLoggedAt, now: now) == nil else {
+                    return .none
+                }
                 state.isLoading = true
                 return .run { [hydrationRepository, entryDate = state.entryDate] send in
                     await send(.logComplete(Result {
@@ -103,7 +177,18 @@ public struct WaterLogFeature {
             case .logComplete(.success(let entry)):
                 state.isLoading = false
                 state.todaysEntries.append(entry)
-                return .send(.delegate(.logged(entry)))
+                // The real clock, not `entry.loggedAt`: the entry carries
+                // `entryDate`, which is when the sheet opened.
+                state.lastLoggedAt = now
+                state.cooldownEndsAt = now.addingTimeInterval(WaterLogCooldown.interval)
+                return .merge(
+                    .send(.delegate(.logged(entry))),
+                    cooldownTimer(seconds: WaterLogCooldown.interval)
+                )
+
+            case .cooldownFinished:
+                state.cooldownEndsAt = nil
+                return .none
 
             case .logComplete(.failure):
                 state.isLoading = false
@@ -360,31 +445,76 @@ struct WaterLogContent: View {
                 .font(.title2.weight(.semibold))
                 .multilineTextAlignment(.center)
 
-            Button {
-                store.send(.logTapped)
-            } label: {
-                // Keep a stable Text label (hidden, not removed, while loading) with the spinner
-                // overlaid on top. A conditional ProgressView/Text label exposes no id-bearing
-                // button element to XCUITest and goes nameless for VoiceOver mid-load; an
-                // always-present label avoids both.
-                Text("WaterLog.LogButton", bundle: .module)
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .opacity(store.isLoading ? 0 : 1)
-                    .overlay {
-                        if store.isLoading {
-                            ProgressView()
+            // The same ten-second guard the tank's FAB carries, drawn the same
+            // way. Without it this button simply stops working for ten seconds
+            // with nothing on screen to say why, which is precisely the "looks
+            // broken" the countdown exists to remove - and leaving it here would
+            // just move the mashing to the sheet.
+            CooldownTimeline(endsAt: store.cooldownEndsAt) { remaining in
+                // From STATE, never from `remaining`. The animation clock can
+                // stop a frame short of zero and freeze the flag on, which left
+                // the button grey and inert for the life of the sheet; the
+                // reducer's timer definitely clears this. `remaining` is only
+                // ever the arc's progress, where a frozen frame is harmless.
+                let isCoolingDown = store.cooldownEndsAt != nil
+                VStack(spacing: 12) {
+                    Button {
+                        store.send(.logTapped)
+                    } label: {
+                        // Keep a stable Text label (hidden, not removed, while loading) with the
+                        // spinner overlaid on top. A conditional ProgressView/Text label exposes no
+                        // id-bearing button element to XCUITest and goes nameless for VoiceOver
+                        // mid-load; an always-present label avoids both.
+                        Text("WaterLog.LogButton", bundle: .module)
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .opacity(store.isLoading ? 0 : 1)
+                            .overlay {
+                                if store.isLoading {
+                                    ProgressView()
+                                }
+                            }
+                    }
+                    // Prominent Liquid Glass CTA (iOS 26) — matches the Tank tab's
+                    // "Log water" button; the glass equivalent of `.borderedProminent`,
+                    // keeping the accent-blue fill while reading as glass.
+                    .glassProminentButtonStyle()
+                    .controlSize(.large)
+                    // The style fills from the tint, so this IS the button's
+                    // background: grey while it waits, accent when it is ready.
+                    .tint(isCoolingDown ? Color.secondary : Color.accentColor)
+                    .disabled(store.isLoading)
+                    // A circle, not a trace of the capsule's edge. The edge
+                    // version was tried and is barely legible: a 3pt arc spread
+                    // around a 350pt outline moves a few points a second, which
+                    // reads as a static hairline rather than as a countdown. A
+                    // small circle covers the same ten seconds in 60pt of
+                    // circumference, so the sweep is actually visible. White
+                    // because it sits ON the fill and has to carry against both
+                    // the accent and the grey.
+                    .overlay(alignment: .leading) {
+                        if isCoolingDown {
+                            CooldownBorder(
+                                progress: remaining / WaterLogCooldown.interval,
+                                lineWidth: 3,
+                                tint: .white
+                            )
+                            .frame(width: 22, height: 22)
+                            .padding(.leading, 18)
                         }
                     }
+                    // Deliberately NOT gated on `isCoolingDown`: `remaining` comes
+                    // from an animation schedule, and one that stops a frame early
+                    // leaves the control inert forever. The reducer's guard reads
+                    // timestamps and cannot get stuck.
+                    .accessibilityIdentifier(AccessibilityID.WaterLog.logButton)
+
+                    if isCoolingDown {
+                        WaterPraiseLine(position: store.todaysCount)
+                    }
+                }
+                .padding(.horizontal, 24)
             }
-            // Prominent Liquid Glass CTA (iOS 26) — matches the Tank tab's
-            // "Log water" button; the glass equivalent of `.borderedProminent`,
-            // keeping the accent-blue fill while reading as glass.
-            .glassProminentButtonStyle()
-            .controlSize(.large)
-            .disabled(store.isLoading)
-            .accessibilityIdentifier(AccessibilityID.WaterLog.logButton)
-            .padding(.horizontal, 24)
         }
         .padding(.vertical, 28)
         .frame(maxWidth: .infinity)

@@ -59,6 +59,16 @@ struct WaterLogFeatureSnapshotTests {
         case withTwoEntries
         case loading
         case errorAlert
+        /// The ten seconds after a log: the Log button in its waiting state -
+        /// grey fill, white countdown ring leading the label - with the
+        /// congratulation beneath it.
+        ///
+        /// This state had no baseline through three rounds of device-found
+        /// visual defects, which is the argument for having one. What it cannot
+        /// catch is the failure that actually shipped - a state stuck ON - since
+        /// a still frame of a stuck button and one of a working button are the
+        /// same image; the reducer tests own that.
+        case coolingDown
 
         var state: WaterLogFeature.State {
             var state = WaterLogFeature.State()
@@ -72,6 +82,19 @@ struct WaterLogFeatureSnapshotTests {
                 ]
             case .loading:
                 state.isLoading = true
+            case .coolingDown:
+                state.todaysEntries = [
+                    HydrationEntry(id: Self.id1, loggedAt: Self.morning),
+                    HydrationEntry(id: Self.id2, loggedAt: Self.noon),
+                ]
+                state.lastLoggedAt = Self.noon
+                // Deliberately in the PAST relative to the real clock a baseline
+                // is recorded on, so `CooldownSchedule` yields one static frame
+                // at zero progress: the ring renders as its bare track and the
+                // image is reproducible. The waiting *state* - the grey fill,
+                // the praise line - reads off this being non-nil rather than off
+                // the clock, which is the split the image is here to pin.
+                state.cooldownEndsAt = Self.noon
             case .errorAlert:
                 state.errorAlert.alert = AlertState {
                     WaterLogFeature.errorTitle

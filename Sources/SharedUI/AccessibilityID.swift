@@ -199,6 +199,10 @@ public enum AccessibilityID {
         /// day's progression cap is reached. Non-interactive - a test asserts
         /// its existence, never taps it.
         public static let dailyWaterCapNotice = "tank.daily-water-cap-notice"
+        /// The congratulation under the water bar, on screen for the ten seconds
+        /// after a log that counted. Shares its slot with the cap notice above
+        /// and never appears alongside it. Non-interactive.
+        public static let waterPraise = "tank.water-praise"
         /// The Stats quick-stat pill - a chart icon, no count - which opens the Stats
         /// sheet. Its name and value both still say "days" because it carried the
         /// days-active count until that number moved into the screen it opens; the id is

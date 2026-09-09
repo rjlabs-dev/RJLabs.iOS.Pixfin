@@ -129,6 +129,34 @@ public struct TankFeature {
         /// Backgrounding stops the ambient loops; returning resumes them.
         public var isForeground: Bool
 
+        /// The day's log position a congratulation is currently owed to, or
+        /// `nil` when none is showing.
+        ///
+        /// Raised by a log that COUNTED and cleared a `WaterLogCooldown.interval`
+        /// later, so the line is on screen for exactly as long as the button is
+        /// inert. That pairing is the whole design: the user who taps again
+        /// inside the cooldown lands on a message explaining why nothing
+        /// happened, and the refused tap itself pays out nothing - it neither
+        /// raises this nor extends it.
+        ///
+        /// Purely cosmetic. The cooldown derives from the hydration log's own
+        /// timestamps, so a lost or cancelled clear effect costs a lingering
+        /// line and never a wrong guard.
+        public var waterPraise: Int?
+
+        /// When the ten-second `WaterLogCooldown` raised by the last log runs
+        /// out, or `nil` when a log may be made now. Drives the quick-add
+        /// button's countdown ring and its disabled state.
+        ///
+        /// Display state, not the rule. The guard itself derives from the
+        /// hydration log's own newest timestamp, so it is right across a
+        /// relaunch, a restore, and a log made from the sheet or the wrist -
+        /// none of which this field would have seen. Raised on every log that
+        /// PERSISTED, including one past the daily allowance, because the button
+        /// is inert either way and must say so either way; `waterPraise` above
+        /// is the half that defers to the cap notice.
+        public var waterCooldownEndsAt: Date?
+
         /// Whether the tank scene is actually on screen and drawing. Both halves
         /// are needed and neither implies the other: backgrounding the app does
         /// not fire the view's `onDisappear`, so `isSceneVisible` stays true with
@@ -243,6 +271,8 @@ public struct TankFeature {
             self.canReadSteps = true
             self.isSceneVisible = false
             self.isForeground = true
+            self.waterPraise = nil
+            self.waterCooldownEndsAt = nil
             self.audioJourneyID = nil
             self.ambientAudioSequence = 0
             self.morphOffers = []
@@ -532,6 +562,9 @@ public struct TankFeature {
 
         // Effect results
         case waterLogResult(Result<WaterLogOutcome, Error>)
+        /// The ten-second window a log opened has closed: the button is live
+        /// again and the congratulation, if there was one, is owed no longer.
+        case waterCooldownFinished
         case milestoneScheduleResult(Result<Void, Error>)
         /// Per-day breakdown for a just-archived tank, computed off the main
         /// thread (per-day steps need a HealthKit query). Patches the matching
@@ -611,6 +644,7 @@ public struct TankFeature {
     @Dependency(\.ambientAudioService)   var ambientAudioService
     @Dependency(\.soundEffectService)    var soundEffectService
     @Dependency(\.date.now)              var now
+    @Dependency(\.continuousClock)       var clock
     @Dependency(\.uuid)                  var uuid
 
     // MARK: Body
@@ -809,6 +843,17 @@ extension TankFeature {
                 let tank = state.currentTank,
                 !tank.isCompleted
             else { return .none }
+            // Two drinks cannot be ten seconds apart, so this tap records
+            // nothing. Deliberately silent: no log, no haptic, no number moving,
+            // no message. A rejected tap that still paid out in some other
+            // currency would be the same slot machine with a different token,
+            // and the payout is what trained the burst tapping in the first
+            // place. The praise line raised by the log that *did* count is
+            // already on screen for exactly this window, so the user is not left
+            // with an unexplained dead button.
+            guard WaterLogCooldown.allows(state.progression.hydrationLog, now: now) else {
+                return .none
+            }
             return .run { [hydrationRepository, now] send in
                 await send(.waterLogResult(
                     Result { WaterLogOutcome(
@@ -822,8 +867,14 @@ extension TankFeature {
             state.recordActivityToday(now: now)
             return .merge(
                 .send(.progression(.waterLogged(outcome.entry))),
-                .send(.delegate(.waterLogged(outcome.entry)))
+                .send(.delegate(.waterLogged(outcome.entry))),
+                beginWaterCooldown(&state)
             )
+
+        case .waterCooldownFinished:
+            state.waterPraise = nil
+            state.waterCooldownEndsAt = nil
+            return .none
 
         case .waterLogResult(.failure):
             return .send(.errorAlert(.show(
@@ -846,7 +897,14 @@ extension TankFeature {
             state.recordActivityToday(now: now)
             return .merge(
                 .send(.progression(.waterLogged(entry))),
-                .send(.delegate(.waterLogged(entry)))
+                .send(.delegate(.waterLogged(entry))),
+                // Raised for a sheet log too. The line renders under the water
+                // bar, which the sheet covers, so it is not seen until the sheet
+                // is dismissed - by which time it may already have expired. That
+                // is the right way round: the praise belongs to the tank screen,
+                // and re-raising it on dismissal would congratulate a log made
+                // minutes ago.
+                beginWaterCooldown(&state)
             )
 
         case .waterLog(.presented(.delegate(.dismissed))):
@@ -1639,6 +1697,13 @@ extension TankFeature {
         case let .waterLogResult(.success(outcome)):
             return waterLoggedCommands(state: state, source: outcome.source)
 
+        // The tap the cooldown refused. It reads the same predicate the
+        // reducer's own guard does, against the same state: this closure runs
+        // ahead of the base reducer, so the hydration log it sees is the one the
+        // guard saw, and the two can only ever agree.
+        case let .quickAddWaterTapped(source):
+            return waterLogThrottledCommands(state: state, source: source)
+
         case .waterLog(.presented(.delegate(.logged))):
             return waterLoggedCommands(state: state, source: .sheet)
 
@@ -1988,6 +2053,94 @@ extension TankFeature {
                 .countedTowardTank: .bool(
                     state.progression.todayWaterCapState(now: now)?.countedTowardTank ?? true
                 ),
+            ]
+        ))]
+    }
+
+    /// Opens the ten-second window a persisted log raises, and returns the
+    /// effect that closes it.
+    ///
+    /// Two things happen here and they are gated differently, which is the whole
+    /// point of doing them together.
+    ///
+    /// **The cooldown is unconditional.** Any log that persisted makes the
+    /// button inert for ten seconds, so the button must say so for ten seconds -
+    /// including a log past the daily allowance, which is exactly when a burst
+    /// tapper is hammering it. A ring that appeared only below the cap would go
+    /// silent in the one state it is most needed.
+    ///
+    /// **So is the congratulation**, and that took a correction. It was raised
+    /// only below the daily allowance at first, so that the standing cap notice
+    /// - which shares its slot - kept the sentence past four. On a device that
+    /// meant a tester who had already met the allowance never saw a
+    /// congratulation at all, and it is the wrong rule besides: the cap is about
+    /// the **tank**, so a log past it still grew no creature but was still a
+    /// glass of water the person drank. This app never tells anyone how much to
+    /// drink, so it does not withhold the acknowledgement either.
+    ///
+    /// The two share one slot and the praise takes it for its ten seconds, after
+    /// which the cap notice comes back. The copy is what keeps that honest: past
+    /// the allowance the position lands on the variant that praises the habit
+    /// and claims no tank progress, so nothing on screen ever suggests a log
+    /// grew a creature it did not grow.
+    ///
+    /// Position is today's raw count, which is also what the "Today" pill shows,
+    /// so the line agrees with the number the user is looking at. Below the
+    /// allowance raw and credited are the same number anyway.
+    ///
+    /// `cancelInFlight` so back-to-back logs restart the window rather than
+    /// letting the first log's timer cut the second one's short.
+    private func beginWaterCooldown(_ state: inout State) -> Effect<Action> {
+        state.waterCooldownEndsAt = now.addingTimeInterval(WaterLogCooldown.interval)
+        // Floored at 1: the count is read after the repository persisted, so it
+        // is never really 0 - but a stub that returns an entry without writing
+        // it through would hand the view a "0th glass".
+        state.waterPraise = max(1, state.todayWaterLogCount(now: now))
+        return .run { [clock] send in
+            try await clock.sleep(for: .seconds(WaterLogCooldown.interval))
+            await send(.waterCooldownFinished)
+        }
+        .cancellable(id: CancelID.waterCooldown, cancelInFlight: true)
+    }
+
+    private enum CancelID: Hashable {
+        case waterCooldown
+    }
+
+    /// The tap that recorded nothing because it landed inside the ten-second
+    /// cooldown - a burst tap rather than a drink.
+    ///
+    /// It carries the same tank identity as `waterLoggedCommands` so the refused
+    /// taps sit alongside the real logs for the same tank, and `source` so a
+    /// masher moving between the FAB, the sheet and the wrist is visible as a
+    /// move rather than as the problem disappearing.
+    ///
+    /// Both guards below mirror the reducer's, in order, so this can never
+    /// report a throttle for a tap that was actually dropped for another reason:
+    /// a tap with no tank, or on a completed one, is a plain no-op and emits
+    /// nothing at all.
+    private static func waterLogThrottledCommands(
+        state: State,
+        source: WaterLogSource
+    ) -> [AnalyticsCommand] {
+        @Dependency(\.date.now) var now
+        guard
+            let tank = state.currentTank,
+            !tank.isCompleted,
+            !WaterLogCooldown.allows(state.progression.hydrationLog, now: now)
+        else { return [] }
+        return [.track(.init(
+            id: .waterLogThrottled,
+            properties: [
+                .source:      .string(source.rawValue),
+                .tankId:      .string(tank.id.uuidString),
+                .tankOrdinal: .int(tank.tankOrdinal),
+                .speciesId:   .string(tank.companionSpecies.id),
+                .dayNumber:   .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)),
+                // Excludes this tap, because nothing was persisted - which is
+                // the point. Read beside `water_logged`'s own `today_count` it
+                // says how far into the day the burst landed.
+                .todayCount:  .int(state.todayWaterLogCount(now: now)),
             ]
         ))]
     }
@@ -2529,7 +2682,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
                     }
                 }
                 Spacer()
-                QuickAddWaterButton {
+                QuickAddWaterButton(cooldownEndsAt: store.waterCooldownEndsAt) {
                     store.send(.quickAddWaterTapped(.tankFab))
                 }
                 .accessibilityIdentifier(AccessibilityID.Tank.quickAddWater)
@@ -2822,9 +2975,17 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 backdropIsBright: backdropIsBright
             )
             // Directly under the bar it explains, on the steps notice's
-            // precedent below. Only ever on screen once the day's allowance is
-            // already met, so the bar never carries an unmet target.
-            if store.state.showsDailyWaterCapNotice(now: now) {
+            // precedent below. One slot, two states, never both.
+            //
+            // The praise is the transient one - up for the ten seconds the
+            // quick-add button is inert - and it takes the slot while it is
+            // there, because it belongs to the tap that just happened. The cap
+            // notice is the standing sentence underneath it: only ever on screen
+            // once the day's allowance is met, so the bar never carries an unmet
+            // target, and back the moment the praise clears.
+            if let position = store.waterPraise {
+                WaterPraiseLine(position: position)
+            } else if store.state.showsDailyWaterCapNotice(now: now) {
                 DailyWaterCapNoticeView(creatureName: tank.companionName)
             }
             StepsBarView(

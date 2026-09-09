@@ -49,6 +49,14 @@ public struct WatchAppFeature {
         /// comes back, which is the natural retry point for a request that went
         /// out while the phone was unreachable.
         var requestedSpriteKey: String?
+        /// When the wrist last sent a log, for the ten-second
+        /// `WaterLogCooldown`.
+        ///
+        /// The watch holds no hydration log - the phone owns it - so the guard
+        /// is kept here against the wrist's own taps rather than derived. That
+        /// is enough, because the two surfaces cannot be mashed at once, and the
+        /// phone applies its own guard to whatever does arrive.
+        var lastLogSentAt: Date?
 
         public init(
             snapshot: WatchTankSnapshot = .empty,
@@ -64,11 +72,24 @@ public struct WatchAppFeature {
             self.hasReportedGlance = hasReportedGlance
             self.cachedSpriteKey = cachedSpriteKey
             self.requestedSpriteKey = requestedSpriteKey
+            self.lastLogSentAt = nil
+            self.cooldownEndsAt = nil
         }
 
         /// Today's water count as shown on the wrist: the phone's authoritative
         /// count plus any optimistic taps awaiting reconciliation.
         var todayWaterCount: Int { snapshot.todayWaterCount + pendingLogs }
+
+        /// When the ten-second `WaterLogCooldown` runs out, or `nil` when the
+        /// button is ready. Drives the countdown ring and the waiting fill.
+        ///
+        /// **Stored and cleared by the reducer, deliberately not derived from
+        /// `lastLogSentAt`.** The first cut let the ring's terminating
+        /// `CooldownSchedule` run the value to zero and stop; on device it
+        /// stopped a frame short, froze a hair above zero, and left the button
+        /// grey and inert indefinitely. Anything a control's *state* depends on
+        /// has to be cleared by something that definitely runs.
+        var cooldownEndsAt: Date?
     }
 
     public enum Action: Sendable {
@@ -80,6 +101,9 @@ public struct WatchAppFeature {
         case watchEvent(WatchSyncEvent)
         case logTapped
         case logDelivered(WatchLogDelivery)
+        /// The ten-second window a log opened has closed: the button is live
+        /// again and the congratulation is owed no longer.
+        case cooldownFinished
         /// The wrist has state to draw. Dispatched once per launch, by whichever
         /// snapshot the wrist adopts first, and observed only by analytics.
         ///
@@ -102,8 +126,10 @@ public struct WatchAppFeature {
 
     @Dependency(\.watchSyncService) var watchSyncService
     @Dependency(\.hapticsService) var hapticsService
+    @Dependency(\.date.now) var now
+    @Dependency(\.continuousClock) var clock
 
-    private enum CancelID { case events }
+    private enum CancelID { case events, cooldown }
 
     /// Ask the phone for the sprite the current snapshot calls for, when the
     /// cache doesn't hold it and it hasn't already been asked for.
@@ -213,16 +239,47 @@ public struct WatchAppFeature {
                 // fire a no-op round trip or bump an optimistic count that
                 // could never reconcile.
                 guard state.snapshot.canLogWater else { return .none }
+                // Two drinks cannot be ten seconds apart, so this tap sends
+                // nothing - and, critically, bumps nothing. The optimistic count
+                // below is the wrist's payout, and a refused tap that still
+                // moved it would be the very reinforcement the cooldown exists
+                // to remove: the phone would decline the log while the watch
+                // showed it landing, and no snapshot would ever arrive to
+                // correct the phantom, because nothing on the phone changed.
+                //
+                // It also spares the transport. Every tap here fires its own
+                // `sendLogWater`, and a wrist out of range queues each one: one
+                // device sent 655 queued transfers across eleven minutes of
+                // mashing, of which seven ever reached the phone.
+                guard WaterLogCooldown.remaining(after: state.lastLogSentAt, now: now) == nil else {
+                    return .none
+                }
+                state.lastLogSentAt = now
+                state.cooldownEndsAt = now.addingTimeInterval(WaterLogCooldown.interval)
                 // Optimistic: bump the wrist count now; the phone's reconciling
                 // snapshot clears `pendingLogs` once it lands. Every tap fires
                 // its own send, so rapid logging isn't blocked.
                 state.pendingLogs += 1
-                return .run { [watchSyncService] send in
-                    await send(.logDelivered(watchSyncService.sendLogWater()))
-                }
+                return .merge(
+                    .run { [watchSyncService] send in
+                        await send(.logDelivered(watchSyncService.sendLogWater()))
+                    },
+                    // `cancelInFlight` so back-to-back logs restart the window
+                    // rather than letting the first one's timer cut the second
+                    // one short.
+                    .run { [clock] send in
+                        try await clock.sleep(for: .seconds(WaterLogCooldown.interval))
+                        await send(.cooldownFinished)
+                    }
+                    .cancellable(id: CancelID.cooldown, cancelInFlight: true)
+                )
 
             case let .logDelivered(delivery):
                 state.lastDelivery = delivery
+                return .none
+
+            case .cooldownFinished:
+                state.cooldownEndsAt = nil
                 return .none
 
             case .glanceRendered:

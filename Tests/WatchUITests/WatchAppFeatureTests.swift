@@ -24,13 +24,24 @@ struct WatchAppFeatureTests {
         } withDependencies: {
             $0.watchSyncService = sync
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.date.now = Self.now
+            // Immediate, so the cooldown window opens and closes inside this
+            // test rather than leaving a ten-second effect in flight.
+            $0.continuousClock = ImmediateClock()
         }
 
         await store.send(.logTapped) {
+            $0.lastLogSentAt = Self.now
+            $0.cooldownEndsAt = Self.now.addingTimeInterval(WaterLogCooldown.interval)
             $0.pendingLogs = 1
         }
         await store.receive(\.logDelivered, .delivered) {
             $0.lastDelivery = .delivered
+        }
+        // Cleared by a reducer effect, never by the view's animation clock -
+        // that distinction is the whole fix for a button that stayed inert.
+        await store.receive(\.cooldownFinished) {
+            $0.cooldownEndsAt = nil
         }
 
         await store.finish()
@@ -54,13 +65,24 @@ struct WatchAppFeatureTests {
         } withDependencies: {
             $0.watchSyncService = QueuingWatchSyncService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.date.now = Self.now
+            // Immediate, so the cooldown window opens and closes inside this
+            // test rather than leaving a ten-second effect in flight.
+            $0.continuousClock = ImmediateClock()
         }
 
         await store.send(.logTapped) {
+            $0.lastLogSentAt = Self.now
+            $0.cooldownEndsAt = Self.now.addingTimeInterval(WaterLogCooldown.interval)
             $0.pendingLogs = 1
         }
         await store.receive(\.logDelivered, .queued) {
             $0.lastDelivery = .queued
+        }
+        // Cleared by a reducer effect, never by the view's animation clock -
+        // that distinction is the whole fix for a button that stayed inert.
+        await store.receive(\.cooldownFinished) {
+            $0.cooldownEndsAt = nil
         }
 
         await store.finish()
@@ -70,8 +92,15 @@ struct WatchAppFeatureTests {
         ])
     }
 
-    @Test("logTapped twice: each tap sends and the optimistic count stacks")
-    func rapidLogsEachSend() async {
+    /// The wrist used to let every tap through and stack the optimistic count,
+    /// which is what the cooldown removes. It matters most here: the watch's
+    /// bump is its payout, and a refused tap that still moved it would leave a
+    /// phantom nothing could correct - the phone declines the log, so no
+    /// snapshot is pushed and no reconciliation ever arrives. It also spared the
+    /// transport, since every tap fires its own `sendLogWater` and a wrist out
+    /// of range queues each one.
+    @Test("a second tap inside the cooldown sends nothing and does not bump the wrist count")
+    func rapidSecondTapIsRefused() async {
         let sync = RecordingWatchSyncService()
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
@@ -81,26 +110,82 @@ struct WatchAppFeatureTests {
         } withDependencies: {
             $0.watchSyncService = sync
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.date.now = Self.now
+            $0.continuousClock = ImmediateClock()
         }
-
-        // The two taps spawn concurrent log effects whose `.logDelivered`
-        // completions interleave non-deterministically, so assert the
-        // resulting behaviour rather than the intermediate ordering.
         store.exhaustivity = .off
 
         await store.send(.logTapped)
         await store.send(.logTapped)
         await store.finish()
 
-        #expect(sync.calls == [.sendLogWater, .sendLogWater])
-        // Both optimistic taps stacked; no snapshot arrived to reconcile them.
-        #expect(store.state.todayWaterCount == 2)
-        // Each delivery is tracked; both delivered (completion order isn't significant).
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .watchLogDelivered, properties: [.outcome: .string("delivered")])),
+        #expect(sync.calls == [.sendLogWater])
+        #expect(store.state.todayWaterCount == 1)
+        #expect(await recorder.commands == [
             .track(.init(id: .watchLogDelivered, properties: [.outcome: .string("delivered")])),
         ])
+    }
+
+    /// `cancelInFlight` on the window's timer. Two taps seven seconds apart must
+    /// leave the button waiting until ten seconds after the SECOND one -
+    /// without it the first tap's timer closes the window three seconds early,
+    /// so the ring clears while the reducer's guard is still refusing.
+    @Test("a second log restarts the window rather than inheriting the first one's timer")
+    func secondLogRestartsTheWindow() async {
+        let clock = TestClock()
+        let store = TestStore(
+            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 0, at: 100))
+        ) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.watchSyncService = RecordingWatchSyncService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+            $0.date.now = Self.now
+            $0.continuousClock = clock
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.logTapped)
+        #expect(store.state.cooldownEndsAt == Self.now.addingTimeInterval(10))
+
+        await clock.advance(by: .seconds(7))
+        store.dependencies.date.now = Self.now.addingTimeInterval(7)
+        await store.send(.logTapped)
+        #expect(store.state.cooldownEndsAt == Self.now.addingTimeInterval(17))
+
+        // The first tap's timer would have fired here. It was cancelled, so the
+        // window is still open.
+        await clock.advance(by: .seconds(3))
+        #expect(store.state.cooldownEndsAt != nil)
+
+        await clock.advance(by: .seconds(7))
+        #expect(store.state.cooldownEndsAt == nil)
+    }
+
+    @Test("a tap once the cooldown has elapsed sends again")
+    func tapAfterCooldownSends() async {
+        let sync = RecordingWatchSyncService()
+        let store = TestStore(
+            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 0, at: 100))
+        ) {
+            WatchAppFeature()
+        } withDependencies: {
+            $0.watchSyncService = sync
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+            $0.date.now = Self.now
+            $0.continuousClock = ImmediateClock()
+        }
+        store.exhaustivity = .off
+
+        await store.send(.logTapped)
+        // The wrist's clock is a dependency, so a later tap is a later `now`
+        // rather than a wait.
+        store.dependencies.date.now = Self.now.addingTimeInterval(WaterLogCooldown.interval)
+        await store.send(.logTapped)
+        await store.finish()
+
+        #expect(sync.calls == [.sendLogWater, .sendLogWater])
+        #expect(store.state.todayWaterCount == 2)
     }
 
     @Test("logTapped with no tank: no-op — nothing sent, no optimistic bump")
@@ -562,6 +647,11 @@ extension WatchAppFeatureTests {
     /// so 0 logs → stage 0 and 4 logs → stage 1. `completed` sets `completedAt`.
     /// The `id` is constant across calls so the milestone check sees one
     /// continuous tank rather than a switch.
+    /// Fixed wrist clock for the ten-second `WaterLogCooldown`. Unrelated to
+    /// the `at:` seconds a snapshot is stamped with — that is the phone's
+    /// `generatedAt`, used for snapshot freshness, not for logging.
+    fileprivate static let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
+
     fileprivate static func tankSnapshot(
         logs: Int,
         completed: Bool = false,

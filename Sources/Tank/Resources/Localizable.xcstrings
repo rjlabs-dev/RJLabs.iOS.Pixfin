@@ -1501,6 +1501,66 @@
         }
       }
     },
+    "Tank.QuickAdd.Cooldown.Label": {
+      "comment": "VoiceOver label for the water quick-add button while its ten-second cooldown ring runs and the button is disabled. Replaces Tank.QuickAdd.Label in that state. The ring is decorative and hidden, so this is the only place the waiting state is said in words. Says the button is not ready yet, never that the user should stop drinking - the app makes no claim about how much a person should drink.",
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log water, just a moment"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasser eintragen, einen Moment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir vaso, un momento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un verre, un instant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi bicchiere, un momento"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar água, um momento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "水分を記録、少しお待ちください"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录饮水，请稍候"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記錄飲水，請稍候"
+          }
+        }
+      }
+    },
     "Tank.QuickAdd.Label": {
       "comment": "Primary CTA label - taps log a single water entry",
       "extractionState": "manual",
