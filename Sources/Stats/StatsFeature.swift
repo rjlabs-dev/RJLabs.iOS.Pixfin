@@ -163,7 +163,13 @@ public struct StatsFeature {
         case closeTapped
         case shareTapped
         case connectAppleHealthTapped
-        case unlockTapped(StatsCard)
+        /// Which premium card's Unlock CTA was tapped. It names the card on
+        /// `stats_unlock_tapped` AND becomes the paywall's `lockedStatsCard`, so
+        /// the tap and the presentation it opens report the same five tokens out
+        /// of one enum. `PaywallStatsCard` rather than a local type because
+        /// `Paywall` is a leaf that imports no feature target and so cannot be
+        /// handed this screen's own vocabulary.
+        case unlockTapped(PaywallStatsCard)
         case calendarPreviousMonthTapped
         case calendarNextMonthTapped
         /// The screen behind a sheet is showing again, so it announces itself.
@@ -183,26 +189,6 @@ public struct StatsFeature {
     @CasePathable
     public enum Delegate: Equatable, Sendable {
         case dismissed
-    }
-
-    /// Which premium card's Unlock CTA was tapped — drives the paywall's
-    /// analytics `card` parameter (the paywall presentation itself is the same).
-    public enum StatsCard: Equatable, Sendable {
-        case monthlyAverage
-        case activityCalendar
-        case personalBests
-        case stepsWater
-        case tankRecords
-
-        var analyticsValue: String {
-            switch self {
-            case .monthlyAverage:   return "monthly_average"
-            case .activityCalendar: return "activity_calendar"
-            case .personalBests:    return "personal_bests"
-            case .stepsWater:       return "steps_water"
-            case .tankRecords:      return "tank_records"
-            }
-        }
     }
 
     // MARK: Dependencies
@@ -456,8 +442,16 @@ public struct StatsFeature {
                 // via @Environment(\.openURL).
                 return .none
 
-            case .unlockTapped:
-                state.paywall = PaywallFeature.State(entryPoint: .statsCard)
+            case let .unlockTapped(card):
+                // The card rides the presentation, not just the tap: it is the gate,
+                // exactly as a locked biome is on the theme-picker route, so every
+                // `paywall_*` event from here can be split by which card sent the
+                // user. Without it the impression is a count of paywall views from
+                // "the Stats screen" and which of the five locked cards converts is
+                // unanswerable - `stats_unlock_tapped` names the card a moment
+                // earlier on a different event, and nothing can stitch the two
+                // together, because analytics runs with person profiles off.
+                state.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: card)
                 return .none
 
             case .calendarPreviousMonthTapped:
@@ -577,7 +571,7 @@ public struct StatsFeature {
             case let .unlockTapped(card):
                 return [.track(.init(
                     id: .statsUnlockTapped,
-                    properties: [.card: .string(card.analyticsValue)]
+                    properties: [.card: .string(card.rawValue)]
                 ))]
             default:
                 return []

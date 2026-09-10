@@ -513,6 +513,10 @@ public enum AnalyticsParameterId: String, Sendable {
     case widgetFamilies        = "widget_families"
     case feedbackMessageLength = "feedback_message_length"
     case outcome               = "outcome"
+    /// Which premium Stats card: the one whose Unlock CTA was tapped, and - on
+    /// every `paywall_*` event from that route - the card that gated the user.
+    /// Both are produced from `PaywallStatsCard`'s raw values, so the tap and
+    /// the presentation it opens can be joined rather than counted separately.
     case card                  = "card"
     /// A stable, closed-set failure identifier — NOT a message. This replaced an
     /// `error_message` carrying `localizedDescription`, which localized itself

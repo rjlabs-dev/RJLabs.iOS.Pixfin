@@ -228,10 +228,10 @@ struct PaywallFeatureTests {
     ///
     /// Both halves, on the one entry point that has both: the locked-biome cell
     /// is gated by a creature, and its biome is read off that creature rather
-    /// than passed beside it. A theme-only gate carries just the theme, and the
-    /// six that gate on nothing themed carry neither - every other test in this
-    /// suite leaves both nil and asserts an exact payload, which is what pins
-    /// that half.
+    /// than passed beside it. A theme-only gate carries just the theme, a locked
+    /// Stats card carries a `card` instead (below), and the rest carry none of
+    /// the three - every other test in this suite leaves all of them nil and
+    /// asserts an exact payload, which is what pins that half.
     @Test("a gated entry point carries the gate on the whole funnel")
     func lockedGateRidesTheFunnel() async {
         let recorder = RecordingAnalyticsProvider()
@@ -269,6 +269,88 @@ struct PaywallFeatureTests {
                 .entryPoint: .string("gallery_locked_biome"),
                 .theme:      .string("tropical-reef"),
                 .speciesId:  .string("octopus"),
+            ])),
+        ])
+    }
+
+    /// The one gate that is neither a biome nor a creature, on the one entry
+    /// point that has it.
+    ///
+    /// `stats_unlock_tapped` names the same card milliseconds earlier, on a
+    /// different event nothing can stitch to this presentation - analytics runs
+    /// with person profiles off - so without the card here the paywall's Stats
+    /// traffic is one undifferentiated count and which of the five locked cards
+    /// actually sells the subscription cannot be asked at all.
+    ///
+    /// Driven the length of the funnel rather than to the impression, because
+    /// the impression alone gives a count of views per card and no rate - the
+    /// same reason the biome gate is asserted past its own. That covers all four
+    /// events the paywall attributes itself; the fifth, `paywall_dismissed`, is
+    /// emitted by the presenting parent on a swipe and is pinned with a card in
+    /// `StatsFeatureTests.paywallDismissalRestoresScreenAttribution`.
+    ///
+    /// Both sides read the token out of `PaywallStatsCard`, which is what the
+    /// tap event reads too, so the two ends of that join cannot drift in
+    /// spelling. `revenue` and `currency` ride the purchase here because
+    /// `onLoad` landed the prices first, which makes this also the one place the
+    /// gate is asserted beside them.
+    @Test("a locked Stats card rides the whole funnel")
+    func lockedStatsCardRidesTheFunnel() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .statsCard,
+            lockedStatsCard: .monthlyAverage
+        )) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(
+                current: .notSubscribed,
+                purchase: .success(Self.trialEntitlement)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) { $0.didLoad = true }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = SubscriptionProductInfo.mocksByPlan
+            $0.priceLoadState = .loaded
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+        await store.send(.planSelected(.monthly)) { $0.selectedPlan = .monthly }
+        await store.send(.subscribeTapped) { $0.isLoading = true }
+        await store.receive(\.purchaseComplete.success) {
+            $0.isLoading = false
+            $0.entitlement = Self.trialEntitlement
+        }
+        await store.receive(\.delegate.subscribed, Self.trialEntitlement)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.paywall),
+            .track(.init(id: .paywallViewed, properties: [
+                .entryPoint:     .string("stats_card"),
+                .card:           .string("monthly_average"),
+                .hasBoughtMorph: .bool(false),
+            ])),
+            .track(.init(id: .paywallPlanSelected, properties: [
+                .plan:       .string("monthly"),
+                .entryPoint: .string("stats_card"),
+                .card:       .string("monthly_average"),
+            ])),
+            .track(.init(id: .paywallSubscribeTapped, properties: [
+                .plan:       .string("monthly"),
+                .entryPoint: .string("stats_card"),
+                .card:       .string("monthly_average"),
+            ])),
+            .track(.init(id: .paywallPurchaseSucceeded, properties: [
+                .plan:           .string("monthly"),
+                .isPremium:      .bool(true),
+                .entryPoint:     .string("stats_card"),
+                .card:           .string("monthly_average"),
+                .hasBoughtMorph: .bool(false),
+                .revenue:        .decimal(4.99),
+                .currency:       .string("USD"),
             ])),
         ])
     }

@@ -671,7 +671,7 @@ struct StatsFeatureTests {
     func paywallDismissalRestoresScreenAttribution(dismissal: StatsPaywallDismissal) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = StatsFeature.State()
-        initial.paywall = PaywallFeature.State(entryPoint: .statsCard)
+        initial.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: .personalBests)
         let store = TestStore(initialState: initial) {
             StatsFeature()
         } withDependencies: {
@@ -708,8 +708,15 @@ struct StatsFeatureTests {
         //
         // Both directions, because the rule is conditional: subscribing closes the sheet
         // too and is a conversion rather than an abandonment, so it must NOT be counted.
+        // `card` alongside the entry point, because the gate rides the whole funnel: an
+        // abandonment that could not name which of the five locked cards was abandoned
+        // would leave the impression the only event that knows, which is a count of views
+        // per card and no rate.
         let recordedDismissal = recorded.contains(
-            .track(.init(id: .paywallDismissed, properties: [.entryPoint: .string("stats_card")]))
+            .track(.init(id: .paywallDismissed, properties: [
+                .entryPoint: .string("stats_card"),
+                .card:       .string("personal_bests"),
+            ]))
         )
         #expect(
             recordedDismissal == (dismissal == .swipeDown),
@@ -731,7 +738,7 @@ struct StatsFeatureTests {
         }
 
         await store.send(.unlockTapped(.monthlyAverage)) {
-            $0.paywall = PaywallFeature.State(entryPoint: .statsCard)
+            $0.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: .monthlyAverage)
         }
 
         await store.finish()
@@ -757,7 +764,7 @@ struct StatsFeatureTests {
         }
 
         await store.send(.unlockTapped(.activityCalendar)) {
-            $0.paywall = PaywallFeature.State(entryPoint: .statsCard)
+            $0.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: .activityCalendar)
         }
 
         await store.finish()
@@ -859,7 +866,7 @@ struct StatsFeatureTests {
         }
 
         await store.send(.unlockTapped(.personalBests)) {
-            $0.paywall = PaywallFeature.State(entryPoint: .statsCard)
+            $0.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: .personalBests)
         }
 
         await store.finish()
@@ -1013,7 +1020,7 @@ struct StatsFeatureTests {
         }
 
         await store.send(.unlockTapped(.stepsWater)) {
-            $0.paywall = PaywallFeature.State(entryPoint: .statsCard)
+            $0.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: .stepsWater)
         }
 
         await store.finish()
@@ -1089,7 +1096,7 @@ struct StatsFeatureTests {
         }
 
         await store.send(.unlockTapped(.tankRecords)) {
-            $0.paywall = PaywallFeature.State(entryPoint: .statsCard)
+            $0.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: .tankRecords)
         }
 
         await store.finish()

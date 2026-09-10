@@ -50,6 +50,26 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     case morphOffer           = "morph_offer"
 }
 
+/// Which premium Stats card's Unlock CTA opened the paywall - the gate behind
+/// `PaywallEntryPoint.statsCard`, and the third thing `State.attribution` can
+/// carry.
+///
+/// It lives here rather than in `Stats` for the same reason `PaywallEntryPoint`
+/// does: `Paywall` is a leaf that imports no feature target, so a gate it
+/// reports has to be spelled in vocabulary it owns. One consequence is worth
+/// having on purpose - the raw values ARE the analytics tokens, so
+/// `stats_unlock_tapped` and every `paywall_*` event read the same five strings
+/// out of the same enum and cannot drift apart in spelling. Joining the two is
+/// the whole point of putting the card on the funnel, and a second hand-written
+/// list of these tokens is exactly what would break it.
+public enum PaywallStatsCard: String, Sendable, Hashable, CaseIterable {
+    case monthlyAverage   = "monthly_average"
+    case activityCalendar = "activity_calendar"
+    case personalBests    = "personal_bests"
+    case stepsWater       = "steps_water"
+    case tankRecords      = "tank_records"
+}
+
 @Reducer
 public struct PaywallFeature {
 
@@ -209,6 +229,23 @@ public struct PaywallFeature {
         /// is holding, and because the sheet could reasonably grow to name the
         /// creature it is withholding.
         public let lockedSpecies: Species?
+        /// The premium Stats card that gated this person, when one did. **One**
+        /// entry point has one: `statsCard`. Every other gate is a theme, a
+        /// journey, a creature count or a price, none of which names a card.
+        ///
+        /// Reported as `card`, the same property `stats_unlock_tapped` carries
+        /// and produced from the same enum, so the tap and the presentation it
+        /// opens are one breakdown rather than two counts nothing can stitch
+        /// together - analytics runs with person profiles off, so the tap firing
+        /// milliseconds earlier is unreachable from here.
+        ///
+        /// It is the third refinement of the attribution, and it rides the whole
+        /// funnel for the reason the other two do: on the impression alone it
+        /// would give a count of views per card and no rate, and which of the
+        /// five locked cards actually *sells* the subscription is the only
+        /// question worth asking of them. Absent rather than blank on the other
+        /// nine entry points.
+        public let lockedStatsCard: PaywallStatsCard?
         /// See `Presentation`. Settings, onboarding and recurring tank prompts use `.guided`.
         public let presentation: Presentation
 
@@ -329,6 +366,7 @@ public struct PaywallFeature {
             entryPoint: PaywallEntryPoint,
             lockedTheme: SpeciesTheme? = nil,
             lockedSpecies: Species? = nil,
+            lockedStatsCard: PaywallStatsCard? = nil,
             presentation: Presentation = .standard,
             speciesCount: Int = BundledSpeciesRepository.catalogCount
         ) {
@@ -336,6 +374,7 @@ public struct PaywallFeature {
             self.entryPoint = entryPoint
             self.lockedTheme = lockedTheme
             self.lockedSpecies = lockedSpecies
+            self.lockedStatsCard = lockedStatsCard
             self.presentation = presentation
             self.selectedPlan = .yearly
             self.isLoading = false
@@ -356,7 +395,7 @@ public struct PaywallFeature {
         /// which is what makes them readable together. Each is absent rather
         /// than blank when this gate does not have one, so the six entry points
         /// nothing themed gates do not grow a blank biome of their own in a
-        /// breakdown.
+        /// breakdown, and the nine with no card do not grow a blank one.
         var attribution: [AnalyticsParameterId: AnalyticsValue] {
             var properties: [AnalyticsParameterId: AnalyticsValue] = [
                 .entryPoint: .string(entryPoint.rawValue),
@@ -366,6 +405,9 @@ public struct PaywallFeature {
             }
             if let lockedSpecies {
                 properties[.speciesId] = .string(lockedSpecies.id)
+            }
+            if let lockedStatsCard {
+                properties[.card] = .string(lockedStatsCard.rawValue)
             }
             return properties
         }
