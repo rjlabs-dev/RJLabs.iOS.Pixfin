@@ -206,13 +206,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Garder l'aspect habituel"
+            "value": "Garder l’aspect habituel"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tenere l'aspetto abituale"
+            "value": "Tenere l’aspetto abituale"
           }
         },
         "ja": {
@@ -445,7 +445,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La coloration propre à l'espèce, sans aucune variété de couleur."
+            "value": "La coloration propre à l’espèce, sans aucune variété de couleur."
           }
         },
         "it": {
@@ -505,7 +505,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien n'est facturé. Retirer une variété de couleur n'est jamais un achat."
+            "value": "Rien n’est facturé. Retirer une variété de couleur n’est jamais un achat."
           }
         },
         "it": {
@@ -625,13 +625,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu peux changer les couleurs de ta créature jusqu'à ce que l'aquarium soit terminé. Ensuite, elle est archivée telle quelle."
+            "value": "Tu peux changer les couleurs de ta créature jusqu’à ce que l’aquarium soit terminé. Ensuite, elle est archivée telle quelle."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puoi cambiare i colori della tua creatura fino al completamento dell'acquario. Dopo viene archiviata esattamente com'è."
+            "value": "Puoi cambiare i colori della tua creatura fino al completamento dell’acquario. Dopo viene archiviata esattamente com’è."
           }
         },
         "ja": {
@@ -685,13 +685,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'achat n'a pas abouti. Réessaie."
+            "value": "L’achat n’a pas abouti. Réessaie."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'acquisto non è andato a buon fine. Riprova."
+            "value": "L’acquisto non è andato a buon fine. Riprova."
           }
         },
         "ja": {
@@ -805,13 +805,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet achat doit être approuvé. Ta variété t'attendra au prochain aquarium."
+            "value": "Cet achat doit être approuvé. Ta variété t’attendra au prochain aquarium."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Serve un'approvazione. La tua varietà ti aspetterà al prossimo acquario."
+            "value": "Serve un’approvazione. La tua varietà ti aspetterà al prossimo acquario."
           }
         },
         "ja": {

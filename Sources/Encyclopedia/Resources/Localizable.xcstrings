@@ -2001,7 +2001,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une variété ne diffère que par la couleur et le motif. La taille, l'habitat et le comportement sont ceux de l'espèce."
+            "value": "Une variété ne diffère que par la couleur et le motif. La taille, l’habitat et le comportement sont ceux de l’espèce."
           }
         },
         "it": {
@@ -2121,13 +2121,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous élevez une autre espèce en ce moment. Les couleurs se changent sur l'aquarium en cours."
+            "value": "Vous élevez une autre espèce en ce moment. Les couleurs se changent sur l’aquarium en cours."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In questo momento stai allevando un'altra specie. I colori si cambiano nell'acquario che hai."
+            "value": "In questo momento stai allevando un’altra specie. I colori si cambiano nell’acquario che hai."
           }
         },
         "ja": {

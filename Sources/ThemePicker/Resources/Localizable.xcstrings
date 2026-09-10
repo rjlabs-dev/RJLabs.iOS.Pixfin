@@ -1114,13 +1114,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld thème pour l'instant. Vous pourrez en changer à chaque nouvel aquarium."
+                  "value": "%lld thème pour l’instant. Vous pourrez en changer à chaque nouvel aquarium."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Choisissez l'un des %lld thèmes pour votre prochain aquarium. Vous pourrez en changer à chaque nouvel aquarium."
+                  "value": "Choisissez l’un des %lld thèmes pour votre prochain aquarium. Vous pourrez en changer à chaque nouvel aquarium."
                 }
               }
             }
@@ -1132,7 +1132,7 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "Per ora c'è %lld tema. Puoi cambiarlo ogni volta che ne inizi uno nuovo."
+                  "value": "Per ora c’è %lld tema. Puoi cambiarlo ogni volta che ne inizi uno nuovo."
                 }
               },
               "other": {
@@ -1753,7 +1753,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La vita brillante della barriera: pesce pagliaccio, polpo, cavalluccio marino e altro"
+            "value": "La vita brillante della barriera corallina: pesce pagliaccio, polpo, cavalluccio marino e altro"
           }
         },
         "ja": {

@@ -242,10 +242,15 @@ extension Species {
     ///
     /// Built by interpolating the two halves into a localized format rather than
     /// concatenating them with `+`, which iOS 26 deprecates. The separator earns
-    /// the round trip on its own, though: `ja` and both `zh` catalogs join with
-    /// the fullwidth `・` and no spaces, exactly as the roster row's caption
-    /// already does, so a ` · ` hardcoded in Swift was wrong in three locales
-    /// before the deprecation ever arrived.
+    /// the round trip on its own, though: `ja` joins with the fullwidth `・` and
+    /// no spaces, exactly as the roster row's caption already does, so a ` · `
+    /// hardcoded in Swift was wrong there before the deprecation ever arrived.
+    ///
+    /// Both `zh` catalogs take the spaced `·` (U+00B7) instead, not `・`. That
+    /// is the Chinese 间隔号; `・` is the katakana middle dot and is Japanese.
+    /// Every other separator in those two catalogs already spelled it that way -
+    /// the roster row's caption included - and this string was the single
+    /// exception, which is how it read as a stray Japanese glyph.
     ///
     /// The font goes on each half rather than on the result: applied to the
     /// whole thing it can clear a trait a segment set for itself, and the
