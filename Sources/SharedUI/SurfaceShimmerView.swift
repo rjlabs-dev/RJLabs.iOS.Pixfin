@@ -60,7 +60,7 @@ public struct SurfaceShimmerView: View {
     /// one layer* — turned out not to bind: the froth is small round bubbles and
     /// this is wide flat dashes, so they read as different substances at the same
     /// depth, exactly as the wakes and the froth already do.
-    public static let bandShare = 1.0
+    nonisolated public static let bandShare = 1.0
 
     /// The depth this scene's shimmer wants, or `nil` where the scene has no
     /// weather falling into it.
@@ -69,7 +69,7 @@ public struct SurfaceShimmerView: View {
     /// backdrop and the share card — and they sit in different targets. A rule
     /// restated in both is a rule free to drift, and the drift would be silent:
     /// a card whose surface is calm over water whose surface is not.
-    public static func depthFraction(for particle: ParticleConfig?) -> Double? {
+    nonisolated public static func depthFraction(for particle: ParticleConfig?) -> Double? {
         guard let particle,
               case let .fallingBand(travelFraction, _) = particle.motion,
               travelFraction > 0

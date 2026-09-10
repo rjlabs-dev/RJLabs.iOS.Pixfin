@@ -2616,6 +2616,211 @@ struct TankFeatureTests {
         #expect(await sfx.calls == [.play(name: "stage-up")])
     }
 
+    // MARK: - Thunder (one-shot, scheduled against the lightning)
+
+    /// Pins the reducer's wall clock to the weather epoch, so `elapsed` is a
+    /// known number and the strike schedule under test is the real one.
+    ///
+    /// `WeatherClock.epoch` is a process-wide `static let` on purpose - the
+    /// picture owns the clock and the audio is scheduled against it, because
+    /// sound is off by default and a visual that phased off audio would have
+    /// nothing to read. Rather than make it injectable for the tests' benefit,
+    /// the tests meet it where it is.
+    private static func stormNow(elapsed: Double) -> Date {
+        WeatherClock.epoch.addingTimeInterval(elapsed)
+    }
+
+    private static func stormTank() -> Tank {
+        Self.activeTank(journeyID: BundledJourneyRepository.JourneyID.riverStorm)
+    }
+
+    @Test("a storm tank with sound on fires the scheduled cue at strike + lag")
+    func thunderFiresOnTheStrikeSchedule() async {
+        let clock = TestClock()
+        let sfx = RecordingSoundEffectService()
+        let strike = StormFlashView.nextStrike(after: 0)
+        let store = Self.makeStore(
+            currentTank: Self.stormTank(),
+            soundEnabled: true,
+            now: Self.stormNow(elapsed: 0),
+            ambientAudioService: RecordingAmbientAudioService(),
+            soundEffectService: sfx,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.isThunderAudible)
+
+        // Nothing yet: the strike is still ahead.
+        await clock.advance(by: .seconds(strike.time + ThunderCue.lag - 0.05))
+        #expect(await sfx.calls.isEmpty)
+
+        // Crossing strike + lag sounds that slot's cue, and only that one.
+        await clock.advance(by: .seconds(0.05))
+        #expect(await sfx.calls == [.play(name: strike.cue.soundEffectName)])
+
+        await store.send(.sceneVisibilityChanged(false))
+        await store.finish()
+    }
+
+    @Test("thunder keeps rolling: the next strike sounds its own cue")
+    func thunderContinuesToTheFollowingStrike() async {
+        let clock = TestClock()
+        let sfx = RecordingSoundEffectService()
+        let first = StormFlashView.nextStrike(after: 0)
+        let second = StormFlashView.nextStrike(after: first.time)
+        let store = Self.makeStore(
+            currentTank: Self.stormTank(),
+            soundEnabled: true,
+            now: Self.stormNow(elapsed: 0),
+            ambientAudioService: RecordingAmbientAudioService(),
+            soundEffectService: sfx,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.sceneVisibilityChanged(true))
+
+        // The reducer's `date` is frozen at the epoch, so each wait is measured
+        // from elapsed 0 - the cursor is what advances, not the clock's origin.
+        await clock.advance(by: .seconds(first.time + ThunderCue.lag))
+        await clock.advance(by: .seconds(second.time + ThunderCue.lag))
+        #expect(
+            await sfx.calls == [
+                .play(name: first.cue.soundEffectName),
+                .play(name: second.cue.soundEffectName),
+            ]
+        )
+
+        await store.send(.sceneVisibilityChanged(false))
+        await store.finish()
+    }
+
+    @Test("a non-storm journey never schedules thunder")
+    func noThunderWithoutAFallingBand() async {
+        let clock = TestClock()
+        let sfx = RecordingSoundEffectService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(
+                journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift
+            ),
+            soundEnabled: true,
+            now: Self.stormNow(elapsed: 0),
+            ambientAudioService: RecordingAmbientAudioService(),
+            soundEffectService: sfx,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(!store.state.isThunderAudible)
+        await clock.advance(by: .seconds(120))
+        #expect(await sfx.calls.isEmpty)
+        await store.finish()
+    }
+
+    /// The backdrop suppresses the whole weather layer under Reduce Motion, so
+    /// there is no flash to answer. Thunder with no lightning is worse than the
+    /// silent lightning this change set out to fix.
+    @Test("Reduce Motion silences thunder, because it also removes the flash")
+    func reduceMotionSilencesThunder() async {
+        let clock = TestClock()
+        let sfx = RecordingSoundEffectService()
+        let store = Self.makeStore(
+            currentTank: Self.stormTank(),
+            soundEnabled: true,
+            now: Self.stormNow(elapsed: 0),
+            ambientAudioService: RecordingAmbientAudioService(),
+            soundEffectService: sfx,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.isThunderAudible)
+
+        await store.send(.reduceMotionChanged(true))
+        #expect(!store.state.isThunderAudible)
+        await clock.advance(by: .seconds(120))
+        #expect(await sfx.calls.isEmpty)
+        await store.finish()
+    }
+
+    @Test("backgrounding cancels the scheduler rather than leaving it sleeping")
+    func backgroundingCancelsThunder() async {
+        let clock = TestClock()
+        let sfx = RecordingSoundEffectService()
+        let store = Self.makeStore(
+            currentTank: Self.stormTank(),
+            soundEnabled: true,
+            now: Self.stormNow(elapsed: 0),
+            ambientAudioService: RecordingAmbientAudioService(),
+            soundEffectService: sfx,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        await store.send(.foregroundChanged(false))
+        #expect(!store.state.isThunderAudible)
+        await clock.advance(by: .seconds(120))
+        #expect(await sfx.calls.isEmpty)
+        await store.finish()
+    }
+
+    @Test("turning sound off silences thunder with the bed it belongs to")
+    func soundToggleSilencesThunder() async {
+        let clock = TestClock()
+        let sfx = RecordingSoundEffectService()
+        let store = Self.makeStore(
+            currentTank: Self.stormTank(),
+            soundEnabled: true,
+            now: Self.stormNow(elapsed: 0),
+            ambientAudioService: RecordingAmbientAudioService(),
+            soundEffectService: sfx,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        await store.send(.soundToggled)
+        #expect(!store.state.isThunderAudible)
+        await clock.advance(by: .seconds(120))
+        #expect(await sfx.calls.isEmpty)
+        await store.finish()
+    }
+
+    /// The one place the picture and the sound part company on purpose: the
+    /// flash keeps going on the finished-tank screen (it shares the active
+    /// tank's backdrop), but the bed has switched to the celebration loop and
+    /// thunder over *"Tank complete!"* would trample the payoff.
+    @Test("a completed tank stops thunder, leaving the celebration loop the screen")
+    func completedTankSilencesThunder() async {
+        let clock = TestClock()
+        let sfx = RecordingSoundEffectService()
+        let store = Self.makeStore(
+            currentTank: Self.stormTank(),
+            soundEnabled: true,
+            now: Self.stormNow(elapsed: 0),
+            ambientAudioService: RecordingAmbientAudioService(),
+            soundEffectService: sfx,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.isThunderAudible)
+
+        store.state.$currentTank.withLock {
+            $0?.completedAt = Self.stormNow(elapsed: 0)
+        }
+        await store.send(.ambientAudioReevaluate)
+        #expect(!store.state.isThunderAudible)
+        await clock.advance(by: .seconds(120))
+        #expect(await sfx.calls.isEmpty)
+        await store.finish()
+    }
+
     // MARK: - Ambient audio lifecycle
 
     @Test("becoming visible while foregrounded with a tank plays that journey's loops")

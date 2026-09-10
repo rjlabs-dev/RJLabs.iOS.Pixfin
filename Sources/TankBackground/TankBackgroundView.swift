@@ -99,12 +99,12 @@ public struct TankBackgroundView: View {
 
     /// When the shimmer's clock started.
     ///
-    /// A `static let` rather than `.now` at the call site: a schedule built from
-    /// `.now` is rebuilt on every body re-evaluation, so any upstream state
-    /// change would restart the breathe. Resolved once per process and never
-    /// again, which also keeps the elapsed seconds small enough to read as a
-    /// number rather than as a timestamp.
-    private static let surfaceShimmerEpoch = Date()
+    /// Lifted out to `SharedUI.WeatherClock` once the thunder cue needed the
+    /// same instant: the shimmer, the lightning and the sound scheduled against
+    /// it are three renderings of one storm, so they read one clock rather than
+    /// three that happen to agree. See that type for why the *picture* owns the
+    /// clock and the audio is scheduled against it, and not the other way round.
+    private static var surfaceShimmerEpoch: Date { WeatherClock.epoch }
 
     /// The disturbance a falling band hammers into the surface, if this scene
     /// has one — derived from the band rather than authored on the keyframe, for

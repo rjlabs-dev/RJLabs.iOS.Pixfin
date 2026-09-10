@@ -47,7 +47,7 @@ public struct StormFlashView: View {
     /// ten-second look reliably catches one, and the rate is still **24× under
     /// the 3 Hz general flash threshold** — the margin this whole layer is
     /// justified by, and the number to check before moving this again.
-    static let strikeInterval = 8.0
+    nonisolated static let strikeInterval = 8.0
 
     /// Where in its slot a strike may fall, as a fraction of the slot.
     ///
@@ -57,8 +57,8 @@ public struct StormFlashView: View {
     /// finishes inside its own slot (worst case ends at 9.9 s of 14), which is
     /// what lets `intensity(at:)` look at two slots and be certain that is
     /// enough.
-    static let offsetFloor = 0.15
-    static let offsetSpan = 0.45
+    nonisolated static let offsetFloor = 0.15
+    nonisolated static let offsetSpan = 0.45
 
     /// How long the light takes to arrive, and how long it takes to die.
     ///
@@ -79,8 +79,8 @@ public struct StormFlashView: View {
     /// eight times the rise: the light arrives quickly and then hangs and fades,
     /// which is both what a strike looks like through water and what stops the
     /// event reading as a blink.
-    static let riseSeconds = 0.15
-    static let decaySeconds = 1.25
+    nonisolated static let riseSeconds = 0.15
+    nonisolated static let decaySeconds = 1.25
 
     /// How often the backdrop redraws this layer.
     ///
@@ -147,13 +147,33 @@ public struct StormFlashView: View {
 
     // MARK: - The strike
 
+    // Everything below here is `nonisolated`, and the annotations are
+    // load-bearing rather than tidiness.
+    //
+    // This type conforms to `View`, and under the Swift 6 language mode that
+    // infers `@MainActor` for the whole type - including static members that
+    // touch nothing but arithmetic. That was harmless while the schedule had
+    // exactly one caller, the view's own `body`. It stopped being harmless when
+    // the thunder cue started reading the same schedule: `TankFeature` asks for
+    // the next strike from inside an `Effect.run`, which is a nonisolated async
+    // context, and the call does not compile without these.
+    //
+    // The honest reading is that the schedule was never main-actor work - it is
+    // pure functions of a `Double` - so this states what was always true rather
+    // than making an exception for the sound. The *rendering* constants above
+    // (`tickInterval`, `peakOpacity`, `reach`, `tint`) are deliberately left
+    // isolated: they are only ever read while drawing.
+    //
+    // `SurfaceShimmerView.depthFraction` carries the same annotation for the
+    // same reason - `TankFeature.State` asks it whether a scene is a storm.
+
     /// How lit the water is at `time`, from 0 (between strikes) to 1 (peak).
     ///
     /// Two slots are checked rather than one. A strike cannot currently spill
     /// past its own slot — `offsetSpan` guarantees it — but that is a property
     /// of four constants agreeing, and looking back one slot costs a branch and
     /// removes the whole class of "someone widened the span" bug.
-    static func intensity(at time: Double) -> Double {
+    nonisolated static func intensity(at time: Double) -> Double {
         guard time >= 0 else { return 0 }
         let slot = (time / strikeInterval).rounded(.down)
         for n in [slot - 1, slot] where n >= 0 {
@@ -167,7 +187,7 @@ public struct StormFlashView: View {
 
     /// The strike's shape: a smoothstep in, then a decay that falls fast and
     /// trails, which is what a strike's afterglow does.
-    static func envelope(_ elapsed: Double) -> Double {
+    nonisolated static func envelope(_ elapsed: Double) -> Double {
         guard elapsed >= 0, elapsed < riseSeconds + decaySeconds else { return 0 }
         if elapsed < riseSeconds {
             let u = elapsed / riseSeconds
@@ -175,6 +195,29 @@ public struct StormFlashView: View {
         }
         let u = (elapsed - riseSeconds) / decaySeconds
         return pow(1 - u, 2.2)
+    }
+
+    /// The first strike strictly after `elapsed` seconds of weather.
+    ///
+    /// Exists so the *sound* can be scheduled against the same schedule the
+    /// picture draws from, rather than approximated by a loop of its own. The
+    /// thunder effect in `TankFeature` sleeps to `time + ThunderCue.lag` and
+    /// plays `cue`; because both sides read `WeatherClock` and this function,
+    /// they cannot drift apart - there is only one schedule.
+    ///
+    /// The walk runs at most twice. Slot `n`'s strike lands in
+    /// `[8n + 1.2, 8n + 4.8]` while the slot itself spans `[8n, 8n + 8)`, so a
+    /// strike can be behind `elapsed` only within its own slot, and the next
+    /// slot's earliest strike (`8n + 9.2`) is always ahead of it.
+    nonisolated public static func nextStrike(after elapsed: Double) -> StormStrike {
+        var slot = max(0, (elapsed / strikeInterval).rounded(.down))
+        while true {
+            let time = slot * strikeInterval + strikeOffset(inSlot: slot)
+            if time > elapsed {
+                return StormStrike(time: time, cue: ThunderCue.forSlot(slot))
+            }
+            slot += 1
+        }
     }
 
     /// Where in slot `n` its strike falls, in seconds from the slot's start.
@@ -192,12 +235,12 @@ public struct StormFlashView: View {
     /// This is SplitMix64's finalizer, which decorrelates neighbours. It is a
     /// pure function of the slot index, so the schedule is identical in the app,
     /// on a card and in a test without a seed to thread anywhere.
-    static func strikeOffset(inSlot n: Double) -> Double {
+    nonisolated static func strikeOffset(inSlot n: Double) -> Double {
         (offsetFloor + offsetSpan * hash(UInt64(max(0, n)) &+ 1)) * strikeInterval
     }
 
     /// SplitMix64's finalizer, mapped to `0..<1`.
-    static func hash(_ value: UInt64) -> Double {
+    nonisolated static func hash(_ value: UInt64) -> Double {
         var z = value &* 0x9E37_79B9_7F4A_7C15
         z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9
         z = (z ^ (z >> 27)) &* 0x94D0_49BB_1331_11EB
@@ -205,5 +248,24 @@ public struct StormFlashView: View {
         // 53 bits is every bit a Double can hold without rounding, so this is
         // uniform on the unit interval rather than uniform-then-quantised.
         return Double(z >> 11) / Double(1 << 53)
+    }
+}
+
+/// A scheduled lightning strike: when it fires, and which thunder cue it sounds.
+///
+/// Returned by `StormFlashView.nextStrike(after:)` so a caller gets both halves
+/// from one lookup and cannot recompute the slot - and therefore the cue - from
+/// a time it rounded differently.
+public struct StormStrike: Equatable, Sendable {
+
+    /// Seconds since `WeatherClock.epoch` at which the flash begins to rise.
+    public let time: Double
+
+    /// The thunder one-shot this strike sounds.
+    public let cue: ThunderCue
+
+    public init(time: Double, cue: ThunderCue) {
+        self.time = time
+        self.cue = cue
     }
 }

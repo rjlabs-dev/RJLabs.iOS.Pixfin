@@ -165,6 +165,42 @@ public struct TankFeature {
         /// transformation until there is someone to watch it.
         public var canAnimateScene: Bool { isSceneVisible && isForeground }
 
+        /// Whether this scene's lightning should be sounding thunder.
+        ///
+        /// Every clause tracks something the *flash* already depends on, because
+        /// the one thing worse than silent lightning is thunder with no
+        /// lightning:
+        ///
+        /// - the ambient bed's own predicate (`soundEnabled` + visible +
+        ///   foregrounded), so thunder starts and stops exactly when the rain
+        ///   it belongs to does;
+        /// - **`!reduceMotion`**, because the backdrop suppresses the whole
+        ///   weather layer there (`TankBackgroundView.animatesWeather`) - under
+        ///   Reduce Motion there is no flash to answer;
+        /// - **a storm scene**, resolved through the *same*
+        ///   `SurfaceShimmerView.depthFraction` the backdrop and the share cards
+        ///   use, off the *same* keyframe the backdrop is rendering. That
+        ///   function's own note says it lives there because a rule restated per
+        ///   caller is a rule free to drift; this is the third caller and it
+        ///   inherits that guarantee rather than re-deriving "is this a storm";
+        /// - **not completed**, which is the one place picture and sound part
+        ///   company on purpose. The flash keeps going on the finished-tank
+        ///   screen (it shares the active tank's backdrop instance), but the
+        ///   ambient bed has already switched to the celebration loop, and
+        ///   thunder cracking over *"Tank complete!"* would trample the payoff.
+        ///   Thunder belongs to the journey's soundscape, and on that screen the
+        ///   soundscape has moved on.
+        public var isThunderAudible: Bool {
+            soundEnabled
+                && isSceneVisible
+                && isForeground
+                && !reduceMotion
+                && currentTank?.isCompleted == false
+                && SurfaceShimmerView.depthFraction(
+                    for: simulation.activeKeyframe?.particleConfig
+                ) != nil
+        }
+
         /// Loop id the ambient audio is currently playing — a journey id, or
         /// the celebration loop on a completed tank — or nil when stopped.
         /// Lets the reducer emit a play/stop effect only on a real
@@ -644,6 +680,9 @@ public struct TankFeature {
     @Dependency(\.ambientAudioService)   var ambientAudioService
     @Dependency(\.soundEffectService)    var soundEffectService
     @Dependency(\.date.now)              var now
+    // The generator, not the snapshot: the thunder scheduler is a long-running
+    // loop and has to re-read the wall clock on every pass to stay drift-free.
+    @Dependency(\.date)                  var date
     @Dependency(\.continuousClock)       var clock
     @Dependency(\.uuid)                  var uuid
 
@@ -704,6 +743,53 @@ public struct TankFeature {
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
         .ifLet(\.$morphOffer,     action: \.morphOffer)     { MorphOfferFeature() }
         .ifLet(\.$stats,          action: \.stats)          { StatsFeature() }
+        // Thunder for the storm journey's lightning, scheduled against the
+        // strike times the backdrop is drawing from (`WeatherClock` +
+        // `StormFlashView.nextStrike`) rather than baked into the ambient loop.
+        //
+        // **A one-shot is the only thing that can actually line up.** The loop
+        // is 28 s, the strike interval ~8 s, and the loop starts whenever
+        // `play()` is called - three numbers that share no period and no phase,
+        // so a thunder layer inside the bed could match the *rate* of the
+        // flashes and never an individual one. It also stops the bed paying for
+        // it: the loops are normalised to −29.3 LUFS integrated, so carrying one
+        // big low-frequency event forced the rain down 2.91 dB to keep the file
+        // at target. With the thunder out, the rain ships at spec and is 2.9 dB
+        // louder than it was.
+        //
+        // Attached out here, after the `ifLet`s, so it also sees state a
+        // presented child moved - a water log from the sheet completing the tank
+        // has to stop the thunder just as surely as backgrounding does.
+        .onChange(of: \.isThunderAudible) { _, audible in
+            Reduce { _, _ in
+                guard audible else { return .cancel(id: CancelID.thunder) }
+                return .run { [soundEffectService, clock, date] _ in
+                    // Walks the schedule rather than sleeping a fixed interval:
+                    // `cursor` only ever moves forward, and every wait is
+                    // recomputed against the live clock, so the loop cannot
+                    // accumulate drift and cannot fire twice for one strike.
+                    var cursor = WeatherClock.elapsed(at: date.now)
+                    while !Task.isCancelled {
+                        // Never chase strikes that are already past - a clock
+                        // that jumped (a long sleep, a timezone edit) would
+                        // otherwise replay every strike it missed in a burst.
+                        cursor = max(cursor, WeatherClock.elapsed(at: date.now))
+                        let strike = StormFlashView.nextStrike(after: cursor)
+                        let wait = strike.time + ThunderCue.lag
+                            - WeatherClock.elapsed(at: date.now)
+                        if wait > 0 { try await clock.sleep(for: .seconds(wait)) }
+                        await soundEffectService.play(strike.cue.soundEffectName)
+                        cursor = strike.time
+                    }
+                }
+                // `cancelInFlight` because a doubled scheduler is the loudest
+                // way this can fail - two loops on the same schedule would fire
+                // every cue twice, a beat apart. The false→true transitions are
+                // already paired with a cancel, so this is insurance rather than
+                // the mechanism.
+                .cancellable(id: CancelID.thunder, cancelInFlight: true)
+            }
+        }
         .analytics(Self.mapAnalytics)
     }
 }
@@ -2105,6 +2191,11 @@ extension TankFeature {
 
     private enum CancelID: Hashable {
         case waterCooldown
+        /// The long-running thunder scheduler. Cancelled the moment
+        /// `State.isThunderAudible` goes false - backgrounding, a tab switch,
+        /// the sound toggle, Reduce Motion, or the tank completing - so a
+        /// sleeping effect can never outlive the flash it was answering.
+        case thunder
     }
 
     /// The tap that recorded nothing because it landed inside the ten-second
