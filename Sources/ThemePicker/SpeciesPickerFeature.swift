@@ -324,6 +324,23 @@ private struct SpeciesCell: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // The species' own tint, as a wash over the glass rather than a fill.
+            // This step is the one where the water cannot differentiate anything
+            // - theme and journey are both already picked, so every row shares
+            // one scene - so the colour has to come from the species. See
+            // `Species.rowTint` for how the 32 colours are picked, and why they
+            // are authored rather than sampled from the art.
+            //
+            // Translucent, and that is the requirement rather than a compromise:
+            // the whole flow is built on water the user can see moving, and a
+            // solid row is a hole punched in it. `Species.rowTintOpacity` is the
+            // strength; the tint sits between the glass and the content so the
+            // particles still drift through.
+            .background {
+                species.rowTint
+                    .opacity(Species.rowTintOpacity)
+                    .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
             // Translucent clear Liquid Glass (iOS 26) over the water — matches
             // the tank's bars/pills so the scene reads through the card; the
             // selection stroke overlay below still marks the chosen species.
@@ -335,9 +352,9 @@ private struct SpeciesCell: View {
                         lineWidth: isSelected ? 2 : 0.5
                     )
             }
-            // Full-card hit region — the glass fill (unlike the old opaque
-            // material background) isn't hit-testable across the empty part of
-            // the full-width frame, so a tap off the text would otherwise miss.
+            // Full-card hit region — the glass fill (unlike an opaque material
+            // background) isn't hit-testable across the empty part of the
+            // full-width frame, so a tap off the text would otherwise miss.
             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -361,9 +378,5 @@ private struct SpeciesCell: View {
             }
         }
         .frame(width: 56, height: 56)
-        .background {
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.tertiary)
-        }
     }
 }
