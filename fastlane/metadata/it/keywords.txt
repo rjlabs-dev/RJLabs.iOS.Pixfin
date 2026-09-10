@@ -1,1 +1,1 @@
-acqua,bere,pesci,cartone,gioco,abitudine,promemoria,passi,contapassi,widget,relax,benessere,virtuale
+gioco,abitudine,benessere,idratazione,bere,contapassi,promemoria,fitness,widget,salute,pesce,relax
