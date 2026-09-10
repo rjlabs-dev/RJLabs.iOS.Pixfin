@@ -2001,7 +2001,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "10 000 pasos o más"
+            "value" : "10.000 pasos o más"
           }
         },
         "fr" : {
@@ -2241,7 +2241,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menos de 10 000 pasos"
+            "value" : "Menos de 10.000 pasos"
           }
         },
         "fr" : {

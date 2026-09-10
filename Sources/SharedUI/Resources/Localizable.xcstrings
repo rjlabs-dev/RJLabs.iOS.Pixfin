@@ -4161,7 +4161,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lirios nocturnos"
+            "value": "Nenúfares nocturnos"
           }
         },
         "fr": {
@@ -9501,7 +9501,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una cría de koi es tan sencilla como cualquier otra: el patrón es un rasgo de los machos que llega con la madurez, y las hembras nunca llevan de él más que un rastro."
+            "value": "Un alevín koi es tan sencillo como cualquier otro: el patrón es un rasgo de los machos que llega con la madurez, y las hembras nunca llevan de él más que un rastro."
           }
         },
         "fr": {
@@ -11061,7 +11061,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un tuxedo es un bloque, no un patrón. La mitad trasera del cuerpo se vuelve compacta y oscura, y la delantera se queda pálida; el nombre es sencillamente el del esmoquin: el pez lleva uno, cortado a la altura de la cintura. El tono exacto de ese oscuro depende de la estirpe que haya debajo, un negro en unos peces, un negro azulado en otros, un gris profundo y mate en otros más, de modo que dos tuxedos de estirpes distintas pueden leerse como dos rasgos distintos.\n\nEs un rasgo del cuerpo y nada más, y el guppy hereda el cuerpo y las aletas por separado, así que el tuxedo aparece con casi cualquier cola que exista. En la mesa de los concursos americanos no hay clase de tuxedo en absoluto: el mismo rasgo llevado lo bastante lejos se juzga como half black, y la clase toma entonces el nombre de la cola que va detrás. Por eso un mismo pez es un tuxedo para el criador y un Half Black Red en la mesa. Además tarda en llegar: un tuxedo joven no lleva mucho más que una mancha difusa, y el bloque solo se cierra cuando el pez termina de crecer."
+            "value": "Un tuxedo es un bloque, no un patrón. La mitad trasera del cuerpo se vuelve compacta y oscura, y la delantera se queda pálida; el nombre es sencillamente el del esmoquin: el pez lleva uno, cortado a la altura de la cintura. El tono exacto de ese oscuro depende de la estirpe que haya debajo, un negro en unos peces, un negro azulado en otros, un gris profundo y mate en otros más, de modo que dos tuxedos de estirpes distintas pueden leerse como dos rasgos distintos.\n\nEs un rasgo del cuerpo y nada más, y el guppy hereda el cuerpo y las aletas por separado, así que el tuxedo aparece con casi cualquier cola que exista. En los concursos americanos no hay clase de tuxedo en absoluto: el mismo rasgo llevado lo bastante lejos se juzga como half black, y la clase toma entonces el nombre de la cola que va detrás. Por eso un mismo pez es un tuxedo para el criador y un Half Black Red en concurso. Además tarda en llegar: un tuxedo joven no lleva mucho más que una mancha difusa, y el bloque solo se cierra cuando el pez termina de crecer."
           }
         },
         "fr": {
@@ -11421,7 +11421,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ya está en su etapa adulta 🐠 #Pixfin"
+            "value": "%@ ha terminado de crecer 🐠 #Pixfin"
           }
         },
         "fr": {
@@ -11733,7 +11733,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ya creció"
+            "value": "Madurez plena"
           }
         },
         "fr": {

@@ -919,7 +919,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No hemos podido cargar el precio ahora mismo."
+            "value": "No pudimos cargar el precio ahora mismo."
           }
         },
         "fr": {
