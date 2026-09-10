@@ -29,8 +29,13 @@ struct OnboardingFeatureSnapshotTests {
                         reducer: { OnboardingFeature() }
                     )
                 }
+                // `reduceMotion: true` freezes every forward CTA's attention pulse to
+                // its static rim - `accessibilityReduceMotion` is read-only, so the
+                // suite renders the content view directly rather than `OnboardingView`
+                // and passes the flag as a value. Without it the ring is captured
+                // mid-breath and the baseline is non-deterministic.
                 let host = UIHostingController(
-                    rootView: OnboardingView(store: store)
+                    rootView: OnboardingScreenContent(store: store, reduceMotion: true)
                         .snapshotLanguage(language)
                         .preferredColorScheme(theme.colorScheme)
                         .snapshotGlassDisabled()
@@ -72,7 +77,7 @@ struct OnboardingFeatureSnapshotTests {
                         Store(initialState: state, reducer: { OnboardingFeature() })
                     }
                     let host = UIHostingController(
-                        rootView: OnboardingView(store: store)
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
                             .modifier(SnapshotAlertOverlay(
                                 showing: variant.showsErrorAlert,
                                 title: OnboardingFeature.errorTitle,
