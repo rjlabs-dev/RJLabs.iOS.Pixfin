@@ -42,6 +42,29 @@ struct SpeciesThemeTests {
         }
     }
 
+    /// Declaration order is what four surfaces render - the theme picker, the
+    /// Encyclopedia's sections, the Gallery's collection sections and the
+    /// paywall's gradient strip all iterate `allCases` - and since the reorder
+    /// that moved Amazon out of the last slot it is a merchandising decision
+    /// rather than the order the themes shipped. Pinning it is what makes an
+    /// accidental reshuffle fail, and what stops a sixth theme being appended
+    /// into the slot the analytics say nobody taps without someone deciding
+    /// that is where it belongs.
+    ///
+    /// It also protects the read the reorder exists to produce: the comparison
+    /// is Amazon's tap share now against its share before, which only means
+    /// anything while the order it is measured under is the order that shipped.
+    @Test("display order is pinned - a merchandising decision, not shipping order")
+    func displayOrderIsPinned() {
+        #expect(SpeciesTheme.allCases == [
+            .freshwater,     // free, and the picker's seeded default
+            .amazon,         // promoted off the last slot: largest roster
+            .tropicalReef,
+            .satoyama,
+            .deepSea,
+        ])
+    }
+
     /// Adding a case is safe in the direction that matters: every tank archived
     /// before Amazon shipped still decodes. (The reverse is not true and
     /// cannot be made true — an older build cannot decode a newer case — which

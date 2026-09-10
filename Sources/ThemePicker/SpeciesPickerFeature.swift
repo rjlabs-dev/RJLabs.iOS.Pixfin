@@ -177,15 +177,23 @@ public struct SpeciesPickerView: View {
     public var body: some View {
         // The scene chosen earlier in the flow — rides along in this step's
         // state, and drives both the backdrop and the over-water text color.
-        ScrollView {
-            SpeciesPickerScreenContent(store: store)
+        VStack(spacing: 0) {
+            ScrollView {
+                SpeciesPickerScreenContent(store: store)
+            }
+            SpeciesPickerContinueBar(store: store, reduceMotion: reduceMotion)
         }
         .background {
             NewTankFlowBackground(journey: store.journey, reduceMotion: reduceMotion)
         }
-        // Title lives in the content (below) as a `sceneOverlayForegroundStyle`
-        // Text — the large nav title can't be recolored over the water. The bar
-        // keeps just the back chevron.
+        // Inline nav title, never a large one: `toolbarColorScheme` recolors an
+        // *inline* title together with the back chevron - which is what
+        // `sceneOverlayNavigationBarStyle` below drives - while a large title
+        // ignores it and stays black over dark water. The title used to live in
+        // the content for exactly that reason, and it cost a ~53pt largeTitle
+        // block on a screen whose content already overflows every phone. Inline
+        // buys that back and puts the title where the HIG expects it.
+        .navigationTitle(Text("ThemePicker.Step.Species.Title", bundle: .module))
         .navigationBarTitleDisplayMode(.inline)
         .sceneOverlayNavigationBarStyle()
         .sceneOverlayBackdrop(journeyID: store.journey.id)
@@ -201,29 +209,20 @@ struct SpeciesPickerScreenContent: View {
         VStack(spacing: 28) {
             header
             speciesList
-            continueButton
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 24)
     }
 
     private var header: some View {
-        // Screen title moved out of the nav bar so it runs through
-        // `sceneOverlayForegroundStyle` (the large nav title couldn't be
-        // recolored over the water).
-        VStack(spacing: 12) {
-            Text("ThemePicker.Step.Species.Title", bundle: .module)
-                .font(.largeTitle.bold())
-                .sceneOverlayForegroundStyle()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-            Text("ThemePicker.Step.Species.Subtitle", bundle: .module)
-                .font(.body)
-                .sceneOverlayForegroundStyle(secondary: true)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
-        }
+        // Only the subtitle now - the screen title is the inline nav title (see
+        // the view above). `ThemePickerScreenContent.header` carries the why.
+        Text("ThemePicker.Step.Species.Subtitle", bundle: .module)
+            .font(.body)
+            .sceneOverlayForegroundStyle(secondary: true)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
     }
 
     private var speciesList: some View {
@@ -238,7 +237,24 @@ struct SpeciesPickerScreenContent: View {
         }
     }
 
-    private var continueButton: some View {
+}
+
+/// The step's primary action, pinned to the bottom safe area rather than sitting
+/// at the end of the scroll. `ThemePickerContinueBar` carries the reasoning -
+/// why pinned rather than a nav-bar item, why the scroll view ends here instead
+/// of running under it, why the pulse freezes while disabled, and why it is a
+/// view of its own rather than an inline closure.
+struct SpeciesPickerContinueBar: View {
+
+    @Bindable var store: StoreOf<SpeciesPickerFeature>
+
+    /// Passed as a value rather than read from the environment:
+    /// `accessibilityReduceMotion` is read-only, so a snapshot suite cannot
+    /// override it, and the pulse has to be freezable for a deterministic
+    /// baseline. Same reason `EmptyStateView` threads it.
+    let reduceMotion: Bool
+
+    var body: some View {
         // Translucent clear-glass CTA over the water (the style owns the
         // font / width / padding / white label).
         Button {
@@ -248,7 +264,16 @@ struct SpeciesPickerScreenContent: View {
         }
         .glassButtonStyle()
         .disabled(!store.canContinue)
+        .attentionPulse(reduceMotion: reduceMotion || !store.canContinue)
         .accessibilityIdentifier(AccessibilityID.CreateTank.speciesContinue)
+        .padding(.horizontal, 20)
+        // Asymmetric on purpose: above is the scroll view's clipped edge, which
+        // wants only enough of a gap to read as a separation, while below is the
+        // tab bar's floating capsule - at 8pt the CTA and the tab bar looked like
+        // one stacked control. 20 matches the flow's horizontal inset, so the
+        // button sits in the same margin on three sides.
+        .padding(.top, 12)
+        .padding(.bottom, 20)
     }
 }
 

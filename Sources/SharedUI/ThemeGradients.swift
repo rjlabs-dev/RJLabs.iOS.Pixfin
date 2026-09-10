@@ -75,6 +75,40 @@ extension SpeciesTheme {
     public var galleryGradientColors: [Color] {
         galleryGradientColorIDs.map { Color($0, bundle: .module) }
     }
+
+    /// The strength at which a theme's water may be painted **underneath text**
+    /// - a wash that identifies the biome, never a fill that colours it.
+    ///
+    /// The theme picker's cards are the only surface that needs this. Every
+    /// other surface painting a theme either pins it dark and draws white on top
+    /// (`ThemeBackdrop`) or keeps its caption off the gradient entirely
+    /// (`GalleryCell`, the paywall's band tile), and both are free to use full
+    /// strength. A picker card can do neither: it carries its label on the tint,
+    /// and the tint is a different colour on every row.
+    ///
+    /// **Full strength is not available, and the numbers are not close.** The
+    /// card's text is `sceneOverlayForegroundStyle`, which picks dark-vs-white
+    /// from the *scene* rather than from the card, and the scene is the selected
+    /// theme's journey - so one tap re-colours the text on all five cards at once
+    /// while each card keeps its own tint. Against the default journeys' water
+    /// that leaves both directions broken: white text lands on Dragon Gate's
+    /// near-white Stop1 at **1.16:1**, dark text on Deep Sea Descent's Stop3 at
+    /// **1.79:1**. So the water goes at full strength where no text sits - the
+    /// row's 56pt tile - and the card itself takes this wash.
+    ///
+    /// **Why this value.** Measured over the extreme bases the worst case here is
+    /// **5.50:1** (white text over a dark scene, on a Dragon Gate wash), and the
+    /// wash only reaches the 4.5:1 floor at 0.50. 0.40 is the ceiling
+    /// `ThemeCellSwatchTests` holds: past it the tint rather than the scene
+    /// decides the card's brightness, so the label has to stop being
+    /// scene-adaptive to follow - a different change from turning this up.
+    ///
+    /// It is still a ceiling rather than a measured floor. The wash sits under
+    /// clear Liquid Glass over moving water, and `.glassEffect(.clear)` does its
+    /// own blur and lightening that is not a documented formula, so unlike
+    /// `ThemeBackdrop`'s the composited card colour cannot be computed - only
+    /// the perturbation the wash adds to it.
+    public static let underTextTintOpacity: Double = 0.35
 }
 
 /// A theme's biome gradient, drawn as the backdrop for white chrome.

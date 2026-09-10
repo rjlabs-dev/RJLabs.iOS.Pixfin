@@ -118,14 +118,33 @@ private struct AttentionPulseModifier<RingShape: Shape>: ViewModifier {
                 .blendMode(style.blendMode)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
-                .onAppear {
-                    guard !reduceMotion else { return }
-                    withAnimation(
-                        .easeInOut(duration: 2.3).repeatForever(autoreverses: true)
-                    ) {
-                        animating = true
-                    }
-                }
+                .onAppear { syncAnimation() }
+                // `reduceMotion` is a value the caller can flip mid-life, not
+                // just a launch-time trait: the new-tank flow's CTAs freeze
+                // their pulse while the button is disabled, and the species step
+                // arrives disabled (nothing is preselected - picking a creature
+                // is the whole screen). Starting only `onAppear` meant that
+                // step's ring never animated at all, and the naming step's died
+                // permanently the first time the name field was cleared. So the
+                // animation follows the value rather than the appearance.
+                .onChange(of: reduceMotion) { _, _ in syncAnimation() }
+        }
+    }
+
+    /// Starts or freezes the breathing loop to match `reduceMotion`, idempotently.
+    private func syncAnimation() {
+        guard !reduceMotion else {
+            // Drop straight back to the static rim. Without disabling animations
+            // here the `repeatForever` loop keeps running toward the new value
+            // instead of stopping, and the next unfreeze has nothing to restart.
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            withTransaction(transaction) { animating = false }
+            return
+        }
+        guard !animating else { return }
+        withAnimation(.easeInOut(duration: 2.3).repeatForever(autoreverses: true)) {
+            animating = true
         }
     }
 }

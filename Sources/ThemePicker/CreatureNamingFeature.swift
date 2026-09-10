@@ -393,15 +393,23 @@ public struct CreatureNamingView: View {
     public var body: some View {
         // The scene chosen earlier in the flow — rides along in this step's
         // state, and drives both the backdrop and the over-water text color.
-        ScrollView {
-            CreatureNamingScreenContent(store: store)
+        VStack(spacing: 0) {
+            ScrollView {
+                CreatureNamingScreenContent(store: store)
+            }
+            CreatureNamingConfirmBar(store: store, reduceMotion: reduceMotion)
         }
         .background {
             NewTankFlowBackground(journey: store.journey, reduceMotion: reduceMotion)
         }
-        // Title lives in the content (below) as a `sceneOverlayForegroundStyle`
-        // Text — the large nav title can't be recolored over the water. The bar
-        // keeps just the back chevron.
+        // Inline nav title, never a large one: `toolbarColorScheme` recolors an
+        // *inline* title together with the back chevron - which is what
+        // `sceneOverlayNavigationBarStyle` below drives - while a large title
+        // ignores it and stays black over dark water. The title used to live in
+        // the content for exactly that reason, and it cost a ~53pt largeTitle
+        // block on a screen whose content already overflows every phone. Inline
+        // buys that back and puts the title where the HIG expects it.
+        .navigationTitle(Text("ThemePicker.Step.Naming.Title", bundle: .module))
         .navigationBarTitleDisplayMode(.inline)
         .sceneOverlayNavigationBarStyle()
         .sceneOverlayBackdrop(journeyID: store.journey.id)
@@ -418,14 +426,12 @@ struct CreatureNamingScreenContent: View {
 
     var body: some View {
         VStack(spacing: 28) {
-            title
             header
             VStack(spacing: 6) {
                 nameField
                 characterCount
             }
             morphRow
-            confirmButton
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 24)
@@ -442,17 +448,6 @@ struct CreatureNamingScreenContent: View {
                 isNameFocused = true
             }
         }
-    }
-
-    // Screen title moved out of the nav bar so it runs through
-    // `sceneOverlayForegroundStyle` (the large nav title couldn't be recolored
-    // over the water).
-    private var title: some View {
-        Text("ThemePicker.Step.Naming.Title", bundle: .module)
-            .font(.largeTitle.bold())
-            .sceneOverlayForegroundStyle()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
     }
 
     private var header: some View {
@@ -644,7 +639,29 @@ struct CreatureNamingScreenContent: View {
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
-    private var confirmButton: some View {
+}
+
+/// The step's primary action, pinned to the bottom safe area rather than sitting
+/// at the end of the scroll. `ThemePickerContinueBar` carries the reasoning -
+/// why pinned rather than a nav-bar item, why the scroll view ends here instead
+/// of running under it, why the pulse freezes while disabled, and why it is a
+/// view of its own rather than an inline closure.
+///
+/// This step gains the most from it: the name field auto-focuses, so the
+/// keyboard is up on arrival and the confirm CTA used to be behind it. A bottom
+/// safe-area inset rides above the keyboard, which is the one place this button
+/// has always needed to be.
+struct CreatureNamingConfirmBar: View {
+
+    @Bindable var store: StoreOf<CreatureNamingFeature>
+
+    /// Passed as a value rather than read from the environment:
+    /// `accessibilityReduceMotion` is read-only, so a snapshot suite cannot
+    /// override it, and the pulse has to be freezable for a deterministic
+    /// baseline. Same reason `EmptyStateView` threads it.
+    let reduceMotion: Bool
+
+    var body: some View {
         // Translucent clear-glass CTA over the water (the style owns the
         // font / width / padding / white label).
         Button {
@@ -654,6 +671,15 @@ struct CreatureNamingScreenContent: View {
         }
         .glassButtonStyle()
         .disabled(!store.canConfirm)
+        .attentionPulse(reduceMotion: reduceMotion || !store.canConfirm)
         .accessibilityIdentifier(AccessibilityID.CreateTank.nameConfirm)
+        .padding(.horizontal, 20)
+        // Asymmetric on purpose: above is the scroll view's clipped edge, which
+        // wants only enough of a gap to read as a separation, while below is the
+        // tab bar's floating capsule - at 8pt the CTA and the tab bar looked like
+        // one stacked control. 20 matches the flow's horizontal inset, so the
+        // button sits in the same margin on three sides.
+        .padding(.top, 12)
+        .padding(.bottom, 20)
     }
 }

@@ -26,7 +26,17 @@ struct ThemePickerFeatureSnapshotTests {
                         reducer: { ThemePickerFeature() }
                     )
                 }
-                let view = ThemePickerScreenContent(store: store)
+                // On the real screen the CTA sits below the scroll view rather
+                // than inside it, so it is composed back in here rather than
+                // dropped - otherwise these baselines would stop covering the
+                // step's primary action entirely. `spacing: 0` because both
+                // halves carry their own padding, and `reduceMotion: true`
+                // freezes the CTA's attention pulse to its static rim so the
+                // baseline is deterministic.
+                let view = VStack(spacing: 0) {
+                    ThemePickerScreenContent(store: store)
+                    ThemePickerContinueBar(store: store, reduceMotion: true)
+                }
                     .frame(width: device.width)
                     .background(.background)
                     .snapshotLanguage(language)

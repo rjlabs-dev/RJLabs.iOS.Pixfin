@@ -1051,62 +1051,133 @@
         }
       }
     },
-    "ThemePicker.Subtitle": {
-      "comment": "Subtitle below the screen title, framing the picker action",
-      "extractionState": "manual",
+    "ThemePicker.Subtitle %lld": {
+      "comment": "Subtitle below the screen title. Carries the total theme count so the picker says how many there are without the user scrolling to find out; the count is SpeciesTheme.allCases.count, the same source the list renders from, so it cannot drift. CJK locales carry a flat string - CLDR gives them only the `other` category.",
       "localizations": {
         "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wähle ein Thema für dein nächstes Becken. Bei jedem neuen Becken kannst du es wechseln."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Zurzeit gibt es %lld Thema. Bei jedem neuen Becken kannst du wechseln."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Wähle eines von %lld Themen für dein nächstes Becken. Bei jedem neuen Becken kannst du wechseln."
+                }
+              }
+            }
           }
         },
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pick a theme for your next tank. You can change it whenever you start a new one."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld theme for now. Change it whenever you start a new one."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Pick one of %lld themes for your next tank. Change it whenever you start a new one."
+                }
+              }
+            }
           }
         },
         "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Elige un tema para tu próximo acuario. Puedes cambiarlo cada vez que empieces uno nuevo."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Por ahora hay %lld tema. Puedes cambiarlo cada vez que empieces uno nuevo."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Elige uno de %lld temas para tu próximo acuario. Puedes cambiarlo cada vez que empieces uno nuevo."
+                }
+              }
+            }
           }
         },
         "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisissez un thème pour votre prochain aquarium. Vous pourrez en changer à chaque nouvel aquarium."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld thème pour l'instant. Vous pourrez en changer à chaque nouvel aquarium."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Choisissez l'un des %lld thèmes pour votre prochain aquarium. Vous pourrez en changer à chaque nouvel aquarium."
+                }
+              }
+            }
           }
         },
         "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scegli un tema per il tuo prossimo acquario. Puoi cambiarlo ogni volta che ne inizi uno nuovo."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Per ora c'è %lld tema. Puoi cambiarlo ogni volta che ne inizi uno nuovo."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Scegli uno dei %lld temi per il tuo prossimo acquario. Puoi cambiarlo ogni volta che ne inizi uno nuovo."
+                }
+              }
+            }
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "次の水槽のテーマを選びましょう。新しい水槽を始めるたびに変更できます。"
+            "value": "%lld種類のテーマから選べます。新しい水槽を始めるたびに変更できます。"
           }
         },
         "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escolha um tema para o seu próximo aquário. Você pode escolher outro sempre que começar um novo."
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Por enquanto há %lld tema. Você pode escolher outro sempre que começar um novo."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Escolha um entre %lld temas para o seu próximo aquário. Você pode escolher outro sempre que começar um novo."
+                }
+              }
+            }
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "为下一个鱼缸挑选一个主题。每次开始新鱼缸时都可以更换。"
+            "value": "从 %lld 种主题中为下一个鱼缸挑选一个。每次开始新鱼缸时都可以更换。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "為下一個魚缸挑選一個主題。每次開始新魚缸時都可以更換。"
+            "value": "從 %lld 種主題中為下一個魚缸挑選一個。每次開始新魚缸時都可以更換。"
           }
         }
       }

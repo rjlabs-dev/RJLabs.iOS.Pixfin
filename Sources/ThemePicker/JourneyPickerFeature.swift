@@ -179,15 +179,23 @@ public struct JourneyPickerView: View {
         // chrome live. Falls back to the theme's default before a selection
         // resolves (the parent seeds it, so this is defensive).
         let journey = store.selectedJourney ?? NewTankFlowScene.journey(forTheme: store.theme)
-        return ScrollView {
-            JourneyPickerScreenContent(store: store)
+        return VStack(spacing: 0) {
+            ScrollView {
+                JourneyPickerScreenContent(store: store)
+            }
+            JourneyPickerContinueBar(store: store, reduceMotion: reduceMotion)
         }
         .background {
             NewTankFlowBackground(journey: journey, reduceMotion: reduceMotion)
         }
-        // Title lives in the content (below) as a `sceneOverlayForegroundStyle`
-        // Text — the large nav title can't be recolored over the water. The bar
-        // keeps just the back chevron.
+        // Inline nav title, never a large one: `toolbarColorScheme` recolors an
+        // *inline* title together with the back chevron - which is what
+        // `sceneOverlayNavigationBarStyle` below drives - while a large title
+        // ignores it and stays black over dark water. The title used to live in
+        // the content for exactly that reason, and it cost a ~53pt largeTitle
+        // block on a screen whose content already overflows every phone. Inline
+        // buys that back and puts the title where the HIG expects it.
+        .navigationTitle(Text("JourneyPicker.Title", bundle: .module))
         .navigationBarTitleDisplayMode(.inline)
         .sceneOverlayNavigationBarStyle()
         .sceneOverlayBackdrop(journeyID: journey.id)
@@ -203,29 +211,20 @@ struct JourneyPickerScreenContent: View {
         VStack(spacing: 28) {
             header
             journeyList
-            continueButton
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 24)
     }
 
     private var header: some View {
-        // Screen title moved out of the nav bar so it runs through
-        // `sceneOverlayForegroundStyle` (the large nav title couldn't be
-        // recolored over the water).
-        VStack(spacing: 12) {
-            Text("JourneyPicker.Title", bundle: .module)
-                .font(.largeTitle.bold())
-                .sceneOverlayForegroundStyle()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-            Text("JourneyPicker.Subtitle", bundle: .module)
-                .font(.body)
-                .sceneOverlayForegroundStyle(secondary: true)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
-        }
+        // Only the subtitle now - the screen title is the inline nav title (see
+        // the view above). `ThemePickerScreenContent.header` carries the why.
+        Text("JourneyPicker.Subtitle", bundle: .module)
+            .font(.body)
+            .sceneOverlayForegroundStyle(secondary: true)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
     }
 
     private var journeyList: some View {
@@ -241,7 +240,24 @@ struct JourneyPickerScreenContent: View {
         }
     }
 
-    private var continueButton: some View {
+}
+
+/// The step's primary action, pinned to the bottom safe area rather than sitting
+/// at the end of the scroll. `ThemePickerContinueBar` carries the reasoning -
+/// why pinned rather than a nav-bar item, why the scroll view ends here instead
+/// of running under it, why the pulse freezes while disabled, and why it is a
+/// view of its own rather than an inline closure.
+struct JourneyPickerContinueBar: View {
+
+    @Bindable var store: StoreOf<JourneyPickerFeature>
+
+    /// Passed as a value rather than read from the environment:
+    /// `accessibilityReduceMotion` is read-only, so a snapshot suite cannot
+    /// override it, and the pulse has to be freezable for a deterministic
+    /// baseline. Same reason `EmptyStateView` threads it.
+    let reduceMotion: Bool
+
+    var body: some View {
         // Translucent clear-glass CTA over the water (the style owns the
         // font / width / padding / white label).
         Button {
@@ -251,7 +267,16 @@ struct JourneyPickerScreenContent: View {
         }
         .glassButtonStyle()
         .disabled(!store.canContinue)
+        .attentionPulse(reduceMotion: reduceMotion || !store.canContinue)
         .accessibilityIdentifier(AccessibilityID.CreateTank.journeyContinue)
+        .padding(.horizontal, 20)
+        // Asymmetric on purpose: above is the scroll view's clipped edge, which
+        // wants only enough of a gap to read as a separation, while below is the
+        // tab bar's floating capsule - at 8pt the CTA and the tab bar looked like
+        // one stacked control. 20 matches the flow's horizontal inset, so the
+        // button sits in the same margin on three sides.
+        .padding(.top, 12)
+        .padding(.bottom, 20)
     }
 }
 
@@ -264,14 +289,36 @@ private struct JourneyCell: View {
     let isLocked: Bool
     let onTap: () -> Void
 
+    /// Read here rather than inherited through `sceneOverlayForegroundStyle`,
+    /// because the tile's glyph decides against the tile's own water - see
+    /// `glyphColor`.
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
-        Button(action: onTap) {
+        // This scene's own water, at the same fixed progress the flow's backdrop
+        // renders - so the row previews what picking it produces. The theme step
+        // does the same thing one level up; here the journey is the row, so
+        // there is nothing to resolve.
+        let keyframe = journey.keyframe(atProgress: NewTankFlowScene.progress)
+
+        return Button(action: onTap) {
             HStack(spacing: 16) {
                 journeyIcon
                     .frame(width: 56, height: 56)
+                    // The scene swatch. It matters more here than on the theme
+                    // step: within one theme the rows differ *only* by scene, and
+                    // two of them can share a palette outright - Freshwater's
+                    // `freshwater-drift` and `quiet-pond` both draw the theme
+                    // gradient and are told apart by their hue ramp alone, which
+                    // is why the keyframe's `hueShiftDegrees` rides along rather
+                    // than being dropped as decoration. Without it those two
+                    // tiles would be identical.
                     .background {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(.tertiary)
+                        TankWaterGradient(
+                            palette: NewTankFlowScene.swatchPalette(keyframe),
+                            hueShiftDegrees: keyframe.hueShiftDegrees
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
 
                 VStack(alignment: .leading, spacing: 4) {
@@ -302,6 +349,22 @@ private struct JourneyCell: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // The same water as the tile, at wash strength. The card carries its
+            // label on the tint and the tile does not, which is the whole reason
+            // one is a wash and the other is the scene at full strength - see
+            // `SpeciesTheme.underTextTintOpacity`.
+            //
+            // Deliberately NOT dimmed for a locked scene: the premium journeys
+            // are the pitch, and a picker that greys out the thing it is selling
+            // is selling it worse.
+            .background {
+                TankWaterGradient(
+                    palette: NewTankFlowScene.swatchPalette(keyframe),
+                    hueShiftDegrees: keyframe.hueShiftDegrees
+                )
+                .opacity(SpeciesTheme.underTextTintOpacity)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
             // Translucent clear Liquid Glass (iOS 26) over the water — matches
             // the tank's bars/pills so the scene reads through the card; the
             // selection stroke overlay below still marks the chosen scene.
@@ -323,7 +386,11 @@ private struct JourneyCell: View {
     private var journeyIcon: some View {
         Image(systemName: symbolName)
             .font(.system(size: 28, weight: .regular))
-            .foregroundStyle(.tint)
+            // Decided against this row's own water rather than accent-tinted:
+            // the tile underneath is the scene itself, and accent-blue on
+            // `deep-sea-descent`'s navy or `tropical-reef-swim`'s turquoise is
+            // the glyph disappearing into its own swatch.
+            .foregroundStyle(glyphColor)
             .symbolRenderingMode(.hierarchical)
             .opacity(isLocked ? 0.6 : 1.0)
             .accessibilityHidden(true)
@@ -346,6 +413,25 @@ private struct JourneyCell: View {
                 .font(.title2)
                 .sceneOverlayForegroundStyle(secondary: true)
         }
+    }
+
+    /// Dark-vs-white for the tile's glyph, decided from **this row's** water.
+    /// `SceneOverlay.isBrightInLightMode` is the app's existing answer for that
+    /// journey, already validated against the same water rendered full-screen -
+    /// and here it has to be per-row, because a theme's scenes are not all the
+    /// same brightness (the reef ships a bright daytime swim and a moonlit
+    /// night in the same list).
+    ///
+    /// Deliberately **not** `sceneOverlayForegroundStyle()`, which is the right
+    /// tool for chrome sitting on *glass*: it forces the dark treatment whenever
+    /// the glass fallback is showing, because that fallback is an opaque light
+    /// panel. This tile is a gradient and renders identically either way, so
+    /// borrowing that rule would put a dark glyph on the night scenes for every
+    /// Reduce Transparency user in Light mode.
+    private var glyphColor: Color {
+        colorScheme == .light && SceneOverlay.isBrightInLightMode(journeyID: journey.id)
+            ? .primary
+            : .white
     }
 
     private var strokeColor: Color {

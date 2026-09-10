@@ -151,17 +151,23 @@ public struct ThemePickerView: View {
         // used for both the backdrop and the over-water text-color decision, so
         // tapping a theme swaps the water AND re-tints the chrome live.
         let journey = NewTankFlowScene.journey(forTheme: store.selectedTheme)
-        return ScrollView {
-            ThemePickerScreenContent(store: store)
+        return VStack(spacing: 0) {
+            ScrollView {
+                ThemePickerScreenContent(store: store)
+            }
+            ThemePickerContinueBar(store: store, reduceMotion: reduceMotion)
         }
         .background {
             NewTankFlowBackground(journey: journey, reduceMotion: reduceMotion)
         }
-        // No nav large title: `toolbarColorScheme` doesn't recolor the large
-        // title over the water (it stays black), so the screen title lives in
-        // the content below as a `sceneOverlayForegroundStyle` Text. The bar
-        // keeps just the back chevron, whose color the nav-style modifier does
-        // control.
+        // Inline nav title, never a large one: `toolbarColorScheme` recolors an
+        // *inline* title together with the back chevron - which is what
+        // `sceneOverlayNavigationBarStyle` below drives - while a large title
+        // ignores it and stays black over dark water. The title used to live in
+        // the content for exactly that reason, and it cost a ~53pt largeTitle
+        // block on a screen whose content already overflows every phone. Inline
+        // buys that back and puts the title where the HIG expects it.
+        .navigationTitle(Text("ThemePicker.Title", bundle: .module))
         .navigationBarTitleDisplayMode(.inline)
         .sceneOverlayNavigationBarStyle()
         // Outside the nav-style modifier so the chevron reads the same backdrop
@@ -179,29 +185,28 @@ struct ThemePickerScreenContent: View {
         VStack(spacing: 28) {
             header
             themeList
-            continueButton
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 24)
     }
 
     private var header: some View {
-        // Screen title moved out of the nav bar so it runs through
-        // `sceneOverlayForegroundStyle` (white over dark scenes, dark over the
-        // bright ones) — the large nav title couldn't be recolored over the water.
-        VStack(spacing: 12) {
-            Text("ThemePicker.Title", bundle: .module)
-                .font(.largeTitle.bold())
-                .sceneOverlayForegroundStyle()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-            Text("ThemePicker.Subtitle", bundle: .module)
-                .font(.body)
-                .sceneOverlayForegroundStyle(secondary: true)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
-        }
+        // Only the subtitle now - the screen title is the inline nav title (see
+        // the view above), which is what won the ~53pt this block used to spend
+        // on a largeTitle. Still called `header` because it is still the block
+        // above the list.
+        //
+        // The count comes from the same source the list below renders from, so
+        // the sentence can never claim a number the screen does not show. It
+        // rides in the subtitle rather than on a line of its own because the
+        // header is the one part of this screen always above the fold, and a
+        // count that costs a line is a count that pushes a card under it.
+        Text("ThemePicker.Subtitle \(SpeciesTheme.allCases.count)", bundle: .module)
+            .font(.body)
+            .sceneOverlayForegroundStyle(secondary: true)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
     }
 
     private var themeList: some View {
@@ -217,7 +222,62 @@ struct ThemePickerScreenContent: View {
         }
     }
 
-    private var continueButton: some View {
+}
+
+/// The step's primary action, pinned to the bottom safe area rather than sitting
+/// at the end of the scroll.
+///
+/// It used to be the last thing inside `ThemePickerScreenContent`, which put it
+/// below the fold on every phone: the theme step's content runs ~877pt against
+/// ~670pt of visible height on a 6.1", so advancing meant scrolling past every
+/// card first, every time. Pinned, it is always on screen and always in the
+/// thumb zone.
+///
+/// **Not a navigation-bar item**, which is the other way to keep it visible and
+/// costs no vertical space at all. Three reasons it lost: top-right on a 6.9"
+/// phone is the least reachable point on the screen, so it trades "scroll down"
+/// for "stretch up" rather than removing the effort; back-left plus
+/// confirm-right is Cancel/Done grammar, which is right for a modal edit and
+/// wrong for a linear four-step flow; and a bar item cannot carry
+/// `glassButtonStyle()`, so this step's primary action would stop looking like
+/// every other primary action in the app. (The Encyclopedia's "Raise this one"
+/// CTA *is* a bar item - the difference is that it is secondary to reading the
+/// entry, so quiet is correct there.)
+///
+/// **The scroll view ends at this bar's top edge rather than running under it**,
+/// which is why the flow composes a `VStack` here instead of reaching for
+/// `.safeAreaInset(edge: .bottom)`. The inset was the first cut and is the more
+/// idiomatic modifier, but its whole purpose is to let content scroll *behind*
+/// the pinned control - and this CTA is clear glass over live water, so a card
+/// sliding under it showed through the button as doubled, mirrored text. The two
+/// ways out are an opaque scrim behind the bar, which puts a hard band across
+/// the water the entire flow is built on, or ending the scroll view where the
+/// bar begins. The second keeps the water unbroken and costs only that the last
+/// row can no longer peek under the button.
+///
+/// **The pulse is the tank's own CTA cue**, borrowed deliberately: the empty
+/// tank's "Create your first tank" and the completed tank's "Start a new tank"
+/// both carry it, and a step whose whole job is to collect one tap wants the
+/// same "tap me" ring. It **freezes to its static rim while the button is
+/// disabled** - the ring is the thing saying "tap this", so it must not keep
+/// saying it about a control that would do nothing. Frozen rather than removed,
+/// because removing the modifier changes the view's identity, and on the naming
+/// step the field can empty and refill on every keystroke.
+///
+/// It is a view of its own rather than an inline closure so the snapshot suites
+/// can still render it: they render `*ScreenContent` directly, because a
+/// `ScrollView` has no intrinsic height to snapshot against.
+struct ThemePickerContinueBar: View {
+
+    @Bindable var store: StoreOf<ThemePickerFeature>
+
+    /// Passed as a value rather than read from the environment:
+    /// `accessibilityReduceMotion` is read-only, so a snapshot suite cannot
+    /// override it, and the pulse has to be freezable for a deterministic
+    /// baseline. Same reason `EmptyStateView` threads it.
+    let reduceMotion: Bool
+
+    var body: some View {
         // Translucent clear-glass CTA over the water (the style owns the
         // font / width / padding / white label), matching the tank bars and the
         // completed-tank / onboarding CTAs.
@@ -228,7 +288,16 @@ struct ThemePickerScreenContent: View {
         }
         .glassButtonStyle()
         .disabled(!store.canContinue)
+        .attentionPulse(reduceMotion: reduceMotion || !store.canContinue)
         .accessibilityIdentifier(AccessibilityID.CreateTank.themeContinue)
+        .padding(.horizontal, 20)
+        // Asymmetric on purpose: above is the scroll view's clipped edge, which
+        // wants only enough of a gap to read as a separation, while below is the
+        // tab bar's floating capsule - at 8pt the CTA and the tab bar looked like
+        // one stacked control. 20 matches the flow's horizontal inset, so the
+        // button sits in the same margin on three sides.
+        .padding(.top, 12)
+        .padding(.bottom, 20)
     }
 }
 
@@ -241,14 +310,41 @@ private struct ThemeCell: View {
     let isLocked: Bool
     let onTap: () -> Void
 
+    /// Read here rather than inherited through `sceneOverlayForegroundStyle`,
+    /// because the tile's glyph decides against the tile's own water - see
+    /// `glyphColor(journeyID:)`.
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
-        Button(action: onTap) {
+        // The water this row will actually produce: the theme's default journey
+        // at the same fixed progress the flow's own backdrop renders, so tapping
+        // a row fills the screen with the colour the row was already showing.
+        let journey = NewTankFlowScene.journey(forTheme: theme)
+        let keyframe = journey.keyframe(atProgress: NewTankFlowScene.progress)
+
+        return Button(action: onTap) {
             HStack(spacing: 16) {
-                themeIcon
+                themeIcon(journeyID: journey.id)
                     .frame(width: 56, height: 56)
+                    // The row's biome swatch, and the part that actually makes a
+                    // row recognisable as its theme. Nothing but the glyph sits
+                    // on it, so unlike the card below it runs at full strength -
+                    // it is the real water, not a tint of it.
+                    //
+                    // Deliberately NOT the `Theme.<Biome>.Stop*` gallery palette
+                    // (and not `ThemeBackdrop`, which pins that palette's dark
+                    // stops). Three of the five themes render a *dedicated
+                    // journey* palette here - Tropical Reef's vivid turquoise,
+                    // Deep Sea Descent's cyan-to-navy, Dragon Gate's green - so
+                    // the gallery identity colour is a different colour from the
+                    // one tapping the row produces. Reef is the clearest case:
+                    // its gallery palette opens on coral.
                     .background {
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(.tertiary)
+                        TankWaterGradient(
+                            palette: NewTankFlowScene.swatchPalette(keyframe),
+                            hueShiftDegrees: keyframe.hueShiftDegrees
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
 
                 VStack(alignment: .leading, spacing: 4) {
@@ -279,6 +375,29 @@ private struct ThemeCell: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
+            // The biome's own colour, as a wash rather than a fill. Five cards
+            // in identical glass read as one product with a brightness slider,
+            // which is the failure the paywall's band tile already exists to
+            // avoid. Full strength is not available on a card that carries its
+            // label on the tint - see `SpeciesTheme.underTextTintOpacity`, which
+            // carries the measurements - so this stays a wash and the saturated
+            // version lives on the icon tile above.
+            //
+            // The same water as the tile, so the card previews the row's scene
+            // rather than a second, unrelated colour.
+            //
+            // Deliberately NOT dimmed for a locked theme: four of the five cards
+            // are locked, so dimming them would leave the feature helping only
+            // Freshwater, and the paid roster is the pitch (the Gallery's locked
+            // cells keep their names and silhouettes for the same reason).
+            .background {
+                TankWaterGradient(
+                    palette: NewTankFlowScene.swatchPalette(keyframe),
+                    hueShiftDegrees: keyframe.hueShiftDegrees
+                )
+                .opacity(SpeciesTheme.underTextTintOpacity)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            }
             // Translucent clear Liquid Glass (iOS 26) over the water — matches
             // the tank's bars/pills so the scene reads through the card; the
             // selection stroke overlay below still marks the chosen theme.
@@ -297,10 +416,14 @@ private struct ThemeCell: View {
         .accessibilityIdentifier(AccessibilityID.CreateTank.theme(theme))
     }
 
-    private var themeIcon: some View {
+    private func themeIcon(journeyID: String) -> some View {
         Image(systemName: symbolName)
             .font(.system(size: 28, weight: .regular))
-            .foregroundStyle(.tint)
+            // Decided per row rather than accent-tinted: the tile underneath is
+            // that journey's real water, and accent-blue on Tropical Reef's
+            // turquoise or Deep Sea's navy is the glyph disappearing into its
+            // own swatch.
+            .foregroundStyle(glyphColor(journeyID: journeyID))
             .symbolRenderingMode(.hierarchical)
             .opacity(isLocked ? 0.6 : 1.0)
             .accessibilityHidden(true)
@@ -323,6 +446,24 @@ private struct ThemeCell: View {
                 .font(.title2)
                 .sceneOverlayForegroundStyle(secondary: true)
         }
+    }
+
+    /// Dark-vs-white for the tile's glyph, decided from **this row's** water
+    /// rather than the screen's - four of the five tiles are bright in Light
+    /// mode and Deep Sea's is not, so one screen-wide answer cannot serve them.
+    /// `SceneOverlay.isBrightInLightMode` is the app's existing answer for that
+    /// journey, already validated against the same water rendered full-screen.
+    ///
+    /// Deliberately **not** `sceneOverlayForegroundStyle()`, which is the right
+    /// tool for chrome sitting on *glass*: it forces the dark treatment whenever
+    /// the glass fallback is showing, because that fallback is an opaque light
+    /// panel. This tile is a gradient and renders identically either way, so
+    /// borrowing that rule would put a dark glyph on Deep Sea's navy at 1.79:1
+    /// for every Reduce Transparency user in Light mode.
+    private func glyphColor(journeyID: String) -> Color {
+        colorScheme == .light && SceneOverlay.isBrightInLightMode(journeyID: journeyID)
+            ? .primary
+            : .white
     }
 
     private var strokeColor: Color {
