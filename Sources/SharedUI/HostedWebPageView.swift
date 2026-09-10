@@ -90,6 +90,24 @@ private struct ExternalLinkDecider: WebPage.NavigationDeciding {
 /// the legal-copy wrapper around it; the Website row uses it directly.
 public struct HostedWebPageView: View {
 
+    /// The name WebKit appends to this screen's user-agent string, so a page can
+    /// tell it is being read inside Pixfin rather than in a browser.
+    ///
+    /// **A contract with the `RJLabs.Web.RJLabs` repo, not a local detail.** The
+    /// landing page carries a sticky header with the brand, in-page links and a
+    /// Download button; all three are wrong here, where the screen already has a
+    /// native bar titled Pixfin, the reader plainly has the app, and Download is
+    /// an App Store link this screen hands straight to the App Store app. That
+    /// page hides its own header when it finds this string. It is matched there
+    /// with `indexOf`, so the value may gain a suffix (a version, say) but must
+    /// keep this prefix.
+    ///
+    /// **Failing to match degrades to today's behaviour rather than breaking**:
+    /// a page that does not look for it, or does not see it, simply renders as
+    /// it does in a browser. The legal pages are that case already - they carry
+    /// no header and no script, so this changes nothing for them.
+    static let userAgentApplicationName = "Pixfin"
+
     let url: URL
     /// The native inline nav title. Passed as a built `Text` rather than a key,
     /// because callers resolve their own keys against their own `Bundle.module`
@@ -107,8 +125,19 @@ public struct HostedWebPageView: View {
     ///
     /// Built with a navigation decider so App Store links and `mailto:` open in
     /// the app that owns them instead of dead-ending in here - see
-    /// `HostedWebPageLinkPolicy`.
-    @State private var page = WebPage(navigationDecider: ExternalLinkDecider())
+    /// `HostedWebPageLinkPolicy` - and with a configuration that names the app
+    /// in the user agent, per `userAgentApplicationName`.
+    @State private var page = WebPage(
+        configuration: HostedWebPageView.configuration,
+        navigationDecider: ExternalLinkDecider()
+    )
+
+    @MainActor
+    private static var configuration: WebPage.Configuration {
+        var configuration = WebPage.Configuration()
+        configuration.applicationNameForUserAgent = userAgentApplicationName
+        return configuration
+    }
     #endif
 
     public init(url: URL, title: Text, accessibilityIdentifier: String) {
