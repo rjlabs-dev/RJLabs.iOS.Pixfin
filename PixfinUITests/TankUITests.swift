@@ -65,7 +65,7 @@ final class TankUITests: PixfinUITestCase {
     /// than dimmed. The row goes back to its five pills, which the Share assertion
     /// below stands in for — it is the pill the crown sits next to.
     func testPremiumPillHiddenForSubscribers() {
-        launch(onboardingSeen: true, seedActiveTank: true, premium: true)
+        launch(onboardingSeen: true, premium: true, seedActiveTank: true)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
                       "Active tank did not appear")
         XCTAssertTrue(element(AccessibilityID.Tank.shareProgress).waitForExistence(timeout: 5),
