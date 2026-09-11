@@ -5,6 +5,13 @@ import XCTest
 /// Runs each scenario against the regular paywall from a locked theme and the
 /// guided paywall from Settings. Every presentation gets a fresh app launch and
 /// an in-process subscription mock; no scenario depends on StoreKit dialogs.
+///
+/// **The sheet's layout is load-bearing for several of these.** Prices sit at the
+/// top, restore directly under them, the benefit list below that, and the purchase
+/// CTA is pinned *outside* the scroll view - so `subscribe`, `relief`,
+/// `errorMessage` and the recovery card are on screen whatever the scroll position
+/// is, while `terms` and `privacy` are at the far end of the content. Both
+/// presentations draw the same thing; the guided one just reaches it on page three.
 final class PaywallUITests: PixfinUITestCase {
 
     func testCloseDismissesPaywallAndFreeAccessStaysGated() {
@@ -140,6 +147,72 @@ final class PaywallUITests: PixfinUITestCase {
                                    "Only a yearly cancellation should offer monthly recovery")
                 }
             }
+        }
+    }
+
+    /// The reason the CTA moved out of the scroll view: it used to be parked at the
+    /// end of a sheet most readers never reached. Hittable on arrival **and** still
+    /// hittable at the far end of the content is the whole guarantee.
+    func testPurchaseCTAStaysVisibleAtEveryScrollPosition() {
+        forEachPresentation { presentation in
+            reachPaywall(presentation)
+            let subscribe = app.buttons[AccessibilityID.Paywall.subscribe]
+            let relief = element(AccessibilityID.Paywall.relief)
+            XCTAssertTrue(subscribe.isHittable,
+                          "The purchase CTA must be tappable without scrolling")
+            XCTAssertTrue(relief.isHittable, "Its relief line is pinned with it")
+
+            // The footer is the far end of the scroll; getting there must not take the
+            // CTA off screen, which is exactly what a non-pinned button would do.
+            let privacy = app.buttons[AccessibilityID.Paywall.privacy]
+            scrollIntoView(privacy)
+            XCTAssertTrue(privacy.isHittable, "Could not reach the footer links")
+            XCTAssertTrue(subscribe.isHittable,
+                          "The CTA must stay on screen at the bottom of the sheet")
+            XCTAssertTrue(relief.isHittable)
+        }
+    }
+
+    /// Restore sits directly under the prices so a returning user does not read a
+    /// pitch aimed at somebody who has never paid in order to find it. Apple wants
+    /// the control prominent; above the fold is what makes that true here.
+    func testRestoreIsReachableWithoutScrolling() {
+        forEachPresentation { presentation in
+            reachPaywall(presentation)
+            XCTAssertTrue(app.buttons[AccessibilityID.Paywall.restore].isHittable,
+                          "Restore should be above the fold, under the plan rows")
+        }
+    }
+
+    /// All three plans are one stack now - Lifetime lost its "Prefer to pay once?"
+    /// header - and Yearly is the pre-selected middle row.
+    func testAllThreePlansAreOnOneStackWithYearlyPreselected() {
+        forEachPresentation { presentation in
+            reachPaywall(presentation)
+            for plan in [SubscriptionPlan.monthly, .yearly, .lifetime] {
+                let row = app.buttons[AccessibilityID.Paywall.plan(plan)]
+                XCTAssertTrue(row.waitForExistence(timeout: 5), "\(plan) row missing")
+                XCTAssertTrue(row.isHittable, "\(plan) should be above the fold with the others")
+                // A digit rather than merely non-empty: the row's label is its title,
+                // term and price combined, so a title alone would pass an emptiness
+                // check while the price column was still the redacted skeleton.
+                XCTAssertTrue(row.label.contains(where: \.isNumber),
+                              "\(plan) should render a price, not a loading skeleton")
+            }
+            assertSelected(.yearly)
+        }
+    }
+
+    /// The benefit list is the sheet's only answer to "what am I buying?", and it
+    /// renders on both presentations - the guided flow's last page used to drop it.
+    func testBenefitListRendersOnBothPresentations() {
+        forEachPresentation { presentation in
+            reachPaywall(presentation)
+            let benefits = element(AccessibilityID.Paywall.benefits)
+            XCTAssertTrue(benefits.waitForExistence(timeout: 5),
+                          "The benefit list should follow the prices")
+            scrollIntoView(benefits)
+            XCTAssertTrue(benefits.isHittable, "Could not scroll to the benefit list")
         }
     }
 
@@ -296,8 +369,12 @@ final class PaywallUITests: PixfinUITestCase {
         return paywall
     }
 
-    /// Recovery sits below the plans. Allow returning to a plan above the
-    /// current viewport as well as scrolling down to the purchase/footer actions.
+    /// Scrolls either way before tapping. Most targets need it in one direction
+    /// only - the plan rows are above, `terms` / `privacy` at the far end below -
+    /// but a test that has scrolled to the footer and then reaches back for a plan
+    /// needs the other. The pinned bar's controls (`subscribe`, `relief`,
+    /// `recoveryAccept`) never need either; they go through here anyway so one
+    /// helper serves the whole suite.
     private func tapPaywallButton(_ id: String,
                                    file: StaticString = #filePath, line: UInt = #line) {
         let button = app.buttons[id]

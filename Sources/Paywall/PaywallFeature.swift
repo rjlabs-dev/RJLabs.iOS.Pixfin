@@ -1200,6 +1200,7 @@ struct PaywallScreenContent: View {
                 .textCase(.uppercase)
                 .foregroundStyle(.secondary)
                 .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier(AccessibilityID.Paywall.benefits)
 
             ForEach(benefits) { benefit in
                 PaywallBenefitRow(

@@ -148,8 +148,17 @@ public enum AccessibilityID {
         public static let guidedTrialNext = "paywall.guided.trial.next"
         /// Toolbar close button — dismisses the sheet without purchasing.
         public static let close = "paywall.close"
-        /// "Restore Purchases" button.
+        /// "Already subscribed? Restore purchase" - directly under the plan rows, so a
+        /// returning user reaches it without reading a pitch aimed at somebody who has
+        /// never paid. Assert it is hittable on arrival: above the fold is the whole
+        /// point of where it sits.
         public static let restore = "paywall.restore"
+        /// The benefit list's section header ("By subscribing you'll also unlock:"), which
+        /// anchors the justification section as a whole. On the header rather than the
+        /// container around it - a container identifier overwrites its descendants'. The
+        /// rows themselves carry none: they are not interactive, and their content is
+        /// covered by snapshot baselines.
+        public static let benefits = "paywall.benefits"
         /// The error text shown when a purchase / restore fails (paywall stays presented).
         public static let errorMessage = "paywall.error-message"
         /// Tap-to-retry control shown when the StoreKit price fetch fails.
