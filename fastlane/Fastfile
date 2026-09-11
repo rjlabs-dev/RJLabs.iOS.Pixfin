@@ -3,10 +3,11 @@
 #   fastlane beta
 #
 # Bumps CURRENT_PROJECT_VERSION in App/Configs/Shared.xcconfig, builds a Release
-# archive, uploads it to TestFlight (App Store Connect) with the last commit
-# subject as the build's "What to Test" notes, then commits the bump — but only
-# after the upload succeeds. A failed build/upload reverts the bump, so the
-# working tree (and git history) only ever record numbers that reached TestFlight.
+# archive, uploads it to TestFlight (App Store Connect) with the last commit's
+# date, short hash and message as the build's "What to Test" notes, then commits
+# the bump — but only after the upload succeeds. A failed build/upload reverts
+# the bump, so the working tree (and git history) only ever record numbers that
+# reached TestFlight.
 #
 # Auth — App Store Connect API key (recommended; no 2FA, CI-friendly). Create one
 # at App Store Connect → Users and Access → Integrations → App Store Connect API.
@@ -119,11 +120,11 @@ STORE_SCREENSHOT_DECKS = %w[iPhone iPad watch].freeze
 platform :ios do
   desc "Build a Release archive, upload to TestFlight, then commit the build-number bump on success"
   lane :beta do
-    # The last commit subject becomes the TestFlight "What to Test" note. HEAD
-    # stays the real change through the whole build + upload — the build-number
-    # bump is only committed at the very end, on success — so this reads the
-    # right commit.
-    changelog = recent_commits_changelog(1)
+    # The HEAD commit - its date, short hash and message - becomes the TestFlight
+    # "What to Test" note. HEAD stays the real change through the whole build +
+    # upload — the build-number bump is only committed at the very end, on
+    # success — so this reads the right commit.
+    changelog = head_commit_changelog
 
     # fastlane runs lanes from inside the `fastlane/` folder, so resolve the
     # xcconfig against the project root (its parent). Raw File/git paths are
@@ -154,7 +155,7 @@ platform :ios do
           issuer_id: ENV.fetch("ASC_ISSUER_ID"),
           key_filepath: ENV.fetch("ASC_KEY_FILEPATH")
         ),
-        # The last commit subject → the build's "What to Test" (Test Details).
+        # The HEAD commit → the build's "What to Test" (Test Details).
         changelog: changelog,
         # `true` + a changelog is the reliable way to set "What to Test": pilot
         # partially waits for the build to *appear* on App Store Connect, applies
@@ -1046,14 +1047,47 @@ def project_root(probe_file)
   File.exist?(File.join(parent, probe_file)) ? parent : Dir.pwd
 end
 
-# The `count` most recent commit subjects, newest first, as a Markdown bullet
-# list for the TestFlight "What to Test" field. Runs `git log` from the current
-# directory (any path inside the repo works), so no project_root dance needed.
-def recent_commits_changelog(count)
-  subjects = `git log -#{count} --pretty=format:%s`.strip
-  subjects.split("
-").map { |line| "- #{line}" }.join("
-")
+# App Store Connect's character limit on a beta build localization's whatsNew
+# (the "What to Test" field). A commit body here routinely runs to several
+# thousand characters, so the note below is capped rather than rejected at
+# upload.
+WHATS_NEW_LIMIT = 4000
+
+# The HEAD commit, formatted for the TestFlight "What to Test" field:
+#
+#   2026-09-11 d956b6b
+#
+#   <the commit message>
+#
+# Trailers (Co-Authored-By:, Signed-off-by:, …) are dropped - git bookkeeping,
+# not something a tester reads. Runs `git log` from the current directory (any
+# path inside the repo works), so no project_root dance needed.
+def head_commit_changelog
+  header = `git log -1 --date=short --pretty=format:'%ad %h'`.strip
+  message = strip_trailers(`git log -1 --pretty=format:%B`.strip)
+
+  note = "#{header}\n\n#{message}".strip
+  return note if note.length <= WHATS_NEW_LIMIT
+
+  "#{note[0, WHATS_NEW_LIMIT - 1].rstrip}…"
+end
+
+# Drop a commit message's trailing trailer block, using git's own definition of
+# one: the last blank-line-separated paragraph, when every line in it is a
+# `Token: value` trailer. Matching line-by-line from the end instead would eat a
+# prose paragraph that happens to close on a line like "Note: …", and a
+# single-paragraph message is left alone outright - a subject such as
+# "Fix: the thing" is a subject, not a trailer.
+def strip_trailers(message)
+  paragraphs = message.split(/\n[ \t]*\n/)
+  return message if paragraphs.count < 2
+
+  last = paragraphs.last.split("\n").reject { |line| line.strip.empty? }
+
+  trailer = /\A[A-Za-z][A-Za-z-]*:[ \t]/
+  return message if last.empty? || !last.all? { |line| line.match?(trailer) }
+
+  paragraphs[0..-2].join("\n\n").rstrip
 end
 
 # Set the build's "What to Test" (the TestFlight beta build localization's

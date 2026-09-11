@@ -3058,28 +3058,58 @@ Pinned in the root `Package.swift` and made available to internal targets that d
 
 ## 16. Release automation (fastlane)
 
-TestFlight builds are cut by a single **fastlane** lane — `fastlane beta` — that bumps the build number, commits it, archives a Release build, and uploads to App Store Connect. It is **local and on-demand**: there is no CI server, so the solo-dev workflow runs it from the project root when a build is ready. fastlane is installed via **Homebrew** (`brew install fastlane`), which bundles its own modern Ruby — independent of the deprecated macOS system Ruby — so it stays current and runs simply as `fastlane beta`.
+TestFlight builds are cut by a single **fastlane** lane — `fastlane beta` — that bumps the build number, archives a Release build, uploads it to App Store Connect, and commits the bump once the upload has succeeded. It is **local and on-demand**: there is no CI server, so the solo-dev workflow runs it from the project root when a build is ready. fastlane is installed via **Homebrew** (`brew install fastlane`), which bundles its own modern Ruby — independent of the deprecated macOS system Ruby — so it stays current and runs simply as `fastlane beta`.
 
 ### 16.1 The `beta` lane
 
-Four steps, in order (`fastlane/Fastfile`):
+Six steps, in order (`fastlane/Fastfile`):
 
-1. **Bump** `CURRENT_PROJECT_VERSION` in `App/Configs/Shared.xcconfig` by 1.
-2. **Commit** only that file, message `Bump build number to <N>`.
+1. **Read HEAD** - its date, short hash and message become the build's "What to Test" note (§16.2).
+2. **Bump** `CURRENT_PROJECT_VERSION` in `App/Configs/Shared.xcconfig` by 1 - written to the working tree, deliberately **not** committed yet.
 3. **Build** a Release archive — `build_app` with `export_method: "app-store"`, `clean: true`, scheme `Pixfin`, workspace `RJLabs.iOS.Pixfin.xcworkspace`.
 4. **Upload** to TestFlight — `upload_to_testflight`, `skip_waiting_for_build_processing: true` (uploads and returns; App Store Connect finishes processing in the background).
+5. **Set the note** on the uploaded build, through the App Store Connect API directly (§16.2).
+6. **Commit** only the xcconfig, message `Bump build number to <N>`.
 
-The lane is **release-only — it does not run the test suite** (TestStore / snapshot / XCUITest stay in Xcode per the dev workflow, §10). The order is bump→commit→build→upload by design: the commit records exactly what shipped. A build or upload failure *after* the commit just means the next run bumps again — build-number gaps are harmless to TestFlight.
+The lane is **release-only — it does not run the test suite** (TestStore / snapshot / XCUITest stay in Xcode per the dev workflow, §10).
+
+**The commit is last, and the ordering is the design rather than an accident.** It used to be second - bump→commit→build→upload, on the reasoning that the commit records exactly what shipped - but a number committed *before* the archive exists records what was *attempted*, so every failed build left a build number in git history that never reached TestFlight. A build or upload failure now reverts the xcconfig (`git checkout --`) and re-raises, so the working tree is left exactly as it was and history only ever contains numbers that actually reached App Store Connect. *(Build-number gaps are harmless to TestFlight either way - this is about git history being readable, not about the numbering.)*
+
+**Step 5 is the one failure that does not revert.** It runs after the upload has already succeeded, so it warns and keeps the bump: the build is on App Store Connect, and reverting the number would collide the next upload.
 
 > **Directory gotcha (encoded in the Fastfile).** fastlane runs lanes with the working directory set to the `fastlane/` folder, *not* the repo root. Raw `File` / `git` paths — the xcconfig edit and `git_commit` — are resolved against the project root (the `fastlane/` parent) via a `project_root` helper; only gym's auto-detected workspace is repo-root-relative for free.
 
-### 16.2 Build number lives in the xcconfig — every Apple target inherits it
+### 16.2 The "What to Test" note
+
+A build's Test Details in TestFlight is the HEAD commit, formatted:
+
+```
+2026-09-11 d956b6b
+
+Rebuild the Japanese and Traditional Chinese keyword fields
+
+Both fields were carrying tokens with popularity below the measurable floor -
+demand exists but sits under the threshold, so they occupy characters and reach
+nobody. …
+```
+
+Date (`%ad`, `--date=short`), short hash, blank line, then the **whole commit message** - subject *and* body, not the subject alone. The body is where this repo keeps the reasoning for a change, so a note carrying only the subject says less than the commit it names; the hash is what lets a build sitting on a device be traced back to a tree.
+
+**HEAD is read at the top of the lane, before the bump.** The build-number commit is the last thing the lane does (§16.1), so HEAD stays the real change for the whole build and upload - read at the end instead, the note would describe the bump commit.
+
+**Trailers are dropped.** `Co-Authored-By:` and friends are git bookkeeping, not something a tester reads. `strip_trailers` uses git's own definition of the block: the last blank-line-separated paragraph, and only when *every* line in it is a `Token: value` trailer. Matching line-by-line from the end would eat a prose paragraph that happens to close on a line like "Note: …", and a single-paragraph message is left alone outright, because a subject such as `Fix: the thing` is a subject rather than a trailer.
+
+**The note is capped at 4000 characters** - App Store Connect's limit on a beta build localization's `whatsNew`. That is a live constraint rather than a theoretical one: commit bodies here routinely run to two or three thousand characters. Over the limit the note is truncated with an ellipsis rather than rejected at upload.
+
+**Setting it needs a direct API call, because pilot's `changelog:` silently applies nothing.** `upload_to_testflight(changelog:)` is passed anyway - it is the documented path and costs nothing - but it was observed leaving "What to Test" empty on our builds with `skip_waiting_for_build_processing` both `true` and `false`. So `set_what_to_test!` mirrors pilot's own `post`/`patch_beta_build_localizations` calls through Spaceship, polling up to ten minutes for the build to appear on App Store Connect and raising loudly rather than no-opping.
+
+### 16.3 Build number lives in the xcconfig — every Apple target inherits it
 
 The build number is **`CURRENT_PROJECT_VERSION` in `App/Configs/Shared.xcconfig`**, not the pbxproj or an `Info.plist` — so the stock `increment_build_number` / agvtool actions don't apply, and the lane edits the xcconfig text directly. Every Apple target (**App, Widget, Watch, WatchWidget**) declares `CURRENT_PROJECT_VERSION = $(CURRENT_PROJECT_VERSION)` in its pbxproj build settings, inheriting that one shared value, so all four `CFBundleVersion`s move together on every bump.
 
 **This is load-bearing for upload.** App Store Connect rejects a build whose app-extension `CFBundleVersion` differs from its parent app's — *"The CFBundleVersion of an app extension ('1') must match that of its containing parent app ('9')."* A target left at Xcode's hardcoded default (`CURRENT_PROJECT_VERSION = 1`) breaks this, because a pbxproj value overrides the xcconfig. (`WatchWidget` shipped with that default and had to be pointed back at `$(CURRENT_PROJECT_VERSION)`.) The `PixfinUITests` target intentionally stays at `1` — a test bundle is never embedded or uploaded, so it can't trip the check.
 
-### 16.3 Auth — App Store Connect API key, no secrets in the repo
+### 16.4 Auth — App Store Connect API key, no secrets in the repo
 
 Upload authenticates with an **App Store Connect API key** — a *team* key with the **App Manager** role (least privilege that still covers build upload + TestFlight management). The lane (`app_store_connect_api_key`) reads three values from the environment:
 
@@ -3091,11 +3121,11 @@ Upload authenticates with an **App Store Connect API key** — a *team* key with
 
 They're supplied through a **gitignored `fastlane/.env`**, which fastlane auto-loads every run — no `export` needed. The `.p8` itself lives **outside the repo** (`~/.appstoreconnect/`); `.gitignore` additionally covers `*.p8` and `.env` as a backstop. No credential is ever committed, consistent with §14's secrets posture. (Apple-ID auth is the documented fallback in the Fastfile header.)
 
-### 16.4 Files + environment
+### 16.5 Files + environment
 
 | File | Role |
 |---|---|
-| `fastlane/Fastfile` | the `beta` lane + the `bump_build_number!` / `project_root` helpers |
+| `fastlane/Fastfile` | the `beta` lane + its `bump_build_number!` / `head_commit_changelog` / `set_what_to_test!` / `project_root` helpers - and every marketing lane too (Part IV) |
 | `fastlane/Appfile` | `app_identifier` = `app.rjlabs.pixfin` (the Release bundle id) |
 | `fastlane/.env` | gitignored credentials (Key ID + key path pre-filled; Issuer ID pasted in) |
 
