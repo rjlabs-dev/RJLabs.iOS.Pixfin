@@ -3075,7 +3075,16 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // once the day's allowance is met, so the bar never carries an unmet
             // target, and back the moment the praise clears.
             if let position = store.waterPraise {
+                // The over-water treatment is applied here rather than inside
+                // the shared view, because the same line is also drawn on the
+                // water-log sheet's material card and on the watch, where the
+                // ambient `.primary` is already right. Only this surface sits on
+                // the tank's glass over dark water, where `.primary` renders
+                // black against the very panel its two neighbours - the cap
+                // notice below and both bar labels - draw white text on. The
+                // drop icon sets its own tint, so it stays blue.
                 WaterPraiseLine(position: position)
+                    .sceneOverlayForegroundStyle()
             } else if store.state.showsDailyWaterCapNotice(now: now) {
                 DailyWaterCapNoticeView(creatureName: tank.companionName)
             }

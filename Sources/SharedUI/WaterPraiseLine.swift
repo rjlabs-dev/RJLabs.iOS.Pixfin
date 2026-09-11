@@ -20,6 +20,13 @@ import SwiftUI
 /// and the sheet's own header show — so the line agrees with what the user is
 /// looking at.
 ///
+/// It sets no text colour, deliberately: two of its three surfaces - the
+/// water-log sheet's material card and the watch - want the ambient `.primary`,
+/// while the tank sits on glass over dark water and needs white. The tank's call
+/// site therefore wraps it in `sceneOverlayForegroundStyle()`, the same
+/// treatment its neighbours in that slot apply to themselves. Setting a colour
+/// here would have to be wrong on one surface or the other.
+///
 /// It is raised for every persisted log, including one past the daily allowance,
 /// and the third variant is what keeps that honest: past the cap it praises the
 /// *habit* and claims no tank progress, because the cap is about the tank while
