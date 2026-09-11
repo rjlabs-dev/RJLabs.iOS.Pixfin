@@ -27,9 +27,10 @@ import XCTest
 ///   01_Hero      — clownfish · Tropical Reef, in a hero pose (frozen centered via `screenshotPose`)
 ///   02_Meet      - betta · Freshwater / Quiet Pond, at the "meet your fish" naming step, with
 ///                  the colour-morph offer sitting under the name field
-///   03_Completed - angelfish · Amazon / Flooded Forest, the "Tank complete!" scene (frozen via
+///   03_Completed - jellyfish · Deep Sea / Deep Sea Descent, the "Tank complete!" scene (frozen
+///                  via `screenshotPose`)
+///   04_FloodedForest - angelfish · Amazon / Flooded Forest, premium creature variety (frozen via
 ///                  `screenshotPose`)
-///   04_DeepSea   — jellyfish · Deep Sea, premium creature variety (frozen via `screenshotPose`)
 ///   05_Gallery   — the full 32-species roster grid + lifetime-stats header
 ///   06_Stats     — weekly steps + water charts (depth, demoted from the lead)
 ///   07_WidgetAndWatch — guppy · Freshwater, on a home-screen widget above an Apple Watch, over
@@ -50,20 +51,21 @@ import XCTest
 ///      palette renders as a pale wash in Light mode, so the lead frame used to be the palest tile
 ///      in the deck. The reef's dedicated turquoise is the most saturated water in the app.
 ///   2. *No two frames share a biome, and one of them is dark.* The deck reads turquoise → pale
-///      pond → igapó green → deep navy, which is what stops four tank screenshots looking like one
-///      screenshot recoloured. Frame 4 is the only dark tile, and it carries the "Collect every
-///      creature" headline, so it stars a non-fish.
+///      pond → deep navy → igapó green, which is what stops four tank screenshots looking like one
+///      screenshot recoloured. Frame 3 is the only dark tile, and it is also the deck's one
+///      non-fish: the completion scene is where the creature's own name and its archived stats are
+///      rendered, so a medusa there says *creature* where a fish would only say another fish.
 ///   3. *The free tier keeps a frame, and it is 02_Meet.* Freshwater, Quiet Pond and the betta are
 ///      all free, so the one frame a non-subscriber can reproduce exactly is the naming step. It
-///      used to be 03_Completed, until that frame went to the Amazon to take rule 2's last
-///      uncovered biome; the free tier moved rather than being dropped.
+///      used to be 03_Completed, until that frame left Freshwater to put a premium creature on the
+///      celebration; the free tier moved rather than being dropped.
 ///
 /// **02_Meet's betta has to be a free species, and that is what fixes the rest of the deck.** The
 /// colour-morph offer that frame exists to show is free-species-only in v1 - goldfish, betta,
 /// guppy - so the naming step either stars one of those three or has nothing under its name field.
 /// That single constraint satisfies rule 3 on its own, which is what freed 03_Completed to leave
-/// Freshwater for the Amazon and gave rule 2 its fourth distinct biome. The deck came out *more*
-/// varied for having one frame pinned, not less.
+/// Freshwater entirely and gave rule 2 its fourth distinct biome. The deck came out *more* varied
+/// for having one frame pinned, not less.
 ///
 /// **Satoyama is the one theme absent from the tank frames** - four frames cannot cover five. It
 /// carried 02_Meet until the morph row moved that frame onto a free species, and it is well
@@ -178,29 +180,30 @@ final class ScreenshotUITests: PixfinUITestCase {
     }
 
     /// 03_Completed - the "Tank complete!" celebration scene (creature name, stats grid,
-    /// Start-a-new-tank), starring an **angelfish in the Amazon's Flooded Forest**.
-    /// `screenshotPose` freezes the still-mounted creature centered AND suppresses the
-    /// on-appearance bloom replay, so the celebration is a deterministic hero frame rather than a
-    /// mid-bloom animation.
+    /// Start-a-new-tank), starring a **moon jellyfish on Deep Sea Descent**. `screenshotPose`
+    /// freezes the still-mounted creature centered AND suppresses the on-appearance bloom replay,
+    /// so the celebration is a deterministic hero frame rather than a mid-bloom animation.
     ///
-    /// The angelfish is the catalog's most recognisable freshwater-aquarium silhouette - tall and
-    /// finned, nothing else in the roster shaped like it - which is what a frame whose whole
-    /// subject is "fully matured" wants, and its vertical body fills a celebration tile that a long
-    /// fish leaves empty at the top. It also takes the deck's last uncovered biome: the igapó green
-    /// of `flooded-forest` sits between frame 2's pale pond and frame 4's navy, so no two tank
-    /// frames now share water. It replaced a Freshwater betta, which is why the free-tier frame
-    /// moved to 02_Meet - see rule 3 on the suite above.
+    /// **The non-fish belongs on this frame rather than on 04.** This is the one tile that renders
+    /// the creature's own name beside its archived stats, so it is where the collection claim is
+    /// actually made - and a medusa there says *creature* where a fish would only say another
+    /// fish. It is also the deck's one dark tile: the completion aura over deep-sea-descent's navy
+    /// is the best that flourish looks anywhere in the app, which is worth spending on the frame
+    /// whose whole subject is the payoff. The two arguments used to belong to 04 and moved here
+    /// together, because they were always arguments about a *celebration* rather than about a
+    /// premium-variety shot.
     ///
-    /// **`premiumEntitlement` is new here and does two jobs.** Amazon is a premium theme, and
+    /// The jellyfish is a 6-stage species, so its water bar carries five segments where a fish
+    /// gets four - a visibly denser bar on the frame that shows a full one.
+    ///
+    /// **`premiumEntitlement` does two jobs here.** Deep Sea is a premium theme, and
     /// `TankFeature.presentsTankCompletedPaywall` fires the guided paywall for a free user at
     /// ordinal 1 and every third ordinal after - which the seeded ordinal 15 is. Only a *detected*
     /// completion trips that and this tank is seeded already-complete, so the capture was never
     /// actually landing on a paywall over the celebration; the entitlement makes that true by
     /// construction rather than by timing.
     ///
-    /// This is the only tank frame whose creature NAME is rendered, and the seed names it "Seraph"
-    /// to match the dev roster's angelfish - see the seed in `AppLaunch` for why that English name
-    /// survives on a theme whose register is Portuguese.
+    /// The seed names it "Bubbles" to match the dev roster's jellyfish.
     func testScreenshot03Completed() {
         launchScreenshot(.screenshotCompleted, .premiumEntitlement, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: 15),
@@ -208,22 +211,29 @@ final class ScreenshotUITests: PixfinUITestCase {
         MainActor.assumeIsolated { snapshot("03_Completed") }
     }
 
-    /// 04_DeepSea — premium creature variety: a moon jellyfish in the Deep Sea.
-    /// `premiumEntitlement` keeps the entitlement through the async StoreKit reconcile so the
-    /// premium tank renders; `screenshotPose` freezes the medusa centered for a clean hero frame.
+    /// 04_FloodedForest - premium creature variety: an **angelfish in the Amazon**, swimming over
+    /// `flooded-forest`'s igapó green. `premiumEntitlement` keeps the entitlement through the async
+    /// StoreKit reconcile so the premium tank renders; `screenshotPose` freezes the fish centered
+    /// for a clean hero frame.
     ///
-    /// This frame carries the listing's "Collect every creature" headline, so it stars a non-fish
-    /// — and a glowing cyan medusa over deep-sea-descent's navy is the only dark tile in a deck of
-    /// otherwise light water. It was a Tropical Reef octopus until frame 1 took the reef; two reef
-    /// frames would have spent the deck's variety budget on a single biome.
+    /// The angelfish is the catalog's most recognisable freshwater-aquarium silhouette - tall and
+    /// finned, nothing else in the roster shaped like it - so the frame carries "there is more to
+    /// unlock" without the caption having to explain what the reader is looking at. Its near-white
+    /// body with black bars is also the highest-contrast creature the catalog has against green
+    /// water, which is what makes a pale fish work on a scene this saturated. It took this frame
+    /// when the jellyfish moved to the completion scene above; before that it was a Tropical Reef
+    /// octopus, until frame 1 took the reef.
     ///
-    /// **Renaming note:** this used to capture as `04_Reef`, so the studio deck's slide id and its
-    /// "unlock the reef 🐙" label are now stale copy — the capture writes `04_DeepSea`.
-    func testScreenshot04DeepSea() {
-        launchScreenshot(.screenshotDeepSea, .premiumEntitlement, .screenshotPose)
+    /// **Renaming note:** this capture has been `04_Reef`, then `04_DeepSea`, and is now
+    /// `04_FloodedForest`. The caption key in `marketing/screenshots/src/captions.json` moves with
+    /// it - its label names the biome, so a stale key there is not a cosmetic mismatch but nine
+    /// locales telling the reader they are looking at the deep sea. The studio deck's slide id and
+    /// its "unlock the reef 🐙" label remain stale copy from the first of those renames.
+    func testScreenshot04FloodedForest() {
+        launchScreenshot(.screenshotFloodedForest, .premiumEntitlement, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),
-                      "deep sea tank scene never appeared")
-        MainActor.assumeIsolated { snapshot("04_DeepSea") }
+                      "flooded forest tank scene never appeared")
+        MainActor.assumeIsolated { snapshot("04_FloodedForest") }
     }
 
     /// 05_Gallery — the creature roster grid + lifetime-stats header, over the **full 32-species

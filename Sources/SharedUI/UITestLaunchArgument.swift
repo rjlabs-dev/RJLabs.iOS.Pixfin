@@ -164,24 +164,28 @@ public enum UITestLaunchArgument: String {
     /// rendering.
     case screenshotHome = "uitest-screenshot-home"
 
-    /// Seed a completed **betta** tank plus its archived gallery record, so the "Tank complete!"
-    /// celebration scene shows with 10 days-to-complete / 60k steps / 30 logs.
+    /// Seed a completed **moon jellyfish (Deep Sea)** tank plus its archived gallery record, so the
+    /// "Tank complete!" celebration scene shows with 10 days-to-complete / 60k steps / 30 logs.
+    /// Pair with `premiumEntitlement`: Deep Sea is a premium theme, and the guided completion
+    /// paywall fires for a free user at ordinal 1 and every third after - which the seeded 15 is.
     ///
-    /// The betta is deliberately the one **free-tier** creature in the deck's tank frames: it is
-    /// the best-looking of the three Freshwater species (the flowing fins are themselves the
-    /// "fully matured" signal), and the completion aura darkens the pale freshwater water enough
-    /// that the frame doesn't suffer the wash that pushed frame 1 to the reef.
+    /// A non-fish is deliberate on the frame that renders the creature's own name and its archived
+    /// stats: a medusa says *creature* where a fish only says another fish, which is the whole
+    /// claim the deck's collection pitch rests on. It is also the deck's one dark tile, and the
+    /// completion aura over deep-sea-descent's navy is the best that flourish looks anywhere in
+    /// the app. This seeded a Freshwater betta and then an Amazon angelfish before it.
     case screenshotCompleted = "uitest-screenshot-completed"
 
-    /// Seed a mature premium **jellyfish (Deep Sea)** tank for the premium-variety screenshot.
-    /// Pair with `premiumEntitlement` so the entitlement survives the StoreKit reconcile.
+    /// Seed a mature premium **angelfish (Amazon)** tank for the premium-variety screenshot, which
+    /// renders over `flooded-forest`'s igapó green. Pair with `premiumEntitlement` so the
+    /// entitlement survives the StoreKit reconcile and the premium theme keeps rendering.
     ///
-    /// A non-fish on the catalog's darkest water, which is what this frame is for: its headline
-    /// is "Collect every creature", so it has to say *creature* rather than *another fish*, and a
-    /// glowing cyan medusa on deep navy is the one dark tile in a deck that is otherwise all
-    /// light water. It replaced a Tropical Reef octopus once frame 1 took the reef — two reef
-    /// frames would have spent the deck's variety on one biome.
-    case screenshotDeepSea = "uitest-screenshot-deep-sea"
+    /// The angelfish is the catalog's most recognisable freshwater-aquarium silhouette, so it
+    /// carries a "there is more to unlock" frame without needing the caption to explain what it is
+    /// looking at - and its near-white body with black bars is the highest-contrast creature the
+    /// catalog has against green water. It seeded a Deep Sea jellyfish until that creature took
+    /// the completion frame, and a Tropical Reef octopus before that.
+    case screenshotFloodedForest = "uitest-screenshot-flooded-forest"
 
     /// Seed the lifetime-stats header (340 days active, 938 water logs, ~3.4M steps) atop the
     /// **full 32-species roster** for the Gallery screenshot, ordered so the most striking

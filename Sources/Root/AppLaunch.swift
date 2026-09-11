@@ -340,7 +340,7 @@ public enum AppLaunch {
             MockHealthKitService.setSteps(n)
         }
         // Light the in-scene speaker toggle for the frames that render it (01_Hero, 03_Completed,
-        // 04_DeepSea) — a lit speaker signals the ambient-soundscape feature. Actual playback is
+        // 04_FloodedForest) - a lit speaker signals the ambient-soundscape feature. Playback is
         // suppressed for UI-test runs (TankFeature.updateAmbientAudio), so capture stays silent.
         func setSound(_ on: Bool) { Shared(wrappedValue: false, .soundEnabled).withLock { $0 = on } }
 
@@ -351,10 +351,13 @@ public enum AppLaunch {
         //
         // The clownfish is the most recognisable fish in the catalog and the reef's dedicated
         // turquoise palette is its most saturated water, which is what frame 1 needs — the
-        // goldfish-on-freshwater this replaced was the palest, plainest tile in the deck. The
-        // creature's NAME is not rendered on the active tank screen (only the completed screen and
-        // the gallery show it), so "Sunny" here is purely fixture bookkeeping: it matches the dev
-        // roster's clownfish, the same name the video pipeline's `creatureName(for:)` uses.
+        // goldfish-on-freshwater this replaced was the palest, plainest tile in the deck.
+        //
+        // "Sunny" matches the dev roster's clownfish, the same name the video pipeline's
+        // `creatureName(for:)` uses. This comment used to call that purely fixture bookkeeping on
+        // the grounds that the active tank renders no creature name - it does now, as the button
+        // on the top row that opens the detail sheet, so every tank frame in the deck puts its
+        // creature's name on camera and the roster match is visible rather than incidental.
         if UITestLaunchArgument.screenshotHome.isEnabled,
            let tank = makeTank("clownfish", .tropicalReef, ordinal: 15, startedDaysAgo: 9, completed: false, name: "Sunny") {
             setTank(tank); setOrdinal(15)
@@ -364,55 +367,63 @@ public enum AppLaunch {
             setSound(true)
         }
 
-        // 03_Completed - Tank complete!: a completed **angelfish in the Amazon** + its archived
-        // record (so the celebration shows record-frozen stats). The completed screen renders no
-        // creature count, so appending to the full roster here only matters for the stats it
-        // freezes. Paired test-side with `screenshotPose`, which freezes the still-mounted creature
-        // centered and skips the bloom replay, and with `premiumEntitlement` - which this frame did
-        // not used to need. Two reasons now, and the second is the load-bearing one: Amazon is a
-        // premium theme, and `presentsTankCompletedPaywall` fires the guided paywall for a free
-        // user at every third ordinal, which 15 is. Only a *detected* completion trips it and this
-        // tank is seeded already-complete, so the capture was never actually landing on a paywall -
-        // but a premium entitlement makes that true by construction rather than by timing.
+        // 03_Completed - Tank complete!: a completed **moon jellyfish in the Deep Sea** + its
+        // archived record (so the celebration shows record-frozen stats). The completed screen
+        // renders no creature count, so appending to the full roster here only matters for the
+        // stats it freezes. Paired test-side with `screenshotPose`, which freezes the still-mounted
+        // creature centered and skips the bloom replay, and with `premiumEntitlement` - which this
+        // frame did not used to need. Two reasons, and the second is the load-bearing one: Deep Sea
+        // is a premium theme, and `presentsTankCompletedPaywall` fires the guided paywall for a
+        // free user at every third ordinal, which 15 is. Only a *detected* completion trips it and
+        // this tank is seeded already-complete, so the capture was never actually landing on a
+        // paywall - but a premium entitlement makes that true by construction rather than by
+        // timing.
         //
-        // `makeTank` takes the theme's default journey, and Amazon's is `flooded-forest` - so the
-        // igapó scene comes from passing `.amazon` rather than from anything named here. Changing
-        // Amazon's default journey would silently re-water this frame.
+        // `makeTank` takes the theme's default journey, and Deep Sea's is `deep-sea-descent` - so
+        // the descent scene comes from passing `.deepSea` rather than from anything named here.
+        // Changing Deep Sea's default journey would silently re-water this frame.
         //
-        // "Seraph" matches the dev roster's angelfish, the same fixture-bookkeeping rule that puts
-        // "Sunny" on the clownfish above. It is an English name on a theme whose register is
-        // Portuguese (see the roster's own note), which it predates: the angelfish was a reef fish
-        // until the catalog corrected it to a South American cichlid. Kept anyway, because it is
-        // the name that species already carries everywhere else in the app - and because the angel
-        // pun is better than anything the register would supply.
+        // The jellyfish is a 6-stage species, so its water bar carries 5 segments against the
+        // 4 a fish gets; the 30 logs below fill it either way, since the budget is per ordinal
+        // rather than per species. "Bubbles" matches the dev roster's jellyfish, the same
+        // fixture-bookkeeping rule that puts "Sunny" on the clownfish above.
         if UITestLaunchArgument.screenshotCompleted.isEnabled,
-           let tank = makeTank("angelfish", .amazon, ordinal: 15, startedDaysAgo: 10, completed: true, name: "Seraph") {
+           let tank = makeTank("jellyfish", .deepSea, ordinal: 15, startedDaysAgo: 10, completed: true, name: "Bubbles") {
             setTank(tank); setOrdinal(15)
             setLogs(logs(30, since: tank.startedAt))
             setSteps(60_000)
             setDays(daysActive(340))
             setSound(true)
-            let seraph = GalleryRecord(
-                tankID: tank.id, tankOrdinal: 15, creatureName: "Seraph",
-                species: tank.companionSpecies, theme: .amazon, journeyID: tank.journeyID,
+            let bubbles = GalleryRecord(
+                tankID: tank.id, tankOrdinal: 15, creatureName: "Bubbles",
+                species: tank.companionSpecies, theme: .deepSea, journeyID: tank.journeyID,
                 waterSegmentsPerBar: tank.waterSegmentsPerBar, stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
                 startedAt: tank.startedAt, completedAt: now, daysToComplete: 10,
                 totalSteps: 60_000, totalWaterLogs: 30, seed: 1
             )
             Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
-                .withLock { $0 = screenshotRoster() + [seraph] }
+                .withLock { $0 = screenshotRoster() + [bubbles] }
         }
 
-        // 04_DeepSea — Premium variety: a mature moon jellyfish in a Deep Sea tank. The test pairs
-        // this with `premiumEntitlement` (the theme stays unlocked through the StoreKit reconcile)
-        // and `screenshotPose` (the medusa is frozen centered for a clean hero frame).
+        // 04_FloodedForest - Premium variety: a mature **angelfish in the Amazon**, swimming over
+        // `flooded-forest`'s igapó green. The test pairs this with `premiumEntitlement` (the theme
+        // stays unlocked through the StoreKit reconcile) and `screenshotPose` (the fish is frozen
+        // centered for a clean hero frame).
         //
-        // A non-fish on the darkest water in the catalog, which is the job of this frame: it
-        // carries the "Collect every creature" headline, and a glowing cyan medusa over
-        // deep-sea-descent's navy is the deck's only dark tile. It replaced a Tropical Reef
-        // octopus when frame 1 took the reef.
-        if UITestLaunchArgument.screenshotDeepSea.isEnabled,
-           let tank = makeTank("jellyfish", .deepSea, ordinal: 15, startedDaysAgo: 9, completed: false, name: "Bubbles") {
+        // `makeTank` takes the theme's default journey, and Amazon's is `flooded-forest` - so the
+        // scene comes from passing `.amazon` rather than from anything named here, and changing
+        // Amazon's default journey would silently re-water this frame.
+        //
+        // The angelfish is the catalog's most recognisable freshwater-aquarium silhouette, and its
+        // near-white body with black bars is the highest-contrast creature the catalog has against
+        // green water. It took this frame when the jellyfish moved to the completion scene above;
+        // before that it was a Tropical Reef octopus, until frame 1 took the reef.
+        //
+        // "Seraph" matches the dev roster's angelfish. Unlike the clownfish above, that is not
+        // only bookkeeping any more: the creature's name is rendered on the ACTIVE tank too, as
+        // the button on the top row that opens the detail sheet, so this one is on camera.
+        if UITestLaunchArgument.screenshotFloodedForest.isEnabled,
+           let tank = makeTank("angelfish", .amazon, ordinal: 15, startedDaysAgo: 9, completed: false, name: "Seraph") {
             setTank(tank); setOrdinal(15)
             setLogs(logs(30, since: tank.startedAt))
             setSteps(48_000)

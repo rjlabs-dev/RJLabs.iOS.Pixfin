@@ -34,16 +34,16 @@
       "zh-Hans": { "label": "见证它的成长 ✨", "headline": "把它养到\n完全长大" },
       "zh-Hant": { "label": "見證牠的成長 ✨", "headline": "把牠養到\n完全長大" }
     },
-    "04_DeepSea": {
-      "en-US": { "label": "unlock the deep sea 🪼", "headline": "Collect every\ncreature" },
-      "de-DE": { "label": "entdecke die Tiefsee 🪼", "headline": "Sammle alle\nTiere" },
-      "es-ES": { "label": "descubre las profundidades 🪼", "headline": "Colecciona todas\nlas criaturas" },
-      "fr-FR": { "label": "explorez les abysses 🪼", "headline": "Collectionnez\nchaque créature" },
-      "it":    { "label": "esplora gli abissi 🪼", "headline": "Colleziona ogni\ncreatura" },
-      "pt-BR": { "label": "explore as profundezas 🪼", "headline": "Colecione cada\ncriatura" },
-      "ja":    { "label": "深海を探検しよう 🪼", "headline": "すべての生き物を\n集めよう" },
-      "zh-Hans": { "label": "探索深海 🪼", "headline": "收集\n每一只伙伴" },
-      "zh-Hant": { "label": "探索深海 🪼", "headline": "收集\n每一隻夥伴" }
+    "04_FloodedForest": {
+      "en-US": { "label": "unlock the Amazon 🌿", "headline": "Collect every\ncreature" },
+      "de-DE": { "label": "entdecke den Amazonas 🌿", "headline": "Sammle alle\nTiere" },
+      "es-ES": { "label": "descubre el Amazonas 🌿", "headline": "Colecciona todas\nlas criaturas" },
+      "fr-FR": { "label": "explorez l’Amazonie 🌿", "headline": "Collectionnez\nchaque créature" },
+      "it":    { "label": "esplora l’Amazzonia 🌿", "headline": "Colleziona ogni\ncreatura" },
+      "pt-BR": { "label": "explore a Amazônia 🌿", "headline": "Colecione cada\ncriatura" },
+      "ja":    { "label": "アマゾン川を探検しよう 🌿", "headline": "すべての生き物を\n集めよう" },
+      "zh-Hans": { "label": "探索亚马逊河 🌿", "headline": "收集\n每一只伙伴" },
+      "zh-Hant": { "label": "探索亞馬遜河 🌿", "headline": "收集\n每一隻夥伴" }
     },
     "05_Gallery": {
       "en-US": { "label": "collect them all 🏆", "headline": "Every creature\nyou’ve raised" },
