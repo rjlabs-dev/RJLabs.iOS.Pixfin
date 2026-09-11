@@ -1,1 +1,1 @@
-jogo,simulador,desenho,saúde,calma,fofo,relaxar,contador,hidratação,coleção,widget,caminhar,bichinho
+simulador,desenho,saúde,calma,fofo,relaxar,contador,hidratação,coleção,widget,caminhar,bichinho,pet

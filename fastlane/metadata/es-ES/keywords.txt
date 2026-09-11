@@ -1,1 +1,1 @@
-salud,simulador,dibujos,pecera,virtual,juego,hidratación,contador,podómetro,widget,beber,bienestar
+simulador,dibujos,pecera,virtual,hidratación,contador,podómetro,widget,beber,bienestar,acuario
