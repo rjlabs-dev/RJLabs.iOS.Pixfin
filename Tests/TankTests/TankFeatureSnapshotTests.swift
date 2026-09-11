@@ -27,7 +27,18 @@ struct TankFeatureSnapshotTests {
                 // reduceMotion: true freezes the CTA's attention pulse to a static
                 // rim so the baseline is deterministic (the repeatForever breath
                 // has no stable frame to capture offscreen).
-                let view = EmptyStateView(onCreateTapped: {}, reduceMotion: true)
+                // With the Premium crown, which is what a user without a
+                // subscription sees - and on this screen that is nearly everyone,
+                // since it is reached before a first tank exists. A subscriber's
+                // version drops the corner pill and changes nothing else, so it gets
+                // no variant of its own; the visibility rule is a unit test, and the
+                // active screen's `active-premium-*` already pins that the crown can
+                // be absent.
+                let view = EmptyStateView(
+                    onCreateTapped: {},
+                    onPremiumTapped: {},
+                    reduceMotion: true
+                )
                     .frame(width: device.width)
                     .background(.background)
                     .snapshotLanguage(language)

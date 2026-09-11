@@ -322,24 +322,28 @@ public struct TankFeature {
 
         /// Whether the Premium crown is on the top row's pill block.
         ///
-        /// Active tanks only, and free users only. The second half is the whole
-        /// feature; the first is a judgement, and the reversible one:
+        /// Free users only, and on every screen but the completed one. The first
+        /// half is the whole feature; the second is a judgement:
         ///
-        /// - **Active only.** The completed screen is a trophy, and it already
-        ///   fires the guided paywall itself at ordinals 1, 3, 6, 9. A crown
-        ///   sitting there is either a second ask seconds after a dismissed one,
-        ///   or a sale button on a celebration - which is the same thing the
-        ///   morph button refuses to carry a price tag for. The user is one tap
-        ///   from the active screen anyway.
-        /// - **Not the empty state.** A user with no tank has just come through
-        ///   onboarding, which presents the guided paywall of its own accord.
+        /// - **Not the completed screen.** It is a trophy, and it already fires the
+        ///   guided paywall itself at ordinals 1, 3, 6, 9. A crown sitting there is
+        ///   either a second ask seconds after a dismissed one, or a sale button on
+        ///   a celebration - which is the same thing the morph button refuses to
+        ///   carry a price tag for. The user is one tap from the active screen.
+        /// - **The empty state does get it, reversing the first cut.** That
+        ///   exclusion was "onboarding has just presented the guided paywall", which
+        ///   is true for a few seconds and then stops being: a user who declined it
+        ///   comes back to this screen on every launch until they start a tank. It
+        ///   also contradicted the pill's own premise - it exists because there was
+        ///   no route to the paywall from the screen the app opens on, and for a
+        ///   user with no tank this *is* that screen.
         ///
         /// Reading `entitlement` here rather than at the call site is what keeps
         /// the pill and `tank_viewed`'s `is_premium` in agreement by
         /// construction: they are the same Bool, so the impression count can
         /// never describe a row the user was not shown.
         public var showsPremiumPill: Bool {
-            phase == .active && !entitlement.isPremium
+            phase != .completed && !entitlement.isPremium
         }
 
         /// Whether the morph button is on the bottom row.
@@ -586,10 +590,14 @@ public struct TankFeature {
         case remindersPillTapped
         /// The Premium crown pill was tapped - opens the standard paywall sheet.
         ///
-        /// No analytics of its own: `paywall_viewed { entry_point: tank_pill }`
-        /// fires on the sheet that this action seats, so a tap event would be
-        /// 1:1 with it. The two count-pill taps carry events because they open
-        /// something the paywall funnel cannot see.
+        /// One action for both screens that draw the crown; the reducer reads the
+        /// phase to decide whether the sheet reports `tank_pill` or
+        /// `empty_tank_pill`.
+        ///
+        /// No analytics of its own: `paywall_viewed` fires on the sheet that this
+        /// action seats, so a tap event would be 1:1 with it. The two count-pill
+        /// taps carry events because they open something the paywall funnel
+        /// cannot see.
         case premiumPillTapped
         /// The connect prompt under the steps bar was tapped. The reducer only
         /// records the event; opening the Health app is the view's job via
@@ -1162,7 +1170,15 @@ extension TankFeature {
             // landing in the shared slice, and a paywall opening on somebody who
             // has just paid is the worst version of this control.
             guard state.showsPremiumPill else { return .none }
-            state.presentPaywall(entryPoint: .tankPill)
+            // Which screen drew the crown, derived from the phase rather than
+            // passed in by the view. The control is identical on both and the
+            // person is not - one is mid-tank, the other has not started - so
+            // summing them would hide whichever surface is the weaker. Deriving
+            // it means a view cannot report the wrong one, and the guard above
+            // has already ruled out the third phase.
+            state.presentPaywall(
+                entryPoint: state.phase == .empty ? .emptyTankPill : .tankPill
+            )
             return .none
 
         case .connectAppleHealthTapped:
@@ -1835,7 +1851,8 @@ extension TankFeature {
             // unanswerable without knowing how often it was on screen. It is the
             // same Bool the pill is gated on, read off the same slice, so the
             // two cannot disagree - a `tank_viewed` with `is_premium: false` on
-            // an active tank IS one impression of the crown.
+            // anything but a completed tank IS one impression of the crown, the
+            // empty state included.
             //
             // It is carried on every tank view rather than only the active ones,
             // like `sound_enabled` and unlike the two bar segments: an
@@ -2612,6 +2629,7 @@ public struct TankView: View {
                 case .empty:
                     EmptyStateView(
                         onCreateTapped: { store.send(.createFirstTankTapped) },
+                        onPremiumTapped: premiumPillAction,
                         reduceMotion: store.reduceMotion
                     )
                 case .active:
@@ -2671,6 +2689,20 @@ public struct TankView: View {
         .onAppear { store.send(.sceneVisibilityChanged(true)) }
         .onDisappear { store.send(.sceneVisibilityChanged(false)) }
         .onLoad { store.send(.onLoad) }
+    }
+
+    /// The empty state's Premium crown, or `nil` for a subscriber. The crown and
+    /// nothing else: there is no tank to log water for, to remind about or to
+    /// share, and the Stats screen is all zeros before a first tank exists, so the
+    /// pill row here carries the one control that has something to do.
+    ///
+    /// Hoisted rather than written as a ternary at the call site, on the same rule
+    /// `ActiveTankScreenContent` records: a bare closure literal in one branch of a
+    /// ternary against an optional function type is the shape Swift's inference
+    /// gives up on.
+    private var premiumPillAction: (() -> Void)? {
+        guard store.showsPremiumPill else { return nil }
+        return { store.send(.premiumPillTapped) }
     }
 }
 

@@ -89,7 +89,12 @@ struct QuickStatPillsView: View {
     /// place that can explain it. It also sat two inches from the day-counter line
     /// ("Day 1 · Fry") showing the same digit on day one, which is exactly the
     /// wrong thing for two different facts to do.
-    let onStatsTap: () -> Void
+    ///
+    /// Optional, though it is present on both tank screens. The empty state passes
+    /// `nil`: it is reached before a first tank exists, so every card on the screen
+    /// this opens is a zero, and a row whose one job there is to carry the crown
+    /// should not also offer a trip to an empty chart.
+    var onStatsTap: (() -> Void)? = nil
 
     /// Today's water-log count for the optional leading Water pill; tapping it opens
     /// the water-log sheet. `nil` on the completed screen (no hydration logging
@@ -351,16 +356,17 @@ struct QuickStatPillsView: View {
         // named the number it showed; with that number gone it named nothing, and
         // sat next to a bell - the other schedule-shaped glyph in the row - while
         // opening a screen of graphs. The chart names the destination, which is all
-        // a count-less pill can do. Unconditional; the three below are optional so
-        // the completed screen can drop them.
-        specs.append(PillSpec(
-            id: AccessibilityID.Tank.daysPill,
-            count: nil,
-            accessibilityLabelKey: "Tank.Pill.Stats",
-            icon: "chart.bar.fill",
-            tint: .orange,
-            onTap: onStatsTap
-        ))
+        // a count-less pill can do.
+        if let onStatsTap {
+            specs.append(PillSpec(
+                id: AccessibilityID.Tank.daysPill,
+                count: nil,
+                accessibilityLabelKey: "Tank.Pill.Stats",
+                icon: "chart.bar.fill",
+                tint: .orange,
+                onTap: onStatsTap
+            ))
+        }
         if let soundEnabled, let onSoundTap {
             specs.append(PillSpec(
                 id: AccessibilityID.Tank.soundToggle,

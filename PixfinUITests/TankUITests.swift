@@ -74,6 +74,22 @@ final class TankUITests: PixfinUITestCase {
                        "A subscriber must not be shown the premium pill")
     }
 
+    /// The crown is on the empty state too - the screen the app opens on for anyone
+    /// without a tank, which is exactly the case this pill exists for. It is the only
+    /// pill there: nothing else on that screen has anything to act on.
+    func testPremiumPillOnEmptyState() {
+        launch(onboardingSeen: true)
+        XCTAssertTrue(element(AccessibilityID.CreateTank.entry).waitForExistence(timeout: 5),
+                      "Empty state did not appear")
+        let crown = element(AccessibilityID.Tank.premiumPill)
+        XCTAssertTrue(crown.waitForExistence(timeout: 5), "Premium pill missing on the empty state")
+        XCTAssertFalse(element(AccessibilityID.Tank.daysPill).exists,
+                       "The empty state's row should carry the crown alone")
+        crown.tap()
+        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
+                      "The premium pill did not open the paywall from the empty state")
+    }
+
     /// The water quick-stat pill opens the WaterLog sheet.
     func testTodaysHydrationOpensWaterLogSheet() {
         launchActiveTank()

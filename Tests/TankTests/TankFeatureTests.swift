@@ -631,7 +631,7 @@ struct TankFeatureTests {
     /// crown is drawn, and the reducer, which re-checks it before presenting -
     /// so it is worth pinning directly rather than only through its effects.
     @Test(
-        "the premium pill is shown on an active tank to a free user, and nowhere else",
+        "the premium pill is shown to a free user on every screen but the completed one",
         arguments: [
             (Entitlement.notSubscribed, false, true),
             (.notSubscribed, true, false),   // completed: the trophy screen is not a sale
@@ -649,14 +649,37 @@ struct TankFeatureTests {
         #expect(state.showsPremiumPill == expected)
     }
 
-    /// The empty state has no tank, so `phase` is `.empty` and the crown is off
-    /// even for a free user - onboarding's own guided paywall has just run, and a
-    /// second ask on the screen it hands over to is the one placement this control
-    /// must not take.
-    @Test("a user with no tank sees no premium pill, however free they are")
-    func premiumPillHiddenOnEmptyState() {
-        let state = Self.state(tank: nil, hydrationLog: [], entitlement: .notSubscribed)
-        #expect(!state.showsPremiumPill)
+    /// The empty state carries it too, which reverses the first cut. That exclusion
+    /// was "onboarding has just presented the paywall" - true for a few seconds, and
+    /// then not: a user who declined it comes back here on every launch until they
+    /// start a tank. It also contradicted the pill's own premise, since this is the
+    /// screen the app opens on for anyone without a tank.
+    @Test(
+        "a user with no tank sees the pill, unless they have already paid",
+        arguments: [(Entitlement.notSubscribed, true), (.lifetime, false)] as [(Entitlement, Bool)]
+    )
+    func premiumPillOnEmptyState(entitlement: Entitlement, expected: Bool) {
+        let state = Self.state(tank: nil, hydrationLog: [], entitlement: entitlement)
+        #expect(state.showsPremiumPill == expected)
+    }
+
+    /// The tap works from the empty state, not just from a tank - the reducer's
+    /// guard reads `showsPremiumPill`, so a phase it excluded would open nothing
+    /// however the view was wired.
+    /// It also reports a *different* entry point. The control is identical on the
+    /// two screens and the person is not - one is mid-tank, the other has not
+    /// started - so the split is the same one `gallery_locked_biome` makes against
+    /// `theme_locked`, and summing them would hide whichever surface is weaker.
+    @Test("the premium pill opens the paywall from the empty state, as its own entry point")
+    func premiumPillPresentsFromEmptyState() async {
+        let store = Self.makeStore(currentTank: nil, entitlement: .notSubscribed)
+
+        await store.send(.premiumPillTapped) {
+            $0.paywall = PaywallFeature.State(
+                entryPoint: .emptyTankPill,
+                presentation: .standard
+            )
+        }
     }
 
     /// The standard sheet, not the guided pager - somebody who reaches for a crown
@@ -665,7 +688,11 @@ struct TankFeatureTests {
     /// every time. Asserting the presentation as well as the entry point is the
     /// point: a `.guided` here would still open a paywall and would still
     /// attribute correctly, so only this catches it.
-    @Test("the premium pill opens the standard paywall, attributed to the pill")
+    ///
+    /// `tank_pill` rather than `empty_tank_pill` because a tank exists - the
+    /// reducer derives that from the phase, so this and its empty-state twin below
+    /// are what pin the two apart.
+    @Test("the premium pill opens the standard paywall, attributed to the active pill")
     func premiumPillPresentsStandardPaywall() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
@@ -682,9 +709,9 @@ struct TankFeatureTests {
         }
         await store.finish()
 
-        // Deliberately no event of its own: `paywall_viewed { entry_point:
-        // tank_pill }` fires on the sheet this action seats, so a tap event would
-        // be 1:1 with it and would double-count the top of the funnel.
+        // Deliberately no event of its own: `paywall_viewed` fires on the sheet
+        // this action seats and already carries the entry point, so a tap event
+        // would be 1:1 with it and would double-count the top of the funnel.
         #expect(await recorder.commands == [])
     }
 
@@ -710,8 +737,9 @@ struct TankFeatureTests {
     /// The crown's denominator. Every other paywall entry point is a gate, so its
     /// tap count is its own intent signal; this one is a button that is simply
     /// there, and "does a standing upsell get tapped" cannot be read without
-    /// knowing how often it was on screen. `is_premium: false` on an active tank
-    /// IS one impression of it - the pill and this property are the same Bool.
+    /// knowing how often it was on screen. `is_premium: false` on anything but a
+    /// completed tank IS one impression of it - the pill and this property are the
+    /// same Bool, so the empty state counts exactly as an active tank does.
     @Test(
         "tank_viewed reports the tier, which is what gives the pill an impression count",
         arguments: [(Entitlement.notSubscribed, false), (.lifetime, true)] as [(Entitlement, Bool)]

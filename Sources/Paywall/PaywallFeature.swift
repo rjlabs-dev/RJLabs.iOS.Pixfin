@@ -68,17 +68,28 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     case onboardingCompleted  = "onboarding_completed"
     /// The tank has been completed and archived (ordinals 1, 3, 6, 9...).
     case tankCompleted        = "tank_completed"
-    /// The active tank's premium quick-stat pill - the standing upsell on the
-    /// screen the app is opened on.
+    /// The premium quick-stat pill on an **active tank** - the standing upsell on
+    /// the screen the app is opened on.
     ///
-    /// The one entry point gated by *nothing at all*. Every other case fires
-    /// because the user reached for something they could not have, so its tap
-    /// count is already an intent signal; this one fires because a crown was
-    /// on screen and got pressed. That makes its conversion rate the only
-    /// honest read on whether a standing upsell button is worth its space, and
-    /// it is not comparable with the gated entries - a low rate here is a
-    /// different finding from a low rate on `theme_locked`.
+    /// Gated by *nothing at all*, which it shares only with `emptyTankPill`
+    /// below. Every other case fires because the user reached for something they
+    /// could not have, so its tap count is already an intent signal; these two
+    /// fire because a crown was on screen and got pressed. That makes their
+    /// conversion rate the only honest read on whether a standing upsell button
+    /// is worth its space, and it is not comparable with the gated entries - a
+    /// low rate here is a different finding from a low rate on `theme_locked`.
     case tankPill             = "tank_pill"
+    /// The same crown on the **empty state** - a user who has not started a tank.
+    ///
+    /// Split from `tankPill` rather than folded into it, on the precedent
+    /// `galleryLockedBiome` sets against `themeLocked`: the control is identical
+    /// and the person is not. One is someone mid-tank who is using the app and
+    /// glanced at the crown; the other has not begun, so their tap is closer to
+    /// "what is this" than to "I want more of this" - and the empty state is also
+    /// where onboarding's own paywall was declined minutes earlier, which nothing
+    /// else on the funnel would reveal. Summing the two would hide whichever is
+    /// the weaker surface behind the stronger.
+    case emptyTankPill        = "empty_tank_pill"
     /// New-tank flow → the colour-morph sheet's "free with Premium" line.
     ///
     /// The one entry point that opens from a *sale* rather than from something
