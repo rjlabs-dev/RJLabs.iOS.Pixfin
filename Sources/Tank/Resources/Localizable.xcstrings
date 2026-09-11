@@ -1201,6 +1201,66 @@
         }
       }
     },
+    "Tank.Pill.Premium": {
+      "comment": "VoiceOver label for the crown quick-stat pill on the active tank, which opens the paywall. The pill carries no visible text, so this is its whole spoken identity. A product name - ships untranslated, matching the Settings premium row.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin Premium"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin Premium"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin Premium"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin Premium"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin Premium"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin Premium"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin Premium"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin Premium"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin Premium"
+          }
+        }
+      }
+    },
     "Tank.Pill.RemindersAccessibility": {
       "comment": "VoiceOver label for the reminders quick-stat pill, which carries a bell icon, the count of enabled reminders, and no visible text. Says which reminders these are - a bell alone could be any notification.",
       "extractionState": "manual",

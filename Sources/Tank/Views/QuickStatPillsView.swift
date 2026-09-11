@@ -29,8 +29,14 @@ import SwiftUI
 /// **A pill's width is exactly its capsule's width**, pinned rather than derived,
 /// so the row is a plain `HStack` and the gap between two pills is the gap between
 /// two capsules. Two shapes: a count-bearing capsule (Water, Reminders) is a wide
-/// pill; a count-less one (Stats, Sound, Share) is a circle - a `Capsule` at equal
-/// width and height.
+/// pill; a count-less one (Stats, Sound, Share, Premium) is a circle - a `Capsule`
+/// at equal width and height.
+///
+/// **The row is five pills for a subscriber and six for everybody else**, the sixth
+/// being the Premium crown. That asymmetry is deliberate and it is the *free* row
+/// that pays for it - see `Layout` for what the extra circle costs the creature's
+/// name, and why the cost lands almost entirely on names that free users cannot
+/// have.
 ///
 /// **The row is no longer alone on its line.** The active tank puts the creature's
 /// name beside it, which is why `pillWidth` and `pillSpacing` are tighter than the
@@ -55,6 +61,21 @@ struct QuickStatPillsView: View {
     /// narrowest phone that hands the text column 191 pt instead of 67, and the height
     /// it costs is height the text column then gets for free: a day-counter line that
     /// wraps at 191 pt still fits inside the 84 pt the pills already occupy.
+    ///
+    /// **With the Premium pill those numbers are 182 and 84, against 306 and 38**, so
+    /// a free user's text column is 143 pt rather than 191 and the single-row branch
+    /// is reachable only on an iPad or a wide phone with a short name. The block gets
+    /// no taller - a fourth circle joins the action row rather than starting a third -
+    /// so the whole cost is the 48 pt of width.
+    ///
+    /// **That cost lands where it does least damage, and not by luck.** 143 pt is
+    /// about 15 characters of `.headline`, and the pill is shown only to users
+    /// without premium - who can only have raised a Freshwater species, so the
+    /// default names it has to hold are `Goldfish`, `Betta` and `Guppy`. The names
+    /// that truncate at 143 pt (`Peacock mantis shrimp`, `Japanese giant salamander`)
+    /// belong to paid species, whose owners never see this pill. The exceptions are
+    /// real but bounded: a lapsed subscriber finishing a premium tank, and anyone who
+    /// types a long name themselves. Both truncate; neither breaks.
     enum Layout {
         case singleRow
         case twoRows
@@ -101,6 +122,17 @@ struct QuickStatPillsView: View {
     /// Optional trailing Share action - shares the day-N progress card on the active
     /// screen and the matured-creature portrait on the completed one.
     var onShareTap: (() -> Void)? = nil
+
+    /// Optional trailing Premium pill - a crown circle opening the paywall.
+    /// Free users only; passing `nil` is how a subscriber gets today's row exactly.
+    ///
+    /// **Trailing, after Share**, which is the one position that costs nothing to
+    /// anybody. The row already reads counts-then-actions, and a purchase is the
+    /// outward-most action there is - but the deciding reason is the transition:
+    /// inserted mid-row, the pills visibly reshuffle the moment somebody
+    /// subscribes, where at the end subscribing just drops the last one and every
+    /// other pill stays where that user last saw it.
+    var onPremiumTap: (() -> Void)? = nil
 
     /// Accessibility id for the Share pill. Defaults to the completion id; the active
     /// screen passes its own so a UI test can tell the two share surfaces apart.
@@ -280,6 +312,26 @@ struct QuickStatPillsView: View {
                 icon: "square.and.arrow.up",
                 tint: .accentColor,
                 onTap: onShareTap
+            )
+        }
+        if let onPremiumTap {
+            // The same `crown.fill` the Settings premium card wears, so the app's
+            // two standing premium surfaces are one thing seen twice rather than
+            // two controls that happen to sell the same subscription.
+            //
+            // Yellow rather than the accent, and it is the only pill here that is
+            // not a semantic tint: every other glyph takes the colour of what it
+            // reports (water blue, reminders teal, stats orange), and a crown
+            // reports nothing - it has to be *found*. Accent-blue would sit it
+            // beside Share in the one place the row cannot afford two identical
+            // circles, since these two are now neighbours.
+            pill(
+                count: nil,
+                accessibilityLabelKey: "Tank.Pill.Premium",
+                accessibilityID: AccessibilityID.Tank.premiumPill,
+                icon: "crown.fill",
+                tint: .yellow,
+                onTap: onPremiumTap
             )
         }
     }

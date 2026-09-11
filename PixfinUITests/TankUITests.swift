@@ -44,6 +44,36 @@ final class TankUITests: PixfinUITestCase {
                        "Completion Share pill should not appear on an in-progress tank")
     }
 
+    /// The premium crown pill opens the *standard* paywall — straight to the prices,
+    /// not the three-page pager. `root` sits on the standard branch's scroll view and
+    /// nowhere else, so it already distinguishes the two; the negative on `guided` is
+    /// belt-and-braces against that id ever being lifted onto the shared content, and
+    /// it says which presentation this test is about without reading the source.
+    func testPremiumPillOpensStandardPaywall() {
+        launchActiveTank()
+        let crown = element(AccessibilityID.Tank.premiumPill)
+        XCTAssertTrue(crown.waitForExistence(timeout: 5), "Premium pill missing for a free user")
+        crown.tap()
+        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
+                      "The premium pill did not open the paywall")
+        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
+                       "The premium pill opened the guided pager; it should go straight to the prices")
+    }
+
+    /// The other half of the gate, and the half that is the whole feature: there is
+    /// nothing to sell somebody who has already bought, so the crown is absent rather
+    /// than dimmed. The row goes back to its five pills, which the Share assertion
+    /// below stands in for — it is the pill the crown sits next to.
+    func testPremiumPillHiddenForSubscribers() {
+        launch(onboardingSeen: true, seedActiveTank: true, premium: true)
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
+                      "Active tank did not appear")
+        XCTAssertTrue(element(AccessibilityID.Tank.shareProgress).waitForExistence(timeout: 5),
+                      "Share pill missing, so the row never rendered")
+        XCTAssertFalse(element(AccessibilityID.Tank.premiumPill).exists,
+                       "A subscriber must not be shown the premium pill")
+    }
+
     /// The water quick-stat pill opens the WaterLog sheet.
     func testTodaysHydrationOpensWaterLogSheet() {
         launchActiveTank()

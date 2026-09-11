@@ -214,6 +214,10 @@ public enum AccessibilityID {
         /// Distinct from `WaterLog.reminders`, the bell inside the water-log sheet, so a
         /// test (and the analytics) can tell the two entry points apart.
         public static let remindersPill = "tank.pill.reminders"
+        /// The premium quick-stat pill - a crown circle, no count - which opens the
+        /// guided paywall. Shown to free users only, so a test that asserts it is
+        /// absent is asserting the entitlement gate, not a missing control.
+        public static let premiumPill = "tank.pill.premium"
         /// The SpriteKit creature scene (an `.isImage` a11y element). A test presses it to
         /// long-press the creature (hit-test relaxed under the `creatureLongPressAnywhere` flag).
         public static let creatureScene = "tank.creature-scene"

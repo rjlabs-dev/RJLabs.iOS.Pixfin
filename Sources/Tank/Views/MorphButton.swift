@@ -13,8 +13,10 @@ import SwiftUI
 /// **On the bottom row rather than beside the creature**, which was the first
 /// placement drawn: a control floating mid-water has nothing anchoring it and
 /// competes with the creature for the same space, where this balances the FAB
-/// on a row that already exists. And not a sixth quick-stat pill - that row is
-/// full, and a morph has no honest glyph while it does have a picture.
+/// on a row that already exists. And not a quick-stat pill: that row has since
+/// taken a sixth circle for the Premium crown, so "it is full" was never quite
+/// the argument - the real one is that a morph has no honest glyph while it does
+/// have a picture, and a 28pt pill can carry a glyph and not a picture.
 ///
 /// **It was a labelled capsule first, and the word is gone deliberately.** The
 /// argument for keeping it was discoverability: this app has three times found

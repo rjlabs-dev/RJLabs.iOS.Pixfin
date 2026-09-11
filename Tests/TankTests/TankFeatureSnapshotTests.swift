@@ -93,6 +93,53 @@ struct TankFeatureSnapshotTests {
         }
     }
 
+    /// The subscriber's top row - the same active tank with the Premium crown
+    /// gone, which is the only difference between the two renderings.
+    ///
+    /// It earns a variant of its own because the pill count changes the row's
+    /// *arrangement*, not just its contents: five pills fit beside the creature's
+    /// name on a phone where six do not, so this image and `active-` above pin
+    /// the two branches of `topRow`'s `ViewThatFits` rather than two versions of
+    /// one branch.
+    ///
+    /// English only. The question here is how many capsules are drawn and which
+    /// branch that lands in, and the pills carry no text at all - a second
+    /// language would render an identical row.
+    @Test
+    func snapshotActiveStatePremium() {
+        let language = SnapshotLanguage.en
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                let height: CGFloat = device.width > 500 ? 1366 : 844
+                let tank = Self.activeTank()
+                let store = Self.store(currentTank: tank, entitlement: .lifetime)
+                let view = ActiveTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    now: Self.fixedNow,
+                    minContentHeight: height
+                ) {
+                    ScenePlaceholder()
+                }
+                .frame(width: device.width)
+                .background(.background)
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .fixed(width: device.width, height: height),
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "active-premium-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
     /// The morph button, in both of the states it has: offering a morph on a
     /// canonical creature, and showing the one applied.
     ///
@@ -480,7 +527,24 @@ extension TankFeatureSnapshotTests {
         /// default, so every pre-existing baseline keeps the ready button and
         /// the empty notice slot it was recorded with.
         waterPraise: Int? = nil,
-        isCoolingDown: Bool = false
+        isCoolingDown: Bool = false,
+        /// Drives the Premium crown pill, and it is the one parameter here whose
+        /// default is NOT "keep the row the baselines were recorded with".
+        ///
+        /// `morphOffers` takes that approach one field up, and the reasoning does
+        /// not transfer: a morph button is conditional on art a given species may
+        /// never have, where the crown is on for everybody who has not paid - so
+        /// hiding it by default would leave the app's single most common
+        /// rendering unpinned. It is also the only one that changes the top row's
+        /// *arrangement* rather than its contents: six pills push a phone off the
+        /// single-row branch onto the grid, which is precisely the layout a
+        /// baseline exists to catch.
+        ///
+        /// Value-backed either way rather than left to `State.init`'s
+        /// `.iapEntitlements` default, which resolves the real persisted key -
+        /// and a baseline whose pill count depends on what the recording machine
+        /// has on disk is not a baseline.
+        entitlement: Entitlement = .notSubscribed
     ) -> StoreOf<TankFeature> {
         // Water lives in the lifetime log; seed it so the water bar renders at
         // `waterLogCount`/budget. Logs dated after the tank's start so they count
@@ -520,7 +584,8 @@ extension TankFeatureSnapshotTests {
                 HydrationReminder(hour: 12, minute: 30, isEnabled: true),
                 HydrationReminder(hour: 18, minute: 0, isEnabled: false),
             ]),
-            soundEnabled: Shared(value: false)
+            soundEnabled: Shared(value: false),
+            entitlement: Shared(value: entitlement)
         )
         state.reduceMotion = reduceMotion
         state.reduce(canReadSteps: canReadSteps)

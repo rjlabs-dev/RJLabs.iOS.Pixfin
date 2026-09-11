@@ -39,8 +39,8 @@ public enum PaywallBenefit: String, Sendable, Hashable, CaseIterable {
 /// attached to every step of the conversion funnel, so "which surface converts"
 /// — the question that decides where the CTAs belong — is answerable.
 ///
-/// The parameter is deliberately **required**: the paywall is reachable from
-/// seven places, and a default would let an eighth silently report itself as
+/// The parameter is deliberately **required**: the paywall is reachable from a
+/// dozen places, and a default would let a thirteenth silently report itself as
 /// one of the others. Add a case when you add an entry point; a compile error at
 /// the new call site is the whole point.
 public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
@@ -68,6 +68,17 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     case onboardingCompleted  = "onboarding_completed"
     /// The tank has been completed and archived (ordinals 1, 3, 6, 9...).
     case tankCompleted        = "tank_completed"
+    /// The active tank's premium quick-stat pill - the standing upsell on the
+    /// screen the app is opened on.
+    ///
+    /// The one entry point gated by *nothing at all*. Every other case fires
+    /// because the user reached for something they could not have, so its tap
+    /// count is already an intent signal; this one fires because a crown was
+    /// on screen and got pressed. That makes its conversion rate the only
+    /// honest read on whether a standing upsell button is worth its space, and
+    /// it is not comparable with the gated entries - a low rate here is a
+    /// different finding from a low rate on `theme_locked`.
+    case tankPill             = "tank_pill"
     /// New-tank flow → the colour-morph sheet's "free with Premium" line.
     ///
     /// The one entry point that opens from a *sale* rather than from something

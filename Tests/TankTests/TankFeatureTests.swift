@@ -527,6 +527,117 @@ struct TankFeatureTests {
         await store.receive(\.progression.tankStarted)
     }
 
+    // MARK: - Premium pill
+
+    /// The gate, stated as the truth table it is. `showsPremiumPill` is read in
+    /// two places that must never disagree - the view, which decides whether the
+    /// crown is drawn, and the reducer, which re-checks it before presenting -
+    /// so it is worth pinning directly rather than only through its effects.
+    @Test(
+        "the premium pill is shown on an active tank to a free user, and nowhere else",
+        arguments: [
+            (Entitlement.notSubscribed, false, true),
+            (.notSubscribed, true, false),   // completed: the trophy screen is not a sale
+            (.lifetime, false, false),
+            (Entitlement(status: .subscribed(renewsOn: nil)), false, false),
+            (Entitlement(status: .trialActive(until: .distantFuture)), false, false),
+        ] as [(Entitlement, Bool, Bool)]
+    )
+    func premiumPillVisibility(entitlement: Entitlement, completed: Bool, expected: Bool) {
+        let state = Self.state(
+            tank: Self.activeTank(completedAt: completed ? Self.fixedNow : nil),
+            hydrationLog: [],
+            entitlement: entitlement
+        )
+        #expect(state.showsPremiumPill == expected)
+    }
+
+    /// The empty state has no tank, so `phase` is `.empty` and the crown is off
+    /// even for a free user - onboarding's own guided paywall has just run, and a
+    /// second ask on the screen it hands over to is the one placement this control
+    /// must not take.
+    @Test("a user with no tank sees no premium pill, however free they are")
+    func premiumPillHiddenOnEmptyState() {
+        let state = Self.state(tank: nil, hydrationLog: [], entitlement: .notSubscribed)
+        #expect(!state.showsPremiumPill)
+    }
+
+    /// The standard sheet, not the guided pager - somebody who reaches for a crown
+    /// is asking what it costs, and this pill is re-tappable on any day of a tank,
+    /// so a pitch they have already read would stand between them and the prices
+    /// every time. Asserting the presentation as well as the entry point is the
+    /// point: a `.guided` here would still open a paywall and would still
+    /// attribute correctly, so only this catches it.
+    @Test("the premium pill opens the standard paywall, attributed to the pill")
+    func premiumPillPresentsStandardPaywall() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            entitlement: .notSubscribed,
+            recorder: recorder
+        )
+
+        await store.send(.premiumPillTapped) {
+            $0.paywall = PaywallFeature.State(
+                entryPoint: .tankPill,
+                presentation: .standard
+            )
+        }
+        await store.finish()
+
+        // Deliberately no event of its own: `paywall_viewed { entry_point:
+        // tank_pill }` fires on the sheet this action seats, so a tap event would
+        // be 1:1 with it and would double-count the top of the funnel.
+        #expect(await recorder.commands == [])
+    }
+
+    /// The reducer's own copy of the gate. The button cannot be on screen for a
+    /// subscriber, but a tap can land in the same turn a purchase lands in the
+    /// shared slice - and a paywall opening on somebody who has just paid is the
+    /// worst version of this control.
+    @Test(
+        "a subscriber's premium-pill tap opens nothing",
+        arguments: [
+            Entitlement.lifetime,
+            Entitlement(status: .subscribed(renewsOn: nil)),
+            Entitlement(status: .trialActive(until: .distantFuture)),
+        ]
+    )
+    func premiumPillIsRefusedForSubscribers(entitlement: Entitlement) async {
+        let store = Self.makeStore(currentTank: Self.activeTank(), entitlement: entitlement)
+
+        await store.send(.premiumPillTapped)
+        #expect(store.state.paywall == nil)
+    }
+
+    /// The crown's denominator. Every other paywall entry point is a gate, so its
+    /// tap count is its own intent signal; this one is a button that is simply
+    /// there, and "does a standing upsell get tapped" cannot be read without
+    /// knowing how often it was on screen. `is_premium: false` on an active tank
+    /// IS one impression of it - the pill and this property are the same Bool.
+    @Test(
+        "tank_viewed reports the tier, which is what gives the pill an impression count",
+        arguments: [(Entitlement.notSubscribed, false), (.lifetime, true)] as [(Entitlement, Bool)]
+    )
+    func tankViewedReportsTier(entitlement: Entitlement, expected: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            entitlement: entitlement,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.finish()
+
+        guard let event = await Self.tankViewedEvent(recorder) else {
+            Issue.record("expected a tracked view event")
+            return
+        }
+        #expect(event.properties[.isPremium] == .bool(expected))
+    }
+
     // MARK: - Completion paywall
 
     @Test("the guided paywall cadence is completions 1, 3, 6, 9...")
@@ -685,6 +796,7 @@ struct TankFeatureTests {
                     .creatureStage:      .string("juvenile"),
                     .creatureStageIndex: .int(2),
                     .soundEnabled:       .bool(false),
+                    .isPremium:          .bool(false),
                     .waterSegment:       .int(2),
                     .stepsSegment:       .int(0),
                 ]
@@ -831,7 +943,13 @@ struct TankFeatureTests {
             .screen(.tank),
             .track(.init(
                 id: .tankViewed,
-                properties: [.soundEnabled: .bool(false)]
+                properties: [
+                    .soundEnabled: .bool(false),
+                    // Carried with no tank at all, exactly like sound and unlike
+                    // the bar segments: an entitlement always has a value, and it
+                    // is what splits every tank-tab number by tier.
+                    .isPremium: .bool(false),
+                ]
             )),
         ])
     }
@@ -3230,7 +3348,11 @@ extension TankFeatureTests {
     /// dependencies, because nothing here sends an action.
     fileprivate static func state(
         tank: Tank?,
-        hydrationLog: [HydrationEntry]
+        hydrationLog: [HydrationEntry],
+        // Value-backed rather than left to `State.init`'s `.iapEntitlements`
+        // default, which resolves the real persisted key and so reads whatever
+        // the machine has on disk. `showsPremiumPill` derives from it.
+        entitlement: Entitlement = .notSubscribed
     ) -> TankFeature.State {
         TankFeature.State(
             currentTank: Shared(value: tank),
@@ -3238,7 +3360,8 @@ extension TankFeatureTests {
             hydrationLog: Shared(value: hydrationLog),
             lifetimeTanksStarted: Shared(value: 1),
             galleryRecords: Shared(value: []),
-            daysActive: Shared(value: [])
+            daysActive: Shared(value: []),
+            entitlement: Shared(value: entitlement)
         )
     }
 
@@ -3415,6 +3538,13 @@ extension TankFeatureTests {
             HydrationReminder(hour: 18, minute: 0, isEnabled: false),
         ],
         soundEnabled: Bool = false,
+        // Value-backed rather than left to `State.init`'s `.iapEntitlements`
+        // default, which resolves the real persisted key and so reads whatever
+        // the machine's App Group container happens to hold. That was survivable
+        // while only the paywall branches looked at it; `tank_viewed` now reports
+        // it, so an entitlement left on disk by another run could flip an
+        // assertion in a test that says nothing about subscriptions.
+        entitlement: Entitlement = .notSubscribed,
         pendingMorph: PendingMorph? = nil,
         now: Date = fixedNow,
         uuid: UUIDGenerator = .incrementing,
@@ -3457,6 +3587,7 @@ extension TankFeatureTests {
             daysActive: Shared(value: daysActive),
             reminderSchedule: Shared(value: reminderSchedule),
             soundEnabled: Shared(value: soundEnabled),
+            entitlement: Shared(value: entitlement),
             pendingMorph: Shared(value: pendingMorph)
         )
         configureState(&initialState)

@@ -320,6 +320,28 @@ public struct TankFeature {
             return tank.isCompleted ? .completed : .active
         }
 
+        /// Whether the Premium crown is on the top row's pill block.
+        ///
+        /// Active tanks only, and free users only. The second half is the whole
+        /// feature; the first is a judgement, and the reversible one:
+        ///
+        /// - **Active only.** The completed screen is a trophy, and it already
+        ///   fires the guided paywall itself at ordinals 1, 3, 6, 9. A crown
+        ///   sitting there is either a second ask seconds after a dismissed one,
+        ///   or a sale button on a celebration - which is the same thing the
+        ///   morph button refuses to carry a price tag for. The user is one tap
+        ///   from the active screen anyway.
+        /// - **Not the empty state.** A user with no tank has just come through
+        ///   onboarding, which presents the guided paywall of its own accord.
+        ///
+        /// Reading `entitlement` here rather than at the call site is what keeps
+        /// the pill and `tank_viewed`'s `is_premium` in agreement by
+        /// construction: they are the same Bool, so the impression count can
+        /// never describe a row the user was not shown.
+        public var showsPremiumPill: Bool {
+            phase == .active && !entitlement.isPremium
+        }
+
         /// Whether the morph button is on the bottom row.
         ///
         /// Active tanks only, per the rule that a morph is editable right up
@@ -562,6 +584,13 @@ public struct TankFeature {
         /// additional door to the same screen, added because across the whole
         /// install base the buried one was opened zero times.
         case remindersPillTapped
+        /// The Premium crown pill was tapped - opens the standard paywall sheet.
+        ///
+        /// No analytics of its own: `paywall_viewed { entry_point: tank_pill }`
+        /// fires on the sheet that this action seats, so a tap event would be
+        /// 1:1 with it. The two count-pill taps carry events because they open
+        /// something the paywall funnel cannot see.
+        case premiumPillTapped
         /// The connect prompt under the steps bar was tapped. The reducer only
         /// records the event; opening the Health app is the view's job via
         /// `@Environment(\.openURL)`, matching how Stats and Settings do it.
@@ -1089,6 +1118,30 @@ extension TankFeature {
 
         case .daysPillTapped:
             state.stats = StatsFeature.State()
+            return .none
+
+        case .premiumPillTapped:
+            // The standard sheet (the default), not the guided pager, and this
+            // reverses the first cut. The rule looked like "did the user hit a
+            // gate" - locked things open the sheet, volunteered taps open the
+            // pager - and on that reading a crown belonged with Settings and
+            // onboarding. The rule underneath it is really *what is the user
+            // asking*: the pager answers "what is this", the sheet answers "what
+            // does it cost", and somebody who reaches for a crown has already
+            // decided to look at the price.
+            //
+            // The re-tappability is what settles it. Onboarding and the Settings
+            // card are met once; this pill is on the screen the app is opened on,
+            // so the same person can tap it on any day of a fortnight-long tank -
+            // and making them page through a pitch they have already seen, every
+            // time, to reach the prices is the wrong trade for a standing control.
+            //
+            // Re-checks the view's own gate. The button cannot be on screen for
+            // a subscriber, but a tap can land in the same turn as a purchase
+            // landing in the shared slice, and a paywall opening on somebody who
+            // has just paid is the worst version of this control.
+            guard state.showsPremiumPill else { return .none }
+            state.presentPaywall(entryPoint: .tankPill)
             return .none
 
         case .connectAppleHealthTapped:
@@ -1665,6 +1718,7 @@ extension TankFeature {
         @Dependency(\.date.now) var now
         var properties = state.creatureContext
         properties[.soundEnabled] = .bool(state.soundEnabled)
+        properties[.isPremium] = .bool(state.entitlement.isPremium)
         if state.phase == .active {
             properties[.waterSegment] = .int(state.progression.computedWaterSegment)
             properties[.stepsSegment] = .int(state.progression.computedStepsSegment)
@@ -1738,6 +1792,27 @@ extension TankFeature {
             // Active-only, like `water_cap_reached` and for the same reason: a
             // completed tank's steps bar is full by the AND-gate, so a terminal
             // 5 would be indistinguishable from a stuck one in the same column.
+            //
+            // `is_premium` rides along because this is the one event that can
+            // give the Premium crown pill a denominator. Every other paywall
+            // entry point is a gate, so its tap count is its own intent signal
+            // and nobody needs an impression count; this one is a button that is
+            // simply there, and "does a standing upsell get tapped" is
+            // unanswerable without knowing how often it was on screen. It is the
+            // same Bool the pill is gated on, read off the same slice, so the
+            // two cannot disagree - a `tank_viewed` with `is_premium: false` on
+            // an active tank IS one impression of the crown.
+            //
+            // It is carried on every tank view rather than only the active ones,
+            // like `sound_enabled` and unlike the two bar segments: an
+            // entitlement always has a value, and having it everywhere also
+            // splits every other tank-tab number by tier, which person profiles
+            // being off would otherwise make impossible.
+            //
+            // The stale-read window is a fresh install whose CloudKit restore
+            // has not landed: the slice is persisted, so a normal launch reads
+            // last-known-good before the StoreKit reconcile confirms it. Same
+            // caveat `morph_button_tapped`'s copy of this property carries.
             //
             // Note what is deliberately NOT here: whether steps are readable at
             // all. That answer comes from an async HealthKit probe that resolves
@@ -2842,6 +2917,13 @@ struct ActiveTankScreenContent<Scene: View>: View {
     // Roughly where the step lands at default type: a 375 pt phone keeps A while the
     // name is under ~67 pt (about 7 characters), a 430 pt phone to about 13, an iPad to
     // everything.
+    //
+    // **All of those numbers are the subscriber's row.** A free user carries the sixth
+    // Premium pill, which takes the block to 306 pt in A and 182 in B, so A is
+    // effectively an iPad arrangement for them and B's text column is 143 pt rather
+    // than 191. Nothing about the branching changes - the extra circle simply moves the
+    // step earlier. `QuickStatPillsView.Layout` carries why that lands where it can be
+    // afforded.
     private var topRow: some View {
         ViewThatFits(in: .horizontal) {
             VStack(alignment: .leading, spacing: 0) {
@@ -2903,6 +2985,17 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// 335 pt, the five pills take 258, and a sixth circle plus its gap would
     /// take 48 of the 77 left, leaving the name and its chevron 29. The row can
     /// hold five pills and a name, or six pills and no name.
+    ///
+    /// A sixth pill has since shipped anyway - the Premium crown - and that
+    /// arithmetic is exactly what it costs: a free user's row cannot fit the
+    /// single-row branch on a phone, so it steps down to the grid, where the
+    /// name has 143 pt rather than 191. What makes that payable is who is
+    /// standing there. The crown is shown only to users without premium, whose
+    /// species are Freshwater only, so the names it has to hold are `Goldfish`,
+    /// `Betta` and `Guppy` - all of which clear 143 pt comfortably. The long
+    /// defaults that truncate there belong to paid species, whose owners never
+    /// see the pill at all. `QuickStatPillsView.Layout` carries the full
+    /// measurement.
     private var creatureNameButton: some View {
         Button {
             store.send(.simulation(.creatureNameTapped))
@@ -3011,6 +3104,21 @@ struct ActiveTankScreenContent<Scene: View>: View {
         // the only thing a branch is measured against; `maxWidth: .infinity` still
         // hands it the whole column to wrap in once a branch has been chosen.
         .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+        // Breathing room under the creature's name, which the two VStacks that
+        // hold this pair set to zero. Applied here rather than as their spacing
+        // because this label appears in both arrangements and they would then
+        // have to be kept in step by hand; one value on the label cannot drift.
+        //
+        // Vertical only, so the `idealWidth: 0` above survives it - the
+        // no-proposal query this is taken out of is horizontal, and padding the
+        // top does not put it back in.
+        //
+        // It costs arrangement A 10 pt of height outright. In B it is free until
+        // the day line wraps: the pill grid leaves 46 pt under a 38 pt name and a
+        // two-line label is 40, so a wrapping locale (Italian at ~203 pt) now
+        // takes 50 and grows the row by 4. That lands on the water, which the
+        // creature re-centres in, rather than on anything that can clip.
+        .padding(.top, 10)
         // The mood label doubles as the active screen's XCUITest root anchor:
         // it's a single Text leaf, so the id lands on it alone and can't leak
         // onto the pills / bars / CTA the way an id on the enclosing container
@@ -3039,6 +3147,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // on any day of the tank, unlike the completed screen's
             // once-per-tank trophy portrait.
             onShareTap: { store.send(.shareProgressTapped) },
+            onPremiumTap: premiumPillAction,
             shareAccessibilityID: AccessibilityID.Tank.shareProgress
         )
         // The block reports one fixed width whatever it's offered, so this only
@@ -3046,6 +3155,18 @@ struct ActiveTankScreenContent<Scene: View>: View {
         // spacing. It is also what makes the fit test meaningful: the pills claim
         // a known width, so the branch's ideal is the name's width plus a constant.
         .fixedSize(horizontal: true, vertical: false)
+    }
+
+    /// The Premium crown's tap, or `nil` for a subscriber - which is how the row
+    /// loses the sixth pill rather than dimming it. There is nothing to sell
+    /// somebody who has already bought, so the control is absent, not disabled.
+    ///
+    /// Hoisted out of the call site rather than written as a ternary there: a bare
+    /// closure literal in one branch of a ternary against an optional function type
+    /// is exactly the shape Swift's inference gives up on.
+    private var premiumPillAction: (() -> Void)? {
+        guard store.showsPremiumPill else { return nil }
+        return { store.send(.premiumPillTapped) }
     }
 
     private var bars: some View {
