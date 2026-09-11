@@ -264,6 +264,22 @@ public struct WatchAppFeature {
                     .run { [watchSyncService] send in
                         await send(.logDelivered(watchSyncService.sendLogWater()))
                     },
+                    // The tap's confirmation buzz, fired here rather than on
+                    // `logDelivered` - deliberately optimistic, exactly like the
+                    // `pendingLogs` bump it sits beside. A wrist out of range
+                    // *queues* the transfer, so waiting for the transport would
+                    // put the acknowledgement minutes behind the thumb or drop
+                    // it entirely, which is worse than not buzzing at all. What
+                    // this confirms is that the wrist accepted the tap, which is
+                    // the same thing the optimistic count says.
+                    //
+                    // Both guards above return before this, so the no-payout
+                    // rule holds by construction: a tap with no loggable tank,
+                    // or one inside the ten-second window, buzzes nothing. That
+                    // matters more here than on the phone - the wrist's payout
+                    // is optimistic, so a buzz on a refused tap is a payout with
+                    // nothing behind it at all.
+                    .run { [hapticsService] _ in await hapticsService.waterLogged() },
                     // `cancelInFlight` so back-to-back logs restart the window
                     // rather than letting the first one's timer cut the second
                     // one short.
@@ -280,7 +296,12 @@ public struct WatchAppFeature {
 
             case .cooldownFinished:
                 state.cooldownEndsAt = nil
-                return .none
+                // The wrist's counterpart to the phone's, and deliberately
+                // ungated where that one checks the scene is on screen. There
+                // is no equivalent to check: watchOS suspends the app when the
+                // wrist drops, so a running reducer already implies a raised
+                // wrist, and the watch app has no tab to be away on.
+                return .run { [hapticsService] _ in await hapticsService.cooldownFinished() }
 
             case .glanceRendered:
                 // Analytics-only; the state it reports was already adopted.

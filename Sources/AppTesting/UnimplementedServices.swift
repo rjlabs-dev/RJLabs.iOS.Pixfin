@@ -119,6 +119,12 @@ public struct UnimplementedHapticsService: HapticsService {
     public func stageAdvanced() async {
         Issue.record("HapticsService.stageAdvanced should not be called in this test")
     }
+    public func waterLogged() async {
+        Issue.record("HapticsService.waterLogged should not be called in this test")
+    }
+    public func cooldownFinished() async {
+        Issue.record("HapticsService.cooldownFinished should not be called in this test")
+    }
 }
 
 public struct UnimplementedMorphPurchaseService: MorphPurchaseService {

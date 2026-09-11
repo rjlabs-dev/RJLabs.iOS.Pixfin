@@ -983,13 +983,29 @@ extension TankFeature {
             return .merge(
                 .send(.progression(.waterLogged(outcome.entry))),
                 .send(.delegate(.waterLogged(outcome.entry))),
+                waterLogHaptic(source: outcome.source),
                 beginWaterCooldown(&state)
             )
 
         case .waterCooldownFinished:
             state.waterPraise = nil
             state.waterCooldownEndsAt = nil
-            return .none
+            // "You can log again." The only cue in the app that reports a state
+            // change the user did not just cause, which is exactly why it is
+            // gated: the ring it closes is on the tank screen, so a buzz owed
+            // to it is only meaningful while that screen is actually in front
+            // of someone. `canAnimateScene` is the composite that already means
+            // that (visible tab + foregrounded app), and reusing it keeps the
+            // answer in one place. Ungated this fires in a pocket ten seconds
+            // after a wrist log, or on the Gallery tab, for a button nobody is
+            // looking at.
+            //
+            // A sheet covering the tank does NOT fire the presenter's
+            // `onDisappear`, so the flag stays true with the water-log sheet up
+            // - correct, since that sheet's own CTA is waiting on this same
+            // window.
+            guard state.canAnimateScene else { return .none }
+            return .run { [hapticsService] _ in await hapticsService.cooldownFinished() }
 
         case .waterLogResult(.failure):
             return .send(.errorAlert(.show(
@@ -1013,6 +1029,11 @@ extension TankFeature {
             return .merge(
                 .send(.progression(.waterLogged(entry))),
                 .send(.delegate(.waterLogged(entry))),
+                // The sheet's Log button gets the same tap the FAB does. Unlike
+                // the praise line below, this one is actually felt at the moment
+                // it is earned - a haptic belongs to the device, not to whichever
+                // view happens to be covering the tank.
+                waterLogHaptic(source: .sheet),
                 // Raised for a sheet log too. The line renders under the water
                 // bar, which the sheet covers, so it is not seen until the sheet
                 // is dismissed - by which time it may already have expired. That
@@ -1345,10 +1366,23 @@ extension TankFeature {
             // pushSimulationInputs runs after this and only recomputes
             // derived render targets — it never touches activeStageTransition
             // — so the flag set here survives the subsequent input push.
-            return .send(.simulation(.stageAdvanced(
-                stage: advance.stage,
-                index: advance.index
-            )))
+            return .merge(
+                .send(.simulation(.stageAdvanced(
+                    stage: advance.stage,
+                    index: advance.index
+                ))),
+                // The milestone buzz, paired with that flourish. The phone had
+                // none until now: `stageAdvanced()` existed but fired only from
+                // `WatchAppFeature`, so the wrist buzzed for a growth the phone
+                // it was synced to did not.
+                //
+                // Fired off the *authoritative* advance rather than off the
+                // scene's animation, so it lands with the glow ring whether or
+                // not a scene is mounted to draw one - a stage crossed while the
+                // Gallery tab is up still buzzes, and the flourish is held for
+                // the tank's return on its own (it is parked, not spent).
+                .run { [hapticsService] _ in await hapticsService.stageAdvanced() }
+            )
 
         case .progression(.delegate(.stepsBarFilled)):
             return .none
@@ -2216,6 +2250,40 @@ extension TankFeature {
                 ),
             ]
         ))]
+    }
+
+    /// The light tap that confirms a water log landed.
+    ///
+    /// **On the landed log, never the tap.** A tap refused by the ten-second
+    /// cooldown pays out in no currency at all - no log, no number moving, and
+    /// no haptic - because a payout is exactly what trained the burst tapping
+    /// the cooldown exists to stop. Hanging this off the persisted result makes
+    /// that true by construction rather than by a second guard: a refused FAB
+    /// tap returns before this is reached, and a refused *sheet* tap is stopped
+    /// by `WaterLogFeature`'s own guard and so never emits the delegate.
+    ///
+    /// **Both surfaces are fired from here**, one file, for the same reason the
+    /// cooldown window is: the FAB and the sheet are two doors onto one event,
+    /// and a rule stated twice is a rule free to drift. It is deliberately not
+    /// in `WaterLogFeature`, whose log is already routed through this reducer.
+    ///
+    /// **A log that completes the tank buzzes twice**, and that is accepted
+    /// rather than suppressed. The completion cascade is synchronous, so
+    /// `celebrate()` lands milliseconds behind this tap and is perceived as a
+    /// slightly stronger first beat of the success pattern rather than as two
+    /// events. Suppressing it would mean predicting the AND-gate here, before
+    /// `ProgressionFeature` has run - a second copy of the completion rule, in
+    /// the reducer least able to keep it honest.
+    ///
+    /// **The wrist is excluded**, and the source is taken rather than assumed so
+    /// that exclusion sits in one place. A watch log routes through this
+    /// reducer's own `quickAddWaterTapped`, but the device being touched is the
+    /// wrist and the phone is in a pocket - a buzz there answers an interaction
+    /// that did not happen on it. (The watch's own feedback is milestone-driven,
+    /// off the synced snapshot, in `WatchAppFeature`.)
+    private func waterLogHaptic(source: WaterLogSource) -> Effect<Action> {
+        guard source != .watch else { return .none }
+        return .run { [hapticsService] _ in await hapticsService.waterLogged() }
     }
 
     /// Opens the ten-second window a persisted log raises, and returns the

@@ -104,6 +104,12 @@ public struct InertHapticsService: HapticsService {
     public func stageAdvanced() async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
+    public func waterLogged() async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+    public func cooldownFinished() async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
 }
 
 public struct InertMorphPurchaseService: MorphPurchaseService {

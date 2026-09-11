@@ -1300,6 +1300,176 @@ struct TankFeatureTests {
         #expect(await recorder.commands == [])
     }
 
+    // MARK: - Water log haptic
+
+    @Test("a FAB log fires the confirmation tap once")
+    func fabLogFiresTheConfirmationTap() async {
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "DD000000-0000-0000-0000-000000000001")!,
+            loggedAt: Self.fixedNow
+        )
+        let spy = SpyHapticsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry)),
+            hapticsService: spy
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.receive(\.waterLogResult.success)
+        await store.finish()
+
+        #expect(await spy.waterLoggedCount == 1)
+        // The tank is nowhere near both bars full, so the payoff buzz must not
+        // have fired - the two are different events at different intensities.
+        #expect(await spy.celebrateCount == 0)
+    }
+
+    /// The sheet is the FAB's other door onto the same event, and it reaches the
+    /// haptic through a different action - so covering only the FAB would let
+    /// the sheet lose its tap silently.
+    @Test("a sheet log fires the confirmation tap too")
+    func sheetLogFiresTheConfirmationTap() async {
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "DD000000-0000-0000-0000-000000000002")!,
+            loggedAt: Self.fixedNow
+        )
+        let spy = SpyHapticsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            hydrationLog: Shared(value: [entry]),
+            now: Self.fixedNow,
+            hapticsService: spy
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Through the real presentation path, so the delegate lands on a mounted
+        // sheet rather than tripping TCA's nil-child runtime warning.
+        await store.send(.viewWaterLogsTapped)
+        await store.send(.waterLog(.presented(.delegate(.logged(entry)))))
+        await store.finish()
+
+        #expect(await spy.waterLoggedCount == 1)
+    }
+
+    /// The no-payout rule. A tap inside the ten-second window records nothing,
+    /// and a haptic is a payout like any other - it is what would keep a burst
+    /// tapper's thumb moving after the count has stopped.
+    @Test("a tap refused by the cooldown fires no haptic")
+    func throttledTapFiresNoHaptic() async {
+        let spy = SpyHapticsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            hydrationLog: Shared(value: [Self.recentEntry(age: 2)]),
+            now: Self.fixedNow,
+            hapticsService: spy
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.finish()
+
+        #expect(await spy.waterLoggedCount == 0)
+    }
+
+    /// A wrist log routes through the phone's own `quickAddWaterTapped`, so the
+    /// source is the only thing standing between it and a phone buzzing in a
+    /// pocket for a tap made on another device.
+    @Test("a watch log does not buzz the phone")
+    func watchLogDoesNotBuzzThePhone() async {
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "DD000000-0000-0000-0000-000000000003")!,
+            loggedAt: Self.fixedNow
+        )
+        let spy = SpyHapticsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry)),
+            hapticsService: spy
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.watch))
+        await store.receive(\.waterLogResult.success)
+        await store.finish()
+
+        #expect(await spy.waterLoggedCount == 0)
+    }
+
+    /// The one cue that reports a state change the user did not just cause, so
+    /// unlike every other haptic in the app it has a visibility gate: the ring
+    /// it closes lives on the tank screen, and a buzz owed to a button nobody
+    /// is looking at is just a buzz.
+    @Test("the cooldown closing buzzes while the tank screen is up")
+    func cooldownFinishedBuzzesWhenSceneVisible() async {
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "DD000000-0000-0000-0000-000000000004")!,
+            loggedAt: Self.fixedNow
+        )
+        let spy = SpyHapticsService()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry)),
+            hapticsService: spy,
+            continuousClock: clock
+        ) { $0.isSceneVisible = true }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.receive(\.waterLogResult.success)
+
+        // Nine seconds in the button is still inert, so nothing is owed yet.
+        await clock.advance(by: .seconds(9))
+        #expect(await spy.cooldownFinishedCount == 0)
+
+        await clock.advance(by: .seconds(1))
+        await store.receive(\.waterCooldownFinished)
+        await store.finish()
+
+        #expect(await spy.cooldownFinishedCount == 1)
+        // The log's own tap is a separate cue and fired at its own moment.
+        #expect(await spy.waterLoggedCount == 1)
+    }
+
+    /// The gate, from the other side. A tank whose scene is off screen - the
+    /// Gallery tab is up, or the app is in a pocket ten seconds after a wrist
+    /// log - still clears its window, and must do it silently.
+    @Test("the cooldown closing off screen clears the window without buzzing")
+    func cooldownFinishedIsSilentWhenSceneHidden() async {
+        let entry = HydrationEntry(
+            id: UUID(uuidString: "DD000000-0000-0000-0000-000000000005")!,
+            loggedAt: Self.fixedNow
+        )
+        let spy = SpyHapticsService()
+        let clock = TestClock()
+        // `isSceneVisible` is false out of `State.init` - the view turns it on
+        // in `onAppear` - so this is the default rather than a contrivance.
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            now: Self.fixedNow,
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry)),
+            hapticsService: spy,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.quickAddWaterTapped(.tankFab))
+        await store.receive(\.waterLogResult.success)
+        await clock.advance(by: .seconds(WaterLogCooldown.interval))
+        await store.receive(\.waterCooldownFinished)
+        await store.finish()
+
+        // The state change still happened - only the announcement is withheld.
+        #expect(store.state.waterCooldownEndsAt == nil)
+        #expect(store.state.waterPraise == nil)
+        #expect(await spy.cooldownFinishedCount == 0)
+    }
+
     // MARK: - Water praise
 
     @Test("a counted log opens the cooldown window and raises the praise; the clock closes both")
@@ -1902,11 +2072,13 @@ struct TankFeatureTests {
         // the 3rd, which crosses the first segment of the 5-segment default bar.
         let log = Shared<[HydrationEntry]>(value: Self.waterEntries(2, after: active.startedAt))
         let clock = TestClock()
+        let spy = SpyHapticsService()
         let store = Self.makeStore(
             currentTank: active,
             hydrationLog: log,
             now: Self.fixedNow,
             hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
+            hapticsService: spy,
             continuousClock: clock
         )
         // Composed Tank → Progression → Simulation scopes mutate many
@@ -1935,6 +2107,46 @@ struct TankFeatureTests {
         // same injected clock. Advance past its window so no effect is left in
         // flight; the expiry itself is asserted in `waterPraiseClearsAfterCooldown`.
         await clock.advance(by: .seconds(WaterLogCooldown.interval))
+
+        await store.finish()
+        // The crossing log is two events, and both are felt: the tap that
+        // confirms the log, then the firmer hit for the growth it bought. This
+        // tank is nowhere near both bars full, so the payoff buzz stays out of
+        // it - that third one is what makes completion distinct.
+        #expect(await spy.waterLoggedCount == 1)
+        #expect(await spy.stageAdvancedCount == 1)
+        #expect(await spy.celebrateCount == 0)
+    }
+
+    /// The buzz rides the *authoritative* advance rather than the water log
+    /// that usually causes one, so it is owed even when the delegate arrives by
+    /// another route - and it must not wait on a mounted scene to draw the
+    /// flourish it accompanies.
+    @Test("progression.creatureAdvanced fires the milestone buzz on its own")
+    func creatureAdvancedFiresTheMilestoneBuzz() async {
+        let spy = SpyHapticsService()
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            now: Self.fixedNow,
+            hapticsService: spy,
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.delegate(.creatureAdvanced(
+            CreatureStageAdvance(
+                stage: GrowthStage(id: "fry", nameKey: "GrowthStage.Fry"),
+                index: 1
+            )
+        ))))
+        await store.receive(\.simulation.stageAdvanced)
+        await clock.advance(by: StageTransition.duration)
+        await store.finish()
+
+        #expect(await spy.stageAdvancedCount == 1)
+        // No log was made, so nothing owes the confirmation tap.
+        #expect(await spy.waterLoggedCount == 0)
     }
 
     // MARK: - Pill taps
@@ -3653,7 +3865,11 @@ extension TankFeatureTests {
         reviewPromptService: any ReviewPromptService = InertReviewPromptService(),
         notificationsService: any NotificationsService = InertNotificationsService(),
         applicationStateService: any ApplicationStateService & Sendable = StubApplicationStateService(background: false),
-        hapticsService: any HapticsService = InertHapticsService(),
+        // Completing default (not Inert), same reason as the sound service
+        // below: every persisted water log now fires the confirmation tap, so a
+        // suspend-forever stub would hang `store.finish()` in most of this
+        // suite. Tests that assert which haptic fired pass their own spy.
+        hapticsService: any HapticsService = RecordingHapticsService(),
         sharingService: any SharingService & Sendable = InertSharingService(),
         ambientAudioService: any AmbientAudioService & Sendable = InertAmbientAudioService(),
         // Completing default (not Inert): the reaction + stage-transition SFX
@@ -3910,13 +4126,18 @@ private actor QueuedAmbientAudioService: AmbientAudioService {
     }
 }
 
-/// Records how many times the celebratory buzz fired, so the completion
-/// test can assert it happens exactly once at the completion moment.
+/// Records how many times each buzz fired, so the completion test can assert
+/// the celebration happens exactly once at the completion moment and the
+/// water-log tests can assert the confirmation tap fires once per landed log.
 private actor SpyHapticsService: HapticsService {
     private(set) var celebrateCount = 0
     private(set) var stageAdvancedCount = 0
+    private(set) var waterLoggedCount = 0
+    private(set) var cooldownFinishedCount = 0
     func celebrate() async { celebrateCount += 1 }
     func stageAdvanced() async { stageAdvancedCount += 1 }
+    func waterLogged() async { waterLoggedCount += 1 }
+    func cooldownFinished() async { cooldownFinishedCount += 1 }
 }
 
 /// Every way a sheet presented over the Tank can close, as the actions they reach the parent
