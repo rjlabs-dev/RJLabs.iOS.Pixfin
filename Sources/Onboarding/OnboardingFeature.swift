@@ -831,7 +831,16 @@ private struct OnboardingPitchScreen: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
-            .glassButtonStyle()
+            // Accent-tinted, like every primary control on the paywall. Untinted,
+            // a clear capsule takes its colour from the water behind it, and these
+            // pages are the app's most CTA-dependent surface - five screens whose
+            // whole job is to collect one tap each, on water busy enough to swallow
+            // a capsule that carries no colour of its own.
+            //
+            // **Scoped to the control that moves the page forward, which is the same
+            // set that carries the attention pulse.** The two recovery buttons stay
+            // clear for the reason they stay unpulsed - see them below.
+            .glassButtonStyle(tint: .accentColor)
             .controlSize(.large)
             // The same "tap me" ping the paywall's subscribe CTA and the tank's
             // start-a-tank CTAs carry, on the one control that moves this page
@@ -915,6 +924,11 @@ private struct OnboardingHealthKitScreen: View {
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                         }
+                        // Stays CLEAR while the forward CTAs are tinted, for the reason it stays
+                        // unpulsed: it routes out of the app to reverse a permission the user has
+                        // already declined, and it sits directly above an equally valid "Not now".
+                        // Giving one of two equally valid choices the accent is pressure, which is
+                        // the one thing this flow cannot afford after the 5.1.1(iv) rejection.
                         .glassButtonStyle()
                         .controlSize(.large)
                         .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitOpenHealth)
@@ -958,7 +972,7 @@ private struct OnboardingHealthKitScreen: View {
                                 .frame(maxWidth: .infinity)
                         }
                     }
-                    .glassButtonStyle()
+                    .glassButtonStyle(tint: .accentColor)
                     .controlSize(.large)
                     .disabled(store.isRequestingPermission)
                     // Frozen to its static rim while the request is in flight, on
@@ -1043,6 +1057,11 @@ private struct OnboardingNotificationsScreen: View {
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                         }
+                        // Stays CLEAR while the forward CTAs are tinted, for the reason it stays
+                        // unpulsed: it routes out of the app to reverse a permission the user has
+                        // already declined, and it sits directly above an equally valid "Not now".
+                        // Giving one of two equally valid choices the accent is pressure, which is
+                        // the one thing this flow cannot afford after the 5.1.1(iv) rejection.
                         .glassButtonStyle()
                         .controlSize(.large)
                         .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsOpenSettings)
@@ -1071,7 +1090,7 @@ private struct OnboardingNotificationsScreen: View {
                                     .frame(maxWidth: .infinity)
                             }
                         }
-                        .glassButtonStyle()
+                        .glassButtonStyle(tint: .accentColor)
                         .controlSize(.large)
                         .disabled(store.isRequestingPermission)
                         .attentionPulse(reduceMotion: reduceMotion || store.isRequestingPermission)
@@ -1124,7 +1143,7 @@ private struct OnboardingGrantedControls: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
-            .glassButtonStyle()
+            .glassButtonStyle(tint: .accentColor)
             .controlSize(.large)
             .attentionPulse(reduceMotion: reduceMotion)
             .accessibilityIdentifier(continueID)
