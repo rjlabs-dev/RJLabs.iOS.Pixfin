@@ -262,7 +262,16 @@ struct SpeciesPickerContinueBar: View {
         } label: {
             Text("ThemePicker.CTA.SpeciesContinue", bundle: .module)
         }
-        .glassButtonStyle()
+        // Accent-tinted, like every other CTA carrying the attention pulse. A clear
+        // capsule takes its colour from what is behind it, and behind this is the
+        // water - so the one control moving the screen forward ended up with no
+        // colour of its own. The two travel together now: if it pulses, it is tinted.
+        //
+        // The one step that arrives disabled - nothing is preselected, since picking
+        // a creature is the whole screen - so this is also the tint's faded state on
+        // arrival. A 40% blue capsule still reads as a button that is not ready yet,
+        // which is more than a 40% clear one managed.
+        .glassButtonStyle(tint: .accentColor)
         .disabled(!store.canContinue)
         .attentionPulse(reduceMotion: reduceMotion || !store.canContinue)
         .accessibilityIdentifier(AccessibilityID.CreateTank.speciesContinue)

@@ -669,7 +669,11 @@ struct CreatureNamingConfirmBar: View {
         } label: {
             Text("ThemePicker.CTA.Confirm", bundle: .module)
         }
-        .glassButtonStyle()
+        // Accent-tinted, like every other CTA carrying the attention pulse. A clear
+        // capsule takes its colour from what is behind it, and behind this is the
+        // water - so the one control moving the screen forward ended up with no
+        // colour of its own. The two travel together now: if it pulses, it is tinted.
+        .glassButtonStyle(tint: .accentColor)
         .disabled(!store.canConfirm)
         .attentionPulse(reduceMotion: reduceMotion || !store.canConfirm)
         .accessibilityIdentifier(AccessibilityID.CreateTank.nameConfirm)

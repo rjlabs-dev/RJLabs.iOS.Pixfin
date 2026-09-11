@@ -238,9 +238,9 @@ struct ThemePickerScreenContent: View {
 /// phone is the least reachable point on the screen, so it trades "scroll down"
 /// for "stretch up" rather than removing the effort; back-left plus
 /// confirm-right is Cancel/Done grammar, which is right for a modal edit and
-/// wrong for a linear four-step flow; and a bar item cannot carry
-/// `glassButtonStyle()`, so this step's primary action would stop looking like
-/// every other primary action in the app. (The Encyclopedia's "Raise this one"
+/// wrong for a linear four-step flow; and a bar item cannot carry the tinted
+/// `glassButtonStyle(tint:)` capsule, so this step's primary action would stop
+/// looking like every other primary action in the app. (The Encyclopedia's "Raise this one"
 /// CTA *is* a bar item - the difference is that it is secondary to reading the
 /// entry, so quiet is correct there.)
 ///
@@ -286,7 +286,11 @@ struct ThemePickerContinueBar: View {
         } label: {
             Text("ThemePicker.CTA.Continue", bundle: .module)
         }
-        .glassButtonStyle()
+        // Accent-tinted, like every other CTA carrying the attention pulse. A clear
+        // capsule takes its colour from what is behind it, and behind this is the
+        // water - so the one control moving the screen forward ended up with no
+        // colour of its own. The two travel together now: if it pulses, it is tinted.
+        .glassButtonStyle(tint: .accentColor)
         .disabled(!store.canContinue)
         .attentionPulse(reduceMotion: reduceMotion || !store.canContinue)
         .accessibilityIdentifier(AccessibilityID.CreateTank.themeContinue)
