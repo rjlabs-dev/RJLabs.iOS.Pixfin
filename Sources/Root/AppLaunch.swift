@@ -364,27 +364,43 @@ public enum AppLaunch {
             setSound(true)
         }
 
-        // 03_Completed — Tank complete!: a completed betta + its archived record (so the
-        // celebration shows record-frozen stats). The completed screen renders no creature count,
-        // so appending to the full roster here only matters for the stats it freezes. Paired test-side
-        // with `screenshotPose`, which freezes the still-mounted creature centered and skips the
-        // bloom replay.
+        // 03_Completed - Tank complete!: a completed **angelfish in the Amazon** + its archived
+        // record (so the celebration shows record-frozen stats). The completed screen renders no
+        // creature count, so appending to the full roster here only matters for the stats it
+        // freezes. Paired test-side with `screenshotPose`, which freezes the still-mounted creature
+        // centered and skips the bloom replay, and with `premiumEntitlement` - which this frame did
+        // not used to need. Two reasons now, and the second is the load-bearing one: Amazon is a
+        // premium theme, and `presentsTankCompletedPaywall` fires the guided paywall for a free
+        // user at every third ordinal, which 15 is. Only a *detected* completion trips it and this
+        // tank is seeded already-complete, so the capture was never actually landing on a paywall -
+        // but a premium entitlement makes that true by construction rather than by timing.
+        //
+        // `makeTank` takes the theme's default journey, and Amazon's is `flooded-forest` - so the
+        // igapó scene comes from passing `.amazon` rather than from anything named here. Changing
+        // Amazon's default journey would silently re-water this frame.
+        //
+        // "Seraph" matches the dev roster's angelfish, the same fixture-bookkeeping rule that puts
+        // "Sunny" on the clownfish above. It is an English name on a theme whose register is
+        // Portuguese (see the roster's own note), which it predates: the angelfish was a reef fish
+        // until the catalog corrected it to a South American cichlid. Kept anyway, because it is
+        // the name that species already carries everywhere else in the app - and because the angel
+        // pun is better than anything the register would supply.
         if UITestLaunchArgument.screenshotCompleted.isEnabled,
-           let tank = makeTank("betta", .freshwater, ordinal: 15, startedDaysAgo: 10, completed: true, name: "Ember") {
+           let tank = makeTank("angelfish", .amazon, ordinal: 15, startedDaysAgo: 10, completed: true, name: "Seraph") {
             setTank(tank); setOrdinal(15)
             setLogs(logs(30, since: tank.startedAt))
             setSteps(60_000)
             setDays(daysActive(340))
             setSound(true)
-            let ember = GalleryRecord(
-                tankID: tank.id, tankOrdinal: 15, creatureName: "Ember",
-                species: tank.companionSpecies, theme: .freshwater, journeyID: tank.journeyID,
+            let seraph = GalleryRecord(
+                tankID: tank.id, tankOrdinal: 15, creatureName: "Seraph",
+                species: tank.companionSpecies, theme: .amazon, journeyID: tank.journeyID,
                 waterSegmentsPerBar: tank.waterSegmentsPerBar, stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
                 startedAt: tank.startedAt, completedAt: now, daysToComplete: 10,
                 totalSteps: 60_000, totalWaterLogs: 30, seed: 1
             )
             Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
-                .withLock { $0 = screenshotRoster() + [ember] }
+                .withLock { $0 = screenshotRoster() + [seraph] }
         }
 
         // 04_DeepSea — Premium variety: a mature moon jellyfish in a Deep Sea tank. The test pairs
@@ -437,11 +453,14 @@ public enum AppLaunch {
         }
 
         // 02_Meet — Meet your fish: the CreatureNaming step of the new-tank flow. The test walks
-        // entry → Tropical Reef → Sunset Reef → blue tang → naming (premium seeded by the test's
-        // `premiumEntitlement` flag), so `currentTank` is intentionally left nil (the reset
-        // default) — that's what makes the Home tab show the create-tank entry the walk starts
-        // from. Only the experienced-user lifetime baseline is seeded (invisible on the pushed
-        // naming screen, but keeps the framing consistent with the other captures).
+        // entry → Freshwater → Quiet Pond → betta → naming, so `currentTank` is intentionally
+        // left nil (the reset default) - that's what makes the Home tab show the create-tank entry
+        // the walk starts from. Only the experienced-user lifetime baseline is seeded (invisible on
+        // the pushed naming screen, but keeps the framing consistent with the other captures).
+        //
+        // Nothing on that walk is gated, so the test's `premiumEntitlement` flag is not buying
+        // access here: it makes the colour-morph row read the localized "Included" instead of the
+        // mock's hardcoded `$0.99`, which would otherwise sit in the middle of eight non-US frames.
         if UITestLaunchArgument.screenshotMeet.isEnabled {
             setDays(daysActive(340))
         }

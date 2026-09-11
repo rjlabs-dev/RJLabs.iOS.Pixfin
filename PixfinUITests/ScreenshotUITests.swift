@@ -25,8 +25,10 @@ import XCTest
 ///
 /// Frame order (companion-first), with the creature each frame stars:
 ///   01_Hero      — clownfish · Tropical Reef, in a hero pose (frozen centered via `screenshotPose`)
-///   02_Meet      — koi · Satoyama, at the "meet your fish" naming step of the new-tank flow
-///   03_Completed — betta · Freshwater, the "Tank complete!" scene (frozen via `screenshotPose`)
+///   02_Meet      - betta · Freshwater / Quiet Pond, at the "meet your fish" naming step, with
+///                  the colour-morph offer sitting under the name field
+///   03_Completed - angelfish · Amazon / Flooded Forest, the "Tank complete!" scene (frozen via
+///                  `screenshotPose`)
 ///   04_DeepSea   — jellyfish · Deep Sea, premium creature variety (frozen via `screenshotPose`)
 ///   05_Gallery   — the full 32-species roster grid + lifetime-stats header
 ///   06_Stats     — weekly steps + water charts (depth, demoted from the lead)
@@ -47,17 +49,25 @@ import XCTest
 ///      recognition beats novelty. The clownfish also fixed a second problem: the freshwater
 ///      palette renders as a pale wash in Light mode, so the lead frame used to be the palest tile
 ///      in the deck. The reef's dedicated turquoise is the most saturated water in the app.
-///   2. *No two frames share a biome, and one of them is dark.* The deck now reads turquoise →
-///      sage green → freshwater-plus-aura → deep navy, which is what stops four tank screenshots
-///      looking like one screenshot recoloured. Frame 4 is the only dark tile, and it carries the
-///      "Collect every creature" headline, so it stars a non-fish.
-///   3. *The free tier keeps a frame.* Frames 1, 2 and 4 are all premium content; 03_Completed is
-///      deliberately a Freshwater betta — the best-looking of the three free species, and the one
-///      whose flowing adult fins are themselves the "fully matured" payoff.
+///   2. *No two frames share a biome, and one of them is dark.* The deck reads turquoise → pale
+///      pond → igapó green → deep navy, which is what stops four tank screenshots looking like one
+///      screenshot recoloured. Frame 4 is the only dark tile, and it carries the "Collect every
+///      creature" headline, so it stars a non-fish.
+///   3. *The free tier keeps a frame, and it is 02_Meet.* Freshwater, Quiet Pond and the betta are
+///      all free, so the one frame a non-subscriber can reproduce exactly is the naming step. It
+///      used to be 03_Completed, until that frame went to the Amazon to take rule 2's last
+///      uncovered biome; the free tier moved rather than being dropped.
 ///
-/// Amazon is the one theme absent from the tank frames — four frames cannot cover five themes and
-/// still leave one to the free tier. It is well represented in 05_Gallery, whose roster leads with
-/// the poison frog and the piranha.
+/// **02_Meet's betta has to be a free species, and that is what fixes the rest of the deck.** The
+/// colour-morph offer that frame exists to show is free-species-only in v1 - goldfish, betta,
+/// guppy - so the naming step either stars one of those three or has nothing under its name field.
+/// That single constraint satisfies rule 3 on its own, which is what freed 03_Completed to leave
+/// Freshwater for the Amazon and gave rule 2 its fourth distinct biome. The deck came out *more*
+/// varied for having one frame pinned, not less.
+///
+/// **Satoyama is the one theme absent from the tank frames** - four frames cannot cover five. It
+/// carried 02_Meet until the morph row moved that frame onto a free species, and it is well
+/// represented in 05_Gallery alongside Amazon's poison frog and piranha.
 ///
 /// Neither glance surface is reachable by XCUITest in its own right — the widget is a separate
 /// extension process, the watch a separate watchOS target with no XCUITest/snapshot capture path.
@@ -120,47 +130,79 @@ final class ScreenshotUITests: PixfinUITestCase {
         MainActor.assumeIsolated { snapshot("01_Hero") }
     }
 
-    /// 02_Meet — the "meet your fish" naming moment. Walks the new-tank flow (Satoyama → Dragon
-    /// Gate → koi) to the CreatureNaming step, where the species hero + name + Confirm read as
-    /// meeting the creature. `premiumEntitlement` unlocks the Satoyama theme + Dragon Gate journey
-    /// (both premium) so the walk advances rather than hitting the paywall. `screenshotMeet` seeds
-    /// the empty-tank baseline (so the create-tank entry is present to walk from), names the
-    /// creature "Kohaku" (app-side, DEBUG), AND suppresses the field auto-focus so no keyboard
-    /// crowds the frame.
+    /// 02_Meet - the "meet your fish" naming moment. Walks the new-tank flow (Freshwater → Quiet
+    /// Pond → betta) to the CreatureNaming step, where the species hero + name + Confirm read as
+    /// meeting the creature - and where the **colour-morph offer** sits under the name field. That
+    /// row is the frame's second job and the reason the walk ends on a betta.
     ///
-    /// Koi rather than the blue tang this used to walk, for two reasons the frame is uniquely able
-    /// to use. Naming is the screen's whole subject and koi are the one species people genuinely
-    /// do name and collect, so "Kohaku" reads as a real name rather than a placeholder. And the
-    /// picker screens render the chosen journey's water behind them, so this is the deck's chance
-    /// to show a non-ocean biome: Dragon Gate's sage green sits between frame 1's turquoise and
-    /// frame 4's navy, and the red-on-white koi is at its most legible on it.
+    /// **Betta, because the morph row only exists on a free species.** The offer is v1-limited to
+    /// goldfish / betta / guppy, so a premium creature - the koi this used to walk - reaches this
+    /// screen with nothing under the name field at all. All three carry five varieties, so the
+    /// betta wins on the art rather than the count: its patterns are whole fields of colour - a
+    /// marbled body, a banded fin - which still read at the row's 44pt thumbnail where the guppy's
+    /// finer markings do not, and its blue-body / red-fin canonical is the showiest hero of the
+    /// three. The picker screens render the chosen journey's water behind them, and Quiet Pond is
+    /// the free tier's alternate Freshwater scene - duckweed on a still pond, a calmer and more
+    /// distinctive ground for a naming form than the default drift.
+    ///
+    /// **`premiumEntitlement` is kept even though nothing on the walk is gated.** Freshwater, Quiet
+    /// Pond and the betta are all free, so the flag buys no access here - it decides what the morph
+    /// row *says*. A subscriber's row reads the localized "Included" and renders with no StoreKit
+    /// round trip at all (being free short-circuits the price fetch); a free-tier row instead waits
+    /// on `MockMorphPurchaseService` and then prints its hardcoded `$0.99` - a US price sitting in
+    /// the middle of the German, Japanese and Chinese frames. Localized word, and no async fetch
+    /// racing `snapshot(_:)`.
+    ///
+    /// `screenshotMeet` seeds the empty-tank baseline (so the create-tank entry is present to walk
+    /// from), names the creature "Ember" (app-side, DEBUG), AND suppresses the field auto-focus so
+    /// no keyboard crowds the frame. That is 03_Completed's betta's name on purpose - see the
+    /// continuity note on the suite above.
     func testScreenshot02Meet() {
         launchScreenshot(.screenshotMeet, .premiumEntitlement)
-        // Walk entry → theme (Satoyama, premium) → journey (Dragon Gate) → species (koi) → naming.
+        // Walk entry → theme (Freshwater) → journey (Quiet Pond) → species (betta) → name.
         tapButton(AccessibilityID.CreateTank.entry)
-        tapButton(AccessibilityID.CreateTank.theme(.satoyama))
+        tapButton(AccessibilityID.CreateTank.theme(.freshwater))
         tapButton(AccessibilityID.CreateTank.themeContinue)
-        tapButton(AccessibilityID.CreateTank.journey("dragon-gate"))
+        tapButton(AccessibilityID.CreateTank.journey("quiet-pond"))
         tapButton(AccessibilityID.CreateTank.journeyContinue)
-        tapButton(AccessibilityID.CreateTank.species("koi"))
+        tapButton(AccessibilityID.CreateTank.species("betta"))
         tapButton(AccessibilityID.CreateTank.speciesContinue)
         XCTAssertTrue(app.textFields[AccessibilityID.CreateTank.nameField].waitForExistence(timeout: 15),
                       "naming step never appeared")
+        // The morph row is the point of this frame, so its absence is a failure rather than a
+        // quieter capture: it disappears the moment the walk lands on a species with no morph, or
+        // one whose variant art stops resolving (`resolvesEveryStage` gates the offer).
+        XCTAssertTrue(element(AccessibilityID.CreateTank.morphRow).waitForExistence(timeout: 15),
+                      "colour-morph offer row never appeared")
         MainActor.assumeIsolated { snapshot("02_Meet") }
     }
 
-    /// 03_Completed — the "Tank complete!" celebration scene (creature name, stats grid,
-    /// Start-a-new-tank), starring a **Freshwater betta**. `screenshotPose` freezes the
-    /// still-mounted creature centered AND suppresses the on-appearance bloom replay, so the
-    /// celebration is a deterministic hero frame rather than a mid-bloom animation.
+    /// 03_Completed - the "Tank complete!" celebration scene (creature name, stats grid,
+    /// Start-a-new-tank), starring an **angelfish in the Amazon's Flooded Forest**.
+    /// `screenshotPose` freezes the still-mounted creature centered AND suppresses the
+    /// on-appearance bloom replay, so the celebration is a deterministic hero frame rather than a
+    /// mid-bloom animation.
     ///
-    /// The deliberate free-tier frame: the other three tank frames are premium, and the betta is
-    /// both the best-looking free species and the one whose adult form reads as "fully matured" on
-    /// sight. This is also the only tank frame whose creature NAME is rendered, which is why the
-    /// seed names it "Ember" — the dev roster's betta used to share "Sunny" with the clownfish now
-    /// starring frame 1.
+    /// The angelfish is the catalog's most recognisable freshwater-aquarium silhouette - tall and
+    /// finned, nothing else in the roster shaped like it - which is what a frame whose whole
+    /// subject is "fully matured" wants, and its vertical body fills a celebration tile that a long
+    /// fish leaves empty at the top. It also takes the deck's last uncovered biome: the igapó green
+    /// of `flooded-forest` sits between frame 2's pale pond and frame 4's navy, so no two tank
+    /// frames now share water. It replaced a Freshwater betta, which is why the free-tier frame
+    /// moved to 02_Meet - see rule 3 on the suite above.
+    ///
+    /// **`premiumEntitlement` is new here and does two jobs.** Amazon is a premium theme, and
+    /// `TankFeature.presentsTankCompletedPaywall` fires the guided paywall for a free user at
+    /// ordinal 1 and every third ordinal after - which the seeded ordinal 15 is. Only a *detected*
+    /// completion trips that and this tank is seeded already-complete, so the capture was never
+    /// actually landing on a paywall over the celebration; the entitlement makes that true by
+    /// construction rather than by timing.
+    ///
+    /// This is the only tank frame whose creature NAME is rendered, and the seed names it "Seraph"
+    /// to match the dev roster's angelfish - see the seed in `AppLaunch` for why that English name
+    /// survives on a theme whose register is Portuguese.
     func testScreenshot03Completed() {
-        launchScreenshot(.screenshotCompleted, .screenshotPose)
+        launchScreenshot(.screenshotCompleted, .premiumEntitlement, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: 15),
                       "completed-tank scene never appeared")
         MainActor.assumeIsolated { snapshot("03_Completed") }

@@ -107,10 +107,19 @@ public struct CreatureNamingFeature {
             // a different name here, but its new-tank beat was cut — the video now opens on a
             // creature mid-growth, so nothing in it reaches this screen.
             if UITestLaunchArgument.screenshotMeet.isEnabled {
-                // Matches the dev roster's koi. A real nishikigoi variety name rather than a pet
-                // name, which is the point of naming a koi at all — and the flow the capture walks
-                // ends on the koi, so this has to move with it if that pick ever changes.
-                self.creatureName = "Kohaku"
+                // Matches the dev roster's betta, the same fixture-bookkeeping rule that puts
+                // "Sunny" on the clownfish and "Seraph" on the angelfish: one name per species
+                // across every fixture, so a creature is never called two things in one deck.
+                // (It briefly did double duty as continuity with 03_Completed, which was a betta
+                // too; that frame is an Amazon angelfish now, so this name stands on its own.)
+                //
+                // A plain pet name, deliberately - where the koi this used to walk took a real
+                // nishikigoi variety name ("Kohaku"), because naming a koi by its variety is the
+                // point of naming one at all. On a betta that move backfires: the colour-morph row
+                // sits directly under this field offering five *named* varieties, so a fish called
+                // Marble or Nemo would read as a label for the row rather than as a name the user
+                // chose.
+                self.creatureName = "Ember"
             }
             #endif
         }
