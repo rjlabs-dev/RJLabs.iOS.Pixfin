@@ -288,7 +288,12 @@ public final class SubscriptionServiceImpl: SubscriptionService {
                 // from StoreKit rather than parsed back out of `displayPrice`.
                 price: product.price,
                 currencyCode: product.priceFormatStyle.currencyCode,
-                isTrialAvailable: await Self.isTrialAvailable(for: product)
+                isTrialAvailable: await Self.isTrialAvailable(for: product),
+                // StoreKit's own style, so a figure the paywall composes itself
+                // (the yearly row's struck monthly-equivalent) is formatted by the
+                // storefront's locale rather than the device's - same separator,
+                // same symbol, same placement as `displayPrice` beside it.
+                priceFormatStyle: product.priceFormatStyle
             ))
         }
         return infos

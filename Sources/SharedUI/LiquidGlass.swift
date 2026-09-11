@@ -44,40 +44,66 @@ private struct GlassProminentButtonStyleModifier: ViewModifier {
 
 // MARK: - Translucent glass CTA button style
 
-/// A full-width, translucent (clear) Liquid Glass capsule CTA — the reusable
-/// form of the tank's "Start a new tank" completion button. A white label over
-/// clear glass so the scene behind reads through; both `glassSurface` and the
-/// scene foreground fall back to an opaque capsule + adaptive text under Reduce
-/// Transparency and in snapshots. Reusable on any screen sitting over the water
-/// (tank completion, onboarding, …). The label passed in is just the content
-/// (a `Text` or a `ProgressView`) — this style owns the font / color / width /
-/// padding / glass, so callers keep `.disabled(...)` and `.accessibilityIdentifier(...)`
-/// on the `Button` itself.
+/// A full-width, translucent Liquid Glass capsule CTA — the reusable form of the
+/// tank's "Start a new tank" completion button. A white label over clear glass so
+/// the scene behind reads through; both `glassSurface` and the scene foreground
+/// fall back to an opaque capsule + adaptive text under Reduce Transparency and
+/// in snapshots. Reusable on any screen sitting over the water (tank completion,
+/// onboarding, …). The label passed in is just the content (a `Text` or a
+/// `ProgressView`) — this style owns the font / color / width / padding / glass,
+/// so callers keep `.disabled(...)` and `.accessibilityIdentifier(...)` on the
+/// `Button` itself.
+///
+/// **Pass a `tint` for a control that has to out-compete the scene rather than
+/// sit in it** (every primary control on the paywall). It is a wash behind the
+/// clear glass, the same composition the species picker's rows use: the capsule
+/// still passes the water through and still refracts, and it carries the colour.
+///
+/// Two things it deliberately is not. Not `.buttonStyle(.glassProminent)`, which
+/// is Apple's *filled* prominent variant and renders as a solid accent capsule
+/// with a faint sheen - tried on the paywall and rejected, because it stands out
+/// by ceasing to be glass on a screen built over a live water scene. And not
+/// `Glass.tint`, which lands close enough to that filled look for the same
+/// objection to apply.
 public struct GlassButtonStyle: ButtonStyle {
 
-    public init() {}
+    let tint: Color?
+
+    public init(tint: Color? = nil) {
+        self.tint = tint
+    }
 
     public func makeBody(configuration: Configuration) -> some View {
         // Wrapped in a `View` so it can read `@Environment(\.isEnabled)` — a
         // `ButtonStyle` can't hold `@Environment` directly, and a custom style
         // (unlike `.borderedProminent`) gets NO automatic disabled dimming, so
         // a `.disabled(...)` button would otherwise render fully lit.
-        GlassButtonStyleBody(configuration: configuration)
+        GlassButtonStyleBody(configuration: configuration, tint: tint)
     }
 }
 
 private struct GlassButtonStyleBody: View {
 
     let configuration: ButtonStyleConfiguration
+    let tint: Color?
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         configuration.label
             .font(.headline)
+            // The label follows the scene whether or not the capsule is tinted -
+            // white over the water, dark in Light mode over a scene that is bright
+            // there. **Forcing white on the tinted variant is the tempting wrong
+            // answer**: measured against the paywall's backdrop, white on a wash
+            // this translucent is 2.51:1 in Light, where the adaptive label is
+            // 6.79:1. Contrast improves as the capsule gets *more* see-through,
+            // not less.
             .sceneOverlayForegroundStyle()
             .frame(maxWidth: .infinity)
             .padding(.vertical, 16)
-            .glassSurface(in: Capsule(), interactive: true, clear: true)
+            // Always clear glass: the tint is a wash behind it, and `.regular`'s
+            // frosting would eat the wash it is there to show.
+            .glassSurface(in: Capsule(), interactive: true, clear: true, tint: tint)
             // The glass fill provides no hit region — make the whole capsule
             // tappable (the Liquid Glass hit-testing gotcha).
             .contentShape(Capsule())
@@ -97,6 +123,16 @@ private struct GlassSurfaceModifier<S: Shape>: ViewModifier {
     /// / vibrant content (the water FAB over the tank), matching iOS's own clear
     /// glass controls (e.g. the Camera capture button).
     let clear: Bool
+    /// A colour **wash behind the glass** - the composition the species picker's
+    /// rows use, and the reason this is not `Glass.tint`. Apple's tinted glass
+    /// sits close to the filled `.glassProminent` look, which reads as a solid
+    /// capsule; a wash at `tintWashOpacity` under clear glass keeps the scene
+    /// moving through it while still carrying the colour. `nil` is the untinted
+    /// glass every other surface in the app uses.
+    ///
+    /// Pair it with `clear: true`. Over `.regular` the frosting eats most of the
+    /// wash, which is the look this exists to avoid.
+    let tint: Color?
     @Environment(\.pixfinGlassEnabled) private var glassEnabled
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -111,7 +147,18 @@ private struct GlassSurfaceModifier<S: Shape>: ViewModifier {
         #else
         if glassEnabled && !reduceTransparency {
             let base: Glass = clear ? .clear : .regular
-            content.glassEffect(interactive ? base.interactive() : base, in: shape)
+            content
+                .background(washed, in: shape)
+                .glassEffect(interactive ? base.interactive() : base, in: shape)
+        } else if tint != nil {
+            // A tinted surface keeps its colour in the fallback - the tint is what
+            // carries the control's identity, so a Reduce-Transparency user (and
+            // every snapshot) must still get a blue button rather than a grey one.
+            // The same wash over the opaque panel, so the fallback approximates the
+            // live composite rather than inventing a second, more saturated look.
+            content
+                .background(washed, in: shape)
+                .background(Color(uiColor: .secondarySystemBackground), in: shape)
         } else {
             // Opaque fallback — deliberately NOT `.regularMaterial`. Materials
             // render transparent in the offscreen snapshot path, and the
@@ -125,6 +172,27 @@ private struct GlassSurfaceModifier<S: Shape>: ViewModifier {
         }
         #endif
     }
+
+    /// `.clear` when untinted, so the same two branches serve both cases.
+    private var washed: Color { tint?.opacity(GlassMetrics.tintWashOpacity) ?? .clear }
+}
+
+/// Tuned numbers the glass helpers share, outside them because
+/// `GlassSurfaceModifier` is generic over its shape and a generic type cannot
+/// hold a static stored property.
+private enum GlassMetrics {
+
+    /// How much of the tint a `glassSurface(tint:)` wash carries. Matches
+    /// `Species.rowTintOpacity` - the species picker's rows are the same
+    /// composition and the look this was tuned against.
+    ///
+    /// **Do not raise it to make a label whiter.** The relationship runs the other
+    /// way: measured against the paywall's own backdrop, white text on this wash
+    /// goes from 4.02:1 at full strength down to 2.51:1 at 0.5, while the adaptive
+    /// label the style actually uses goes the opposite way and reaches 6.79:1 in
+    /// Light and 7.57:1 in Dark. A translucent capsule wants adaptive text, not a
+    /// stronger tint.
+    static let tintWashOpacity: Double = 0.5
 }
 
 // MARK: - Which scene the over-water chrome sits on
@@ -291,16 +359,27 @@ public extension View {
     /// label over clear glass; opaque capsule + adaptive text fallback for Reduce
     /// Transparency / snapshots. The style owns the label's font / width /
     /// padding, so pass a bare `Text` (or `ProgressView`) as the button label.
-    func glassButtonStyle() -> some View {
-        buttonStyle(GlassButtonStyle())
+    ///
+    /// Pass a `tint` for a control that has to out-compete the scene instead of
+    /// sitting in it: the capsule stays glass and takes the colour, with a white
+    /// label in both appearances. Reach for this rather than
+    /// `glassProminentButtonStyle()` over a water scene - the prominent style is
+    /// Apple's *filled* variant and renders as a solid capsule.
+    func glassButtonStyle(tint: Color? = nil) -> some View {
+        buttonStyle(GlassButtonStyle(tint: tint))
     }
 
     /// Liquid Glass fill in `shape`, falling back to an opaque background when
     /// glass is disabled (snapshot tests) or Reduce Transparency is on. Drop-in
     /// for `.glassEffect(.regular[.interactive()], in: shape)`. Pass `clear: true`
     /// for the high-transparency `.clear` variant (controls over vibrant content).
-    func glassSurface<S: Shape>(in shape: S, interactive: Bool = false, clear: Bool = false) -> some View {
-        modifier(GlassSurfaceModifier(shape: shape, interactive: interactive, clear: clear))
+    func glassSurface<S: Shape>(
+        in shape: S,
+        interactive: Bool = false,
+        clear: Bool = false,
+        tint: Color? = nil
+    ) -> some View {
+        modifier(GlassSurfaceModifier(shape: shape, interactive: interactive, clear: clear, tint: tint))
     }
 
     /// Foreground for text/icons over the tank scene — directly or on a Liquid

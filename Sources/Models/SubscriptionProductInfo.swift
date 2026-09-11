@@ -31,6 +31,26 @@ public struct SubscriptionProductInfo: Hashable, Sendable, Identifiable {
     /// is uncomparable across storefronts, so the two always travel together.
     public let currencyCode: String
 
+    /// StoreKit's own `Product.priceFormatStyle` — the style it used to produce
+    /// `displayPrice`, carrying the **storefront's** locale rather than the
+    /// device's.
+    ///
+    /// It exists because the paywall composes one figure StoreKit never supplies:
+    /// twelve months at the monthly rate, struck through on the yearly row.
+    /// Formatting that from `code` alone falls back to
+    /// `Locale.autoupdatingCurrent`, which formats the *storefront's* currency
+    /// with the *device's* conventions - so a US-storefront price on a European
+    /// device rendered as `US$59,88` beside StoreKit's own `$29.99`: the ISO
+    /// disambiguation prefix appears because the device locale is not the
+    /// currency's home, and the decimal comma is the device's separator. Two
+    /// prices in one row disagreeing on both is worse than either alone.
+    ///
+    /// Defaults to a style built from `currencyCode` in the device locale, which
+    /// is exactly that wrong-but-harmless behaviour - correct for the USD
+    /// fixtures, and what every non-StoreKit construction site wants. The live
+    /// service passes the real thing.
+    public let priceFormatStyle: Decimal.FormatStyle.Currency
+
     /// Whether this plan carries a free trial the *current* Apple ID can start:
     /// the product is configured with a free-trial introductory offer AND
     /// StoreKit reports the account still eligible for it. Both halves matter.
@@ -48,13 +68,17 @@ public struct SubscriptionProductInfo: Hashable, Sendable, Identifiable {
         displayPrice: String,
         price: Decimal,
         currencyCode: String,
-        isTrialAvailable: Bool = false
+        isTrialAvailable: Bool = false,
+        priceFormatStyle: Decimal.FormatStyle.Currency? = nil
     ) {
         self.plan = plan
         self.displayPrice = displayPrice
         self.price = price
         self.currencyCode = currencyCode
         self.isTrialAvailable = isTrialAvailable
+        // Resolved in the body rather than as a parameter default, which cannot
+        // reference another parameter.
+        self.priceFormatStyle = priceFormatStyle ?? Decimal.FormatStyle.Currency(code: currencyCode)
     }
 
     /// A copy with the trial flag replaced, for tests and previews that need
@@ -65,7 +89,8 @@ public struct SubscriptionProductInfo: Hashable, Sendable, Identifiable {
             displayPrice: displayPrice,
             price: price,
             currencyCode: currencyCode,
-            isTrialAvailable: isTrialAvailable
+            isTrialAvailable: isTrialAvailable,
+            priceFormatStyle: priceFormatStyle
         )
     }
 }
@@ -76,6 +101,12 @@ extension SubscriptionProductInfo {
     /// shipping path — the live `SubscriptionServiceImpl` returns StoreKit's
     /// real localized `displayPrice`. The USD strings here deliberately mirror
     /// the US storefront so deterministic test surfaces read naturally.
+    ///
+    /// `priceFormatStyle` is left to default here, so the composed yearly
+    /// comparison follows whatever locale the test machine is in. That is the
+    /// same latitude the numbers already have (a snapshot's grouping separator
+    /// comes from the recording machine's Region), so it is consistent rather
+    /// than newly loose.
     public static let mocks: [SubscriptionProductInfo] = [
         .init(plan: .monthly,  displayPrice: "$4.99",  price: 4.99,  currencyCode: "USD"),
         // Only the yearly plan carries an introductory offer, and the fixture

@@ -406,7 +406,10 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .screen(.paywall),
             .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)])),
-            .track(.init(id: .paywallPricesLoadFailed)),
+            .track(.init(
+                id: .paywallPricesLoadFailed,
+                properties: [.entryPoint: .string("settings_subscription")]
+            )),
         ])
     }
 
@@ -431,8 +434,102 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .screen(.paywall),
             .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)])),
-            .track(.init(id: .paywallPricesLoadFailed)),
+            .track(.init(
+                id: .paywallPricesLoadFailed,
+                properties: [.entryPoint: .string("settings_subscription")]
+            )),
         ])
+    }
+
+    @Test("benefitViewed tracks each row once, with its id and 1-based position")
+    func benefitViewedTracksOncePerRow() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.benefitViewed(.species)) {
+            $0.viewedBenefits = [.species]
+        }
+        // Scrolling the same row back into view is the same reader seeing the same
+        // thing: silent, and the set is already what it would be set to.
+        await store.send(.benefitViewed(.species))
+        // The last row is as close to "read the whole sheet" as this screen can
+        // report, and its position is what a depth curve is drawn against.
+        await store.send(.benefitViewed(.stats)) {
+            $0.viewedBenefits = [.species, .stats]
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .paywallBenefitViewed,
+                properties: [
+                    .entryPoint:   .string("settings_subscription"),
+                    .benefit:      .string("species"),
+                    .position:     .int(1),
+                    .presentation: .string("standard"),
+                ]
+            )),
+            .track(.init(
+                id: .paywallBenefitViewed,
+                properties: [
+                    .entryPoint:   .string("settings_subscription"),
+                    .benefit:      .string("stats"),
+                    .position:     .int(7),
+                    .presentation: .string("standard"),
+                ]
+            )),
+        ])
+    }
+
+    @Test("benefitViewed from the guided flow reports its own presentation")
+    func benefitViewedCarriesGuidedPresentation() async {
+        // The rows render on the guided flow's last page too, and a reader arrives
+        // at them there having already been through the roster and trial pages - so
+        // the depth curves are not comparable summed and the event has to say which
+        // it came from.
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        ) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.benefitViewed(.morphs)) {
+            $0.viewedBenefits = [.morphs]
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .paywallBenefitViewed,
+                properties: [
+                    .entryPoint:   .string("onboarding_completed"),
+                    .benefit:      .string("morphs"),
+                    .position:     .int(4),
+                    .presentation: .string("guided"),
+                ]
+            )),
+        ])
+    }
+
+    @Test("every benefit reports a distinct 1-based position in render order")
+    func benefitPositionsMatchRenderOrder() {
+        // The enum's case order IS the render order and the analytics position, so
+        // this pins the contract the depth curve is read against - and fails if a
+        // row is inserted without the README's ordering rule being revisited.
+        #expect(PaywallBenefit.allCases.map(\.position) == Array(1...PaywallBenefit.allCases.count))
+        #expect(PaywallBenefit.allCases.first == .species)
+        #expect(PaywallBenefit.morphs.position == 4)
     }
 
     @Test("retryProductsTapped after a failure re-fetches and populates prices; tracks the retry")
@@ -457,7 +554,12 @@ struct PaywallFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .paywallPricesRetryTapped))])
+        #expect(recorded == [
+            .track(.init(
+                id: .paywallPricesRetryTapped,
+                properties: [.entryPoint: .string("settings_subscription")]
+            )),
+        ])
     }
 
     @Test("retryProductsTapped is a no-op unless prices are in the failed state")

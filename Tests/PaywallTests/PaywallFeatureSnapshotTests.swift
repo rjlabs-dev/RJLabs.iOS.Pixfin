@@ -28,12 +28,22 @@ struct PaywallFeatureSnapshotTests {
                         reducer: { PaywallFeature() }
                     )
                 }
+                // The scroll content and the pinned bar, in the order the sheet
+                // stacks them - the CTA, the relief line, the recovery card and the
+                // feedback line all live in the bar now, so rendering the content
+                // alone would drop every variant below `default` from coverage.
+                // Both are intrinsic-height views, so `.sizeThatFits` still works
+                // without the ScrollView that separates them at runtime.
+                //
                 // reduceMotion: true freezes the subscribe CTA's attention pulse to its
                 // deterministic static rim — the repeatForever breath has no stable
                 // offscreen frame, and .ping's rest state is invisible (restingOpacity 0,
                 // shrunk behind the button). Injected as a value because the
                 // accessibilityReduceMotion environment key is read-only. Mirrors the Tank suite.
-                let view = PaywallScreenContent(store: store, reduceMotion: true, includesPitch: variant.includesPitch)
+                let view = VStack(spacing: 0) {
+                    PaywallScreenContent(store: store)
+                    PaywallPurchaseBar(store: store, reduceMotion: true)
+                }
                     .frame(width: device.width)
                     .background(.background)
                     .snapshotLanguage(language)
@@ -64,14 +74,15 @@ struct PaywallFeatureSnapshotTests {
         case trialUnavailable
         case withRecovery
         case recoveryWithoutPrice
-        case guidedPlans
-        case guidedRecovery
 
-        /// The guided flow's last page drops the hero and the gallery strip - its
-        /// first two pages already made the pitch.
-        var includesPitch: Bool { !isGuided }
-
-        private var isGuided: Bool { self == .guidedPlans || self == .guidedRecovery }
+        // `guidedPlans` / `guidedRecovery` are gone. They existed while the guided
+        // flow's last page dropped the benefit rows, which made it a genuinely
+        // different layout worth a baseline of its own. That page now renders the
+        // standard content exactly, under the same pinned bar, so both cases were
+        // byte-identical duplicates of `default` and `withRecovery` - eight
+        // languages and two devices' worth of images restating what those two
+        // already show. The guided flow's *own* pages are still covered, by
+        // `GuidedVariant` below.
 
         var state: PaywallFeature.State {
             var state = PaywallFeature.State(
@@ -126,19 +137,6 @@ struct PaywallFeatureSnapshotTests {
                 state.priceLoadState = .failed
                 state.showsRecovery = true
                 state.hasOfferedRecovery = true
-            case .guidedPlans:
-                // The guided flow's last page, arrived at from the trial page: the
-                // standard content with its pitch sections removed, at full height.
-                state.step = .plans
-            case .guidedRecovery:
-                // The offer on that last page - the one layout it lands in that nothing
-                // else covers. With the hero and the gallery strip gone, the card sits
-                // directly under the plan rows instead of deep in a scrolling sheet, and
-                // the card is drawn outside both `includesPitch` gates so the guided
-                // flow really does show it.
-                state.step = .plans
-                state.showsRecovery = true
-                state.hasOfferedRecovery = true
             }
             return state
         }
@@ -148,10 +146,11 @@ struct PaywallFeatureSnapshotTests {
 
     /// The guided flow's first two pages are viewport-sized (a `.page` TabView, as in
     /// onboarding), so they render through a hosting controller at device size rather
-    /// than `.sizeThatFits`, composed behind the same backdrop `PaywallView` uses. The
-    /// third page is `PaywallScreenContent` without its pitch and is covered at full
-    /// height by the `guidedPlans` variant above. Inert services keep `.onLoad`'s fetch
-    /// suspended, so the seeded prices and eligibility drive the pages.
+    /// than `.sizeThatFits`, composed behind the same backdrop `PaywallView` uses.
+    /// Only those two are here: the third page is `PaywallScreenContent` under the
+    /// pinned bar, which is what every `Variant` above already renders at full
+    /// height. Inert services keep `.onLoad`'s fetch suspended, so the seeded prices
+    /// and eligibility drive the pages.
     @Test(arguments: GuidedVariant.allCases, SnapshotLanguage.allCases)
     func snapshotGuided(variant: GuidedVariant, language: SnapshotLanguage) {
         for theme in language.themes {

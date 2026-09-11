@@ -83,7 +83,15 @@ public enum AnalyticsEventId: String, Sendable {
     case paywallDismissed                  = "paywall_dismissed"
     case paywallTermsTapped                = "paywall_terms_tapped"
     case paywallPrivacyTapped              = "paywall_privacy_tapped"
+    /// StoreKit returned no usable products, so the sheet is showing redacted
+    /// price skeletons and a retry instead of prices. Carries the entry point like
+    /// every other step of the funnel - not because a price fetch depends on the
+    /// surface that opened the paywall, but because a surface's conversion rate is
+    /// only readable against how often its impressions arrived with no prices at
+    /// all, which is a per-surface ratio.
     case paywallPricesLoadFailed           = "paywall_prices_load_failed"
+    /// The retry under the plan rows. Only reachable while the fetch has failed,
+    /// and guarded on that, so it never counts a no-op.
     case paywallPricesRetryTapped          = "paywall_prices_retry_tapped"
     /// The transaction-abandonment offer went up: a cancel at Apple's sheet
     /// from the yearly plan was answered with the monthly plan. Fires beside
@@ -97,6 +105,45 @@ public enum AnalyticsEventId: String, Sendable {
     /// or by swipe. `paywall_viewed` covers the opening page; this reports
     /// the arrivals after it, with `step` naming the page.
     case paywallStepViewed                 = "paywall_step_viewed"
+    /// One of the paywall's benefit rows scrolled into view. `benefit` names the
+    /// row and `position` is its 1-based place in the list.
+    ///
+    /// It exists because the standard sheet is long and its order was rebuilt
+    /// around that: prices at the top, seven benefit rows below them, the fine
+    /// print last, and the CTA pinned outside the scroll so it cannot be missed.
+    /// How far down a reader travels is the thing none of the other events can
+    /// answer - `paywall_viewed` counts arrivals and `paywall_subscribe_tapped`
+    /// counts the tap, and somebody can do the second without ever passing the
+    /// first screenful.
+    ///
+    /// **Read it as a depth profile, not as seven separate events.** The share of
+    /// impressions reaching each `position` is the drop-off curve down the sheet;
+    /// the last row arriving is as close to "read the whole thing" as this screen
+    /// can report, since only the disclosure and the legal links sit below it.
+    /// `position` rides along so that curve needs no hardcoded copy of the order -
+    /// which has already changed twice.
+    ///
+    /// **Once per row per presentation.** Scrolling back up and down again is the
+    /// same reader seeing the same row, so it emits nothing further.
+    ///
+    /// Carries `presentation`, because the rows exist on both and the two are not
+    /// comparable summed: the standard sheet's reader is deciding, while the
+    /// guided flow's page-three reader has already been through a roster and a
+    /// trial timeline. Today the entry point separates them perfectly - three of
+    /// them only ever open guided and the rest only ever open standard - but that
+    /// is the current wiring rather than a contract, and an event that needs a
+    /// hidden mapping to be read is an event that rots.
+    ///
+    /// **It inherits the gate's attribution, and `species_id` there is a trap to
+    /// read cold.** Like every step of this funnel it carries `entry_point` plus,
+    /// where the entry point has one, the `theme` and `species_id` that did the
+    /// gating - so a paywall opened from a locked Amazon angelfish tags every row
+    /// with that angelfish. It does **not** describe the row: the species row
+    /// draws an octopus and the journeys row a clownfish. The properties earn
+    /// their place ("do people gated on Amazon read further than people gated on
+    /// Deep Sea?"), but a breakdown of this event by `species_id` is answering a
+    /// question about the *gate*, never about what was on screen.
+    case paywallBenefitViewed              = "paywall_benefit_viewed"
 
     // MARK: WaterLog
     /// THE canonical "a water log happened" event — the app's core habit, and
@@ -394,6 +441,19 @@ public enum AnalyticsParameterId: String, Sendable {
     /// The changelog version an auto-presented What's New sheet was opened *from*.
     case fromVersion                = "from_version"
     case step                  = "step"
+    /// Which shape of a screen an event came from, where one reducer drives two -
+    /// today the paywall's `standard` sheet against its `guided` three-page flow.
+    /// They are the same content reached in different frames of mind, so an event
+    /// that fires on either is uninterpretable summed across them.
+    case presentation          = "presentation"
+    /// Which of the paywall's benefit rows an event is about - the row's stable
+    /// id (`species`, `themes`, `journeys`, `morphs`, `roster`, `encyclopedias`,
+    /// `stats`).
+    case benefit               = "benefit"
+    /// Where the thing sat in the list it was drawn in, 1-based. Carried beside
+    /// an id rather than inferred from it, so a scroll-depth query needs no
+    /// hardcoded copy of an order that changes.
+    case position              = "position"
     /// Whether an onboarding event came from the Settings replay rather than the
     /// first-launch run. Both emit the identical event stream, so without this
     /// `onboarding_completed` can exceed installs, a replaying user is counted

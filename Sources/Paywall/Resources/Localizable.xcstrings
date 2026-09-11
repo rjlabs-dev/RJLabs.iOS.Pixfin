@@ -1,6 +1,906 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Paywall.Benefit.Encyclopedias.Body %lld": {
+      "comment": "Benefit row body - Encyclopedias. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence. The count is interpolated from the bundled catalog so it can never drift from its source; it only ever grows, so `one` is unreachable and no plural variation is needed.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle %lld, mit echtem Lebensraum, Nahrung und Verhalten jeder Art."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All %lld, with real habitat, diet and behavior for every species."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las %lld, con hábitat, dieta y comportamiento reales de cada especie."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les %lld, avec l'habitat, le régime et le comportement réels de chaque espèce."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte e %lld, con habitat, dieta e comportamento reali di ogni specie."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全%lld冊。すべての種の生息地・食性・行動を収録。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As %lld, com habitat, dieta e comportamento reais de cada espécie."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部 %lld 部，收录每个物种真实的栖息地、食性与行为。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部 %lld 部，收錄每個物種真實的棲息地、食性與行為。"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Encyclopedias.Title": {
+      "comment": "Benefit row title - Encyclopedias. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Lexika"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every encyclopedia"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las enciclopedias"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les encyclopédies"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte le enciclopedie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての図鑑"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as enciclopédias"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部百科"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部百科"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Journeys.Body": {
+      "comment": "Benefit row body - Journeys. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szenen, die sich beim Gehen rund um dein Tier verändern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scenes that shift around your creature as you walk."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escenas que cambian alrededor de tu criatura mientras caminas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des décors qui évoluent autour de votre créature au fil de vos pas."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scene che cambiano intorno alla tua creatura mentre cammini."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歩くほどに、生き物のまわりの景色が移り変わります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cenários que mudam ao redor da sua criatura conforme você caminha."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "随着你的步数，伙伴周围的景色不断变化。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隨著你的步數，夥伴周圍的景色不斷變化。"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Journeys.Title": {
+      "comment": "Benefit row title - Journeys. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium-Reisen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium journeys"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escenas premium"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scènes premium"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scene premium"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレミアムシーン"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cenários premium"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高级场景"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進階場景"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Morphs.Body": {
+      "comment": "Benefit row body - Morphs. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Echte Zuchtvarianten deines Tiers, in jedem Becken kostenlos."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Real bred varieties of your creature, free on every tank."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variedades reales de cría de tu criatura, gratis en cada acuario."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De vraies variétés d'élevage de votre créature, offertes dans chaque aquarium."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vere varietà d'allevamento della tua creatura, gratis in ogni acquario."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実在する品種の色彩変異を、どの水槽でも無料で。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Variedades reais de criação da sua criatura, grátis em cada aquário."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "真实存在的培育品种，每个鱼缸都免费。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "真實存在的培育品種，每個魚缸都免費。"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Morphs.Title": {
+      "comment": "Benefit row title - Morphs. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Farbschläge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every color morph"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las variedades de color"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les variétés de couleur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte le varietà di colore"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての色彩変異"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as variedades de cor"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部色彩变异"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部色彩變異"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Roster.Body": {
+      "comment": "Benefit row body - Roster. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes großgezogene Tier bleibt dir dauerhaft erhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep every creature you raise, for good."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conserva para siempre todas las criaturas que críes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gardez pour toujours chaque créature que vous élevez."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conservi per sempre ogni creatura che allevi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "育てた生き物はすべて、ずっと残ります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarde para sempre cada criatura que você criar."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你养育的每个伙伴都永久保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你養育的每個夥伴都永久保留。"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Roster.Title": {
+      "comment": "Benefit row title - Roster. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbegrenzte Sammlung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlimited roster"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colección ilimitada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collection illimitée"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collezione illimitata"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コレクション無制限"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coleção ilimitada"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无限图鉴"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無限圖鑑"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Species.Body %lld": {
+      "comment": "Benefit row body - Species. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence. The count is interpolated from the bundled catalog so it can never drift from its source; it only ever grows, so `one` is unreachable and no plural variation is needed.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle %lld Arten zum Großziehen, vom Oktopus bis zum Flussdelfin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All %lld species to raise, from the octopus to the river dolphin."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las %lld especies para criar, del pulpo al delfín rosado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les %lld espèces à élever, du poulpe au dauphin rose."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte e %lld le specie da allevare, dal polpo al delfino rosa."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タコからアマゾンカワイルカまで、全%lld種類を育てられます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as %lld espécies para criar, do polvo ao boto."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部 %lld 个物种任你养育，从章鱼到亚马逊河豚。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部 %lld 個物種任你養育，從章魚到亞馬遜河豚。"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Species.Title": {
+      "comment": "Benefit row title - Species. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Tiere"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every creature"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las criaturas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toutes les créatures"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutte le creature"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての生き物"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as criaturas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部伙伴"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部夥伴"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Stats.Body": {
+      "comment": "Benefit row body - Stats. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatsdurchschnitte, persönliche Bestwerte und Becken-Rekorde."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monthly averages, personal bests and tank records."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promedios mensuales, récords personales y récords de acuarios."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moyennes mensuelles, records personnels et records d'aquarium."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medie mensili, record personali e record degli acquari."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月間平均、自己ベスト、水槽の記録。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Médias mensais, recordes pessoais e recordes de aquários."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月度平均、个人最佳与鱼缸纪录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月度平均、個人最佳與魚缸紀錄。"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Stats.Title": {
+      "comment": "Benefit row title - Stats. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erweiterte Statistiken"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advanced stats"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estadísticas avanzadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistiques avancées"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Statistiche avanzate"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳しい統計"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estatísticas avançadas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高级统计"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進階統計"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Themes.Body %lld": {
+      "comment": "Benefit row body - Themes. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence. The count is interpolated from the bundled catalog so it can never drift from its source; it only ever grows, so `one` is unreachable and no plural variation is needed.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle %lld: Tropisches Riff, Tiefsee, Satoyama und Amazonas."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All %lld: Tropical Reef, Deep Sea, Satoyama and the Amazon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los %lld: Arrecife tropical, Abismo, Satoyama y Amazonas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les %lld : Récif tropical, Abysses, Satoyama et Amazonie."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti e %lld: Barriera corallina, Abissi, Satoyama e Amazzonia."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サンゴ礁、深海、里山、アマゾン川の%lldつすべて。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os %lld: Recife Tropical, Mar Profundo, Satoyama e Amazônia."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部 %lld 个：热带珊瑚礁、深海、里山、亚马逊河。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部 %lld 個：熱帶珊瑚礁、深海、里山、亞馬遜河。"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Themes.Title": {
+      "comment": "Benefit row title - Themes. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium-Lebensräume"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Premium biomes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biomas premium"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biomes premium"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biomi premium"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレミアムの生息地"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biomas premium"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "高级生境"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進階生境"
+          }
+        }
+      }
+    },
+    "Paywall.Benefits.Header": {
+      "comment": "Section header above the benefit rows, rendered uppercase by the view - so write it in sentence case and let `.textCase(.uppercase)` do the rest. \"Also\" is doing real work: the plans above already grant access, and these rows are what comes with it.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einem Abo schaltest du außerdem frei:"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "By subscribing you'll also unlock:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al suscribirte también desbloqueas:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En vous abonnant, vous débloquez aussi :"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con l'abbonamento sblocchi anche:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "登録すると、さらに解放されます:"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ao assinar, você também desbloqueia:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "订阅后还将解锁："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "訂閱後還將解鎖："
+          }
+        }
+      }
+    },
     "Paywall.CTA.Privacy": {
       "comment": "Footer link to the privacy policy",
       "extractionState": "manual",
@@ -242,61 +1142,61 @@
       }
     },
     "Paywall.CTA.Restore": {
-      "comment": "Restore purchases button label",
+      "comment": "Restore link, directly under the plan rows. It leads with the question rather than the verb because the row it now sits in is a price list: a returning user scanning three prices needs to be told this line is not a fourth one. Apple requires the control be prominent; the question is what makes it findable rather than merely present.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Käufe wiederherstellen"
+            "value": "Schon abonniert? Kauf wiederherstellen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restore Purchases"
+            "value": "Already subscribed? Restore purchase"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restaurar compras"
+            "value": "¿Ya te suscribiste? Restaurar compra"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restaurer les achats"
+            "value": "Déjà abonné ? Restaurer l'achat"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ripristina acquisti"
+            "value": "Hai già l'abbonamento? Ripristina l'acquisto"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "購入を復元"
+            "value": "すでに登録済みですか？購入を復元"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restaurar compras"
+            "value": "Já assinou? Restaurar compra"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "恢复购买"
+            "value": "已经订阅？恢复购买"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "回復購買"
+            "value": "已經訂閱？回復購買"
           }
         }
       }
@@ -477,606 +1377,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "服務條款"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Free.Badge": {
-      "comment": "Always-free badge on the Free comparison card - foregrounds that the widget, Watch, and sync stay free forever (the trust wedge vs rivals that paywall them)",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Immer gratis"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Always free"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siempre gratis"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toujours gratuit"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sempre gratis"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ずっと無料"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sempre grátis"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "始终免费"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "始終免費"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Free.Features": {
-      "comment": "Bullet list of features included in the Free tier",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Widget, Apple Watch & iCloud-Sync – für immer gratis · Süßwasser-Thema & Lexikon · Tiere benennen · Bis zu 3 großgezogene Tiere · Keine Werbung"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Home-screen widget, Apple Watch & iCloud sync - free forever · Freshwater theme & encyclopedia · Creature naming · Up to 3 raised creatures · No ads"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Widget de pantalla de inicio, Apple Watch y sincronización con iCloud: gratis para siempre · Tema y enciclopedia de Agua dulce · Nombres para tus criaturas · Hasta 3 criaturas criadas · Sin anuncios"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Widget d’écran d’accueil, Apple Watch et synchronisation iCloud - gratuits à vie · Thème et encyclopédie Eau douce · Nom des créatures · Jusqu’à 3 créatures élevées · Sans publicité"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Widget nella schermata Home, Apple Watch e sincronizzazione iCloud: gratis per sempre · Tema ed enciclopedia Acqua dolce · Nomi personalizzati per le tue creature · Fino a 3 creature allevate · Nessuna pubblicità"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ホーム画面ウィジェット・Apple Watch・iCloud同期はずっと無料／淡水テーマと淡水図鑑／生き物の命名／育てた生き物3匹まで／広告なし"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Widget na tela de início, Apple Watch e sincronização com iCloud - grátis para sempre · Tema e enciclopédia Água Doce · Nomes para suas criaturas · Até 3 criaturas criadas · Sem anúncios"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "主屏幕小组件、Apple Watch 与 iCloud 同步——永久免费 · 淡水主题与百科 · 伙伴命名 · 最多养育 3 只伙伴 · 无广告"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "主畫面小工具、Apple Watch 與 iCloud 同步——永久免費 · 淡水主題與百科 · 夥伴命名 · 最多養育 3 隻夥伴 · 無廣告"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Free.Title": {
-      "comment": "Free tier card title in the comparison section",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gratis"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Free"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gratis"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gratuit"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gratis"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grátis"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免费版"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免費版"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Header": {
-      "comment": "Section header above the three comparison cards",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Was ist enthalten?"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "What's Included?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Qué incluye?"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce qui est inclus ?"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cosa è incluso?"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プランの比較"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O que está incluído?"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "包含哪些内容？"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "包含哪些內容？"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Monthly.Features %lld %lld %lld": {
-      "comment": "Premium tier's feature list. %1$lld is the bundled species catalog's size, %2$lld the number of premium themes and %3$lld the number of encyclopedias, all interpolated so no count can drift from its source the way typed ones did. All three are build-time values that only grow, so `one` is unreachable and no plural variation is needed. The theme NAMES in the same sentence are still hand-written - a new theme makes the count and the list visibly disagree, which is the point: a stale list you can see beats a stale number you cannot.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alles aus „Gratis“ · Alle %1$lld Arten – Oktopus, Qualle, Flussdelfin & mehr · Alle %2$lld Premium-Themen – Tropisches Riff, Tiefsee, Satoyama, Amazonas · Premium-Reisen · Unbegrenzte Sammlung · Alle %3$lld Lexika · Erweiterte Statistiken & Rekorde"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Everything in Free · All %1$lld species - octopus, jellyfish, river dolphin & more · All %2$lld premium themes - Tropical Reef, Deep Sea, Satoyama, Amazon · Premium journeys · Unlimited roster · All %3$lld encyclopedias · Advanced stats & records"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todo lo del plan Gratis · Las %1$lld especies: pulpo, medusa, delfín rosado y más · Los %2$lld temas premium: Arrecife tropical, Abismo, Satoyama y Amazonas · Escenas premium · Colección ilimitada · Las %3$lld enciclopedias · Estadísticas y récords avanzados"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout le contenu Gratuit · Les %1$lld espèces - poulpe, méduse, dauphin rose et plus · Les %2$lld thèmes premium - Récif tropical, Abysses, Satoyama, Amazonie · Scènes premium · Collection illimitée · Les %3$lld encyclopédies · Statistiques et records avancés"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tutto il piano Gratis · Tutte e %1$lld le specie: polpo, medusa, delfino rosa e altre · Tutti e %2$lld i temi premium: Barriera corallina, Abissi, Satoyama, Amazzonia · Scene premium · Collezione illimitata · Tutte e %3$lld le enciclopedie · Statistiche avanzate e record"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料プランのすべて・全%1$lld種類（タコ、クラゲ、アマゾンカワイルカほか）・プレミアムテーマ%2$lld種すべて（サンゴ礁、深海、里山、アマゾン川）・プレミアムシーン・コレクション無制限・図鑑%3$lld種すべて・詳しい統計と記録"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tudo do plano Grátis · Todas as %1$lld espécies - polvo, água-viva, boto e mais · Os %2$lld temas premium - Recife Tropical, Mar Profundo, Satoyama e Amazônia · Cenários premium · Coleção ilimitada · As %3$lld enciclopédias · Estatísticas e recordes avançados"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "包含免费版全部内容 · 全部 %1$lld 个物种——章鱼、水母、亚马逊河豚等 · 全部 %2$lld 个高级主题——热带珊瑚礁、深海、里山、亚马逊河 · 高级场景 · 无限图鉴 · 全部 %3$lld 部百科 · 高级统计与纪录"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "包含免費版全部內容 · 全部 %1$lld 個物種——章魚、水母、亞馬遜河豚等 · 全部 %2$lld 個進階主題——熱帶珊瑚礁、深海、里山、亞馬遜河 · 進階場景 · 無限圖鑑 · 全部 %3$lld 部百科 · 進階統計與紀錄"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Monthly.Title": {
-      "comment": "Monthly tier card title in the comparison section",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Monatlich"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Monthly"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mensual"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mensuel"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mensile"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "月額"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mensal"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按月"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按月"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Yearly.Badge": {
-      "comment": "Recommended badge on the yearly comparison card",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empfohlen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recommended"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recomendado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recommandé"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consigliato"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "おすすめ"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recomendado"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "推荐"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "推薦"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Yearly.Features": {
-      "comment": "Bullet list of features included in the Yearly tier",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alles aus „Monatlich“ · Bestes Angebot"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Everything in Monthly · Best value"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todo lo del plan Mensual · La mejor relación calidad-precio"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout le contenu Mensuel · Meilleur rapport qualité-prix"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tutto il piano Mensile · Il miglior rapporto qualità-prezzo"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "月額プランのすべて・いちばんお得"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tudo do plano Mensal · Melhor custo-benefício"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "包含按月版全部内容 · 最超值"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "包含按月版全部內容 · 最超值"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Yearly.Title": {
-      "comment": "Yearly tier card title in the comparison section",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jährlich"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yearly"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anual"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annuel"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annuale"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年額"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anual"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按年"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按年"
-          }
-        }
-      }
-    },
-    "Paywall.Comparison.Yearly.TrialCallout": {
-      "comment": "Trial offer callout on the yearly comparison card",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 Tage gratis testen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7-day free trial"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 días de prueba gratis"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 jours d’essai gratuit"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 giorni di prova gratuita"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7日間無料トライアル"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 dias de teste grátis"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 天免费试用"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 天免費試用"
           }
         }
       }
@@ -1377,366 +1677,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法回復購買，請重試。"
-          }
-        }
-      }
-    },
-    "Paywall.Gallery.Header": {
-      "comment": "Section header above the horizontal preview gallery",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das erwartet dich"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A peek at what's inside"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un vistazo a lo que te espera"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un aperçu de ce qui vous attend"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un assaggio di quello che ti aspetta"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレミアムの内容"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uma prévia do que tem lá dentro"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先睹为快"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先睹為快"
-          }
-        }
-      }
-    },
-    "Paywall.Gallery.Journeys": {
-      "comment": "Gallery tile label - premium journeys category (per-segment scripted scene shifts the tank moves through as the steps bar fills)",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reisen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Journeys"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escenas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scènes"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scene"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "シーン"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cenários"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "场景"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "場景"
-          }
-        }
-      }
-    },
-    "Paywall.Gallery.Species": {
-      "comment": "Gallery tile label - expanded paid-tier marine species roster (octopus, jellyfish, seahorse, etc.)",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Arten"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Species"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Especies"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espèces"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Specie"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "生き物の種類"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Espécies"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "物种"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "物種"
-          }
-        }
-      }
-    },
-    "Paywall.Gallery.Stats": {
-      "comment": "Gallery tile label - the premium Stats cards (monthly averages, activity calendar, personal bests, tank records, steps × water)",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Statistik"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stats"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estadísticas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Statistiques"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Statistiche"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "統計"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estatísticas"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "统计"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "統計"
-          }
-        }
-      }
-    },
-    "Paywall.Gallery.Themes": {
-      "comment": "Gallery tile label - premium themes category",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Themen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Themes"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temas"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Thèmes"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temi"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "テーマ"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Temas"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "主题"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "主題"
-          }
-        }
-      }
-    },
-    "Paywall.Gallery.UnlimitedGallery": {
-      "comment": "Gallery tile label - unlimited creature gallery (keep every raised creature, vs the free 3-cap)",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unbegrenzte Galerie"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlimited gallery"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galería ilimitada"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galerie illimitée"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galleria illimitata"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ギャラリー無制限"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Galeria ilimitada"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无限图鉴"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無限圖鑑"
           }
         }
       }
@@ -2401,122 +2341,122 @@
         }
       }
     },
-    "Paywall.OneTime.Header": {
-      "comment": "Section header above the lifetime / one-time purchase card",
+    "Paywall.NavTitle": {
+      "comment": "Inline navigation title of the standard paywall sheet - the only framing text on it since the hero block came out. It names the product, not the benefit: a 17pt inline title beside a close button has about 278pt on a phone, which no value proposition survives. The VERB is the one the CTA already uses in that locale (unlock / freischalten / desbloquear / sblocca / アンロック / 解锁), so the screen speaks with one action word. Keep every translation under ~28 characters or it truncates.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lieber einmalig zahlen?"
+            "value": "Pixfin Premium freischalten"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prefer to pay once?"
+            "value": "Unlock Pixfin Premium"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Prefieres pagar una sola vez?"
+            "value": "Desbloquear Pixfin Premium"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vous préférez payer une seule fois ?"
+            "value": "Débloquer Pixfin Premium"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preferisci pagare una volta sola?"
+            "value": "Sblocca Pixfin Premium"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "買い切りをご希望ですか？"
+            "value": "Pixfin Premium をアンロック"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prefere pagar uma vez só?"
+            "value": "Desbloquear Pixfin Premium"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "更想一次买断？"
+            "value": "解锁 Pixfin Premium"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "更想一次買斷？"
+            "value": "解鎖 Pixfin Premium"
           }
         }
       }
     },
-    "Paywall.Plan.Lifetime.Subtitle %@": {
-      "comment": "Price line for the lifetime one-time purchase; %@ is the StoreKit-localized price (e.g. \"$79.99\", \"89,99 €\")",
+    "Paywall.Plan.Lifetime.Caption": {
+      "comment": "Term under the Lifetime plan's name. It is the one row with no period beside its price, and this line is what says why. Kept to one short clause: it shares the row with the price column and, on the yearly plan, the saving badge, so a two-sentence term would wrap to three lines in the long locales.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · Einmalzahlung, gehört dir für immer"
+            "value": "Einmal zahlen. Für immer deins."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · One-time payment, yours forever"
+            "value": "Pay once. Yours forever."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · Pago único, tuyo para siempre"
+            "value": "Paga una vez. Tuyo para siempre."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · Paiement unique, à vous pour toujours"
+            "value": "Payez une fois. À vous pour toujours."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · Pagamento unico, tuo per sempre"
+            "value": "Paghi una volta. Tuo per sempre."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@・買い切り、ずっと使えます"
+            "value": "一度の支払いで、ずっとあなたのものに。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · Pagamento único, para sempre"
+            "value": "Pague uma vez. Seu para sempre."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · 一次付费，永久拥有"
+            "value": "一次付费，永久拥有。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · 一次付費，永久擁有"
+            "value": "一次付費，永久擁有。"
           }
         }
       }
@@ -2581,62 +2521,182 @@
         }
       }
     },
-    "Paywall.Plan.Monthly.Subtitle %@": {
-      "comment": "Price line for the monthly plan; %@ is the StoreKit-localized price (e.g. \"$4.99\", \"5,99 €\")",
+    "Paywall.Plan.Monthly.Caption": {
+      "comment": "Term under the Monthly plan's name. Kept to one short clause: it shares the row with the price column and, on the yearly plan, the saving badge, so a two-sentence term would wrap to three lines in the long locales.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / Monat"
+            "value": "Wiederkehrend. Jederzeit kündbar."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / month"
+            "value": "Recurring. Cancel anytime."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / mes"
+            "value": "Recurrente. Cancela cuando quieras."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / mois"
+            "value": "Récurrent. Annulable à tout moment."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / mese"
+            "value": "Ricorrente. Disdici quando vuoi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / 月"
+            "value": "自動更新。いつでも解約できます。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / mês"
+            "value": "Recorrente. Cancele quando quiser."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / 月"
+            "value": "自动续订，可随时取消。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / 月"
+            "value": "自動續訂，可隨時取消。"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Monthly.Period": {
+      "comment": "Billing period under the Monthly price. Rendered under the price, right-aligned, and never wrapped - keep it to the shortest form the locale has. No leading price placeholder: the StoreKit-localized amount is its own element above this one.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ Monat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ mois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ mese"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/月"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ mês"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/月"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/月"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Monthly.Period.Accessibility": {
+      "comment": "Spoken form of the Monthly billing period. VoiceOver reads the visible \"/\" as \"slash\", so the period carries a spoken form of its own. Do NOT reword the visible string to match this one - the slash is what the row reads as at a glance, which is the point of splitting the price out of the term sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pro Monat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "per month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "al mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "par mois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "al mese"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月あたり"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "por mês"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月"
           }
         }
       }
@@ -2761,122 +2821,302 @@
         }
       }
     },
-    "Paywall.Plan.Yearly.Subtitle %@": {
-      "comment": "Price line for the yearly plan; %@ is the StoreKit-localized price (e.g. \"$29.99\", \"34,99 €\"). The 7-day trial duration is storefront-invariant, so it stays in copy",
+    "Paywall.Plan.Yearly.Caption": {
+      "comment": "Term under the Yearly plan's name while the trial is on offer. The yearly row carries the trial on its own - the CTA's relief line is deliberately not the only mention. Kept to one short clause: it shares the row with the price column and, on the yearly plan, the saving badge, so a two-sentence term would wrap to three lines in the long locales.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / Jahr · 7 Tage gratis testen"
+            "value": "7 Tage gratis testen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / year · 7-day free trial"
+            "value": "7-day free trial."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / año · 7 días de prueba gratis"
+            "value": "7 días de prueba gratis."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / an · 7 jours d’essai gratuit"
+            "value": "7 jours d'essai gratuit."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / anno · 7 giorni di prova gratuita"
+            "value": "7 giorni di prova gratis."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / 年・7日間無料トライアル"
+            "value": "7日間の無料トライアル。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / ano · 7 dias de teste grátis"
+            "value": "7 dias de teste grátis."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / 年 · 7 天免费试用"
+            "value": "7 天免费试用。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / 年 · 7 天免費試用"
+            "value": "7 天免費試用。"
           }
         }
       }
     },
-    "Paywall.Plan.Yearly.Subtitle.NoTrial %@": {
-      "comment": "Yearly plan row when StoreKit reports this Apple ID has already used the introductory offer - the price line without the trial tail",
+    "Paywall.Plan.Yearly.Caption.NoTrial": {
+      "comment": "Term under the Yearly plan's name once StoreKit reports the Apple ID is no longer eligible for the introductory offer - every trial mention withdraws together. Kept to one short clause: it shares the row with the price column and, on the yearly plan, the saving badge, so a two-sentence term would wrap to three lines in the long locales.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / Jahr"
+            "value": "Jährliche Abrechnung."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / year"
+            "value": "Billed once a year."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / año"
+            "value": "Se cobra una vez al año."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / an"
+            "value": "Facturé une fois par an."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / anno"
+            "value": "Addebito una volta l'anno."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / 年"
+            "value": "年1回のお支払い。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / ano"
+            "value": "Cobrado uma vez por ano."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / 年"
+            "value": "每年扣费一次。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ / 年"
+            "value": "每年扣款一次。"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.CompareAccessibility %@ %@": {
+      "comment": "Spoken form of the yearly row's price comparison, which renders visually as a struck-through figure, an arrow and the real price. %1$@ is what the plan costs, %2$@ the struck twelve-months-of-monthly figure - the actual price leads because that is the one a listener needs. Both arrive already formatted by StoreKit; never reformat them. Not visible copy: the visible line is two numerals and a glyph.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ statt %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ instead of %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ en lugar de %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ au lieu de %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ invece di %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ のところ %1$@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ em vez de %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@，原价 %2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@，原價 %2$@"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.Period": {
+      "comment": "Billing period under the Yearly price. Rendered under the price, right-aligned, and never wrapped - keep it to the shortest form the locale has. No leading price placeholder: the StoreKit-localized amount is its own element above this one.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ Jahr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ year"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ año"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ an"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ anno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/年"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/ ano"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "/年"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.Period.Accessibility": {
+      "comment": "Spoken form of the Yearly billing period. VoiceOver reads the visible \"/\" as \"slash\", so the period carries a spoken form of its own. Do NOT reword the visible string to match this one - the slash is what the row reads as at a glance, which is the point of splitting the price out of the term sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pro Jahr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "per year"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "al año"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "par an"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "all'anno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年あたり"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "por ano"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每年"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每年"
           }
         }
       }

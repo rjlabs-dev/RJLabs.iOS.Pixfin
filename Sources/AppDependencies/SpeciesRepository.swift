@@ -719,7 +719,7 @@ extension BundledSpeciesRepository {
         ),
         // The theme's two later additions, and both are counter-programming.
         // Deep Sea shipped as three toothy predators plus a jellyfish and a
-        // squid, which on the paywall's gallery strip reads as a monster
+        // squid, which on the paywall's gallery grid reads as a monster
         // cabinet rather than a set of creatures anyone wants to raise. A sea
         // pig and a blobfish are the two most-recognised *charming* animals the
         // biome has, and neither is a fourth set of teeth.
