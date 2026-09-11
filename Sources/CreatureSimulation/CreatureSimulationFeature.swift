@@ -71,11 +71,14 @@ public struct CreatureSimulationFeature {
         public var sceneMidY: CGFloat
 
         /// Global midY of the water band the creature should rest in - between the
-        /// bottom of the tank's top row and the top of the progress card. `nil` on
-        /// the completed screen, which wants the creature at scene centre.
+        /// bottom of the tank's top row and the top of the water FAB. `nil` on the
+        /// completed screen, which wants the creature at scene centre.
         ///
-        /// The water FAB sits inside this band and is deliberately not subtracted
-        /// from it: it floats over the water rather than bounding it.
+        /// The FAB's row bounds the band rather than floating inside it: the
+        /// creature is drawn at the band's centre at full size, so a band measured
+        /// down to the progress card instead (which is what shipped first) centres
+        /// it low enough to overlap the two 56pt buttons on that row - the one
+        /// collision this offset exists to prevent.
         public var bandCenterY: CGFloat?
 
         // MARK: Derived targets (recomputed in `recomputeTargets()`)

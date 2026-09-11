@@ -2822,11 +2822,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
     @Environment(\.openURL) private var openURL
 
     // The water band's two edges, in global points: the bottom of the top row and
-    // the top of the progress card. `pushCreatureBand()` reports their midpoint to
+    // the top of the water FAB. `pushCreatureBand()` reports their midpoint to
     // the simulation, which subtracts it from the scene's own midY - measured by
     // the scene itself, not from here.
     @State private var pillsBottomY: CGFloat = 0
-    @State private var barsTopY: CGFloat = 0
+    @State private var fabTopY: CGFloat = 0
 
     init(
         store: StoreOf<TankFeature>,
@@ -2865,10 +2865,20 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// Reports the visible water band so the creature can rest centred in it.
     ///
     /// The band runs from the bottom of the top row (name, day counter, pills) to
-    /// the top of the progress card. The water FAB floats inside it and is
-    /// deliberately not subtracted: it sits over the water rather than bounding
-    /// it. The band is above screen centre because the bottom cluster is taller
-    /// than the top row, which is the whole reason an offset exists.
+    /// the top of the water FAB - the last edge of chrome above the bottom
+    /// cluster, not the top of the progress card below it. The band is above
+    /// screen centre because that cluster is taller than the top row, which is
+    /// the whole reason an offset exists.
+    ///
+    /// **The FAB's row used to be counted as water rather than as an edge**, on
+    /// the reasoning that a small floating circle sits *over* the water instead
+    /// of bounding it. Half true and the wrong half: the circle leaves the water
+    /// either side of it readable, but the creature is drawn at the band's centre
+    /// at full size, so a band measured past the FAB's row centres it low enough
+    /// to collide with the two 56pt buttons - which is the one thing the centring
+    /// exists to avoid. The bottom edge is therefore the topmost chrome below the
+    /// water, and the morph button shares the FAB's row and its height, so
+    /// measuring the FAB measures both.
     ///
     /// This view reports the BAND only. It used to also report the scene's centre,
     /// measured off the invisible slot standing where the scene would be, and
@@ -2880,8 +2890,8 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// Guarded so a partial or inverted measurement is ignored; `onGeometryChange`
     /// re-fires and corrects as each edge settles.
     private func pushCreatureBand() {
-        guard pillsBottomY > 0, barsTopY > pillsBottomY else { return }
-        store.send(.simulation(.bandCenterChanged((pillsBottomY + barsTopY) / 2)))
+        guard pillsBottomY > 0, fabTopY > pillsBottomY else { return }
+        store.send(.simulation(.bandCenterChanged((pillsBottomY + fabTopY) / 2)))
     }
 
     /// The floating chrome respects the safe area so nothing collides with the
@@ -2920,13 +2930,20 @@ struct ActiveTankScreenContent<Scene: View>: View {
                     store.send(.quickAddWaterTapped(.tankFab))
                 }
                 .accessibilityIdentifier(AccessibilityID.Tank.quickAddWater)
+                // FAB's top edge (global) = the bottom of the creature's band.
+                // Measured on the button rather than on the row that holds it,
+                // even though the two agree today: the morph button beside it is
+                // the same 56pt circle, so the row's top IS the FAB's top - but
+                // that is a coincidence of the current contents, and a taller
+                // sibling arriving on this row would move the band with no
+                // symptom except a creature sitting slightly high. Measuring the
+                // control the band is named after removes the assumption.
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.frame(in: .global).minY
+                } action: { fabTopY = $0; pushCreatureBand() }
             }
             .padding(.bottom, 12)
             bars
-                // Bars' top edge (global) = the bottom of the creature's band.
-                .onGeometryChange(for: CGFloat.self) {
-                    $0.frame(in: .global).minY
-                } action: { barsTopY = $0; pushCreatureBand() }
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
