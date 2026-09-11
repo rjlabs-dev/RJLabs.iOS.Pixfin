@@ -527,6 +527,51 @@ struct TankFeatureTests {
         await store.receive(\.progression.tankStarted)
     }
 
+    // MARK: - Quick-stat pill row
+
+    /// The rule the two-row grid breaks on: the top row must be at least as wide as
+    /// the bottom one. A short row floating above a long one reads as a mistake
+    /// rather than as a block, and trailing alignment makes it worse - the ragged
+    /// edge lands on the inside, so the top row looks indented from nothing.
+    ///
+    /// Widths are the shipped capsules: 52 pt for a count-bearing pill and 38 for a
+    /// circle, at a 10 pt gap. The two rows of interest are the subscriber's five
+    /// (two counts, three circles) and the free tier's six.
+    @Test(
+        "the pill grid's top row is never narrower than its bottom row",
+        arguments: [
+            [52.0, 52, 38, 38, 38],          // subscriber: W R S * ^
+            [52.0, 52, 38, 38, 38, 38],      // free: the same plus the crown
+            [52.0, 52],                      // degenerate: two counts
+            [38.0, 38, 38],                  // the completed screen's circles
+        ] as [[CGFloat]]
+    )
+    func pillSplitTopRowCoversBottom(widths: [CGFloat]) {
+        let spacing: CGFloat = 10
+        let split = QuickStatPillsView.splitIndex(widths: widths, spacing: spacing)
+        func rowWidth(_ run: ArraySlice<CGFloat>) -> CGFloat {
+            run.isEmpty ? 0 : run.reduce(0, +) + CGFloat(run.count - 1) * spacing
+        }
+        #expect(split > 0 && split < widths.count, "both rows must hold something")
+        #expect(rowWidth(widths.prefix(split)) >= rowWidth(widths.dropFirst(split)))
+    }
+
+    /// Both shipped rows break at three, which is the property that makes the grid
+    /// 162 pt wide whether or not the crown is there - so subscribing moves no text
+    /// in that arrangement at all. It also pins the narrowness half of the rule:
+    /// taking the *first* satisfying split rather than any later one, since moving
+    /// the break later only grows the top row.
+    @Test(
+        "both tiers' rows break at three, so the grid is one width",
+        arguments: [
+            ([52.0, 52, 38, 38, 38], 3),
+            ([52.0, 52, 38, 38, 38, 38], 3),
+        ] as [([CGFloat], Int)]
+    )
+    func pillSplitLandsAtThree(widths: [CGFloat], expected: Int) {
+        #expect(QuickStatPillsView.splitIndex(widths: widths, spacing: 10) == expected)
+    }
+
     // MARK: - Premium pill
 
     /// The gate, stated as the truth table it is. `showsPremiumPill` is read in

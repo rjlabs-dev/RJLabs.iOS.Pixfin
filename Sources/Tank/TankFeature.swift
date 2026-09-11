@@ -2918,12 +2918,12 @@ struct ActiveTankScreenContent<Scene: View>: View {
     // name is under ~67 pt (about 7 characters), a 430 pt phone to about 13, an iPad to
     // everything.
     //
-    // **All of those numbers are the subscriber's row.** A free user carries the sixth
-    // Premium pill, which takes the block to 306 pt in A and 182 in B, so A is
-    // effectively an iPad arrangement for them and B's text column is 143 pt rather
-    // than 191. Nothing about the branching changes - the extra circle simply moves the
-    // step earlier. `QuickStatPillsView.Layout` carries why that lands where it can be
-    // afforded.
+    // **The A numbers are the subscriber's row.** A free user carries the sixth Premium
+    // pill, which takes that block from 258 pt to 306, so A is effectively an iPad
+    // arrangement for them. **B is 162 pt for both**, because the grid breaks where the
+    // top row first covers the bottom one and that lands at three pills either way - the
+    // crown only lengthens the second row. So subscribing moves no text in B at all, and
+    // the branching rule is unchanged; the extra circle just reaches the step sooner.
     private var topRow: some View {
         ViewThatFits(in: .horizontal) {
             VStack(alignment: .leading, spacing: 0) {
@@ -2983,19 +2983,15 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// taps landed on the creature, not in the corner - and the row cannot
     /// carry both: on the narrowest phone still in the field (375 pt) it has
     /// 335 pt, the five pills take 258, and a sixth circle plus its gap would
-    /// take 48 of the 77 left, leaving the name and its chevron 29. The row can
-    /// hold five pills and a name, or six pills and no name.
+    /// take 48 of the 77 left, leaving the name and its chevron 29. This
+    /// arrangement can hold five pills and a name, or six pills and no name.
     ///
     /// A sixth pill has since shipped anyway - the Premium crown - and that
-    /// arithmetic is exactly what it costs: a free user's row cannot fit the
-    /// single-row branch on a phone, so it steps down to the grid, where the
-    /// name has 143 pt rather than 191. What makes that payable is who is
-    /// standing there. The crown is shown only to users without premium, whose
-    /// species are Freshwater only, so the names it has to hold are `Goldfish`,
-    /// `Betta` and `Guppy` - all of which clear 143 pt comfortably. The long
-    /// defaults that truncate there belong to paid species, whose owners never
-    /// see the pill at all. `QuickStatPillsView.Layout` carries the full
-    /// measurement.
+    /// arithmetic is exactly what it costs *here*: a free user cannot fit the
+    /// single-row branch on a phone, so they step down to the grid. The grid
+    /// itself costs them nothing, because it breaks by width and lands at three
+    /// pills with or without the crown, leaving the name 163 pt either way.
+    /// `QuickStatPillsView.splitIndex` carries that rule.
     private var creatureNameButton: some View {
         Button {
             store.send(.simulation(.creatureNameTapped))

@@ -33,10 +33,9 @@ import SwiftUI
 /// at equal width and height.
 ///
 /// **The row is five pills for a subscriber and six for everybody else**, the sixth
-/// being the Premium crown. That asymmetry is deliberate and it is the *free* row
-/// that pays for it - see `Layout` for what the extra circle costs the creature's
-/// name, and why the cost lands almost entirely on names that free users cannot
-/// have.
+/// being the Premium crown. It costs 48 pt in the single-row arrangement and nothing
+/// at all in the grid, where the break is chosen by width and lands in the same place
+/// either way - see `Layout` and `splitIndex`.
 ///
 /// **The row is no longer alone on its line.** The active tank puts the creature's
 /// name beside it, which is why `pillWidth` and `pillSpacing` are tighter than the
@@ -57,25 +56,26 @@ struct QuickStatPillsView: View {
     /// does not.
     ///
     /// Two rows is not a smaller version of one row - it is a taller, narrower block
-    /// (134 pt wide and 84 tall, against 258 and 38), which is the whole point. On the
-    /// narrowest phone that hands the text column 191 pt instead of 67, and the height
-    /// it costs is height the text column then gets for free: a day-counter line that
-    /// wraps at 191 pt still fits inside the 84 pt the pills already occupy.
+    /// (162 pt wide and 84 tall, against 258 and 38 for five pills, 306 for six),
+    /// which is the whole point. On the narrowest phone that hands the text column
+    /// 163 pt instead of 67, and the height it costs is height the text column then
+    /// gets for free: a day-counter line that wraps still fits inside the 84 pt the
+    /// pills already occupy.
     ///
-    /// **With the Premium pill those numbers are 182 and 84, against 306 and 38**, so
-    /// a free user's text column is 143 pt rather than 191 and the single-row branch
-    /// is reachable only on an iPad or a wide phone with a short name. The block gets
-    /// no taller - a fourth circle joins the action row rather than starting a third -
-    /// so the whole cost is the 48 pt of width.
+    /// **The grid is 162 pt wide whether or not the Premium crown is there**, because
+    /// the break is chosen by width and lands at three either way - Water, Reminders
+    /// and Stats on top, the remaining circles beneath. The crown lengthens the bottom
+    /// row from 86 pt to 134 and changes nothing else, so subscribing moves no text at
+    /// all in this arrangement. The single row is where the sixth pill costs its 48 pt,
+    /// taking the block from 258 to 306, which is what makes that branch an iPad
+    /// arrangement for a free user.
     ///
-    /// **That cost lands where it does least damage, and not by luck.** 143 pt is
-    /// about 15 characters of `.headline`, and the pill is shown only to users
-    /// without premium - who can only have raised a Freshwater species, so the
-    /// default names it has to hold are `Goldfish`, `Betta` and `Guppy`. The names
-    /// that truncate at 143 pt (`Peacock mantis shrimp`, `Japanese giant salamander`)
-    /// belong to paid species, whose owners never see this pill. The exceptions are
-    /// real but bounded: a lapsed subscriber finishing a premium tank, and anyone who
-    /// types a long name themselves. Both truncate; neither breaks.
+    /// **163 pt is about 17 characters of `.headline`**, so the long species defaults
+    /// (`Peacock mantis shrimp`, `Japanese giant salamander`) truncate here and always
+    /// have. What is new is that the English day line, at ~182 pt, now wraps on the
+    /// narrowest phone where it used to fit - which is what this arrangement's spare
+    /// height is for, and free until the 10 pt above that line pushes the pair to
+    /// 88 pt against the grid's 84.
     enum Layout {
         case singleRow
         case twoRows
@@ -219,6 +219,7 @@ struct QuickStatPillsView: View {
         // shapes). No `spacing:` argument - that keeps the pills as distinct capsules
         // rather than letting them morph into one blob.
         GlassEffectContainer {
+            let specs = pills
             switch layout {
             case .singleRow:
                 // A plain row is enough because each pill is exactly as wide as its own
@@ -227,92 +228,160 @@ struct QuickStatPillsView: View {
                 // custom Layout, which equalized the cells but not the capsules inside
                 // them - and it's the capsules a reader measures the gaps between.
                 HStack(spacing: pillSpacing) {
-                    countPills
-                    actionPills
+                    ForEach(specs) { pill($0) }
                 }
             case .twoRows:
-                // Wrapped at the boundary the row already had. The flat row is two wide
-                // count pills followed by three circles, so breaking there turns an
-                // incidental grouping into the layout rather than inventing a new one -
-                // and it is also the split that makes the block narrowest, since the
-                // widest row governs: 2 counts is 114 pt against 3 circles' 134, where
-                // a 3/2 split would be 162.
-                //
                 // Trailing-aligned, because the block lives in the top-right corner and
                 // the ragged edge belongs on the inside. Leading-aligned would push the
                 // shorter row away from the corner it is anchored to.
+                let split = splitIndex(specs)
                 VStack(alignment: .trailing, spacing: pillRowSpacing) {
-                    HStack(spacing: pillSpacing) { countPills }
-                    HStack(spacing: pillSpacing) { actionPills }
+                    HStack(spacing: pillSpacing) {
+                        ForEach(specs.prefix(split)) { pill($0) }
+                    }
+                    HStack(spacing: pillSpacing) {
+                        ForEach(specs.dropFirst(split)) { pill($0) }
+                    }
                 }
             }
         }
     }
 
-    /// The two count-bearing pills - Water and Reminders. Active screen only; both are
-    /// `nil` on the completed screen, where the group renders as nothing.
-    @ViewBuilder
-    private var countPills: some View {
+    /// Where the row breaks: **the first split whose top row is at least as wide as
+    /// its bottom one.**
+    ///
+    /// A short row floating above a long one reads as a mistake rather than as a
+    /// block - the same reason a paragraph's last line may be short and its first
+    /// may not. Trailing alignment makes it worse, because the ragged edge then
+    /// sits on the *inside* where the eye is, so the top row looks indented from
+    /// nothing.
+    ///
+    /// **This supersedes an explicit two-counts-then-the-circles split**, which had
+    /// two arguments behind it and has lost both. It turned the flat row's own
+    /// grouping into the layout, which was tidy - and it was the narrowest split
+    /// available, 114 over 134 against a 3/2 arrangement's 162. But it was already
+    /// the wrong shape by its own rule (114 *under* 134), and the Premium crown
+    /// took it to 114 over 182, at which point the block was both ragged at the top
+    /// and wider than it had to be. Splitting at 3 makes it 162 over 134 with the
+    /// crown and 162 over 86 without: a shape in both cases, and *narrower* than
+    /// today's free-tier block.
+    ///
+    /// **Taking the first satisfying split rather than any of them is what keeps it
+    /// narrow.** Moving the break later only grows the top row and shrinks the
+    /// bottom, so once the inequality holds every later split is wider; the first
+    /// one therefore also minimises the block.
+    ///
+    /// Computed from the same `capsuleWidth` the pills render at rather than from a
+    /// count, because the two shapes are 52 pt and 38 pt and a count-based split
+    /// would only happen to be right. It also means a count growing a capsule - the
+    /// Water pill at ten logs - can move the break, which is correct: the widths are
+    /// what the rule is about.
+    private func splitIndex(_ specs: [PillSpec]) -> Int {
+        // A closure literal rather than `map(capsuleWidth(for:))`: a bare method
+        // reference is a `@MainActor` function value, and `map`'s parameter is not,
+        // so the conversion loses the isolation and Swift 6 rejects it. A literal
+        // inherits the enclosing isolation instead.
+        Self.splitIndex(widths: specs.map { capsuleWidth(for: $0) }, spacing: pillSpacing)
+    }
+
+    /// The rule itself, over bare widths - `internal` and pure so it can be tested
+    /// without standing up a view, since it is arithmetic rather than rendering and
+    /// the property that matters (row one covers row two) is not one a snapshot
+    /// states in words.
+    static func splitIndex(widths: [CGFloat], spacing: CGFloat) -> Int {
+        guard widths.count > 1 else { return widths.count }
+        func rowWidth(_ run: ArraySlice<CGFloat>) -> CGFloat {
+            guard !run.isEmpty else { return 0 }
+            return run.reduce(0, +) + CGFloat(run.count - 1) * spacing
+        }
+        return (1..<widths.count).first {
+            rowWidth(widths.prefix($0)) >= rowWidth(widths.dropFirst($0))
+        } ?? widths.count
+    }
+
+    /// A count-bearing capsule is a wide pill; a count-less one is a circle - a
+    /// `Capsule` at equal width and height, which is why `pillHeight` is the answer
+    /// for one. Exact rather than a floor: a floor looks equivalent and isn't, since
+    /// a count outgrows it and the row's spacing would then stop being the spacing
+    /// between capsules.
+    ///
+    /// Grouping separators are narrower than digits in a monospaced face, so
+    /// measuring every character at a digit's advance errs wide - the right
+    /// direction to err.
+    private func capsuleWidth(for spec: PillSpec) -> CGFloat {
+        guard let count = spec.count else { return pillHeight }
+        let countWidth = CGFloat(count.count) * pillDigitWidth
+        let contentWidth = 2 * pillHorizontalPadding + pillIconWidth + pillIconSpacing + countWidth
+        return max(pillWidth, contentWidth)
+    }
+
+    /// Every pill the caller asked for, in row order.
+    ///
+    /// An array rather than two `@ViewBuilder` groups, which is what lets the row
+    /// break at a measured point instead of at the seam between them - a builder
+    /// produces one opaque view, so a layout can only split where the author
+    /// happened to put a boundary. See `splitIndex`.
+    private var pills: [PillSpec] {
+        var specs: [PillSpec] = []
+
+        // The two count-bearing pills - Water and Reminders. Active screen only;
+        // both are absent on the completed screen.
         if let hydrationCount, let onHydrationTap {
-            pill(
+            specs.append(PillSpec(
+                id: AccessibilityID.Tank.todaysHydration,
                 count: hydrationCount.formatted(),
                 accessibilityLabelKey: "Tank.Pill.WaterAccessibility",
-                accessibilityID: AccessibilityID.Tank.todaysHydration,
                 icon: "drop.fill",
                 tint: .blue,
                 onTap: onHydrationTap
-            )
+            ))
         }
         if let reminderCount, let onRemindersTap {
-            pill(
+            specs.append(PillSpec(
+                id: AccessibilityID.Tank.remindersPill,
                 count: reminderCount.formatted(),
                 accessibilityLabelKey: "Tank.Pill.RemindersAccessibility",
-                accessibilityID: AccessibilityID.Tank.remindersPill,
                 icon: "bell.fill",
                 tint: .teal,
                 onTap: onRemindersTap
-            )
+            ))
         }
-    }
 
-    /// The count-less circles - Stats, Sound, Share. Stats is unconditional; the other
-    /// two are optional so the completed screen can drop them.
-    @ViewBuilder
-    private var actionPills: some View {
-        // A chart rather than the calendar this pill used to carry. The
-        // calendar named the number it showed; with that number gone it named
-        // nothing, and sat next to a bell - the other schedule-shaped glyph in
-        // the row - while opening a screen of graphs. The chart names the
-        // destination, which is all a count-less pill can do.
-        pill(
+        // A chart rather than the calendar this pill used to carry. The calendar
+        // named the number it showed; with that number gone it named nothing, and
+        // sat next to a bell - the other schedule-shaped glyph in the row - while
+        // opening a screen of graphs. The chart names the destination, which is all
+        // a count-less pill can do. Unconditional; the three below are optional so
+        // the completed screen can drop them.
+        specs.append(PillSpec(
+            id: AccessibilityID.Tank.daysPill,
             count: nil,
             accessibilityLabelKey: "Tank.Pill.Stats",
-            accessibilityID: AccessibilityID.Tank.daysPill,
             icon: "chart.bar.fill",
             tint: .orange,
             onTap: onStatsTap
-        )
+        ))
         if let soundEnabled, let onSoundTap {
-            pill(
+            specs.append(PillSpec(
+                id: AccessibilityID.Tank.soundToggle,
                 count: nil,
                 accessibilityLabelKey: soundEnabled
                     ? "Tank.Pill.SoundOn"
                     : "Tank.Pill.SoundOff",
-                accessibilityID: AccessibilityID.Tank.soundToggle,
                 icon: soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill",
                 tint: soundEnabled ? .indigo : .secondary,
                 onTap: onSoundTap
-            )
+            ))
         }
         if let onShareTap {
-            pill(
+            specs.append(PillSpec(
+                id: shareAccessibilityID,
                 count: nil,
                 accessibilityLabelKey: "Tank.Completion.CTA.Share",
-                accessibilityID: shareAccessibilityID,
                 icon: "square.and.arrow.up",
                 tint: .accentColor,
                 onTap: onShareTap
-            )
+            ))
         }
         if let onPremiumTap {
             // The same `crown.fill` the Settings premium card wears, so the app's
@@ -325,48 +394,50 @@ struct QuickStatPillsView: View {
             // reports nothing - it has to be *found*. Accent-blue would sit it
             // beside Share in the one place the row cannot afford two identical
             // circles, since these two are now neighbours.
-            pill(
+            specs.append(PillSpec(
+                id: AccessibilityID.Tank.premiumPill,
                 count: nil,
                 accessibilityLabelKey: "Tank.Pill.Premium",
-                accessibilityID: AccessibilityID.Tank.premiumPill,
                 icon: "crown.fill",
                 tint: .yellow,
                 onTap: onPremiumTap
-            )
+            ))
         }
+        return specs
     }
 
-    /// - Parameter accessibilityLabelKey: the pill's whole spoken identity. Required
-    ///   rather than optional: the pills carry no visible text, so there is nothing
-    ///   for VoiceOver to read off the screen and no default to fall back to.
-    private func pill(
-        count: String?,
-        accessibilityLabelKey: LocalizedStringKey,
-        accessibilityID: String,
-        icon: String,
-        tint: Color,
-        onTap: @escaping () -> Void
-    ) -> some View {
-        // A count-bearing capsule is a wide pill; a count-less one is a circle. The
-        // pill takes its capsule's width exactly, which is what keeps the row's
-        // spacing honest: pills sit `pillSpacing` apart, so their *capsules* do too,
-        // whichever shape each one is.
-        // Grouping separators are narrower than digits in a monospaced face, so
-        // measuring every character at a digit's advance errs wide - which is the
-        // right direction to err.
-        let countWidth = CGFloat(count?.count ?? 0) * pillDigitWidth
-        let contentWidth = 2 * pillHorizontalPadding + pillIconWidth + pillIconSpacing + countWidth
-        let capsuleWidth = count == nil ? pillHeight : max(pillWidth, contentWidth)
+    /// One pill's whole definition. `id` is its accessibility identifier, which is
+    /// unique per pill by contract and so doubles as the `ForEach` identity - there
+    /// is nothing else on a pill that distinguishes two of them.
+    private struct PillSpec: Identifiable {
+        let id: String
+        let count: String?
+        let accessibilityLabelKey: LocalizedStringKey
+        let icon: String
+        let tint: Color
+        let onTap: () -> Void
+    }
 
-        return Button(action: onTap) {
+    /// Draws one pill. `spec.accessibilityLabelKey` is its whole spoken identity -
+    /// required rather than optional, because the pills carry no visible text, so
+    /// there is nothing for VoiceOver to read off the screen and no default to fall
+    /// back to.
+    ///
+    /// The pill takes its capsule's width exactly, which is what keeps the row's
+    /// spacing honest: pills sit `pillSpacing` apart, so their *capsules* do too,
+    /// whichever shape each one is. `capsuleWidth(for:)` is shared with the split
+    /// rule, so the width a pill draws at and the width the layout reasons about
+    /// cannot diverge.
+    private func pill(_ spec: PillSpec) -> some View {
+        Button(action: spec.onTap) {
             HStack(spacing: pillIconSpacing) {
-                Image(systemName: icon)
+                Image(systemName: spec.icon)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(tint)
+                    .foregroundStyle(spec.tint)
                     // Pinned so the count's budget is the same on every pill,
                     // whatever symbol this is.
                     .frame(width: pillIconWidth)
-                if let count {
+                if let count = spec.count {
                     Text(count)
                         .font(.subheadline.weight(.bold).monospacedDigit())
                         // White over the live glass/water, adaptive over the opaque
@@ -387,7 +458,7 @@ struct QuickStatPillsView: View {
             // count outgrows it, so that capsule ends up wider than its neighbours,
             // and if the row then centres each capsule in an equal slot the
             // difference comes back as slack in the gaps.
-            .frame(width: capsuleWidth)
+            .frame(width: capsuleWidth(for: spec))
             // Clear Liquid Glass capsule (iOS 26) - high transparency so the tank
             // water reads through it, matching the water FAB; the top scrim keeps the
             // count legible. `.interactive()` gives each pill the press-reactive glass
@@ -399,9 +470,9 @@ struct QuickStatPillsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(accessibilityLabelKey, bundle: .module))
+        .accessibilityLabel(Text(spec.accessibilityLabelKey, bundle: .module))
         // Count-less action pills expose no value - label only.
-        .accessibilityValue(Text(verbatim: count ?? ""))
-        .accessibilityIdentifier(accessibilityID)
+        .accessibilityValue(Text(verbatim: spec.count ?? ""))
+        .accessibilityIdentifier(spec.id)
     }
 }
