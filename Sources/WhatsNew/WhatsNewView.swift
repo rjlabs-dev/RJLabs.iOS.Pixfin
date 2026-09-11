@@ -126,35 +126,44 @@ private struct EntryRow: View {
     let entry: ChangelogEntry
 
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            Image(systemName: entry.kind.symbolName)
-                .font(.title3)
-                .foregroundStyle(entry.kind.iconStyle)
-                .frame(width: 28)
-                // The glyph is the only thing separating a new feature from a
-                // bug fix, so the meaning it carries is restated on the row's
-                // accessibility label below rather than read out as a shape.
-                .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 16) {
+                Image(systemName: entry.kind.symbolName)
+                    .font(.title3)
+                    .foregroundStyle(entry.kind.iconStyle)
+                    .frame(width: 28)
+                    // The glyph is the only thing separating a new feature from
+                    // a bug fix, so the meaning it carries is restated on the
+                    // row's accessibility label below rather than read out as a
+                    // shape.
+                    .accessibilityHidden(true)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(LocalizedStringKey(entry.titleKey), bundle: .module)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(LocalizedStringKey(entry.descriptionKey), bundle: .module)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(LocalizedStringKey(entry.titleKey), bundle: .module)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(LocalizedStringKey(entry.descriptionKey), bundle: .module)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 0)
             }
+            // Title and description are one sentence's worth of meaning, so
+            // they are one stop rather than two. Scoped to the text block
+            // rather than to the whole row, because combining an illustrated
+            // row would pull the picture into the same element.
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(accessibilityLabel)
 
-            Spacer(minLength: 0)
+            if entry.isIllustrated {
+                Illustration(assetName: entry.illustrationAssetName)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        // Title and description are one sentence's worth of meaning, so they
-        // are one stop rather than two.
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(accessibilityLabel)
     }
 
     /// "New. <title>. <description>." - the kind first, because it is what a
@@ -177,6 +186,54 @@ private struct EntryRow: View {
         let title = Text(LocalizedStringKey(entry.titleKey), bundle: .module)
         let description = Text(LocalizedStringKey(entry.descriptionKey), bundle: .module)
         return Text("WhatsNew.Entry.Accessibility \(kind) \(title) \(description)", bundle: .module)
+    }
+}
+
+// MARK: - Illustration
+
+/// A picture of the change, drawn under the row it belongs to.
+///
+/// It spans the card's inner width rather than hanging off the 44pt text
+/// column: the entry that earns an illustration is the release's headline, and
+/// indenting it to the text would waste the width and read as an accident.
+///
+/// **The tile is a fixed light surface in both appearances, and that is
+/// deliberate rather than an oversight of the no-hardcoded-colour rule.** The
+/// artwork is a light-appearance capture whose own ground is white to its
+/// edges, so an adaptive tile would put a dark seam in the rounded corners in
+/// Dark mode and leave the picture floating in it. Pinning the ground to the
+/// artwork's own white is what makes the corners disappear, and the hairline
+/// is pinned to match - a `.separator` hairline would be light-on-light in
+/// Dark mode, i.e. an edge that vanishes exactly where the tile most needs
+/// one. Same class of decision as `ThemeBackdrop` pinning its dark stops: the
+/// surface is not adapting, so nothing drawn on it may.
+private struct Illustration: View {
+
+    let assetName: String
+
+    /// Roughly the widest phone, and a cap rather than a width: on a phone the
+    /// card is narrower than this and the figure simply fills it, while on an
+    /// iPad the card runs past 900pt and an uncapped figure would be a poster
+    /// rather than an illustration. Leading rather than centred, because every
+    /// other thing in the card is leading-aligned and a lone centred block
+    /// reads as a different kind of content.
+    private static let maxWidth: CGFloat = 420
+
+    var body: some View {
+        Image(assetName, bundle: .module)
+            .resizable()
+            .scaledToFit()
+            .frame(maxWidth: Self.maxWidth)
+            .background(Color.white)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .strokeBorder(Color.black.opacity(0.08))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Decorative: the row's own title and description say what the
+            // change is, in every language, which a screenshot cannot.
+            .accessibilityHidden(true)
     }
 }
 

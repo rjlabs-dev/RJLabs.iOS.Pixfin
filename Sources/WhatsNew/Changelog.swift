@@ -24,15 +24,36 @@ public struct ChangelogEntry: Hashable, Sendable, Identifiable {
     public let id: String
     public let kind: ChangelogEntryKind
 
-    public init(id: String, kind: ChangelogEntryKind) {
+    /// Whether a picture of this change is drawn under the row.
+    ///
+    /// Reserved for the one change in a release that a sentence undersells -
+    /// a colour morph is a *colour*, and no wording of "five real bred
+    /// varieties" does what showing them does. Most entries carry none, and
+    /// the rule is one per release at most: the point of an illustration is
+    /// that the eye lands on it, which two of them cancel.
+    public let isIllustrated: Bool
+
+    public init(id: String, kind: ChangelogEntryKind, isIllustrated: Bool = false) {
         self.id = id
         self.kind = kind
+        self.isIllustrated = isIllustrated
     }
 
     /// Localization key for the short title line.
     public var titleKey: String { "Changelog.\(id).Title" }
     /// Localization key for the one-sentence explanation under it.
     public var descriptionKey: String { "Changelog.\(id).Description" }
+
+    /// Asset name of the illustration, in this target's own catalog.
+    ///
+    /// Derived from the slug rather than passed in, on the same rule as the
+    /// two keys above: the id is the one thing an entry is spelled with, so an
+    /// asset name and a slug cannot drift apart. It carries the same hazard as
+    /// the keys, too, and a quieter one - a missing localization draws its raw
+    /// key on screen, whereas a missing *image* draws nothing at all and the
+    /// row simply looks like every other row. `ChangelogCatalogTests` is what
+    /// turns that into a failing run.
+    public var illustrationAssetName: String { "changelog-\(id)" }
 }
 
 /// One shipped version and everything worth telling the user about it.
@@ -86,22 +107,35 @@ public enum Changelog {
     /// screen cannot afford. Skipping is reversible: add the release here with
     /// its entries and it appears.
     ///
+    /// **Entries within a release are ordered by kind** - features, then
+    /// improvements, then fixes - so the reader scanning for "what can I do
+    /// now" finds it at the top of each card and can stop reading when the
+    /// wrenches start.
+    ///
     /// **Adding a release:** prepend it, give every entry a fresh slug, and add
     /// `Changelog.<slug>.Title` / `.Description` to this target's
-    /// `Localizable.xcstrings` in all nine languages. `ChangelogCatalogTests`
-    /// fails on a missing string, an out-of-order version and a duplicate slug,
-    /// so a half-finished entry does not reach the screen.
+    /// `Localizable.xcstrings` in all nine languages. An illustrated entry also
+    /// needs a `changelog-<slug>` imageset in this target's `Assets.xcassets`.
+    /// `ChangelogCatalogTests` fails on a missing string, a missing image, an
+    /// out-of-order version and a duplicate slug, so a half-finished entry does
+    /// not reach the screen.
     public static let releases: [ChangelogRelease] = [
         ChangelogRelease(
             version: "2.2.0",
             entries: [
+                ChangelogEntry(id: "color-morph", kind: .feature, isIllustrated: true),
+                ChangelogEntry(id: "morph-encyclopedia", kind: .feature),
                 ChangelogEntry(id: "whats-new", kind: .feature),
                 ChangelogEntry(id: "creature-name-button", kind: .improvement),
                 ChangelogEntry(id: "reminders-pill", kind: .improvement),
+                ChangelogEntry(id: "new-tank-flow", kind: .improvement),
+                ChangelogEntry(id: "water-cooldown", kind: .improvement),
                 ChangelogEntry(id: "river-storm-weather", kind: .improvement),
+                ChangelogEntry(id: "settings-website", kind: .improvement),
                 ChangelogEntry(id: "health-access-refresh", kind: .fix),
                 ChangelogEntry(id: "stage-floor", kind: .fix),
                 ChangelogEntry(id: "completion-audio", kind: .fix),
+                ChangelogEntry(id: "creature-centered", kind: .fix),
             ]
         ),
         ChangelogRelease(

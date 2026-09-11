@@ -1,5 +1,8 @@
 import Foundation
 import Testing
+#if os(iOS)
+import UIKit
+#endif
 
 @testable import WhatsNew
 
@@ -126,6 +129,52 @@ struct ChangelogCatalogTests {
             #expect(!release.entries.isEmpty, "\(release.version) has no entries")
         }
     }
+
+    // MARK: Illustrations
+
+    /// At most one picture per release, which the type's own doc states and
+    /// nothing else holds to. The point of an illustration is that the eye
+    /// lands on it, and two of them on one card cancel each other out.
+    @Test("no release carries more than one illustration")
+    func atMostOneIllustrationPerRelease() {
+        for release in Changelog.releases {
+            let count = release.entries.filter(\.isIllustrated).count
+            #expect(count <= 1, "\(release.version) carries \(count) illustrations")
+        }
+    }
+
+#if os(iOS)
+    /// A missing image is the quietest failure this screen has. A missing
+    /// localization at least draws its raw key, which somebody eventually
+    /// notices; an absent imageset draws *nothing*, and the row just looks
+    /// like every other row. So this is the only thing that reports it.
+    ///
+    /// `Bundle.module` here is `WhatsNew`'s, not the test target's - this
+    /// target declares no resources of its own, so SPM generates no accessor
+    /// for it and `@testable import` supplies the one under test. The
+    /// localization probe above already leans on that.
+    @Test("every illustrated entry resolves its image")
+    func illustrationsResolve() {
+        for entry in Changelog.releases.flatMap(\.entries) where entry.isIllustrated {
+            #expect(
+                UIImage(named: entry.illustrationAssetName, in: Bundle.module, compatibleWith: nil) != nil,
+                """
+                No "\(entry.illustrationAssetName)" imageset in \
+                Sources/WhatsNew/Resources/Assets.xcassets. An illustrated row \
+                whose image is absent draws nothing at all.
+                """
+            )
+        }
+    }
+
+    /// The image probe has to be able to fail, for the same reason the
+    /// sentinel probe above does: otherwise the test is a no-op that would
+    /// keep passing after a refactor broke the lookup.
+    @Test("the image probe reports a genuinely absent asset as missing")
+    func imageProbeDetectsAMissingAsset() {
+        #expect(UIImage(named: "changelog-not-an-entry", in: Bundle.module, compatibleWith: nil) == nil)
+    }
+#endif
 
     // MARK: Unseen rules
 

@@ -121,6 +121,126 @@
         }
       }
     },
+    "Changelog.color-morph.Description" : {
+      "comment" : "Changelog entry description: the paid color morph, five real bred varieties per free species",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goldfisch, Kampffisch und Guppy gibt es jetzt in je fünf echten Zuchtformen – mit Pixfin Premium kostenlos. Wähle eine beim Start eines Beckens oder ändere sie jederzeit, solange das Becken läuft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The goldfish, betta and guppy each come in five real bred varieties, free with Pixfin Premium. Pick one when you start a tank, or change it any time before that tank finishes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El pez dorado, el betta y el guppy tienen ahora cinco variedades de cría auténticas cada uno, gratis con Pixfin Premium. Elige una al empezar un acuario o cámbiala cuando quieras antes de que ese acuario termine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le poisson rouge, le betta et le guppy existent désormais en cinq variétés réelles chacun, offertes avec Pixfin Premium. Choisissez-en une au lancement d’un aquarium, ou changez-en à tout moment avant qu’il ne se termine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il pesce rosso, il betta e il guppy hanno ora cinque varietà reali ciascuno, incluse con Pixfin Premium. Scegline una quando inizi un acquario, oppure cambiala quando vuoi prima che quell’acquario finisca."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キンギョ、ベタ、グッピーに、それぞれ実在する品種が5種類ずつ加わりました。Pixfin Premium なら無料です。水槽を始めるときに選べるほか、その水槽が完成するまではいつでも変更できます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O peixe-dourado, o betta e o guppy agora têm cinco variedades de criação autênticas cada um, de graça com o Pixfin Premium. Escolha uma ao começar um aquário, ou troque quando quiser antes que esse aquário termine."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金鱼、斗鱼和孔雀鱼各新增五个真实存在的品种，订阅 Pixfin Premium 即可免费使用。开始新鱼缸时挑选，在这个鱼缸完成前随时都能换。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "金魚、鬥魚和孔雀魚各新增五個真實存在的品種，訂閱 Pixfin Premium 即可免費使用。開始新魚缸時挑選，在這個魚缸完成前隨時都能換。"
+          }
+        }
+      }
+    },
+    "Changelog.color-morph.Title" : {
+      "comment" : "Changelog entry title: the paid color morph, five real bred varieties per free species",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle die Farben deines Tiers"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose your creature's colors"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige los colores de tu criatura"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les couleurs de votre créature"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli i colori della tua creatura"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物の色を選べます"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha as cores da sua criatura"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为伙伴挑选颜色"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為夥伴挑選顏色"
+          }
+        }
+      }
+    },
     "Changelog.completion-audio.Description" : {
       "comment" : "Changelog entry description: the previous journey's ambient loop no longer plays under the completion celebration",
       "extractionState" : "manual",
@@ -237,6 +357,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成時播放正確的聲音"
+          }
+        }
+      }
+    },
+    "Changelog.creature-centered.Description" : {
+      "comment" : "Changelog entry description: the creature was resting slightly below the centre of the water band",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Tier war etwas zu tief im Becken. Jetzt sitzt es mittig im Wasser."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The creature was resting slightly low in the tank. It is centered in the water now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La criatura quedaba un poco baja en el acuario. Ahora está centrada en el agua."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La créature se tenait un peu trop bas dans l’aquarium. Elle est maintenant centrée dans l’eau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La creatura restava un po’ troppo in basso nell’acquario. Ora è centrata nell’acqua."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物が水槽のやや下に寄って泳いでいました。いまは水の中央にいます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A criatura ficava um pouco baixa no aquário. Agora está centralizada na água."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伙伴之前在鱼缸里偏低。现在它就在水的正中间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夥伴之前在魚缸裡偏低。現在牠就在水的正中間。"
+          }
+        }
+      }
+    },
+    "Changelog.creature-centered.Title" : {
+      "comment" : "Changelog entry title: the creature was resting slightly below the centre of the water band",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Tier ist da, wo es hingehört"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your creature sits where it should"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu criatura está donde debe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre créature est à sa place"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua creatura sta dove deve"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "生き物の位置を直しました"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua criatura fica onde deve"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伙伴回到该在的位置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夥伴回到該在的位置"
           }
         }
       }
@@ -1201,6 +1441,246 @@
         }
       }
     },
+    "Changelog.morph-encyclopedia.Description" : {
+      "comment" : "Changelog entry description: every color variety gained an encyclopedia entry of its own",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Zuchtform hat jetzt einen eigenen Eintrag im Lexikon: woher sie stammt und wie ihre Färbung zustande kommt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every variety has an entry of its own in the Encyclopedia: where it was bred, and what makes its coloring work."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada variedad tiene ahora su propia entrada en la Enciclopedia: dónde se crió y cómo funciona su coloración."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque variété a désormais sa propre fiche dans l’Encyclopédie : où elle a été sélectionnée, et comment sa coloration fonctionne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni varietà ha ora una voce tutta sua nell’Enciclopedia: dove è stata selezionata e come funziona la sua colorazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "品種ごとに、図鑑の専用記事が加わりました。どこで作出されたのか、その色がどう生まれるのかが読めます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada variedade agora tem uma entrada própria na Enciclopédia: onde foi criada e como funciona a sua coloração."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个品种在物种百科里都有了自己的条目：在哪里培育出来，以及那身颜色是怎么形成的。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個品種在物種百科裡都有了自己的條目：在哪裡培育出來，以及那身顏色是怎麼形成的。"
+          }
+        }
+      }
+    },
+    "Changelog.morph-encyclopedia.Title" : {
+      "comment" : "Changelog entry title: every color variety gained an encyclopedia entry of its own",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Zuchtform erklärt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every variety, explained"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada variedad, explicada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque variété, expliquée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni varietà, spiegata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "品種ごとの解説"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada variedade, explicada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个品种都有说明"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每個品種都有說明"
+          }
+        }
+      }
+    },
+    "Changelog.new-tank-flow.Description" : {
+      "comment" : "Changelog entry description: the new-tank pickers preview their water and the CTA is always reachable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei Thema und Szene siehst du jetzt, welches Wasser die Auswahl ergibt, jedes Tier hat eine eigene Farbe, und „Weiter“ ist immer sichtbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choosing a theme or a scene now shows the water each one produces, every creature has a color of its own, and Continue no longer sits below the fold."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al elegir un tema o una escena ya ves el agua que produce cada uno, cada criatura tiene un color propio y «Continuar» ya no queda fuera de la pantalla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le choix d’un thème ou d’une scène montre désormais l’eau que chacun donne, chaque créature a sa propre couleur, et « Continuer » n’est plus hors de l’écran."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegliendo un tema o una scena ora vedi l’acqua che ne risulta, ogni creatura ha un colore tutto suo e «Continua» non resta più fuori dallo schermo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマやシーンを選ぶ画面で、それぞれがどんな水になるかが分かるようになりました。生き物にもそれぞれの色がつき、「続ける」が画面の外に隠れることもなくなりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao escolher um tema ou um cenário, agora você vê a água que cada um produz, cada criatura tem uma cor própria e “Continuar” não fica mais fora da tela."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择主题和场景时，现在能直接看到各自会呈现的水色；每种生物也有了自己的颜色，「继续」不再藏在屏幕之外。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選擇主題和場景時，現在能直接看到各自會呈現的水色；每種生物也有了自己的顏色，「繼續」不再藏在螢幕之外。"
+          }
+        }
+      }
+    },
+    "Changelog.new-tank-flow.Title" : {
+      "comment" : "Changelog entry title: the new-tank pickers preview their water and the CTA is always reachable",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieh das Wasser, bevor du wählst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the water before you pick"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira el agua antes de elegir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voyez l’eau avant de choisir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda l’acqua prima di scegliere"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選ぶ前に水が見えます"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja a água antes de escolher"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "挑选前先看到那片水"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "挑選前先看到那片水"
+          }
+        }
+      }
+    },
     "Changelog.nine-languages.Description" : {
       "comment" : "Changelog entry description: eight further localizations shipped",
       "extractionState" : "manual",
@@ -1688,55 +2168,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Das Flussgewitter im Amazonas lässt den Regen jetzt schräg fallen, bricht die Oberfläche dort, wo die Tropfen auftreffen, und erhellt das Wasser von oben."
+            "value" : "Das Flussgewitter im Amazonas lässt den Regen jetzt schräg fallen, bricht die Oberfläche dort, wo die Tropfen auftreffen, und erhellt das Wasser von oben. Bei eingeschaltetem Ton folgt auf jeden Blitz der Donner."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The Amazon's river storm now slants its rain on the wind, breaks the surface where the drops land, and lights the water from above."
+            "value" : "The Amazon's river storm now slants its rain on the wind, breaks the surface where the drops land, and lights the water from above. With sound on, thunder follows each flash."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La tormenta del Amazonas ahora inclina la lluvia con el viento, rompe la superficie donde caen las gotas e ilumina el agua desde arriba."
+            "value" : "La Tormenta de río, en el Amazonas, ahora inclina la lluvia con el viento, rompe la superficie donde caen las gotas e ilumina el agua desde arriba. Con el sonido activado, cada relámpago va seguido de su trueno."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’orage de l’Amazone incline désormais sa pluie sous le vent, brise la surface là où les gouttes tombent et éclaire l’eau par le dessus."
+            "value" : "L’Orage sur le fleuve, en Amazonie, incline désormais sa pluie sous le vent, brise la surface là où les gouttes tombent et éclaire l’eau par le dessus. Avec le son activé, le tonnerre suit chaque éclair."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nella Tempesta sul fiume dell’Amazzonia ora la pioggia cade di traverso nel vento, la superficie si rompe dove cadono le gocce e l’acqua si illumina dall’alto."
+            "value" : "Nella Tempesta sul fiume, in Amazzonia, la pioggia ora cade di traverso nel vento, la superficie si rompe dove cadono le gocce e l’acqua si illumina dall’alto. Con il suono attivato, a ogni lampo segue il tuono."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アマゾン川の嵐では、雨が風に流されて斜めに降り、水面が雨粒で砕け、稲光が上から水中を照らします。"
+            "value" : "アマゾン川の嵐では、雨が風に流されて斜めに降り、水面が雨粒で砕け、稲光が上から水中を照らします。サウンドをオンにしていれば、稲光のたびに雷鳴が続きます。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A tempestade da Amazônia agora inclina a chuva com o vento, quebra a superfície onde as gotas caem e ilumina a água de cima."
+            "value" : "Em Rios Voadores, na Amazônia, a chuva agora cai inclinada pelo vento, a superfície se quebra onde as gotas caem e a água se ilumina de cima. Com o som ativado, o trovão responde a cada relâmpago."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "亚马逊的「江上风暴」现在会被风吹得倾斜，雨点打碎水面，闪电自上方照亮水下。"
+            "value" : "亚马逊的「江上风暴」现在会下起被风吹斜的雨，雨点落处水面碎开，闪电自上方照亮水下。开启声音后，每一道闪电之后都会响起雷声。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "亞馬遜的「江上風暴」現在會被風吹得傾斜，雨點打碎水面，閃電自上方照亮水下。"
+            "value" : "亞馬遜的「江上風暴」現在會下起被風吹斜的雨，雨點落處水面碎開，閃電自上方照亮水下。開啟聲音後，每一道閃電之後都會響起雷聲。"
           }
         }
       }
@@ -1790,13 +2270,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能感受到的暴雨"
+            "value" : "能感受到的风暴"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "能感受到的暴雨"
+            "value" : "能感受到的風暴"
           }
         }
       }
@@ -1917,6 +2397,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "兩個全新世界"
+          }
+        }
+      }
+    },
+    "Changelog.settings-website.Description" : {
+      "comment" : "Changelog entry description: a Website row in Settings, opened in-app in the reader's language",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Einstellungen gibt es jetzt den Eintrag „Website“. Er öffnet die Seite in deiner Sprache, ohne dass du die App verlässt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings now has a Website row, and it opens the page in your own language without leaving the app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes tiene ahora una opción «Sitio web», que abre la página en tu idioma sin salir de la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages propose désormais une option « Site web », qui ouvre la page dans votre langue sans quitter l’app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Impostazioni c’è ora la voce «Sito web», che apre la pagina nella tua lingua senza uscire dall’app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定に「ウェブサイト」が加わりました。アプリを離れることなく、あなたの言語でページが開きます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes agora tem uma opção “Site”, que abre a página no seu idioma sem sair do app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置里新增了「网站」一行，会用你的语言打开页面，而且不用离开 App。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定裡新增了「網站」一行，會用你的語言打開頁面，而且不用離開 App。"
+          }
+        }
+      }
+    },
+    "Changelog.settings-website.Title" : {
+      "comment" : "Changelog entry title: a Website row in Settings, opened in-app in the reader's language",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin im Web"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin on the web"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin en la web"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin sur le web"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin sul web"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ウェブでも Pixfin"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin na web"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网页上的 Pixfin"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網頁上的 Pixfin"
           }
         }
       }
@@ -2277,6 +2877,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "魚缸會說明步數情況"
+          }
+        }
+      }
+    },
+    "Changelog.water-cooldown.Description" : {
+      "comment" : "Changelog entry description: a ten-second wait between water logs, counted down on the button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwischen zwei Gläsern liegen jetzt zehn Sekunden. Die Taste zählt sie herunter, damit du die Wartezeit siehst, und für das gerade eingetragene Glas gibt es ein kurzes Lob."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten seconds now separate one glass from the next, counted down on the button so the wait is visible, and the glass you just logged gets a word of encouragement."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora pasan diez segundos entre un vaso y el siguiente, con una cuenta atrás en el botón para que veas la espera, y unas palabras de ánimo por el que acabas de registrar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dix secondes séparent désormais deux verres : le bouton les décompte pour que l’attente se voie, et le verre que vous venez d’enregistrer reçoit un mot d’encouragement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora passano dieci secondi tra un bicchiere e il successivo: il pulsante li conta alla rovescia, così l’attesa si vede, e per quello appena registrato arriva un piccolo complimento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分の記録は一杯ごとに10秒あきます。ボタンにカウントダウンが出るので待ち時間が分かり、いま記録した一杯には、ひと言が添えられます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora passam dez segundos entre um copo e o próximo, com uma contagem regressiva no botão para você ver a espera, e uma palavra de incentivo pelo que acabou de registrar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录饮水时，两杯之间会间隔十秒，按钮上有倒计时，让这段等待看得见；刚记下的那一杯也会收到一句鼓励。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄飲水時，兩杯之間會間隔十秒，按鈕上有倒數計時，讓這段等待看得見；剛記下的那一杯也會收到一句鼓勵。"
+          }
+        }
+      }
+    },
+    "Changelog.water-cooldown.Title" : {
+      "comment" : "Changelog entry title: a ten-second wait between water logs, counted down on the button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Moment zwischen zwei Gläsern"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A moment between glasses"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un momento entre vasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un instant entre deux verres"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un attimo tra un bicchiere e l’altro"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一杯ごとに、ひと呼吸"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um instante entre os copos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两杯之间，稍等片刻"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩杯之間，稍等片刻"
           }
         }
       }
