@@ -1201,6 +1201,126 @@
         }
       }
     },
+    "Changelog.haptics.Description" : {
+      "comment" : "Changelog entry description: water logs and milestones gained haptic feedback, on iPhone and Apple Watch",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Wassereintrag antwortet jetzt mit einem kurzen Impuls. Eine neue Wachstumsphase fällt kräftiger aus, ein fertiges Becken noch kräftiger – und auf deiner Apple Watch spürst du alles genauso."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Logging water now answers with a tap. A growth stage lands heavier, a finished tank heavier still, and your Apple Watch feels them too."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar agua ahora responde con un toque. Una nueva etapa de crecimiento se siente más fuerte, un acuario terminado aún más, y tu Apple Watch también los siente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer un verre répond désormais par une petite vibration. Un nouveau stade de croissance se fait sentir plus fort, un aquarium terminé plus encore, et votre Apple Watch les ressent aussi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrare l’acqua ora risponde con un tocco. Una nuova fase di crescita si sente più decisa, un acquario completato ancora di più, e anche il tuo Apple Watch li percepisce."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水分を記録すると、軽い振動が返るようになりました。成長ステージが進むともう少し強く、水槽が完成するとさらに強く響きます。Apple Watch でも同じように伝わります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar água agora responde com um toque. Uma nova fase de crescimento vem mais forte, um aquário concluído ainda mais, e o seu Apple Watch também sente tudo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录饮水时会有一下轻震，伙伴进入新的成长阶段时更重一些，鱼缸完成时还要更重。Apple Watch 上同样能感受到。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄飲水時會有一下輕震，夥伴進入新的成長階段時更重一些，魚缸完成時還要更重。Apple Watch 上同樣能感受到。"
+          }
+        }
+      }
+    },
+    "Changelog.haptics.Title" : {
+      "comment" : "Changelog entry title: water logs and milestones gained haptic feedback, on iPhone and Apple Watch",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt spürst du jedes Glas"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every glass gets a tap"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora sientes cada vaso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque verre se fait sentir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni bicchiere si fa sentire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一杯ごとに、手ごたえ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora você sente cada copo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一杯都有回应"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一杯都有回應"
+          }
+        }
+      }
+    },
     "Changelog.health-access-refresh.Description" : {
       "comment" : "Changelog entry description: Health permission is re-checked when the app returns to the foreground",
       "extractionState" : "manual",
@@ -1917,6 +2037,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "引導不會再卡住"
+          }
+        }
+      }
+    },
+    "Changelog.picker-scroll-jump.Description" : {
+      "comment" : "Changelog entry description: tapping a card in the new-tank flow no longer threw the list back to the top",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Start eines neuen Beckens konnte ein Tippen auf eine Karte die Liste wieder nach oben springen lassen. Jetzt bleibt sie, wo sie ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapping a card while starting a new tank could throw the list back to the top. It stays put now."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al empezar un nuevo acuario, tocar una tarjeta podía devolver la lista al principio. Ahora se queda donde estaba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au moment de créer un nouvel aquarium, toucher une carte pouvait renvoyer la liste tout en haut. Elle reste en place désormais."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando crei un nuovo acquario, toccare una scheda poteva riportare l’elenco in cima. Ora resta dov’è."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽を始めるときにカードをタップすると、一覧が先頭まで戻ってしまうことがありました。いまはその位置にとどまります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao começar um novo aquário, tocar em um cartão podia fazer a lista voltar para o topo. Agora ela fica onde estava."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始新鱼缸时轻点卡片，列表有时会跳回顶部。现在它会停在原处。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始新魚缸時點一下卡片，列表有時會跳回頂端。現在它會停在原處。"
+          }
+        }
+      }
+    },
+    "Changelog.picker-scroll-jump.Title" : {
+      "comment" : "Changelog entry title: tapping a card in the new-tank flow no longer threw the list back to the top",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Liste bleibt, wo du warst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The picker stays where you left it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La lista se queda donde la dejaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La liste reste là où vous l’avez laissée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’elenco resta dov’era"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一覧が先頭に戻らなくなりました"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lista fica onde você parou"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列表不再跳回顶部"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "列表不再跳回頂端"
           }
         }
       }

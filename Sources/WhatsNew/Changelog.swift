@@ -130,12 +130,14 @@ public enum Changelog {
                 ChangelogEntry(id: "reminders-pill", kind: .improvement),
                 ChangelogEntry(id: "new-tank-flow", kind: .improvement),
                 ChangelogEntry(id: "water-cooldown", kind: .improvement),
+                ChangelogEntry(id: "haptics", kind: .improvement),
                 ChangelogEntry(id: "river-storm-weather", kind: .improvement),
                 ChangelogEntry(id: "settings-website", kind: .improvement),
                 ChangelogEntry(id: "health-access-refresh", kind: .fix),
                 ChangelogEntry(id: "stage-floor", kind: .fix),
                 ChangelogEntry(id: "completion-audio", kind: .fix),
                 ChangelogEntry(id: "creature-centered", kind: .fix),
+                ChangelogEntry(id: "picker-scroll-jump", kind: .fix),
             ]
         ),
         ChangelogRelease(
