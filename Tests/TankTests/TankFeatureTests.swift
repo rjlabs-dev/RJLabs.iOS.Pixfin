@@ -572,6 +572,58 @@ struct TankFeatureTests {
         #expect(QuickStatPillsView.splitIndex(widths: widths, spacing: 10) == expected)
     }
 
+    /// The rule the single-row arrangement is gated on: **the pills must fit inside
+    /// half the row.** `ViewThatFits` picks a branch on its ideal width, so claiming
+    /// twice the block's own width is how that arrangement declines any row it cannot
+    /// have half of - stated here as the invariant it is, independent of any canvas.
+    ///
+    /// Widths are the shipped blocks: three circles (134 pt) on the completed screen,
+    /// the subscriber's five pills (258) and the free tier's six (306), plus a bound
+    /// on either side.
+    @Test(
+        "a row the single arrangement accepts holds the pills in half of it",
+        arguments: [38.0, 134, 258, 306, 516] as [CGFloat]
+    )
+    func pillsNeverCrossHalfOfAnAcceptedRow(pills: CGFloat) {
+        // Across every name length the row can meet, from empty to longer than the
+        // pills themselves - the half must hold whichever term is binding.
+        for text in [0.0, 52, 163, 400] as [CGFloat] {
+            let ideal = HalvedPillRow.idealWidth(text: text, pills: pills, spacing: 10)
+            #expect(pills <= ideal / 2)
+        }
+    }
+
+    /// What the half rule resolves to on the canvases that ship. A branch is taken
+    /// when its ideal width is inside the row's, and the row is the screen minus the
+    /// floating chrome's two 20 pt insets.
+    ///
+    /// The active tank's block is 258 pt for a subscriber and 306 with the Premium
+    /// crown, so it crosses half of every phone row and clears half of an iPad's: the
+    /// grid on a phone, one row on an iPad, both tiers alike. The completed screen's
+    /// three circles are 134 pt, inside half of even the narrowest row, so that screen
+    /// stays a single row everywhere. Neither is special-cased - both fall out of the
+    /// same comparison, which is the reason the rule is stated over widths rather than
+    /// as a size-class check that would have had to carve the completed screen back out.
+    @Test(
+        "the half rule puts the active tank in the grid on every phone",
+        arguments: [
+            // row width, pills width, is the single row taken
+            (335.0, 258.0, false),   // 375 pt phone, subscriber
+            (335.0, 306.0, false),   // 375 pt phone, free tier
+            (400.0, 258.0, false),   // 440 pt phone, subscriber - the widest shipping
+            (400.0, 306.0, false),   // 440 pt phone, free tier
+            (984.0, 258.0, true),    // iPad portrait, subscriber
+            (984.0, 306.0, true),    // iPad portrait, free tier
+            (335.0, 134.0, true),    // completed screen, narrowest phone
+        ] as [(CGFloat, CGFloat, Bool)]
+    )
+    func halfRuleArrangementPerCanvas(row: CGFloat, pills: CGFloat, takesSingleRow: Bool) {
+        // "Guppy" - short enough that the pills are the binding term, which is what
+        // this rule is about. A long name can still force the step down on its own.
+        let ideal = HalvedPillRow.idealWidth(text: 52, pills: pills, spacing: 10)
+        #expect((ideal <= row) == takesSingleRow)
+    }
+
     // MARK: - Premium pill
 
     /// The gate, stated as the truth table it is. `showsPremiumPill` is read in

@@ -2885,51 +2885,57 @@ struct ActiveTankScreenContent<Scene: View>: View {
     //   B   Clownfish >     [W][R]                       two-row pill grid
     //       Day 3 - Sub-adult   [S][*][^]
     //
-    // **The name is what forces the step down.** It is naturally sized rather than
-    // greedy, so it reports the width it actually needs and A genuinely fails when it
-    // cannot hold it. The first version gave it `maxWidth: .infinity` beside a fixed
-    // 258 pt pill row, which left it 67 pt on a 375 pt phone - and a layout that always
-    // "fits" by truncating can never fail, so there was nothing to step down to and
+    // **A survives only while the pills fit inside half the row.** `HalvedPillRow`
+    // reports twice the block's own width when `ViewThatFits` measures it, so the
+    // branch is rejected the moment the pills would cross the midpoint - that type
+    // carries the mechanism, and the argument for why the grid is the better-looking
+    // arrangement rather than merely the fallback.
+    //
+    // **What it resolves to:** five pills are 258 pt and six are 306, against a
+    // half-row of 168 pt on a 375 pt phone and 200 on a 440. No phone holds this
+    // screen's block in half its width at any type size, so the active tank is B on
+    // every phone and A on an iPad. The completed screen's three circles are 134 pt,
+    // inside half of even the narrowest row - though that screen is a plain `HStack`
+    // and never comes through here at all.
+    //
+    // **This replaced a rule that was the name's.** A survived while the name still
+    // fit beside a fixed 258 pt block, which left it 67 pt on a 375 pt phone and 29
+    // with the Premium crown: the creature's name at the pills' size, on the pills'
+    // baseline, in a sliver. The name can still force the step down - it is the second
+    // term of `HalvedPillRow.idealWidth` - but it never binds now, since wherever the
+    // pills clear the half there are hundreds of points left for the text.
+    //
+    // **The name is naturally sized rather than greedy**, which an even earlier version
+    // got wrong: `maxWidth: .infinity` beside a fixed pill row meant it truncated
+    // rather than failing, and a branch that always "fits" can never step down - so
     // "Guppy" came out as "Gupp...".
     //
-    // **B is the floor, and that is the whole reason the text block ends up bounded at
-    // about half the screen without anyone hardcoding a half.** `ViewThatFits` renders
-    // its last branch even when that branch does not fit, so a 32-character name does
-    // not escape into a full-width line - it lands in B and truncates against the grid.
-    // On a 375 pt phone the grid takes 134 pt of the row's 335, leaving the text 191:
-    // 57% of the row, and 51% of the screen. On a 430 pt phone, 246 pt. The bound is
-    // derived from what the pills actually need rather than guessed at, so it needs no
-    // width measurement, no `@State`, and no first-frame flicker while a fraction is
-    // computed - and on an iPad, where A holds every name, no bound is applied at all.
-    //
-    // There WAS a third branch that stacked the pills under a full-width name. It is
-    // gone: it is what a long name used to reach, and it looked exactly as bad as it
-    // sounds - a 32-character name spanning the screen above a floating row of pills.
+    // **B is the floor**, which is what bounds the text block at about half the screen
+    // without anyone hardcoding a half. `ViewThatFits` renders its last branch even
+    // when that branch does not fit, so a 32-character name does not escape into a
+    // full-width line - it lands in B and truncates against the grid, which leaves it
+    // 163 pt of the row's 335 on a 375 pt phone. (There WAS a third branch that stacked
+    // the pills under a full-width name. It is gone: a 32-character name spanning the
+    // screen above a floating row of pills looked exactly as bad as it sounds.)
     //
     // **B earns its place on height, not width.** Wrapping the pills makes the block
-    // narrower (134 pt against 258) and taller (84 against 38), and the height is not a
-    // cost because the day counter moves up beside the grid and wraps inside space the
-    // pills had already claimed. Measured, the longest localized day line is Italian at
-    // ~203 pt, so it does wrap at 191; two lines is 40 pt against the 46 the grid leaves
-    // under a 38 pt name. Free. Put the day counter back on its own line below and B is
-    // 104 pt tall for no gain.
+    // narrower (162 pt against 258, or 306 with the crown) and taller (84 against 38),
+    // and the height is not a cost because the day counter moves up beside the grid and
+    // wraps inside space the pills had already claimed. Measured, the longest localized
+    // day line is Italian at ~203 pt, so it does wrap at 163; two lines is 40 pt against
+    // the 46 the grid leaves under a 38 pt name. Free. Put the day counter back on its
+    // own line below and B is 104 pt tall for no gain.
     //
-    // Roughly where the step lands at default type: a 375 pt phone keeps A while the
-    // name is under ~67 pt (about 7 characters), a 430 pt phone to about 13, an iPad to
-    // everything.
-    //
-    // **The A numbers are the subscriber's row.** A free user carries the sixth Premium
-    // pill, which takes that block from 258 pt to 306, so A is effectively an iPad
-    // arrangement for them. **B is 162 pt for both**, because the grid breaks where the
-    // top row first covers the bottom one and that lands at three pills either way - the
-    // crown only lengthens the second row. So subscribing moves no text in B at all, and
-    // the branching rule is unchanged; the extra circle just reaches the step sooner.
+    // **B is 162 pt for both tiers**, because the grid breaks where the top row first
+    // covers the bottom one and that lands at three pills either way - the crown only
+    // lengthens the second row. So subscribing moves no text in B at all.
     private var topRow: some View {
         ViewThatFits(in: .horizontal) {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 0) {
+                // Not a plain `HStack`: this one reports twice the pills' own width
+                // to the fit test, which is the half rule above.
+                HalvedPillRow(spacing: 10) {
                     creatureNameButton
-                    Spacer(minLength: 10)
                     quickStatPills(.singleRow)
                 }
                 // Full width in this arrangement, on its own line under the row -
@@ -2986,12 +2992,13 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// take 48 of the 77 left, leaving the name and its chevron 29. This
     /// arrangement can hold five pills and a name, or six pills and no name.
     ///
-    /// A sixth pill has since shipped anyway - the Premium crown - and that
-    /// arithmetic is exactly what it costs *here*: a free user cannot fit the
-    /// single-row branch on a phone, so they step down to the grid. The grid
-    /// itself costs them nothing, because it breaks by width and lands at three
-    /// pills with or without the crown, leaving the name 163 pt either way.
-    /// `QuickStatPillsView.splitIndex` carries that rule.
+    /// A sixth pill has since shipped anyway - the Premium crown - and the
+    /// arithmetic above is why it could not have been this one. It costs the
+    /// single row nothing in practice, because that arrangement is now gated on
+    /// the pills fitting inside half the row (`HalvedPillRow`) and neither 258 pt
+    /// nor 306 does on any phone: both tiers get the grid, which breaks at three
+    /// pills either way and leaves the name 163 pt. `QuickStatPillsView.splitIndex`
+    /// carries that half of it.
     private var creatureNameButton: some View {
         Button {
             store.send(.simulation(.creatureNameTapped))
@@ -3109,12 +3116,12 @@ struct ActiveTankScreenContent<Scene: View>: View {
         // no-proposal query this is taken out of is horizontal, and padding the
         // top does not put it back in.
         //
-        // It costs arrangement A 10 pt of height outright. In B it is free until
+        // It costs arrangement A 7 pt of height outright. In B it is free until
         // the day line wraps: the pill grid leaves 46 pt under a 38 pt name and a
-        // two-line label is 40, so a wrapping locale (Italian at ~203 pt) now
-        // takes 50 and grows the row by 4. That lands on the water, which the
-        // creature re-centres in, rather than on anything that can clip.
-        .padding(.top, 10)
+        // two-line label is 40, so a wrapping locale takes 47 and grows the row by
+        // 1. That lands on the water, which the creature re-centres in, rather
+        // than on anything that can clip.
+        .padding(.top, 7)
         // The mood label doubles as the active screen's XCUITest root anchor:
         // it's a single Text leaf, so the id lands on it alone and can't leak
         // onto the pills / bars / CTA the way an id on the enclosing container
