@@ -1,5 +1,6 @@
 import AppDependencies
 import Models
+import SwiftUI
 import Testing
 
 @testable import SharedUI
@@ -85,5 +86,95 @@ struct SceneOverlayTests {
     @Test("an unknown journey id defaults to white chrome")
     func unknownIDDefaultsToWhite() {
         #expect(SceneOverlay.isBrightInLightMode(journeyID: "kelp-forest") == false)
+    }
+}
+
+/// `navigationBarColorScheme` is the nav-bar half of the same decision, pulled
+/// out of the `ViewModifier` so the "default chrome" case is a **value** (`nil`)
+/// rather than a branch that skips the modifier.
+///
+/// That distinction is what these tests exist to hold. A branch makes the
+/// modifier a `_ConditionalContent`, so flipping it re-identifies the whole
+/// subtree the screen root wraps and the wrapped `ScrollView` is rebuilt at
+/// offset zero. The new-tank flow's theme and scene pickers apply this at their
+/// root over a journey that changes as the user selects, so a selection that
+/// crossed the brightness line threw the list back to the top mid-scroll.
+/// Nothing in a unit test can assert view identity directly - what it can assert
+/// is that every input lands on a `ColorScheme?`, which is only expressible as
+/// one unconditional modifier.
+struct SceneOverlayNavigationBarTests {
+
+    /// The case the whole fix turns on: the default adaptive chrome is `nil`,
+    /// i.e. still a value handed to `toolbarColorScheme`. If this ever needs to
+    /// mean "don't apply the modifier", the bug is back.
+    @Test("a bright scene in Light mode asks for the system's own chrome, as nil")
+    func brightSceneInLightModeIsNil() {
+        #expect(SceneOverlay.navigationBarColorScheme(
+            liveGlass: true,
+            colorScheme: .light,
+            backdropIsBrightInLight: true
+        ) == nil)
+    }
+
+    @Test("a dark scene in Light mode forces white chrome")
+    func darkSceneInLightModeForcesDark() {
+        #expect(SceneOverlay.navigationBarColorScheme(
+            liveGlass: true,
+            colorScheme: .light,
+            backdropIsBrightInLight: false
+        ) == .dark)
+    }
+
+    /// Every scene is dark enough for white chrome in Dark mode, so the
+    /// brightness flag has no say there - which is also why the picker bug only
+    /// reproduced in Light appearance.
+    @Test("Dark mode forces white chrome whatever the scene's Light-mode brightness")
+    func darkModeIgnoresBrightness() {
+        for bright in [true, false] {
+            #expect(SceneOverlay.navigationBarColorScheme(
+                liveGlass: true,
+                colorScheme: .dark,
+                backdropIsBrightInLight: bright
+            ) == .dark)
+        }
+    }
+
+    /// Snapshots and Reduce Transparency render an opaque light panel rather
+    /// than glass, so the water's brightness is irrelevant and the adaptive
+    /// chrome is correct in both appearances.
+    @Test("the opaque fallback always takes the system's own chrome")
+    func fallbackAlwaysAdaptive() {
+        for scheme in [ColorScheme.light, .dark] {
+            for bright in [true, false] {
+                #expect(SceneOverlay.navigationBarColorScheme(
+                    liveGlass: false,
+                    colorScheme: scheme,
+                    backdropIsBrightInLight: bright
+                ) == nil)
+            }
+        }
+    }
+
+    /// The picker regression in journey terms: within one flow the selected
+    /// theme's scene decides the chrome, and Deep Sea is the only theme of five
+    /// that crosses the line. Selecting it has to change the *value* this
+    /// returns and nothing else.
+    @Test("Deep Sea is the one theme whose scene crosses the Light-mode line")
+    func deepSeaIsTheOutlier() {
+        let defaults = [
+            "freshwater-drift":  ColorScheme?.none,
+            "flooded-forest":    ColorScheme?.none,
+            "tropical-reef-swim": ColorScheme?.none,
+            "dragon-gate":       ColorScheme?.none,
+            "deep-sea-descent":  ColorScheme?.some(.dark),
+        ]
+        for (journeyID, expected) in defaults {
+            let actual = SceneOverlay.navigationBarColorScheme(
+                liveGlass: true,
+                colorScheme: .light,
+                backdropIsBrightInLight: SceneOverlay.isBrightInLightMode(journeyID: journeyID)
+            )
+            #expect(actual == expected, "\(journeyID)")
+        }
     }
 }

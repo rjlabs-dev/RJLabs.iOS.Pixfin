@@ -251,6 +251,33 @@ public enum SceneOverlay {
     public static func isBrightInLightMode(journeyID: String) -> Bool {
         brightInLightJourneyIDs.contains(journeyID)
     }
+
+    /// The nav-bar color scheme for over-water chrome: `.dark` to force a white
+    /// title + back chevron over the water, and **`nil` for the system's own
+    /// adaptive chrome** (a dark title in Light mode - correct over a
+    /// bright-in-Light scene and over the opaque snapshot / Reduce-Transparency
+    /// panel - and white in Dark mode).
+    ///
+    /// **`nil` rather than "don't apply the modifier", and that distinction is
+    /// the whole reason this is a function.** `toolbarColorScheme` takes an
+    /// optional precisely so the default can be expressed as a *value*.
+    /// Expressing it as a branch instead (`if ... { content.toolbarColorScheme(...) }
+    /// else { content }`) hands SwiftUI a `_ConditionalContent`, and flipping
+    /// branches gives the **entire wrapped subtree** a new structural identity,
+    /// tearing down and rebuilding everything the screen root wraps. That is not
+    /// theoretical: the new-tank flow's pickers apply this at their root over a
+    /// journey that changes as the user selects, so picking Deep Sea - the one
+    /// theme whose scene is dark where the other four are bright - flipped the
+    /// branch, rebuilt the screen, and dumped the `ScrollView`'s content offset,
+    /// jumping the list to the top under the user's thumb. Keep this a value.
+    static func navigationBarColorScheme(
+        liveGlass: Bool,
+        colorScheme: ColorScheme,
+        backdropIsBrightInLight: Bool
+    ) -> ColorScheme? {
+        guard liveGlass else { return nil }
+        return colorScheme == .light && backdropIsBrightInLight ? nil : .dark
+    }
 }
 
 // MARK: - Text/icon color over the tank scene (white on glass, adaptive on the fallback)
@@ -288,25 +315,30 @@ private struct SceneOverlayNavigationBarModifier: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.sceneOverlayBackdropIsBrightInLight) private var brightInLight
 
-    @ViewBuilder
     func body(content: Content) -> some View {
         // `toolbarColorScheme(_:for: .navigationBar)` is iOS/iPadOS — the watch
         // never puts a picker over the water, so no-op there to keep SharedUI
         // compiling for the watch target.
         #if os(iOS)
-        let live = glassEnabled && !reduceTransparency
-        // Same rule as `sceneOverlayForegroundStyle`, applied to the large title
+        // Same rule as `sceneOverlayForegroundStyle`, applied to the inline title
         // + back chevron: force white over the water, EXCEPT in Light mode over a
         // scene that's bright in Light mode — there the default adaptive chrome
         // (dark title) reads and white would wash out.
-        if live && !(colorScheme == .light && brightInLight) {
-            content.toolbarColorScheme(.dark, for: .navigationBar)
-        } else {
-            // Default adaptive chrome: a dark title in Light mode (correct over
-            // the bright scene AND the opaque snapshot / Reduce-Transparency
-            // panel), white in Dark mode.
-            content
-        }
+        //
+        // **Always applied, with the "default chrome" case carried as `nil`.**
+        // An `if`/`else` that applied the modifier on one branch and returned
+        // bare `content` on the other is a `_ConditionalContent`, so flipping the
+        // branch re-identifies everything this screen root wraps - see
+        // `SceneOverlay.navigationBarColorScheme`, which owns the rule and the
+        // reason. Never turn this back into a branch.
+        content.toolbarColorScheme(
+            SceneOverlay.navigationBarColorScheme(
+                liveGlass: glassEnabled && !reduceTransparency,
+                colorScheme: colorScheme,
+                backdropIsBrightInLight: brightInLight
+            ),
+            for: .navigationBar
+        )
         #else
         content
         #endif
