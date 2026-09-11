@@ -1,15 +1,15 @@
 {
-  "images": [
+  "images" : [
     {
-      "filename": "goldfish-tancho-hatchling.png",
-      "idiom": "universal"
+      "filename" : "goldfish-tancho-hatchling.png",
+      "idiom" : "universal"
     }
   ],
-  "info": {
-    "author": "xcode",
-    "version": 1
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
   },
-  "properties": {
-    "preserves-vector-representation": true
+  "properties" : {
+    "preserves-vector-representation" : true
   }
 }
