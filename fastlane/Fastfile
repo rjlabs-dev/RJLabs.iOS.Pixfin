@@ -55,6 +55,18 @@ SCREENSHOT_DEVICES = {
 SCREENSHOT_TEST_SUITE = "PixfinUITests/ScreenshotUITests".freeze
 SCREENSHOT_TEST_SOURCE = "PixfinUITests/ScreenshotUITests.swift".freeze
 
+# The files snapshot writes before every language pass, and reads back in the test
+# process: SnapshotHelper's setUp turns `language.txt` / `locale.txt` into the
+# `-AppleLanguages` / `-AppleLocale` launch arguments that actually localize the
+# capture, and appends whatever `snapshot-launch_arguments.txt` holds. They are the
+# only channel the language travels on - `localize_simulator` is off in the
+# Snapfile, so the simulator's own language is never touched.
+#
+# snapshot never cleans them up, which is what `clear_snapshot_language_cache!`
+# below exists for.
+SNAPSHOT_CACHE_DIR = File.expand_path("~/Library/Caches/tools.fastlane").freeze
+SNAPSHOT_CACHE_FILES = %w[language.txt locale.txt snapshot-launch_arguments.txt].freeze
+
 # --- Watch deck ---------------------------------------------------------------
 #
 # watchOS has no XCUITest and no `snapshot(_:)`, so the two watch frames are
@@ -282,7 +294,14 @@ platform :ios do
     if selection
       capture_arguments[:only_testing] = selection.map { |entry| "#{SCREENSHOT_TEST_SUITE}/#{entry[:method]}" }
     end
-    capture_screenshots(capture_arguments)
+    begin
+      capture_screenshots(capture_arguments)
+    ensure
+      # Always, including on the fail-fast path - number_of_retries(0) means the first
+      # failure ends the lane, and a run that dies mid-sweep is exactly the one that
+      # leaves a non-English language on disk.
+      clear_snapshot_language_cache!
+    end
 
     # snapshot leaves everything flat and device-prefixed
     # (`en-US/iPhone 16 Pro Max-01_Hero.png`). File it into per-device decks and
@@ -900,6 +919,33 @@ def resolve_screenshot_languages(selector)
     end
     matches
   end.uniq
+end
+
+# Delete the language/locale files snapshot leaves in ~/Library/Caches/tools.fastlane.
+#
+# snapshot writes them before EVERY language pass and never removes them, so the last
+# pass of the last run stays on disk indefinitely - by default `zh-Hant`, the bottom of
+# the Snapfile's list. SnapshotHelper reads them back in `setUp` and appends
+# `-AppleLanguages` / `-AppleLocale`, and ScreenshotUITests' `launchScreenshot` APPENDS
+# its own flags rather than replacing `launchArguments` - which it has to, or the lane's
+# language would never reach the app. Together those mean a plain Xcode run of that
+# suite, days after a lane run, silently launches in Traditional Chinese with no
+# argument anywhere in the scheme to explain it. Every other suite is immune: the base
+# `launch()` assigns `launchArguments` and wipes the fastlane additions.
+#
+# Unconditional because the files are rewritten per pass, so this only ever runs after
+# the last one has been read - and the next lane run recreates them.
+def clear_snapshot_language_cache!
+  stale = SNAPSHOT_CACHE_FILES
+          .map { |name| File.join(SNAPSHOT_CACHE_DIR, name) }
+          .select { |path| File.exist?(path) }
+  return if stale.empty?
+
+  FileUtils.rm_f(stale)
+  UI.message(
+    "Cleared snapshot's language cache (#{stale.map { |path| File.basename(path) }.join(', ')}) - " \
+    "an Xcode run of ScreenshotUITests now uses the simulator's own language."
+  )
 end
 
 def organize_screenshots!(dir, expect_watch: true)
