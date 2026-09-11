@@ -3402,7 +3402,6 @@ struct CompletedTankScreenContent<Scene: View>: View {
         // water - so the one control moving the screen forward ended up with no
         // colour of its own. The two travel together now: if it pulses, it is tinted.
         .glassButtonStyle(tint: .accentColor)
-        .attentionPulse(reduceMotion: store.reduceMotion)
         .accessibilityIdentifier(AccessibilityID.Tank.startNewTank)
     }
 }

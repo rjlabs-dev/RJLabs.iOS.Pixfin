@@ -181,7 +181,7 @@ public struct SpeciesPickerView: View {
             ScrollView {
                 SpeciesPickerScreenContent(store: store)
             }
-            SpeciesPickerContinueBar(store: store, reduceMotion: reduceMotion)
+            SpeciesPickerContinueBar(store: store)
         }
         .background {
             NewTankFlowBackground(journey: store.journey, reduceMotion: reduceMotion)
@@ -252,7 +252,6 @@ struct SpeciesPickerContinueBar: View {
     /// `accessibilityReduceMotion` is read-only, so a snapshot suite cannot
     /// override it, and the pulse has to be freezable for a deterministic
     /// baseline. Same reason `EmptyStateView` threads it.
-    let reduceMotion: Bool
 
     var body: some View {
         // Translucent clear-glass CTA over the water (the style owns the
@@ -273,7 +272,6 @@ struct SpeciesPickerContinueBar: View {
         // which is more than a 40% clear one managed.
         .glassButtonStyle(tint: .accentColor)
         .disabled(!store.canContinue)
-        .attentionPulse(reduceMotion: reduceMotion || !store.canContinue)
         .accessibilityIdentifier(AccessibilityID.CreateTank.speciesContinue)
         .padding(.horizontal, 20)
         // Asymmetric on purpose: above is the scroll view's clipped edge, which

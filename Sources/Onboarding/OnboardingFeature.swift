@@ -603,9 +603,9 @@ public struct OnboardingView: View {
 }
 
 /// The five-page pager itself - extracted from ``OnboardingView`` so snapshot
-/// tests can render it with `reduceMotion: true` and freeze every CTA's
-/// attention pulse to a deterministic static rim (`accessibilityReduceMotion` is
-/// read-only, so the suite can't inject it through the environment). The
+/// tests can render it with `reduceMotion: true` and still the water behind it
+/// (`accessibilityReduceMotion` is read-only, so the suite can't inject it
+/// through the environment). The
 /// `showsCloseButton` NavigationStack wrapper stays on `OnboardingView`, which is
 /// the only thing this doesn't cover - a toolbar item isn't in a content-view
 /// capture anyway.
@@ -613,9 +613,13 @@ struct OnboardingScreenContent: View {
 
     @Bindable var store: StoreOf<OnboardingFeature>
 
-    /// Freezes each forward CTA's attention pulse and the water backdrop's
-    /// particle layer. Threaded from ``OnboardingView`` per the codebase's
-    /// observe-in-view / pass-as-a-value convention.
+    /// Stills the water backdrop's particle layer and its parallax. Threaded from
+    /// ``OnboardingView`` per the codebase's observe-in-view / pass-as-a-value
+    /// convention.
+    ///
+    /// It used to freeze the forward CTAs' attention pulse too. The pulse is gone
+    /// from this flow - five screens each ringing their one button read as nagging
+    /// rather than guiding - so the backdrop is the only thing left that moves.
     let reduceMotion: Bool
 
     /// Moves VoiceOver focus to the current page's title when the step changes, so
@@ -708,7 +712,6 @@ struct OnboardingScreenContent: View {
                 primaryID: AccessibilityID.Onboarding.conceptNext,
                 step: .concept,
                 focusedStep: $focusedStep,
-                reduceMotion: reduceMotion,
                 primaryAction: { store.send(.nextTapped) }
             )
             .tag(OnboardingFeature.Step.concept)
@@ -721,7 +724,6 @@ struct OnboardingScreenContent: View {
                 primaryID: AccessibilityID.Onboarding.surfaceNext,
                 step: .surface,
                 focusedStep: $focusedStep,
-                reduceMotion: reduceMotion,
                 primaryAction: { store.send(.nextTapped) }
             )
             .tag(OnboardingFeature.Step.surface)
@@ -734,15 +736,14 @@ struct OnboardingScreenContent: View {
                 primaryID: AccessibilityID.Onboarding.depthNext,
                 step: .depth,
                 focusedStep: $focusedStep,
-                reduceMotion: reduceMotion,
                 primaryAction: { store.send(.nextTapped) }
             )
             .tag(OnboardingFeature.Step.depth)
 
-            OnboardingHealthKitScreen(store: store, focusedStep: $focusedStep, reduceMotion: reduceMotion)
+            OnboardingHealthKitScreen(store: store, focusedStep: $focusedStep)
                 .tag(OnboardingFeature.Step.healthKit)
 
-            OnboardingNotificationsScreen(store: store, focusedStep: $focusedStep, reduceMotion: reduceMotion)
+            OnboardingNotificationsScreen(store: store, focusedStep: $focusedStep)
                 .tag(OnboardingFeature.Step.notifications)
         }
         .tabViewStyle(.page(indexDisplayMode: .always))
@@ -796,7 +797,6 @@ private struct OnboardingPitchScreen: View {
     let primaryID: String
     let step: OnboardingFeature.Step
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
-    let reduceMotion: Bool
     let primaryAction: () -> Void
 
     var body: some View {
@@ -842,11 +842,6 @@ private struct OnboardingPitchScreen: View {
             // clear for the reason they stay unpulsed - see them below.
             .glassButtonStyle(tint: .accentColor)
             .controlSize(.large)
-            // The same "tap me" ping the paywall's subscribe CTA and the tank's
-            // start-a-tank CTAs carry, on the one control that moves this page
-            // forward. Applied before the outer padding so the ring's 10pt spread
-            // has the 24pt margin to bloom into.
-            .attentionPulse(reduceMotion: reduceMotion)
             .accessibilityIdentifier(primaryID)
             .padding(.horizontal, 24)
             .padding(.bottom, 56)
@@ -858,7 +853,6 @@ private struct OnboardingHealthKitScreen: View {
 
     @Bindable var store: StoreOf<OnboardingFeature>
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
-    let reduceMotion: Bool
 
     var body: some View {
         VStack(spacing: 24) {
@@ -895,7 +889,6 @@ private struct OnboardingHealthKitScreen: View {
                         statusKey: "Onboarding.HealthKit.Connected",
                         continueKey: "Onboarding.Common.Continue",
                         continueID: AccessibilityID.Onboarding.healthKitContinue,
-                        reduceMotion: reduceMotion,
                         action: { store.send(.continueTapped) }
                     )
                 } else if store.healthKitAccessBlocked {
@@ -975,12 +968,6 @@ private struct OnboardingHealthKitScreen: View {
                     .glassButtonStyle(tint: .accentColor)
                     .controlSize(.large)
                     .disabled(store.isRequestingPermission)
-                    // Frozen to its static rim while the request is in flight, on
-                    // the new-tank flow's precedent: the ring is the thing saying
-                    // "tap this", so it must not keep saying it about a control
-                    // that would do nothing. Ordered after `.disabled` to match
-                    // that flow's CTAs exactly.
-                    .attentionPulse(reduceMotion: reduceMotion || store.isRequestingPermission)
                     .accessibilityLabel(Text("Onboarding.Common.Continue", bundle: .module))
                     .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitConnect)
                 }
@@ -995,7 +982,6 @@ private struct OnboardingNotificationsScreen: View {
 
     @Bindable var store: StoreOf<OnboardingFeature>
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
-    let reduceMotion: Bool
 
     var body: some View {
         VStack(spacing: 24) {
@@ -1033,7 +1019,6 @@ private struct OnboardingNotificationsScreen: View {
                         statusKey: "Onboarding.Notifications.Enabled",
                         continueKey: "Onboarding.Common.Done",
                         continueID: AccessibilityID.Onboarding.notificationsContinue,
-                        reduceMotion: reduceMotion,
                         action: { store.send(.continueTapped) }
                     )
 
@@ -1093,7 +1078,6 @@ private struct OnboardingNotificationsScreen: View {
                         .glassButtonStyle(tint: .accentColor)
                         .controlSize(.large)
                         .disabled(store.isRequestingPermission)
-                        .attentionPulse(reduceMotion: reduceMotion || store.isRequestingPermission)
                         .accessibilityLabel(Text("Onboarding.Notifications.Allow", bundle: .module))
                         .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsAllow)
 
@@ -1124,7 +1108,6 @@ private struct OnboardingGrantedControls: View {
     let statusKey: LocalizedStringKey
     let continueKey: LocalizedStringKey
     let continueID: String
-    let reduceMotion: Bool
     let action: () -> Void
 
     var body: some View {
@@ -1145,7 +1128,6 @@ private struct OnboardingGrantedControls: View {
             }
             .glassButtonStyle(tint: .accentColor)
             .controlSize(.large)
-            .attentionPulse(reduceMotion: reduceMotion)
             .accessibilityIdentifier(continueID)
         }
     }

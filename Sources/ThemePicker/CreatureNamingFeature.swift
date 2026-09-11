@@ -397,7 +397,7 @@ public struct CreatureNamingView: View {
             ScrollView {
                 CreatureNamingScreenContent(store: store)
             }
-            CreatureNamingConfirmBar(store: store, reduceMotion: reduceMotion)
+            CreatureNamingConfirmBar(store: store)
         }
         .background {
             NewTankFlowBackground(journey: store.journey, reduceMotion: reduceMotion)
@@ -659,7 +659,6 @@ struct CreatureNamingConfirmBar: View {
     /// `accessibilityReduceMotion` is read-only, so a snapshot suite cannot
     /// override it, and the pulse has to be freezable for a deterministic
     /// baseline. Same reason `EmptyStateView` threads it.
-    let reduceMotion: Bool
 
     var body: some View {
         // Translucent clear-glass CTA over the water (the style owns the
@@ -675,7 +674,6 @@ struct CreatureNamingConfirmBar: View {
         // colour of its own. The two travel together now: if it pulses, it is tinted.
         .glassButtonStyle(tint: .accentColor)
         .disabled(!store.canConfirm)
-        .attentionPulse(reduceMotion: reduceMotion || !store.canConfirm)
         .accessibilityIdentifier(AccessibilityID.CreateTank.nameConfirm)
         .padding(.horizontal, 20)
         // Asymmetric on purpose: above is the scroll view's clipped edge, which

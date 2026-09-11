@@ -183,7 +183,7 @@ public struct JourneyPickerView: View {
             ScrollView {
                 JourneyPickerScreenContent(store: store)
             }
-            JourneyPickerContinueBar(store: store, reduceMotion: reduceMotion)
+            JourneyPickerContinueBar(store: store)
         }
         .background {
             NewTankFlowBackground(journey: journey, reduceMotion: reduceMotion)
@@ -255,7 +255,6 @@ struct JourneyPickerContinueBar: View {
     /// `accessibilityReduceMotion` is read-only, so a snapshot suite cannot
     /// override it, and the pulse has to be freezable for a deterministic
     /// baseline. Same reason `EmptyStateView` threads it.
-    let reduceMotion: Bool
 
     var body: some View {
         // Translucent clear-glass CTA over the water (the style owns the
@@ -271,7 +270,6 @@ struct JourneyPickerContinueBar: View {
         // colour of its own. The two travel together now: if it pulses, it is tinted.
         .glassButtonStyle(tint: .accentColor)
         .disabled(!store.canContinue)
-        .attentionPulse(reduceMotion: reduceMotion || !store.canContinue)
         .accessibilityIdentifier(AccessibilityID.CreateTank.journeyContinue)
         .padding(.horizontal, 20)
         // Asymmetric on purpose: above is the scroll view's clipped edge, which

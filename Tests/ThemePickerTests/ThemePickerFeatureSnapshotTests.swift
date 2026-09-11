@@ -30,12 +30,12 @@ struct ThemePickerFeatureSnapshotTests {
                 // than inside it, so it is composed back in here rather than
                 // dropped - otherwise these baselines would stop covering the
                 // step's primary action entirely. `spacing: 0` because both
-                // halves carry their own padding, and `reduceMotion: true`
-                // freezes the CTA's attention pulse to its static rim so the
-                // baseline is deterministic.
+                // halves carry their own padding. The bar took a
+                // `reduceMotion` for the CTA's attention pulse; the pulse is gone
+                // from the flow's steps, so there is nothing left to freeze.
                 let view = VStack(spacing: 0) {
                     ThemePickerScreenContent(store: store)
-                    ThemePickerContinueBar(store: store, reduceMotion: true)
+                    ThemePickerContinueBar(store: store)
                 }
                     .frame(width: device.width)
                     .background(.background)
