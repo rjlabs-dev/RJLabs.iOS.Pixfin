@@ -54,12 +54,12 @@ let package = Package(
         // Its own manifest records why a dynamic product does NOT deduplicate
         // the iOS copies, in case that looks like the obvious fix again.
         .package(path: "Packages/CreatureArt"),
-        .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.26.1"),
-        .package(url: "https://github.com/pointfreeco/swift-sharing",                 from: "2.9.1"),
-        .package(url: "https://github.com/pointfreeco/swift-dependencies",            from: "1.14.1"),
+        .package(url: "https://github.com/pointfreeco/swift-composable-architecture", from: "1.26.2"),
+        .package(url: "https://github.com/pointfreeco/swift-sharing",                 from: "2.10.1"),
+        .package(url: "https://github.com/pointfreeco/swift-dependencies",            from: "1.17.1"),
         .package(url: "https://github.com/pointfreeco/swift-snapshot-testing",        from: "1.19.4"),
-        .package(url: "https://github.com/PostHog/posthog-ios",                       from: "3.69.3"),
-        .package(url: "https://github.com/getsentry/sentry-cocoa",                    from: "9.24.0"),
+        .package(url: "https://github.com/PostHog/posthog-ios",                       from: "3.74.0"),
+        .package(url: "https://github.com/getsentry/sentry-cocoa",                    from: "9.28.0"),
     ],
     targets: [
         // MARK: Foundation
