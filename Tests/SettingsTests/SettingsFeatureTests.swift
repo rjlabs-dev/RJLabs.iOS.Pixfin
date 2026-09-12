@@ -4,6 +4,8 @@ import AppTesting
 import ComposableArchitecture
 import Feedback
 import Foundation
+// For `HKError`: the locked-device cases throw the real error a read fails with there.
+import HealthKit
 import Models
 import Onboarding
 import Paywall
@@ -36,7 +38,10 @@ struct SettingsFeatureTests {
         }
 
         await store.send(.onLoad)
-        await store.receive(\.statusResolved)
+        await store.receive(\.statusResolved) {
+            // From "not known yet" to a real denial.
+            $0.stepsAccessible = false
+        }
 
         await store.finish()
         let recorded = await recorder.commands
@@ -140,6 +145,91 @@ struct SettingsFeatureTests {
         // No screen and no `settings_viewed`: nothing new is on screen, the rows just
         // caught up - unlike `.onLoad`, which this otherwise mirrors.
         #expect(await recorder.commands == [])
+    }
+
+    // MARK: - Locked device
+
+    /// A read that could not open Health's store says nothing about the permission, so the
+    /// Steps line keeps the answer it already had - here, the one HealthSync pushed in -
+    /// rather than turning a locked device into "Not connected". The other two rows are status
+    /// reads, so they still update.
+    @Test("refreshStatus on a locked device keeps the Steps answer it had and updates the other rows")
+    func refreshStatusWithHealthLockedKeepsStepsAnswer() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.reduce(stepsAccessible: true)
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = StubHealthKitService(authorized: true, lifetimeSteps: 5_000, healthLocked: true)
+            $0.notificationsService = StubNotificationsService(authorized: true)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshStatus)
+        await store.receive(\.statusResolved) {
+            // No `stepsAccessible` change: the exhaustive store fails if it moved.
+            $0.waterWriteAuthorized = true
+            $0.notificationsAuthorized = true
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// A row that has never had an answer stays without one, which the view draws as
+    /// "Checking…" - not the "Not connected" a `false` would draw.
+    @Test("onLoad on a locked device with no known answer leaves Steps unknown")
+    func onLoadWithHealthLockedLeavesStepsUnknown() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: SettingsFeature.State()) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = StubHealthKitService(authorized: true, lifetimeSteps: 5_000, healthLocked: true)
+            $0.notificationsService = StubNotificationsService(authorized: false)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad)
+        await store.receive(\.statusResolved) {
+            $0.waterWriteAuthorized = true
+        }
+
+        await store.finish()
+        #expect(store.state.stepsAccessible == nil)
+        #expect(await recorder.commands == [
+            .screen(.settings),
+            .track(.init(
+                id: .settingsViewed,
+                properties: [.isPremium: .bool(false)]
+            )),
+        ])
+    }
+
+    /// `granted` is the funnel's denominator split, and a tap made while the row read
+    /// "Checking…" was made over an open question - so it carries no answer at all rather than
+    /// the `false` it would once have defaulted to.
+    @Test("healthKitRowTapped while steps access is unknown reports no granted property")
+    func healthKitRowTappedWhileUnknownOmitsGranted() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: SettingsFeature.State()) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.openURL = OpenURLEffect { _ in true }
+        }
+
+        await store.send(.healthKitRowTapped)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .settingsHealthKitTapped)),
+        ])
     }
 
     // MARK: - Subscription row
@@ -619,7 +709,10 @@ struct SettingsFeatureTests {
     func healthKitRowTappedOpensHealthApp() async {
         let recorder = RecordingAnalyticsProvider()
         let captured = LockIsolated<[URL]>([])
-        let store = TestStore(initialState: SettingsFeature.State()) {
+        var initial = SettingsFeature.State()
+        // A resolved denial, which is what `granted: false` has to mean.
+        initial.stepsAccessible = false
+        let store = TestStore(initialState: initial) {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -1296,10 +1389,16 @@ private struct StubHealthKitService: HealthKitService {
 
     var authorized: Bool
     var lifetimeSteps: Int = 0
+    /// Every steps read fails the way it does on a locked device, where Health's store can't
+    /// be opened. Water-write is a status read, so it still answers.
+    var healthLocked = false
 
     func requestAuthorization() async throws -> Bool { authorized }
     func isWaterWriteAuthorized() async -> Bool { authorized }
-    func cumulativeSteps(since startDate: Date) async throws -> Int { lifetimeSteps }
+    func cumulativeSteps(since startDate: Date) async throws -> Int {
+        if healthLocked { throw HKError(.errorDatabaseInaccessible) }
+        return lifetimeSteps
+    }
     func writeWater(on date: Date) async throws {}
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }

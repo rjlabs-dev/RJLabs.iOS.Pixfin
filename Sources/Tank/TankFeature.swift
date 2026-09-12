@@ -1460,11 +1460,14 @@ extension TankFeature {
     ///
     /// Driven from the two view lifecycle actions rather than from
     /// `pushSimulationInputs`, so it only writes when the answer can actually
-    /// have changed. The one path this therefore does not cover is a HealthKit
-    /// background delivery relaunching a terminated app, where no view lifecycle
-    /// runs at all - but stage advances are water-driven and that relaunch is
-    /// step-driven, and a completion arriving that way still replays its bloom
-    /// through `completedSceneAppeared` when the user opens the tank.
+    /// have changed. A background relaunch usually builds the tank view anyway,
+    /// and that view delivers its visibility and its (inactive) phase like any
+    /// other, so an advance raised then is parked and played on the first
+    /// activation. The one path this does not cover is a relaunch that connects
+    /// no scene, where no view lifecycle runs at all - but stage advances are
+    /// water-driven, a HealthKit relaunch is step-driven, and a completion
+    /// arriving that way still replays its bloom through `completedSceneAppeared`
+    /// when the user opens the tank.
     ///
     /// Returns `.none` in the ordinary case. Foreground and tab changes are
     /// frequent and almost never have a parked advance waiting, so the action is
@@ -1540,10 +1543,13 @@ extension TankFeature {
     ///
     /// When `notify` is true (live completion) the milestone push is scheduled
     /// *only if the app is backgrounded* — read live via `applicationStateService`
-    /// rather than the view-driven `isForeground` flag, which defaults to `true`
-    /// and is never set on a UI-less HealthKit background relaunch. When `notify`
-    /// is false (launch reconcile) the push never fires: the user is opening the
-    /// app to the completed scene, so the in-scene celebration is the payoff.
+    /// rather than the view-driven `isForeground` flag. That flag defaults to `true`
+    /// and only the tank view sets it: a background relaunch usually connects the
+    /// scene and builds the view, which then delivers its phase, but a launch that
+    /// connects no scene never does, and a step delivery can complete the tank
+    /// before the view has delivered anything. When `notify` is false (launch
+    /// reconcile) the push never fires: the user is opening the app to the
+    /// completed scene, so the in-scene celebration is the payoff.
     private func archiveCompletedTank(state: inout State, notify: Bool) -> Effect<Action> {
         guard let tank = state.currentTank, !tank.isCompleted else { return .none }
         let completionDate = now

@@ -27,6 +27,10 @@ public struct UnimplementedHealthKitService: HealthKitService {
         Issue.record("HealthKitService.isWaterWriteAuthorized should not be called in this test")
         return false
     }
+    public func stepsReadAccess() async -> StepsReadAccess {
+        Issue.record("HealthKitService.stepsReadAccess should not be called in this test")
+        return .notReadable
+    }
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
         Issue.record("HealthKitService.cumulativeSteps should not be called in this test")
         return 0
@@ -370,5 +374,13 @@ public struct UnimplementedApplicationStateService: ApplicationStateService {
     public func isBackground() async -> Bool {
         Issue.record("ApplicationStateService.isBackground should not be called in this test")
         return false
+    }
+}
+
+public struct UnimplementedProtectedDataService: ProtectedDataService {
+    public init() {}
+    public func becameAvailable() -> AsyncStream<Void> {
+        Issue.record("ProtectedDataService.becameAvailable should not be called in this test")
+        return AsyncStream { $0.finish() }
     }
 }

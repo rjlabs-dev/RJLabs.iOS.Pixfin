@@ -16,7 +16,9 @@ import WidgetKit
 ///     steps-read / water-write status and picks up changes the user made in
 ///     the Health app. `.refreshAccess` runs the same probe on every return to
 ///     the foreground, which is the only way a grant made in the Health app
-///     reaches a process that is already running.
+///     reaches a process that is already running. A probe that finds Health's
+///     store locked answers nothing, so it changes nothing and is asked again
+///     when the device is unlocked.
 ///  2. Subscribe to `HKObserverQuery` step updates → write the latest
 ///     cumulative count into `@Shared(.appStorage) currentLifetimeSteps` →
 ///     reload widget timelines so the home-screen widget reflects the walk.
@@ -37,20 +39,25 @@ public struct HealthSyncFeature {
         @Shared public var currentTank: Tank?
 
         /// Whether Pixfin can READ steps from Health, probed via
-        /// `hasReadableSteps()` — Apple hides read-auth status for read-only
+        /// `stepsReadAccess()` - Apple hides read-auth status for read-only
         /// types, so a successful read is the only positive signal. Gates the
         /// step observer. Independent of water-write: denying water no longer
-        /// blocks steps (the bug this split fixes).
+        /// blocks steps (the bug this split fixes). The last *known* answer: a
+        /// probe that found the store locked leaves it where it was.
         public var canReadSteps: Bool
         /// Whether Pixfin can WRITE water to Health (`isWaterWriteAuthorized()`).
-        /// Gates the water mirror only — never the step observer.
+        /// Gates the water mirror only - never the step observer. Updated even
+        /// when the steps probe finds the store locked: it is a status read rather
+        /// than a read of the store, and HealthKit accepts writes while locked.
         public var canWriteWater: Bool
         public var isObserving: Bool
-        /// Whether `.authorizationResult` has landed at least once this process.
+        /// Whether a KNOWN steps answer has landed at least once this process.
         /// Distinguishes "not probed yet" from "probed, and the answer is false",
         /// which `canReadSteps` alone cannot - they are both `false`. Without it
         /// the access delegate can only fire on a change, and so never fires for
-        /// a user who has had no access since launch.
+        /// a user who has had no access since launch. A probe that found Health's
+        /// store locked does not count: it answered nothing, so the first real
+        /// answer still has to be reported as one.
         public var hasResolvedAccess: Bool
 
         public init(
@@ -81,8 +88,14 @@ public struct HealthSyncFeature {
         /// the result path dedupes the delegate and guards the observer, so it
         /// is safe to send as often as the scene activates.
         case refreshAccess
+        /// Protected data became available - the device was unlocked - while a
+        /// probe that found Health's store locked was waiting for it. Same body
+        /// as `.refreshAccess`. Only ever sent by the wait such a probe starts,
+        /// which ends on the first unlock or on any probe that gets a real
+        /// answer, so an unlock re-probes only while the answer is actually open.
+        case protectedDataBecameAvailable
         case reanchor
-        case authorizationResult(canReadSteps: Bool, canWriteWater: Bool)
+        case authorizationResult(stepsAccess: StepsReadAccess, canWriteWater: Bool)
         case stepObservationStarted
         case stepCountReceived(Int)
         case observationFinished
@@ -98,8 +111,24 @@ public struct HealthSyncFeature {
     }
 
     @Dependency(\.healthKitService) var healthKitService
+    @Dependency(\.protectedDataService) var protectedDataService
 
-    private enum CancelID { case observation }
+    private enum CancelID { case observation, protectedData }
+
+    /// Waits for the device's next unlock and asks again.
+    ///
+    /// Started only by a probe that found Health's store locked, and cancelled by any probe that
+    /// gets a real answer, so it runs only while the last probe answered nothing. One wait at a
+    /// time: a second locked probe replaces the first rather than stacking another listener.
+    private func awaitUnlockEffect() -> Effect<Action> {
+        .run { [protectedDataService] send in
+            for await _ in protectedDataService.becameAvailable() {
+                await send(.protectedDataBecameAvailable)
+                return
+            }
+        }
+        .cancellable(id: CancelID.protectedData, cancelInFlight: true)
+    }
 
     /// Long-running step observer anchored at `startDate`. Cancellable so a
     /// re-anchor (new tank) cancels the previous window in flight.
@@ -118,7 +147,7 @@ public struct HealthSyncFeature {
         Reduce { state, action in
             switch action {
 
-            case .start, .refreshAccess:
+            case .start, .refreshAccess, .protectedDataBecameAvailable:
                 // Probe Health access on every launch (and again on every return to
                 // the foreground), then arm the step observer.
                 // The permission *request* is NOT made here — onboarding presents
@@ -133,10 +162,14 @@ public struct HealthSyncFeature {
                 // a live change: the process is still running, so no launch will
                 // re-read it, and the result path below dedupes the delegate and
                 // guards the observer, so re-running this is free.
+                //
+                // Three-valued rather than a Bool, because a launch can happen on a
+                // locked device - a message from the watch relaunches the app in a
+                // pocket - and a read made then cannot open Health's store at all.
                 return .run { [healthKitService] send in
-                    let canReadSteps = await healthKitService.hasReadableSteps()
+                    let stepsAccess = await healthKitService.stepsReadAccess()
                     let canWriteWater = await healthKitService.isWaterWriteAuthorized()
-                    await send(.authorizationResult(canReadSteps: canReadSteps, canWriteWater: canWriteWater))
+                    await send(.authorizationResult(stepsAccess: stepsAccess, canWriteWater: canWriteWater))
                 }
 
             case .reanchor:
@@ -151,7 +184,34 @@ public struct HealthSyncFeature {
                 state.isObserving = true
                 return observeEffect(since: state.observationStartDate)
 
-            case let .authorizationResult(canReadSteps, canWriteWater):
+            case let .authorizationResult(stepsAccess, canWriteWater):
+                // A status read, not a read of the store, so it is right even when
+                // the steps probe below is not - and HealthKit takes writes while the
+                // device is locked, so a log from the wrist can still be mirrored.
+                state.canWriteWater = canWriteWater
+
+                let canReadSteps: Bool
+                switch stepsAccess {
+                case .readable:
+                    canReadSteps = true
+                case .notReadable:
+                    canReadSteps = false
+                case .unknown:
+                    // Health's store was locked, so this probe answered nothing, and
+                    // nothing may be done on the strength of it. It used to read as a
+                    // denial (see `StepsReadAccess`), which told the tank and Settings
+                    // that access was off and left the observer unarmed for the rest
+                    // of the process.
+                    //
+                    // So `canReadSteps` keeps the last known answer, the delegate and
+                    // its analytics stay silent, `hasResolvedAccess` stays unset - the
+                    // first real answer is still a first resolve and is reported as
+                    // one - and the observer is not armed. The question is asked again
+                    // when the device is unlocked, and on the first activation of a
+                    // process that launched in the background (sent by `AppFeature`).
+                    return awaitUnlockEffect()
+                }
+
                 // Emit on the FIRST resolve as well as on a change, and that is
                 // the whole point rather than a detail. `canReadSteps` starts
                 // false, so a change-only rule stays silent for exactly the users
@@ -162,7 +222,10 @@ public struct HealthSyncFeature {
                 let shouldEmit = !state.hasResolvedAccess || state.canReadSteps != canReadSteps
                 state.hasResolvedAccess = true
                 state.canReadSteps = canReadSteps
-                state.canWriteWater = canWriteWater
+
+                // A real answer closes the question, so an unlock no longer needs to
+                // ask it. A no-op when no locked probe is waiting.
+                let stopAwaitingUnlock: Effect<Action> = .cancel(id: CancelID.protectedData)
 
                 // Tracks steps-read access - the load-bearing permission for the
                 // core loop. The tank shows a connect prompt from it and Settings
@@ -180,10 +243,14 @@ public struct HealthSyncFeature {
                 // steps. The tank arriving later (user-created or CloudKit
                 // restore) drives `.reanchor`, which arms at the right anchor.
                 guard canReadSteps, state.currentTank != nil, !state.isObserving else {
-                    return accessDelegate
+                    return .merge(stopAwaitingUnlock, accessDelegate)
                 }
                 state.isObserving = true
-                return .merge(accessDelegate, observeEffect(since: state.observationStartDate))
+                return .merge(
+                    stopAwaitingUnlock,
+                    accessDelegate,
+                    observeEffect(since: state.observationStartDate)
+                )
 
             case .stepObservationStarted:
                 return .none

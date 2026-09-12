@@ -61,8 +61,9 @@ struct AppFeatureTests {
                 // made against the water this suite actually seeds rather than against
                 // whatever day the test happens to run on.
                 $0.date = .constant(tankStart.addingTimeInterval(3600))
-                // The widget query only runs from `.onLoad`, which these tests
-                // don't exercise — flag it loudly if a path reaches it.
+                // The widget query runs at the first activation of a fresh state, and
+                // nowhere else. The cases that activate one swap in a stub; anything
+                // else reaching it fails loudly.
                 $0.widgetInfoService = UnimplementedWidgetInfoService()
                 dependencies(&$0)
             }
@@ -171,6 +172,68 @@ struct AppFeatureTests {
         await store.finish()
 
         #expect(await recorder.commands == [])
+    }
+
+    /// The defect: the query ran from the launch cascade, which the app delegate runs for every
+    /// launch, so a HealthKit delivery or a watch message relaunching the app in a pocket reported
+    /// widget adoption for an app nobody opened - 238 of a fortnight's 299 `widget_active`.
+    @Test("a launch nobody opens asks for no widget adoption")
+    func backgroundLaunchRecordsNoWidgetAdoption() async {
+        let recorder = RecordingAnalyticsProvider()
+        // `makeStore`'s unimplemented widget service: a query here fails the test.
+        let store = Self.makeStore(recorder: recorder)
+        store.exhaustivity = .on
+
+        // The phase a background relaunch builds the view in, and nothing after it.
+        await store.send(.scenePhaseChanged(.background)) {
+            $0.backgroundedSinceActive = true
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("widget adoption is recorded once, at the first activation, however often the app returns")
+    func widgetAdoptionRecordedOncePerProcess() async {
+        let recorder = RecordingAnalyticsProvider()
+        let widgets = StubWidgetInfoService(families: [.systemMedium, .systemSmall])
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            // Tankless, so HealthSync's re-probe on each return arms no observer.
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+        }, dependencies: {
+            // Every activation after a background phase is a return, and re-probes.
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000, waterAuthorized: true)
+            $0.notificationsService = StubNotificationsService(authorized: true)
+            $0.widgetInfoService = widgets
+        })
+
+        // A background relaunch, opened later: the first activation asks.
+        await store.send(.scenePhaseChanged(.background))
+        await store.send(.scenePhaseChanged(.active))
+        await store.receive(\.widgetConfigsLoaded)
+
+        // Two more trips away and back ask nothing more.
+        await store.send(.scenePhaseChanged(.background))
+        await store.send(.scenePhaseChanged(.active))
+        await store.send(.scenePhaseChanged(.background))
+        await store.send(.scenePhaseChanged(.active))
+        await store.finish()
+        await store.skipReceivedActions()
+
+        #expect(widgets.queries.value == 1)
+        let adoption = await recorder.commands.filter { command in
+            if case let .track(event) = command { return event.id == .widgetActive }
+            return false
+        }
+        #expect(adoption == [
+            .track(.init(
+                id: .widgetActive,
+                properties: [
+                    .widgetCount: .int(2),
+                    .widgetFamilies: .string("system_medium,system_small"),
+                ]
+            )),
+        ])
     }
 
     // MARK: - Tap-through (#2)
@@ -491,10 +554,10 @@ struct AppFeatureTests {
         let store = Self.makeStore(recorder: recorder)
 
         // Tank starts optimistic so the prompt can't flash during the launch
-        // probe; Settings starts pessimistic because its row says "Not allowed"
-        // until something proves otherwise. Different defaults, one source.
+        // probe; Settings starts with no answer at all, so its row says
+        // "Checking…" until something provides one. Different defaults, one source.
         #expect(store.state.tank.tank.canReadSteps == true)
-        #expect(store.state.settings.stepsAccessible == false)
+        #expect(store.state.settings.stepsAccessible == nil)
 
         await store.send(.healthSync(.delegate(.healthAccessChanged(false))))
         #expect(store.state.tank.tank.canReadSteps == false)
@@ -516,7 +579,7 @@ struct AppFeatureTests {
         ])
     }
 
-    // MARK: - Foreground return → permission re-probe
+    // MARK: - Scene phase → permission re-probe
 
     /// The reported bug: the user taps the tank's connect prompt, turns Steps on in
     /// the Health app and comes back to a prompt that is still there. Access was only
@@ -531,17 +594,22 @@ struct AppFeatureTests {
             state.tank.tank.$currentTank.withLock { $0 = nil }
             state.tank.tank.reduce(canReadSteps: false)
             state.settings.reduce(stepsAccessible: false)
+            // Already on screen, so this trip is a return rather than a first activation.
+            state.hasBeenActive = true
         }, dependencies: {
             // What the Health app answers once Steps is on.
             $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000, waterAuthorized: true)
             $0.notificationsService = StubNotificationsService(authorized: true)
         })
 
-        await store.send(.foregroundChanged(false)) {
-            $0.isForeground = false
+        // The phases a trip to the Health app produces: resign, leave, and come back.
+        await store.send(.scenePhaseChanged(.inactive))
+        await store.send(.scenePhaseChanged(.background)) {
+            $0.backgroundedSinceActive = true
         }
-        await store.send(.foregroundChanged(true)) {
-            $0.isForeground = true
+        await store.send(.scenePhaseChanged(.inactive))
+        await store.send(.scenePhaseChanged(.active)) {
+            $0.backgroundedSinceActive = false
         }
         await store.receive(\.healthSync.refreshAccess)
         await store.receive(\.settings.refreshStatus)
@@ -566,30 +634,86 @@ struct AppFeatureTests {
         ])
     }
 
-    /// Edge-triggered, so the launch's own inactive → active hop is not a return: the
-    /// launch probe has just run, and a second one would only double it. Only a
-    /// transition out of and back into the foreground asks again, and the repeated
-    /// `false` a real trip produces (inactive, then background) is one departure.
-    @Test("an activation that is not a return re-probes nothing")
+    /// A normal launch passes through `.inactive` only, and its launch probe has just run,
+    /// so a re-probe on its activation would only double it. The activation still asks for
+    /// widget adoption, once - it is the first moment anyone is looking.
+    @Test("a normal launch's inactive → active hop re-probes nothing, and asks for widget adoption once")
+    func normalLaunchActivationDoesNotReprobe() async {
+        let recorder = RecordingAnalyticsProvider()
+        let widgets = StubWidgetInfoService(families: [.systemSmall])
+        let store = Self.makeStore(recorder: recorder, dependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.widgetInfoService = widgets
+        })
+        store.exhaustivity = .on
+
+        // The phase the view appears in, then the activation.
+        await store.send(.scenePhaseChanged(.inactive))
+        await store.send(.scenePhaseChanged(.active)) {
+            $0.hasBeenActive = true
+        }
+        await store.receive(\.widgetConfigsLoaded)
+
+        await store.finish()
+        #expect(widgets.queries.value == 1)
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .widgetActive,
+                properties: [.widgetCount: .int(1), .widgetFamilies: .string("system_small")]
+            )),
+        ])
+    }
+
+    /// Control Center, a notification pulled down over the app, an incoming call: the scene
+    /// resigns and comes straight back without ever leaving, so nothing can have changed.
+    @Test("an activation that never left the app re-probes nothing and asks nothing twice")
     func activationWithoutDepartureIsQuiet() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(recorder: recorder, dependencies: {
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            state.hasBeenActive = true
+        }, dependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
             $0.notificationsService = UnimplementedNotificationsService()
         })
         store.exhaustivity = .on
 
-        // The launch-time activation: already foregrounded, so not a return.
-        await store.send(.foregroundChanged(true))
-
-        // A trip away reports inactive and then background - one departure.
-        await store.send(.foregroundChanged(false)) {
-            $0.isForeground = false
-        }
-        await store.send(.foregroundChanged(false))
+        await store.send(.scenePhaseChanged(.inactive))
+        await store.send(.scenePhaseChanged(.active))
 
         await store.finish()
         #expect(await recorder.commands == [])
+    }
+
+    /// The case the old Bool edge could miss. A view built by a background relaunch appears in
+    /// `.background`, and if SwiftUI coalesces the open into a single change straight to
+    /// `.active`, an active/inactive Bool saw `true` follow its own `true` default and called it
+    /// no return - skipping the one re-probe a launch made with nobody looking needs most.
+    @Test("the first open of a process launched in the background re-probes, with no inactive phase between")
+    func backgroundLaunchFirstOpenReprobes() async {
+        let recorder = RecordingAnalyticsProvider()
+        let widgets = StubWidgetInfoService(families: [])
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+        }, dependencies: {
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000, waterAuthorized: true)
+            $0.notificationsService = StubNotificationsService(authorized: true)
+            $0.widgetInfoService = widgets
+        })
+
+        await store.send(.scenePhaseChanged(.background)) {
+            $0.backgroundedSinceActive = true
+        }
+        await store.send(.scenePhaseChanged(.active)) {
+            $0.backgroundedSinceActive = false
+            $0.hasBeenActive = true
+        }
+        await store.receive(\.healthSync.refreshAccess)
+        await store.receive(\.settings.refreshStatus)
+        await store.receive(\.widgetConfigsLoaded)
+
+        await store.finish()
+        #expect(widgets.queries.value == 1)
     }
 
     // MARK: - CloudSync → Tank progression (reinstall stage-restore)
@@ -921,9 +1045,14 @@ struct AppFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in
             state.$lastSeenChangelogVersion.withLock { $0 = "1.0.0" }
+            // A normal launch whose activation landed before the screen's load.
+            state.hasBeenActive = true
         }
+        store.exhaustivity = .on
 
         await store.send(.appScreenAppeared) {
+            $0.appScreenLoaded = true
+            $0.whatsNewDecided = true
             $0.whatsNewSeenUpTo = "1.0.0"
             $0.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
             $0.whatsNewPresented = true
@@ -939,17 +1068,135 @@ struct AppFeatureTests {
         ])
     }
 
+    /// The other order: the screen's load lands while the scene is still inactive, which is
+    /// how a launch that loads its views a beat ahead of activating arrives. The decision waits
+    /// for the activation rather than being taken, or skipped, on the load.
+    @Test("a screen that loads before the scene activates presents on the activation")
+    func screenLoadedBeforeActivationPresentsOnActivation() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            state.$lastSeenChangelogVersion.withLock { $0 = "1.0.0" }
+        }, dependencies: {
+            $0.widgetInfoService = StubWidgetInfoService(families: [])
+        })
+        store.exhaustivity = .on
+
+        await store.send(.scenePhaseChanged(.inactive))
+        // Exhaustive, so this closure is also the assertion that nothing was decided,
+        // recorded or presented.
+        await store.send(.appScreenAppeared) {
+            $0.appScreenLoaded = true
+        }
+        await store.send(.scenePhaseChanged(.active)) {
+            $0.hasBeenActive = true
+            $0.whatsNewDecided = true
+            $0.whatsNewSeenUpTo = "1.0.0"
+            $0.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
+            $0.whatsNewPresented = true
+        }
+        await store.receive(\.whatsNewAutoPresented)
+        await store.receive(\.widgetConfigsLoaded)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .whatsNewAutoPresented,
+                properties: [.fromVersion: .string("1.0.0")]
+            )),
+        ])
+    }
+
+    /// The defect. A HealthKit delivery or a watch message relaunches the app in the background,
+    /// SwiftUI builds the app screen anyway, and deciding on that load recorded the changelog as
+    /// read behind a sheet nobody could see. In a sample of 48 background launches, 38 were
+    /// followed by another without the app ever being opened, so after an update most people
+    /// would never have been shown it.
+    @Test("a screen loaded by a background relaunch nobody opens records nothing and presents nothing")
+    func backgroundLoadNeverOpenedSpendsNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.$lastSeenChangelogVersion.withLock { $0 = "1.0.0" }
+        }
+        store.exhaustivity = .on
+
+        await store.send(.scenePhaseChanged(.background)) {
+            $0.backgroundedSinceActive = true
+        }
+        await store.send(.appScreenAppeared) {
+            $0.appScreenLoaded = true
+        }
+
+        await store.finish()
+        #expect(store.state.lastSeenChangelogVersion == "1.0.0")
+        #expect(store.state.whatsNewPresented == false)
+        #expect(await recorder.commands == [])
+    }
+
+    /// The same relaunch, opened later: the first activation presents, and nothing after it
+    /// presents again - not a dismissal, not further trips away and back.
+    @Test("a background relaunch presents the changelog on its first activation, exactly once")
+    func backgroundLoadPresentsOnceWhenOpened() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            state.$lastSeenChangelogVersion.withLock { $0 = "1.0.0" }
+            // Tankless, so the re-probes below arm no step observer.
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+        }, dependencies: {
+            // The first open of a background launch is a return, so it re-probes permissions.
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000, waterAuthorized: true)
+            $0.notificationsService = StubNotificationsService(authorized: true)
+            $0.widgetInfoService = StubWidgetInfoService(families: [])
+        })
+
+        await store.send(.scenePhaseChanged(.background))
+        await store.send(.appScreenAppeared)
+        #expect(store.state.whatsNewPresented == false)
+        #expect(store.state.lastSeenChangelogVersion == "1.0.0")
+
+        await store.send(.scenePhaseChanged(.active)) {
+            $0.whatsNewDecided = true
+            $0.whatsNewSeenUpTo = "1.0.0"
+            $0.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
+            $0.whatsNewPresented = true
+        }
+        await store.receive(\.whatsNewAutoPresented)
+
+        await store.send(.binding(.set(\.whatsNewPresented, false))) {
+            $0.whatsNewPresented = false
+        }
+        await store.send(.scenePhaseChanged(.background))
+        await store.send(.scenePhaseChanged(.active))
+        await store.send(.scenePhaseChanged(.background))
+        await store.send(.scenePhaseChanged(.active))
+        await store.finish()
+        await store.skipReceivedActions()
+
+        #expect(store.state.whatsNewPresented == false)
+        let presentations = await recorder.commands.filter { command in
+            if case let .track(event) = command { return event.id == .whatsNewAutoPresented }
+            return false
+        }
+        #expect(presentations == [
+            .track(.init(
+                id: .whatsNewAutoPresented,
+                properties: [.fromVersion: .string("1.0.0")]
+            )),
+        ])
+    }
+
     /// The launch after that one must be silent, which is what recording buys.
     @Test("the launch after an auto-present does nothing")
     func secondLaunchDoesNotRepresent() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in
             state.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
+            state.hasBeenActive = true
         }
 
         await store.send(.appScreenAppeared)
 
         await store.finish()
+        #expect(store.state.whatsNewPresented == false)
         #expect(await recorder.commands == [])
     }
 
@@ -961,11 +1208,13 @@ struct AppFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in
             state.$lastSeenChangelogVersion.withLock { $0 = "" }
+            state.hasBeenActive = true
         }
 
         await store.send(.appScreenAppeared)
 
         await store.finish()
+        #expect(store.state.whatsNewPresented == false)
         #expect(await recorder.commands == [])
     }
 
@@ -982,18 +1231,27 @@ struct AppFeatureTests {
             let recorder = RecordingAnalyticsProvider()
             let store = Self.makeStore(recorder: recorder) { state in
                 state.$lastSeenChangelogVersion.withLock { $0 = lastSeen }
+                state.hasBeenActive = true
             }
+            store.exhaustivity = .on
             let shouldPresent = Changelog.hasUnseenFeatureRelease(since: lastSeen)
 
             if shouldPresent {
                 await store.send(.appScreenAppeared) {
+                    $0.appScreenLoaded = true
+                    $0.whatsNewDecided = true
                     $0.whatsNewSeenUpTo = lastSeen
                     $0.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
                     $0.whatsNewPresented = true
                 }
                 await store.receive(\.whatsNewAutoPresented)
             } else {
-                await store.send(.appScreenAppeared)
+                // Decided all the same: a hotfix or nothing new is still an answer, and one the
+                // process does not ask for again.
+                await store.send(.appScreenAppeared) {
+                    $0.appScreenLoaded = true
+                    $0.whatsNewDecided = true
+                }
             }
             await store.finish()
         }
@@ -1024,7 +1282,7 @@ struct AppFeatureTests {
 // MARK: - Stub services
 
 /// The Health app's answer once Steps is on: a recent step total (which is what
-/// `hasReadableSteps()` reads) plus water-write, and an observer that never yields.
+/// `stepsReadAccess()` reads) plus water-write, and an observer that never yields.
 private struct StubHealthKitService: HealthKitService {
 
     let stepsInWindow: Int
@@ -1040,6 +1298,19 @@ private struct StubHealthKitService: HealthKitService {
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
+}
+
+/// The widget-adoption query, answered with a fixed set of families and counted, so a case can
+/// assert how many times a process asked rather than only what it recorded.
+private struct StubWidgetInfoService: WidgetInfoService {
+
+    let families: [WidgetFamilyKind]
+    let queries = LockIsolated(0)
+
+    func installedFamilies() async -> [WidgetFamilyKind] {
+        queries.withValue { $0 += 1 }
+        return families
+    }
 }
 
 private struct StubNotificationsService: NotificationsService {

@@ -3,6 +3,9 @@ import AppDependencies
 import AppTesting
 import ComposableArchitecture
 import Foundation
+// For `HKError`: the locked-store cases throw the real error a read on a locked device fails
+// with, so they exercise the service's own classification rather than a stubbed answer.
+import HealthKit
 import Models
 import Sharing
 import Testing
@@ -296,6 +299,218 @@ struct HealthSyncFeatureTests {
         ])
     }
 
+    // MARK: - Locked device
+
+    /// The defect. A message from the watch can relaunch the app on a locked phone, where
+    /// Health's store cannot be opened and a steps read fails with `errorDatabaseInaccessible`.
+    /// That failure read as a denial: `healthAccessChanged(false)` and its
+    /// `granted: false` event for users whose access was fine, and no step observer for the
+    /// rest of the process. A read that answered nothing now does nothing.
+    @Test("start on a locked device: nothing resolves, nothing is reported, nothing arms")
+    func startWithHealthLockedResolvesNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let unlocks = AsyncStream<Void>.makeStream()
+        let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: Self.tank))) {
+            HealthSyncFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(
+                cumulativeSteps: 5_000,
+                waterAuthorized: true,
+                healthLocked: LockIsolated(true)
+            )
+            $0.protectedDataService = StubProtectedDataService(unlocks: unlocks.stream)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.start)
+        await store.receive(\.authorizationResult) {
+            // Water-write is a status read, so it is known even now; nothing else moves.
+            // `hasResolvedAccess` stays unset, `canReadSteps` keeps its default, and
+            // no `isObserving` - the exhaustive store would fail on any of them.
+            $0.canWriteWater = true
+        }
+        // No `.delegate.healthAccessChanged`: the exhaustive store would fail if one fired.
+
+        // The process ends without the device ever being unlocked.
+        unlocks.continuation.finish()
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// The recovery: the device is unlocked, the wait the locked probe started asks again, and
+    /// this time the answer is real - so it is reported as the first resolve it is, and the
+    /// observer arms for the delivery that would otherwise have been lost.
+    @Test("unlocking re-probes: the real answer is reported as a first resolve and arms the observer")
+    func unlockReprobesAndArms() async {
+        let recorder = RecordingAnalyticsProvider()
+        let unlocks = AsyncStream<Void>.makeStream()
+        let steps = AsyncStream<Int>.makeStream()
+        let locked = LockIsolated(true)
+        let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: Self.tank))) {
+            HealthSyncFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(
+                cumulativeSteps: 5_000,
+                waterAuthorized: true,
+                stepUpdates: steps.stream,
+                healthLocked: locked
+            )
+            $0.protectedDataService = StubProtectedDataService(unlocks: unlocks.stream)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.start)
+        await store.receive(\.authorizationResult) {
+            $0.canWriteWater = true
+        }
+
+        locked.setValue(false)
+        unlocks.continuation.yield()
+        await store.receive(\.protectedDataBecameAvailable)
+        await store.receive(\.authorizationResult) {
+            $0.hasResolvedAccess = true
+            $0.canReadSteps = true
+            $0.isObserving = true
+        }
+        await store.receive(\.delegate.healthAccessChanged, true)
+        await store.receive(\.stepObservationStarted)
+
+        steps.continuation.finish()
+        await store.receive(\.observationFinished) {
+            $0.isObserving = false
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .healthSyncAuthorizationChanged,
+                properties: [.granted: .bool(true)]
+            )),
+            .track(.init(id: .healthSyncObservationStarted)),
+        ])
+    }
+
+    /// The other route back: the app is opened, and the first activation's re-probe (sent by
+    /// `AppFeature`) gets the answer before any unlock notification does. A real answer closes
+    /// the question, so the wait for the unlock ends with it rather than asking a second time.
+    @Test("a foreground re-probe that can read steps ends the wait for the unlock")
+    func refreshAccessAnswerEndsTheUnlockWait() async {
+        let recorder = RecordingAnalyticsProvider()
+        let steps = AsyncStream<Int>.makeStream()
+        let locked = LockIsolated(true)
+        let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: Self.tank))) {
+            HealthSyncFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(
+                cumulativeSteps: 5_000,
+                waterAuthorized: true,
+                stepUpdates: steps.stream,
+                healthLocked: locked
+            )
+            // Never yields and never finishes, so the wait can only end by being cancelled -
+            // which is what `store.finish()` below proves.
+            $0.protectedDataService = InertProtectedDataService()
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.start)
+        await store.receive(\.authorizationResult) {
+            $0.canWriteWater = true
+        }
+
+        locked.setValue(false)
+        await store.send(.refreshAccess)
+        await store.receive(\.authorizationResult) {
+            $0.hasResolvedAccess = true
+            $0.canReadSteps = true
+            $0.isObserving = true
+        }
+        await store.receive(\.delegate.healthAccessChanged, true)
+        await store.receive(\.stepObservationStarted)
+
+        steps.continuation.finish()
+        await store.receive(\.observationFinished) {
+            $0.isObserving = false
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .healthSyncAuthorizationChanged,
+                properties: [.granted: .bool(true)]
+            )),
+            .track(.init(id: .healthSyncObservationStarted)),
+        ])
+    }
+
+    /// "Keeps the last known answer", pinned from the side that matters for a user whose access
+    /// is fine: a locked read after a real `true` must not take the observer down or tell the
+    /// tank and Settings that access is off.
+    @Test("a locked re-probe after a known answer keeps it: no delegate, observer untouched")
+    func lockedReprobeKeepsTheKnownAnswer() async {
+        let recorder = RecordingAnalyticsProvider()
+        let unlocks = AsyncStream<Void>.makeStream()
+        var initialState = HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: Self.tank))
+        initialState.hasResolvedAccess = true
+        initialState.canReadSteps = true
+        initialState.canWriteWater = true
+        initialState.isObserving = true
+        let store = TestStore(initialState: initialState) {
+            HealthSyncFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(
+                cumulativeSteps: 5_000,
+                waterAuthorized: true,
+                healthLocked: LockIsolated(true)
+            )
+            $0.protectedDataService = StubProtectedDataService(unlocks: unlocks.stream)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshAccess)
+        await store.receive(\.authorizationResult)
+
+        unlocks.continuation.finish()
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// The narrowness of the fix, from this reducer's side: a read that returns no steps is still
+    /// a denial, reported on the first resolve exactly as before.
+    @Test("refreshAccess with a readable store and no steps still reports the denial")
+    func unlockedEmptyReadIsStillADenial() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: HealthSyncFeature.State(lifetimeSteps: Shared(value: 0), currentTank: Shared<Tank?>(value: Self.tank))) {
+            HealthSyncFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(cumulativeSteps: 0, waterAuthorized: true)
+            // A real answer never waits for an unlock, so this must never be asked.
+            $0.protectedDataService = UnimplementedProtectedDataService()
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshAccess)
+        await store.receive(\.authorizationResult) {
+            $0.hasResolvedAccess = true
+            $0.canWriteWater = true
+        }
+        await store.receive(\.delegate.healthAccessChanged, false)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .healthSyncAuthorizationChanged,
+                properties: [.granted: .bool(false)]
+            )),
+        ])
+    }
+
     /// The property that makes it safe to send on every activation: an unchanged
     /// answer moves nothing, re-arms nothing, and reports nothing.
     @Test("refreshAccess with nothing changed: no delegate, no second observer, no analytics")
@@ -485,17 +700,22 @@ private struct StubHealthKitService: HealthKitService {
     let waterAuthorized: Bool
     let writeWater: WriteOutcome
     let stepUpdates: AsyncStream<Int>
+    /// While set, every steps read fails the way it does on a locked device. Shared rather
+    /// than copied, so a case can unlock the device part-way through.
+    let healthLocked: LockIsolated<Bool>
 
     init(
         cumulativeSteps: Int = 0,
         waterAuthorized: Bool = false,
         writeWater: WriteOutcome = .success,
-        stepUpdates: AsyncStream<Int> = AsyncStream { _ in }
+        stepUpdates: AsyncStream<Int> = AsyncStream { _ in },
+        healthLocked: LockIsolated<Bool> = LockIsolated(false)
     ) {
         self.cumulativeStepsValue = cumulativeSteps
         self.waterAuthorized = waterAuthorized
         self.writeWater = writeWater
         self.stepUpdates = stepUpdates
+        self.healthLocked = healthLocked
     }
 
     func requestAuthorization() async throws -> Bool {
@@ -507,9 +727,13 @@ private struct StubHealthKitService: HealthKitService {
 
     func isWaterWriteAuthorized() async -> Bool { waterAuthorized }
 
-    // `hasReadableSteps()` (protocol extension) reads this — a positive value
-    // means steps are readable, the steps-read signal the feature now gates on.
-    func cumulativeSteps(since startDate: Date) async throws -> Int { cumulativeStepsValue }
+    // `stepsReadAccess()` (the protocol's default) reads this - a positive value
+    // means steps are readable, the steps-read signal the feature gates on, and
+    // the locked-device error means the store could not be opened at all.
+    func cumulativeSteps(since startDate: Date) async throws -> Int {
+        if healthLocked.value { throw HKError(.errorDatabaseInaccessible) }
+        return cumulativeStepsValue
+    }
 
     func writeWater(on date: Date) async throws {
         switch writeWater {
@@ -525,4 +749,13 @@ private struct StubHealthKitService: HealthKitService {
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         stepUpdates
     }
+}
+
+/// The device's unlocks, driven by the case: yield to unlock it, finish to end the process
+/// without one.
+private struct StubProtectedDataService: ProtectedDataService {
+
+    let unlocks: AsyncStream<Void>
+
+    func becameAvailable() -> AsyncStream<Void> { unlocks }
 }

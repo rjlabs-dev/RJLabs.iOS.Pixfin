@@ -13,9 +13,9 @@ import XCTest
 ///   only in their patch number, so no recorded version can put the app in that state.
 ///   `ChangelogCatalogTests` covers the rule against synthetic versions, and an `AppFeature` test
 ///   pins that the reducer gates on it rather than on the looser badge rule.
-/// - **A UI-less HealthKit background relaunch not spending the update.** XCUITest cannot drive one
-///   at all. That is what `.appScreenAppeared` being a separate action from `.onLoad` exists for,
-///   and it is reducer-tested.
+/// - **A background relaunch not spending the update.** XCUITest cannot drive one at all. Such a
+///   relaunch loads the app screen with nobody looking, so the reducer holds the decision until the
+///   screen has loaded AND the scene has been active, in either order - which is reducer-tested.
 final class WhatsNewUITests: PixfinUITestCase {
 
     /// A feature update presents the changelog on launch, marked, and spends itself doing so.

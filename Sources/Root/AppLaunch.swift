@@ -597,9 +597,10 @@ public enum AppLaunch {
 
         // `newTank` seats no tank, but the take that uses it ENDS by creating one, and a tank
         // created in a zero-step world renders the "Pixfin no recibe tus pasos" prompt under the
-        // steps bar. `hasReadableSteps()` is a successful read (`cumulativeSteps > 0`), and the
-        // mock's store is only ever filled by the tank branch below, which this shot returns
-        // before - so the world it hands the new-tank flow claims Health is disconnected.
+        // steps bar. `stepsReadAccess()` is readable only on a read that returns steps
+        // (`cumulativeSteps > 0`), and the mock's store is only ever filled by the tank branch
+        // below, which this shot returns before - so the world it hands the new-tank flow claims
+        // Health is disconnected.
         //
         // The probe needs any positive total; 8,000 is chosen because a second reader takes this
         // same store at face value - the progress share card asks `cumulativeSteps(since:` start
@@ -913,7 +914,7 @@ public enum AppLaunch {
         // Steps: this tank's terminal budget, offset by its own snapshot so the bar reads the
         // full budget whatever baseline the tank captured. The mock is set alongside the shared
         // counter so HealthSync's observer re-derives the same number rather than overwriting it
-        // back toward 0 - and so `hasReadableSteps()`, which is just "did a read return > 0",
+        // back toward 0 - and so `stepsReadAccess()`, which is just "did a read return > 0",
         // stops reporting the "Pixfin isn't getting your steps" notice under the bar.
         let steps = tank.tankStartStepsSnapshot
             + ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)

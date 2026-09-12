@@ -13,10 +13,12 @@ import SwiftUI
 /// from the Home tab's "Days active" pill. Single entry point; the share
 /// button renders a weekly-summary card through `SharingService`.
 ///
-/// Steps half: gated on readable steps. `hasReadableSteps() == false`
-/// or a thrown read falls back to a "Connect Apple Health" prompt that
-/// deep-links to Settings. Water half: always renders from
-/// `HydrationRepository.dailyCounts(from:to:)` regardless of HealthKit state.
+/// Steps half: gated on readable steps. A probe that reads no steps, or a
+/// thrown read, falls back to a "Connect Apple Health" prompt that
+/// deep-links to Settings - except when the read could not open Health's
+/// store at all, which waits for the next return rather than prompting.
+/// Water half: always renders from `HydrationRepository.dailyCounts(from:to:)`
+/// regardless of HealthKit state.
 @Reducer
 public struct StatsFeature {
 
@@ -121,14 +123,24 @@ public struct StatsFeature {
     /// HealthKit access state for the steps half. `granted` covers both
     /// "got samples" and "got an empty array while steps are readable" — an
     /// empty chart is not the Connect prompt. `denied` covers both
-    /// "`hasReadableSteps()` returned false" (no readable steps — steps-read is
-    /// off, regardless of water-write) and "dailySteps threw" — no steps access
-    /// looks like no data to the user, and the Connect prompt is friendlier
-    /// than an error alert.
+    /// "the probe read no steps" (steps-read is off, regardless of water-write)
+    /// and "dailySteps threw" - no steps access looks like no data to the user,
+    /// and the Connect prompt is friendlier than an error alert.
     public enum StepsAccess: Equatable, Sendable {
+        /// Not probed yet: the load's own probe is still in flight.
         case unknown
         case granted
         case denied
+        /// Asked, and Health's store could not be opened - the device was locked -
+        /// so the answer is neither granted nor denied. Draws like a load still in
+        /// flight rather than the prompt, which would send someone to fix a
+        /// permission that may well be on, and the next return to the foreground
+        /// reloads the screen.
+        ///
+        /// Apart from `unknown` because the two differ in what a return should do:
+        /// an `unknown` screen already has a probe on its way, and an `unavailable`
+        /// one has nothing coming until something asks again.
+        case unavailable
     }
 
     // MARK: Action
@@ -141,15 +153,17 @@ public struct StatsFeature {
         /// Re-probe steps access after the app returns to the foreground: the sheet
         /// loaded once, and its Connect prompt sends the user to the Health app and
         /// straight back to it. Cheap by construction - it asks only while the prompt
-        /// is showing, and reloads only when the answer has changed.
+        /// is showing, and reloads only when the answer has changed. A screen whose
+        /// load found Health's store locked reloads outright.
         case refreshStepsAccess
-        case stepsAccessRefreshed(Bool)
-        /// The `.onLoad` fetches again, without the screen announcement. Reached only
-        /// from a denied → readable flip: every steps-backed card loaded zeros over
-        /// the denied read, so re-fetching the weekly chart alone would leave the
-        /// premium cards showing them.
+        case stepsAccessRefreshed(StepsReadAccess)
+        /// The `.onLoad` fetches again, without the screen announcement. Reached from a
+        /// denied → readable flip, and from a return to a screen whose load found
+        /// Health's store locked: either way every steps-backed card loaded nothing
+        /// usable, so re-fetching the weekly chart alone would leave the premium
+        /// cards showing it.
         case reload
-        case stepsAuthChecked(Bool)
+        case stepsAuthChecked(StepsReadAccess)
         case loadStepsCompleted(Result<[DayCount], Error>)
         case loadWaterCompleted(Result<[DayCount], Error>)
         case loadMonthlyStepsCompleted(Result<[MonthAverage], Error>)
@@ -233,8 +247,7 @@ public struct StatsFeature {
 
                 var effects: [Effect<Action>] = [
                     .run { [healthKitService] send in
-                        let stepsReadable = await healthKitService.hasReadableSteps()
-                        await send(.stepsAuthChecked(stepsReadable))
+                        await send(.stepsAuthChecked(healthKitService.stepsReadAccess()))
                     },
                     .run { [hydrationRepository, windowStart, windowEnd] send in
                         await send(.loadWaterCompleted(Result {
@@ -277,36 +290,55 @@ public struct StatsFeature {
                 return .merge(effects)
 
             case .refreshStepsAccess:
-                // Only while the prompt is up: a granted screen has nothing to gain,
-                // and an unknown one has its launch probe still in flight.
-                guard state.stepsAccess == .denied else { return .none }
-                return .run { [healthKitService] send in
-                    let stepsReadable = await healthKitService.hasReadableSteps()
-                    await send(.stepsAccessRefreshed(stepsReadable))
+                switch state.stepsAccess {
+                case .denied:
+                    // The prompt is up, so the user may just have fixed it in Health.
+                    return .run { [healthKitService] send in
+                        await send(.stepsAccessRefreshed(healthKitService.stepsReadAccess()))
+                    }
+                case .unavailable:
+                    // The load found Health's store locked, so nothing on the steps side
+                    // holds an answer - the premium cards' reads failed against the same
+                    // locked store - and the whole load is what has to run again, not
+                    // just the probe.
+                    return .send(.reload)
+                case .unknown, .granted:
+                    // A granted screen has nothing to gain, and an unknown one has its
+                    // launch probe still in flight.
+                    return .none
                 }
 
-            case let .stepsAccessRefreshed(stepsReadable):
+            case let .stepsAccessRefreshed(stepsAccess):
                 // Still unreadable is the common answer - the user opened Health and
-                // changed nothing - and it costs one read rather than a reload.
-                guard stepsReadable, state.stepsAccess == .denied else { return .none }
+                // changed nothing - and it costs one read rather than a reload. A locked
+                // store answers nothing, so the prompt keeps the denial it last had.
+                guard stepsAccess == .readable, state.stepsAccess == .denied else { return .none }
                 return .send(.reload)
 
-            case let .stepsAuthChecked(stepsReadable):
-                // `stepsReadable` is `HealthKitService.hasReadableSteps()` — a
+            case let .stepsAuthChecked(stepsAccess):
+                // `stepsAccess` is `HealthKitService.stepsReadAccess()` - a
                 // real steps read, NOT the dietaryWater write proxy. The card
                 // must reflect steps access specifically: a user can grant
                 // water-write while denying steps-read (independent toggles in
                 // Health), so the write permission can't stand in for it.
-                guard stepsReadable else {
+                switch stepsAccess {
+                case .readable:
+                    state.stepsAccess = .granted
+                    return .run { [healthKitService, from = state.windowStart, to = state.windowEnd] send in
+                        await send(.loadStepsCompleted(Result {
+                            try await healthKitService.dailySteps(from: from, to: to)
+                        }))
+                    }
+                case .notReadable:
                     state.stepsAccess = .denied
                     state.isLoadingSteps = false
                     return .none
-                }
-                state.stepsAccess = .granted
-                return .run { [healthKitService, from = state.windowStart, to = state.windowEnd] send in
-                    await send(.loadStepsCompleted(Result {
-                        try await healthKitService.dailySteps(from: from, to: to)
-                    }))
+                case .unknown:
+                    // Health's store was locked, so the read answered nothing. The steps
+                    // half keeps its loading state rather than the prompt, and the next
+                    // return to the foreground reloads it.
+                    state.stepsAccess = .unavailable
+                    return .none
                 }
 
             case .loadStepsCompleted(.success(let counts)):
@@ -314,7 +346,14 @@ public struct StatsFeature {
                 state.dailySteps = counts
                 return .none
 
-            case .loadStepsCompleted(.failure):
+            case let .loadStepsCompleted(.failure(error)):
+                // A read that failed because the store locked between the probe and
+                // this fetch is the same open question as a locked probe, not a
+                // denial, so it waits the same way.
+                guard StepsReadAccess(readFailure: error) != .unknown else {
+                    state.stepsAccess = .unavailable
+                    return .none
+                }
                 // Silent fallback. A failed read looks like no access from
                 // the user's POV — the Connect prompt is the friendlier
                 // surface than an error alert. Water-side failures get the
@@ -1353,7 +1392,9 @@ struct StatsScreenContent: View {
         switch store.stepsAccess {
         case .denied:
             stepsConnectPrompt
-        case .unknown, .granted:
+        // `.unavailable` keeps `isLoadingSteps` set, so it draws as a load still in
+        // flight: neither a chart it has no data for nor a prompt it has no reason for.
+        case .unknown, .unavailable, .granted:
             StatChartSection(
                 title: "Stats.Steps.Title",
                 summary: Self.weeklySummary(store.dailySteps),

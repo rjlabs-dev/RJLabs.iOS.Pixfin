@@ -44,6 +44,46 @@ public enum HealthAuthorizationRequestStatus: Sendable, Hashable {
     case unknown
 }
 
+/// What a steps read says about Pixfin's access - with "Health could not be read at all"
+/// kept apart from "no access".
+///
+/// Apple hides read-authorization status for a read-only type, so the only positive signal
+/// is a read that returns steps, and a read that returns nothing looks exactly like a denial.
+/// That much is unavoidable. What is avoidable is folding a read that *failed to open the
+/// store* in with them: HealthKit's store is encrypted while the device is locked, and a read
+/// made then fails with `errorDatabaseInaccessible` whatever the permission is.
+///
+/// A background launch is where that bites. HealthKit's own delivery does not relaunch an app
+/// while the device is locked, but a message from the watch can - the likely route - and a
+/// probe made from a launch like that used to report `granted: false` for users whose access
+/// was fine: 48 of 421 background probes over 30 days, on 12 devices that all read `true` at
+/// other times. It also left the step observer unarmed for the rest of that process, and put
+/// the connect prompt in front of people who then tapped it with Steps already on.
+public enum StepsReadAccess: Sendable, Hashable {
+    /// A read returned steps.
+    case readable
+    /// A read returned no steps, or failed for a reason that says nothing better than a denial
+    /// would. The two cannot be told apart, which is Apple's privacy design rather than a gap.
+    case notReadable
+    /// The store could not be opened, so the read answered nothing either way. Callers keep the
+    /// answer they last had and ask again once the device is unlocked.
+    case unknown
+
+    /// Classifies a steps read that threw.
+    ///
+    /// Only `errorDatabaseInaccessible` is unknown. `errorNoData`,
+    /// `errorAuthorizationNotDetermined` and every other failure keep the meaning they always
+    /// had, because a denied read is indistinguishable from an empty one and widening this
+    /// would turn real denials into a question nobody ever answers.
+    public init(readFailure error: any Error) {
+        if let error = error as? HKError, error.code == .errorDatabaseInaccessible {
+            self = .unknown
+        } else {
+            self = .notReadable
+        }
+    }
+}
+
 public protocol HealthKitService: Sendable {
 
     /// Requests authorization for the v1.0 read/write set (steps read, water
@@ -61,8 +101,13 @@ public protocol HealthKitService: Sendable {
 
     /// Whether the user has granted *write* access to dietaryWater. (Steps-read
     /// authorization isn't surfaced — Apple hides readable status for read-only
-    /// types; `hasReadableSteps()` is the functional steps signal instead.)
+    /// types; `stepsReadAccess()` is the functional steps signal instead.)
     func isWaterWriteAuthorized() async -> Bool
+
+    /// Whether steps can be read right now, told apart from "Health's store could not be
+    /// opened". A requirement with a default below, so the live service and most stubs derive
+    /// it from `cumulativeSteps` while a test can answer it directly.
+    func stepsReadAccess() async -> StepsReadAccess
 
     /// Cumulative step count from `startDate` to now. Returns 0 if HealthKit
     /// is unavailable on this device (iPad without paired iPhone) or if the
@@ -116,20 +161,33 @@ public extension HealthKitService {
         .shouldRequest
     }
 
-    /// Whether Pixfin can actually *read* steps from Health — the signal both
-    /// the Settings "Steps" status line and the Stats steps card gate on. Apple
-    /// doesn't expose read-authorization status for a read-only type (privacy),
-    /// so the only positive signal is a successful read: any steps in a recent
-    /// window prove access. dietaryWater *write* permission is deliberately NOT
-    /// consulted — it's an independent toggle that says nothing about steps-read
-    /// (a user can grant water-write while denying steps-read, and vice versa).
-    func hasReadableSteps() async -> Bool {
+    /// Whether Pixfin can actually *read* steps from Health - the signal HealthSync, the
+    /// Settings "Steps" status line and the Stats steps cards gate on. Apple doesn't expose
+    /// read-authorization status for a read-only type (privacy), so the only positive signal
+    /// is a successful read: any steps in a recent window prove access. dietaryWater *write*
+    /// permission is deliberately NOT consulted - it's an independent toggle that says nothing
+    /// about steps-read (a user can grant water-write while denying steps-read, and vice versa).
+    ///
+    /// A read that could not open the store is `.unknown` rather than `.notReadable`; see
+    /// `StepsReadAccess(readFailure:)` for why only that one failure is.
+    func stepsReadAccess() async -> StepsReadAccess {
         // Probe a recent window, not all of history: a `.distantPast` sum scans
         // every step sample ever recorded (seconds on a long history), while
         // any steps in the last 60 days prove read access just as well.
         let since = Date(timeIntervalSinceNow: -60 * 24 * 60 * 60)
-        let steps = (try? await cumulativeSteps(since: since)) ?? 0
-        return steps > 0
+        do {
+            return try await cumulativeSteps(since: since) > 0 ? .readable : .notReadable
+        } catch {
+            return StepsReadAccess(readFailure: error)
+        }
+    }
+
+    /// `stepsReadAccess()` collapsed to a Bool, for a caller that only ever runs with the app on
+    /// screen - where the device is unlocked, so the store opens and `.unknown` does not arise.
+    /// Onboarding is that caller. Anything that can run from a background launch asks the
+    /// three-valued question instead, because there the store may well be locked.
+    func hasReadableSteps() async -> Bool {
+        await stepsReadAccess() == .readable
     }
 }
 
@@ -426,9 +484,9 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     }
 
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
-        // Respect the UI-test deny flag for steps too, so `hasReadableSteps()`
-        // reads false and the denied-steps UI surfaces — mirrors the dietaryWater
-        // write side in `isWaterWriteAuthorized()`.
+        // Respect the UI-test deny flag for steps too, so `stepsReadAccess()`
+        // reads `.notReadable` and the denied-steps UI surfaces - mirrors the
+        // dietaryWater write side in `isWaterWriteAuthorized()`.
         guard !UserDefaults.standard.bool(forKey: "uitest-deny-permissions") else { return 0 }
         return Self.steps.withLock { $0 }
     }
@@ -506,11 +564,11 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         // observer at the new `startedAt`.
         //
         // The store is still filled for that shot, and the two reads disagreeing is the point.
-        // `hasReadableSteps()` is `cumulativeSteps > 0`, so a zero store would raise the "Pixfin
-        // isn't getting your steps" notice under the bar - the seed needs a positive total for the
-        // probe and a zero delta for the tank, and those are different methods. Every other seed
-        // constructs its tank up front and wants the total re-derived here, so only this one shot
-        // is excepted.
+        // `stepsReadAccess()` is readable only when `cumulativeSteps > 0`, so a zero store would
+        // raise the "Pixfin isn't getting your steps" notice under the bar - the seed needs a
+        // positive total for the probe and a zero delta for the tank, and those are different
+        // methods. Every other seed constructs its tank up front and wants the total re-derived
+        // here, so only this one shot is excepted.
         //
         // Read by raw key because `AppDependencies` can't import `SharedUI` - keep the strings in
         // step with `UITestLaunchValue.videoShot` and `VideoShot.newTank`.

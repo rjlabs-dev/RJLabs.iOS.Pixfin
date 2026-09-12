@@ -23,6 +23,9 @@ public struct InertHealthKitService: HealthKitService {
     public func isWaterWriteAuthorized() async -> Bool {
         await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
     }
+    public func stepsReadAccess() async -> StepsReadAccess {
+        await withCheckedContinuation { (_: CheckedContinuation<StepsReadAccess, Never>) in }
+    }
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
         try await withCheckedThrowingContinuation { (_: CheckedContinuation<Int, Error>) in }
     }
@@ -270,4 +273,11 @@ public struct InertApplicationStateService: ApplicationStateService {
     public func isBackground() async -> Bool {
         await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
     }
+}
+
+public struct InertProtectedDataService: ProtectedDataService {
+    public init() {}
+    // Never yields and never finishes: the device is never unlocked, so a reducer waiting on
+    // it stays waiting rather than re-probing mid-render.
+    public func becameAvailable() -> AsyncStream<Void> { AsyncStream { _ in } }
 }

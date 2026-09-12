@@ -208,6 +208,12 @@ public struct OnboardingFeature {
                 // who just enabled notifications in iOS Settings sees the screen update on
                 // return. Steps use the readable-steps probe (Apple hides read-auth status);
                 // notifications use the three-valued authorization status.
+                //
+                // The steps probe stays a Bool here, unlike HealthSync's, Settings' and Stats'.
+                // Those can read while the device is locked, where Health's store cannot be
+                // opened and a failed read means nothing. This one serves a tour someone is
+                // looking at, so the device is unlocked, and if a tour's view ever did load
+                // out of sight, the re-read on its first activation replaces the answer.
                 return .run { [healthKitService, notificationsService] send in
                     async let stepsReadableTask = healthKitService.hasReadableSteps()
                     async let healthRequestStatusTask = healthKitService.requestStatusForAuthorization()

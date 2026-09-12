@@ -58,15 +58,44 @@ public struct AppFeature {
         /// everyone. The flag is what pairs the right guard with the right moment.
         var restoredTankThisLaunch = false
         /// Guards `onLoad` to a single run per process. Both the app delegate's
-        /// `.launch` (arms coordination on a UI-less background relaunch) and the
-        /// view's `.onLoad` (foreground / post-onboarding) funnel through
-        /// `onLoad`; this collapses the foreground double-call to one run.
+        /// `.launch` (which runs on every launch, including one that connects no
+        /// scene at all) and the view's `.onLoad` (whenever the app screen's view
+        /// loads, post-onboarding included) funnel through `onLoad`; this collapses
+        /// the two into one run.
         var didRunLaunch = false
-        /// Whether the scene is active. Only a *return* to the foreground re-probes
-        /// permission state (`.foregroundChanged`), so this remembers that the app was
-        /// away: the launch's own inactive → active hop arrives with it already true
-        /// and is deliberately not a return, since `.onLoad` has just run the probe.
-        var isForeground = true
+        /// Whether the scene has been active at least once since this state was
+        /// created - once per process in practice, since the state is rebuilt only
+        /// when onboarding hands over to the app, which happens in the foreground.
+        ///
+        /// This, and not the app screen loading, is what says someone is looking.
+        /// A HealthKit step delivery or a message from the watch relaunches a
+        /// terminated app in the background, and SwiftUI connects the scene and
+        /// loads the views anyway, so a view's load fires with nobody there. The
+        /// What's New decision waits on this, and so does the widget-adoption query.
+        var hasBeenActive = false
+        /// The scene has been in the background since it was last active, which is
+        /// what makes the next activation a *return* - from the Health app or iOS
+        /// Settings, or the first open of a process launched in the background -
+        /// and so the moment to re-probe permission state.
+        ///
+        /// Kept as the phase itself rather than inferred from an active/inactive
+        /// Bool. That Bool could not tell a launch activating (inactive → active,
+        /// which must not re-probe, since the launch probe has just run) from a
+        /// process launched out of sight (background → active, which must), and it
+        /// relied on SwiftUI delivering an intermediate `.inactive` on the way to
+        /// `.active` - a transition it is free to coalesce, which would have left
+        /// the first real open of a background launch looking like no return at
+        /// all. A Control Center pull-down only ever reaches `.inactive`, so it
+        /// re-probes nothing either.
+        var backgroundedSinceActive = false
+        /// The app screen's view has loaded - which is not the same as anyone
+        /// seeing it; see `hasBeenActive`.
+        var appScreenLoaded = false
+        /// The What's New decision has been taken this process, whichever way it
+        /// went. The recorded version would stop a second presentation on its own;
+        /// this makes the decision a single step rather than a check repeated on
+        /// every activation.
+        var whatsNewDecided = false
         /// The newest changelog version the reader has been shown. Read here to
         /// decide whether an update earned the auto-presented sheet, and written
         /// when it does; Settings owns the other half (its row badge, and the
@@ -87,37 +116,58 @@ public struct AppFeature {
         }
     }
 
+    /// The scene's phase, as `AppView` observes it. A local mirror of SwiftUI's rather than that
+    /// type itself, so the action stays `Sendable` and a test can say `.background` without a
+    /// SwiftUI scene.
+    public enum ScenePhase: Equatable, Sendable {
+        case active
+        case inactive
+        case background
+
+        init(_ phase: SwiftUI.ScenePhase) {
+            switch phase {
+            case .active:     self = .active
+            case .background: self = .background
+            // `.inactive`, and any phase a later SDK adds: neither on screen nor
+            // known to be away, which is the one reading that triggers nothing.
+            default:          self = .inactive
+            }
+        }
+    }
+
     public enum Action: BindableAction {
         case binding(BindingAction<State>)
         case onLoad
-        /// The app's UI actually appeared, as opposed to the process merely
-        /// starting. Sent by `AppView` and forwarded straight to `.onLoad`.
+        /// The app screen's view loaded, as opposed to the process merely
+        /// starting. Sent by `AppView` alongside `.onLoad`.
         ///
         /// Distinct from `.onLoad` because that one is also dispatched by the
-        /// app delegate, which runs on a **UI-less HealthKit background
-        /// relaunch** of a terminated app. Auto-presenting there would set a
-        /// flag nobody can see and record the changelog as read against it, so
-        /// the update would be silently spent - the one failure mode a
-        /// once-per-update prompt cannot afford.
-        ///
-        /// Sent alongside `.onLoad` rather than forwarding to it: this branch is
-        /// a pure decision with no fan-out, and keeping it that way is what lets
-        /// it be tested without standing up every launch dependency.
+        /// app delegate, which runs on every launch, including one that connects
+        /// no scene at all. But a view loading is not someone looking at it
+        /// either: a background relaunch connects the scene and loads this view
+        /// with nobody there. So the What's New decision needs this AND an
+        /// activation, in either order (`hasBeenActive`). Deciding on the load
+        /// alone would set a flag nobody can see and record the changelog as read
+        /// against it, and the first launch after an update is often exactly such
+        /// a relaunch - in a sample of 48 background launches, 38 were followed by
+        /// another without the app ever being opened - so most people would never
+        /// have seen the sheet the update was meant to show them.
         case appScreenAppeared
         /// The changelog sheet opened by itself, carrying the version it was
         /// opened *from*.
         ///
-        /// A follow-up action rather than analytics read off `.appScreenAppeared`,
-        /// because the analytics closure runs before the base reducer: at that
-        /// point the decision has not been taken and the recorded version has
-        /// not moved, so nothing there can say whether a sheet appeared. Same
-        /// reason `screenReappeared` exists on `SettingsFeature`.
+        /// A follow-up action rather than analytics read off the action that
+        /// took the decision - `.appScreenAppeared` or an activation - because
+        /// the analytics closure runs before the base reducer: at that point the
+        /// decision has not been taken and the recorded version has not moved,
+        /// so nothing there can say whether a sheet appeared. Same reason
+        /// `screenReappeared` exists on `SettingsFeature`.
         case whatsNewAutoPresented(from: String)
-        /// The scene entered / left the foreground (`scenePhase == .active`), observed
-        /// by the root view. App-level rather than per tab because the readers of
-        /// permission state live on different tabs, and a tab that is not selected
-        /// cannot be relied on to observe the phase for itself.
-        case foregroundChanged(Bool)
+        /// The scene's phase changed, observed by the root view - including the phase it
+        /// appeared in. App-level rather than per tab because the readers of permission
+        /// state live on different tabs, and a tab that is not selected cannot be relied
+        /// on to observe the phase for itself.
+        case scenePhaseChanged(ScenePhase)
         /// A tab became the visible one, so the screen it shows must announce itself again.
         ///
         /// Sent rather than derived, because the analytics closure runs *before* the base
@@ -151,6 +201,35 @@ public struct AppFeature {
     // trusting a possibly-empty array.
     @Dependency(\.variantRepository)   var variantRepository
 
+    /// Takes the once-per-process What's New decision, if both halves of it are in: the app
+    /// screen has loaded, and the scene has been active. They arrive in either order - a
+    /// normal launch usually activates first, a background relaunch loads its screen hours
+    /// before anyone opens it - so both call sites ask, and whichever comes second decides.
+    ///
+    /// A process that loads out of sight and is never opened decides nothing and records
+    /// nothing, which is the point: recording is what spends the update.
+    private static func decideWhatsNew(state: inout State) -> Effect<Action> {
+        guard state.appScreenLoaded, state.hasBeenActive, !state.whatsNewDecided else {
+            return .none
+        }
+        state.whatsNewDecided = true
+
+        // A hotfix earns the Settings badge, not an interruption, so this asks the
+        // stricter question than the badge does. And a suppressed hotfix deliberately
+        // does NOT record: leaving the version alone is what lets its entry keep
+        // badging, and what makes the next feature release present *both* of them.
+        guard Changelog.hasUnseenFeatureRelease(since: state.lastSeenChangelogVersion) else {
+            return .none
+        }
+
+        // Snapshot, then record - the order the marker depends on.
+        let openedFrom = state.lastSeenChangelogVersion
+        state.whatsNewSeenUpTo = openedFrom
+        state.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
+        state.whatsNewPresented = true
+        return .send(.whatsNewAutoPresented(from: openedFrom))
+    }
+
     public var body: some ReducerOf<Self> {
         BindingReducer()
         Scope(\.tank, action: \.tank, TankNavigationStackFeature.init)
@@ -163,21 +242,8 @@ public struct AppFeature {
             switch action {
 
             case .appScreenAppeared:
-                // A hotfix earns the Settings badge, not an interruption, so
-                // this asks the stricter question than the badge does. And a
-                // suppressed hotfix deliberately does NOT record: leaving the
-                // version alone is what lets its entry keep badging, and what
-                // makes the next feature release present *both* of them.
-                guard Changelog.hasUnseenFeatureRelease(
-                    since: state.lastSeenChangelogVersion
-                ) else { return .none }
-
-                // Snapshot, then record - the order the marker depends on.
-                let openedFrom = state.lastSeenChangelogVersion
-                state.whatsNewSeenUpTo = openedFrom
-                state.$lastSeenChangelogVersion.withLock { $0 = Changelog.latestVersion }
-                state.whatsNewPresented = true
-                return .send(.whatsNewAutoPresented(from: openedFrom))
+                state.appScreenLoaded = true
+                return Self.decideWhatsNew(state: &state)
 
             case .whatsNewAutoPresented:
                 // Reported, not acted on - see the analytics closure.
@@ -185,19 +251,20 @@ public struct AppFeature {
 
             case .onLoad:
                 // Idempotent: launch coordination runs once per process. The app
-                // delegate's `.launch` arms it on every launch (including a
-                // UI-less HealthKit background relaunch); the view's `.onLoad`
-                // arms it on foreground / post-onboarding. The guard collapses
-                // the foreground double-call to a single run.
+                // delegate's `.launch` arms it on every launch - background ones
+                // included, and one that connects no scene at all - and the view's
+                // `.onLoad` arms it when the app screen loads, which is the path
+                // after onboarding. The guard collapses the two into a single run.
+                //
+                // Nothing here may assume anyone is looking; see `hasBeenActive`.
+                // The widget-adoption query used to run here, and a launch nobody
+                // opened reported it all the same - it moved to the first activation.
                 guard !state.didRunLaunch else { return .none }
                 state.didRunLaunch = true
                 return .merge(
                     .send(.healthSync(.start)),
                     .send(.watchSync(.start)),
                     .send(.cloudSync(.start)),
-                    .run { [widgetInfoService] send in
-                        await send(.widgetConfigsLoaded(widgetInfoService.installedFamilies()))
-                    },
                     // Notification taps, for the lifetime of the process. The
                     // stream is created and buffered at type-load rather than
                     // here, because a tap is frequently what launched the app —
@@ -234,24 +301,62 @@ public struct AppFeature {
                     }
                 )
 
-            // Coming back from the Health app (or iOS Settings) is the only way a
-            // permission changes while the process is alive, and nothing in the
-            // system tells the app when it happens - so the return is the moment to
-            // ask again. HealthSync re-probes steps access, which re-arms the step
-            // observer and, through `healthAccessChanged`, takes down the tank's
-            // connect prompt; Settings re-reads its three status rows, which cover
-            // water-write and notifications as well. Edge-triggered on the
-            // transition rather than on every activation, so the launch's own
-            // inactive → active hop does not double the launch probe. A presented
-            // Stats sheet is the tank's to refresh, off its own foreground signal.
-            case let .foregroundChanged(isForeground):
-                let returned = isForeground && !state.isForeground
-                state.isForeground = isForeground
-                guard returned else { return .none }
-                return .merge(
-                    .send(.healthSync(.refreshAccess)),
-                    .send(.settings(.refreshStatus))
-                )
+            case let .scenePhaseChanged(phase):
+                switch phase {
+                case .inactive:
+                    // A launch on its way to active, or Control Center over the app.
+                    // Neither leaves the app, so neither is a return.
+                    return .none
+
+                case .background:
+                    state.backgroundedSinceActive = true
+                    return .none
+
+                case .active:
+                    let returned = state.backgroundedSinceActive
+                    let isFirstActivation = !state.hasBeenActive
+                    state.backgroundedSinceActive = false
+                    state.hasBeenActive = true
+
+                    // Coming back from the Health app (or iOS Settings) is the only way
+                    // a permission changes while the process is alive, and nothing in
+                    // the system tells the app when it happens - so the return is the
+                    // moment to ask again. HealthSync re-probes steps access, which
+                    // re-arms the step observer and, through `healthAccessChanged`,
+                    // takes down the tank's connect prompt; Settings re-reads its three
+                    // status rows, which cover water-write and notifications as well.
+                    //
+                    // The first open of a process launched in the background is a
+                    // return too, and the one that needs it most: its launch probe ran
+                    // with nobody looking, sometimes on a locked device whose Health store
+                    // could not be read. A normal launch never reaches the background,
+                    // so its own inactive → active hop does not double the launch probe.
+                    // A presented Stats sheet is the tank's to refresh, off its own
+                    // foreground signal.
+                    let reprobe: Effect<Action> = returned
+                        ? .merge(
+                            .send(.healthSync(.refreshAccess)),
+                            .send(.settings(.refreshStatus))
+                        )
+                        : .none
+                    guard isFirstActivation else { return reprobe }
+
+                    // Once per process, now that someone is looking. Sequenced ahead of
+                    // the merge: it takes `&state`, which the merge must not overlap.
+                    let whatsNew = Self.decideWhatsNew(state: &state)
+                    return .merge(
+                        reprobe,
+                        whatsNew,
+                        // Widget adoption, asked at the first activation rather than at
+                        // launch. Asked at launch, a background relaunch nobody opened
+                        // reported it all the same: 238 of a fortnight's 299
+                        // `widget_active` came from exactly those. It also keeps the
+                        // WidgetCenter call out of a launch that may never be looked at.
+                        .run { [widgetInfoService] send in
+                            await send(.widgetConfigsLoaded(widgetInfoService.installedFamilies()))
+                        }
+                    )
+                }
 
             // Switching tabs reveals a screen, and nothing else announces it.
             //
@@ -300,8 +405,9 @@ public struct AppFeature {
                 case .settings: return .send(.settings(.tabReappeared))
                 }
 
-            // Widget adoption: families fetched once on launch; the `.analytics`
-            // modifier records `widget_active` from the result.
+            // Widget adoption: families fetched once per process, at the first
+            // activation; the `.analytics` modifier records `widget_active` from the
+            // result.
             case .widgetConfigsLoaded:
                 return .none
 
@@ -569,9 +675,10 @@ public struct AppView: View {
 
     @Bindable var store: StoreOf<AppFeature>
 
-    /// Forwarded as `.foregroundChanged` so a return from the Health app (or iOS
-    /// Settings) re-probes permission state - the root is the one view that is
-    /// always on screen, whichever tab the user left from.
+    /// Forwarded as `.scenePhaseChanged` so a return from the Health app (or iOS
+    /// Settings) re-probes permission state, and so the reducer can tell a view that
+    /// loaded in front of someone from one a background relaunch built - the root is the
+    /// one view that is always on screen, whichever tab the user left from.
     @Environment(\.scenePhase) private var scenePhase
 
     public init(store: StoreOf<AppFeature>) {
@@ -638,14 +745,20 @@ public struct AppView: View {
                     }
             }
         }
-        .onChange(of: scenePhase) { _, phase in
-            store.send(.foregroundChanged(phase == .active))
+        // `initial: true`, so the phase the view appears in is delivered too. Without it a
+        // view built by a background relaunch reported nothing until the phase next
+        // changed, so the reducer could not tell that load from one somebody saw, and the
+        // first real open re-probed only if SwiftUI happened to deliver an `.inactive` on
+        // the way to `.active`.
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            store.send(.scenePhaseChanged(AppFeature.ScenePhase(phase)))
         }
         .onLoad {
             store.send(.onLoad)
-            // Separate from `.onLoad`, which the app delegate also dispatches on
-            // a UI-less background relaunch. Only this one means a screen exists
-            // to present the changelog on.
+            // Separate from `.onLoad`, which the app delegate also dispatches, even for
+            // a launch that connects no scene. This one means the app screen exists; the
+            // reducer still waits for an activation before presenting anything on it,
+            // because a background relaunch loads this view with nobody looking.
             store.send(.appScreenAppeared)
         }
     }

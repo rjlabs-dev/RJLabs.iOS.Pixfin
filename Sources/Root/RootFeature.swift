@@ -59,12 +59,15 @@ public struct RootFeature {
             switch action {
             case .launch:
                 // Arm launch-time coordination (HealthKit step observer, watch +
-                // cloud sync, widget configs, entitlement reconcile) at process
-                // start — dispatched by the app delegate so it runs even on a
-                // UI-less HealthKit background relaunch, where no SwiftUI scene
-                // mounts to drive it. No-op during onboarding; once that finishes
-                // and the app screen mounts, the app screen's own view `.onLoad`
-                // arms coordination (the idempotent guard dedupes the two paths).
+                // cloud sync, entitlement reconcile) at process start - dispatched by
+                // the app delegate so it runs on every launch without depending on a
+                // view. A background relaunch usually does connect the scene and
+                // build the views, with nobody looking, but not always, and a launch
+                // that connects no scene must still arm the observer. Nothing armed
+                // here may assume the user is looking; `AppFeature` waits for an
+                // activation before anything that does. No-op during onboarding; once
+                // that finishes and the app screen mounts, the app screen's own view
+                // `.onLoad` arms coordination (the idempotent guard dedupes the two).
                 guard case .app = state.screen else { return .none }
                 return .send(.screen(.app(.onLoad)))
 

@@ -3,6 +3,8 @@ import AppDependencies
 import AppTesting
 import ComposableArchitecture
 import Foundation
+// For `HKError`: the locked-device cases throw the real error a read fails with there.
+import HealthKit
 import Models
 import Paywall
 import SharedUI
@@ -55,7 +57,7 @@ struct StatsFeatureTests {
             $0.isLoadingSteps = true
             $0.isLoadingWater = true
         }
-        await store.receive(\.stepsAuthChecked, true) {
+        await store.receive(\.stepsAuthChecked, .readable) {
             $0.stepsAccess = .granted
         }
         await store.receive(\.loadWaterCompleted.success) {
@@ -112,7 +114,7 @@ struct StatsFeatureTests {
             $0.isLoadingSteps = true
             $0.isLoadingWater = true
         }
-        await store.receive(\.stepsAuthChecked, true) {
+        await store.receive(\.stepsAuthChecked, .readable) {
             $0.stepsAccess = .granted
         }
         await store.receive(\.loadWaterCompleted.success) {
@@ -152,7 +154,7 @@ struct StatsFeatureTests {
             $0.date.now = Self.fixedNow
             $0.healthKitService = StubHealthKitService(
                 // The reported bug: water-write ON but steps NOT readable
-                // (lifetimeSteps 0). Stats gates on hasReadableSteps(), not the
+                // (lifetimeSteps 0). Stats gates on stepsReadAccess(), not the
                 // write proxy, so the steps card shows the Connect prompt and
                 // dailyStepsResult is never reached.
                 isAuthorizedResult: true,
@@ -171,7 +173,7 @@ struct StatsFeatureTests {
             $0.isLoadingSteps = true
             $0.isLoadingWater = true
         }
-        await store.receive(\.stepsAuthChecked, false) {
+        await store.receive(\.stepsAuthChecked, .notReadable) {
             $0.stepsAccess = .denied
             $0.isLoadingSteps = false
         }
@@ -183,6 +185,97 @@ struct StatsFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
+            .screen(.stats),
+            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
+        ])
+    }
+
+    // MARK: - onLoad - Health's store locked
+
+    /// A read that could not open Health's store answered nothing about the permission, so the
+    /// steps half must not claim it is off. It keeps its loading state - neither a chart it has
+    /// no data for nor a prompt it has no reason for - and water loads as always.
+    @Test("onLoad on a locked device: no Connect prompt, the steps half keeps waiting")
+    func onLoadWithHealthLockedWaitsInsteadOfPrompting() async {
+        let recorder = RecordingAnalyticsProvider()
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: Self.fixedNow)
+        let waterCounts = [DayCount(day: DayKey(todayStart, calendar: calendar), count: 2)]
+
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 10_000, probeLocked: true)
+            $0.hydrationRepository = StubHydrationRepository(dailyCountsResult: .success(waterCounts))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) {
+            $0.windowStart = calendar.date(byAdding: .day, value: -6, to: todayStart) ?? todayStart
+            $0.windowEnd   = calendar.date(byAdding: .day, value: 1,  to: todayStart) ?? todayStart
+            $0.isLoadingSteps = true
+            $0.isLoadingWater = true
+        }
+        await store.receive(\.stepsAuthChecked, .unknown) {
+            // Not `.denied`, and `isLoadingSteps` stays set: the exhaustive store fails on
+            // either. No weekly fetch follows, since there is no access to fetch with.
+            $0.stepsAccess = .unavailable
+        }
+        await store.receive(\.loadWaterCompleted.success) {
+            $0.isLoadingWater = false
+            $0.dailyWater = waterCounts
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .screen(.stats),
+            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
+        ])
+    }
+
+    /// The store locking between the probe and the fetch is the same open question as a locked
+    /// probe, so it waits the same way instead of falling back to the prompt the way any other
+    /// failed steps read does.
+    @Test("loadStepsCompleted on a locked store: waits rather than falling back to the prompt")
+    func lockedStepsFetchWaitsInsteadOfPrompting() async {
+        let recorder = RecordingAnalyticsProvider()
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: Self.fixedNow)
+        let waterCounts = [DayCount(day: DayKey(todayStart, calendar: calendar), count: 0)]
+
+        let initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 10_000, dailyStepsLocked: true)
+            $0.hydrationRepository = StubHydrationRepository(dailyCountsResult: .success(waterCounts))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) {
+            $0.windowStart = calendar.date(byAdding: .day, value: -6, to: todayStart) ?? todayStart
+            $0.windowEnd   = calendar.date(byAdding: .day, value: 1,  to: todayStart) ?? todayStart
+            $0.isLoadingSteps = true
+            $0.isLoadingWater = true
+        }
+        await store.receive(\.stepsAuthChecked, .readable) {
+            $0.stepsAccess = .granted
+        }
+        await store.receive(\.loadWaterCompleted.success) {
+            $0.isLoadingWater = false
+            $0.dailyWater = waterCounts
+        }
+        await store.receive(\.loadStepsCompleted.failure) {
+            $0.stepsAccess = .unavailable
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
             .screen(.stats),
             .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
         ])
@@ -222,14 +315,14 @@ struct StatsFeatureTests {
         }
 
         await store.send(.refreshStepsAccess)
-        await store.receive(\.stepsAccessRefreshed, true)
+        await store.receive(\.stepsAccessRefreshed, .readable)
         await store.receive(\.reload) {
             $0.windowStart = expectedWindowStart
             $0.windowEnd = expectedWindowEnd
             $0.isLoadingSteps = true
             $0.isLoadingWater = true
         }
-        await store.receive(\.stepsAuthChecked, true) {
+        await store.receive(\.stepsAuthChecked, .readable) {
             $0.stepsAccess = .granted
         }
         await store.receive(\.loadWaterCompleted.success) {
@@ -262,16 +355,90 @@ struct StatsFeatureTests {
         }
 
         await store.send(.refreshStepsAccess)
-        await store.receive(\.stepsAccessRefreshed, false)
+        await store.receive(\.stepsAccessRefreshed, .notReadable)
 
         await store.finish()
         #expect(await recorder.commands == [])
     }
 
-    /// Only the prompt has anything to gain: a granted screen is already right, and an
-    /// unknown one has its launch probe still in flight.
+    /// A locked store answers nothing, so a prompt put up by a real denial stays up - the
+    /// return did not learn that access came back, only that it could not ask.
+    @Test("refreshStepsAccess while denied on a locked device: stays denied, no reload")
+    func refreshWhileDeniedWithHealthLocked() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = StatsFeature.State()
+        initial.stepsAccess = .denied
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 5_000, probeLocked: true)
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshStepsAccess)
+        await store.receive(\.stepsAccessRefreshed, .unknown)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// A screen whose load found the store locked holds no steps answer anywhere - the premium
+    /// cards' reads failed against the same store - so a return runs the whole load again rather
+    /// than only the probe, and this time the answer is real.
+    @Test("refreshStepsAccess while unavailable reloads the screen without re-announcing it")
+    func refreshWhileUnavailableReloads() async {
+        let recorder = RecordingAnalyticsProvider()
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: Self.fixedNow)
+        let stepsCounts = [DayCount(day: DayKey(todayStart, calendar: calendar), count: 5_800)]
+        let waterCounts = [DayCount(day: DayKey(todayStart, calendar: calendar), count: 3)]
+
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        // What a load on a locked store left behind.
+        initial.stepsAccess = .unavailable
+        initial.isLoadingSteps = true
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = StubHealthKitService(
+                lifetimeSteps: 5_000,
+                dailyStepsResult: .success(stepsCounts)
+            )
+            $0.hydrationRepository = StubHydrationRepository(dailyCountsResult: .success(waterCounts))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshStepsAccess)
+        await store.receive(\.reload) {
+            $0.windowStart = calendar.date(byAdding: .day, value: -6, to: todayStart) ?? todayStart
+            $0.windowEnd   = calendar.date(byAdding: .day, value: 1,  to: todayStart) ?? todayStart
+            $0.isLoadingWater = true
+        }
+        await store.receive(\.stepsAuthChecked, .readable) {
+            $0.stepsAccess = .granted
+        }
+        await store.receive(\.loadWaterCompleted.success) {
+            $0.isLoadingWater = false
+            $0.dailyWater = waterCounts
+        }
+        await store.receive(\.loadStepsCompleted.success) {
+            $0.isLoadingSteps = false
+            $0.dailySteps = stepsCounts
+        }
+
+        await store.finish()
+        // No `screen(.stats)` and no `stats_viewed`: the sheet never left the screen.
+        #expect(await recorder.commands == [])
+    }
+
+    /// A granted screen is already right, and an unknown one has its launch probe still in
+    /// flight. (The other two states each have a case of their own above: the prompt re-probes,
+    /// and a load that found the store locked reloads.)
     @Test(
-        "refreshStepsAccess while not denied probes nothing",
+        "refreshStepsAccess while granted or still loading probes nothing",
         arguments: [StatsFeature.StepsAccess.unknown, .granted]
     )
     func refreshWhileNotDeniedIsANoOp(access: StatsFeature.StepsAccess) async {
@@ -325,7 +492,7 @@ struct StatsFeatureTests {
             $0.isLoadingSteps = true
             $0.isLoadingWater = true
         }
-        await store.receive(\.stepsAuthChecked, true) {
+        await store.receive(\.stepsAuthChecked, .readable) {
             $0.stepsAccess = .granted
         }
         await store.receive(\.loadWaterCompleted.success) {
@@ -375,7 +542,7 @@ struct StatsFeatureTests {
             $0.isLoadingSteps = true
             $0.isLoadingWater = true
         }
-        await store.receive(\.stepsAuthChecked, true) {
+        await store.receive(\.stepsAuthChecked, .readable) {
             $0.stepsAccess = .granted
         }
         await store.receive(\.loadWaterCompleted.failure) {
@@ -1329,22 +1496,31 @@ private struct StubHealthKitService: HealthKitService {
     let lifetimeSteps: Int
     let dailyStepsResult: Result<[DayCount], StubError>
     let monthlyAveragesResult: Result<[MonthAverage], StubError>
+    /// The access probe fails the way a read does on a locked device.
+    let probeLocked: Bool
+    /// The weekly steps fetch fails that way - the store locking between probe and fetch.
+    let dailyStepsLocked: Bool
 
     init(
         isAuthorizedResult: Bool = true,
         lifetimeSteps: Int = 0,
         dailyStepsResult: Result<[DayCount], StubError> = .success([]),
-        monthlyAveragesResult: Result<[MonthAverage], StubError> = .success([])
+        monthlyAveragesResult: Result<[MonthAverage], StubError> = .success([]),
+        probeLocked: Bool = false,
+        dailyStepsLocked: Bool = false
     ) {
         self.isAuthorizedResult = isAuthorizedResult
         self.lifetimeSteps = lifetimeSteps
         self.dailyStepsResult = dailyStepsResult
         self.monthlyAveragesResult = monthlyAveragesResult
+        self.probeLocked = probeLocked
+        self.dailyStepsLocked = dailyStepsLocked
     }
 
     func isWaterWriteAuthorized() async -> Bool { isAuthorizedResult }
 
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
+        if dailyStepsLocked { throw HKError(.errorDatabaseInaccessible) }
         switch dailyStepsResult {
         case .success(let counts): return counts
         case .failure(let error): throw error
@@ -1362,7 +1538,11 @@ private struct StubHealthKitService: HealthKitService {
         Issue.record("HealthKitService.requestAuthorization should not be called in Stats tests")
         return false
     }
-    func cumulativeSteps(since startDate: Date) async throws -> Int { lifetimeSteps }
+    // `stepsReadAccess()` (the protocol's default) reads this.
+    func cumulativeSteps(since startDate: Date) async throws -> Int {
+        if probeLocked { throw HKError(.errorDatabaseInaccessible) }
+        return lifetimeSteps
+    }
     func writeWater(on date: Date) async throws {
         Issue.record("HealthKitService.writeWater should not be called in Stats tests")
     }
