@@ -714,8 +714,9 @@ struct StatsFeatureTests {
         // per card and no rate.
         let recordedDismissal = recorded.contains(
             .track(.init(id: .paywallDismissed, properties: [
-                .entryPoint: .string("stats_card"),
-                .card:       .string("personal_bests"),
+                .entryPoint:   .string("stats_card"),
+                .card:         .string("personal_bests"),
+                .presentation: .string("standard"),
             ]))
         )
         #expect(

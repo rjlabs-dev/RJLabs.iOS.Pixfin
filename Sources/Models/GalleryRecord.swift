@@ -110,6 +110,23 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     /// every tank purchase the unlimited gallery a subscription sells.
     public var everCarriedMorph: Bool { variantID != nil || !purchasedMorphs.isEmpty }
 
+    /// Whether $0.99 was ever actually spent on a morph here.
+    ///
+    /// **The narrower sibling of `everCarriedMorph`, and the difference is a
+    /// subscriber.** Premium makes every morph free, so applying one sets
+    /// `variantID` and records no purchase at all - which means the wider
+    /// predicate calls a subscriber who never paid a morph buyer. That is right
+    /// for the free-tier cap, which is asking "did somebody commission this
+    /// creature" and should prefer a subscriber's morph too, and wrong for the
+    /// analytics cohort, which exists to ask whether **buyers** subscribe more
+    /// than matched non-buyers. One predicate cannot answer both.
+    ///
+    /// `purchasedMorphs` alone is enough for the buyer question, including the
+    /// case the wider one was widened for: taking a morph back off deliberately
+    /// leaves this map standing, so a payer who changed their mind about the
+    /// colour is still here.
+    public var everPurchasedMorph: Bool { !purchasedMorphs.isEmpty }
+
     public init(
         id: UUID = UUID(),
         tankID: UUID,

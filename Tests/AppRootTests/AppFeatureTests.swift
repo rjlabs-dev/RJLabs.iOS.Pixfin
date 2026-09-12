@@ -12,6 +12,7 @@ import Testing
 // seeded theme step; the HealthKit-access case asserts the tank's prompt flag
 // and the Settings status row. All are internal to their own targets, so
 // without these the tests would pass even if AppFeature stopped forwarding.
+@testable import Gallery
 @testable import MorphOffer
 @testable import Settings
 @testable import Tank
@@ -275,6 +276,50 @@ struct AppFeatureTests {
         #expect(recorded.first == .screen(expected))
         if case let .track(event) = recorded.last { #expect(event.id == Self.viewedID(for: tab)) }
         else { Issue.record("expected a view event after the screen, got \(String(describing: recorded.last))") }
+    }
+
+    /// Returning to a tab mid-flow reveals the pushed screen, not the root - and it owes a
+    /// view event exactly as the root does.
+    ///
+    /// This used to `return .none`, under a comment calling the asymmetry deliberate. The
+    /// screen was announced either way, so `screen: gallery_species_roster` outran
+    /// `gallery_species_roster_viewed` by exactly the tab switches: a device log recorded ten
+    /// of the first against nine of the second, the gap being one return to the tab. It
+    /// stopped being defensible once a *pop* onto a pushed destination re-reported - a reveal
+    /// is a reveal.
+    @Test("returning to a tab mid-flow re-reports the pushed screen, not its root")
+    func returningToATabMidFlowReportsThePushedScreen() async {
+        let recorder = RecordingAnalyticsProvider()
+        let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .tank
+            state.loadedTabs = [.tank, .gallery, .settings]
+            state.gallery.path.append(.speciesRoster(SpeciesRosterFeature.State(
+                species: goldfish,
+                records: []
+            )))
+            Self.seedActiveTank(&state)
+        }
+
+        await store.send(.binding(.set(\.selectedTab, .gallery))) {
+            $0.selectedTab = .gallery
+        }
+        await store.finish()
+
+        let recorded = await recorder.commands
+        #expect(recorded.first == .screen(.gallerySpeciesRoster))
+        #expect(
+            recorded.contains { command in
+                if case let .track(event) = command { return event.id == .gallerySpeciesRosterViewed }
+                return false
+            },
+            "the revealed roster must report itself, or its view event counts fewer visits than its screen does"
+        )
+        // And NOT the root's: the grid is not what came back on screen.
+        #expect(!recorded.contains { command in
+            if case let .track(event) = command { return event.id == .galleryViewed }
+            return false
+        })
     }
 
     /// The first visit to a tab is the one case with two announcers: the tab's root is
@@ -692,6 +737,65 @@ struct AppFeatureTests {
 
         await store.finish()
     }
+
+    // MARK: - Tank to Gallery (a creature was archived)
+
+    /// The Gallery holds its roster as a snapshot taken through `galleryRepository`, so
+    /// something has to invalidate it when a tank archives. Nothing did, and the hook here
+    /// returned `.none` under a comment claiming the Gallery "auto-mirrors" the shared
+    /// slice - it does not. A device log showed `records_count: 0` on every gallery open
+    /// after a tank had demonstrably archived, and the grid was as stale as the count.
+    ///
+    /// Asserted through the *state* the reload seats rather than by watching for the
+    /// action: what matters is that the creature is on the grid, not which action carried
+    /// it there.
+    @Test("a completed tank refreshes the Gallery's roster before the user can reach the tab")
+    func tankCompletionRefreshesTheGalleryRoster() async {
+        let recorder = RecordingAnalyticsProvider()
+        let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
+        let archived = GalleryRecord(
+            tankID: UUID(),
+            tankOrdinal: 1,
+            creatureName: "Goldie",
+            species: goldfish,
+            theme: .freshwater,
+            startedAt: Self.tankStart,
+            completedAt: Self.tankStart.addingTimeInterval(5 * 86_400),
+            daysToComplete: 5,
+            totalSteps: 40_000,
+            totalWaterLogs: 15,
+            seed: 0
+        )
+        let completed = Tank(
+            startedAt: Self.tankStart,
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: goldfish,
+            companionName: "Goldie",
+            completedAt: Self.tankStart.addingTimeInterval(5 * 86_400)
+        )
+        // Stands for the archive Tank has already written: the delegate announces a
+        // completion that has *happened*, so the slice is what the reload will find. Seeded
+        // on the global slice rather than on state because the Gallery reaches it through
+        // the live repository, which is the path being proved.
+        @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
+        $galleryRecords.withLock { $0 = [archived] }
+        defer { $galleryRecords.withLock { $0 = [] } }
+
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .tank
+        }
+        #expect(store.state.gallery.gallery.records.isEmpty, "the grid starts on its stale snapshot")
+
+        await store.send(.tank(.tank(.delegate(.tankCompleted(completed)))))
+        await store.finish()
+
+        #expect(
+            store.state.gallery.gallery.records.contains(archived),
+            "the creature that just archived must be on the grid before the user switches tabs"
+        )
+    }
+
     // MARK: - Gallery to Tank ("use this look")
 
     /// The offer sheet is owned by Tank, not by the encyclopedia that asked for

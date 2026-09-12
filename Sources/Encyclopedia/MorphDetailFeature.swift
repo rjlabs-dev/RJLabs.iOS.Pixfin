@@ -128,6 +128,13 @@ public struct MorphDetailFeature {
     /// pushed-screen convention.
     public enum Action: Sendable {
         case onLoad
+        /// This entry is on screen again because something above it went away.
+        ///
+        /// Sent by the navigation stack, which is the only thing that can see
+        /// which destination a pop or a tab return uncovered. It re-reports the
+        /// view event and deliberately NOT the screen: the stack has already
+        /// announced that.
+        case screenReappeared
         case wearTapped
         case delegate(Delegate)
     }
@@ -145,11 +152,31 @@ public struct MorphDetailFeature {
         case wearRequested(species: Species, variantID: String)
     }
 
+    /// The entry's impression, shared by the first arrival and every reveal so the
+    /// two can never describe a view differently.
+    ///
+    /// `wear_state` is what makes `encyclopedia_wear_morph_tapped` divisible: the
+    /// Wear button exists in exactly one of the four states, so a view that could
+    /// never have converted must not be pooled into the rate. That is also why
+    /// this event has to fire on a reveal - it is the denominator, and one that
+    /// under-counts biases the rate up.
+    static func viewedCommand(state: State) -> AnalyticsCommand {
+        .track(.init(
+            id: .morphDetailViewed,
+            properties: [
+                .speciesId: .string(state.species.id),
+                .theme:     .string(state.species.theme.analyticsName),
+                .variantId: .string(state.variant.id),
+                .wearState: .string(state.wearState.analyticsName),
+            ]
+        ))
+    }
+
     public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
 
-            case .onLoad:
+            case .onLoad, .screenReappeared:
                 return .none
 
             case .wearTapped:
@@ -182,28 +209,38 @@ public struct MorphDetailFeature {
             // however many people read a variety with no tank running - which,
             // between tanks, is most of them.
             case .onLoad:
-                return [
-                    .screen(.morphDetail),
-                    .track(.init(
-                        id: .morphDetailViewed,
-                        properties: [
-                            .speciesId: .string(state.species.id),
-                            .theme:     .string(state.species.theme.analyticsName),
-                            .variantId: .string(state.variant.id),
-                            .wearState: .string(state.wearState.analyticsName),
-                        ]
-                    )),
-                ]
+                return [.screen(.morphDetail), Self.viewedCommand(state: state)]
+
+            // A reveal: a pop or a tab return put this entry back on screen. The
+            // stack announces the screen, so this reports only the impression -
+            // and it has to report one, or `$screen` out-counts
+            // `morph_detail_viewed` and the browse-to-wear rate it is the
+            // denominator for reads high.
+            //
+            // The state is re-read rather than replayed, which is the point of a
+            // shared command: `wear_state` can genuinely differ between two views
+            // of one entry, because a tank can start, finish or change species
+            // while the user is away from the tab.
+            case .screenReappeared:
+                return [Self.viewedCommand(state: state)]
 
             // The browse-to-wear conversion, and the head of a third morph
             // funnel: everything downstream of it carries
             // `morph_entry_point: encyclopedia`, so reading a variety and buying
             // it is separable from the naming step and from the tank button.
+            //
+            // So this head carries it too, and it is constant because nothing
+            // else emits this event. The alternative is a rate whose numerator
+            // names its surface while its denominator does not, computable only
+            // by someone who already knows which feature file emits which
+            // event - the hidden mapping every other property on this funnel
+            // exists to avoid.
             case .wearTapped:
                 guard state.canWear else { return [] }
                 return [.track(.init(
                     id: .encyclopediaWearMorphTapped,
                     properties: [
+                        .morphEntryPoint: .string(MorphOfferEntryPoint.encyclopedia.rawValue),
                         .speciesId: .string(state.species.id),
                         .theme:     .string(state.species.theme.analyticsName),
                         .variantId: .string(state.variant.id),

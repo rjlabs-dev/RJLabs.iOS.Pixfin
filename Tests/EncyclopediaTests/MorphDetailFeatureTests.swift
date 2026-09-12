@@ -157,6 +157,40 @@ struct MorphDetailFeatureTests {
         ])
     }
 
+    /// The reveal half. A pop, a sheet dismissal or a tab return puts this entry back
+    /// on screen, and the stack announces the screen for it - so this reports the
+    /// impression and nothing else.
+    ///
+    /// It matters because `morph_detail_viewed` is the denominator for
+    /// `encyclopedia_wear_morph_tapped`. While this action did not exist, a device log
+    /// showed two `screen(morph_detail)` against one impression, which reads the
+    /// browse-to-wear rate high by however many entries are read across a tab switch.
+    ///
+    /// Every shape again, because the state is re-read rather than replayed: a tank can
+    /// start, finish or change species while the user is away, so the same entry can
+    /// legitimately report a different `wear_state` on the way back.
+    @Test("screenReappeared re-reports the view and announces no screen of its own",
+          arguments: TankShape.allCases)
+    func screenReappearedReportsViewOnly(shape: TankShape) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: Self.tank(for: shape), recorder: recorder)
+
+        await store.send(.screenReappeared)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .morphDetailViewed,
+                properties: [
+                    .speciesId: .string("goldfish"),
+                    .theme:     .string("freshwater"),
+                    .variantId: .string("shubunkin"),
+                    .wearState: .string(shape.expectedWearState),
+                ]
+            )),
+        ])
+    }
+
     // MARK: - The CTA
 
     @Test("wearTapped on a running tank of this species delegates upward and tracks it")
@@ -172,6 +206,12 @@ struct MorphDetailFeatureTests {
             .track(.init(
                 id: .encyclopediaWearMorphTapped,
                 properties: [
+                    // Constant, because nothing else emits this event - and carried
+                    // for exactly that reason. This is the denominator the encyclopedia
+                    // surface's downstream `morph_offer_opened` is read against, and a
+                    // rate whose numerator names its surface while its denominator does
+                    // not is only computable by someone who knows which file emits what.
+                    .morphEntryPoint: .string("encyclopedia"),
                     .speciesId: .string("goldfish"),
                     .theme:     .string("freshwater"),
                     .variantId: .string("shubunkin"),

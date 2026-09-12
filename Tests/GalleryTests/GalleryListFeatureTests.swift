@@ -56,8 +56,9 @@ struct GalleryListFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        // Fires against pre-base state, so every count is still the initial
-        // zero - including `species_collected`, which reads an empty catalog.
+        // The screen on arrival, the counts once the load lands. Reported from `.onLoad` the
+        // counts were the pre-base zeros, which for an empty roster happens to be the right
+        // answer and for everyone else was simply false - see the settled-report test below.
         #expect(recorded == [
             .screen(.gallery),
             .track(.init(
@@ -66,6 +67,54 @@ struct GalleryListFeatureTests {
                     .recordsCount:     .int(0),
                     .speciesCollected: .int(0),
                     .freeCapApplies:   .bool(false),
+                    .isPremium:        .bool(false),
+                ]
+            )),
+        ])
+    }
+
+    /// The reason the report moved off `.onLoad`: that closure runs before the base reducer,
+    /// so it described the roster the *previous* load left behind - zero on a cold open, for
+    /// every user, whatever their gallery held. A device log caught it plainly, with
+    /// `records_count: 0, free_cap_applies: false` two events before a
+    /// `gallery_species_tapped { raised_count: 6 }`. `free_cap_applies` is a conversion
+    /// flag, so it read false for every capped free user on the impression that opens their
+    /// session.
+    @Test("the cold-open report describes the roster that loaded, not the one before it")
+    func coldOpenReportsTheSettledRoster() async {
+        let recorder = RecordingAnalyticsProvider()
+        let goldfish = Self.species("goldfish")
+        let seed = (0..<4).map { Self.record(species: goldfish, index: $0) }
+        let store = TestStore(initialState: GalleryListFeature.State()) {
+            GalleryListFeature()
+        } withDependencies: {
+            $0.galleryRepository = StubGalleryRepository(records: seed)
+            $0.galleryStatsRepository = StubGalleryStatsRepository(stats: Self.stubStats)
+            $0.speciesRepository = BundledSpeciesRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) {
+            $0.isLoading = true
+            $0.catalog = Self.catalog
+        }
+        await store.receive(\.loadResolved) {
+            $0.records = seed.sorted { $0.completedAt > $1.completedAt }
+            $0.stats = Self.stubStats
+            $0.isLoading = false
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .screen(.gallery),
+            .track(.init(
+                id: .galleryViewed,
+                properties: [
+                    .recordsCount:     .int(4),
+                    .speciesCollected: .int(1),
+                    // Four archived creatures on a free tier: the cap is biting, and this is
+                    // the flag that used to say otherwise on every launch.
+                    .freeCapApplies:   .bool(true),
                     .isPremium:        .bool(false),
                 ]
             )),
@@ -103,6 +152,111 @@ struct GalleryListFeatureTests {
         #expect(store.state.collection.speciesCollected == Self.catalog.count)
         #expect(store.state.collection.biomesComplete == SpeciesTheme.allCases.count)
         #expect(store.state.collection.closestSection(unlockedOnly: false) == nil)
+    }
+
+    // MARK: - Refreshing the snapshot
+
+    /// The roster is a snapshot, so something has to invalidate it. Nothing did: a creature
+    /// archived mid-session was missing from the grid, and from every count
+    /// `gallery_viewed` reported, until the app was relaunched.
+    ///
+    /// The seeded record stands for a stale load; the stub returns the creature that was
+    /// archived after it. The assertion is that the refresh seats the newer one.
+    @Test("rosterRefreshRequested reloads the roster, and reports nothing")
+    func rosterRefreshReloadsSilently() async {
+        let recorder = RecordingAnalyticsProvider()
+        let goldfish = Self.species("goldfish")
+        let archived = Self.record(species: goldfish, index: 0)
+        var initial = GalleryListFeature.State()
+        initial.catalog = Self.catalog
+        let store = TestStore(initialState: initial) {
+            GalleryListFeature()
+        } withDependencies: {
+            $0.galleryRepository = StubGalleryRepository(records: [archived])
+            $0.galleryStatsRepository = StubGalleryStatsRepository(stats: Self.stubStats)
+            $0.speciesRepository = UnimplementedSpeciesRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.rosterRefreshRequested)
+        await store.receive(\.loadResolved) {
+            $0.records = [archived]
+            $0.stats = Self.stubStats
+        }
+
+        await store.finish()
+        // Silent: nobody looked at anything, so there is no view to report. Reporting here
+        // would put a `gallery_viewed` against a tab the user is not even on - which is what
+        // `reportsView` on the resolved load exists to say.
+        #expect(await recorder.commands == [])
+    }
+
+    /// `isLoading` deliberately stays down through a refresh: the grid already has a roster
+    /// to draw, so raising it would flash a spinner over content for the length of an
+    /// in-memory read and say nothing the user did not already know.
+    @Test("a refresh never raises the loading flag")
+    func refreshDoesNotFlashLoading() async {
+        var initial = GalleryListFeature.State()
+        initial.catalog = Self.catalog
+        let store = TestStore(initialState: initial) {
+            GalleryListFeature()
+        } withDependencies: {
+            $0.galleryRepository = StubGalleryRepository(records: [])
+            $0.galleryStatsRepository = StubGalleryStatsRepository(stats: Self.stubStats)
+            $0.speciesRepository = UnimplementedSpeciesRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.rosterRefreshRequested)
+        #expect(store.state.isLoading == false)
+        await store.receive(\.loadResolved) {
+            $0.stats = Self.stubStats
+        }
+        await store.finish()
+    }
+
+    /// The second, self-healing trigger: coming back to the tab reloads as well, so the grid
+    /// converges on whatever the slice holds even if some future writer never announces
+    /// itself. It still reports its view event from pre-reload state - see the analytics
+    /// note on the action - which is accurate because the completion refresh has already
+    /// landed by the time anyone can switch tabs.
+    @Test("tabReappeared reloads the roster and reports the roster it reloaded")
+    func tabReappearedReloads() async {
+        let recorder = RecordingAnalyticsProvider()
+        let goldfish = Self.species("goldfish")
+        let archived = Self.record(species: goldfish, index: 0)
+        var initial = GalleryListFeature.State()
+        initial.catalog = Self.catalog
+        let store = TestStore(initialState: initial) {
+            GalleryListFeature()
+        } withDependencies: {
+            $0.galleryRepository = StubGalleryRepository(records: [archived])
+            $0.galleryStatsRepository = StubGalleryStatsRepository(stats: Self.stubStats)
+            $0.speciesRepository = UnimplementedSpeciesRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.tabReappeared)
+        await store.receive(\.loadResolved) {
+            $0.records = [archived]
+            $0.stats = Self.stubStats
+        }
+
+        await store.finish()
+        // The track without a screen - `AppFeature` announces that for the tab - and the
+        // counts are the ones the reload just seated, not the ones the tab was carrying
+        // when the user arrived.
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .galleryViewed,
+                properties: [
+                    .recordsCount:     .int(1),
+                    .speciesCollected: .int(1),
+                    .freeCapApplies:   .bool(false),
+                    .isPremium:        .bool(false),
+                ]
+            )),
+        ])
     }
 
     // MARK: - speciesTapped routing

@@ -21,33 +21,6 @@ import SwiftUI
 /// delegate, the same way a completed purchase reaches the pickers through
 /// `@Shared(.iapEntitlements)`: the credit *is* the channel, so nothing has to
 /// be fanned out to a screen that may have been rebuilt in the meantime.
-/// Which surface opened the offer sheet.
-///
-/// Carried so the two can be told apart in the funnel, which is the entire
-/// question the tank button was built to answer: the naming step opens once
-/// per tank and a tank runs about a fortnight, so a surface that converts even
-/// weakly could still be most of the revenue. One merged count cannot say that.
-///
-/// Same shape as `PaywallEntryPoint`, including the deliberate absence of a
-/// default anywhere it is passed - a new surface must not be able to report
-/// itself as an existing one by forgetting an argument.
-public enum MorphOfferEntryPoint: String, Hashable, Sendable {
-    /// The naming step of the new-tank flow, before the tank exists.
-    case creatureNaming = "creature_naming"
-    /// The morph button on a running tank.
-    case tank
-    /// A variety's encyclopedia entry, which routes to the Tank tab and opens
-    /// this sheet over the tank it found there.
-    ///
-    /// A third value rather than folding into `.tank`, on the same argument
-    /// that separated the first two: the encyclopedia is a *reading* surface
-    /// reached from another tab, and whether reading about a variety makes
-    /// anyone put it on their fish is exactly the question a merged count
-    /// cannot answer. The copy it takes is the tank's - there is a creature
-    /// swimming either way - so every branch here pairs the two.
-    case encyclopedia
-}
-
 @Reducer
 public struct MorphOfferFeature {
 
@@ -129,6 +102,27 @@ public struct MorphOfferFeature {
         /// the CTA rendered nothing for either.
         var priceUnavailable: Bool
         var isPurchasing: Bool
+        /// Whether `.onLoad` has already run for this presentation.
+        ///
+        /// The view's `.onLoad` is `@State`-guarded, so one `MorphOfferView` sends the
+        /// action once - but two of them send it twice, and on one of this sheet's two
+        /// routes two of them exist. Opened from the creature-naming step, the sheet is
+        /// attached to Tank while the naming screen is pushed above it, and its content is
+        /// built twice: a device log shows `morph_offer_opened` and `$screen morph_offer`
+        /// arriving in pairs with nothing between them, on every open made that way.
+        /// Opened from the tank's own morph button - no pushed destination - it fires
+        /// exactly once.
+        ///
+        /// The same shape, the same route and the same guard as `PaywallFeature.didLoad`,
+        /// which found it first. It matters more here than duplicate counting usually does:
+        /// the whole argument for `morph_entry_point` existing is that the two surfaces
+        /// convert differently, and this doubled precisely one of the two denominators.
+        ///
+        /// Why guarded here rather than in the view: the view-layer cause is unconfirmed,
+        /// the reducer is where the cost lands - duplicate analytics *and* a second StoreKit
+        /// product fetch - and a guard here is correct whatever rebuilds the view. Retrying
+        /// a failed price fetch is `retryPriceTapped`'s job and is unaffected.
+        var didLoad: Bool = false
         var errorAlert = ErrorAlert.State()
 
         /// Set when the purchase came back `.pending` (Ask to Buy). The sheet
@@ -322,6 +316,23 @@ public struct MorphOfferFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
+        /// The paywall this sheet opened over itself has closed, so the sheet is on screen
+        /// again and re-announces its own screen.
+        ///
+        /// It owns that paywall - the upsell line opens it *over* this sheet rather than
+        /// replacing it, so the creature being sold stays in view behind the pitch - which
+        /// makes this the only feature that can see the reveal. Nothing did it, so
+        /// `$screen_name` stayed `paywall` for everything after: `morph_declined` and
+        /// `morph_applied` both arrived stamped with a sheet the user had already closed.
+        ///
+        /// **The screen only, deliberately, and this is where it differs from every other
+        /// reveal in the app.** The rule elsewhere is that a revealed screen re-reports its
+        /// view event too, but `morph_offer_opened` is the purchase funnel's *impression* -
+        /// the denominator the whole `morph_entry_point` comparison divides by - so
+        /// re-emitting it would count one open as two for exactly the people who stopped to
+        /// look at the paywall, biasing the measured conversion rate in step with the
+        /// outcome. `WaterLogFeature` takes the same shape for the same reason.
+        case screenReappeared
         // `Error`, not `any Error`: the explicit-existential spelling blocks
         // CasePaths from inferring `\.productResponse.success`, which is how
         // every test asserts these.
@@ -395,6 +406,10 @@ public struct MorphOfferFeature {
             switch action {
 
             case .onLoad:
+                // Once per presentation - see `didLoad`. A second delivery is a duplicated
+                // view, never a reason to ask StoreKit again.
+                guard !state.didLoad else { return .none }
+                state.didLoad = true
                 // Priced on whether ANY selection could be charged, not on the
                 // one the sheet opens with: freeness moves with the selector
                 // now, so skipping the fetch because the opening morph is owned
@@ -469,7 +484,29 @@ public struct MorphOfferFeature {
                 return .send(.delegate(.dismissed))
 
             case .subscribeTapped:
-                state.paywall = PaywallFeature.State(entryPoint: .morphOffer)
+                // The variety on screen rides the whole paywall funnel. `morph_offer` is the
+                // one entry point that opens from a sale rather than a gate, so which morph
+                // was being sold is the only axis it has - and `morph_upsell_tapped` firing a
+                // moment earlier cannot be stitched to the presentation, because analytics
+                // carries no person profiles. Same argument, and the same shape, as the
+                // Stats screen's `card`.
+                //
+                // `state.variant` rather than the selection id, so the canonical entry sends
+                // nothing: it is the way back off a morph, not a morph on offer, and an
+                // empty string would read as its own variety in a breakdown.
+                //
+                // The sheet's own surface rides along beside it, for the question this whole
+                // property exists to answer one level up: `morph_offer` is a single entry point
+                // whichever of the three sheets sent the user, so without it the naming step's
+                // upsell and the tank button's could not be told apart anywhere past the tap.
+                // It is also what says which tank the paywall's `tank_ordinal` means - the one
+                // just finished on the naming step, the one running everywhere else. Sent on
+                // the canonical entry too, which has a surface even though it has no variety.
+                state.paywall = PaywallFeature.State(
+                    entryPoint: .morphOffer,
+                    upsellVariantID: state.variant?.id,
+                    upsellEntryPoint: state.entryPoint
+                )
                 return .none
 
             // Subscribing IS the yes, so it lands where the Buy button lands:
@@ -493,9 +530,17 @@ public struct MorphOfferFeature {
                 return .send(.delegate(.applied(variantID: state.selectedVariantID)))
 
             // Backing out is not a yes. Only the paywall closes, and the sheet
-            // is left standing for them to decide on.
+            // is left standing for them to decide on - so it owes its screen again.
             case .paywall(.presented(.delegate(.dismissed))):
                 state.paywall = nil
+                return .send(.screenReappeared)
+
+            // The interactive swipe: `ifLet` has already nil'd the presentation, so there is
+            // nothing to clear - only the announcement is owed.
+            case .paywall(.dismiss):
+                return .send(.screenReappeared)
+
+            case .screenReappeared:
                 return .none
 
             case .paywall:
@@ -521,7 +566,17 @@ public struct MorphOfferFeature {
                 base[.variantId] = .string(variant.id)
             }
             switch action {
+            // The screen without the view event - see `screenReappeared`, which is the one
+            // reveal in the app that deliberately re-reports only half.
+            case .screenReappeared:
+                return [.screen(.morphOffer)]
+
             case .onLoad:
+                // Pre-base, so the flag still reads false on the delivery that counts and
+                // true on any duplicate - the same read the reducer's guard above uses.
+                // Without it the creature-naming surface reports twice the opens it had,
+                // which is the one number `morph_entry_point` exists to compare.
+                guard !state.didLoad else { return [] }
                 return [
                     .screen(.morphOffer),
                     .track(.init(

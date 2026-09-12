@@ -115,6 +115,39 @@ struct SpeciesDetailFeatureTests {
         ])
     }
 
+    /// Popping a colour-morph entry reveals this screen again, so it owes a fresh view
+    /// report - without one, `species_detail_viewed` stops counting the same thing as
+    /// `screen: species_detail`. A device log showed nine screens against five view events,
+    /// the difference being four morph entries opened and backed out of.
+    ///
+    /// The track WITHOUT a screen is the assertion. The hosting stack announces that, being
+    /// the only thing that can see what a pop revealed; announcing it here too would double
+    /// every reveal.
+    @Test("screenReappeared re-reports the view, and leaves the screen to the stack")
+    func screenReappearedReportsTheViewNotTheScreen() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: nil,
+            records: [Self.record(index: 0), Self.record(index: 1)],
+            recorder: recorder
+        )
+
+        await store.send(.screenReappeared)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .speciesDetailViewed,
+                properties: [
+                    .speciesId:    .string("goldfish"),
+                    .theme:        .string("freshwater"),
+                    .raisedCount:  .int(2),
+                    .canRaiseNext: .bool(true),
+                ]
+            )),
+        ])
+    }
+
     // MARK: - The CTA
 
     @Test("raiseNextTapped with no tank at all delegates the species upward and tracks it")

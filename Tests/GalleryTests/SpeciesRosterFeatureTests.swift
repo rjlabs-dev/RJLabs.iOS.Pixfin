@@ -192,20 +192,28 @@ struct SpeciesRosterFeatureTests {
         // is repeated in `recordTapped` so an accessibility activation or a
         // stale view can't slip past it.
         await store.send(.recordTapped(record))
-        await store.receive(\.delegate.requestPaywall, .galleryFreeCap)
+        await store.receive(\.delegate.requestPaywall, .galleryFreeCapRow)
 
         await store.finish()
         // A locked row was never a record view, so it must not report one.
         #expect(await recorder.commands == [])
     }
 
-    @Test("lockedRowTapped opens the free-cap paywall")
+    /// The row's own entry point, not the grid banner's.
+    ///
+    /// Both surfaces enforce the same cap and both used to report
+    /// `gallery_free_cap`, which left the paywall funnel counting the cap's traffic with
+    /// no way to say which half converts - the tap events that name the surface cannot be
+    /// stitched to the impression, because analytics carries no person profiles. The split
+    /// is the same one `empty_tank_pill` makes against `tank_pill`: the gate is identical
+    /// and the person is not.
+    @Test("lockedRowTapped opens the free-cap paywall on the ROW's entry point")
     func lockedRowTapped() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(records: [], recorder: recorder)
 
         await store.send(.lockedRowTapped)
-        await store.receive(\.delegate.requestPaywall, .galleryFreeCap)
+        await store.receive(\.delegate.requestPaywall, .galleryFreeCapRow)
 
         await store.finish()
         #expect(await recorder.commands == [.track(.init(id: .galleryFreeCapOverlayTapped))])

@@ -255,7 +255,10 @@ struct WaterRemindersFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .waterRemindersAdded, properties: [.reminderCount: .int(0), .enabledCount: .int(0)]))])
+        // The schedule the add LANDS ON: 1 / 1, not the 0 / 0 the schedule it was made
+        // against would report. A first add is the case that makes the difference visible -
+        // pre-base it could only ever emit zeros.
+        #expect(recorded == [.track(.init(id: .waterRemindersAdded, properties: [.reminderCount: .int(1), .enabledCount: .int(1)]))])
     }
 
     @Test("addReminderTapped (not authorized): no-op")
@@ -300,14 +303,17 @@ struct WaterRemindersFeatureTests {
     }
 
     /// The schedule is three reminders with two switched on, so the three asserted values
-    /// are three DIFFERENT things - 3, 2, and false. A single enabled reminder would make
+    /// are three DIFFERENT things - 3, 1, and false. A single enabled reminder would make
     /// `reminder_count` and `enabled_count` both read 1, and the assertion would pass with
     /// the two wired to one source.
     ///
-    /// It also pins the off-by-one that is the point of the pair: `enabled_count` is read
-    /// before the flip and `enabled` is the state the flip lands on, so they describe the
-    /// same instant from either side of it.
-    @Test("toggleTapped: flips isEnabled, reschedules, and reports the schedule the flip was made against")
+    /// It also pins the direction of the count: `enabled_count` is the state the flip lands
+    /// on, so it agrees with `enabled` rather than sitting one step behind it. It used to be
+    /// read pre-base, which left the event's two halves describing different instants - the
+    /// flag the result and the count what came before it - for no gain, since the result is
+    /// derivable either way. The off -> on case is its own test below, because a signed
+    /// delta and a fixed decrement are indistinguishable from this direction alone.
+    @Test("toggleTapped (on -> off): flips isEnabled, reschedules, and reports the schedule the flip lands on")
     func toggleFlipsAndReschedules() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
@@ -339,7 +345,10 @@ struct WaterRemindersFeatureTests {
             id: .waterRemindersToggled,
             properties: [
                 .reminderCount: .int(3),
-                .enabledCount:  .int(2),
+                // The count the flip LANDS ON, so it agrees with `enabled` rather than
+                // disagreeing with it by one: two of the three were on, this switches one
+                // off, one is left on.
+                .enabledCount:  .int(1),
                 .enabled:       .bool(false),
             ]
         ))])
@@ -369,7 +378,105 @@ struct WaterRemindersFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .waterRemindersDeleted, properties: [.reminderCount: .int(2), .enabledCount: .int(2)]))])
+        // The schedule the delete LEAVES. Pre-base this read 2 / 2 - the schedule
+        // including the reminder being removed - which walked the count the wrong way.
+        #expect(recorded == [.track(.init(id: .waterRemindersDeleted, properties: [.reminderCount: .int(1), .enabledCount: .int(1)]))])
+    }
+
+    @Test("toggleTapped (off -> on): enabled_count counts UP to the state the tap lands on")
+    func toggleOnReportsResultingEnabledCount() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: makeState(
+                reminders: [Fixtures.reminder1, Fixtures.reminder2, Fixtures.reminder3],
+                isAuthorized: true
+            )
+        ) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // reminder3 is the switched-off one, so this is the direction the on -> off test
+        // above cannot cover: the delta has to be signed, not a fixed decrement.
+        await store.send(.toggleTapped(id: Fixtures.id3)) {
+            $0.$reminders.withLock {
+                $0 = [
+                    Fixtures.reminder1,
+                    Fixtures.reminder2,
+                    HydrationReminder(id: Fixtures.id3, hour: 21, minute: 0, isEnabled: true),
+                ]
+            }
+        }
+        await store.receive(\.scheduleSucceeded)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(
+            id: .waterRemindersToggled,
+            properties: [
+                .reminderCount: .int(3),
+                .enabledCount:  .int(3),
+                .enabled:       .bool(true),
+            ]
+        ))])
+    }
+
+    @Test("deleteSwiped (disabled reminder): reminder_count falls, enabled_count does not")
+    func deleteDisabledLeavesEnabledCount() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: makeState(
+                reminders: [Fixtures.reminder1, Fixtures.reminder3],
+                isAuthorized: true
+            )
+        ) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.deleteSwiped(id: Fixtures.id3)) {
+            $0.$reminders.withLock {
+                $0 = [Fixtures.reminder1]
+            }
+        }
+        await store.receive(\.scheduleSucceeded)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // Deleting a switched-off reminder must not move `enabled_count`. A flat
+        // decrement would read as the user turning one off as well as removing it,
+        // which is the exact confusion the two properties exist to prevent.
+        #expect(recorded == [.track(.init(id: .waterRemindersDeleted, properties: [.reminderCount: .int(1), .enabledCount: .int(1)]))])
+    }
+
+    @Test("deleteSwiped (unknown id): removes nothing and tracks nothing")
+    func deleteUnknownIDTracksNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: makeState(
+                reminders: [Fixtures.reminder1],
+                isAuthorized: true
+            )
+        ) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // The base reducer's `removeAll` is a no-op for an id that isn't there, so the
+        // schedule is re-sent unchanged. A delete that removed nothing is not a delete,
+        // and reporting one would put a phantom step in the schedule's history.
+        await store.send(.deleteSwiped(id: Fixtures.id2))
+        await store.receive(\.scheduleSucceeded)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
     }
 
     // MARK: - Schedule failure
@@ -405,9 +512,11 @@ struct WaterRemindersFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .waterRemindersAdded, properties: [.reminderCount: .int(0), .enabledCount: .int(0)])),
-            // One reminder by now: the schedule is attempted after the append, so the
-            // failure reports the schedule that failed rather than the one before it.
+            .track(.init(id: .waterRemindersAdded, properties: [.reminderCount: .int(1), .enabledCount: .int(1)])),
+            // Same 1 / 1 as the add above, from the other direction: the add reports the
+            // schedule it produces and the schedule attempt reports the one that failed,
+            // which is the same schedule. `scheduleFailed` mutates nothing, so it reads
+            // state as it stands and needs no delta.
             .track(.init(id: .waterRemindersScheduleFailed, properties: [.reminderCount: .int(1), .enabledCount: .int(1)])),
         ])
     }

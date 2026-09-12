@@ -52,9 +52,24 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// (every premium journey sits under an already-premium theme) but wired
     /// for v1.1+ premium journeys under free themes.
     case journeyLocked        = "journey_locked"
-    /// Gallery → the free-tier 3-creature cap: the header banner, or an
-    /// aged-out row inside a species roster.
+    /// Gallery → the free-tier 3-creature cap, tapped on the **grid's header
+    /// banner**: the arithmetic line stating how many creatures are kept.
     case galleryFreeCap       = "gallery_free_cap"
+    /// Gallery → the same cap, tapped on an **aged-out row inside a species
+    /// roster**: the lock veil over a creature the user raised and can no
+    /// longer open.
+    ///
+    /// Split from the banner for the reason `emptyTankPill` is split from
+    /// `tankPill`: the gate is the same and the person is not. One is a
+    /// statement about a roster, met while browsing the grid; the other is a
+    /// specific creature they named, withheld. Both used to report
+    /// `gallery_free_cap`, and since analytics carries no person profiles the
+    /// tap events that name the surface (`gallery_cap_banner_tapped` /
+    /// `gallery_free_cap_overlay_tapped`) cannot be stitched to the impression
+    /// they caused - so the funnel could count the cap's traffic and never say
+    /// which half of it converts. Summing them is still available; separating
+    /// them afterwards was not.
+    case galleryFreeCapRow    = "gallery_free_cap_row"
     /// Gallery → any species cell in a subscriber-locked biome. Distinct from
     /// `themeLocked`, which is the new-tank flow's theme card: same gate, but
     /// a browsing tap rather than a creation one, and conflating them would
@@ -136,10 +151,22 @@ public struct PaywallFeature {
     /// for free. The one case it misses is someone who bought a credit and
     /// never spent it - they paid, but never received the creature.
     ///
-    /// It reads whether a tank *ever* carried a morph rather than whether one
-    /// is on it now, because the offer sheet lets a morph be taken back off. A
-    /// buyer who reverts is still a buyer, and dropping them is dropping them
-    /// out of the one comparison this whole purchase exists to make.
+    /// It reads whether a tank was ever *paid for* a morph rather than whether
+    /// one is on it now, because the offer sheet lets a morph be taken back off.
+    /// A buyer who reverts is still a buyer, and dropping them is dropping them
+    /// out of the one comparison this whole purchase exists to make - which is
+    /// why the read is `everPurchasedMorph`, whose map is deliberately left
+    /// standing through a revert, rather than the applied id.
+    ///
+    /// **Deliberately NOT `everCarriedMorph`, which is the wider sibling.** That
+    /// one also counts a subscriber's free apply - premium sets `variantID` and
+    /// records no purchase - so it called people who never paid a morph buyer,
+    /// and the cohort this property exists to isolate was contaminated by
+    /// exactly the users least able to convert again. A device log caught it
+    /// straightforwardly: two morphs applied free after a yearly purchase, both
+    /// leaving the flag true. The wider predicate is still right where it is
+    /// used - the free-tier cap asks whether somebody commissioned a creature,
+    /// and a subscriber's morph counts there.
     ///
     /// Read here rather than stored on `State`. It is needed at exactly two
     /// analytics moments and nowhere in the view, so two whole shared slices in
@@ -150,11 +177,12 @@ public struct PaywallFeature {
     static func hasBoughtMorph() -> Bool {
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
         @Shared(.currentTank) var currentTank: Tank?
-        return currentTank?.everCarriedMorph == true
-            || galleryRecords.contains(where: \.everCarriedMorph)
+        return currentTank?.everPurchasedMorph == true
+            || galleryRecords.contains(where: \.everPurchasedMorph)
     }
 
-    /// The tank in hand when the sheet opened, or nothing at all.
+    /// The tank in hand while the sheet is up, or nothing at all - carried on
+    /// every funnel event, not only the impression.
     ///
     /// The impression used to say only which surface presented it, so a paywall
     /// view could not be read against the creature the person was raising, and
@@ -164,6 +192,22 @@ public struct PaywallFeature {
     /// because every lever the paywall has is keyed to it - the free gallery cap
     /// bites at tank four, and the guided placements fire at completions 1, 3,
     /// 6, 9.
+    ///
+    /// **On every event, because that question is a rate.** It rode
+    /// `paywall_viewed` alone at first, which answered "how many views per
+    /// ordinal" and nothing about conversion: a device log showed the purchase
+    /// arriving with no tank beside a view that had one, and analytics runs with
+    /// person profiles off, so nothing can put the two back together afterwards.
+    /// The gate refinements on `State` ride the whole funnel for exactly that
+    /// reason, and the tank now reaches every event the same way, through
+    /// `funnelProperties(state:)`.
+    ///
+    /// Reading it per event rather than once is safe because it cannot move
+    /// while a presentation lasts. Nothing replaces the current tank with the
+    /// sheet up, and the one flow that starts a tank from inside it - subscribing
+    /// from the naming step's morph upsell - does so only after the purchase
+    /// event has been built from the state that action found, which is also the
+    /// last event this presentation sends.
     ///
     /// **Two properties, not the five `tank_created` carries, and the cut is the
     /// point.** `theme` and `species_id` on a paywall event mean the biome and
@@ -189,9 +233,12 @@ public struct PaywallFeature {
     ///
     /// Absent, never blank, when there is no tank: onboarding's placement has
     /// none at all, and a zero ordinal would read as a tank that exists. Note
-    /// the new-tank flow has not created its tank yet, so on `theme_locked` and
-    /// `journey_locked` this is the tank just *finished* rather than the one
-    /// about to start - `entry_point` is what says which.
+    /// the new-tank flow has not created its tank yet, so on `theme_locked`,
+    /// `journey_locked` and a `morph_offer` opened from the naming step this is
+    /// the tank just *finished* rather than the one about to start. For the
+    /// first two `entry_point` says which. `morph_offer` also opens from a
+    /// running tank's own sheet, so there it is `morph_entry_point` that says
+    /// which tank this is.
     static func tankContext() -> [AnalyticsParameterId: AnalyticsValue] {
         @Shared(.currentTank) var currentTank: Tank?
         guard let tank = currentTank else { return [:] }
@@ -199,6 +246,41 @@ public struct PaywallFeature {
             .tankId:      .string(tank.id.uuidString),
             .tankOrdinal: .int(tank.tankOrdinal),
         ]
+    }
+
+    /// Everything a funnel event carries whatever else it reports: what gated
+    /// the user (`State.attribution`), the tank in hand (`tankContext()`), and
+    /// which shape the sheet took (`presentation`).
+    ///
+    /// Merged here rather than folded into `attribution`, because that
+    /// property's contract is that it describes the gate and never the user's
+    /// own tank - which is what lets `theme` and `species_id` mean one thing on
+    /// this funnel. The three meet in this one place, which every event is built
+    /// from.
+    ///
+    /// `presentation` is not a gate either, which is why it joins here rather
+    /// than there: it is how the sheet was laid out, not what sent the user to
+    /// it. It rode `paywall_benefit_viewed` alone at first, and a device log
+    /// showed what that left: the one event that could be split by presentation
+    /// was the depth profile, while the impression, the plan pick, the purchase
+    /// and the dismissal it would be compared against could not. The two shapes
+    /// are different sales - the guided flow walks a reader through a roster and
+    /// a trial timeline before any price, the standard sheet opens on the
+    /// prices - so their conversion rates are different quantities, and summing
+    /// them hides whichever is the weaker. The entry point separates them
+    /// perfectly today, but only through which call site passes `.guided`,
+    /// which is wiring rather than a contract; an event that needs a mapping
+    /// kept somewhere else to be read is one that rots.
+    ///
+    /// Shared with `dismissedCommand(state:)`, which presenters call for a swipe
+    /// the sheet never sees, so the button and the gesture cannot report
+    /// different things.
+    static func funnelProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
+        // Disjoint keys today. The gate wins a collision anyway, because the gate
+        // is the one thing on this funnel that nothing else can recover.
+        var properties = state.attribution.merging(tankContext()) { gate, _ in gate }
+        properties[.presentation] = .string(state.presentation.rawValue)
+        return properties
     }
 
     public init() {}
@@ -299,6 +381,48 @@ public struct PaywallFeature {
         /// question worth asking of them. Absent rather than blank on the other
         /// nine entry points.
         public let lockedStatsCard: PaywallStatsCard?
+        /// The colour morph whose "premium makes every morph free" line sent this person,
+        /// when one did. **One** entry point has one: `morphOffer`.
+        ///
+        /// The fourth refinement of the attribution, and the one gate that is not a gate -
+        /// `morph_offer` opens from a *sale*, so its conversion rate already means something
+        /// different from the rest of the list. That makes which variety was on screen the
+        /// only interesting axis it has, and without it the whole entry point is a single
+        /// count of "somebody came from a morph sheet": whether the mustard gas upsell sells
+        /// better than the marble one has no column at all.
+        ///
+        /// Reported as `variant_id`, the same property `morph_upsell_tapped` carries and
+        /// spelled from the same catalog, so the tap and the presentation it opens are one
+        /// breakdown rather than two counts nothing can stitch together - analytics runs
+        /// with person profiles off, so the tap firing milliseconds earlier is unreachable
+        /// from here. Exactly the argument `lockedStatsCard` above is written for.
+        ///
+        /// An id rather than the `CreatureVariant`, unlike `lockedSpecies`: `Paywall` links
+        /// no catalog, and the sheet has no use for the value beyond naming it. Absent
+        /// rather than blank on the other eleven entry points.
+        public let upsellVariantID: String?
+        /// Which morph sheet's upsell line sent this person, when one did. **One** entry
+        /// point has one: `morphOffer`, the same one `upsellVariantID` belongs to.
+        ///
+        /// The fifth refinement of the attribution. The offer sheet opens from three places -
+        /// the naming step, the tank's morph button and a variety's encyclopedia entry - and
+        /// the tank button exists because a screen reachable on any day was guessed to sell
+        /// better than one opened once per tank. That guess covers the subscription the
+        /// upsell line sells as much as the morph itself, and without this every `morph_offer`
+        /// presentation was one merged count whichever sheet it came from.
+        /// `morph_upsell_tapped` names the surface milliseconds earlier and cannot be joined to
+        /// this presentation, for the reason given on `upsellVariantID` above.
+        ///
+        /// It also says which tank the tank context means on this entry point. The naming
+        /// step's sheet opens before its tank exists, so the tank in hand there is the one
+        /// just finished, while the tank button's is the one still running.
+        ///
+        /// Reported as `morph_entry_point`, the property every morph event already carries,
+        /// read from the same `MorphOfferEntryPoint` - so the paywall and the sheet cannot
+        /// spell a surface two ways. Defaulted to `nil` like the refinements above, which is
+        /// absence rather than a surface: it cannot make a new surface report itself as an
+        /// existing one, which is what that enum's no-default rule exists to prevent.
+        public let upsellEntryPoint: MorphOfferEntryPoint?
         /// See `Presentation`. Settings, onboarding and recurring tank prompts use `.guided`.
         public let presentation: Presentation
 
@@ -326,6 +450,42 @@ public struct PaywallFeature {
         /// presentation. Scrolling back up and down again is the same reader
         /// seeing the same row, so each fires once.
         var viewedBenefits: Set<PaywallBenefit> = []
+        /// Rows that reported themselves visible while the benefit list was NOT the page
+        /// in front of the reader. Held until it is, then reported in position order.
+        ///
+        /// A paged `TabView` lays its neighbouring pages out off-screen, and
+        /// `onScrollVisibilityChange` measures against the scroll view's own bounds rather
+        /// than the screen - so on the guided flow the top rows of the plans page report
+        /// themselves while the reader is still two pages away. A device log caught it
+        /// exactly: two guided presentations fired `species` and `themes` *before*
+        /// `paywall_step_viewed { trial }`, and two more fired them after, which is what a
+        /// pre-render race looks like.
+        ///
+        /// Dropping those sends outright would have been the obvious fix and is the wrong
+        /// one: the row never transitions again, because it was already "visible" when the
+        /// page arrived, so the event would go from early to missing. Deferring is what
+        /// keeps the depth profile - which is this event's entire purpose - honest at
+        /// positions 1 and 2 without losing them.
+        var deferredBenefits: Set<PaywallBenefit> = []
+
+        /// Whether the benefit rows are the page in front of the reader.
+        ///
+        /// Always true on the standard sheet, where they are simply below the prices in one
+        /// scroll view. On the guided flow they live on the last page, so a row is only
+        /// genuinely on screen once the reader has paged to it.
+        var benefitRowsAreFronted: Bool {
+            presentation == .standard || step == .plans
+        }
+
+        /// The held rows, in the order they are drawn, now that the page has arrived.
+        ///
+        /// Position order rather than set order: `position` is what the depth profile reads,
+        /// and a set iterates arbitrarily, so without this the flush would emit two rows in
+        /// a different order on different runs.
+        var benefitsToFlush: [PaywallBenefit] {
+            deferredBenefits.subtracting(viewedBenefits).sorted { $0.position < $1.position }
+        }
+
         /// The transaction-abandonment offer is on screen: the user reached
         /// Apple's payment sheet from the yearly plan and backed out, and the
         /// sheet is now offering the monthly plan instead of a dead end.
@@ -424,6 +584,8 @@ public struct PaywallFeature {
             lockedTheme: SpeciesTheme? = nil,
             lockedSpecies: Species? = nil,
             lockedStatsCard: PaywallStatsCard? = nil,
+            upsellVariantID: String? = nil,
+            upsellEntryPoint: MorphOfferEntryPoint? = nil,
             presentation: Presentation = .standard,
             speciesCount: Int = BundledSpeciesRepository.catalogCount
         ) {
@@ -432,6 +594,8 @@ public struct PaywallFeature {
             self.lockedTheme = lockedTheme
             self.lockedSpecies = lockedSpecies
             self.lockedStatsCard = lockedStatsCard
+            self.upsellVariantID = upsellVariantID
+            self.upsellEntryPoint = upsellEntryPoint
             self.presentation = presentation
             self.selectedPlan = .yearly
             self.isLoading = false
@@ -444,14 +608,16 @@ public struct PaywallFeature {
             self.legalDocument = nil
         }
 
-        /// **What gated this person**, and the only thing every funnel event is
-        /// split by: which surface opened the sheet, plus the paid biome and the
-        /// creature behind it where those exist.
+        /// **What gated this person**: which surface opened the sheet, plus the
+        /// paid biome, the creature or the Stats card behind it where those exist,
+        /// and on the morph upsell the variety and the sheet that sold it.
         ///
         /// Every property here describes the *gate*, never the user's own tank -
-        /// which is what makes them readable together. Each is absent rather
-        /// than blank when this gate does not have one, so the six entry points
-        /// nothing themed gates do not grow a blank biome of their own in a
+        /// which is what makes them readable together. The tank rides every
+        /// funnel event too, but it is merged in beside this by
+        /// `funnelProperties(state:)` rather than living here. Each is absent
+        /// rather than blank when this gate does not have one, so the six entry
+        /// points nothing themed gates do not grow a blank biome of their own in a
         /// breakdown, and the nine with no card do not grow a blank one.
         var attribution: [AnalyticsParameterId: AnalyticsValue] {
             var properties: [AnalyticsParameterId: AnalyticsValue] = [
@@ -465,6 +631,12 @@ public struct PaywallFeature {
             }
             if let lockedStatsCard {
                 properties[.card] = .string(lockedStatsCard.rawValue)
+            }
+            if let upsellVariantID {
+                properties[.variantId] = .string(upsellVariantID)
+            }
+            if let upsellEntryPoint {
+                properties[.morphEntryPoint] = .string(upsellEntryPoint.rawValue)
             }
             return properties
         }
@@ -562,8 +734,17 @@ public struct PaywallFeature {
 
             case let .benefitViewed(benefit):
                 // Pure bookkeeping - the analytics closure above reads the pre-base
-                // set and is the only consumer.
-                state.viewedBenefits.insert(benefit)
+                // sets and is the only consumer.
+                //
+                // A row that reports itself while its page is still off-screen is held
+                // rather than recorded, so arriving at the page is what promotes it. See
+                // `deferredBenefits`.
+                guard !state.viewedBenefits.contains(benefit) else { return .none }
+                if state.benefitRowsAreFronted {
+                    state.viewedBenefits.insert(benefit)
+                } else {
+                    state.deferredBenefits.insert(benefit)
+                }
                 return .none
 
             case .onLoad:
@@ -665,7 +846,14 @@ public struct PaywallFeature {
                 state.step = next
                 return .none
 
-            case .stepAppeared:
+            case let .stepAppeared(step):
+                // Arriving at the plans page promotes whatever reported itself while the
+                // page was laid out off-screen. Read from the same derivation the analytics
+                // closure reports from, so the two can never disagree about which rows were
+                // flushed.
+                guard step == .plans else { return .none }
+                state.viewedBenefits.formUnion(state.benefitsToFlush)
+                state.deferredBenefits.removeAll()
                 return .none
 
             case .closeTapped:
@@ -740,29 +928,50 @@ public struct PaywallFeature {
             // is only useful if the impression AND the conversion can be split
             // by the same key.
             //
-            // Two properties, not one. `entry_point` is which surface opened the
-            // sheet; `theme` is which paid biome did the gating, present only on
-            // the four entry points that have one. The second is a refinement of
-            // the first and travels with it for the same reason - a theme on the
-            // impression alone would give a count of views per biome and no rate,
-            // and `theme_picker_locked` firing milliseconds earlier cannot be
+            // `entry_point` is which surface opened the sheet, and each gate with
+            // something more specific to name refines it - the paid biome, the
+            // creature, the Stats card, or the morph and the sheet that sold it.
+            // Every refinement travels with the entry point for the same reason:
+            // on the impression alone it would give a count of views and no rate,
+            // and the tap naming the same gate milliseconds earlier cannot be
             // stitched to this presentation, because analytics runs with person
-            // profiles off.
-            let attribution = state.attribution
-            // Merged in rather than written at each site: `theme` is optional, so
-            // a dictionary literal cannot carry it conditionally. The event's own
-            // properties win a collision - nothing sets `theme` itself today, and
-            // if something ever does it means the event's own reading, not this.
+            // profiles off. The tank in hand rides along on that argument too,
+            // which is why this reads the funnel properties rather than the
+            // attribution alone.
+            let funnel = Self.funnelProperties(state: state)
+            // Merged in rather than written at each site: the refinements and the
+            // tank are all optional, so a dictionary literal cannot carry them
+            // conditionally. The event's own properties win a collision - nothing
+            // sets one of these itself today, and if something ever does it means
+            // the event's own reading, not this.
             func attributed(
                 _ properties: [AnalyticsParameterId: AnalyticsValue]
             ) -> [AnalyticsParameterId: AnalyticsValue] {
-                properties.merging(attribution) { own, _ in own }
+                properties.merging(funnel) { own, _ in own }
+            }
+            // One builder for both the immediate report and the deferred flush: a row
+            // held until its page arrived has to be indistinguishable from one reported
+            // where it stood, or the depth profile would be readable only for the rows
+            // that happened to take the direct route.
+            //
+            // `presentation` arrives through `attributed`, as it does on every other step.
+            // This event carried it first, written in here, because the rows are on both
+            // presentations and a reader reaches them in a different frame of mind on each;
+            // the whole funnel carries it now for the same reason.
+            func benefitCommand(_ benefit: PaywallBenefit) -> AnalyticsCommand {
+                .track(.init(
+                    id: .paywallBenefitViewed,
+                    properties: attributed([
+                        .benefit:  .string(benefit.rawValue),
+                        .position: .int(benefit.position),
+                    ])
+                ))
             }
             switch action {
             // `$screen` alone carried no properties, so paywall traffic was a
             // bare count with nothing to segment. This is the impression event:
-            // which surface presented it, which tank the person was on, and
-            // whether they have ever bought a morph.
+            // which surface presented it and in which shape, which tank the
+            // person was on, and whether they have ever bought a morph.
             //
             // Deliberately NOT `is_premium` or the selected plan - both are
             // still at their initial values on this pass (the entitlement fetch
@@ -775,7 +984,7 @@ public struct PaywallFeature {
                 // funnel there is, and only on one of its entry points, which skews the
                 // comparison between them rather than merely inflating a total.
                 guard !state.didLoad else { return [] }
-                var properties = attributed(Self.tankContext())
+                var properties = funnel
                 properties[.hasBoughtMorph] = .bool(Self.hasBoughtMorph())
                 return [
                     .screen(.paywall),
@@ -785,18 +994,14 @@ public struct PaywallFeature {
             // Guarded on the pre-base set, so the reducer's own bookkeeping is what
             // makes this once-per-row and the view can send on every transition into
             // visibility without deduplicating anything itself.
+            //
+            // Also guarded on the rows actually being the page in front of the reader: a
+            // paged `TabView` lays the plans page out off-screen, so on the guided flow
+            // these arrive two pages early. Nothing is lost - the row is held and reported
+            // by `stepAppeared` below when the page arrives.
             case let .benefitViewed(benefit):
-                guard !state.viewedBenefits.contains(benefit) else { return [] }
-                return [.track(.init(
-                    id: .paywallBenefitViewed,
-                    properties: attributed([
-                        .benefit:      .string(benefit.rawValue),
-                        .position:     .int(benefit.position),
-                        // The rows are on both presentations now, and the reader
-                        // arrives at them in a different frame of mind on each.
-                        .presentation: .string(state.presentation.rawValue),
-                    ])
-                ))]
+                guard state.benefitRowsAreFronted, !state.viewedBenefits.contains(benefit) else { return [] }
+                return [benefitCommand(benefit)]
 
             // These two were the only events on this screen carrying no
             // attribution, which made the one failure mode that can empty the
@@ -810,17 +1015,17 @@ public struct PaywallFeature {
                 // An empty result is a soft failure (StoreKit returned nothing),
                 // so it counts toward the same price-load-failure signal.
                 return infos.isEmpty
-                    ? [.track(.init(id: .paywallPricesLoadFailed, properties: attribution))]
+                    ? [.track(.init(id: .paywallPricesLoadFailed, properties: funnel))]
                     : []
 
             case .productsResponse(.failure):
-                return [.track(.init(id: .paywallPricesLoadFailed, properties: attribution))]
+                return [.track(.init(id: .paywallPricesLoadFailed, properties: funnel))]
 
             case .retryProductsTapped:
                 // Guarded on the pre-base state so a no-op retry (the control
                 // isn't shown unless prices failed) isn't tracked.
                 guard state.priceLoadState == .failed else { return [] }
-                return [.track(.init(id: .paywallPricesRetryTapped, properties: attribution))]
+                return [.track(.init(id: .paywallPricesRetryTapped, properties: funnel))]
 
             // Entry point here too: it sits between the impression and the
             // subscribe tap, which both carry it, so without it the funnel has
@@ -839,10 +1044,30 @@ public struct PaywallFeature {
                     properties: attributed([.plan: .string(state.selectedPlan.rawValue)])
                 ))]
 
-            case let .purchaseComplete(.success(entitlement)):
+            // `is_premium` used to ride here and has been dropped. It was read off
+            // the entitlement this very success had just produced, so on every
+            // real purchase it was `true` - a property that is constant in
+            // practice segments nothing, and this one was worse than inert,
+            // because `is_premium` means something else entirely on `tank_viewed`
+            // (the standing tier of whoever is looking, which is the crown pill's
+            // denominator). Property names are global; one that means two things
+            // is how a breakdown gets read wrong.
+            //
+            // Its one non-constant case is the inconsistent state the branch
+            // below in the base reducer exists for: a success whose derived
+            // entitlement is not premium, where the user paid and got nothing.
+            // That is worth catching, and this was the wrong place to catch it -
+            // the honest signal there is that `paywall_purchase_succeeded` fires
+            // at all while nothing downstream ever reports premium, and the
+            // reducer already refuses to send `delegate(.subscribed)` for it.
+            //
+            // Reading it off pre-base `state.entitlement` instead was the obvious
+            // repair and is the same tautology inverted: every paywall entry
+            // point is gated on *not* being premium, so it would have been
+            // ~always `false`.
+            case .purchaseComplete(.success):
                 var properties = attributed([
                     .plan:           .string(state.selectedPlan.rawValue),
-                    .isPremium:      .bool(entitlement.isPremium),
                     .hasBoughtMorph: .bool(Self.hasBoughtMorph()),
                 ])
                 // Revenue rides along only when the price fetch landed. Purchase
@@ -899,10 +1124,16 @@ public struct PaywallFeature {
             // covers the opening page, so this fires for the arrivals after it; a swipe
             // and a Continue land here the same way, through the view's step change.
             case let .stepAppeared(step):
-                return [.track(.init(
+                var commands: [AnalyticsCommand] = [.track(.init(
                     id: .paywallStepViewed,
                     properties: attributed([.step: .string(step.rawValue)])
                 ))]
+                // The step event first: the rows were not seen until the page carrying them
+                // arrived, so a depth profile read against the step arrivals has to find
+                // them in that order.
+                guard step == .plans else { return commands }
+                commands.append(contentsOf: state.benefitsToFlush.map(benefitCommand))
+                return commands
 
             // The plan carried is the one being taken, not the one cancelled from - the
             // `paywall_recovery_shown` a moment earlier already named that, and this is
@@ -930,13 +1161,13 @@ public struct PaywallFeature {
                 guard !state.isLoading, !state.isRestoring else { return [] }
                 return [.track(.init(
                     id: .paywallRestoreTapped,
-                    properties: attribution
+                    properties: funnel
                 ))]
 
             case let .restoreComplete(.success(entitlement)):
                 return [.track(.init(
                     id: entitlement.isPremium ? .paywallRestoreSucceeded : .paywallRestoreEmpty,
-                    properties: attribution
+                    properties: funnel
                 ))]
 
             case let .restoreComplete(.failure(error)):
@@ -949,7 +1180,7 @@ public struct PaywallFeature {
                 guard (error as? SubscriptionError) != .cancelled else {
                     return [.track(.init(
                         id: .paywallRestoreCancelled,
-                        properties: attribution
+                        properties: funnel
                     ))]
                 }
                 return [.track(.init(
@@ -1011,10 +1242,16 @@ extension PaywallFeature {
     /// The payload lives here rather than being rebuilt at each of the four presentation
     /// sites, so the button and the gesture can never disagree about what they report.
     /// Presenters read it from their own pre-base state, where the sheet is still present.
+    ///
+    /// It carries the tank in hand and the sheet's presentation as well as the gate, through
+    /// the same `funnelProperties(state:)` every other step reads. A dismissal is the other
+    /// outcome a purchase is weighed against, so without either here a per-ordinal or
+    /// per-presentation conversion rate would have purchases to count and no abandonments to
+    /// set against them.
     public static func dismissedCommand(state: State) -> AnalyticsCommand {
         .track(.init(
             id: .paywallDismissed,
-            properties: state.attribution
+            properties: funnelProperties(state: state)
         ))
     }
 }

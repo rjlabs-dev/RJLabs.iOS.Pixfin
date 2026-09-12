@@ -448,8 +448,9 @@ struct TankNavigationStackFeatureTests {
         // too and is a conversion rather than an abandonment, so it must NOT be counted.
         let recordedDismissal = recorded.contains(
             .track(.init(id: .paywallDismissed, properties: [
-                .entryPoint: .string("theme_locked"),
-                .theme:      .string("tropical-reef"),
+                .entryPoint:   .string("theme_locked"),
+                .theme:        .string("tropical-reef"),
+                .presentation: .string("standard"),
             ]))
         )
         #expect(
@@ -457,6 +458,157 @@ struct TankNavigationStackFeatureTests {
             "only the swipe owes a dismissal event from here (\(dismissal)): the ✕ is reported by the paywall itself, and subscribing is a conversion"
         )
     }
+
+    /// The fresh-install shape end to end. Finishing onboarding seats the guided paywall on the
+    /// tank before the tab mounts, so the tab's own load happens under the sheet and the reveal
+    /// is the first moment the tab is in front of anyone. The load used to report itself as
+    /// well, so every fresh install counted its empty state - and the Premium crown impression
+    /// `tank_viewed` stands for - twice.
+    ///
+    /// Every route the sheet closes by, because the reveal now carries the tab's whole report:
+    /// a route that stopped revealing would leave a fresh install with no view event at all.
+    @Test("the onboarding paywall's empty state is reported once, on the reveal",
+          arguments: PaywallDismissal.allCases)
+    func onboardingPaywallReportsTheTankOnce(dismissal: PaywallDismissal) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        // Pinned rather than read off the shared slices: the offer is withheld from a premium
+        // entitlement, and a fresh install lands on the empty state.
+        initial.tank.$entitlement.withLock { $0 = .notSubscribed }
+        initial.tank.$currentTank.withLock { $0 = nil }
+        initial.presentGuidedPaywall(entryPoint: .onboardingCompleted)
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        await store.send(.tank(.onLoad))
+        await store.finish()
+        #expect(
+            await recorder.commands == [],
+            "the tab loaded under the sheet, so it owes nothing yet - not even the screen"
+        )
+
+        await store.send(dismissal.action)
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(
+            recorded.filter { $0 == .screen(.tank) }.count == 1,
+            "closing the sheet reveals the tank exactly once (\(dismissal))"
+        )
+        #expect(
+            recorded.filter { command in
+                if case let .track(event) = command { return event.id == .tankViewed }
+                return false
+            }.count == 1,
+            "and reports its view once, so the empty state counts one Premium crown impression (\(dismissal))"
+        )
+    }
+
+    /// A reinstall runs onboarding again, so its paywall is up when the CloudKit restore lands.
+    /// Neither the covered load nor the covered restore reports, and the reveal reads the tank
+    /// as it is by then - so the restored creature is on record once, with its species, rather
+    /// than twice or as the empty state it no longer is.
+    @Test("a restore that lands under the onboarding paywall is reported once, with its creature")
+    func restoreUnderOnboardingPaywallReportsOnce() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$entitlement.withLock { $0 = .notSubscribed }
+        initial.tank.$currentTank.withLock { $0 = nil }
+        initial.presentGuidedPaywall(entryPoint: .onboardingCompleted)
+        let currentTank = initial.tank.$currentTank
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        await store.send(.tank(.onLoad))
+        // CloudSync seats the slice itself and only then tells the tab.
+        currentTank.withLock { $0 = Self.activeTank() }
+        await store.send(.tank(.cloudRestoreCompleted))
+        await store.send(PaywallDismissal.closeButton.action)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        let views = recorded.compactMap { command -> AnalyticsEvent? in
+            guard case let .track(event) = command, event.id == .tankViewed else { return nil }
+            return event
+        }
+        #expect(views.count == 1, "one report for one reveal, however many times the tab changed under the sheet")
+        #expect(views.first?.properties[.speciesId] == .string("goldfish"))
+    }
+
+    /// The morph sheet was the one sheet on Tank that announced *nothing* when it closed -
+    /// neither a screen nor a view event - so `$screen_name` kept reading `morph_offer`, or
+    /// `paywall` if the user had visited the upsell, for everything after it. A device log
+    /// recorded eight events that way in one session, `water_logged` among them.
+    ///
+    /// It belongs to this feature rather than to Tank for the paywall's reason exactly: the
+    /// sheet is seated on Tank but opened from two places, and only the stack can see
+    /// whether closing it revealed the tank or the pushed naming step underneath.
+    @Test("dismissing the morph sheet on a running tank re-announces the tank",
+          arguments: MorphSheetDismissal.allCases)
+    func morphSheetDismissalAnnouncesTheTank(dismissal: MorphSheetDismissal) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank() }
+        initial.tank.morphOffer = MorphOfferFeature.State(
+            species: Self.goldfish,
+            variants: Self.goldfishMorphs,
+            entryPoint: .tank
+        )
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        await store.send(dismissal.action)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(
+            recorded.contains(.screen(.tank)),
+            "closing the sheet reveals the tank, so it owes its screen (\(dismissal))"
+        )
+        #expect(
+            recorded.contains { command in
+                if case let .track(event) = command { return event.id == .tankViewed }
+                return false
+            },
+            "and its view event, so `tank_viewed` keeps counting what `$screen: tank` counts (\(dismissal))"
+        )
+    }
+
+    /// The sheet's other route. At the naming step it sits over a pushed picker, so closing
+    /// it reveals the PICKER - announcing the tank there would be wrong every time, which is
+    /// the whole reason this case cannot live on `TankFeature`.
+    @Test("dismissing the morph sheet at the naming step re-announces the picker, not the tank")
+    func morphSheetDismissalAtNamingAnnouncesThePicker() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        initial.path.append(.creatureNaming(CreatureNamingFeature.State(
+            theme: .freshwater,
+            journey: Self.freshwaterDrift,
+            species: Self.goldfish
+        )))
+        initial.tank.morphOffer = MorphOfferFeature.State(
+            species: Self.goldfish,
+            variants: Self.goldfishMorphs,
+            entryPoint: .creatureNaming
+        )
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        await store.send(.tank(.morphOffer(.presented(.delegate(.dismissed)))))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.contains(.screen(.themePickerNaming)))
+        #expect(
+            !recorded.contains(.screen(.tank)),
+            "the tank is under the naming step, not on top of it"
+        )
+        // The SCREEN only. The four flow steps are a linear funnel, so re-reporting
+        // `theme_picker_naming_viewed` here would count a step the user never left as
+        // another entry into it and inflate every rate measured against it - the same rule
+        // the pop case in this stack's analytics map states, and the reason a browse surface
+        // like the Gallery's roster is treated differently.
+        #expect(!recorded.contains { command in
+            if case let .track(event) = command { return event.id == .themePickerNamingViewed }
+            return false
+        })
+    }
+
 
     /// Confirming a name collapses the whole flow at once, which reveals the tank. The only
     /// route that empties the stack without a pop.
@@ -764,6 +916,25 @@ enum PopDepth: Sendable {
 }
 
 /// The three ways the paywall closes, which reach the stack as different actions.
+/// The three ways the morph sheet closes onto a running tank. Applying is here because it
+/// closes the sheet exactly as a dismissal does - at the naming step it instead confirms the
+/// step and collapses the flow, which is announced elsewhere and is why that case is
+/// condition-gated rather than listed with these.
+enum MorphSheetDismissal: CaseIterable, Sendable {
+    case dismissed
+    /// An interactive swipe-down, which the child never reports as a delegate.
+    case swipeDown
+    case applied
+
+    var action: TankNavigationStackFeature.Action {
+        switch self {
+        case .dismissed: return .tank(.morphOffer(.presented(.delegate(.dismissed))))
+        case .swipeDown: return .tank(.morphOffer(.dismiss))
+        case .applied:   return .tank(.morphOffer(.presented(.delegate(.applied(variantID: "shubunkin")))))
+        }
+    }
+}
+
 enum PaywallDismissal: CaseIterable, Sendable {
     case closeButton
     /// An interactive swipe-down, which the child never reports as a delegate.

@@ -46,6 +46,16 @@ public struct GalleryEntryFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
+        /// The screen this entry was revealed to again, by a pop above it, so it
+        /// re-reports what is on it.
+        ///
+        /// Nothing was pushed above an archived-creature entry when it shipped,
+        /// which is why it went without one; the colour-morph entry is pushed
+        /// from its own Varieties list, so popping one reveals this screen. The
+        /// hosting stack announces the `$screen` - it is the only thing that can
+        /// see what a pop revealed - and this re-reports the payload, which only
+        /// this feature owns. Without it the two stop counting the same thing.
+        case screenReappeared
         case shareTapped
         /// A row in the species reference's Varieties list. Carries the variant
         /// rather than its id so the stack above builds the entry without
@@ -68,6 +78,27 @@ public struct GalleryEntryFeature {
     @Dependency(\.journeyRepository) var journeyRepository
     @Dependency(\.sharingService)    var sharingService
 
+    /// `gallery_entry_viewed`'s payload, shared by the push report and the
+    /// reveal one so the two can never describe the same screen differently.
+    ///
+    /// Journey and days-to-complete are the two things that differ between two
+    /// raisings of the SAME species, which is exactly what this screen is
+    /// browsing. Without them, revisits can only be grouped by creature - and
+    /// every record of one species looks identical under that grouping.
+    static func viewedCommand(state: State) -> AnalyticsCommand {
+        .track(.init(
+            id: .galleryEntryViewed,
+            properties: [
+                .tankId:         .string(state.record.tankID.uuidString),
+                .tankOrdinal:    .int(state.record.tankOrdinal),
+                .speciesId:      .string(state.record.species.id),
+                .theme:          .string(state.record.theme.analyticsName),
+                .journeyId:      .string(state.record.journeyID),
+                .daysToComplete: .int(state.record.daysToComplete),
+            ]
+        ))
+    }
+
     public var body: some ReducerOf<Self> {
         BindingReducer()
 
@@ -77,7 +108,7 @@ public struct GalleryEntryFeature {
             case .binding:
                 return .none
 
-            case .onLoad:
+            case .onLoad, .screenReappeared:
                 return .none
 
             case .shareTapped:
@@ -111,25 +142,11 @@ public struct GalleryEntryFeature {
         .analytics { state, action in
             switch action {
             case .onLoad:
-                // Journey and days-to-complete are the two things that differ
-                // between two raisings of the SAME species, which is exactly
-                // what this screen is browsing. Without them, revisits can only
-                // be grouped by creature - and every record of one species looks
-                // identical under that grouping.
-                return [
-                    .screen(.galleryEntry),
-                    .track(.init(
-                        id: .galleryEntryViewed,
-                        properties: [
-                            .tankId:         .string(state.record.tankID.uuidString),
-                            .tankOrdinal:    .int(state.record.tankOrdinal),
-                            .speciesId:      .string(state.record.species.id),
-                            .theme:          .string(state.record.theme.analyticsName),
-                            .journeyId:      .string(state.record.journeyID),
-                            .daysToComplete: .int(state.record.daysToComplete),
-                        ]
-                    )),
-                ]
+                return [.screen(.galleryEntry), Self.viewedCommand(state: state)]
+
+            // The track without the screen: the stack announces that itself.
+            case .screenReappeared:
+                return [Self.viewedCommand(state: state)]
 
             case .shareTapped:
                 return [.track(.init(

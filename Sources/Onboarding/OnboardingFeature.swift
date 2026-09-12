@@ -32,6 +32,26 @@ public struct OnboardingFeature {
     @ObservableState
     public struct State: Hashable {
         var step: Step
+        /// Whether a control moved `step`, as opposed to a swipe on the pager.
+        ///
+        /// **The only thing that can tell the two apart.** Every deliberate exit from a
+        /// permission screen - connect, continue, skip - sets `step` from the reducer, and
+        /// the view's `onChange` then reports the arrival; a swipe changes the binding
+        /// directly and reports an arrival that is byte-identical. So the stream could not
+        /// distinguish them, and a swipe past the HealthKit screen emitted *nothing at all*:
+        /// no prompt, no resolve, no skip. A device log went `step_viewed { health_kit }` →
+        /// `step_viewed { notifications }` with no event between, which left
+        /// `onboarding_health_kit_prompted` - the denominator for `resolved` - blind to the
+        /// people who never saw Apple's sheet, and `onboarding_completed
+        /// { healthKitGranted: false }` indistinguishable from a decline.
+        ///
+        /// Inferring it from event ordering instead is NOT safe and was tried: the analytics
+        /// reducer's ordering guarantee holds within one action, not across two, so a
+        /// genuine skip can land after the arrival it caused.
+        ///
+        /// Set by `setStep` and cleared by the arrival that reads it, so it describes the
+        /// change currently being reported and nothing else.
+        var stepChangedByControl: Bool = false
         var healthKitConnected: Bool
         /// True when Health access is already decided but steps still aren't readable (i.e. the
         /// Connect sheet won't show — denied, or the rare granted-but-no-data case). Drives the
@@ -132,6 +152,16 @@ public struct OnboardingFeature {
         case forward, back
     }
 
+    /// What moved the pager to reach a step. Raw values are the analytics strings.
+    ///
+    /// `control` is any of the deliberate exits - Next, Continue, Allow, Not now, or a
+    /// permission resolving - all of which set `step` from the reducer. `swipe` is the
+    /// pager's own gesture, which reports an otherwise identical arrival and, on a
+    /// permission screen, means Apple's sheet was never presented.
+    private enum StepArrival: String {
+        case control, swipe
+    }
+
     /// Builds every onboarding event, so `is_replay` is stamped in ONE place rather than at
     /// each of the fifteen call sites below - and so an event added later gets it by writing
     /// the same line as its neighbours rather than by remembering.
@@ -205,6 +235,10 @@ public struct OnboardingFeature {
                 return .none
 
             case .stepAppeared:
+                // Cleared by the arrival that reports it, so the flag always describes the
+                // change on screen right now. A swipe sets nothing, so it reads false here,
+                // which is exactly the reading the event wants.
+                state.stepChangedByControl = false
                 return .none
 
             case .nextTapped:
@@ -221,7 +255,7 @@ public struct OnboardingFeature {
                 // advance like a forward step, never the system sheet or a skip.
                 switch state.step {
                 case .healthKit:
-                    state.step = .notifications
+                    state.setStep(.notifications)
                     return .none
                 case .notifications:
                     return .send(.delegate(.completed(state.makeResult())))
@@ -232,7 +266,7 @@ public struct OnboardingFeature {
             case .skipTapped:
                 switch state.step {
                 case .healthKit:
-                    state.step = .notifications
+                    state.setStep(.notifications)
                     return .none
                 case .notifications:
                     return .send(.delegate(.completed(state.makeResult())))
@@ -265,7 +299,7 @@ public struct OnboardingFeature {
             case .healthAuthResponse(.success(let granted)):
                 state.isRequestingPermission = false
                 state.healthKitConnected = granted
-                state.step = .notifications
+                state.setStep(.notifications)
                 return .none
 
             case .healthAuthResponse(.failure):
@@ -318,7 +352,7 @@ public struct OnboardingFeature {
                 // this runs; all that is left is the step the dismissal owes.
                 guard state.advancesAfterErrorAlert else { return .none }
                 state.advancesAfterErrorAlert = false
-                state.step = .notifications
+                state.setStep(.notifications)
                 return .none
 
             case .openHealthSettingsTapped:
@@ -411,9 +445,21 @@ public struct OnboardingFeature {
                 // `depth`. Unique-user funnels are unaffected either way; filtering on
                 // `forward` narrows an event-count funnel without making it exact.
                 let direction: StepDirection = to.rawValue > from.rawValue ? .forward : .back
+                // `via` is what makes a swipe past a permission screen countable at all.
+                // Every deliberate exit reports itself - connect, resolve, continue, skip -
+                // but a swipe left the screen silently, so `health_kit` could be crossed
+                // with Apple's sheet never shown and nothing in the stream to say so. Read
+                // pre-base, where the flag still holds whatever moved the step.
+                //
+                // The pager moves one page at a time, so a forward arrival names the screen
+                // that was left: `{ step: notifications, direction: forward, via: swipe }`
+                // IS a HealthKit screen crossed without the prompt, and needs no second
+                // property to say which step it came from.
+                let via: StepArrival = state.stepChangedByControl ? .control : .swipe
                 return [Self.event(.onboardingStepViewed, state: state, [
                     .step:      .string(to.analyticsName),
                     .direction: .string(direction.rawValue),
+                    .via:       .string(via.rawValue),
                 ])]
 
             case .continueTapped:
@@ -422,21 +468,19 @@ public struct OnboardingFeature {
                 //
                 // These three cover every DELIBERATE exit from a permission step - connect,
                 // skip, continue - but not every exit. A swipe on the pager leaves the screen
-                // too and emits nothing but the arrival at the next one, which an earlier
-                // version of this comment claimed was accounted for and is not. A 2026-09-05
-                // replay crossed `health_kit` twice that way.
+                // too and emits nothing but the arrival at the next one. A 2026-09-05 replay
+                // crossed `health_kit` that way, and a 2026-09-12 first run did it again.
                 //
-                // It is tempting to recover the swipe as "an arrival at `notifications` with
-                // no `health_kit_*` event before it", and that inference is NOT safe: the
-                // ordering guarantee in `AnalyticsReducer` holds within one action and not
-                // across two, so a genuine skip can land after the arrival it caused - which
-                // is exactly what a device log recorded the day before. The two are
-                // indistinguishable in the stream.
+                // The swipe is now reported by the arrival itself, as `via: swipe` on
+                // `onboarding_step_viewed` - see `State.stepChangedByControl`, which is the
+                // flag this comment used to say was worth adding only if the rate turned out
+                // to matter. It did, and the rate was the thing that could not be measured
+                // without it.
                 //
-                // Distinguishing them properly needs state, not a property: `skipTapped` sets
-                // `step` itself, so the `stepAppeared` it triggers is byte-identical to the
-                // one a swipe produces, and the map cannot tell which action moved the step.
-                // Worth a flag on `State` only if the swipe-past rate turns out to matter.
+                // Do NOT try to recover it from event ordering instead. That inference is
+                // unsafe and was tried: the ordering guarantee in `AnalyticsReducer` holds
+                // within one action and not across two, so a genuine skip can land after the
+                // arrival it caused - which is exactly what a device log recorded.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
                 case .notifications: return [Self.event(.onboardingNotificationsContinued, state: state)]
@@ -540,12 +584,24 @@ extension OnboardingFeature.State {
         self.step = step
     }
 
+    /// Move to `step` from a control, so the arrival it triggers can say it was not a
+    /// swipe.
+    ///
+    /// Every reducer-driven step change goes through this rather than writing `step`
+    /// directly - that is what keeps `stepChangedByControl` honest, since a site that
+    /// forgot the flag would report a deliberate exit as a swipe and quietly inflate the
+    /// one number this exists to measure.
+    mutating func setStep(_ step: OnboardingFeature.Step) {
+        stepChangedByControl = true
+        self.step = step
+    }
+
     mutating func advanceStep() {
         let allCases = OnboardingFeature.Step.allCases
         guard let currentIndex = allCases.firstIndex(of: step) else { return }
         let nextIndex = allCases.index(after: currentIndex)
         if nextIndex < allCases.endIndex {
-            step = allCases[nextIndex]
+            setStep(allCases[nextIndex])
         }
     }
 

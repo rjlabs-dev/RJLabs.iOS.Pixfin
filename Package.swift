@@ -565,16 +565,17 @@ let package = Package(
         ),
         .testTarget(
             name: "AppRootTests",
-            // `Tank`, `ThemePicker` and `Settings` are test-only: the
+            // `Tank`, `ThemePicker`, `Settings` and `Gallery` are test-only: the
             // Gallery-to-Tank raise-next case asserts that the *species* crossed
             // the tab boundary, which is visible as the seeded theme step and
-            // `pendingPreferredSpecies`, and the HealthKit-access case asserts
-            // both the tank prompt flag and the Settings status row - all
-            // internal to those targets. Without them the tests would pass even
-            // if AppFeature dropped what it forwards.
+            // `pendingPreferredSpecies`; the HealthKit-access case asserts both
+            // the tank prompt flag and the Settings status row; and the
+            // tank-completion case asserts the archived creature reached the
+            // Gallery's roster - all internal to those targets. Without them the
+            // tests would pass even if AppFeature dropped what it forwards.
             dependencies: [
                 "AppRoot", "Models", "AppDependencies", "AppTesting", "Analytics",
-                "Tank", "ThemePicker", "Settings", "WhatsNew", "MorphOffer",
+                "Tank", "ThemePicker", "Settings", "WhatsNew", "MorphOffer", "Gallery",
             ]
         ),
         .testTarget(

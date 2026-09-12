@@ -581,7 +581,12 @@ public struct TankFeature {
         /// Two denominators for one tab is a trap; this makes them the same number.
         case tabReappeared
         case viewWaterLogsTapped
-        case daysPillTapped
+        /// The Stats pill was tapped - presents the Stats sheet.
+        ///
+        /// Named for what the pill is rather than for the days-active count it
+        /// used to carry; the shipped analytics id and accessibility id both
+        /// still say "days" because those are wire contracts and this is not.
+        case statsPillTapped
         /// The Reminders pill was tapped - presents the water-reminders schedule.
         ///
         /// The bell inside the water-log sheet stays where it is; this is an
@@ -1145,7 +1150,7 @@ extension TankFeature {
 
         // MARK: Pill taps
 
-        case .daysPillTapped:
+        case .statsPillTapped:
             state.stats = StatsFeature.State()
             return .none
 
@@ -1741,16 +1746,31 @@ extension TankFeature {
     ///
     /// `morph_reverted` carries the same shape, so the two are readable against
     /// each other - there the `variantID` is the morph that came off.
+    ///
+    /// `is_premium` is the tier of whoever made the change, and it is what tells
+    /// the three routes to an apply apart. A free user reaches it through a $0.99
+    /// purchase or by putting back a morph this tank already bought; a subscriber
+    /// reaches it free. All three used to arrive as one payload - a device log
+    /// held two bought morphs and two subscriber freebies that nothing could
+    /// separate - while the funnel heads above already split by tier, so an
+    /// apply rate could be taken per tier on its denominator and not on its
+    /// numerator. It is not the tautology the paywall's purchase event was: an
+    /// apply is not a purchase, and it genuinely varies. Read off the caller's
+    /// pre-base state, which is the tier that decided whether this one was free;
+    /// someone who subscribed from the sheet's own upsell line reads premium,
+    /// correctly, since the subscription is what paid for it.
     static func morphAppliedProperties(
         tank: Tank,
         variantID: String?,
-        entryPoint: MorphOfferEntryPoint
+        entryPoint: MorphOfferEntryPoint,
+        isPremium: Bool
     ) -> [AnalyticsParameterId: AnalyticsValue] {
         var properties: [AnalyticsParameterId: AnalyticsValue] = [
             .tankId:          .string(tank.id.uuidString),
             .speciesId:       .string(tank.companionSpecies.id),
             .tankOrdinal:     .int(tank.tankOrdinal),
             .morphEntryPoint: .string(entryPoint.rawValue),
+            .isPremium:       .bool(isPremium),
         ]
         // Absent rather than blank, the same rule the creature context follows:
         // an empty string would read as its own variety in a breakdown. Only a
@@ -1783,6 +1803,24 @@ extension TankFeature {
         switch action {
 
         case .onLoad:
+            // Nothing at all while a paywall covers the tab, and the onboarding
+            // paywall is why. Finishing onboarding seats the guided paywall on
+            // this feature before the tab has mounted, so this load happens
+            // under a sheet: reporting it put a `$screen: tank` on record for a
+            // screen nobody could see, and a `tank_viewed` that the stack's
+            // reveal then reported again when the sheet closed. A device log
+            // counted a fresh install's empty state twice that way - which is
+            // also two impressions of the Premium crown for the one the user
+            // actually saw. The reveal on dismissal, subscription and swipe is
+            // what reports the tab once it is in front of someone, so a load
+            // that arrives covered owes nothing of its own.
+            //
+            // A paywall presented AFTER the load is a different case and is
+            // untouched: this closure runs ahead of the reducer, so a
+            // completion detected at launch still reports the tank it found,
+            // which really was on screen before its paywall slid over it.
+            guard state.paywall == nil else { return [] }
+
             // This is the denominator every other tank-tab number is divided
             // by, so it carries the full creature context: without it "opens
             // per day" cannot be split by creature, by how grown that creature
@@ -1886,14 +1924,23 @@ extension TankFeature {
             // `screen(.tank)` was already emitted at launch. Same reasoning as the
             // `progression(.start)` forwarding this rides alongside.
             //
-            // A restore launch therefore contributes two `tank_viewed` rows. The first is
-            // not wrong - the app genuinely had no tank at that instant - but it is the one
-            // that would otherwise put a returning user in the never-created-a-tank cohort,
-            // which is the whole reason this exists.
+            // A restore that lands on a visible tab therefore contributes two `tank_viewed`
+            // rows. The first is not wrong - the app genuinely had no tank at that instant -
+            // but it is the one that would otherwise put a returning user in the
+            // never-created-a-tank cohort, which is the whole reason this exists.
+            //
+            // A restore that lands under a paywall reports nothing, on the `.onLoad` rule
+            // above, and a reinstall is exactly where that happens: onboarding runs again,
+            // its paywall is seated before the tab mounts, and the restore that launch kicks
+            // off races the sheet. Reporting here too would put the restored creature on
+            // record twice, once now and once from the stack's reveal on dismissal - and
+            // the reveal reads the tank as it is by then, so waiting for it loses nothing.
             //
             // `tabReappeared` shares this branch because it wants the same thing: the tab is
             // on screen again and owes a current report of what is on it. Only the trigger
-            // differs, so only the trigger is documented apart.
+            // differs, so only the trigger is documented apart. It cannot arrive under a
+            // sheet, which blocks the tab bar while it is up, so the guard costs it nothing.
+            guard state.paywall == nil else { return [] }
             return [.track(.init(id: .tankViewed, properties: Self.tankViewedProperties(state: state)))]
 
         case .createFirstTankTapped:
@@ -1931,8 +1978,31 @@ extension TankFeature {
         case .waterLog(.presented(.delegate(.deletedEntry))):
             return waterLogDeletedCommands(state: state)
 
+        // The count the Water pill was showing when it was tapped, on the same
+        // rule as the Reminders pill beside it: without it the event says a door
+        // was opened and nothing about who opened it.
+        //
+        // It is also the denominator `water_log_dismissed` is meant to be read
+        // against. That sheet re-announces its own `$screen` every time the
+        // reminders sheet closes back onto it, so its screen counts appearances
+        // rather than visits and this tap is the only event firing once per
+        // visit - which left the pair with an exit count and no entry count to
+        // subtract from, exactly the gap `water_reminders_viewed` was added to
+        // close on the sibling screen.
+        //
+        // Pre-base, like every other read here, and that is the right one: it is
+        // the number on the pill at the moment of the tap, and opening a sheet
+        // changes no count.
         case .viewWaterLogsTapped:
-            return [.track(.init(id: .tankViewLogsTapped))]
+            // `mapAnalytics` is static, so it can't see the reducer's instance
+            // `@Dependency(\.date.now)`. Resolving it locally reads the same
+            // overridden clock a test installs via `withDependencies`, so the
+            // count stays deterministic.
+            @Dependency(\.date.now) var now
+            return [.track(.init(
+                id: .tankViewLogsTapped,
+                properties: [.todayCount: .int(state.todayWaterLogCount(now: now))]
+            ))]
 
         // A sheet closing reveals this screen again, so announce it again.
         //
@@ -1947,7 +2017,7 @@ extension TankFeature {
         // Keep the two lists in step: a route that closes a sheet without appearing here
         // silently resumes the bug, which is why each is covered by a test case.
         case .screenReappeared:
-            // Two absences here are deliberate.
+            // Three absences here are deliberate.
             //
             // `.waterLog(...(.logged))` leaves the sheet open, so the screen has not
             // changed and announcing one would report a transition that never happened.
@@ -1959,6 +2029,14 @@ extension TankFeature {
             // which, so it owns that case. The three sheets above - water log, water
             // reminders, stats - are reachable only from the tank screen itself, which
             // exists only when nothing is pushed, so `.tank` is unambiguous for them.
+            //
+            // The MORPH SHEET is absent on the paywall's reasoning exactly, and it is the
+            // one this comment's own keep-the-lists-in-step rule failed to catch. It is
+            // seated here but opened from two places: the tank's morph button, where closing
+            // it reveals the tank, and the creature-naming step, where the sheet sits over a
+            // pushed picker and closing it reveals that picker. Only the stack can tell
+            // those apart, so `TankNavigationStackFeature` owns the case - and adding it
+            // here as well would announce two screens for one reveal.
             //
             // The view event rides with the screen. `tank_viewed` has to mean the same
             // thing however the tank came back - a tab switch, a sheet closing, a pop - or
@@ -2000,8 +2078,8 @@ extension TankFeature {
             guard let waterLog = state.waterLog else { return [] }
             return [WaterLogFeature.dismissedCommand(state: waterLog)]
 
-        case .daysPillTapped:
-            return [.track(.init(id: .tankPillDaysTapped))]
+        case .statsPillTapped:
+            return [.track(.init(id: .tankPillStatsTapped))]
 
         case .remindersPillTapped:
             // The count the pill was showing when it was tapped. Without it the event
@@ -2030,27 +2108,85 @@ extension TankFeature {
         case .morphButtonTapped:
             // Re-checks the reducer's own guard so a tap that opens nothing
             // reports nothing - otherwise the button's tap-through rate would
-            // be measured against opens that never happened.
+            // be measured against opens that never happened. Mirrors that
+            // guard's own three conditions rather than standing in a fourth
+            // that happens to imply them.
             guard
                 let tank = state.currentTank,
                 !tank.isCompleted,
-                let variant = state.morphButtonVariant
+                !state.morphOffers.isEmpty
             else { return [] }
             // Deliberately not carrying "is this a switch": a repeat
             // `morph_applied` on the same `tank_id` already says that, and
             // `has_bought_morph` means something else on the paywall events -
             // property names are global, so reusing one would mix two
             // vocabularies in a single breakdown.
-            return [.track(.init(
-                id: .morphButtonTapped,
-                properties: [
-                    .speciesId:        .string(tank.companionSpecies.id),
-                    .variantId:        .string(variant.id),
-                    .morphChoiceCount: .int(state.morphOffers.count),
-                    .isPremium:        .bool(state.entitlement.isPremium),
-                    .hasCredit:        .bool(state.pendingMorph != nil),
-                ]
-            ))]
+            //
+            // `morph_entry_point` is constant here - nothing else emits this
+            // event - and it rides along for the reason every other step of the
+            // funnel carries it: this is the *denominator* the tank surface's
+            // `morph_offer_opened` is read against, and a rate whose numerator
+            // names its surface while its denominator does not can only be
+            // computed by someone who already knows which feature file emits
+            // which event. An event that needs a hidden mapping to be read is
+            // one that rots.
+            // The tank rides along because this is the one funnel head that is
+            // emitted from a target holding one. Every lever the morph is
+            // priced against is keyed to the ordinal - $0.99 buys a single
+            // tank, and a tank runs about a fortnight - so without it the tank
+            // surface has a terminal step that splits by ordinal
+            // (`morph_applied`) and a denominator that does not, which is
+            // exactly the comparison the button was built to settle. The naming
+            // step's own head already carries it, from the ordinal of the tank
+            // it is about to create.
+            //
+            // The rest of the funnel sits between the two and carries neither,
+            // and that is a different thing rather than the same omission:
+            // `morph_offer_opened` and its siblings come from `MorphOffer`, a
+            // leaf that knows a species and an entry point and deliberately
+            // nothing about tanks. This event had one in hand and dropped it.
+            var properties: [AnalyticsParameterId: AnalyticsValue] = [
+                .morphEntryPoint:  .string(MorphOfferEntryPoint.tank.rawValue),
+                .tankId:           .string(tank.id.uuidString),
+                .tankOrdinal:      .int(tank.tankOrdinal),
+                .speciesId:        .string(tank.companionSpecies.id),
+                .morphChoiceCount: .int(state.morphOffers.count),
+                .isPremium:        .bool(state.entitlement.isPremium),
+                .hasCredit:        .bool(state.pendingMorph != nil),
+            ]
+            // The morph the creature is WEARING, absent when it is canonical.
+            // The same value `selecting:` hands the sheet - which is NOT the
+            // same as what the sheet opens on, so this and the
+            // `morph_offer_opened` a beat later answer different questions and
+            // part company on one shape of tank. One that has never owned a
+            // morph has no way back on its strip, so the sheet opens on its
+            // first variety while this reports nothing; a device log showed it
+            // on a fresh tank's first tap. They agree whenever a morph is worn,
+            // and after a revert, where the sheet opens on the species' own
+            // colouring and both are absent.
+            //
+            // It is deliberately **not** `morphButtonVariant`, which falls back
+            // to the first entry on offer because the button's art is the
+            // *alternative* to the fish already on screen. That read shipped,
+            // and it made one property name carry two meanings on one event: a
+            // device log recorded `shubunkin` for a creature wearing shubunkin
+            // and `shubunkin` again, five taps later, for one wearing nothing,
+            // with nothing on either event to separate them. Since the fallback
+            // is always the catalog's first entry, every canonical tap in the
+            // app piled onto whichever variety happens to lead its species -
+            // which is exactly the breakdown the property exists to support.
+            //
+            // Absent is the signal now, on the rule `morph_applied` already
+            // keeps: a blank string would read as its own variety, and nothing
+            // is lost. The art the button drew is the worn morph or else the
+            // species' first variety, so it is a catalog lookup rather than
+            // something this event has to measure. `morph_offer_opened` is not
+            // where to look for it: after a revert that event opens on the
+            // species' own colouring while the button still draws a variety.
+            if let variantID = tank.variantID {
+                properties[.variantId] = .string(variantID)
+            }
+            return [.track(.init(id: .morphButtonTapped, properties: properties))]
 
         // The mid-tank apply. This closure runs before the reducer, so the tank
         // here still carries whatever morph it had - which is exactly why the
@@ -2082,7 +2218,8 @@ extension TankFeature {
                     // now start on the tank's own morph button OR on a variety's
                     // encyclopedia entry, and the whole point of a third entry
                     // point is that the two are separable in the funnel.
-                    entryPoint: offer.entryPoint
+                    entryPoint: offer.entryPoint,
+                    isPremium: state.entitlement.isPremium
                 )
             ))]
 
@@ -2128,15 +2265,18 @@ extension TankFeature {
                 .track(.init(id: .tankCreated, properties: createdProperties)),
                 .track(.init(id: .tankViewed, properties: Self.tankViewedProperties(state: state))),
             ]
-            // The only event that says a tank actually carries the thing that
-            // was paid for. Everything before it in the morph funnel is intent.
+            // The only event that says a tank actually carries a morph.
+            // Everything before it in the morph funnel is intent. Whether that
+            // morph was paid for is `is_premium`: a free user's was bought with
+            // the credit this creation spends, a subscriber's came free.
             if let variantID = tank.variantID {
                 commands.append(.track(.init(
                     id: .morphApplied,
                     properties: Self.morphAppliedProperties(
                         tank: tank,
                         variantID: variantID,
-                        entryPoint: .creatureNaming
+                        entryPoint: .creatureNaming,
+                        isPremium: state.entitlement.isPremium
                     )
                 )))
             }
@@ -3256,7 +3396,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
     private func quickStatPills(_ layout: QuickStatPillsView.Layout) -> some View {
         QuickStatPillsView(
             layout: layout,
-            onStatsTap:     { store.send(.daysPillTapped) },
+            onStatsTap:     { store.send(.statsPillTapped) },
             hydrationCount: todayWaterCount,
             onHydrationTap: { store.send(.viewWaterLogsTapped) },
             reminderCount:  store.enabledReminderCount,
@@ -3534,7 +3674,7 @@ struct CompletedTankScreenContent<Scene: View>: View {
             // it has anything to act on). All render through QuickStatPillsView so
             // the two screens' pills are the same object, not a matched pair.
             QuickStatPillsView(
-                onStatsTap: { store.send(.daysPillTapped) },
+                onStatsTap: { store.send(.statsPillTapped) },
                 soundEnabled: store.soundEnabled,
                 onSoundTap: { store.send(.soundToggled) },
                 onShareTap: { store.send(.shareCompletionTapped) }

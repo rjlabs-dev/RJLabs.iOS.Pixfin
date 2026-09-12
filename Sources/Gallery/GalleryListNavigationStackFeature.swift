@@ -53,6 +53,23 @@ public struct GalleryListNavigationStackFeature {
         /// which stamped `onboarding_completed` with `settings` instead of `onboarding`. A
         /// follow-up action always lands after the child is finished.
         case screenReappeared
+        /// This tab came back on screen, so whatever it is showing re-reports itself.
+        ///
+        /// Routed here rather than decided in `AppFeature`, because a tab keeps its
+        /// navigation stack while it is away: returning to one mid-flow reveals a pushed
+        /// roster or entry, not the grid, and only this feature can see which. `AppFeature` announces
+        /// the `$screen` for both cases already, so this adds the view event and nothing
+        /// else.
+        ///
+        /// The pushed half was missing at first, and the asymmetry was documented as
+        /// deliberate. It stopped being defensible once a *pop* onto a pushed destination
+        /// re-reported: a reveal is a reveal, and a screen that announces itself without
+        /// reporting itself leaves two counts that should be one.
+        ///
+        /// This stack's destinations are browse surfaces, which is what makes that the right
+        /// answer here. The Tank stack's twin deliberately stops at the screen, because its
+        /// four are funnel steps and re-reporting one inflates the funnel.
+        case tabReappeared
     }
 
     @CasePathable
@@ -197,6 +214,15 @@ public struct GalleryListNavigationStackFeature {
             case .screenReappeared:
                 return Self.reappearedEffect(surviving: Array(state.path.ids), in: state.path)
 
+            // Root or pushed - the stack is the only thing that knows which. Unlike
+            // `screenReappeared` this announces no screen of its own: `AppFeature` has
+            // already done that for the tab.
+            case .tabReappeared:
+                guard Self.revealedScreen(surviving: state.path.ids, in: state.path) != .gallery else {
+                    return .send(.gallery(.tabReappeared))
+                }
+                return Self.reappearedEffect(surviving: Array(state.path.ids), in: state.path)
+
             case .paywall:
                 return .none
 
@@ -307,10 +333,32 @@ extension GalleryListNavigationStackFeature {
     /// `encyclopedia_catalog_viewed`, because opening three species entries revealed the
     /// catalog three more times on the way back.
     ///
-    /// Two destinations, which is the whole set that can be revealed rather than freshly
-    /// pushed. Nothing is pushed above a gallery entry, and the paywall is never opened
-    /// from a species entry, so those two only ever arrive by a push that announces itself.
-    /// Give either of them a route that reveals it and it needs the same treatment.
+    /// **Every destination that can be revealed rather than freshly pushed belongs here,
+    /// and the set grows whenever something gains a screen pushed on top of it.** This
+    /// covered only the two lists at first, on the reasoning that nothing was pushed above
+    /// an entry - and the colour-morph entry then made that false for both of them at
+    /// once, since it is pushed from the Varieties list that the species entry and the
+    /// archived-creature entry both draw. A later device log showed the same drift arrive
+    /// on the species side: nine `screen: species_detail` against five
+    /// `species_detail_viewed`, the difference being four morph entries backed out of.
+    ///
+    /// The switch being exhaustive is what makes a NEW destination safe - it will not
+    /// compile until it is placed - but it says nothing about an existing one gaining a
+    /// route that reveals it. That is the case to watch: `morphDetail` compiled cleanly
+    /// into the no-report bucket while silently breaking the two destinations below it.
+    ///
+    /// **Every destination here re-reports, and `morphDetail` was the last exception.**
+    /// It sat in the no-report bucket on the reasoning that it is the only entry with
+    /// nothing pushed above it, which is true about *pops* and false about reveals: a tab
+    /// return announces `currentScreen`, which walks to the DEEPEST destination, so parking
+    /// on a morph entry and coming back to the tab announced the screen with no impression
+    /// behind it. A device log caught it at two `screen(morph_detail)` against one
+    /// `morph_detail_viewed`, and that event is the denominator for
+    /// `encyclopedia_wear_morph_tapped`, so the browse-to-wear rate read high.
+    ///
+    /// The rule that replaces the reasoning: **"nothing can be pushed above it" is not a
+    /// reason to skip the re-report.** A reveal is any way a destination comes back, and
+    /// this stack has three of them - a pop, a sheet dismissal, and a tab return.
     static func reappearedEffect(surviving ids: [StackElementID],
                                  in path: StackState<Path.State>) -> Effect<Action> {
         guard let id = ids.last, let destination = path[id: id] else { return .none }
@@ -319,8 +367,12 @@ extension GalleryListNavigationStackFeature {
             return .send(.path(.element(id: id, action: .encyclopedia(.screenReappeared))))
         case .speciesRoster:
             return .send(.path(.element(id: id, action: .speciesRoster(.screenReappeared))))
-        case .entryDetails, .speciesDetail, .morphDetail:
-            return .none
+        case .speciesDetail:
+            return .send(.path(.element(id: id, action: .speciesDetail(.screenReappeared))))
+        case .entryDetails:
+            return .send(.path(.element(id: id, action: .entryDetails(.screenReappeared))))
+        case .morphDetail:
+            return .send(.path(.element(id: id, action: .morphDetail(.screenReappeared))))
         }
     }
 

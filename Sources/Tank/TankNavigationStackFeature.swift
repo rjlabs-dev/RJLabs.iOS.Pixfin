@@ -155,6 +155,20 @@ public struct TankNavigationStackFeature {
     public enum Action {
         case path(StackAction<Path.State, Path.Action>)
         case tank(TankFeature.Action)
+        /// This tab came back on screen, so whatever it is showing re-reports itself.
+        ///
+        /// Routed here rather than decided in `AppFeature`, because a tab keeps its
+        /// navigation stack while it is away: returning to one mid-flow reveals a pushed
+        /// picker, not the root, and only this feature can see which. `AppFeature` announces
+        /// the `$screen` for both cases already, so this adds the view event and nothing
+        /// else.
+        ///
+        /// On this stack a pushed picker gets the screen and nothing else. Its four
+        /// destinations are the steps of a linear funnel, so re-reporting one the user never
+        /// left would count it as another entry and inflate every rate measured against it -
+        /// the same rule the pop case in the analytics map below states. The Gallery stack's
+        /// twin answers the opposite way, because its destinations are browse surfaces.
+        case tabReappeared
     }
 
     @Dependency(\.journeyRepository) var journeyRepository
@@ -321,6 +335,16 @@ public struct TankNavigationStackFeature {
                     )
                     .map(Action.tank)
 
+            // Only when the tank itself is what came back. A tab returned to mid-flow
+            // reveals a pushed picker, which `AppFeature` announces the screen for and which
+            // deliberately does NOT re-report its view event - see the pop case in the
+            // analytics map below for why those four are different from a browse surface.
+            case .tabReappeared:
+                guard Self.revealedScreen(surviving: state.path.ids, in: state.path) == .tank else {
+                    return .none
+                }
+                return .send(.tank(.tabReappeared))
+
             // Abandoning the flow drops the pre-seed with it. The theme step is
             // always the flow's root (every other Tank surface is a sheet), so
             // popping it collapses everything. `forEach` pops *after* the base
@@ -384,13 +408,38 @@ public struct TankNavigationStackFeature {
             // its own `.ifLet` has already nil'd `state.tank.paywall` - before this map
             // sees the action. A read here is always nil. `TankFeature` emits it instead,
             // from inside that `.ifLet`.
+            // The morph sheet is the same shape and belongs here for the same reason: it
+            // too is seated on Tank while the naming step is pushed above, so closing it
+            // reveals the picker on one of its two routes and the tank on the other, and
+            // only this feature can see which.
+            //
+            // It was the one sheet on Tank that announced NOTHING on close - not even a
+            // screen, which every other reveal in the app does - so `$screen_name` kept
+            // reading `morph_offer`, or `paywall` if the user had visited the upsell, for
+            // everything that followed. A device log recorded eight events that way in one
+            // session, `water_logged` among them.
             case .tank(.paywall(.presented(.delegate(.dismissed)))),
                  .tank(.paywall(.presented(.delegate(.subscribed)))),
-                 .tank(.paywall(.dismiss)):
+                 .tank(.paywall(.dismiss)),
+                 .tank(.morphOffer(.presented(.delegate(.dismissed)))),
+                 .tank(.morphOffer(.dismiss)):
                 return Self.revealCommands(
                     Self.revealedScreen(surviving: state.path.ids, in: state.path),
                     tank: state.tank
                 )
+
+            // Applying is the third way the morph sheet closes, and the only one that needs
+            // a condition. On a running tank it reveals the tank, exactly as a dismissal
+            // does. At the naming step it does NOT reveal the picker: the apply confirms the
+            // step, which collapses the whole flow and is already announced by the
+            // `creatureNaming(.delegate(.confirmed))` case above. Announcing here too would
+            // put a `theme_picker_naming` screen on record for the microseconds between.
+            //
+            // An empty path IS the running-tank case: the flow is the only thing this stack
+            // ever pushes, so nothing is pushed unless a tank is being created.
+            case .tank(.morphOffer(.presented(.delegate(.applied)))):
+                guard state.path.isEmpty else { return [] }
+                return Self.revealCommands(.tank, tank: state.tank)
 
             default:
                 return []

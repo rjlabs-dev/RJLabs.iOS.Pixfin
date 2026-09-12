@@ -35,9 +35,9 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.nextTapped) { $0.step = .surface }
-        await store.send(.nextTapped) { $0.step = .depth }
-        await store.send(.nextTapped) { $0.step = .healthKit }
+        await store.send(.nextTapped) { $0.step = .surface; $0.stepChangedByControl = true }
+        await store.send(.nextTapped) { $0.step = .depth; $0.stepChangedByControl = true }
+        await store.send(.nextTapped) { $0.step = .healthKit; $0.stepChangedByControl = true }
 
         // nextTapped on healthKit is a no-op — that screen uses Connect/Skip, not Next.
         // The analytics event still fires (mapping is unconditional on .nextTapped).
@@ -75,6 +75,7 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = false
             $0.healthKitConnected = true
             $0.step = .notifications
+            $0.stepChangedByControl = true
         }
 
         await store.finish()
@@ -101,6 +102,7 @@ struct OnboardingFeatureTests {
         await store.receive(\.healthAuthResponse.success) {
             $0.isRequestingPermission = false
             $0.step = .notifications
+            $0.stepChangedByControl = true
         }
 
         await store.finish()
@@ -212,6 +214,7 @@ struct OnboardingFeatureTests {
             $0.errorAlert.alert = nil
             $0.advancesAfterErrorAlert = false
             $0.step = .notifications
+            $0.stepChangedByControl = true
         }
         // Health is reported ungranted rather than quietly assumed - advancing is
         // about not stranding the user, never about pretending the grant happened.
@@ -245,6 +248,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.skipTapped) {
             $0.step = .notifications
+            $0.stepChangedByControl = true
         }
 
         await store.finish()
@@ -276,6 +280,7 @@ struct OnboardingFeatureTests {
             $0.errorAlert.alert = nil
             $0.advancesAfterErrorAlert = false
             $0.step = .notifications
+            $0.stepChangedByControl = true
         }
 
         await store.finish()
@@ -492,6 +497,9 @@ struct OnboardingFeatureTests {
                 properties: [
                     .step:      .string(step.analyticsName),
                     .direction: .string("forward"),
+                    // Nothing set the control flag, which is exactly what a pager swipe
+                    // looks like - and what these cases are standing in for.
+                    .via:       .string("swipe"),
                     .isReplay:  .bool(false),
                 ]
             )),
@@ -529,10 +537,92 @@ struct OnboardingFeatureTests {
                 properties: [
                     .step:      .string(step.analyticsName),
                     .direction: .string("back"),
+                    // Nothing set the control flag, which is exactly what a pager swipe
+                    // looks like - and what these cases are standing in for.
+                    .via:       .string("swipe"),
                     .isReplay:  .bool(false),
                 ]
             )),
         ])
+    }
+
+    /// The whole reason `via` exists: a swipe past the HealthKit screen emitted **nothing**
+    /// - no prompt, no resolve, no skip, no continue - so Apple's sheet could go unshown
+    /// with nothing in the stream to say so. A device log went `step_viewed { health_kit }`
+    /// → `step_viewed { notifications }` with no event between them, which left
+    /// `onboarding_health_kit_prompted` - the denominator for `resolved` - blind to those
+    /// users, and `onboarding_completed { healthKitGranted: false }` indistinguishable from
+    /// a decline.
+    ///
+    /// The pager moves one page at a time, so this arrival names the screen that was left:
+    /// a forward arrival at `notifications` IS a HealthKit screen crossed.
+    @Test("a swipe past the HealthKit screen reports itself as a swipe")
+    func swipingPastHealthKitIsCountable() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .notifications)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // The binding already moved; the view reports the arrival. No control ran.
+        await store.send(.stepAppeared(from: .healthKit, to: .notifications))
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .onboardingStepViewed,
+                properties: [
+                    .step:      .string("notifications"),
+                    .direction: .string("forward"),
+                    .via:       .string("swipe"),
+                    .isReplay:  .bool(false),
+                ]
+            )),
+        ])
+    }
+
+    /// The other half: leaving the same screen by its own control reports `control`, so the
+    /// two are separable rather than the swipe being inferred from an absence. Inferring it
+    /// from event ordering is NOT safe - the analytics reducer's ordering guarantee holds
+    /// within one action and not across two, so a genuine skip can land *after* the arrival
+    /// it caused.
+    @Test("skipping the HealthKit screen reports the arrival as a control")
+    func skippingHealthKitReportsAControl() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.skipTapped) {
+            $0.step = .notifications
+            $0.stepChangedByControl = true
+        }
+        // The view's `onChange` follows the binding the reducer just moved.
+        await store.send(.stepAppeared(from: .healthKit, to: .notifications)) {
+            $0.stepChangedByControl = false
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.contains(.track(.init(
+            id: .onboardingStepViewed,
+            properties: [
+                .step:      .string("notifications"),
+                .direction: .string("forward"),
+                .via:       .string("control"),
+                .isReplay:  .bool(false),
+            ]
+        ))))
+        // And the flag is spent by the arrival that read it, so a swipe straight afterwards
+        // is not mistaken for the control that moved the step before it.
+        #expect(store.state.stepChangedByControl == false)
     }
 
     /// The tour runs twice from one install: on first launch, and again from Settings then
@@ -555,7 +645,7 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.nextTapped) { $0.step = .surface }
+        await store.send(.nextTapped) { $0.step = .surface; $0.stepChangedByControl = true }
 
         await store.finish()
         let recorded = await recorder.commands
@@ -808,6 +898,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.step = .notifications
+            $0.stepChangedByControl = true
         }
 
         await store.finish()
@@ -886,9 +977,9 @@ struct OnboardingFeatureTests {
             notificationsGranted: true
         )
 
-        await store.send(.nextTapped) { $0.step = .surface }
-        await store.send(.nextTapped) { $0.step = .depth }
-        await store.send(.nextTapped) { $0.step = .healthKit }
+        await store.send(.nextTapped) { $0.step = .surface; $0.stepChangedByControl = true }
+        await store.send(.nextTapped) { $0.step = .depth; $0.stepChangedByControl = true }
+        await store.send(.nextTapped) { $0.step = .healthKit; $0.stepChangedByControl = true }
         await store.send(.connectHealthTapped) {
             $0.isRequestingPermission = true
         }
@@ -896,6 +987,7 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = false
             $0.healthKitConnected = true
             $0.step = .notifications
+            $0.stepChangedByControl = true
         }
         await store.send(.allowNotificationsTapped) {
             $0.isRequestingPermission = true

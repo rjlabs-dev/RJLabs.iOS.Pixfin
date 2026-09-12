@@ -49,6 +49,42 @@ struct GalleryEntryFeatureTests {
         ])
     }
 
+    /// Popping a colour-morph entry reveals this screen again, so it owes a fresh view
+    /// report - without one, `gallery_entry_viewed` stops counting the same thing as
+    /// `screen: gallery_entry`. The morph entry is pushed from the Varieties list this
+    /// screen and the species entry both draw, so the same defect applied to both and
+    /// fixing one alone would have left half of it standing.
+    ///
+    /// The track WITHOUT a screen is the assertion. The hosting stack announces that, being
+    /// the only thing that can see what a pop revealed; announcing it here too would double
+    /// every reveal.
+    @Test("screenReappeared re-reports the view, and leaves the screen to the stack")
+    func screenReappearedReportsTheViewNotTheScreen() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: GalleryEntryFeature.State(record: Self.record)) {
+            GalleryEntryFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.screenReappeared)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .galleryEntryViewed,
+                properties: [
+                    .tankId:         .string(Self.record.tankID.uuidString),
+                    .tankOrdinal:    .int(Self.record.tankOrdinal),
+                    .speciesId:      .string(Self.record.species.id),
+                    .theme:          .string(Self.record.theme.analyticsName),
+                    .journeyId:      .string(Self.record.journeyID),
+                    .daysToComplete: .int(Self.record.daysToComplete),
+                ]
+            )),
+        ])
+    }
+
     @Test("init defaults stagePreviewIndex to the species's terminal (mature) stage")
     func initDefaultsStageIndexToMature() {
         let state = GalleryEntryFeature.State(record: Self.record)

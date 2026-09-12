@@ -20,10 +20,26 @@ import TankBackground
 ///
 /// Read-only against `galleryRepository`: writes happen in Tank's archive flow
 /// (which mutates `@Shared(.galleryRecords)` directly), never here. State holds
-/// the snapshot the repo returned on `.onLoad` rather than tracking the shared
-/// slice live - going through the repository keeps the feature decoupled from
-/// the storage strategy and lets tests inject a fixed roster without seeding the
-/// App Group container by hand.
+/// the snapshot the repo returned rather than tracking the shared slice live -
+/// going through the repository keeps the feature decoupled from the storage
+/// strategy and lets tests inject a fixed roster without seeding the App Group
+/// container by hand.
+///
+/// **A snapshot needs invalidating, and for a while nothing did it.** The grid
+/// loaded once and kept that roster for the life of the tab, so a creature
+/// archived mid-session was missing from the grid and from every count
+/// `gallery_viewed` reported until the app was relaunched - a device log showed
+/// `records_count: 0` on every open after a tank had demonstrably archived. Two
+/// things refresh it now, and they answer different risks: `AppFeature` forwards
+/// the tank-completion delegate into `rosterRefreshRequested` so the roster is
+/// already current by the time the user reaches this tab, and `tabReappeared` reloads
+/// anyway so the grid converges on whatever the slice holds even if some future
+/// writer never announces itself. The read is an in-memory `@Shared` fetch, so
+/// the second one is close to free.
+///
+/// **`gallery_viewed` is reported from the resolved load rather than from the
+/// arrival**, which is a related defect the refresh does not fix on its own -
+/// see `loadResolved`.
 ///
 /// The free-tier 3-creature cap is **not** enforced on this grid. It is a cap on
 /// archived creatures, and a species cell that un-collected itself once the cap
@@ -250,8 +266,35 @@ public struct GalleryListFeature {
         /// Without it `$screen` counts tab visits while this feature's `*_viewed` counts app
         /// launches, because `.onLoad` is `@State`-backed and a tab view is never destroyed.
         /// Two denominators for one tab is a trap; this makes them the same number.
+        ///
+        /// It reloads the roster too, so the counts it reports describe what is on the
+        /// grid rather than what was on it when the tab first loaded.
         case tabReappeared
-        case loadResolved(records: [GalleryRecord], stats: GalleryStats)
+        /// Something outside this tab changed the archived roster - today only Tank's
+        /// completion, forwarded by `AppFeature` - so reload it.
+        ///
+        /// Sent as an action rather than asked for through a `State` helper, matching the
+        /// `tabReappeared` forward beside it in `AppFeature`: the nav stack's `gallery`
+        /// state is internal to this module, so a parent cannot reach it, and nothing here
+        /// needs a value from the caller anyway.
+        ///
+        /// Silent by design: nobody looked at anything, so there is no view to report.
+        /// Its whole job is to land the new creature before the user reaches this tab,
+        /// which is what makes `tabReappeared`'s own synchronous report accurate.
+        case rosterRefreshRequested
+        /// A load landed. `reportsView` says whether somebody was looking when it was
+        /// asked for - true for an arrival on this tab, false for a background refresh.
+        ///
+        /// **The view event is reported from here rather than from the arrival, and the
+        /// reason is that the arrival cannot see the roster.** The analytics closure runs
+        /// before the base reducer, so `.onLoad` reported the counts the *previous* load
+        /// left behind - zero on a cold open, for every user, whatever their gallery held.
+        /// A device log caught it plainly: `records_count: 0, free_cap_applies: false`
+        /// followed two events later by `gallery_species_tapped { raised_count: 6 }`, with
+        /// the next report reading 54 species and the cap applying. `free_cap_applies` is a
+        /// conversion flag, so it read false for every capped free user on the one
+        /// impression that opens their session.
+        case loadResolved(records: [GalleryRecord], stats: GalleryStats, reportsView: Bool)
         /// One cell tap. The reducer resolves where it goes - paywall, species
         /// preview, a single creature, or that species' roster - so the routing
         /// rule is unit-testable rather than living in the view.
@@ -298,8 +341,19 @@ public struct GalleryListFeature {
     @Dependency(\.speciesRepository)      var speciesRepository
     @Dependency(\.sharingService)         var sharingService
 
-    /// `gallery_viewed`'s payload, shared by the launch report and the tab-return one so
-    /// the two can never describe the same screen differently.
+    /// Pull the roster and the lifetime stats. Shared by the first load and every
+    /// refresh so the two can never read different sources.
+    private func reloadEffect(reportsView: Bool) -> Effect<Action> {
+        .run { [galleryRepository, galleryStatsRepository] send in
+            async let records = galleryRepository.records()
+            async let stats = galleryStatsRepository.loadStats()
+            await send(.loadResolved(records: records, stats: stats, reportsView: reportsView))
+        }
+    }
+
+    /// `gallery_viewed`'s payload, shared by every route onto the grid - a load resolving,
+    /// a pop to the root, a sheet closing over it - so none of them can describe the same
+    /// screen differently.
     static func viewedProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
         [
             .recordsCount:     .int(state.sortedRecords.count),
@@ -318,8 +372,18 @@ public struct GalleryListFeature {
             case .binding:
                 return .none
 
+            // Both reload, and neither flips `isLoading`: the grid already has a
+            // roster to draw, so a spinner over it would be a flash of nothing
+            // in exchange for no information.
+            //
+            // Only one of them owes a view event. A tab return is somebody arriving; a
+            // roster refresh is Tank telling this feature the archive changed under it,
+            // with nobody on this tab at all.
             case .tabReappeared:
-                return .none
+                return reloadEffect(reportsView: true)
+
+            case .rosterRefreshRequested:
+                return reloadEffect(reportsView: false)
 
             case .onLoad:
                 state.isLoading = true
@@ -327,16 +391,9 @@ public struct GalleryListFeature {
                 // synchronously and the grid draws its slots on the first frame
                 // even while the roster is still resolving.
                 state.catalog = speciesRepository.allSpecies()
-                return .run { [galleryRepository, galleryStatsRepository] send in
-                    async let records = galleryRepository.records()
-                    async let stats = galleryStatsRepository.loadStats()
-                    await send(.loadResolved(
-                        records: records,
-                        stats: stats
-                    ))
-                }
+                return reloadEffect(reportsView: true)
 
-            case let .loadResolved(records, stats):
+            case let .loadResolved(records, stats, _):
                 state.records = records
                 state.stats = stats
                 state.isLoading = false
@@ -377,21 +434,19 @@ public struct GalleryListFeature {
         }
         .analytics { state, action in
             switch action {
+            // The screen only. The view event follows from `loadResolved`, once there is
+            // a roster to describe - see the note on that action.
             case .onLoad:
-                // Fires against pre-base state, so the counts are whatever the
-                // previous load left behind (zero on a cold open). That is the
-                // established shape for this screen's view event.
-                return [
-                    .screen(.gallery),
-                    .track(.init(id: .galleryViewed, properties: Self.viewedProperties(state: state))),
-                ]
+                return [.screen(.gallery)]
 
-            case .tabReappeared:
-                // The track without the screen: the tab announces that itself, and this only
-                // re-reports what is on it. Note these counts are the *settled* ones rather
-                // than the pre-load zeros the cold-open case above records, which makes a
-                // returning report strictly better data than the first one.
-                return [.track(.init(id: .galleryViewed, properties: Self.viewedProperties(state: state)))]
+            // The settled report, built from the payload rather than from `state`: this
+            // closure runs before the base reducer, so the records it is about to seat are
+            // in the action and nowhere else yet.
+            case let .loadResolved(records, _, reportsView):
+                guard reportsView else { return [] }
+                var settled = state
+                settled.records = records
+                return [.track(.init(id: .galleryViewed, properties: Self.viewedProperties(state: settled)))]
 
             case let .speciesTapped(species):
                 // A locked-biome tap reports itself as one: folding it into

@@ -24,13 +24,14 @@ struct PaywallFeatureTests {
 
     init() {
         uncheckedUseMainSerialExecutor = true
-        // Two things on `paywall_viewed` are read from the tank and gallery
+        // Two things the funnel reports are read from the tank and gallery
         // slices at event time rather than stored on State - `has_bought_morph`
-        // and the tank context (see `PaywallFeature.hasBoughtMorph` /
-        // `.tankContext`) - so those slices are ambient here. Cleared once per
-        // test, Swift Testing making a fresh instance for each, so neither the
-        // cohort flag every assertion below expects to be `false` nor the
-        // absent-tank payload they expect can be moved by leftover state.
+        // and the tank context every step carries (see
+        // `PaywallFeature.hasBoughtMorph` / `.tankContext`) - so those slices
+        // are ambient here. Cleared once per test, Swift Testing making a fresh
+        // instance for each, so neither the cohort flag every assertion below
+        // expects to be `false` nor the absent-tank payloads they expect can be
+        // moved by leftover state.
         @Shared(.currentTank) var currentTank: Tank?
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
         $currentTank.withLock { $0 = nil }
@@ -82,32 +83,35 @@ struct PaywallFeatureTests {
 
         await store.finish()
         // Entry point on every step of the funnel, this one included: it sits
-        // between the impression and the subscribe tap, which both carry it.
+        // between the impression and the subscribe tap, which both carry it. The
+        // presentation rides for the same reason.
         let entryPoint = AnalyticsValue.string(PaywallEntryPoint.settingsSubscription.rawValue)
+        let presentation = AnalyticsValue.string("standard")
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(
                 id: .paywallPlanSelected,
-                properties: [.plan: .string("monthly"), .entryPoint: entryPoint]
+                properties: [.plan: .string("monthly"), .entryPoint: entryPoint, .presentation: presentation]
             )),
             .track(.init(
                 id: .paywallPlanSelected,
-                properties: [.plan: .string("lifetime"), .entryPoint: entryPoint]
+                properties: [.plan: .string("lifetime"), .entryPoint: entryPoint, .presentation: presentation]
             )),
             .track(.init(
                 id: .paywallPlanSelected,
-                properties: [.plan: .string("yearly"), .entryPoint: entryPoint]
+                properties: [.plan: .string("yearly"), .entryPoint: entryPoint, .presentation: presentation]
             )),
         ])
     }
 
     // MARK: - onLoad → products + entitlement resolution
 
-    /// Also the absent-tank baseline for `paywall_viewed`: the suite clears
-    /// `currentTank`, so an exact payload match here is what pins the tank
-    /// context to absent-rather-than-blank when there is no tank - which is the
-    /// state onboarding's own placement fires in. A blank species id would show
-    /// up as its own species in a breakdown.
+    /// Also the absent-tank baseline for the funnel: the suite clears
+    /// `currentTank`, so an exact payload match here - and on every other event
+    /// this suite asserts - is what pins the tank context to
+    /// absent-rather-than-blank when there is no tank, which is the state
+    /// onboarding's own placement fires in. A zero ordinal would read as a tank
+    /// that exists.
     @Test("onLoad loads prices and attributes the impression to its entry point",
           arguments: [PaywallEntryPoint.settingsSubscription, .onboardingCompleted, .tankCompleted])
     func onLoadLoadsPricesAndResolvesEntitlement(entryPoint: PaywallEntryPoint) async {
@@ -133,7 +137,13 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string(entryPoint.rawValue), .hasBoughtMorph: .bool(false)])),
+            .track(.init(id: .paywallViewed, properties: [
+                .entryPoint:     .string(entryPoint.rawValue),
+                // The shape the sheet was seated with, not one the entry point implies:
+                // the impression has to split the way everything read against it does.
+                .presentation:   .string(entryPoint == .settingsSubscription ? "standard" : "guided"),
+                .hasBoughtMorph: .bool(false),
+            ])),
         ])
     }
 
@@ -172,27 +182,215 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("theme_locked"), .hasBoughtMorph: .bool(false)])),
+            .track(.init(id: .paywallViewed, properties: [
+                .entryPoint:     .string("theme_locked"),
+                .presentation:   .string("standard"),
+                .hasBoughtMorph: .bool(false),
+            ])),
         ])
     }
 
-    /// The impression says which tank the person was on, not just which surface
-    /// presented the sheet - so a paywall view can be grouped by how far into
-    /// the product they are, and joined to that tank's own lifecycle on
-    /// `tank_id`.
+    /// Which tank the person was on, not just which surface presented the sheet
+    /// - so a paywall presentation can be grouped by how far into the product
+    /// they are, and joined to that tank's own lifecycle on `tank_id`.
+    ///
+    /// On every step rather than the impression alone, because the question it
+    /// answers is a rate. It rode `paywall_viewed` only at first, and a device
+    /// log then showed the purchase arriving with no tank beside a view that had
+    /// one - with person profiles off, nothing can put the two back together.
     ///
     /// Deliberately only those two. `theme` and `species_id` are spent on the
     /// *gate* (see `lockedGateRidesTheFunnel`), so the tank's own copies would
     /// contradict them on the one event that has both; they are a join away on
     /// `tank_created`. No growth stage either: `Paywall` links no feature
     /// target, so it cannot reach `ProgressionBudgets`.
-    @Test("paywall_viewed carries the tank in hand")
-    func paywallViewedCarriesTheTank() async {
+    @Test("the tank in hand rides the whole funnel")
+    func tankRidesTheWholeFunnel() async {
         @Shared(.currentTank) var currentTank: Tank?
         $currentTank.withLock { $0 = Self.octopusTank }
 
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .galleryFreeCap)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(
+                current: .notSubscribed,
+                purchase: .success(Self.trialEntitlement)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) { $0.didLoad = true }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = SubscriptionProductInfo.mocksByPlan
+            $0.priceLoadState = .loaded
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+        await store.send(.planSelected(.monthly)) { $0.selectedPlan = .monthly }
+        await store.send(.subscribeTapped) { $0.isLoading = true }
+        await store.receive(\.purchaseComplete.success) {
+            $0.isLoading = false
+            $0.entitlement = Self.trialEntitlement
+        }
+        await store.receive(\.delegate.subscribed, Self.trialEntitlement)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.paywall),
+            .track(.init(id: .paywallViewed, properties: [
+                .tankId:         .string("00000000-0000-0000-0000-0000000000AB"),
+                .tankOrdinal:    .int(3),
+                .entryPoint:     .string("gallery_free_cap"),
+                .presentation:   .string("standard"),
+                .hasBoughtMorph: .bool(false),
+            ])),
+            .track(.init(id: .paywallPlanSelected, properties: [
+                .plan:         .string("monthly"),
+                .tankId:       .string("00000000-0000-0000-0000-0000000000AB"),
+                .tankOrdinal:  .int(3),
+                .entryPoint:   .string("gallery_free_cap"),
+                .presentation: .string("standard"),
+            ])),
+            .track(.init(id: .paywallSubscribeTapped, properties: [
+                .plan:         .string("monthly"),
+                .tankId:       .string("00000000-0000-0000-0000-0000000000AB"),
+                .tankOrdinal:  .int(3),
+                .entryPoint:   .string("gallery_free_cap"),
+                .presentation: .string("standard"),
+            ])),
+            .track(.init(id: .paywallPurchaseSucceeded, properties: [
+                .plan:           .string("monthly"),
+                .tankId:         .string("00000000-0000-0000-0000-0000000000AB"),
+                .tankOrdinal:    .int(3),
+                .entryPoint:     .string("gallery_free_cap"),
+                .presentation:   .string("standard"),
+                .hasBoughtMorph: .bool(false),
+                .revenue:        .decimal(4.99),
+                .currency:       .string("USD"),
+            ])),
+        ])
+    }
+
+    /// A dismissal is the outcome a purchase is weighed against, so a
+    /// per-ordinal conversion rate needs the tank on it as much as on the
+    /// purchase - otherwise it has sales to count and no abandonments to set
+    /// against them.
+    ///
+    /// Both ways the sheet closes, and they have to agree. The ✕ reaches this
+    /// feature; a swipe-down does not, and is reported by the presenter through
+    /// `dismissedCommand(state:)`, so the assertion is that the builder the
+    /// presenter calls produces exactly what the button recorded.
+    @Test("a dismissal carries the tank, from the ✕ and from the swipe alike")
+    func dismissalCarriesTheTank() async {
+        @Shared(.currentTank) var currentTank: Tank?
+        $currentTank.withLock { $0 = Self.octopusTank }
+
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .galleryFreeCap)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.closeTapped)
+        await store.receive(\.delegate.dismissed)
+
+        await store.finish()
+        let dismissed = AnalyticsCommand.track(.init(id: .paywallDismissed, properties: [
+            .tankId:       .string("00000000-0000-0000-0000-0000000000AB"),
+            .tankOrdinal:  .int(3),
+            .entryPoint:   .string("gallery_free_cap"),
+            .presentation: .string("standard"),
+        ]))
+        let recorded = await recorder.commands
+        #expect(recorded == [dismissed])
+        #expect(PaywallFeature.dismissedCommand(state: store.state) == dismissed)
+    }
+
+    /// Which shape the sheet took, on every step rather than the benefit rows alone. It rode
+    /// `paywall_benefit_viewed` only at first, and a device log showed what that left: the
+    /// depth profile could be split by presentation while the impression, the plan pick, the
+    /// purchase and the dismissal it is weighed against could not. The guided flow and the
+    /// standard sheet are different sales, so a conversion rate summed across them hides
+    /// whichever is the weaker.
+    ///
+    /// Both shapes on ONE entry point, because the entry point is exactly what must not be
+    /// needed to tell them apart. Each entry point opens a single shape today, but that is
+    /// which call site passes `.guided` - wiring, not something an event can lean on.
+    @Test("the presentation rides the whole funnel, the dismissal included",
+          arguments: [PaywallFeature.Presentation.standard, .guided])
+    func presentationRidesTheWholeFunnel(presentation: PaywallFeature.Presentation) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .settingsSubscription,
+            presentation: presentation
+        )) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(
+                current: .notSubscribed,
+                purchase: .success(Self.trialEntitlement)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.receive(\.productsResponse.success)
+        await store.receive(\.entitlementResolved)
+        await store.send(.planSelected(.monthly))
+        await store.send(.subscribeTapped)
+        await store.receive(\.purchaseComplete.success)
+        await store.receive(\.delegate.subscribed)
+
+        await store.finish()
+        let expected = AnalyticsValue.string(presentation.rawValue)
+        let recorded = await recorder.commands
+        let tracked = recorded.compactMap { command -> AnalyticsEvent? in
+            guard case let .track(event) = command else { return nil }
+            return event
+        }
+        #expect(tracked.map(\.id) == [
+            .paywallViewed, .paywallPlanSelected, .paywallSubscribeTapped, .paywallPurchaseSucceeded,
+        ])
+        for event in tracked {
+            #expect(
+                event.properties[.presentation] == expected,
+                "\(event.id.rawValue) should carry the shape it was shown in"
+            )
+        }
+        // And the swipe the sheet never sees, which presenters build from the same place.
+        #expect(PaywallFeature.dismissedCommand(state: store.state) == .track(.init(
+            id: .paywallDismissed,
+            properties: [.entryPoint: .string("settings_subscription"), .presentation: expected]
+        )))
+    }
+
+    /// The morph upsell names the variety AND the sheet that sold it, on every
+    /// step of the funnel.
+    ///
+    /// The offer sheet opens from three surfaces, and the tank's morph button
+    /// exists on the guess that a screen reachable on any day sells better than
+    /// one opened once per tank. That guess covers the subscription this line
+    /// sells as much as the morph itself, so without `morph_entry_point` here
+    /// every `morph_offer` presentation was one count whichever sheet it came
+    /// from - and `morph_upsell_tapped`, which names the sheet milliseconds
+    /// earlier, cannot be stitched to this presentation.
+    ///
+    /// Taken as far as the dismissal, since that is the other outcome the sale
+    /// is read against. No tank is seeded, so this also pins the refinements as
+    /// carrying nothing of the tank's.
+    @Test("the morph upsell carries its variety and its sheet on the whole funnel",
+          arguments: [MorphOfferEntryPoint.creatureNaming, .tank, .encyclopedia])
+    func morphUpsellRidesTheFunnel(sheet: MorphOfferEntryPoint) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .morphOffer,
+            upsellVariantID: "shubunkin",
+            upsellEntryPoint: sheet
+        )) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
@@ -205,16 +403,33 @@ struct PaywallFeatureTests {
             $0.priceLoadState = .loaded
         }
         await store.receive(\.entitlementResolved, .notSubscribed)
+        await store.send(.planSelected(.monthly)) { $0.selectedPlan = .monthly }
+        await store.send(.closeTapped)
+        await store.receive(\.delegate.dismissed)
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
             .track(.init(id: .paywallViewed, properties: [
-                .tankId:         .string("00000000-0000-0000-0000-0000000000AB"),
-                .tankOrdinal:    .int(3),
-                .entryPoint:     .string("gallery_free_cap"),
-                .hasBoughtMorph: .bool(false),
+                .entryPoint:      .string("morph_offer"),
+                .variantId:       .string("shubunkin"),
+                .morphEntryPoint: .string(sheet.rawValue),
+                .presentation:    .string("standard"),
+                .hasBoughtMorph:  .bool(false),
+            ])),
+            .track(.init(id: .paywallPlanSelected, properties: [
+                .plan:            .string("monthly"),
+                .entryPoint:      .string("morph_offer"),
+                .variantId:       .string("shubunkin"),
+                .morphEntryPoint: .string(sheet.rawValue),
+                .presentation:    .string("standard"),
+            ])),
+            .track(.init(id: .paywallDismissed, properties: [
+                .entryPoint:      .string("morph_offer"),
+                .variantId:       .string("shubunkin"),
+                .morphEntryPoint: .string(sheet.rawValue),
+                .presentation:    .string("standard"),
             ])),
         ])
     }
@@ -229,9 +444,10 @@ struct PaywallFeatureTests {
     /// Both halves, on the one entry point that has both: the locked-biome cell
     /// is gated by a creature, and its biome is read off that creature rather
     /// than passed beside it. A theme-only gate carries just the theme, a locked
-    /// Stats card carries a `card` instead (below), and the rest carry none of
-    /// the three - every other test in this suite leaves all of them nil and
-    /// asserts an exact payload, which is what pins that half.
+    /// Stats card carries a `card` instead, the morph upsell its variety and the
+    /// sheet that sold it (both below), and the rest carry none of them - every
+    /// other test in this suite leaves all of them nil and asserts an exact
+    /// payload, which is what pins that half.
     @Test("a gated entry point carries the gate on the whole funnel")
     func lockedGateRidesTheFunnel() async {
         let recorder = RecordingAnalyticsProvider()
@@ -262,13 +478,15 @@ struct PaywallFeatureTests {
                 .entryPoint:     .string("gallery_locked_biome"),
                 .theme:          .string("tropical-reef"),
                 .speciesId:      .string("octopus"),
+                .presentation:   .string("standard"),
                 .hasBoughtMorph: .bool(false),
             ])),
             .track(.init(id: .paywallPlanSelected, properties: [
-                .plan:       .string("lifetime"),
-                .entryPoint: .string("gallery_locked_biome"),
-                .theme:      .string("tropical-reef"),
-                .speciesId:  .string("octopus"),
+                .plan:         .string("lifetime"),
+                .entryPoint:   .string("gallery_locked_biome"),
+                .theme:        .string("tropical-reef"),
+                .speciesId:    .string("octopus"),
+                .presentation: .string("standard"),
             ])),
         ])
     }
@@ -331,23 +549,26 @@ struct PaywallFeatureTests {
             .track(.init(id: .paywallViewed, properties: [
                 .entryPoint:     .string("stats_card"),
                 .card:           .string("monthly_average"),
+                .presentation:   .string("standard"),
                 .hasBoughtMorph: .bool(false),
             ])),
             .track(.init(id: .paywallPlanSelected, properties: [
-                .plan:       .string("monthly"),
-                .entryPoint: .string("stats_card"),
-                .card:       .string("monthly_average"),
+                .plan:         .string("monthly"),
+                .entryPoint:   .string("stats_card"),
+                .card:         .string("monthly_average"),
+                .presentation: .string("standard"),
             ])),
             .track(.init(id: .paywallSubscribeTapped, properties: [
-                .plan:       .string("monthly"),
-                .entryPoint: .string("stats_card"),
-                .card:       .string("monthly_average"),
+                .plan:         .string("monthly"),
+                .entryPoint:   .string("stats_card"),
+                .card:         .string("monthly_average"),
+                .presentation: .string("standard"),
             ])),
             .track(.init(id: .paywallPurchaseSucceeded, properties: [
                 .plan:           .string("monthly"),
-                .isPremium:      .bool(true),
                 .entryPoint:     .string("stats_card"),
                 .card:           .string("monthly_average"),
+                .presentation:   .string("standard"),
                 .hasBoughtMorph: .bool(false),
                 .revenue:        .decimal(4.99),
                 .currency:       .string("USD"),
@@ -381,7 +602,11 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)])),
+            .track(.init(id: .paywallViewed, properties: [
+                .entryPoint:     .string("settings_subscription"),
+                .presentation:   .string("standard"),
+                .hasBoughtMorph: .bool(false),
+            ])),
         ])
     }
 
@@ -405,10 +630,14 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)])),
+            .track(.init(id: .paywallViewed, properties: [
+                .entryPoint:     .string("settings_subscription"),
+                .presentation:   .string("standard"),
+                .hasBoughtMorph: .bool(false),
+            ])),
             .track(.init(
                 id: .paywallPricesLoadFailed,
-                properties: [.entryPoint: .string("settings_subscription")]
+                properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -433,10 +662,14 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)])),
+            .track(.init(id: .paywallViewed, properties: [
+                .entryPoint:     .string("settings_subscription"),
+                .presentation:   .string("standard"),
+                .hasBoughtMorph: .bool(false),
+            ])),
             .track(.init(
                 id: .paywallPricesLoadFailed,
-                properties: [.entryPoint: .string("settings_subscription")]
+                properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -494,9 +727,11 @@ struct PaywallFeatureTests {
         // the depth curves are not comparable summed and the event has to say which
         // it came from.
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(
-            initialState: PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
-        ) {
+        var initial = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        // The reader is ON the plans page - the rows only count as seen there, so seeding
+        // the step is what makes this a report rather than a deferral.
+        initial.step = .plans
+        let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -520,6 +755,143 @@ struct PaywallFeatureTests {
                 ]
             )),
         ])
+    }
+
+    /// A paged `TabView` lays its neighbouring pages out off-screen, and
+    /// `onScrollVisibilityChange` measures against the scroll view's own bounds rather than
+    /// the screen - so the top rows of the plans page report themselves while the reader is
+    /// still on the value page. A device log caught it: two guided presentations fired
+    /// `species` and `themes` before `paywall_step_viewed { trial }`.
+    ///
+    /// The row is held rather than dropped, because dropping it would trade "reported too
+    /// early" for "never reported": the row is already visible when the page arrives, so it
+    /// never transitions again and would never send a second time.
+    @Test("a guided row that reports itself before the plans page is held, then flushed on arrival")
+    func guidedBenefitsAreHeldUntilThePlansPageArrives() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        ) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // Both arrive while the reader is still on the value page, out of position order -
+        // which is what the device log showed, and why the flush sorts.
+        await store.send(.benefitViewed(.themes)) {
+            $0.deferredBenefits = [.themes]
+        }
+        await store.send(.benefitViewed(.species)) {
+            $0.deferredBenefits = [.themes, .species]
+        }
+
+        // Paging through the trial page reports the step and nothing else: the rows are
+        // still not the page in front of the reader. Asserted by the ORDER of the final
+        // list rather than by reading the recorder mid-test, which would race the
+        // analytics effect and pass for the wrong reason.
+        await store.send(.stepAppeared(.trial))
+
+        await store.send(.stepAppeared(.plans)) {
+            $0.viewedBenefits = [.species, .themes]
+            $0.deferredBenefits = []
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .paywallStepViewed,
+                properties: [
+                    .entryPoint:   .string("onboarding_completed"),
+                    .step:         .string("trial"),
+                    .presentation: .string("guided"),
+                ]
+            )),
+            // The step first, then the rows in POSITION order - a depth profile read against
+            // the step arrivals has to find them after the arrival that revealed them, and a
+            // set iterates arbitrarily.
+            .track(.init(
+                id: .paywallStepViewed,
+                properties: [
+                    .entryPoint:   .string("onboarding_completed"),
+                    .step:         .string("plans"),
+                    .presentation: .string("guided"),
+                ]
+            )),
+            .track(.init(
+                id: .paywallBenefitViewed,
+                properties: [
+                    .entryPoint:   .string("onboarding_completed"),
+                    .benefit:      .string("species"),
+                    .position:     .int(1),
+                    .presentation: .string("guided"),
+                ]
+            )),
+            .track(.init(
+                id: .paywallBenefitViewed,
+                properties: [
+                    .entryPoint:   .string("onboarding_completed"),
+                    .benefit:      .string("themes"),
+                    .position:     .int(2),
+                    .presentation: .string("guided"),
+                ]
+            )),
+        ])
+    }
+
+    /// Paging back and forward does not re-report: a flushed row is a seen row, so the
+    /// second arrival has nothing left to promote.
+    @Test("returning to the plans page flushes nothing a second time")
+    func flushingIsOncePerRow() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        ) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.benefitViewed(.species)) {
+            $0.deferredBenefits = [.species]
+        }
+        await store.send(.stepAppeared(.plans)) {
+            $0.viewedBenefits = [.species]
+            $0.deferredBenefits = []
+        }
+        await store.send(.stepAppeared(.value))
+        await store.send(.stepAppeared(.plans))
+
+        await store.finish()
+        let benefitEvents = await recorder.commands.filter { command in
+            if case let .track(event) = command { return event.id == .paywallBenefitViewed }
+            return false
+        }
+        #expect(benefitEvents.count == 1)
+    }
+
+    /// The standard sheet has no pager, so its rows are always the page in front of the
+    /// reader and nothing is ever held. Without this the deferral could quietly swallow
+    /// every row on the presentation that carries most of the traffic.
+    @Test("the standard sheet never defers a row")
+    func standardSheetNeverDefers() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .tankPill)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.benefitViewed(.roster)) {
+            $0.viewedBenefits = [.roster]
+        }
+
+        await store.finish()
+        #expect(store.state.deferredBenefits.isEmpty)
+        #expect(await recorder.commands.count == 1)
     }
 
     @Test("every benefit reports a distinct 1-based position in render order")
@@ -557,7 +929,7 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallPricesRetryTapped,
-                properties: [.entryPoint: .string("settings_subscription")]
+                properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -608,11 +980,20 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+                properties: [
+                    .plan:         .string("yearly"),
+                    .entryPoint:   .string("settings_subscription"),
+                    .presentation: .string("standard"),
+                ]
             )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("yearly"), .isPremium: .bool(true), .entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)]
+                properties: [
+                    .plan:           .string("yearly"),
+                    .entryPoint:     .string("settings_subscription"),
+                    .presentation:   .string("standard"),
+                    .hasBoughtMorph: .bool(false),
+                ]
             )),
         ])
     }
@@ -644,12 +1025,12 @@ struct PaywallFeatureTests {
         #expect(await recorder.commands.contains(.track(.init(
             id: .paywallPurchaseSucceeded,
             properties: [
-                .plan:       .string("yearly"),
-                .isPremium:  .bool(true),
+                .plan:           .string("yearly"),
                 .hasBoughtMorph: .bool(false),
-                .entryPoint: .string("settings_subscription"),
-                .revenue:    .decimal(34.99),
-                .currency:   .string("EUR"),
+                .entryPoint:     .string("settings_subscription"),
+                .presentation:   .string("standard"),
+                .revenue:        .decimal(34.99),
+                .currency:       .string("EUR"),
             ]
         ))))
     }
@@ -678,11 +1059,16 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("yearly"), .isPremium: .bool(false), .entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)]
+                // No `is_premium`, and this test is exactly why it was dropped: it is
+                // the one state in which the flag was not constant - a success whose
+                // derived entitlement is not premium - and the signal that matters
+                // there is the withheld `delegate(.subscribed)` asserted above, not a
+                // flag on the event that fired anyway.
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard"), .hasBoughtMorph: .bool(false)]
             )),
         ])
     }
@@ -717,11 +1103,11 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("monthly"), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("monthly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchaseCancelled,
-                properties: [.plan: .string("monthly"), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("monthly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -751,17 +1137,18 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchaseFailed,
                 properties: [
-                    .plan:       .string("yearly"),
-                    .entryPoint: .string("settings_subscription"),
+                    .plan:         .string("yearly"),
+                    .entryPoint:   .string("settings_subscription"),
+                    .presentation: .string("standard"),
                     // A throw from outside our own error type, which is the bucket the code
                     // exists to keep finite: anything at all can reach a purchase path, and
                     // one unbounded column is what a `localizedDescription` would give.
-                    .errorCode:  .string("unknown"),
+                    .errorCode:    .string("unknown"),
                 ]
             )),
         ])
@@ -792,14 +1179,15 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchaseFailed,
                 properties: [
-                    .plan:       .string("yearly"),
-                    .entryPoint: .string("settings_subscription"),
-                    .errorCode:  .string("product_not_found"),
+                    .plan:         .string("yearly"),
+                    .entryPoint:   .string("settings_subscription"),
+                    .presentation: .string("standard"),
+                    .errorCode:    .string("product_not_found"),
                 ]
             )),
         ])
@@ -834,11 +1222,11 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchasePending,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -891,11 +1279,11 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("lifetime"), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("lifetime"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("lifetime"), .isPremium: .bool(true), .entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)]
+                properties: [.plan: .string("lifetime"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard"), .hasBoughtMorph: .bool(false)]
             )),
         ])
     }
@@ -926,8 +1314,8 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription")])),
-            .track(.init(id: .paywallRestoreSucceeded, properties: [.entryPoint: .string("settings_subscription")])),
+            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
+            .track(.init(id: .paywallRestoreSucceeded, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
         ])
     }
 
@@ -954,8 +1342,8 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription")])),
-            .track(.init(id: .paywallRestoreEmpty, properties: [.entryPoint: .string("settings_subscription")])),
+            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
+            .track(.init(id: .paywallRestoreEmpty, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
         ])
     }
 
@@ -982,12 +1370,13 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription")])),
+            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
             .track(.init(
                 id: .paywallRestoreFailed,
                 properties: [
-                    .entryPoint: .string("settings_subscription"),
-                    .errorCode:  .string("unknown"),
+                    .entryPoint:   .string("settings_subscription"),
+                    .presentation: .string("standard"),
+                    .errorCode:    .string("unknown"),
                 ]
             )),
         ])
@@ -1021,9 +1410,9 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription")])),
+            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
             // No `error_code`: on a cancel it could only repeat the event id.
-            .track(.init(id: .paywallRestoreCancelled, properties: [.entryPoint: .string("settings_subscription")])),
+            .track(.init(id: .paywallRestoreCancelled, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
         ])
     }
 
@@ -1045,7 +1434,7 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallDismissed, properties: [.entryPoint: .string("settings_subscription")])),
+            .track(.init(id: .paywallDismissed, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
         ])
     }
 
@@ -1145,11 +1534,11 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription")]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("yearly"), .isPremium: .bool(true), .entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard"), .hasBoughtMorph: .bool(false)]
             )),
         ])
     }
@@ -1305,7 +1694,11 @@ extension PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: Self.entryPoint, .hasBoughtMorph: .bool(false)])),
+            .track(.init(id: .paywallViewed, properties: [
+                .entryPoint:     Self.entryPoint,
+                .presentation:   .string("guided"),
+                .hasBoughtMorph: .bool(false),
+            ])),
         ])
     }
 
@@ -1324,7 +1717,13 @@ extension PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallStepViewed, properties: [.step: .string("trial"), .entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallStepViewed, properties: [
+                .step:         .string("trial"),
+                .entryPoint:   Self.entryPoint,
+                // Constant on this event in practice - only the guided flow has steps - and
+                // carried anyway: a reader should not need to know that to read it.
+                .presentation: .string("guided"),
+            ])),
         ])
     }
 }
@@ -1334,6 +1733,10 @@ extension PaywallFeatureTests {
 extension PaywallFeatureTests {
 
     private static let entryPoint = AnalyticsValue.string(PaywallEntryPoint.settingsSubscription.rawValue)
+    /// The presentation every sheet in this extension is seated with. Named for the value
+    /// rather than for the role, because the guided tests above share `entryPoint` and do not
+    /// share this.
+    private static let standard = AnalyticsValue.string("standard")
 
     /// The one conversion-shaped moment the live funnel has produced so far ended exactly
     /// here: a tap on Subscribe, Apple's sheet, a cancel, and "Purchase canceled." with
@@ -1360,9 +1763,9 @@ extension PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallSubscribeTapped,    properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint])),
-            .track(.init(id: .paywallPurchaseCancelled,  properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint])),
-            .track(.init(id: .paywallRecoveryShown,      properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallSubscribeTapped,    properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .track(.init(id: .paywallPurchaseCancelled,  properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .track(.init(id: .paywallRecoveryShown,      properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
         ])
     }
 
@@ -1393,8 +1796,8 @@ extension PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint])),
-            .track(.init(id: .paywallPurchaseCancelled, properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .track(.init(id: .paywallPurchaseCancelled, properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
         ])
     }
 
@@ -1421,8 +1824,8 @@ extension PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: .string("lifetime"), .entryPoint: Self.entryPoint])),
-            .track(.init(id: .paywallPurchaseCancelled, properties: [.plan: .string("lifetime"), .entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: .string("lifetime"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .track(.init(id: .paywallPurchaseCancelled, properties: [.plan: .string("lifetime"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
         ])
     }
 
@@ -1458,12 +1861,12 @@ extension PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRecoveryAccepted,  properties: [.plan: .string("monthly"), .entryPoint: Self.entryPoint])),
-            .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: .string("monthly"), .entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallRecoveryAccepted,  properties: [.plan: .string("monthly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .track(.init(id: .paywallSubscribeTapped,   properties: [.plan: .string("monthly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
             .track(.init(id: .paywallPurchaseSucceeded, properties: [
                 .plan: .string("monthly"),
-                .isPremium: .bool(true),
                 .entryPoint: Self.entryPoint,
+                .presentation: Self.standard,
                 .hasBoughtMorph: .bool(false),
             ])),
         ])
@@ -1490,7 +1893,7 @@ extension PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallPlanSelected, properties: [.plan: .string("lifetime"), .entryPoint: Self.entryPoint])),
+            .track(.init(id: .paywallPlanSelected, properties: [.plan: .string("lifetime"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
         ])
     }
 
@@ -1566,7 +1969,11 @@ extension PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [.entryPoint: .string("settings_subscription"), .hasBoughtMorph: .bool(false)])),
+            .track(.init(id: .paywallViewed, properties: [
+                .entryPoint:     .string("settings_subscription"),
+                .presentation:   .string("standard"),
+                .hasBoughtMorph: .bool(false),
+            ])),
         ])
     }
 }

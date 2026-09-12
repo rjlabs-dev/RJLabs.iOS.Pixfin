@@ -554,6 +554,19 @@ public struct SpeciesDetailFeature {
     /// pushed-screen convention.
     public enum Action: Sendable {
         case onLoad
+        /// The screen this entry was revealed to again, by a pop above it, so it
+        /// re-reports what is on it.
+        ///
+        /// Nothing was pushed above a species entry when it shipped, which is
+        /// why it went without one; the colour-morph entry is pushed from its
+        /// own Varieties list, so popping one reveals this screen. The hosting
+        /// stack owns the `$screen` - it is the only thing that can see what a
+        /// pop revealed - but not the payload, so the view event comes from
+        /// here. Without it the two stop counting the same thing: a device log
+        /// showed nine `screen: species_detail` against five
+        /// `species_detail_viewed`, the difference being four morph entries
+        /// opened and backed out of.
+        case screenReappeared
         case raiseNextTapped
         /// A row in the Varieties list. Carries the variant rather than its id
         /// so the stack above can build the entry without re-resolving the
@@ -574,11 +587,31 @@ public struct SpeciesDetailFeature {
         case varietySelected(species: Species, variant: CreatureVariant)
     }
 
+    /// `species_detail_viewed`'s payload, shared by the push report and the
+    /// reveal one so the two can never describe the same screen differently.
+    ///
+    /// `can_raise_next` rides along because it is what makes
+    /// `encyclopedia_raise_next_tapped` divisible. The CTA is removed mid-tank
+    /// rather than disabled, so a view without it could never have converted,
+    /// and pooling those in would understate the rate by however many people
+    /// browse between tanks.
+    static func viewedCommand(state: State) -> AnalyticsCommand {
+        .track(.init(
+            id: .speciesDetailViewed,
+            properties: [
+                .speciesId:    .string(state.species.id),
+                .theme:        .string(state.species.theme.analyticsName),
+                .raisedCount:  .int(state.raisedCount),
+                .canRaiseNext: .bool(state.canRaiseNext),
+            ]
+        ))
+    }
+
     public var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
 
-            case .onLoad:
+            case .onLoad, .screenReappeared:
                 return .none
 
             case .raiseNextTapped:
@@ -604,28 +637,16 @@ public struct SpeciesDetailFeature {
             // The entry announces a screen of its own, so `$screen_name` stops
             // reading `gallery` (or `encyclopedia`) for the whole time someone
             // is reading one - every event fired here used to be attributed to
-            // whichever list pushed it. The pop back is handled for free: the
-            // hosting stack compares the screen before and after and announces
-            // the one this displaced.
-            //
-            // `can_raise_next` rides along because it is what makes
-            // `encyclopedia_raise_next_tapped` divisible. The CTA is removed
-            // mid-tank rather than disabled, so a view without it could never
-            // have converted, and pooling those in would understate the rate by
-            // however many people browse between tanks.
+            // whichever list pushed it. A pop back onto this screen is the
+            // `screenReappeared` case below: the hosting stack works out which
+            // destination the pop revealed and announces the screen, and this
+            // re-reports the payload, which only this feature owns.
             case .onLoad:
-                return [
-                    .screen(.speciesDetail),
-                    .track(.init(
-                        id: .speciesDetailViewed,
-                        properties: [
-                            .speciesId:    .string(state.species.id),
-                            .theme:        .string(state.species.theme.analyticsName),
-                            .raisedCount:  .int(state.raisedCount),
-                            .canRaiseNext: .bool(state.canRaiseNext),
-                        ]
-                    )),
-                ]
+                return [.screen(.speciesDetail), Self.viewedCommand(state: state)]
+
+            // The track without the screen: the stack announces that itself.
+            case .screenReappeared:
+                return [Self.viewedCommand(state: state)]
 
             case .raiseNextTapped:
                 guard state.canRaiseNext else { return [] }

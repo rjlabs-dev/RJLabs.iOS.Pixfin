@@ -43,14 +43,20 @@ struct TankFeatureTests {
     /// the tank that spends it exists, so this must fire only once the tank is
     /// written - and from inside the `if let newTank` guard, because outside it
     /// the credit would be burned with no tank to show for it.
+    ///
+    /// `morph_applied` rides the same creation, and says the morph was paid for:
+    /// `is_premium` is what separates this route from a subscriber's free one
+    /// below, which used to arrive as the identical payload.
     @Test("a tank confirmed with a morph carries it, and finishes the transaction that paid")
-    func newTankWithMorphCommitsTheTransaction() async {
+    func newTankWithMorphCommitsTheTransaction() async throws {
         let committed = LockIsolated<[UInt64]>([])
+        let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: nil,
             lifetimeTanksStarted: 0,
             pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
-            morphPurchaseService: RecordingMorphPurchaseService(committed: committed)
+            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
+            recorder: recorder
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -66,19 +72,37 @@ struct TankFeatureTests {
         #expect(store.state.currentTank?.variantID == "shubunkin")
         #expect(store.state.currentTank?.purchasedMorphs == ["shubunkin": 42])
         #expect(committed.value == [42])
+
+        let tank = try #require(store.state.currentTank)
+        #expect(await recorder.commands.contains(.track(.init(
+            id: .morphApplied,
+            properties: [
+                .tankId:          .string(tank.id.uuidString),
+                .speciesId:       .string("goldfish"),
+                .tankOrdinal:     .int(1),
+                .morphEntryPoint: .string("creature_naming"),
+                .isPremium:       .bool(false),
+                .variantId:       .string("shubunkin"),
+            ]
+        ))))
     }
 
     /// A subscriber's morph costs nothing, so no transaction is stamped and
     /// nothing is committed - and an unspent credit they happen to be holding
     /// from before they subscribed survives for if they ever lapse.
+    ///
+    /// Its `morph_applied` reads premium, which is the only thing on the event
+    /// that tells a free apply from the paid one above.
     @Test("a subscriber's tank carries the morph but spends no credit")
-    func premiumTankSpendsNoCredit() async {
+    func premiumTankSpendsNoCredit() async throws {
         let committed = LockIsolated<[UInt64]>([])
+        let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: nil,
             lifetimeTanksStarted: 0,
             pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
-            morphPurchaseService: RecordingMorphPurchaseService(committed: committed)
+            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
+            recorder: recorder
         ) {
             $0.$entitlement.withLock { $0 = .lifetime }
         }
@@ -97,6 +121,19 @@ struct TankFeatureTests {
         #expect(store.state.currentTank?.purchasedMorphs.isEmpty == true, "nothing paid for it")
         #expect(committed.value.isEmpty)
         #expect(store.state.pendingMorph?.transactionID == 42, "the credit is untouched")
+
+        let tank = try #require(store.state.currentTank)
+        #expect(await recorder.commands.contains(.track(.init(
+            id: .morphApplied,
+            properties: [
+                .tankId:          .string(tank.id.uuidString),
+                .speciesId:       .string("goldfish"),
+                .tankOrdinal:     .int(1),
+                .morphEntryPoint: .string("creature_naming"),
+                .isPremium:       .bool(true),
+                .variantId:       .string("shubunkin"),
+            ]
+        ))))
     }
 
     // MARK: Mid-tank apply (the morph button)
@@ -128,10 +165,72 @@ struct TankFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded.contains { command in
-            if case let .track(event) = command { return event.id == .morphButtonTapped }
-            return false
-        })
+        // The whole payload, not just the id. This event is the denominator the tank
+        // surface's downstream `morph_offer_opened` is read against, so it names its own
+        // surface - constant here, because nothing else emits it, and carried anyway
+        // because a rate whose numerator names its surface while its denominator does
+        // not can only be computed by someone who knows which file emits which event.
+        //
+        // **No `variant_id`**: this tank is canonical. It used to report
+        // `shubunkin` here, which is the morph the BUTTON draws - the first on
+        // offer, since the art is the alternative to the fish already on screen
+        // - and that made one property name mean two things on one event, with
+        // every canonical tap in the app landing on whichever variety leads its
+        // species. The worn case is pinned by the test below.
+        #expect(recorded.contains(.track(.init(
+            id: .morphButtonTapped,
+            properties: [
+                .morphEntryPoint:  .string("tank"),
+                .tankId:           .string(Self.tankID.uuidString),
+                .tankOrdinal:      .int(1),
+                .speciesId:        .string("goldfish"),
+                .morphChoiceCount: .int(2),
+                .isPremium:        .bool(false),
+                .hasCredit:        .bool(false),
+            ]
+        ))))
+    }
+
+    /// The other half of the rule above, and the one that makes the pair
+    /// readable: on a tank that IS wearing a morph the head reports it, and
+    /// reports the same one the sheet is seated on. Those two events describe a
+    /// single tap a beat apart, so a disagreement between them is unreadable
+    /// rather than merely noisy.
+    @Test("a worn morph rides the button tap, and matches what the sheet opens on")
+    func morphButtonTapNamesTheWornMorph() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            // A third tank rather than a first, so the ordinal is proven to
+            // come off the tank rather than from a default that happens to
+            // match. It is the axis the two morph surfaces are compared on.
+            currentTank: Self.activeTank(ordinal: 3, variantID: "sarasa"),
+            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs),
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.send(.morphButtonTapped)
+
+        // The sheet opens on the creature actually in the tank, and the event
+        // reports that same value rather than the button's artwork.
+        #expect(store.state.morphOffer?.variant?.id == "sarasa")
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.contains(.track(.init(
+            id: .morphButtonTapped,
+            properties: [
+                .morphEntryPoint:  .string("tank"),
+                .tankId:           .string(Self.tankID.uuidString),
+                .tankOrdinal:      .int(3),
+                .speciesId:        .string("goldfish"),
+                .variantId:        .string("sarasa"),
+                .morphChoiceCount: .int(2),
+                .isPremium:        .bool(false),
+                .hasCredit:        .bool(false),
+            ]
+        ))))
     }
 
     /// A morph is pigment, so applying one to a creature that is already
@@ -140,11 +239,13 @@ struct TankFeatureTests {
     @Test("applying a morph mid-tank writes it to the live tank and spends the credit")
     func midTankApplyWritesAndCommits() async {
         let committed = LockIsolated<[UInt64]>([])
+        let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
             morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
-            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
+            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs),
+            recorder: recorder
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -162,6 +263,21 @@ struct TankFeatureTests {
         // announce.
         #expect(store.state.hasAppliedMorph)
         #expect(store.state.morphButtonVariant?.id == "sarasa")
+
+        // A free user's apply, paid for with the credit just spent - and the
+        // event says so. The subscriber's free switch below arrives with
+        // `is_premium` true and is otherwise the same payload.
+        #expect(await recorder.commands.contains(.track(.init(
+            id: .morphApplied,
+            properties: [
+                .tankId:          .string(Self.tankID.uuidString),
+                .speciesId:       .string("goldfish"),
+                .tankOrdinal:     .int(1),
+                .morphEntryPoint: .string("tank"),
+                .isPremium:       .bool(false),
+                .variantId:       .string("sarasa"),
+            ]
+        ))))
     }
 
     /// $0.99 buys ONE morph, so a second variety is a second purchase - and the
@@ -271,20 +387,27 @@ struct TankFeatureTests {
 
         let recorded = await recorder.commands
         // Its own id, and it names the morph that came OFF - the funnel's
-        // terminal step is not something a change of mind completes.
-        #expect(recorded.contains { command in
-            if case let .track(event) = command, event.id == .morphReverted {
-                return event.properties[.variantId] == .string("sarasa")
-            }
-            return false
-        })
+        // terminal step is not something a change of mind completes. The whole
+        // payload, because it is `morph_applied`'s shape on purpose so the two
+        // read against each other, `is_premium` included.
+        #expect(recorded.contains(.track(.init(
+            id: .morphReverted,
+            properties: [
+                .tankId:          .string(Self.tankID.uuidString),
+                .speciesId:       .string("goldfish"),
+                .tankOrdinal:     .int(1),
+                .morphEntryPoint: .string("tank"),
+                .isPremium:       .bool(false),
+                .variantId:       .string("sarasa"),
+            ]
+        ))))
         #expect(!recorded.contains { command in
             if case let .track(event) = command { return event.id == .morphApplied }
             return false
         })
     }
 
-    /// The cap exemption and the buyer cohort both ask about the money rather
+    /// The cap preference and the buyer cohort both ask about the money rather
     /// than the sprite, so neither may be revoked by a change of colour.
     @Test("a tank that has taken its morph off still counts as having carried one")
     func revertedTankStillCountsAsCommissioned() {
@@ -296,16 +419,43 @@ struct TankFeatureTests {
         #expect(!Self.activeTank().everCarriedMorph)
     }
 
+    /// Where the two predicates part company, which is the whole reason there are two.
+    ///
+    /// `everCarriedMorph` answers "did somebody commission this creature" and counts a
+    /// subscriber's free apply, which is right for the free-tier cap's kept-slot
+    /// preference. `everPurchasedMorph` answers "did money change hands" and does not,
+    /// which is what the `has_bought_morph` cohort needs: counting subscribers as buyers
+    /// contaminated it with exactly the users least able to convert again.
+    @Test("a subscriber's free morph is carried but never bought")
+    func subscriberMorphIsNotAPurchase() {
+        let subscriber = Self.activeTank(variantID: "sarasa")
+        #expect(subscriber.everCarriedMorph)
+        #expect(!subscriber.everPurchasedMorph, "premium records no purchase, so it buys nobody into the cohort")
+
+        // The case the wider predicate was widened for is covered by the narrow one too:
+        // a revert clears the applied id and deliberately leaves the purchase standing.
+        let reverted = Self.activeTank(purchasedMorphs: ["shubunkin": 42])
+        #expect(reverted.everPurchasedMorph, "a payer who changed their mind is still a payer")
+
+        #expect(!Self.activeTank().everPurchasedMorph)
+    }
+
     /// Premium is free on every tank, on its own account rather than through a
     /// credit - so a subscriber switching costs nothing and touches nothing.
+    ///
+    /// Its `morph_applied` reads premium. Before that property rode the event, a
+    /// device log held two bought morphs and two subscriber freebies that nothing
+    /// could tell apart, while the funnel heads already split by tier.
     @Test("a subscriber applying a morph mid-tank stamps no transaction")
     func midTankApplyForSubscriberStampsNothing() async {
         let committed = LockIsolated<[UInt64]>([])
+        let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
             morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
-            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
+            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs),
+            recorder: recorder
         ) {
             $0.$entitlement.withLock { $0 = .lifetime }
         }
@@ -320,6 +470,18 @@ struct TankFeatureTests {
         #expect(store.state.currentTank?.purchasedMorphs.isEmpty == true)
         #expect(committed.value.isEmpty)
         #expect(store.state.pendingMorph?.transactionID == 42, "the credit is waiting if they lapse")
+
+        #expect(await recorder.commands.contains(.track(.init(
+            id: .morphApplied,
+            properties: [
+                .tankId:          .string(Self.tankID.uuidString),
+                .speciesId:       .string("goldfish"),
+                .tankOrdinal:     .int(1),
+                .morphEntryPoint: .string("tank"),
+                .isPremium:       .bool(true),
+                .variantId:       .string("shubunkin"),
+            ]
+        ))))
     }
 
     /// The one bound the user asked for: changeable at any time *until the tank
@@ -1079,6 +1241,69 @@ struct TankFeatureTests {
         ])
     }
 
+    /// Finishing onboarding seats the guided paywall before the tab mounts, so a fresh install's
+    /// first tank load happens under a sheet. It reported itself anyway, and the navigation
+    /// stack's reveal reported it again when the sheet closed: a device log counted the empty
+    /// state twice, and with it the Premium crown impression that `tank_viewed` stands for. The
+    /// reveal is what reports a covered tab, so the load owes nothing - not even the screen,
+    /// which would stamp `tank` onto a paywall nobody had closed.
+    @Test("onLoad under a paywall reports nothing, not even the screen")
+    func onLoadUnderPaywallReportsNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: nil,
+            recorder: recorder,
+            configureState: { state in
+                state.presentPaywall(entryPoint: .onboardingCompleted, presentation: .guided)
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.finish()
+
+        #expect(await recorder.commands == [])
+    }
+
+    /// The restore's re-report follows the same rule, and a reinstall is where the two meet:
+    /// onboarding runs again, its paywall is seated before the tab mounts, and the CloudKit
+    /// restore that launch kicks off races the sheet. Reporting under it would put the restored
+    /// creature on record twice, once here and once from the reveal.
+    ///
+    /// Both directions, because the rule is conditional: a restore that lands on a visible tab
+    /// still owes its correction, which is the whole reason the branch exists.
+    @Test(
+        "a restore's re-report waits for a covering paywall, and still fires on a visible tab",
+        arguments: [false, true]
+    )
+    func restoreReReportWaitsForACoveringPaywall(covered: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            recorder: recorder,
+            configureState: { state in
+                guard covered else { return }
+                state.presentPaywall(entryPoint: .onboardingCompleted, presentation: .guided)
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.cloudRestoreCompleted)
+        await store.finish()
+
+        let recorded = await recorder.commands
+        let views = recorded.filter { command in
+            if case let .track(event) = command { return event.id == .tankViewed }
+            return false
+        }
+        #expect(
+            views.count == (covered ? 0 : 1),
+            "a restore should \(covered ? "wait for the reveal" : "re-report the tab it landed on")"
+        )
+        // The track without the screen either way: the tab never changed, only what is on it.
+        #expect(!recorded.contains(.screen(.tank)))
+    }
+
     /// The gap `counted_toward_tank` leaves. That property fires only on logs
     /// that fall PAST the allowance, so a user who logs exactly four - the
     /// intended case, and the one the notice is written for - emits nothing and
@@ -1783,7 +2008,10 @@ struct TankFeatureTests {
         // Identical shape to the quick-add case — one act, one event, one
         // payload, differing only in which surface it names.
         #expect(await recorder.commands == [
-            .track(.init(id: .tankViewLogsTapped)),
+            // The number the Water pill was showing: one entry is seeded, and
+            // opening the sheet changes no count. It is the denominator
+            // `water_log_dismissed` is read against.
+            .track(.init(id: .tankViewLogsTapped, properties: [.todayCount: .int(1)])),
             Self.expectedWaterLogged(source: .sheet),
         ])
     }
@@ -1822,7 +2050,10 @@ struct TankFeatureTests {
         await store.finish()
 
         #expect(await recorder.commands == [
-            .track(.init(id: .tankViewLogsTapped)),
+            // Matches the delete's own count here only because the slice is seeded
+            // post-delete (see the note above). On the live path the tap comes first
+            // and would report 4; nothing about that is being asserted here.
+            .track(.init(id: .tankViewLogsTapped, properties: [.todayCount: .int(3)])),
             .track(.init(
                 id: .waterLogDeleted,
                 properties: [
@@ -2179,8 +2410,8 @@ struct TankFeatureTests {
 
     // MARK: - Pill taps
 
-    @Test("daysPillTapped presents the weekly stats sheet; tracks tankPillDaysTapped")
-    func daysPillPresentsStats() async {
+    @Test("statsPillTapped presents the weekly stats sheet; tracks tankPillStatsTapped")
+    func statsPillPresentsStats() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
@@ -2189,12 +2420,12 @@ struct TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         #expect(store.state.stats == nil)
-        await store.send(.daysPillTapped)
+        await store.send(.statsPillTapped)
         #expect(store.state.stats != nil)
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .tankPillDaysTapped))])
+        #expect(recorded == [.track(.init(id: .tankPillStatsTapped))])
     }
 
     /// The pill exists because the reminders screen was unreachable in practice: its only
@@ -3853,7 +4084,10 @@ extension TankFeatureTests {
         #expect(await recorder.commands == [
             .track(.init(
                 id: .paywallDismissed,
-                properties: [.entryPoint: .string("theme_locked")]
+                properties: [
+                    .entryPoint:   .string("theme_locked"),
+                    .presentation: .string("standard"),
+                ]
             )),
         ])
     }

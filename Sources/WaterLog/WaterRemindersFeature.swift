@@ -75,9 +75,36 @@ public struct WaterRemindersFeature {
     /// `reminder_count` cannot tell a user who deleted a reminder from one who kept it and
     /// switched it off, and those are opposite signals about whether reminders are working.
     static func scheduleProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
+        scheduleProperties(count: state.reminders.count, enabled: state.enabledCount)
+    }
+
+    /// The same pair, spelled out - for the three events that *change* the schedule and so
+    /// have to report the one they produce rather than the one they were taken against.
+    ///
+    /// **The analytics closure runs before the base reducer, so the naive read is the
+    /// schedule as it was a moment before the action.** That was the shipped behaviour and
+    /// it is the kind of correctness nobody can see: a first-ever add reported
+    /// `reminder_count: 0`, the only value it could ever have, and deleting a lone reminder
+    /// reported `1` - so an add-then-delete pair walked the count *up*, which is backwards
+    /// from every reading a dashboard will put on it. It also made the two most common
+    /// events the least informative, since post-state on an add is always pre + 1 and
+    /// therefore never lost by reporting it.
+    ///
+    /// The rule that replaces it: **a mutating event reports the schedule it lands on; a
+    /// non-mutating one reports the schedule it found.** So `viewed` and `dismissed` bracket
+    /// the visit and `added` / `toggled` / `deleted` are the steps between, each stating
+    /// where it left things. Nothing here needs a footnote about reducer ordering to read,
+    /// which is the whole point - an event that needs a hidden mapping is one that rots.
+    ///
+    /// `toggled` keeps carrying `enabled` as the state the tap results in, which now agrees
+    /// with its `enabled_count` instead of disagreeing with it by one.
+    static func scheduleProperties(
+        count: Int,
+        enabled: Int
+    ) -> [AnalyticsParameterId: AnalyticsValue] {
         [
-            .reminderCount: .int(state.reminders.count),
-            .enabledCount:  .int(state.enabledCount),
+            .reminderCount: .int(count),
+            .enabledCount:  .int(enabled),
         ]
     }
 
@@ -229,14 +256,18 @@ public struct WaterRemindersFeature {
             case .authResponse(.failure):
                 return [.track(.init(id: .waterRemindersAuthFailed))]
 
-            // Counts read BEFORE the add, so this reports what the user already had. That is
-            // the shape of the question: whether people settle on one or two reminders or
-            // accumulate a schedule, and whether the ones they keep are switched on.
+            // The schedule the add LANDS ON - so a first-ever add reports 1, not the 0 it
+            // reported while these counts were read pre-base. A new reminder is created
+            // enabled, so both halves move together; mirroring the base reducer's own
+            // `isEnabled: true` is what keeps them honest.
             case .addReminderTapped:
                 guard state.isAuthorized else { return [] }
                 return [.track(.init(
                     id: .waterRemindersAdded,
-                    properties: Self.scheduleProperties(state: state)
+                    properties: Self.scheduleProperties(
+                        count: state.reminders.count + 1,
+                        enabled: state.enabledCount + 1
+                    )
                 ))]
 
             // The hour the reminder is being moved TO. What people actually pick is the only
@@ -263,17 +294,31 @@ public struct WaterRemindersFeature {
                 // switching off. Carrying them on the other three and not on this one left the
                 // pair unable to answer the question it was added for.
                 //
-                // Both are pre-base, like every other schedule event: `enabled_count` is the
-                // count the flip was made against, and `enabled` is the state it lands on, so
-                // the two disagree by one by construction rather than by accident.
-                var properties = Self.scheduleProperties(state: state)
+                // `enabled_count` is the count the flip LANDS ON, so it agrees with `enabled`
+                // rather than disagreeing with it by one. It used to be read pre-base, which
+                // put the event's two halves a step out of phase with each other - the flag
+                // describing the result and the count describing what came before it.
+                // `reminder_count` is untouched by a toggle either way.
+                var properties = Self.scheduleProperties(
+                    count: state.reminders.count,
+                    enabled: state.enabledCount + (reminder.isEnabled ? -1 : 1)
+                )
                 properties[.enabled] = .bool(!reminder.isEnabled)
                 return [.track(.init(id: .waterRemindersToggled, properties: properties))]
 
-            case .deleteSwiped:
+            // The schedule the delete LEAVES, so deleting a lone reminder reports the empty
+            // one it produces rather than the single one it removed. The guard matches
+            // `toggleTapped`'s and is not defensive padding: the base reducer's `removeAll`
+            // is a no-op for an id that isn't there, and a delete that removed nothing is
+            // not a delete.
+            case let .deleteSwiped(id):
+                guard let reminder = state.reminders.first(where: { $0.id == id }) else { return [] }
                 return [.track(.init(
                     id: .waterRemindersDeleted,
-                    properties: Self.scheduleProperties(state: state)
+                    properties: Self.scheduleProperties(
+                        count: state.reminders.count - 1,
+                        enabled: state.enabledCount - (reminder.isEnabled ? 1 : 0)
+                    )
                 ))]
 
             // The count is the diagnosis. iOS caps pending notification requests, and this

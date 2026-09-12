@@ -357,6 +357,52 @@ struct CreatureNamingFeatureTests {
         await store.finish()
     }
 
+    /// The naming step's morph-row impression - the denominator every downstream
+    /// `morph_offer_opened { morph_entry_point: creature_naming }` is read against.
+    ///
+    /// The exact payload is also what pins the absent `variant_id`. The event fires
+    /// on the first load, before anything can have been chosen, so the only variety it
+    /// could ever name was the row's preview - the species' first, by construction -
+    /// and every naming impression in the app used to pile onto that one.
+    @Test("the morph row's impression names its own surface and carries the whole payload")
+    func morphRowImpressionCarriesEntryPoint() async {
+        let recorder = RecordingAnalyticsProvider()
+        var state = Self.makeState()
+        state.offers = [
+            CreatureVariant(id: "shubunkin", speciesID: "goldfish"),
+            CreatureVariant(id: "sarasa", speciesID: "goldfish"),
+        ]
+        let store = Self.makeStore(state, recorder: recorder)
+        // Read rather than asserted as a literal: the ordinal comes off a `@Shared`
+        // slice this helper does not inject, so pinning a number here would make the
+        // test depend on whatever the ambient store happens to hold.
+        let ordinal = store.state.tankOrdinal
+
+        await store.send(.morphProductResponse("$0.99")) {
+            $0.morphPrice = "$0.99"
+        }
+
+        #expect(store.state.showsMorphRow)
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(
+                id: .morphOfferViewed,
+                properties: [
+                    // Constant, because this event is emitted from nowhere else - and
+                    // carried for exactly that reason: without it the naming step's
+                    // tap-through rate can only be computed by someone who already
+                    // knows which feature file emits which event.
+                    .morphEntryPoint: .string("creature_naming"),
+                    .speciesId:   .string("goldfish"),
+                    .morphChoiceCount: .int(2),
+                    .tankOrdinal: .int(ordinal),
+                    .isPremium:   .bool(false),
+                    .hasCredit:   .bool(false),
+                ]
+            )),
+        ])
+    }
+
     /// A credit makes a morph free, but it does not pick one. With two on offer
     /// there is nothing to auto-apply, so the choice the user made in the sheet
     /// is what rides into the confirm - the credit's own `variantID` is only a

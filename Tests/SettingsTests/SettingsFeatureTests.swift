@@ -424,8 +424,13 @@ struct SettingsFeatureTests {
         //
         // Both directions, because the rule is conditional: subscribing closes the sheet
         // too and is a conversion rather than an abandonment, so it must NOT be counted.
+        // `guided`, because that is the shape this card opens - an abandonment has to be
+        // split the way the impression and the purchase it is weighed against are.
         let recordedDismissal = recorded.contains(
-            .track(.init(id: .paywallDismissed, properties: [.entryPoint: .string("settings_subscription")]))
+            .track(.init(id: .paywallDismissed, properties: [
+                .entryPoint:   .string("settings_subscription"),
+                .presentation: .string("guided"),
+            ]))
         )
         #expect(
             recordedDismissal == (dismissal == .paywallSwipeDown),

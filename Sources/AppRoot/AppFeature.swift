@@ -279,25 +279,25 @@ public struct AppFeature {
                 // Suppressed on a first visit for the same reason the screen is: the root's
                 // own `.onLoad` is reporting it at this very moment.
                 guard !firstVisit else { return .none }
-                // And only when the tab is actually showing its root. Returned to mid-flow,
-                // a tab reveals a pushed picker or roster, and reporting the root there would
-                // claim a screen the user is not looking at - the same reason `revealedScreen`
-                // walks the stack instead of assuming the root. `currentScreen` is that walk,
-                // so comparing against the root screen is the cheapest honest test.
+                // Which destination came back is the stack's to decide, not this reducer's:
+                // a tab keeps its navigation stack while it is away, so returning to one
+                // mid-flow reveals a pushed screen rather than the root, and only the stack
+                // can see which. `tabReappeared` on each stack routes it, the same walk
+                // `revealedScreen` does for the `$screen` announced above.
                 //
-                // The pushed screen does not re-report itself. Making every pushed
-                // destination do so would be consistent, but it is a re-report action on
-                // every one of them for a case nobody has asked about; the asymmetry is
-                // deliberate rather than overlooked.
+                // **Whether the pushed screen then re-reports itself is a per-stack answer,
+                // and the two stacks give different ones.** The Gallery's destinations are
+                // browse surfaces - a roster appearing again really is a roster appearing
+                // again - so they re-report, and before that `screen: gallery_species_roster`
+                // outran `gallery_species_roster_viewed` by exactly the tab switches. The
+                // Tank's four are the steps of a linear funnel, where re-reporting a step
+                // the user never left would inflate every rate measured against it, so that
+                // stack announces the screen and stops. Settings has no screen-bearing
+                // destinations, so it is always itself.
                 switch tab {
-                case .tank:
-                    guard state.tank.currentScreen == .tank else { return .none }
-                    return .send(.tank(.tank(.tabReappeared)))
-                case .gallery:
-                    guard state.gallery.currentScreen == .gallery else { return .none }
-                    return .send(.gallery(.gallery(.tabReappeared)))
-                case .settings:
-                    return .send(.settings(.tabReappeared))
+                case .tank:     return .send(.tank(.tabReappeared))
+                case .gallery:  return .send(.gallery(.tabReappeared))
+                case .settings: return .send(.settings(.tabReappeared))
                 }
 
             // Widget adoption: families fetched once on launch; the `.analytics`
@@ -382,12 +382,26 @@ public struct AppFeature {
             case let .tank(.tank(.delegate(.waterLogged(entry)))):
                 return .send(.healthSync(.waterLogged(entry)))
 
-            // Tank-completion broadcast — Gallery auto-mirrors via
-            // @Shared(.galleryRecords) so no explicit refresh is needed for
-            // v1. Hook stays here for future cross-tab work (e.g., a toast
-            // confirming archival, or a tab-badge nudge).
+            // Tank-completion broadcast → refresh the Gallery's roster.
+            //
+            // This hook used to return `.none`, on the belief that the Gallery
+            // "auto-mirrors via @Shared(.galleryRecords)". It does not: that
+            // feature reads the slice through `galleryRepository` once and holds
+            // the result, so nothing invalidated the snapshot and a creature
+            // archived mid-session was missing from the grid - and from every
+            // count `gallery_viewed` reported - until the app was relaunched. A
+            // device log showed `records_count: 0` on every gallery open after a
+            // tank had demonstrably archived.
+            //
+            // It belongs here rather than in either feature because it is a
+            // cross-TAB signal and `AppFeature` is the only reducer that can see
+            // both sides of it - the same shape as the HealthSync forwards above.
+            // Asking on the completion rather than waiting for the user to arrive
+            // is what keeps the Gallery's own arrival report honest: its counts
+            // are read before its reload lands, so the roster has to already be
+            // current by then.
             case .tank(.tank(.delegate(.tankCompleted))):
-                return .none
+                return .send(.gallery(.gallery(.rosterRefreshRequested)))
 
             // New tank created → re-anchor HealthSync's step observer at the
             // new tank's startedAt so steps count per-tank (not the previous

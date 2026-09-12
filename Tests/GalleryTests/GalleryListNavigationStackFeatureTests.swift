@@ -211,7 +211,10 @@ struct GalleryListNavigationStackFeatureTests {
         // Both directions, because the rule is conditional: subscribing closes the sheet
         // too and is a conversion rather than an abandonment, so it must NOT be counted.
         let recordedDismissal = recorded.contains(
-            .track(.init(id: .paywallDismissed, properties: [.entryPoint: .string("gallery_free_cap")]))
+            .track(.init(id: .paywallDismissed, properties: [
+                .entryPoint:   .string("gallery_free_cap"),
+                .presentation: .string("standard"),
+            ]))
         )
         #expect(
             recordedDismissal == (dismissal == .swipeDown),
@@ -304,13 +307,8 @@ struct GalleryListNavigationStackFeatureTests {
         ])
     }
 
-    /// The other destination that can be revealed rather than freshly pushed: an archived
+    /// Another destination that can be revealed rather than freshly pushed: an archived
     /// entry sits above a species roster, so tapping back uncovers the roster.
-    ///
-    /// Two destinations is the whole set. Nothing is pushed above an entry, and the paywall
-    /// is never opened from a species entry, so those two only ever arrive by a push that
-    /// announces itself - which is why `reappearedEffect` forwards to exactly these two and
-    /// returns nothing for the others.
     @Test("popping an archived entry re-reports the roster it reveals")
     func poppingAnEntryReReportsTheRoster() async {
         let recorder = RecordingAnalyticsProvider()
@@ -335,6 +333,113 @@ struct GalleryListNavigationStackFeatureTests {
                 return false
             },
             "the roster was revealed, so its view event must follow the screen"
+        )
+    }
+
+    /// The reveal the colour-morph entry introduced, and the one that went unnoticed: a
+    /// morph entry is pushed from the Varieties list a species entry draws, so tapping back
+    /// uncovers the species entry.
+    ///
+    /// It shipped in the no-report bucket, which a device log then caught - nine
+    /// `screen: species_detail` against five `species_detail_viewed`, the difference being
+    /// exactly the four morph entries opened and backed out of. The switch being exhaustive
+    /// did not help: `morphDetail` had to be placed, and placing it beside the destinations
+    /// it now sits above compiled perfectly well.
+    @Test("popping a morph entry re-reports the species entry it reveals")
+    func poppingAMorphEntryReReportsTheSpeciesDetail() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.speciesDetail(SpeciesDetailFeature.State(species: Self.goldfish)))
+        initial.path.append(.morphDetail(MorphDetailFeature.State(
+            species: Self.goldfish,
+            variant: Self.shubunkin
+        )))
+        let store = Self.makeStore(initial, recorder: recorder)
+        let morphID = store.state.path.ids[1]
+
+        await store.send(.path(.popFrom(id: morphID)))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.contains(.screen(.speciesDetail)))
+        #expect(
+            recorded.contains { command in
+                if case let .track(event) = command { return event.id == .speciesDetailViewed }
+                return false
+            },
+            "the species entry was revealed, so its view event must follow the screen"
+        )
+    }
+
+    /// The same reveal from the other Varieties list. Both entries draw the identical rows,
+    /// so a morph entry pops back onto either - which is why fixing one without the other
+    /// would have left half the defect standing.
+    @Test("popping a morph entry re-reports the archived entry it reveals")
+    func poppingAMorphEntryReReportsTheGalleryEntry() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.entryDetails(GalleryEntryFeature.State(record: Self.record)))
+        initial.path.append(.morphDetail(MorphDetailFeature.State(
+            species: Self.goldfish,
+            variant: Self.shubunkin
+        )))
+        let store = Self.makeStore(initial, recorder: recorder)
+        let morphID = store.state.path.ids[1]
+
+        await store.send(.path(.popFrom(id: morphID)))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.contains(.screen(.galleryEntry)))
+        #expect(
+            recorded.contains { command in
+                if case let .track(event) = command { return event.id == .galleryEntryViewed }
+                return false
+            },
+            "the archived entry was revealed, so its view event must follow the screen"
+        )
+    }
+
+    /// The reveal a morph entry really was missing, and the one its no-report bucket was
+    /// reasoned to be safe from.
+    ///
+    /// The reasoning was "nothing can be pushed above it", which is true about pops and
+    /// false about reveals: `AppFeature` announces `currentScreen` on a tab return and that
+    /// walks to the DEEPEST destination, so parking on a morph entry and coming back to the
+    /// tab announced `screen(morph_detail)` with no impression behind it. A device log has
+    /// two of those against one `morph_detail_viewed`, which reads the browse-to-wear rate
+    /// high, since this event is that rate's denominator.
+    ///
+    /// No `.screen` here on purpose: `AppFeature` has already announced it for the tab, and
+    /// announcing again would double count the very thing this fixes.
+    @Test("returning to the tab on a morph entry re-reports it, and announces no second screen")
+    func tabReturnOnAMorphEntryReReportsIt() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = GalleryListNavigationStackFeature.State()
+        initial.path.append(.entryDetails(GalleryEntryFeature.State(record: Self.record)))
+        initial.path.append(.morphDetail(MorphDetailFeature.State(
+            species: Self.goldfish,
+            variant: Self.shubunkin
+        )))
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        await store.send(.tabReappeared)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(
+            recorded.contains { command in
+                if case let .track(event) = command { return event.id == .morphDetailViewed }
+                return false
+            },
+            "the tab came back on a morph entry, so that entry owes an impression"
+        )
+        #expect(
+            !recorded.contains { command in
+                if case .screen = command { return true }
+                return false
+            },
+            "AppFeature announced the screen for the tab; a second one double counts it"
         )
     }
 
@@ -484,8 +589,8 @@ struct GalleryListNavigationStackFeatureTests {
         let store = Self.makeStore(initial)
 
         let id = store.state.path.ids[0]
-        await store.send(.path(.element(id: id, action: .speciesRoster(.delegate(.requestPaywall(.galleryFreeCap)))))) {
-            $0.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
+        await store.send(.path(.element(id: id, action: .speciesRoster(.delegate(.requestPaywall(.galleryFreeCapRow)))))) {
+            $0.paywall = PaywallFeature.State(entryPoint: .galleryFreeCapRow)
         }
         #expect(store.state.path.count == 1)
     }

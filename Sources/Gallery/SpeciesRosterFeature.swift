@@ -157,12 +157,16 @@ public struct SpeciesRosterFeature {
                 // `lockedRowTapped`, but the guard is repeated here so a
                 // VoiceOver activation or a stale view can't slip past it.
                 guard !state.isLocked(record) else {
-                    return .send(.delegate(.requestPaywall(.galleryFreeCap)))
+                    return .send(.delegate(.requestPaywall(.galleryFreeCapRow)))
                 }
                 return .send(.delegate(.openEntry(record)))
 
+            // The row veil, not the grid's banner: same cap, different surface,
+            // and its own entry point so the funnel can tell them apart. A tap
+            // here is a specific creature the user named being withheld, which is
+            // a different ask from the banner's arithmetic.
             case .lockedRowTapped:
-                return .send(.delegate(.requestPaywall(.galleryFreeCap)))
+                return .send(.delegate(.requestPaywall(.galleryFreeCapRow)))
 
             case let .shareTapped(record):
                 // Share the matured creature - the roster shows the terminal

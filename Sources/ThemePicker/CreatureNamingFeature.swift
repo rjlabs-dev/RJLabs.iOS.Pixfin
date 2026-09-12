@@ -350,12 +350,31 @@ public struct CreatureNamingFeature {
                 // offer has not been resolved yet. And only when the row will
                 // actually be on screen: a price that failed to load hides it,
                 // and an impression nobody saw is not one.
-                guard let offer = state.offers.first, price != nil || state.morphIsFree else { return [] }
+                //
+                // `morph_entry_point` is constant here - this event is emitted
+                // from nowhere else - and it rides along for exactly the reason
+                // every other step of the funnel carries it: this is the
+                // *denominator* the naming step's `morph_offer_opened` is read
+                // against, and a rate whose numerator names its surface while
+                // its denominator does not can only be computed by someone who
+                // already knows which feature file emits which event. An event
+                // that needs a hidden mapping to be read is one that rots.
+                //
+                // No `variant_id`, on the rule the tank's own head keeps: a funnel
+                // head names a morph only when the creature already has one, and
+                // this impression fires on the first load, before anything can
+                // have been chosen. It used to send the row's preview instead,
+                // which is the species' first variety by construction - so every
+                // naming impression in the app piled onto whichever variety leads
+                // its species, and a per-variety read of the funnel showed that one
+                // being offered and the other four never. It carried nothing
+                // `species_id` does not already say.
+                guard !state.offers.isEmpty, price != nil || state.morphIsFree else { return [] }
                 return [.track(.init(
                     id: .morphOfferViewed,
                     properties: [
+                        .morphEntryPoint: .string(MorphOfferEntryPoint.creatureNaming.rawValue),
                         .speciesId:   .string(state.species.id),
-                        .variantId:   .string(offer.id),
                         .morphChoiceCount: .int(state.offers.count),
                         .tankOrdinal: .int(state.tankOrdinal),
                         .isPremium:   .bool(state.entitlement.isPremium),

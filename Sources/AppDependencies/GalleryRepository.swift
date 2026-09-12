@@ -1037,9 +1037,16 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         // Which morphs this tank *paid* for. Empty on a subscriber's tank,
         // whose morphs are free and record no transaction - which is what the
         // dev roster mostly is. It is worth populating on at least one record
-        // even so: the paywall's buyer cohort asks `everCarriedMorph`, and a
-        // purchase with no applied variant (a buyer who reverted) is the one
-        // shape `variantID` alone cannot represent.
+        // even so: the paywall's buyer cohort asks `everPurchasedMorph`, which
+        // reads this map and nothing else, so without a record carrying one the
+        // `has_bought_morph: true` branch is unreachable in DEBUG. A purchase
+        // with no applied variant (a buyer who reverted) is also the one shape
+        // `variantID` alone cannot represent.
+        //
+        // It used to say `everCarriedMorph`, which is the wider sibling and was
+        // what the cohort read until a subscriber's free apply was found
+        // landing in it. Both predicates still exist and answer different
+        // questions - the free-tier cap's kept-slot preference is the wide one.
         purchasedMorphs: [String: UInt64] = [:]
     ) -> GalleryRecord {
         let completedAt = anchor.addingTimeInterval(-Double(completedDaysAgo) * secondsPerDay)

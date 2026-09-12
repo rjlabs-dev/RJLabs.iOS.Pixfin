@@ -244,11 +244,50 @@ public enum AnalyticsEventId: String, Sendable {
     // The offer's whole point is creating payers rather than revenue, so the
     // funnel matters more than the totals: `viewed` is the denominator,
     // `declined` is what gives it a shape, and `applied` is the only one that
-    // says a tank actually carries the thing that was paid for.
+    // says a tank actually carries a morph - with `is_premium` saying whether
+    // that morph was paid for.
+    /// The naming step's morph row was on screen - the first funnel's impression.
+    ///
+    /// Carries `morph_entry_point: creature_naming`, constant because nothing
+    /// else emits it. See the note on that property: a funnel head whose
+    /// downstream events name their surface while it does not can only be
+    /// turned into a rate by someone who already knows which feature file emits
+    /// which event.
+    ///
+    /// **No `variant_id`**, on the rule `morph_button_tapped` below keeps: a head
+    /// names a morph only when the creature already has one, and this fires on
+    /// the step's first load, before anything can have been chosen. It carried
+    /// the row's preview until that was read off a device log, which is the
+    /// species' first variety by construction - so every naming impression piled
+    /// onto the variety that leads its species, and nothing in it said more than
+    /// `species_id` already does.
     case morphOfferViewed                  = "morph_offer_viewed"
     /// The morph button on the tank, which is the only morph surface a user
     /// meets more than once a fortnight - the naming step it shares the sheet
     /// with opens once per tank, and a tank runs about fifteen days.
+    ///
+    /// The second funnel's impression, carrying `morph_entry_point: tank` on the
+    /// same rule as the head above.
+    ///
+    /// **`variant_id` here is the morph the creature is wearing, and is absent
+    /// on a canonical tank.** It is deliberately not the morph the *button was
+    /// drawing*, which falls back to the catalog's first entry when nothing is
+    /// worn: reporting that made one property name mean two things on one event,
+    /// and piled every canonical tap in the app onto whichever variety leads its
+    /// species.
+    ///
+    /// **It does not always match the `morph_offer_opened` it seats a beat
+    /// later, and should not.** That event reports what the sheet opened on,
+    /// this one what the creature wears, and they differ on a tank that has never
+    /// owned a morph: its strip has no way back, so the sheet opens on the first
+    /// variety while this carries nothing. They agree whenever a morph is worn,
+    /// and after a revert, where both are absent.
+    ///
+    /// Carries the tank too, which the rest of the funnel between here and
+    /// `morph_applied` does not: those events come from `MorphOffer`, a leaf
+    /// that knows nothing about tanks, while this one is emitted from a target
+    /// holding one. Without it the tank surface had a terminal step that splits
+    /// by `tank_ordinal` and a denominator that did not.
     case morphButtonTapped                 = "morph_button_tapped"
     case morphOfferOpened                  = "morph_offer_opened"
     /// The selector strip moved onto a variety - the only record of what anyone
@@ -281,17 +320,35 @@ public enum AnalyticsEventId: String, Sendable {
     /// A tank actually carries a morph. Fires at creation when one was picked
     /// in the new-tank flow, and again on a mid-tank apply, so its
     /// `entry_point` is what separates the two surfaces' conversion.
+    ///
+    /// **`is_premium` says whether the morph was paid for.** A free user reaches
+    /// this through a $0.99 purchase, a spent credit, or by putting back a morph
+    /// the tank already bought; a subscriber reaches it free. Without the tier
+    /// every route arrived as the same payload while the funnel heads split by
+    /// tier, so an apply rate had a per-tier denominator and a merged numerator.
+    /// Sales themselves are still counted by `morph_purchase_succeeded`.
     case morphApplied                      = "morph_applied"
     /// A morph taken back off, leaving the species' own colouring. Its own id
     /// rather than a `morph_applied` carrying no morph: that event is the
     /// purchase funnel's terminal step, and a change of mind is not a
-    /// completion of it. `variant_id` is the morph that was removed.
+    /// completion of it. `variant_id` is the morph that was removed, and the
+    /// rest of the payload is `morph_applied`'s, `is_premium` included, so the
+    /// two stay readable against each other.
     case morphReverted                     = "morph_reverted"
 
     // MARK: Tank
     case tankViewed                        = "tank_viewed"
     case tankCreateFirstTapped             = "tank_create_first_tapped"
     case tankStartNewTapped                = "tank_start_new_tapped"
+    /// The Water quick-stat pill was tapped, opening the water-log sheet.
+    ///
+    /// Carries `today_count`, the number the pill was showing. It is the sheet's
+    /// **denominator**: `screen(water_log)` is re-announced every time the
+    /// reminders sheet closes back onto it, so that counts appearances rather
+    /// than visits, and this tap is the only event that fires once per visit.
+    /// Paired with `water_log_dismissed`'s own `today_count` it makes a visit's
+    /// effect a subtraction rather than a walk back through whatever change
+    /// events happened to fire in between.
     case tankViewLogsTapped                = "tank_view_logs_tapped"
     case tankCreatureTapped                = "tank_creature_tapped"
     case tankCreatureDoubleTapped          = "tank_creature_double_tapped"
@@ -308,10 +365,17 @@ public enum AnalyticsEventId: String, Sendable {
     case tankCreatureNameTapped            = "tank_creature_name_tapped"
     /// The Stats pill on the tank was tapped.
     ///
-    /// Named for the days-active count it used to carry, which has since moved into the
-    /// screen it opens - the id stays because it identifies the same control and a
-    /// rename would split its history in two for a cosmetic gain.
-    case tankPillDaysTapped                = "tank_pill_days_tapped"
+    /// The Stats quick-stat pill - a chart icon, no count - which opens the Stats sheet.
+    ///
+    /// **The case and its raw value deliberately disagree.** The pill carried the
+    /// days-active count until that number moved into the screen it opens, and the wire
+    /// id is frozen because it identifies the same control across releases - renaming it
+    /// would split the history of a shipped event in two for a cosmetic gain. The Swift
+    /// name is not a wire contract, so it says what the control actually is; leaving it
+    /// as `tankPillDaysTapped` only pushed the misnomer one layer up, onto every reader
+    /// and every test. Same split the `daysPill` accessibility id keeps, and the same
+    /// one the snowflake moray's `glass-eel` / `elver` stage ids keep.
+    case tankPillStatsTapped               = "tank_pill_days_tapped"
     /// The Reminders pill on the active tank was tapped.
     ///
     /// Its own id rather than a `source` on `water_log_reminders_opened`, matching how
@@ -418,7 +482,8 @@ public enum AnalyticsEventId: String, Sendable {
     /// "Wear" on a morph entry - the browse-to-wear conversion, and the head of
     /// the third morph funnel. Everything downstream carries
     /// `morph_entry_point: encyclopedia`, so reading a variety and then buying
-    /// it is separable from the naming step and from the tank's morph button.
+    /// it is separable from the naming step and from the tank's morph button -
+    /// and so does this head, constant, so the rate needs no hidden mapping.
     case encyclopediaWearMorphTapped       = "encyclopedia_wear_morph_tapped"
 
     // MARK: Stats
@@ -459,6 +524,10 @@ public enum AnalyticsParameterId: String, Sendable {
     /// today the paywall's `standard` sheet against its `guided` three-page flow.
     /// They are the same content reached in different frames of mind, so an event
     /// that fires on either is uninterpretable summed across them.
+    ///
+    /// On the paywall it rides every funnel step, the dismissal included, not only
+    /// the benefit rows it was added for: a conversion rate needs its numerator and
+    /// its denominator split the same way.
     case presentation          = "presentation"
     /// Which of the paywall's benefit rows an event is about - the row's stable
     /// id (`species`, `themes`, `journeys`, `morphs`, `roster`, `encyclopedias`,
@@ -479,6 +548,17 @@ public enum AnalyticsParameterId: String, Sendable {
     /// and an arrival from behind is not a funnel stage. Absent on the arrival
     /// that opens the tour, which has no previous step to have come from.
     case direction             = "direction"
+    /// What moved the onboarding pager to reach a step - a control, or a swipe.
+    ///
+    /// The swipe is the reason it exists. Every deliberate exit from a permission screen
+    /// reports itself, but a swipe leaves one silently, so `health_kit` could be crossed
+    /// with Apple's sheet never presented and nothing in the stream to say so - leaving
+    /// `onboarding_health_kit_prompted`, the denominator for `resolved`, blind to them.
+    /// The pager moves one page at a time, so a forward arrival names the screen that was
+    /// left: `{ step: notifications, direction: forward, via: swipe }` is exactly a
+    /// HealthKit screen crossed without the prompt. Absent on the arrival that opens the
+    /// tour, alongside `direction`.
+    case via                   = "via"
     case granted               = "granted"
     case enabled               = "enabled"
     /// The standing state of the ambient-soundscape preference, as reported by
@@ -514,6 +594,24 @@ public enum AnalyticsParameterId: String, Sendable {
     /// per-person stable and nearly serves, but it isn't on every tank-scoped
     /// event and it collides across people; the id doesn't.
     case tankId                = "tank_id"
+    /// The standing subscription tier of whoever is looking, on the events that
+    /// report a *state* rather than a purchase.
+    ///
+    /// On `tank_viewed` it is the Premium crown pill's denominator: the pill and
+    /// this property are the same Bool read off the same slice, so one
+    /// `tank_viewed` with `is_premium: false` on anything but a completed tank
+    /// *is* one impression of the crown.
+    ///
+    /// **Never on a purchase event**, where it is a tautology dressed as a
+    /// segment: a succeeded purchase is premium by definition, and every paywall
+    /// entry point is gated on *not* being premium, so both readings are
+    /// constant. It rode `paywall_purchase_succeeded` until that was noticed,
+    /// which also made one global property name mean two different things.
+    ///
+    /// On `morph_applied` / `morph_reverted` it is the same reading - the tier
+    /// of whoever made the change - and it is not that tautology, because an
+    /// apply is not a purchase and genuinely varies: a free user's morph was paid
+    /// for, a subscriber's came free, and this is what tells the two apart.
     case isPremium             = "is_premium"
     case creatureCount         = "creature_count"
     case plan                  = "plan"
@@ -570,12 +668,23 @@ public enum AnalyticsParameterId: String, Sendable {
     /// understate the conversion rate by however many people browse between
     /// tanks - which is most of them, since a tank runs 5 to 10 days.
     case canRaiseNext          = "can_raise_next"
-    /// How many hydration reminders exist. Read *before* the action that changes it, so an
-    /// add reports what the user already had and a delete reports what they are cutting
-    /// from - which is what says whether people accumulate a schedule or keep one or two.
+    /// How many hydration reminders exist.
+    ///
+    /// **A mutating event reports the schedule it LANDS ON; a non-mutating one reports the
+    /// schedule it found.** So `water_reminders_added` / `_toggled` / `_deleted` state where
+    /// they left things, while `_viewed`, `_dismissed` and `_schedule_failed` read state as
+    /// it stands - which for those three is the same thing.
+    ///
+    /// It used to be read pre-base on all of them, because the analytics closure runs ahead
+    /// of the reducer, and that is the kind of correctness nobody can see: a first-ever add
+    /// reported `0`, the only value it could ever have, and deleting a lone reminder
+    /// reported `1` - so an add-then-delete pair walked the count *up*. Nothing is lost by
+    /// reporting the result either, since on an add it is always the prior count plus one.
     case reminderCount         = "reminder_count"
     /// How many of those reminders are switched on. Paired with `reminder_count` it
-    /// separates a user who deleted a reminder from one who merely muted it.
+    /// separates a user who deleted a reminder from one who merely muted it, and follows
+    /// the same lands-on rule - so on `water_reminders_toggled` it agrees with `enabled`
+    /// rather than disagreeing with it by one.
     case enabledCount          = "enabled_count"
     /// The hour of day a reminder was set to, 0-23. What people actually pick, which is
     /// the only evidence there is for what the defaults should be.
@@ -619,14 +728,33 @@ public enum AnalyticsParameterId: String, Sendable {
     /// there are no person properties to segment by, and without this the whole
     /// does-a-small-purchase-lead-to-a-subscription question is unanswerable.
     case hasBoughtMorph        = "has_bought_morph"
-    /// Where a morph event happened - the naming step or the tank's Colors
-    /// button. Its own axis rather than folded into `source`, which already
-    /// means "which of three water-logging surfaces" and would mix two
-    /// unrelated vocabularies in one global property name.
+    /// Where a morph event happened - the naming step, the tank's morph button,
+    /// or a variety's encyclopedia entry. Its own axis rather than folded into
+    /// `source`, which already means "which of three water-logging surfaces"
+    /// and would mix two unrelated vocabularies in one global property name.
     ///
     /// The whole reason the tank button exists is the guess that it converts
     /// better than a screen opened once per tank; without this the two are
     /// indistinguishable and that guess stays unmeasured.
+    ///
+    /// **It rides the three funnel HEADS too, where it is constant.**
+    /// `morph_offer_viewed`, `morph_button_tapped` and
+    /// `encyclopedia_wear_morph_tapped` are each emitted from exactly one
+    /// surface, so the value never varies within any of them - and they are
+    /// precisely the denominators the attributed events downstream are read
+    /// against. A rate whose numerator names its surface while its denominator
+    /// does not is only computable by someone who already knows which feature
+    /// file emits which event, which is the hidden mapping this whole property
+    /// exists to remove. Same argument `presentation` is carried on
+    /// `paywall_benefit_viewed` under, and the same one that stops a constant
+    /// being treated as a reason to drop a property.
+    ///
+    /// **It rides the `paywall_*` funnel as well, when a morph sheet's upsell line
+    /// opened it** - beside `variant_id`, and absent on every other entry point.
+    /// `entry_point: morph_offer` is one value whichever of the three sheets sent
+    /// the user, so without this the subscriptions each surface sold were a single
+    /// count. It also says which tank the paywall's `tank_ordinal` means there: the
+    /// one just finished from the naming step, the one running from the others.
     case morphEntryPoint       = "morph_entry_point"
     /// How many morphs the species offered when the row was shown.
     ///
