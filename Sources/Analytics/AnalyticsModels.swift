@@ -251,6 +251,20 @@ public enum AnalyticsEventId: String, Sendable {
     /// with opens once per tank, and a tank runs about fifteen days.
     case morphButtonTapped                 = "morph_button_tapped"
     case morphOfferOpened                  = "morph_offer_opened"
+    /// The selector strip moved onto a variety - the only record of what anyone
+    /// actually looks at.
+    ///
+    /// Without it the funnel saw exactly two morphs per sheet: the one it opened
+    /// on, and the one that was bought. Everything considered in between was
+    /// invisible, and a sheet browsed end to end and then closed reported
+    /// interest in nothing at all - which is most opens, since the whole point
+    /// of the strip is comparing varieties.
+    ///
+    /// **Read it against `morph_offer_opened`'s own `variant_id`, never on its
+    /// own.** The opening entry is on screen without a tap, so it is
+    /// systematically under-counted here while every other variety can only
+    /// arrive by one.
+    case morphVariantSelected              = "morph_variant_selected"
     case morphPurchaseTapped               = "morph_purchase_tapped"
     case morphPurchaseSucceeded            = "morph_purchase_succeeded"
     case morphPurchaseCancelled            = "morph_purchase_cancelled"

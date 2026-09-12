@@ -512,9 +512,11 @@ public struct MorphOfferFeature {
                 .morphEntryPoint: .string(state.entryPoint.rawValue),
             ]
             // Absent rather than blank on the canonical entry: an empty string
-            // would read as its own variety in a breakdown. Only two events can
-            // fire from there - the sheet opening on it, and the dismiss - and
-            // neither is about any particular morph.
+            // would read as its own variety in a breakdown. Only two events
+            // take it from there - the sheet opening on it, and the dismiss -
+            // and neither is about any particular morph. A selection made from
+            // it is the third, and overwrites this with the morph it moved to,
+            // because this state is the one being moved off.
             if let variant = state.variant {
                 base[.variantId] = .string(variant.id)
             }
@@ -530,6 +532,29 @@ public struct MorphOfferFeature {
                         ]) { a, _ in a }
                     )),
                 ]
+
+            // Which variety the strip moved onto. The sheet's whole subject is a
+            // choice between them, and until this event the only morphs ever
+            // recorded were the one it opened on and the one that was bought -
+            // so a sheet browsed end to end and closed reported interest in
+            // nothing at all.
+            case let .variantSelected(id):
+                // The analytics closure runs before the base reducer, so
+                // `state.selectedVariantID` is still the entry being moved OFF.
+                // That is what makes a re-tap of the thumbnail already ringed
+                // detectable, and it records nothing: the reducer writes the
+                // same value, so counting it would inflate a per-variety
+                // breakdown with taps that changed no selection.
+                guard id != state.selectedVariantID else { return [] }
+                var props = base
+                // The NEW selection. `base` is built from that same pre-base
+                // state and so still names the morph being left, which is the
+                // one thing this event must not report. Assigned rather than
+                // merged because assigning nil REMOVES the key, which is
+                // exactly what the way back off a morph needs - it selects no
+                // variety, and a blank id would read as its own in a breakdown.
+                props[.variantId] = id.map(AnalyticsValue.string)
+                return [.track(.init(id: .morphVariantSelected, properties: props))]
 
             case .buyTapped:
                 guard state.canBuy, !state.morphIsFree else { return [] }

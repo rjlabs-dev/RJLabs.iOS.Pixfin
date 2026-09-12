@@ -225,6 +225,47 @@ struct MorphOfferFeatureTests {
         })
     }
 
+    /// Until this event the funnel saw two morphs per sheet - the one it opened
+    /// on and the one that was bought - so every variety considered in between
+    /// was invisible, and a sheet browsed end to end and closed reported
+    /// interest in nothing.
+    @Test("moving the selector reports the variety it moved TO")
+    func selectingAMorphIsReported() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, _) = Self.makeStore(entryPoint: .tank, recorder: recorder)
+
+        await store.send(.variantSelected("sarasa")) { $0.selectedVariantID = "sarasa" }
+        await store.finish()
+
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .morphVariantSelected, properties: [
+                .speciesId: .string("goldfish"),
+                // The new selection. The closure runs before the base reducer,
+                // so the state it reads still names shubunkin - reporting that
+                // would name the morph being left on every single tap.
+                .variantId: .string("sarasa"),
+                .morphEntryPoint: .string("tank"),
+            ])),
+        ])
+    }
+
+    /// The reducer writes the same value, so the tap changed no selection.
+    /// Counting it would inflate a per-variety breakdown with taps that did
+    /// nothing - and the ringed thumbnail is the largest target on the strip.
+    @Test("re-tapping the entry already selected reports nothing")
+    func reselectingTheSameMorphIsNotReported() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, _) = Self.makeStore(recorder: recorder)
+
+        #expect(store.state.selectedVariantID == "shubunkin", "the sheet opens on the first entry")
+        await store.send(.variantSelected("shubunkin"))
+        await store.finish()
+
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
     /// A picker of one is furniture, so a sheet with a single entry shows none -
     /// and it still works, because the selection is just that entry. What counts
     /// is entries rather than morphs: the way back is one of them.
@@ -649,6 +690,15 @@ struct MorphOfferFeatureTests {
         await store.finish()
 
         let recorded = await recorder.commands
+        // Selecting the way back is still a selection, and it names no morph:
+        // assigning nil removes the key rather than blanking it.
+        #expect(recorded.contains(.track(.init(
+            id: .morphVariantSelected,
+            properties: [
+                .speciesId: .string("goldfish"),
+                .morphEntryPoint: .string("tank"),
+            ]
+        ))))
         #expect(recorded.contains(.track(.init(
             id: .morphDeclined,
             properties: [
