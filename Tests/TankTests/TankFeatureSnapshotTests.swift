@@ -151,14 +151,19 @@ struct TankFeatureSnapshotTests {
         }
     }
 
-    /// The morph button, in both of the states it has: offering a morph on a
-    /// canonical creature, and showing the one applied.
+    /// The morph button, in both of the states it has: on a canonical creature,
+    /// drawing the species' own hero, and on one wearing a morph, drawing that
+    /// morph's hero. Either way it is the creature actually in the tank.
     ///
     /// A fixed 56pt circle now, so it cannot overflow the way the labelled
     /// capsule it replaced could - what the baseline pins is that it is there at
     /// all, that two circles balance the bottom row against the water FAB, and
     /// that the art differs between the two states, since the art is the only
     /// thing left saying which morph this is.
+    ///
+    /// The canonical state keeps its `offered` name from when the button drew
+    /// the first variety on offer there instead; its baselines show the plain
+    /// goldfish now.
     @Test(arguments: SnapshotLanguage.allCases, [nil, "shubunkin"] as [String?])
     func snapshotActiveStateMorphButton(language: SnapshotLanguage, variantID: String?) {
         for theme in language.themes {

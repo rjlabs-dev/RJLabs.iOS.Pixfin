@@ -356,25 +356,6 @@ public struct TankFeature {
             phase == .active && !morphOffers.isEmpty
         }
 
-        /// The morph the button draws: the one applied, else the first on
-        /// offer.
-        ///
-        /// The tank already renders the creature at full size, so the button's
-        /// art has to be the *alternative* - a second picture of the fish you
-        /// are looking at says nothing.
-        public var morphButtonVariant: CreatureVariant? {
-            morphOffers.first { $0.id == currentTank?.variantID } ?? morphOffers.first
-        }
-
-        /// Whether the creature is currently wearing a morph.
-        ///
-        /// Reaches the button's VoiceOver label, which is now the only thing
-        /// naming this control in words at all: it is one picture, and a picture
-        /// reads as nothing without a label.
-        public var hasAppliedMorph: Bool {
-            currentTank?.variantID != nil
-        }
-
         /// Re-derive `morphOffers` from the active tank's species.
         ///
         /// Called on load and on every new tank rather than cached, for the
@@ -2165,24 +2146,25 @@ extension TankFeature {
             // and after a revert, where the sheet opens on the species' own
             // colouring and both are absent.
             //
-            // It is deliberately **not** `morphButtonVariant`, which falls back
-            // to the first entry on offer because the button's art is the
-            // *alternative* to the fish already on screen. That read shipped,
-            // and it made one property name carry two meanings on one event: a
-            // device log recorded `shubunkin` for a creature wearing shubunkin
-            // and `shubunkin` again, five taps later, for one wearing nothing,
-            // with nothing on either event to separate them. Since the fallback
-            // is always the catalog's first entry, every canonical tap in the
-            // app piled onto whichever variety happens to lead its species -
-            // which is exactly the breakdown the property exists to support.
+            // It is also exactly what the button draws, so the event names the
+            // art with no lookup. That agreement is new. The button's art used
+            // to be the *alternative* to the fish on screen - the worn morph,
+            // else the first entry on offer - and this event once reported that
+            // read, which made one property name carry two meanings: a device
+            // log recorded `shubunkin` for a creature wearing shubunkin and
+            // `shubunkin` again, five taps later, for one wearing nothing, with
+            // nothing on either event to separate them. Since the fallback was
+            // always the catalog's first entry, every canonical tap in the app
+            // piled onto whichever variety happens to lead its species - which
+            // is exactly the breakdown the property exists to support.
             //
-            // Absent is the signal now, on the rule `morph_applied` already
-            // keeps: a blank string would read as its own variety, and nothing
-            // is lost. The art the button drew is the worn morph or else the
-            // species' first variety, so it is a catalog lookup rather than
-            // something this event has to measure. `morph_offer_opened` is not
-            // where to look for it: after a revert that event opens on the
-            // species' own colouring while the button still draws a variety.
+            // Absent is the signal, on the rule `morph_applied` already keeps:
+            // a blank string would read as its own variety. It is also what the
+            // button now draws on a canonical tank - the species' own hero - so
+            // neither the art nor the property ever names a variety the
+            // creature is not wearing. `morph_offer_opened` is still not where
+            // to recover the art, for the reason above: on a tank that has never
+            // owned a morph it opens on a variety the button is not drawing.
             if let variantID = tank.variantID {
                 properties[.variantId] = .string(variantID)
             }
@@ -3088,11 +3070,12 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // exists rather than floating beside the creature, and its leading
             // alignment is what keeps the water between them readable.
             HStack {
-                if let variant = store.morphButtonVariant, store.showsMorphButton {
+                if store.showsMorphButton {
+                    // The creature in the tank, morph and all - the same
+                    // `variantID` the scene draws its sprite from.
                     MorphButton(
                         species: tank.companionSpecies,
-                        variant: variant,
-                        hasAppliedMorph: store.hasAppliedMorph
+                        variantID: tank.variantID
                     ) {
                         store.send(.morphButtonTapped)
                     }

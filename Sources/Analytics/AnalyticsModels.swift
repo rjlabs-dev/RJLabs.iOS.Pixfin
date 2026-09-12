@@ -270,11 +270,11 @@ public enum AnalyticsEventId: String, Sendable {
     /// same rule as the head above.
     ///
     /// **`variant_id` here is the morph the creature is wearing, and is absent
-    /// on a canonical tank.** It is deliberately not the morph the *button was
-    /// drawing*, which falls back to the catalog's first entry when nothing is
-    /// worn: reporting that made one property name mean two things on one event,
-    /// and piled every canonical tap in the app onto whichever variety leads its
-    /// species.
+    /// on a canonical tank** - which is also exactly what the button draws, so
+    /// the property names the art. The two used to part company: the button
+    /// drew the catalog's first entry when nothing was worn, and reporting that
+    /// made one property name mean two things on one event and piled every
+    /// canonical tap in the app onto whichever variety leads its species.
     ///
     /// **It does not always match the `morph_offer_opened` it seats a beat
     /// later, and should not.** That event reports what the sheet opened on,

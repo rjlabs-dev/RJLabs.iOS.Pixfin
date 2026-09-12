@@ -171,12 +171,13 @@ struct TankFeatureTests {
         // because a rate whose numerator names its surface while its denominator does
         // not can only be computed by someone who knows which file emits which event.
         //
-        // **No `variant_id`**: this tank is canonical. It used to report
-        // `shubunkin` here, which is the morph the BUTTON draws - the first on
-        // offer, since the art is the alternative to the fish already on screen
-        // - and that made one property name mean two things on one event, with
-        // every canonical tap in the app landing on whichever variety leads its
-        // species. The worn case is pinned by the test below.
+        // **No `variant_id`**: this tank is canonical, and the button draws the
+        // plain goldfish. It used to report `shubunkin` here, back when the
+        // button drew the first variety on offer as the alternative to the fish
+        // already on screen - and that made one property name mean two things
+        // on one event, with every canonical tap in the app landing on
+        // whichever variety leads its species. The worn case is pinned by the
+        // test below.
         #expect(recorded.contains(.track(.init(
             id: .morphButtonTapped,
             properties: [
@@ -213,7 +214,7 @@ struct TankFeatureTests {
         await store.send(.morphButtonTapped)
 
         // The sheet opens on the creature actually in the tank, and the event
-        // reports that same value rather than the button's artwork.
+        // reports that same value - which is also the morph the button draws.
         #expect(store.state.morphOffer?.variant?.id == "sarasa")
 
         await store.finish()
@@ -254,15 +255,13 @@ struct TankFeatureTests {
         await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))
         await store.finish()
 
+        // The morph button draws from this same field - the creature actually in
+        // the tank - so the apply changes its art and its VoiceOver label with no
+        // state of its own to keep in step.
         #expect(store.state.currentTank?.variantID == "sarasa")
         #expect(store.state.currentTank?.purchasedMorphs == ["sarasa": 42])
         #expect(committed.value == [42], "the credit is closed only once the tank carries it")
         #expect(store.state.morphOffer == nil)
-        // The button carries no word at all, so its VoiceOver label is the only
-        // thing that changes when a morph is applied - and it now has one to
-        // announce.
-        #expect(store.state.hasAppliedMorph)
-        #expect(store.state.morphButtonVariant?.id == "sarasa")
 
         // A free user's apply, paid for with the credit just spent - and the
         // event says so. The subscriber's free switch below arrives with
@@ -383,7 +382,6 @@ struct TankFeatureTests {
         )
         #expect(committed.value.isEmpty, "nothing was bought, so no transaction is closed")
         #expect(store.state.pendingMorph?.transactionID == 7, "and no credit is spent")
-        #expect(!store.state.hasAppliedMorph)
 
         let recorded = await recorder.commands
         // Its own id, and it names the morph that came OFF - the funnel's

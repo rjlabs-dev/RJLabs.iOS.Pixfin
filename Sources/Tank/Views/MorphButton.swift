@@ -31,16 +31,18 @@ import SwiftUI
 struct MorphButton: View {
 
     let species: Species
-    /// The morph the button stands for: the one applied, else the first on
-    /// offer. Never the creature currently in the tank - it is drawn at full
-    /// size a few points above, so a second picture of it says nothing.
-    let variant: CreatureVariant
-    /// Whether the creature is currently wearing this morph.
+    /// The morph the creature in the tank is wearing, or `nil` for the species'
+    /// own colouring - the tank's `variantID`, passed straight through.
     ///
-    /// Reaches VoiceOver and nothing else. With no visible text at all, that
-    /// label is now the only thing naming this control in words, so it carries
-    /// both what the button does and which morph it is showing.
-    let hasAppliedMorph: Bool
+    /// **The button draws the creature that is actually in the tank.** It used
+    /// to draw the *alternative* instead - the worn morph, else the first
+    /// variety on offer - on the reasoning that the tank already shows the
+    /// creature at full size, so a second picture of it says nothing. What that
+    /// cost was a button describing a fish the user was not looking at: a
+    /// canonical goldfish sat under a Shubunkin, which reads as the creature
+    /// being one. That is the failure the sheet's opening selection was already
+    /// fixed for, one layer out.
+    let variantID: String?
     let onTap: () -> Void
 
     var body: some View {
@@ -75,13 +77,14 @@ struct MorphButton: View {
     /// a 56pt circle. It is also what the picker and the naming preview already
     /// use at this size.
     ///
-    /// The variant's own hero, so the button shows the morph rather than the
-    /// species; a variant whose art has not shipped falls back to the canonical
-    /// hero rather than to a placeholder, so it still looks like the animal.
+    /// The hero of the morph the creature is wearing, or the species' own on a
+    /// canonical tank. Resolved through the same fallback the tank's sprites use,
+    /// so a morph whose hero has not shipped draws the canonical one rather than
+    /// a placeholder, and still looks like the animal.
     @ViewBuilder
     private var art: some View {
         Group {
-            if let hero = species.image(.hero, variant: variant.id) {
+            if let hero = species.image(.hero, variant: variantID) {
                 hero.resizable().scaledToFit()
             } else {
                 Image(systemName: species.symbolPlaceholder)
@@ -99,13 +102,16 @@ struct MorphButton: View {
     /// a picture reads as nothing at all to VoiceOver.
     ///
     /// This is also the one place the applied morph's name is said, since the
-    /// art carries it for everyone else.
+    /// art carries it for everyone else. Named from the id alone, the way every
+    /// other screen describing a tank's creature names its morph.
     private var accessibilityLabel: Text {
-        hasAppliedMorph
-            ? Text(
-                "Tank.Morph.Button.AppliedAccessibility \(Text(LocalizedStringKey(variant.displayNameKey), bundle: .sharedUI))",
+        if let variantID {
+            Text(
+                "Tank.Morph.Button.AppliedAccessibility \(CreatureVariant.displayNameText(id: variantID))",
                 bundle: .module
             )
-            : Text("Tank.Morph.Button.Accessibility", bundle: .module)
+        } else {
+            Text("Tank.Morph.Button.Accessibility", bundle: .module)
+        }
     }
 }

@@ -198,8 +198,9 @@ public enum AccessibilityID {
         /// In-scene speaker toggle (ambient sound on/off).
         public static let soundToggle = "tank.sound-toggle"
         /// The morph button on the active tank's bottom row, opposite the water
-        /// FAB - a clear-glass circle carrying the hero of the morph on offer, or
-        /// of the one applied. Opens the same sheet the naming step's row does.
+        /// FAB - a clear-glass circle carrying the hero of the creature in the
+        /// tank: the morph it is wearing, or the species' own colouring. Opens the
+        /// same sheet the naming step's row does.
         public static let morphButton = "tank.morph-button"
         /// The connect-Health prompt shown under the steps bar when steps are
         /// unreadable. Opens the Health app.
