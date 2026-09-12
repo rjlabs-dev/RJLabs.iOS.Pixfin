@@ -129,6 +129,19 @@ public struct TankFeature {
         /// Backgrounding stops the ambient loops; returning resumes them.
         public var isForeground: Bool
 
+        /// The tab loaded while the app was out of the foreground, so its launch report -
+        /// `$screen: tank` and `tank_viewed` - waits for the first activation.
+        ///
+        /// A background relaunch builds this view with nobody looking, and a load that
+        /// reported regardless counted an open that never happened. Held rather than
+        /// dropped, because the relaunched process may still be opened, and that open is
+        /// the one real view the launch has.
+        ///
+        /// Cleared by that activation whether or not it reports: a paywall seated over the
+        /// tab in the meantime leaves the report to the reveal, on the same rule that stops
+        /// a covered load reporting.
+        var launchReportOwed: Bool
+
         /// The day's log position a congratulation is currently owed to, or
         /// `nil` when none is showing.
         ///
@@ -307,6 +320,7 @@ public struct TankFeature {
             self.canReadSteps = true
             self.isSceneVisible = false
             self.isForeground = true
+            self.launchReportOwed = false
             self.waterPraise = nil
             self.waterCooldownEndsAt = nil
             self.audioJourneyID = nil
@@ -605,7 +619,8 @@ public struct TankFeature {
         /// The app entered / left the foreground (`scenePhase == .active`). Besides
         /// the audio lifecycle, a return asks a presented stats sheet to re-probe
         /// steps access: its connect prompt sends the user to the Health app and
-        /// they come straight back to a sheet that loaded once.
+        /// they come straight back to a sheet that loaded once. The first activation
+        /// also delivers a launch report the tab held back while it loaded out of sight.
         case foregroundChanged(Bool)
         /// Re-evaluate playback because the active journey changed (a new tank
         /// was confirmed) without a visibility/foreground transition. Sent from
@@ -828,6 +843,9 @@ extension TankFeature {
             return .none
 
         case .onLoad:
+            // The analytics map reports a load only while the app is in the foreground; one
+            // out of sight leaves the report to the first activation, which this records.
+            state.launchReportOwed = !state.isForeground
             state.resolveMorphOffers(using: variantRepository)
             if state.currentTank != nil {
                 return .send(.progression(.start))
@@ -1101,6 +1119,10 @@ extension TankFeature {
 
         case let .foregroundChanged(foreground):
             state.isForeground = foreground
+            // The first activation settles an owed launch report: the analytics map has
+            // already delivered it off the pre-base flag, or left it to the reveal when a
+            // paywall covers the tab. Either way nothing is owed after it.
+            if foreground { state.launchReportOwed = false }
             let foregroundAudio = updateAmbientAudio(state: &state)
             // Routed through here rather than observed by the sheet's own view:
             // this reducer already carries the signal and owns the presentation,
@@ -1799,8 +1821,37 @@ extension TankFeature {
             // A paywall presented AFTER the load is a different case and is
             // untouched: this closure runs ahead of the reducer, so a
             // completion detected at launch still reports the tank it found,
-            // which really was on screen before its paywall slid over it.
+            // which really was on screen before its paywall slid over it -
+            // provided the load happened in the foreground (below).
             guard state.paywall == nil else { return [] }
+
+            // Nor while the app is out of the foreground, and a background
+            // relaunch is why. A HealthKit step delivery or a message from the
+            // watch relaunches a terminated app with nobody looking, and the
+            // scene connects and builds this tab anyway - so the load reported
+            // itself on launches no user opened. PostHog on 2026-09-13 put 423
+            // of the previous fortnight's 622 `tank_viewed` in sessions that
+            // never reached the foreground, inflating `$screen` counts, active
+            // days and retention along with them.
+            //
+            // Owed rather than dropped: the reducer marks the report and the
+            // first activation delivers it (`foregroundChanged(true)` below), so
+            // a relaunch the user then opens is still counted once. Reading
+            // `isForeground` here is sound because the view's
+            // `onChange(of: scenePhase, initial: true)` hands over the phase as
+            // it appears, while `.onLoad` runs from a `.task` that cannot start
+            // until that appearance is done. A launch that never builds the view
+            // never loads the tab either, so the flag's `true` default is never
+            // what this reads.
+            //
+            // An ordinary launch can take the owed path too, when the tab loads a
+            // moment before the scene finishes activating - in production this
+            // report and PostHog's `Application Opened` land within a few
+            // milliseconds of each other. The report then follows the activation,
+            // reads the same, and is still made once. The one difference is the
+            // case above: a completion reconciled at launch has seated its paywall
+            // by the activation, so the reveal carries the report instead.
+            guard state.isForeground else { return [] }
 
             // This is the denominator every other tank-tab number is divided
             // by, so it carries the full creature context: without it "opens
@@ -1896,6 +1947,28 @@ extension TankFeature {
                 .track(.init(id: .tankViewed, properties: properties)),
             ]
 
+        // The launch report a load held back while the app was out of the foreground,
+        // delivered by the first activation - so a background relaunch the user then opens
+        // reports the tab exactly once, and one nobody opens reports nothing at all.
+        //
+        // The flag is read pre-base, which is what lets one action do this: the reducer
+        // clears it on this same activation, after this closure has seen it set. The payload
+        // is read now rather than at the load, so it describes the tank the user actually
+        // opens onto, including any steps a background delivery added in between.
+        //
+        // A paywall seated since the load takes the report with it, on the `.onLoad` rule:
+        // the sheet was up before the tab was ever in front of anyone, so the reveal on
+        // dismissal is the tab's first appearance and reports it then. Two routes get there,
+        // a completion reconciled at launch and a background step delivery that completes
+        // the tank, and reporting here as well would count that tank twice. The flag clears
+        // either way, so no later return reports it.
+        case .foregroundChanged(true):
+            guard state.launchReportOwed, state.paywall == nil else { return [] }
+            return [
+                .screen(.tank),
+                .track(.init(id: .tankViewed, properties: Self.tankViewedProperties(state: state))),
+            ]
+
         case .cloudRestoreCompleted, .tabReappeared:
             // A CloudKit restore seated a tank that did not exist when the tab loaded, so
             // the launch `tank_viewed` reported no creature at all. Re-report it now that
@@ -1921,7 +1994,14 @@ extension TankFeature {
             // on screen again and owes a current report of what is on it. Only the trigger
             // differs, so only the trigger is documented apart. It cannot arrive under a
             // sheet, which blocks the tab bar while it is up, so the guard costs it nothing.
-            guard state.paywall == nil else { return [] }
+            //
+            // Nothing either while the launch report is still owed. A restore can land on a
+            // relaunch nobody has opened yet, and the report that open delivers reads the
+            // tank as it is by then, so correcting a report that was never made would put the
+            // restored creature on record twice. A tab switch needs the app in the
+            // foreground, whose first activation has already settled the owed report, so
+            // this costs `tabReappeared` nothing either.
+            guard state.paywall == nil, !state.launchReportOwed else { return [] }
             return [.track(.init(id: .tankViewed, properties: Self.tankViewedProperties(state: state)))]
 
         case .createFirstTankTapped:

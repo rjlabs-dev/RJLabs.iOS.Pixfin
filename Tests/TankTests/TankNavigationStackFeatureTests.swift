@@ -532,6 +532,49 @@ struct TankNavigationStackFeatureTests {
         #expect(views.first?.properties[.speciesId] == .string("goldfish"))
     }
 
+    /// A background step delivery that finishes a tank seats its completion paywall with nobody
+    /// looking, so the user opens the app onto the sheet rather than the tank. The tab loaded out
+    /// of sight and owed its report to the first activation, and the activation finds the sheet
+    /// up and leaves the report to the reveal. One report, when the tank is finally in front of
+    /// someone - not one for the activation and another when the sheet closes.
+    @Test("a relaunch that opens onto a completion paywall reports the tank once, on the reveal",
+          arguments: PaywallDismissal.allCases)
+    func backgroundCompletionPaywallReportsTheTankOnce(dismissal: PaywallDismissal) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$entitlement.withLock { $0 = .notSubscribed }
+        var completed = Self.activeTank()
+        completed.completedAt = Date(timeIntervalSinceReferenceDate: 86_400)
+        initial.tank.$currentTank.withLock { $0 = completed }
+        initial.presentGuidedPaywall(entryPoint: .tankCompleted)
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        // The phase first, as the view delivers it, then the load it gates.
+        await store.send(.tank(.foregroundChanged(false)))
+        await store.send(.tank(.onLoad))
+        await store.send(.tank(.foregroundChanged(true)))
+        await store.finish()
+        #expect(
+            await recorder.commands == [],
+            "the user opened the app onto the paywall, so the tab still owes nothing - not even the screen"
+        )
+
+        await store.send(dismissal.action)
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(
+            recorded.filter { $0 == .screen(.tank) }.count == 1,
+            "closing the sheet reveals the tank exactly once (\(dismissal))"
+        )
+        #expect(
+            recorded.filter { command in
+                if case let .track(event) = command { return event.id == .tankViewed }
+                return false
+            }.count == 1,
+            "and reports its view once, not a second time for the activation (\(dismissal))"
+        )
+    }
+
     /// The morph sheet was the one sheet on Tank that announced *nothing* when it closed -
     /// neither a screen nor a view event - so `$screen_name` kept reading `morph_offer`, or
     /// `paywall` if the user had visited the upsell, for everything after it. A device log

@@ -1302,6 +1302,186 @@ struct TankFeatureTests {
         #expect(!recorded.contains(.screen(.tank)))
     }
 
+    /// A HealthKit step delivery or a message from the watch relaunches a terminated app in the
+    /// background, and the scene connects and loads this tab with nobody looking. The load
+    /// reported itself anyway: PostHog put 423 of a fortnight's 622 `tank_viewed` in sessions
+    /// that never reached the foreground, each one an app open that did not happen.
+    ///
+    /// The whole contract in one sequence, because each half only means something beside the
+    /// other: nothing while the app is out of sight, exactly one report when the user opens it,
+    /// and nothing more on any later return. The phase is sent first, as it arrives on device,
+    /// where the view's `onChange(of: scenePhase, initial: true)` runs before the `.task`-backed
+    /// `.onLoad`.
+    @Test("a tab that loads in the background reports nothing until the first activation, then once")
+    func backgroundLoadReportsOnFirstActivationOnly() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: Self.activeTank(), recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.foregroundChanged(false)) {
+            $0.isForeground = false
+        }
+        await store.send(.onLoad) {
+            $0.launchReportOwed = true
+        }
+        await store.finish()
+        #expect(
+            await recorder.commands == [],
+            "nobody opened the app, so the load owes its report rather than making it - not even the screen"
+        )
+
+        // The open. `.inactive` arrives first on the way back and must deliver nothing.
+        await store.send(.foregroundChanged(false))
+        await store.send(.foregroundChanged(true)) {
+            $0.isForeground = true
+            $0.launchReportOwed = false
+        }
+        await store.finish()
+        // The same pair and payload the load would have reported, now that someone can see it.
+        #expect(await recorder.commands == [
+            .screen(.tank),
+            .track(.init(
+                id: .tankViewed,
+                properties: [
+                    .tankId:             .string(Self.tankID.uuidString),
+                    .speciesId:          .string("goldfish"),
+                    .journeyId:          .string(""),
+                    .creatureStage:      .string("hatchling"),
+                    .creatureStageIndex: .int(0),
+                    .soundEnabled:       .bool(false),
+                    .isPremium:          .bool(false),
+                    .waterSegment:       .int(0),
+                    .stepsSegment:       .int(0),
+                ]
+            )),
+        ])
+
+        // Every later return is an ordinary one: the tab was already reported, and coming back
+        // to it is not a new view of it.
+        await store.send(.foregroundChanged(false))
+        await store.send(.foregroundChanged(true))
+        await store.finish()
+        let reports = await Self.launchReports(recorder)
+        #expect(reports.screens == 1, "a later activation must not announce the tab again")
+        #expect(reports.views.count == 1, "a later activation must not report the tab again")
+    }
+
+    /// The ordinary launch, and the half of the contract that must not move: a tab that loads
+    /// with the app already active reports at once, owes nothing, and no later activation
+    /// reports it a second time.
+    @Test("a tab that loads in the foreground reports at once, and no activation repeats it")
+    func foregroundLoadReportsAtOnce() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: Self.activeTank(), recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.foregroundChanged(true))
+        await store.send(.onLoad)
+        #expect(store.state.launchReportOwed == false)
+        await store.finish()
+        var reports = await Self.launchReports(recorder)
+        #expect(reports.screens == 1)
+        #expect(reports.views.count == 1)
+
+        await store.send(.foregroundChanged(false))
+        await store.send(.foregroundChanged(true))
+        await store.finish()
+        reports = await Self.launchReports(recorder)
+        #expect(reports.screens == 1, "the load already reported the tab")
+        #expect(reports.views.count == 1, "the load already reported the tab")
+    }
+
+    /// The owed report is read at the activation, not at the load, so it describes the tank the
+    /// user actually opens onto. A step delivery is the usual thing a background relaunch was
+    /// for, and the bar it moved is the bar the user sees.
+    @Test("an owed report describes the tank as the user opens onto it")
+    func owedReportReadsTheTankAtTheActivation() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: Self.activeTank(), recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.foregroundChanged(false))
+        await store.send(.onLoad)
+        // The delivery that relaunched the app lands while nobody is looking: 20,000 of tank #1's
+        // 40,000-step budget is segment 2.
+        store.state.$lifetimeSteps.withLock { $0 = 20_000 }
+        await store.send(.foregroundChanged(true))
+        await store.finish()
+
+        let reports = await Self.launchReports(recorder)
+        #expect(reports.views.count == 1)
+        #expect(reports.views.first?.properties[.stepsSegment] == .int(2))
+    }
+
+    /// A restore can land on a relaunch nobody has opened yet. Its correction exists because the
+    /// launch report went out with no creature - but here no report went out at all, and the one
+    /// the open delivers reads the tank as it is by then. Correcting as well would put the
+    /// restored creature on record twice.
+    @Test("a restore before the first activation adds no report; the activation reports the restored tank")
+    func restoreBeforeFirstActivationRidesTheOwedReport() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: nil, recorder: recorder)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.foregroundChanged(false))
+        await store.send(.onLoad)
+        // CloudSync seats the slice itself and only then tells the tab.
+        store.state.$currentTank.withLock { $0 = Self.activeTank() }
+        await store.send(.cloudRestoreCompleted)
+        await store.finish()
+        #expect(await recorder.commands == [], "no report was made, so there is nothing to correct")
+
+        await store.send(.foregroundChanged(true))
+        await store.finish()
+        let reports = await Self.launchReports(recorder)
+        #expect(reports.screens == 1)
+        #expect(reports.views.count == 1, "one report for one open, however the tank changed while nobody looked")
+        #expect(reports.views.first?.properties[.speciesId] == .string("goldfish"))
+    }
+
+    /// Two things can seat a paywall between a load out of sight and the first activation: a
+    /// completion reconciled at launch, and a background step delivery that finishes the tank.
+    /// Either way the sheet was up before the tab was in front of anyone, so the activation
+    /// leaves the report to the navigation stack's reveal - reporting here as well would count
+    /// the tank twice, once under the sheet and once when it closes. The flag clears regardless,
+    /// so no later return reports it either.
+    @Test("a completion paywall seated before the first activation leaves the report to the reveal")
+    func paywallBeforeFirstActivationLeavesTheReportToTheReveal() async {
+        let clock = TestClock()
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(ordinal: 1),
+            lifetimeTanksStarted: 1,
+            hydrationRepository: MockHydrationRepository(),
+            continuousClock: clock,
+            recorder: recorder
+        ) { $0.reduceMotion = true }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.foregroundChanged(false))
+        await store.send(.onLoad)
+        await store.send(.progression(.delegate(.tankCompletedOnLaunch)))
+        let completionPaywall: PaywallFeature.State? = PaywallFeature.State(
+            entryPoint: .tankCompleted,
+            presentation: .guided
+        )
+        #expect(store.state.paywall == completionPaywall)
+        await store.receive(\.simulation.completionBloom)
+        await store.receive(\.delegate.tankCompleted)
+        await clock.advance(by: StageTransition.duration)
+
+        await store.send(.foregroundChanged(true)) {
+            $0.launchReportOwed = false
+        }
+        await store.send(.foregroundChanged(false))
+        await store.send(.foregroundChanged(true))
+        await store.finish()
+
+        let reports = await Self.launchReports(recorder)
+        #expect(reports.screens == 0, "the user opens onto the paywall, not the tank")
+        #expect(reports.views.isEmpty, "the reveal reports the tank when the sheet closes, so no activation may")
+    }
+
     /// The gap `counted_toward_tank` leaves. That property fires only on logs
     /// that fall PAST the allowance, so a user who logs exactly four - the
     /// intended case, and the one the notice is written for - emits nothing and
@@ -1343,6 +1523,21 @@ struct TankFeatureTests {
             guard case let .track(event) = command, event.id == .tankViewed else { return nil }
             return event
         }.first
+    }
+
+    /// The launch report's two halves as recorded so far: how many `$screen: tank`, and every
+    /// `tank_viewed` in order. Counted rather than matched as a list, because the question the
+    /// background-relaunch tests ask is how many times the tab was reported, not what else the
+    /// launch recorded beside it.
+    private static func launchReports(
+        _ recorder: RecordingAnalyticsProvider
+    ) async -> (screens: Int, views: [AnalyticsEvent]) {
+        let commands = await recorder.commands
+        let views = commands.compactMap { command -> AnalyticsEvent? in
+            guard case let .track(event) = command, event.id == .tankViewed else { return nil }
+            return event
+        }
+        return (commands.filter { $0 == .screen(.tank) }.count, views)
     }
 
     /// `true` and "the notice is on screen" are meant to be the same statement,
