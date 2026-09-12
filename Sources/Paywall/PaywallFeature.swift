@@ -1767,18 +1767,40 @@ struct PaywallPurchaseBar: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                // Untinted, since the CTA below took the tint: two blue capsules
-                // one above the other read as a wall of blue with no hierarchy
-                // between them. This one is already marked out by its own accent
-                // border and heading, so the card says which action belongs to it
-                // without taking the colour too - leaving exactly one tinted
-                // control in the bar, which is the screen's.
+                // No accent wash, since the CTA below took the tint: two filled
+                // blue capsules one above the other read as a wall of blue with no
+                // hierarchy between them.
+                //
+                // **An accent outline instead, because clear on its own was nearly
+                // invisible here.** This is the one clear capsule in the app that
+                // sits on a glass card rather than on water, and clear glass takes
+                // its colour from what is behind it - a frosted card already close
+                // to white - so it came out a shade dimmer than the card and read as
+                // disabled. Under Reduce Transparency the card and capsule fall back
+                // to the same grey, which hid its edge outright. Estimated from a
+                // device screenshot, this stroke - the card's own border, on the
+                // same background - separates from the card by about ΔE2000 34. An
+                // outline beside a filled button is also the standard
+                // secondary/primary pair, so the bar still has exactly one filled
+                // control, and it is the screen's.
+                //
+                // **The white wash rides on top of the outline, not instead of it.**
+                // On its own it separates from a card that pale by only about
+                // ΔE2000 4, so it is not what makes the button findable. What it
+                // does is turn the capsule the right way round: brighter than its
+                // card, which reads as raised, rather than a shade dimmer, which
+                // read as disabled. The colorset's Dark variant carries 0.4, which
+                // the style halves to a 20% lift, because the label is white there
+                // and a full-strength wash would put mid-grey behind it at under 4:1.
                 Button {
                     store.send(.recoveryAccepted)
                 } label: {
                     recoveryCTA
                 }
-                .glassButtonStyle()
+                .glassButtonStyle(
+                    tint: Color("Paywall.RecoveryWash", bundle: .module),
+                    outline: .accentColor
+                )
                 .disabled(store.isLoading || store.isRestoring)
                 .accessibilityIdentifier(AccessibilityID.Paywall.recoveryAccept)
             }
