@@ -1,8 +1,10 @@
+import AppTesting
 import Foundation
 import GlanceShowcase
 import Models
 import SharedUI
 import SpriteKit
+import SwiftUI
 import Testing
 
 @testable import CreatureSimulation
@@ -75,8 +77,8 @@ struct OnboardingPitchArtTests {
     /// The watch shrinks to the room the page has, so both ends of its range are held
     /// to the glance inside it rather than to a number of points: at its tallest the
     /// glance is exactly the size it was authored at, never resampled up, and at its
-    /// shortest it is still half that size.
-    @Test("the watch's glance is never magnified, and never below half its size")
+    /// shortest it is still a third of that size.
+    @Test("the watch's glance is never magnified, and never below a third of its size")
     func watchSizeRange() {
         let metrics = OnboardingPitchArt.Metrics.self
         func glanceScale(atHeight height: CGFloat) -> CGFloat {
@@ -88,6 +90,76 @@ struct OnboardingPitchArtTests {
         #expect(metrics.watchMinimumHeight < metrics.watchMaximumHeight)
         // Taller than the maximum would magnify: the ceiling is the real one.
         #expect(glanceScale(atHeight: metrics.watchMaximumHeight + 10) > 1.0)
+    }
+
+    /// The page with the watch has to fit the shortest pages onboarding shows it on, or
+    /// `ViewThatFits` quietly falls back to the page without one. It did on both pages
+    /// below, which the page with the watch asked about 700 pt of, and that left a band
+    /// of empty water under the copy where the watch belonged.
+    ///
+    /// Measured the way `ViewThatFits` measures it, at the page's width with no height
+    /// to go by, and in every language, because the copy is the one part of the page
+    /// whose height the language decides.
+    @Test(
+        "the widget page's watch fits the shortest pages onboarding shows it on, in every language",
+        arguments: SnapshotLanguage.allCases
+    )
+    func watchPageFitsTheShortestPages(language: SnapshotLanguage) throws {
+        let needed = try #require(Self.watchPageHeight(width: ShortPage.width, language: language))
+        for page in ShortPage.allCases {
+            #expect(
+                needed <= page.height,
+                "In \(language.label) the page with the watch needs \(needed) pt, and \(page) leaves \(page.height) pt"
+            )
+        }
+    }
+
+    /// The shortest pages the widget page is laid out on, both on a 375 pt-wide phone.
+    ///
+    /// **The Settings replay on an SE-sized phone is left out on purpose.** Its sheet
+    /// leaves an estimated 570 pt, less than the page with even the smallest watch needs,
+    /// so that one page keeps the plain layout, and has too little water left over for
+    /// the missing watch to show as a gap.
+    private enum ShortPage: CaseIterable, CustomStringConvertible {
+        /// Settings → Replay onboarding tour on a 5.4-inch phone (375 × 812): the sheet's
+        /// toolbar puts the top of the page at about 121 pt, and it ends above the home
+        /// indicator at 778 pt. Measured off a device capture.
+        case settingsReplayOnMini
+        /// The first launch on an SE-sized phone (375 × 667): the whole screen under its
+        /// 20 pt status bar, with no home indicator.
+        case firstLaunchOnSE
+
+        static let width: CGFloat = 375
+
+        var height: CGFloat {
+            switch self {
+            case .settingsReplayOnMini: 657
+            case .firstLaunchOnSE: 647
+            }
+        }
+
+        var description: String {
+            switch self {
+            case .settingsReplayOnMini: "the Settings replay on a 5.4-inch phone"
+            case .firstLaunchOnSE: "the first launch on an SE-sized phone"
+            }
+        }
+    }
+
+    /// The height the widget page with its watch asks for at `width`: what
+    /// `ViewThatFits(in: .vertical)` compares against the height the page is given.
+    private static func watchPageHeight(width: CGFloat, language: SnapshotLanguage) -> CGFloat? {
+        let recorder = IdealHeightRecorder()
+        let renderer = ImageRenderer(
+            content: IdealHeightProbe(recorder: recorder) {
+                WatchPageHost()
+            }
+            .frame(width: width)
+            .snapshotLanguage(language)
+        )
+        // Rendering is what runs the layout the probe records.
+        _ = renderer.uiImage
+        return recorder.height
     }
 
     // MARK: Roster page
@@ -281,4 +353,55 @@ struct OnboardingPitchArtTests {
             #expect(art.canvasSize(forAvailableWidth: 10) == CGSize.zero, "\(art)")
         }
     }
+}
+
+// MARK: - Measuring the watch page
+
+/// The widget page with its watch, built as the pager builds it. A view of its own
+/// because the page's headline binds to a focus state, which only a view can own.
+private struct WatchPageHost: View {
+
+    @AccessibilityFocusState var focusedStep: OnboardingFeature.Step?
+
+    var body: some View {
+        OnboardingPitchScreen(
+            art: .widget,
+            reduceMotion: true,
+            onCreatureGesture: { _, _ in },
+            // The pager's keys for this page, so the copy measured is the copy shipped.
+            titleKey: "Onboarding.Surface.Title",
+            subtitleKey: "Onboarding.Surface.Subtitle",
+            primaryKey: "Onboarding.Common.Next",
+            primaryID: AccessibilityID.Onboarding.surfaceNext,
+            step: .surface,
+            focusedStep: $focusedStep,
+            primaryAction: {}
+        )
+        .watchPage
+    }
+}
+
+/// Offers its content the width it is given and no height, the question
+/// `ViewThatFits(in: .vertical)` asks each of its choices, and keeps the answer.
+private struct IdealHeightProbe: Layout {
+
+    let recorder: IdealHeightRecorder
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
+        let size = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        recorder.height = size.height
+        return size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
+        for subview in subviews {
+            subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+        }
+    }
+}
+
+/// Where the probe writes its answer. A reference, because a `Layout` is a value
+/// SwiftUI copies and calls on its own, out of the test's reach.
+private final class IdealHeightRecorder: @unchecked Sendable {
+    var height: CGFloat?
 }

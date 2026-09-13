@@ -83,11 +83,16 @@ extension OnboardingPitchArt {
         static let motionRoom = EdgeInsets(top: 150, leading: 96, bottom: 44, trailing: 96)
 
         /// The smallest the watch's glance is drawn, as a share of the size it was
-        /// authored at. Below half, the creature and its rings shrink to a smudge
-        /// that no longer reads as a watch, so the page leaves the watch out.
-        static let watchMinimumGlanceScale: CGFloat = 0.5
+        /// authored at. At a third the creature, its name and both rings are still
+        /// distinct, even at 2x on an SE-sized phone. Below it the caption blurs first
+        /// and the rings follow, so the page leaves the watch out.
+        ///
+        /// **It was half**, which kept the watch off pages with a plainly empty band
+        /// where it belonged: the Settings replay on a 5.4-inch phone, and an SE's
+        /// first launch.
+        static let watchMinimumGlanceScale: CGFloat = 1.0 / 3.0
 
-        /// The shortest the watch is drawn, strap included: about 181 pt.
+        /// The shortest the watch is drawn, strap included: about 121 pt.
         @MainActor
         static var watchMinimumHeight: CGFloat {
             WatchGlanceMockup.unmagnifiedHeight * watchMinimumGlanceScale

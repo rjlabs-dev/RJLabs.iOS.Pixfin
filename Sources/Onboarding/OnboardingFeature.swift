@@ -890,7 +890,9 @@ struct OnboardingScreenContent: View {
 
 // MARK: - Step subviews
 
-private struct OnboardingPitchScreen: View {
+/// Internal rather than private so `OnboardingPitchArtTests` can measure the page with
+/// the watch, `watchPage`.
+struct OnboardingPitchScreen: View {
 
     /// A picture of the thing the page is about, not a glyph standing in for it -
     /// `OnboardingPitchArt` has why. The permission screens below keep theirs.
@@ -913,75 +915,104 @@ private struct OnboardingPitchScreen: View {
         // At accessibility sizes the pictures are dropped, the watch with them.
         if art.showsWatch && !dynamicTypeSize.isAccessibilitySize {
             // The page with the watch while it fits, and the plain page when it does
-            // not: a small phone, or copy that runs long in its language. What is
-            // measured is the watch at its smallest, so a page that cannot spare that
-            // lays out exactly as the other pitch pages do.
+            // not: copy pushed past two lines by a larger text size, or the Settings
+            // replay on an SE-sized phone. What is measured is the watch at its
+            // smallest, so a page that cannot spare that lays out exactly as the
+            // other pitch pages do.
             ViewThatFits(in: .vertical) {
-                page(showingWatch: true)
-                page(showingWatch: false)
+                watchPage
+                plainPage
             }
         } else {
-            page(showingWatch: false)
+            plainPage
         }
     }
 
-    /// The page, with or without a watch under its copy.
+    /// The page every pitch screen draws, and the widget page's when its watch does
+    /// not fit.
     ///
-    /// **Without it**, the two spacers split the water left over, which centres the
-    /// picture and the copy as one block. A creature picture then draws its creatures
-    /// higher, centred in the water between the top of the page and the copy, without
-    /// moving its place in the stack, so the copy stays put
-    /// (`OnboardingPitchArt.creatureLift`).
-    ///
-    /// **With it**, the watch takes that water instead, up to its tallest, and the space
-    /// above the picture only gets what the watch cannot use. The watch gets that by
-    /// outranking every sibling, so the copy is pinned to its full height: a sibling
-    /// with a higher priority would otherwise buy its room by truncating the headline.
-    private func page(showingWatch: Bool) -> some View {
+    /// The two spacers split the water left over, which centres the picture and the
+    /// copy as one block. A creature picture then draws its creatures higher, centred
+    /// in the water between the top of the page and the copy, without moving its place
+    /// in the stack, so the copy stays put (`OnboardingPitchArt.creatureLift`).
+    private var plainPage: some View {
         VStack(spacing: OnboardingPitchArt.Metrics.pageSpacing) {
-            Spacer(minLength: showingWatch ? 0 : nil)
+            Spacer()
 
-            OnboardingPitchArtView(
-                art: art,
-                reduceMotion: reduceMotion,
-                onCreatureGesture: onCreatureGesture
-            )
+            artView
 
-            if showingWatch {
+            copy
+
+            Spacer()
+
+            primaryButton
+        }
+        .coordinateSpace(.named(OnboardingPitchArt.pageCoordinateSpace))
+    }
+
+    /// The widget page with a watch under its copy.
+    ///
+    /// The picture, the copy and the watch are one block that outranks the water around
+    /// it, so the watch takes that water, up to its tallest, and the space above the
+    /// picture only gets what the watch cannot use. Inside the block the copy keeps its
+    /// full height whatever it is offered, so the headline is never what gives way.
+    ///
+    /// **The water carries its own minimum rather than a stack gap**, which is what
+    /// brought the watch back to the smaller pages. In a stack spaced by `pageSpacing`,
+    /// a spacer collapsed to nothing still has a gap on each side, so this page used to
+    /// count 48 pt of water that was never there in the smallest height `ViewThatFits`
+    /// measures. With the old floor at half the glance's size that came to about 700 pt
+    /// on a 375 pt-wide page, where the Settings replay leaves 657 pt.
+    var watchPage: some View {
+        let spacing = OnboardingPitchArt.Metrics.pageSpacing
+        return VStack(spacing: 0) {
+            Spacer(minLength: spacing)
+
+            VStack(spacing: spacing) {
+                artView
+
                 copy
                     .fixedSize(horizontal: false, vertical: true)
 
                 OnboardingWatchArtView()
-                    .layoutPriority(1)
-
-                Spacer(minLength: 0)
-            } else {
-                copy
-
-                Spacer()
             }
+            .layoutPriority(1)
 
-            Button(action: primaryAction) {
-                Text(primaryKey, bundle: .module)
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-            }
-            // Accent-tinted, like every primary control on the paywall. Untinted,
-            // a clear capsule takes its colour from the water behind it, and these
-            // pages are the app's most CTA-dependent surface - five screens whose
-            // whole job is to collect one tap each, on water busy enough to swallow
-            // a capsule that carries no colour of its own.
-            //
-            // **Scoped to the control that moves the page forward, which is the same
-            // set that carries the attention pulse.** The two recovery buttons stay
-            // clear for the reason they stay unpulsed - see them below.
-            .glassButtonStyle(tint: .accentColor)
-            .controlSize(.large)
-            .accessibilityIdentifier(primaryID)
-            .padding(.horizontal, 24)
-            .padding(.bottom, 56)
+            Spacer(minLength: spacing)
+
+            primaryButton
         }
         .coordinateSpace(.named(OnboardingPitchArt.pageCoordinateSpace))
+    }
+
+    private var artView: some View {
+        OnboardingPitchArtView(
+            art: art,
+            reduceMotion: reduceMotion,
+            onCreatureGesture: onCreatureGesture
+        )
+    }
+
+    private var primaryButton: some View {
+        Button(action: primaryAction) {
+            Text(primaryKey, bundle: .module)
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+        }
+        // Accent-tinted, like every primary control on the paywall. Untinted,
+        // a clear capsule takes its colour from the water behind it, and these
+        // pages are the app's most CTA-dependent surface - five screens whose
+        // whole job is to collect one tap each, on water busy enough to swallow
+        // a capsule that carries no colour of its own.
+        //
+        // **Scoped to the control that moves the page forward, which is the same
+        // set that carries the attention pulse.** The two recovery buttons stay
+        // clear for the reason they stay unpulsed - see them below.
+        .glassButtonStyle(tint: .accentColor)
+        .controlSize(.large)
+        .accessibilityIdentifier(primaryID)
+        .padding(.horizontal, 24)
+        .padding(.bottom, 56)
     }
 
     private var copy: some View {
