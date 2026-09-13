@@ -2,6 +2,7 @@ import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
+import CreatureSimulation
 import Foundation
 import Models
 import SharedUI
@@ -50,6 +51,39 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("depth"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("health_kit"), .isReplay: .bool(false)])),
+        ])
+    }
+
+    // MARK: - Pitch-page creatures
+
+    @Test("a creature on a pitch page answering a tap changes no state; tracks tapped or double_tapped with the page, species and stage")
+    func pitchCreatureTouchesAreCounted() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .depth)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        let octopus = try #require(BundledSpeciesRepository().species(id: "octopus"))
+        let adult = try #require(octopus.growthStages.last)
+        let adultIndex = octopus.growthStages.count - 1
+
+        // No state closure: the reaction plays in the scene, and the reducer only counts.
+        await store.send(.pitchCreatureTouched(species: octopus, stage: adult, gesture: .tap))
+        await store.send(.pitchCreatureTouched(species: octopus, stage: adult, gesture: .doubleTap))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        let properties: [AnalyticsParameterId: AnalyticsValue] = [
+            .step: .string("depth"),
+            .speciesId: .string("octopus"),
+            .creatureStage: .string(adult.id),
+            .creatureStageIndex: .int(adultIndex),
+            .isReplay: .bool(false),
+        ]
+        #expect(recorded == [
+            .track(.init(id: .onboardingCreatureTapped, properties: properties)),
+            .track(.init(id: .onboardingCreatureDoubleTapped, properties: properties)),
         ])
     }
 

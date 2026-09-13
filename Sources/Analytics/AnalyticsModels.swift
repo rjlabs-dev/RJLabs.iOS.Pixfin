@@ -40,6 +40,19 @@ public enum AnalyticsEventId: String, Sendable {
     case onboardingHealthKitContinued = "onboarding_health_kit_continued"
     case onboardingNotificationsContinued = "onboarding_notifications_continued"
     case onboardingNextTapped              = "onboarding_next_tapped"
+    /// A creature on one of the pitch pages answered a tap. The pages' creatures float and
+    /// react the way the tank's do, and this is what says whether anyone plays with them
+    /// before they have a tank of their own - on pages most people otherwise pass in about
+    /// a second.
+    ///
+    /// Carries `step` (which page), `species_id`, and the stage as both `creature_stage`
+    /// and `creature_stage_index`, the shape `tank_creature_tapped` carries. A tap on a
+    /// creature already mid-reaction still counts, as it does in the tank: the reaction is
+    /// dropped, the touch was not.
+    case onboardingCreatureTapped          = "onboarding_creature_tapped"
+    /// The double-tap counterpart. Its own id rather than a `gesture` property, matching the
+    /// tank's split between `tank_creature_tapped` and `tank_creature_double_tapped`.
+    case onboardingCreatureDoubleTapped    = "onboarding_creature_double_tapped"
     case onboardingHealthKitPrompted       = "onboarding_health_kit_prompted"
     case onboardingHealthKitResolved       = "onboarding_health_kit_resolved"
     case onboardingHealthKitFailed         = "onboarding_health_kit_failed"

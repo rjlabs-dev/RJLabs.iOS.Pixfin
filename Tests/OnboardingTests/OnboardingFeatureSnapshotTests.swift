@@ -41,6 +41,7 @@ struct OnboardingFeatureSnapshotTests {
                         .preferredColorScheme(theme.colorScheme)
                         .snapshotGlassDisabled()
                         .snapshotTankParticlesDisabled()
+                        .snapshotCreatureScenesDisabled()
                 )
                 host.overrideUserInterfaceStyle = theme.uiStyle
 
@@ -88,6 +89,7 @@ struct OnboardingFeatureSnapshotTests {
                             .preferredColorScheme(theme.colorScheme)
                         .snapshotGlassDisabled()
                         .snapshotTankParticlesDisabled()
+                        .snapshotCreatureScenesDisabled()
                     )
                     host.overrideUserInterfaceStyle = theme.uiStyle
 

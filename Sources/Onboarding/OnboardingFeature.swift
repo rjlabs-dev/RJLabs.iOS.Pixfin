@@ -1,6 +1,7 @@
 import Analytics
 import AppDependencies
 import ComposableArchitecture
+import CreatureSimulation
 import Foundation
 import Models
 import SharedUI
@@ -113,6 +114,11 @@ public struct OnboardingFeature {
         /// pager swipes backwards too and an arrival from behind is not a funnel stage. The
         /// view's `onChange` is handed both and used to discard the old one.
         case stepAppeared(from: Step, to: Step)
+        /// A creature on a pitch page answered a tap or a double tap, reported by the
+        /// page's showcase. It changes no state - the reaction plays in the scene - and
+        /// exists so the touch can be counted: whether anyone plays with the creatures
+        /// before they have a tank is the question the living pictures raise.
+        case pitchCreatureTouched(species: Species, stage: GrowthStage, gesture: CreatureShowcaseView.Gesture)
         case nextTapped
         /// Forward from a permission screen whose access is already granted —
         /// advances (HealthKit → Notifications) or completes (Notifications), with
@@ -238,6 +244,9 @@ public struct OnboardingFeature {
                 state.healthKitConnected = state.healthKitConnected || healthKitConnected
                 state.healthKitAccessBlocked = state.healthKitConnected ? false : healthBlocked
                 state.notificationsStatus = notifications
+                return .none
+
+            case .pitchCreatureTouched:
                 return .none
 
             case .stepAppeared:
@@ -493,6 +502,21 @@ public struct OnboardingFeature {
                 case .concept, .surface, .depth: return []
                 }
 
+            case let .pitchCreatureTouched(species, stage, gesture):
+                // Two ids rather than a `gesture` property, the way the tank splits
+                // `tank_creature_tapped` from `tank_creature_double_tapped`, and the same
+                // creature context those carry: the stage as both its id and its index,
+                // since ladders differ in length and neither half reads alone.
+                let id: AnalyticsEventId = gesture == .doubleTap
+                    ? .onboardingCreatureDoubleTapped
+                    : .onboardingCreatureTapped
+                return [Self.event(id, state: state, [
+                    .step:               .string(state.step.analyticsName),
+                    .speciesId:          .string(species.id),
+                    .creatureStage:      .string(stage.id),
+                    .creatureStageIndex: .int(species.growthStages.firstIndex(of: stage) ?? 0),
+                ])]
+
             case .nextTapped:
                 return [Self.event(.onboardingNextTapped, state: state, [
                     .step: .string(state.step.analyticsName),
@@ -675,13 +699,14 @@ struct OnboardingScreenContent: View {
 
     @Bindable var store: StoreOf<OnboardingFeature>
 
-    /// Stills the water backdrop's particle layer and its parallax. Threaded from
+    /// Stills the water backdrop's particle layer and its parallax, and calms the
+    /// crackle around the roster page's electric eel. Threaded from
     /// ``OnboardingView`` per the codebase's observe-in-view / pass-as-a-value
     /// convention.
     ///
     /// It used to freeze the forward CTAs' attention pulse too. The pulse is gone
     /// from this flow - five screens each ringing their one button read as nagging
-    /// rather than guiding - so the backdrop is the only thing left that moves.
+    /// rather than guiding - so the backdrop and the eel are what it still governs.
     let reduceMotion: Bool
 
     /// Moves VoiceOver focus to the current page's title when the step changes, so
@@ -702,6 +727,15 @@ struct OnboardingScreenContent: View {
 
     var body: some View {
         pager
+    }
+
+    /// Forwards a touch on a pitch page's creature into the reducer, which counts it.
+    /// The reaction itself has already played in the scene.
+    private func creatureGestureHandler(
+        _ creature: CreatureShowcaseView.Creature,
+        _ gesture: CreatureShowcaseView.Gesture
+    ) {
+        store.send(.pitchCreatureTouched(species: creature.species, stage: creature.stage, gesture: gesture))
     }
 
     /// Resolves a bundled journey by id for a page's water background. Pure
@@ -767,7 +801,9 @@ struct OnboardingScreenContent: View {
     private var pager: some View {
         TabView(selection: $store.step) {
             OnboardingPitchScreen(
-                symbol: "drop.halffull",
+                art: .growth,
+                reduceMotion: reduceMotion,
+                onCreatureGesture: creatureGestureHandler,
                 titleKey: "Onboarding.Concept.Title",
                 subtitleKey: "Onboarding.Concept.Subtitle",
                 primaryKey: "Onboarding.Common.Next",
@@ -779,7 +815,9 @@ struct OnboardingScreenContent: View {
             .tag(OnboardingFeature.Step.concept)
 
             OnboardingPitchScreen(
-                symbol: "iphone.gen3",
+                art: .widget,
+                reduceMotion: reduceMotion,
+                onCreatureGesture: creatureGestureHandler,
                 titleKey: "Onboarding.Surface.Title",
                 subtitleKey: "Onboarding.Surface.Subtitle",
                 primaryKey: "Onboarding.Common.Next",
@@ -791,7 +829,9 @@ struct OnboardingScreenContent: View {
             .tag(OnboardingFeature.Step.surface)
 
             OnboardingPitchScreen(
-                symbol: "books.vertical.fill",
+                art: .roster,
+                reduceMotion: reduceMotion,
+                onCreatureGesture: creatureGestureHandler,
                 titleKey: "Onboarding.Depth.Title",
                 subtitleKey: "Onboarding.Depth.Subtitle",
                 primaryKey: "Onboarding.Common.Next",
@@ -852,7 +892,11 @@ struct OnboardingScreenContent: View {
 
 private struct OnboardingPitchScreen: View {
 
-    let symbol: String
+    /// A picture of the thing the page is about, not a glyph standing in for it -
+    /// `OnboardingPitchArt` has why. The permission screens below keep theirs.
+    let art: OnboardingPitchArt
+    let reduceMotion: Bool
+    let onCreatureGesture: @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
     let titleKey: LocalizedStringKey
     let subtitleKey: LocalizedStringKey
     let primaryKey: LocalizedStringKey
@@ -861,32 +905,61 @@ private struct OnboardingPitchScreen: View {
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
     let primaryAction: () -> Void
 
+    /// Not `private`: a private stored property would make the memberwise initializer
+    /// private too, out of reach of the pager that builds these screens.
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
+
     var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
-
-            Image(systemName: symbol)
-                .font(.system(size: 96, weight: .regular))
-                .foregroundStyle(.tint)
-                .symbolRenderingMode(.hierarchical)
-                .accessibilityHidden(true)
-
-            VStack(spacing: 12) {
-                Text(titleKey, bundle: .module)
-                    .font(.largeTitle.bold())
-                    .sceneOverlayForegroundStyle()
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused(focusedStep, equals: step)
-
-                Text(subtitleKey, bundle: .module)
-                    .font(.body)
-                    .sceneOverlayForegroundStyle(secondary: true)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
+        // At accessibility sizes the pictures are dropped, the watch with them.
+        if art.showsWatch && !dynamicTypeSize.isAccessibilitySize {
+            // The page with the watch while it fits, and the plain page when it does
+            // not: a small phone, or copy that runs long in its language. What is
+            // measured is the watch at its smallest, so a page that cannot spare that
+            // lays out exactly as the other pitch pages do.
+            ViewThatFits(in: .vertical) {
+                page(showingWatch: true)
+                page(showingWatch: false)
             }
+        } else {
+            page(showingWatch: false)
+        }
+    }
 
-            Spacer()
+    /// The page, with or without a watch under its copy.
+    ///
+    /// **Without it**, the two spacers split the water left over, which centres the
+    /// picture and the copy as one block. A creature picture then draws its creatures
+    /// higher, centred in the water between the top of the page and the copy, without
+    /// moving its place in the stack, so the copy stays put
+    /// (`OnboardingPitchArt.creatureLift`).
+    ///
+    /// **With it**, the watch takes that water instead, up to its tallest, and the space
+    /// above the picture only gets what the watch cannot use. The watch gets that by
+    /// outranking every sibling, so the copy is pinned to its full height: a sibling
+    /// with a higher priority would otherwise buy its room by truncating the headline.
+    private func page(showingWatch: Bool) -> some View {
+        VStack(spacing: OnboardingPitchArt.Metrics.pageSpacing) {
+            Spacer(minLength: showingWatch ? 0 : nil)
+
+            OnboardingPitchArtView(
+                art: art,
+                reduceMotion: reduceMotion,
+                onCreatureGesture: onCreatureGesture
+            )
+
+            if showingWatch {
+                copy
+                    .fixedSize(horizontal: false, vertical: true)
+
+                OnboardingWatchArtView()
+                    .layoutPriority(1)
+
+                Spacer(minLength: 0)
+            } else {
+                copy
+
+                Spacer()
+            }
 
             Button(action: primaryAction) {
                 Text(primaryKey, bundle: .module)
@@ -907,6 +980,24 @@ private struct OnboardingPitchScreen: View {
             .accessibilityIdentifier(primaryID)
             .padding(.horizontal, 24)
             .padding(.bottom, 56)
+        }
+        .coordinateSpace(.named(OnboardingPitchArt.pageCoordinateSpace))
+    }
+
+    private var copy: some View {
+        VStack(spacing: 12) {
+            Text(titleKey, bundle: .module)
+                .font(.largeTitle.bold())
+                .sceneOverlayForegroundStyle()
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused(focusedStep, equals: step)
+
+            Text(subtitleKey, bundle: .module)
+                .font(.body)
+                .sceneOverlayForegroundStyle(secondary: true)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
         }
     }
 }

@@ -2,8 +2,9 @@ import ComposableArchitecture
 import Models
 import SwiftUI
 
-/// The watch tank glance rendered from a snapshot alone — the App Store
-/// screenshot deck's watch mock.
+/// The watch tank glance rendered from a snapshot alone, for the phone surfaces
+/// that show a watch: the App Store screenshot deck's watch frames and onboarding's
+/// home-screen page.
 ///
 /// `TankGlancePage` is store-bound, so a caller outside this module can't mount
 /// it. This wraps it in a store seeded with the given snapshot and nothing else,

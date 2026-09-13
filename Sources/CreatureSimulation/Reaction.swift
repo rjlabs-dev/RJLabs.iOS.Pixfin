@@ -18,6 +18,10 @@ import Foundation
 /// scale / path) so they work with the single static per-stage sprite —
 /// no frame or skeletal animation, no particles (bubbles belong to
 /// `fart`).
+///
+/// `CreatureShowcaseScene` plays the same reactions from the same pools with no
+/// reducer behind it, holding each one for `duration` itself - so the durations
+/// below govern both surfaces.
 public enum Reaction: String, Hashable, Sendable, CaseIterable {
 
     /// Vertical pop — up ~40pt and back. A clean breach.
@@ -94,7 +98,7 @@ public enum Reaction: String, Hashable, Sendable, CaseIterable {
     /// which is a correction the user should never have to see. The margin
     /// guarantees the action completes its return while still frozen, so
     /// there is nothing to absorb; the brief at-rest hold before swim
-    /// resumes is imperceptible. (Action lengths in `TankScene.applyReaction`: leap
+    /// resumes is imperceptible. (Action lengths in `CreatureReactionAnimation.action(for:vent:)`, held by `CreatureReactionAnimationTests`: leap
     /// .60 · dart .40 · flip .50 · wiggle .38 · boop .40 ·
     /// startleRecoil .66 · curiousTilt .90 · bob .88 · loop .60 ·
     /// fart-recoil .70.)

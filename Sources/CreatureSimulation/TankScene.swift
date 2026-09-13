@@ -627,6 +627,43 @@ final class TankScene: SKScene {
     /// effect weakening rather than growing.
     private static let electricAuraReach: CGFloat = 0.4
 
+    /// The spark field around a creature drawn at `creatureSize`: the sprite, grown by
+    /// the same reach on every side. The value for the aura's
+    /// `particlePositionRange`.
+    ///
+    /// Shared with `CreatureShowcaseView`, so the eel on onboarding's roster page is
+    /// framed by the same field as the eel in a tank.
+    static func electricAuraField(around creatureSize: CGSize) -> CGVector {
+        let reach = creatureSize.width * electricAuraReach
+        return CGVector(dx: creatureSize.width + reach * 2, dy: creatureSize.height + reach * 2)
+    }
+
+    /// A new electric crackle for `creature`, already in `scene`. The caller still
+    /// pins it: its `position` to the creature's each frame, and its
+    /// `particlePositionRange` to `electricAuraField(around:)`.
+    ///
+    /// Shared with `CreatureShowcaseView` for `electricAuraField`'s reason.
+    static func mountElectricAura(
+        reduceMotion: Bool,
+        in scene: SKScene,
+        inFrontOf creature: SKNode
+    ) -> SKEmitterNode {
+        let aura = ParticleEmitterFactory.makeElectricSpark(reduceMotion: reduceMotion)
+        // The mechanism: `targetNode` hands each spark to scene space at the
+        // moment of birth, so it stays where it was shed while the emitter
+        // travels on with the creature. Without it the whole live field is
+        // dragged along and the crackle looks painted onto the sprite.
+        aura.targetNode = scene
+        // In front of the creature, and additive, so a spark brightens the
+        // body it crosses rather than occluding it - an arc runs over the
+        // animal, not behind it. (The stage-transition glow and the bubble
+        // bursts sit behind for the opposite reason: they frame the
+        // creature, and the creature is the subject of that moment.)
+        aura.zPosition = creature.zPosition + 1
+        scene.addChild(aura)
+        return aura
+    }
+
     /// Mounts, re-pins, or tears down the creature's electric crackle.
     ///
     /// Runs every frame and does almost nothing on most of them: the emitter is
@@ -658,31 +695,17 @@ final class TankScene: SKScene {
         let key = ElectricAuraKey(speciesID: species.id, reduceMotion: reduceMotion)
         if electricAuraKey != key {
             removeElectricAura()
-            let aura = ParticleEmitterFactory.makeElectricSpark(reduceMotion: reduceMotion)
-            // The mechanism: `targetNode` hands each spark to scene space at the
-            // moment of birth, so it stays where it was shed while the emitter
-            // travels on with the creature. Without it the whole live field is
-            // dragged along and the crackle looks painted onto the sprite.
-            aura.targetNode = self
-            // In front of the creature, and additive, so a spark brightens the
-            // body it crosses rather than occluding it — an arc runs over the
-            // animal, not behind it. (The stage-transition glow and the bubble
-            // bursts sit behind for the opposite reason: they frame the
-            // creature, and the creature is the subject of that moment.)
-            aura.zPosition = creatureNode.zPosition + 1
-            addChild(aura)
-            electricAuraNode = aura
+            electricAuraNode = Self.mountElectricAura(
+                reduceMotion: reduceMotion,
+                in: self,
+                inFrontOf: creatureNode
+            )
             electricAuraKey = key
         }
 
         guard let aura = electricAuraNode else { return }
         aura.position = creatureNode.position
-        // The sprite, grown by the same reach on every side.
-        let reach = creatureNode.size.width * Self.electricAuraReach
-        aura.particlePositionRange = CGVector(
-            dx: creatureNode.size.width + reach * 2,
-            dy: creatureNode.size.height + reach * 2
-        )
+        aura.particlePositionRange = Self.electricAuraField(around: creatureNode.size)
     }
 
     /// Detaches the aura, if there is one. Sparks already shed live in the scene
@@ -966,7 +989,7 @@ final class TankScene: SKScene {
             // the swim that resumes this frame (clean handoff back to
             // per-frame motion). Normally the net-zero action has already
             // completed during the duration margin, making this a no-op.
-            creatureNode.removeAction(forKey: "reaction")
+            creatureNode.removeAction(forKey: CreatureReactionAnimation.actionKey)
             lastReactionRunKey = nil
             return
         }
@@ -976,143 +999,17 @@ final class TankScene: SKScene {
         if lastReactionRunKey == key { return }
         lastReactionRunKey = key
 
-        creatureNode.removeAction(forKey: "reaction")
-        let action: SKAction
-        switch reaction {
-        case .leap:
-            // Modest vertical breach in a 0.6s window (up quick, ease
-            // back). Renders at full amplitude now that reactions freeze
-            // swim, so 40pt reads cleanly without clipping the card.
-            action = .sequence([
-                .moveBy(x: 0, y: 40, duration: 0.18),
-                .moveBy(x: 0, y: -40, duration: 0.42),
-            ])
-        case .dart:
-            action = .sequence([
-                .moveBy(x: 80, y: 0, duration: 0.12),
-                .moveBy(x: -80, y: 0, duration: 0.28),
-            ])
-        case .flip:
-            // 360° in-place barrel roll + a small hop — a somersault.
-            // Universal (every creature). The spin is centered on the node
-            // anchor so it doesn't translate; the ±22pt hop is the only
-            // displacement. (Corner sweep can clip the card for larger
-            // sprites near an edge — accepted tradeoff.)
-            action = .group([
-                .rotate(byAngle: 2 * .pi, duration: 0.5),
-                .sequence([
-                    .moveBy(x: 0, y: 22, duration: 0.2),
-                    .moveBy(x: 0, y: -22, duration: 0.3),
-                ]),
-            ])
-        case .wiggle:
-            // Rapid damped left-right rotation shimmy (net zero).
-            action = .sequence([
-                .rotate(byAngle: 0.22, duration: 0.07),
-                .rotate(byAngle: -0.44, duration: 0.12),
-                .rotate(byAngle: 0.44, duration: 0.12),
-                .rotate(byAngle: -0.22, duration: 0.07),
-            ])
-        case .boop:
-            // Anisotropic squash then rebound to the resting size.
-            action = .sequence([
-                .scaleX(by: 1.18, y: 0.84, duration: 0.10),
-                .scaleX(by: 1.0 / 1.18, y: 1.0 / 0.84, duration: 0.30),
-            ])
-        case .startleRecoil:
-            // Dash away from the touch, a beat, then drift back.
-            action = .sequence([
-                .moveBy(x: -70, y: 16, duration: 0.10),
-                .wait(forDuration: 0.06),
-                .moveBy(x: 70, y: -16, duration: 0.50),
-            ])
-        case .curiousTilt:
-            // Tilt over, hold a curious beat, then right itself.
-            action = .sequence([
-                .rotate(byAngle: -0.32, duration: 0.18),
-                .wait(forDuration: 0.50),
-                .rotate(byAngle: 0.32, duration: 0.22),
-            ])
-        case .bob:
-            // Two gentle up-down bobs with a slight tilt (net zero).
-            action = .repeat(
-                .sequence([
-                    .group([
-                        .moveBy(x: 0, y: 12, duration: 0.22),
-                        .rotate(byAngle: 0.05, duration: 0.22),
-                    ]),
-                    .group([
-                        .moveBy(x: 0, y: -12, duration: 0.22),
-                        .rotate(byAngle: -0.05, duration: 0.22),
-                    ]),
-                ]),
-                count: 2
-            )
-        case .loop:
-            // A small circular loop returning to the start. The path is a
-            // circle whose start/end point is the node's position (so
-            // `asOffset` doesn't jump): centered at (0, r), swept a full
-            // 2π from the bottom point.
-            let r: CGFloat = 30
-            let loopPath = CGMutablePath()
-            loopPath.addArc(
-                center: CGPoint(x: 0, y: r),
-                radius: r,
-                startAngle: -.pi / 2,
-                endAngle: 1.5 * .pi,
-                clockwise: false
-            )
-            action = .follow(
-                loopPath,
-                asOffset: true,
-                orientToPath: false,
-                duration: 0.6
-            )
-        case .fart:
-            // One-shot bubble puff from the creature's rear, added
-            // imperatively as a scene child (like the stage-transition
-            // burst — not a creature action). `applyReaction` is gated once
-            // per non-nil edge, so this spawns exactly once per double-tap.
-            //
-            // Origin is pushed just past the sprite's edge on whichever side
-            // the rear is (see `FartVent`) so the puff clears the body and
-            // reads as a distinct trail rather than bubbles rising through
-            // the artwork; the recoil is the shove the creature takes in the
-            // opposite direction as the gas expels.
-            let burst = makeFartBurst(vent: vent)
-            let extent = creatureNode.size
-            let origin: CGPoint
-            let recoil: CGVector
-            switch vent {
-            case .rear:
-                origin = CGPoint(x: -extent.width * 0.60, y: -extent.height * 0.15)
-                recoil = CGVector(dx: 16, dy: 0)
-            case .above:
-                origin = CGPoint(x: 0, y: extent.height * 0.60)
-                recoil = CGVector(dx: 0, dy: -16)
-            case .below:
-                origin = CGPoint(x: 0, y: -extent.height * 0.60)
-                recoil = CGVector(dx: 0, dy: 16)
-            }
-            burst.position = CGPoint(
-                x: creatureNode.position.x + origin.x,
-                y: creatureNode.position.y + origin.y
-            )
-            burst.zPosition = creatureNode.zPosition - 1
-            addChild(burst)
-            let life = Double(burst.particleLifetime + burst.particleLifetimeRange) + 0.3
-            burst.run(.sequence([.wait(forDuration: life), .removeFromParent()]))
-            // No SFX here: the fart cue plays from the Tank reducer's
-            // `simulation.activeReaction` onChange hook via SoundEffectService,
-            // keeping the scene free of audio / AppDependencies.
-            // The recoil is position-only (like leap/dart) so it composes with
-            // the per-frame swim reassignment the same proven way.
-            action = .sequence([
-                .moveBy(x: recoil.dx, y: recoil.dy, duration: 0.10),
-                .moveBy(x: -recoil.dx, y: -recoil.dy, duration: 0.60),
-            ])
+        creatureNode.removeAction(forKey: CreatureReactionAnimation.actionKey)
+        // The plume is a scene child released before the recoil starts, so it
+        // stays where it left the creature. The animations themselves live in
+        // `CreatureReactionAnimation`, shared with `CreatureShowcaseScene`.
+        if reaction == .fart {
+            CreatureReactionAnimation.releaseFartBurst(from: creatureNode, vent: vent, in: self)
         }
-        creatureNode.run(action, withKey: "reaction")
+        creatureNode.run(
+            CreatureReactionAnimation.action(for: reaction, vent: vent),
+            withKey: CreatureReactionAnimation.actionKey
+        )
     }
 
     /// The per-stage transformation: a theme-tinted glow ring + one-shot
@@ -1200,55 +1097,6 @@ final class TankScene: SKScene {
         e.particlePositionRange = CGVector(dx: 70, dy: 70)
         e.numParticlesToEmit = 28
         e.particleBirthRate = 240
-        return e
-    }
-
-    /// One-shot bubble plume for the double-tap "fart", travelling away from
-    /// whichever side of the sprite the creature's rear is on (`vent`). All
-    /// overrides are scoped here only — the journey ambient stream and the
-    /// stage-transition burst keep the shared `configureBubbles` defaults.
-    /// Bubbles are deliberately **big and chunky** with a wide size range for
-    /// comedic variety. The 16 particles release over ~0.5s from a wide spawn
-    /// box (not an instantaneous pop) and fan out as they travel, so the plume
-    /// disperses instead of clumping into one blob.
-    private func makeFartBurst(vent: FartVent) -> SKEmitterNode {
-        let e = ParticleEmitterFactory.make(kind: .bubbles)
-        // Wide spawn box + low birth rate so the 16 particles emit over
-        // ~0.5s and scatter along the rise rather than overlapping into a
-        // single clump (numParticlesToEmit / particleBirthRate ≈ 0.5s).
-        e.particlePositionRange = CGVector(dx: 56, dy: 46)
-        e.numParticlesToEmit = 16
-        e.particleBirthRate = 30
-        e.particleScale = 2.2        // ~4.4x the default 0.5 bubble.
-        e.particleScaleRange = 0.9   // big → very big.
-        // Faster + a wider emission cone than the shared bubble defaults
-        // so the plume spreads out instead of travelling as one mass.
-        e.particleSpeed = 46
-        e.particleSpeedRange = 26
-        e.emissionAngleRange = .pi / 4
-        switch vent {
-        case .rear:
-            // Bias up-and-left: π/2 is straight up, π is straight left;
-            // ~2.25 rad (~129°) leans the puff leftward while still rising,
-            // and the negative xAcceleration keeps it drifting left over the
-            // particle lifetime (yAcceleration from configureBubbles still
-            // floats them up).
-            e.emissionAngle = 2.25
-            e.xAcceleration = -22
-        case .above:
-            // Straight up, out of the top of the frame. No lateral bias: a
-            // creature drawn from above has no near flank for the plume to
-            // trail away toward, so a sideways drift would only read as wind.
-            e.emissionAngle = .pi / 2
-        case .below:
-            // Straight down, out of the bottom of the frame. `configureBubbles`'
-            // gentle +8 `yAcceleration` is deliberately left in place: the puff
-            // sinks clear of the body and then slows as buoyancy catches it,
-            // which is what expelled gas actually does. It is far too small to
-            // reverse the plume inside a particle's life — the descent is ~120pt
-            // over the 4s lifetime — so the puff still plainly goes down.
-            e.emissionAngle = -.pi / 2
-        }
         return e
     }
 

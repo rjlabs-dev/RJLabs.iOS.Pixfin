@@ -75,7 +75,7 @@ public struct GlanceShowcaseView: View {
                     reduceMotion: reduceMotion
                 )
 
-                watchMock(width: watch.width)
+                WatchGlanceMockup(snapshot: snapshot, width: watch.width)
                     .position(x: size.width / 2, y: watchTop + watch.height / 2)
 
                 // Centred in the band between the navigation bar and the watch,
@@ -159,82 +159,6 @@ public struct GlanceShowcaseView: View {
         )
     }
 
-    // MARK: - Watch
-
-    /// The bezel with the live glance composited into its display.
-    ///
-    /// The glance is pinned to the watch canvas it was authored for and then
-    /// scaled to fill the display, rather than handed the display's size
-    /// directly — laying a watch page out in a 275 pt-wide box would keep the
-    /// iOS font sizes and shrink every proportion around them, so it would stop
-    /// looking like a watch.
-    ///
-    /// The scale is above 1, so the glance is resampled up: ~1.37× on a 6.9"
-    /// phone (a 3× screen, so still ~2.2 device px per point — sharper than any
-    /// 2× display renders anything) and ~1.98× on a 13" iPad. The iPad case is
-    /// the real cost, and it is the deliberate half of the trade: holding the
-    /// glance at 1:1 would cap the watch near 243 pt, which strands the iPad
-    /// frame in dead water and makes the watch narrower than the widget on both.
-    /// A slightly soft watch screen reads as a photographed watch; a third of a
-    /// frame of empty water reads as a mistake.
-    ///
-    /// `min` on the two axes keeps it undistorted, so it can never overflow —
-    /// the clip is there for the display's rounded corners, and for the ~1 pt of
-    /// letterbox the axis that didn't win leaves behind.
-    private func watchMock(width: CGFloat) -> some View {
-        let height = width / WatchBezel.aspectRatio
-        let display = CGSize(
-            width: width * WatchBezel.displayWidthFraction,
-            height: height * WatchBezel.displayHeightFraction
-        )
-        let glanceScale = min(
-            display.width / TankGlanceShowcase.canvas.width,
-            display.height / TankGlanceShowcase.canvas.height
-        )
-
-        return ZStack {
-            if let bezel = WatchBezel.image {
-                bezel
-                    .resizable()
-                    .scaledToFit()
-            }
-
-            TankGlanceShowcase(snapshot: snapshot)
-                .frame(width: TankGlanceShowcase.canvas.width, height: TankGlanceShowcase.canvas.height)
-                .scaleEffect(glanceScale)
-                .frame(width: display.width, height: display.height)
-                .clipShape(
-                    RoundedRectangle(
-                        cornerRadius: display.width * WatchBezel.displayCornerRadiusFraction,
-                        style: .continuous
-                    )
-                )
-                .environment(\.colorScheme, .dark)
-                .offset(
-                    x: width * WatchBezel.displayOffsetXFraction,
-                    y: height * WatchBezel.displayOffsetYFraction
-                )
-        }
-        .frame(width: width, height: height)
-        .mask { strapFade }
-    }
-
-    /// Fades the flat crop at each end of the strap into the water. Applied to
-    /// the whole watch composite rather than the bezel alone because the display
-    /// sits at 19.7%…86.5% of the height, far inside both bands.
-    private var strapFade: some View {
-        LinearGradient(
-            stops: [
-                .init(color: .clear, location: 0),
-                .init(color: .black, location: WatchBezel.strapFadeFraction),
-                .init(color: .black, location: 1 - WatchBezel.strapFadeFraction),
-                .init(color: .clear, location: 1),
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-    }
-
     // MARK: - Layout
 
     /// A fixed share of the canvas height, bounded three ways.
@@ -256,6 +180,17 @@ public struct GlanceShowcaseView: View {
     /// overlapping the widget.
     ///
     /// The **width** bound is a backstop for a canvas far wider than it is tall.
+    ///
+    /// **None of the three is the glance's own size.** The watch is `WatchGlanceMockup`,
+    /// which onboarding's home-screen page draws too, and that page stops at
+    /// `WatchGlanceMockup.unmagnifiedHeight`. This frame grows past it, so the glance
+    /// inside is resampled up: ~1.37× on a 6.9" phone (a 3× screen, so still ~2.2
+    /// device px per point - sharper than any 2× display renders anything) and ~1.98×
+    /// on a 13" iPad. The iPad case is the real cost, and it is the deliberate half of
+    /// the trade: holding the glance at 1:1 would cap the watch near 243 pt wide,
+    /// which strands the iPad frame in dead water and makes the watch narrower than
+    /// the widget on both. A slightly soft watch screen reads as a photographed watch;
+    /// a third of a frame of empty water reads as a mistake.
     private func watchSize(in size: CGSize, navBottom: CGFloat, widget: CGSize) -> CGSize {
         let bottomInset = size.height * Layout.bottomInsetFraction
         let minGap = size.height * Layout.minGapFraction

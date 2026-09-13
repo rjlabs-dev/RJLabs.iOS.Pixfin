@@ -1,0 +1,534 @@
+#if canImport(SpriteKit)
+import Models
+import SharedUI
+import SpriteKit
+import SwiftUI
+import UIKit
+
+/// A few creatures floating and reacting to touch the way the tank's creature does,
+/// for a surface that shows creatures with no tank behind them - onboarding's pitch
+/// pages.
+///
+/// **The motion and the reactions are the tank's, not a copy of them.** Each creature
+/// idles on `TankScene.swimPose` with its species' `SwimParams`; a tap plays a random
+/// `Reaction.tapReactions` entry through the same `CreatureReactionAnimation` the tank
+/// runs; a double tap plays the tank's fart, vented the way `TankScene.fartVent` says
+/// that sprite is drawn. A reaction freezes that creature's swim for
+/// `reaction.duration` and hands control back through `TankScene.decayed`, as the tank
+/// does, so it resumes from the pose it paused in. A tap on a creature that is already
+/// reacting is dropped, which is the tank reducer's rule too.
+///
+/// **The eel carries its crackle.** A species the tank wraps in an electric aura is
+/// wrapped here in the same one, mounted and sized by the tank's own
+/// `TankScene.mountElectricAura` and `electricAuraField(around:)`, and pinned to the
+/// creature through its reactions as well as its swim. Under Reduce Motion it is the
+/// tank's calm variant: a permanent crackle is a flashing light, so what drops is the
+/// flicker, not the field.
+///
+/// **What the tank has that this does not.** No reducer: the reaction lifecycle is
+/// scene-local, because nothing here is state anything else reads. No stage
+/// transitions, no far-plane depth layer and no long-press detail sheet. No sound
+/// either - the tank's reaction cues play only once someone has turned sound on.
+///
+/// **It has no pause, deliberately.** It had one, and a scene paused before it had
+/// drawn stayed blank: onboarding paused its pages more than one from the screen, and
+/// the roster page, which starts two from the first, showed a grey box where its
+/// creatures should have been, even once it was the page on screen. What pausing
+/// saved was a few sprites drawn for nobody.
+///
+/// **Transparent**, like the tank's creature scene: it draws only the creatures, so
+/// mount it over something.
+///
+/// **Motion needs room.** A dart travels 80 pt, a plume rises well above its creature
+/// and an eel's sparks reach well past its body, and a `SpriteView` clips to its own
+/// bounds. `contentInsets` is that room:
+/// the creatures lay out in the area inside the insets, and the scene draws across
+/// the whole view.
+///
+/// **Snapshots draw the resting pose.** A `SpriteView` renders nothing through the
+/// offscreen capture, so with `pixfinCreatureScenesEnabled` off this lays the same
+/// sprites out at rest in SwiftUI, from `CreatureShowcaseLayout`, which the scene
+/// lays them out from too.
+public struct CreatureShowcaseView: View {
+
+    /// One creature and where it floats.
+    public struct Creature: Equatable, Sendable {
+        public let species: Species
+        public let stage: GrowthStage
+        /// Where the creature rests, in unit coordinates of the content area (origin
+        /// top-left, y down). It is drawn aspect-fit into this rect and swims around
+        /// its centre.
+        public let frame: CGRect
+
+        public init(species: Species, stage: GrowthStage, frame: CGRect) {
+            self.species = species
+            self.stage = stage
+            self.frame = frame
+        }
+    }
+
+    /// The touch a creature answered. The raw values are analytics tokens, so keep
+    /// them stable.
+    public enum Gesture: String, Sendable, CaseIterable {
+        case tap
+        case doubleTap = "double_tap"
+    }
+
+    private let creatures: [Creature]
+    private let contentInsets: EdgeInsets
+    private let reduceMotion: Bool
+    private let onGesture: @MainActor (Creature, Gesture) -> Void
+
+    /// Held across redraws so the SpriteKit world is not rebuilt on every SwiftUI
+    /// update, the same reason `CreatureSimulationView` holds its `TankScene`.
+    @State private var scene = CreatureShowcaseScene()
+
+    @Environment(\.pixfinCreatureScenesEnabled) private var scenesEnabled
+
+    /// - Parameters:
+    ///   - creatures: What floats, and where.
+    ///   - contentInsets: Room left clear around the layout for the creatures to move
+    ///     into. The view's own frame includes it.
+    ///   - reduceMotion: The Reduce Motion setting, observed by the caller and passed
+    ///     as a value, the way the tank's scene is handed it. It calms the electric
+    ///     crackle of a creature that carries one.
+    ///   - onGesture: Told about every tap and double tap that lands on a creature,
+    ///     including one dropped because that creature was already reacting.
+    public init(
+        creatures: [Creature],
+        contentInsets: EdgeInsets = EdgeInsets(),
+        reduceMotion: Bool,
+        onGesture: @escaping @MainActor (Creature, Gesture) -> Void = { _, _ in }
+    ) {
+        self.creatures = creatures
+        self.contentInsets = contentInsets
+        self.reduceMotion = reduceMotion
+        self.onGesture = onGesture
+    }
+
+    public var body: some View {
+        if scenesEnabled {
+            SpriteView(
+                scene: scene,
+                preferredFramesPerSecond: 60,
+                // `.allowsTransparency` has to be here at init, for the reason
+                // `CreatureSimulationView` records: set later, the view renders opaque.
+                options: [.shouldCullNonVisibleNodes, .allowsTransparency]
+            )
+            .onAppear { configureScene() }
+            .onChange(of: creatures) { configureScene() }
+            .onChange(of: reduceMotion) { configureScene() }
+        } else {
+            restingPose
+        }
+    }
+
+    private func configureScene() {
+        let creatures = creatures
+        let onGesture = onGesture
+        scene.configure(creatures: creatures, contentInsets: contentInsets, reduceMotion: reduceMotion) { index, gesture in
+            guard creatures.indices.contains(index) else { return }
+            onGesture(creatures[index], gesture)
+        }
+    }
+
+    /// The snapshot path: every creature at rest where the scene would rest it.
+    private var restingPose: some View {
+        GeometryReader { geometry in
+            let content = CreatureShowcaseLayout.contentRect(in: geometry.size, insets: contentInsets)
+            ForEach(creatures.indices, id: \.self) { index in
+                let creature = creatures[index]
+                if let sprite = CreatureSpriteAtlas.spriteImage(for: creature.species, stage: creature.stage) {
+                    let rest = CreatureShowcaseLayout.restingRect(for: sprite.size, frame: creature.frame, in: content)
+                    Image(uiImage: sprite)
+                        .resizable()
+                        .frame(width: rest.width, height: rest.height)
+                        .position(x: rest.midX, y: rest.midY)
+                }
+            }
+        }
+    }
+
+    /// The smallest rect holding every creature at rest in a layout of `size` with no
+    /// insets: where the animals actually are, which is rarely the whole of the space
+    /// they are laid out in. A creature whose sprite has not shipped draws nothing, so
+    /// it takes no room, and with none drawn this is `CGRect.null`.
+    public static func restingBounds(of creatures: [Creature], in size: CGSize) -> CGRect {
+        let content = CGRect(origin: .zero, size: size)
+        return creatures.reduce(CGRect.null) { bounds, creature in
+            guard let sprite = CreatureSpriteAtlas.spriteImage(for: creature.species, stage: creature.stage) else {
+                return bounds
+            }
+            return bounds.union(CreatureShowcaseLayout.restingRect(for: sprite.size, frame: creature.frame, in: content))
+        }
+    }
+}
+
+// MARK: - Layout
+
+/// Where each creature rests. Shared by the live scene and the snapshot fallback, so
+/// the two cannot put a creature in different places.
+enum CreatureShowcaseLayout {
+
+    /// The area the creatures' unit frames lay out in: the view's bounds less the
+    /// insets left clear for motion.
+    static func contentRect(in bounds: CGSize, insets: EdgeInsets) -> CGRect {
+        CGRect(
+            x: insets.leading,
+            y: insets.top,
+            width: max(0, bounds.width - insets.leading - insets.trailing),
+            height: max(0, bounds.height - insets.top - insets.bottom)
+        )
+    }
+
+    /// A creature's unit frame, in the view's coordinates (origin top-left, y down).
+    static func slot(for unitFrame: CGRect, in content: CGRect) -> CGRect {
+        CGRect(
+            x: content.minX + unitFrame.minX * content.width,
+            y: content.minY + unitFrame.minY * content.height,
+            width: unitFrame.width * content.width,
+            height: unitFrame.height * content.height
+        )
+    }
+
+    /// The largest size with `imageSize`'s proportions that fits `slot`: aspect-fit,
+    /// which is what the fallback's resizable image is framed to as well.
+    static func restingSize(for imageSize: CGSize, in slot: CGSize) -> CGSize {
+        guard imageSize.width > 0, imageSize.height > 0, slot.width > 0, slot.height > 0 else {
+            return .zero
+        }
+        let scale = min(slot.width / imageSize.width, slot.height / imageSize.height)
+        return CGSize(width: imageSize.width * scale, height: imageSize.height * scale)
+    }
+
+    /// Where a creature rests in `content`: its sprite aspect-fit into its slot and
+    /// centred there, which is where the scene rests it too.
+    static func restingRect(for imageSize: CGSize, frame unitFrame: CGRect, in content: CGRect) -> CGRect {
+        let slot = Self.slot(for: unitFrame, in: content)
+        let size = restingSize(for: imageSize, in: slot.size)
+        return CGRect(
+            x: slot.midX - size.width / 2,
+            y: slot.midY - size.height / 2,
+            width: size.width,
+            height: size.height
+        )
+    }
+}
+
+// MARK: - Scene
+
+/// The live half of `CreatureShowcaseView`: one sprite node per creature, each on its
+/// own swim clock. Main-actor-isolated through `SKScene`, like `TankScene`.
+final class CreatureShowcaseScene: SKScene {
+
+    typealias GestureHandler = @MainActor (Int, CreatureShowcaseView.Gesture) -> Void
+
+    private var creatures: [CreatureShowcaseView.Creature] = []
+    private var contentInsets = EdgeInsets()
+    private var reduceMotion = false
+    private var onGesture: GestureHandler?
+
+    private var swimmers: [Swimmer] = []
+    private var needsRebuild = false
+
+    /// The scene size the creatures were last laid out for, so a resize re-lays them
+    /// and an ordinary frame does not.
+    private var laidOutSize: CGSize = .zero
+
+    /// Measured frame to frame and clamped, exactly as the tank's clocks are, so a
+    /// stalled frame, or a scene drawn again after a gap, cannot jump a creature.
+    private var lastUpdateTime: TimeInterval?
+    private var sceneClock: TimeInterval = 0
+
+    private var recognizers: [UIGestureRecognizer] = []
+
+    /// One creature's node and the state its motion is derived from.
+    @MainActor
+    private final class Swimmer {
+        /// Position in `creatures`, which is how a gesture is reported back.
+        let index: Int
+        let node: SKSpriteNode
+        /// The creature's electric crackle, for the one species that carries one.
+        /// A scene child rather than the node's, as in the tank, so it never takes on
+        /// the swim's rotation or its scale pulse.
+        let aura: SKEmitterNode?
+        let imageSize: CGSize
+        let frame: CGRect
+        let swim: SwimParams
+        let vent: TankScene.FartVent
+        /// An offset into the swim cycle, so neighbours do not bob in lockstep.
+        let phase: TimeInterval
+
+        var rest: CGPoint = .zero
+        /// Held still while a reaction owns the node, the tank's rule.
+        var swimClock: TimeInterval = 0
+        var reaction: Reaction?
+        var reactionEndsAt: TimeInterval = 0
+        var wasFrozen = false
+        var residual = TankScene.SwimPose(position: .zero, rotation: 0, scale: 0)
+
+        init(
+            index: Int,
+            node: SKSpriteNode,
+            aura: SKEmitterNode?,
+            imageSize: CGSize,
+            frame: CGRect,
+            swim: SwimParams,
+            vent: TankScene.FartVent,
+            phase: TimeInterval
+        ) {
+            self.index = index
+            self.node = node
+            self.aura = aura
+            self.imageSize = imageSize
+            self.frame = frame
+            self.swim = swim
+            self.vent = vent
+            self.phase = phase
+        }
+    }
+
+    /// How far each creature starts into its swim cycle relative to the one before it.
+    private static let phaseStep: TimeInterval = 0.9
+
+    func configure(
+        creatures: [CreatureShowcaseView.Creature],
+        contentInsets: EdgeInsets,
+        reduceMotion: Bool,
+        onGesture: @escaping GestureHandler
+    ) {
+        self.onGesture = onGesture
+        guard
+            creatures != self.creatures
+                || contentInsets != self.contentInsets
+                || reduceMotion != self.reduceMotion
+        else { return }
+        self.creatures = creatures
+        self.contentInsets = contentInsets
+        // A Reduce Motion change swaps an aura for its calm variant, which is a
+        // different emitter, so it rebuilds like any other change. It is rare enough
+        // that restarting the swim clocks with it costs nothing anyone sees.
+        self.reduceMotion = reduceMotion
+        needsRebuild = true
+    }
+
+    // MARK: Lifecycle
+
+    override func didMove(to view: SKView) {
+        // `SpriteView` does not size the scene to its view on its own; see
+        // `TankScene.didMove(to:)`.
+        size = view.bounds.size
+        scaleMode = .resizeFill
+        anchorPoint = CGPoint(x: 0.5, y: 0.5)
+        backgroundColor = .clear
+        installRecognizers(on: view)
+    }
+
+    override func willMove(from view: SKView) {
+        for recognizer in recognizers {
+            view.removeGestureRecognizer(recognizer)
+        }
+        recognizers = []
+    }
+
+    override func update(_ currentTime: TimeInterval) {
+        let delta = TankScene.frameDelta(from: lastUpdateTime, to: currentTime)
+        lastUpdateTime = currentTime
+        sceneClock += delta
+
+        if let view, size != view.bounds.size {
+            size = view.bounds.size
+        }
+        if needsRebuild {
+            rebuildSwimmers()
+        }
+        if laidOutSize != size {
+            layoutSwimmers()
+        }
+        for swimmer in swimmers {
+            advance(swimmer, by: delta)
+            // After `advance` and outside it, the tank's order: the aura pins to this
+            // frame's position, and keeps tracking through a reaction, while an
+            // `SKAction` moves the creature and the swim math is frozen.
+            pinElectricAura(of: swimmer)
+        }
+    }
+
+    // MARK: Nodes
+
+    private func rebuildSwimmers() {
+        needsRebuild = false
+        for swimmer in swimmers {
+            swimmer.node.removeFromParent()
+            // Sparks already shed live in the scene rather than on the emitter, so
+            // they finish their short lives instead of vanishing mid-arc.
+            swimmer.aura?.removeFromParent()
+        }
+        swimmers = creatures.enumerated().compactMap { index, creature in
+            guard let sprite = CreatureSpriteAtlas.spriteImage(for: creature.species, stage: creature.stage) else {
+                return nil
+            }
+            let texture = SKTexture(image: sprite)
+            texture.filteringMode = .linear
+            let node = SKSpriteNode(texture: texture)
+            node.zPosition = 10
+            addChild(node)
+            let aura = TankScene.emitsElectricAura(species: creature.species)
+                ? TankScene.mountElectricAura(reduceMotion: reduceMotion, in: self, inFrontOf: node)
+                : nil
+            return Swimmer(
+                index: index,
+                node: node,
+                aura: aura,
+                imageSize: sprite.size,
+                frame: creature.frame,
+                swim: SwimParams.interpolated(
+                    fraction: 0,
+                    archetype: MotionArchetype.archetype(for: creature.species),
+                    reduceMotion: reduceMotion
+                ),
+                vent: TankScene.fartVent(species: creature.species, stage: creature.stage),
+                phase: TimeInterval(index) * Self.phaseStep
+            )
+        }
+        laidOutSize = .zero
+    }
+
+    private func layoutSwimmers() {
+        laidOutSize = size
+        guard size.width > 0, size.height > 0 else { return }
+        let content = CreatureShowcaseLayout.contentRect(in: size, insets: contentInsets)
+        for swimmer in swimmers {
+            let slot = CreatureShowcaseLayout.slot(for: swimmer.frame, in: content)
+            swimmer.node.size = CreatureShowcaseLayout.restingSize(for: swimmer.imageSize, in: slot.size)
+            // Layout is top-left and y-down; the scene is centre-anchored and y-up.
+            swimmer.rest = CGPoint(x: slot.midX - size.width / 2, y: size.height / 2 - slot.midY)
+        }
+    }
+
+    // MARK: Motion
+
+    /// One creature's frame: the tank's swim, frozen while a reaction owns the node and
+    /// eased back onto its path afterwards.
+    private func advance(_ swimmer: Swimmer, by delta: TimeInterval) {
+        // The tank's reducer clears its reaction after `reaction.duration`; this is that,
+        // with the leftover action removed for the same reason the tank removes it.
+        if swimmer.reaction != nil, sceneClock >= swimmer.reactionEndsAt {
+            swimmer.node.removeAction(forKey: CreatureReactionAnimation.actionKey)
+            swimmer.reaction = nil
+        }
+
+        let frozen = swimmer.reaction != nil
+        swimmer.swimClock = TankScene.advanced(swimmer.swimClock, by: delta, frozen: frozen)
+        if frozen {
+            swimmer.wasFrozen = true
+            return
+        }
+
+        let pose = TankScene.swimPose(
+            params: swimmer.swim,
+            time: swimmer.swimClock + swimmer.phase,
+            verticalOffset: 0
+        )
+        let target = CGPoint(x: swimmer.rest.x + pose.position.x, y: swimmer.rest.y + pose.position.y)
+
+        // Edge-triggered, as in the tank: measure the gap between where the reaction
+        // left the creature and where its swim says it should be, then glide it out.
+        if swimmer.wasFrozen {
+            swimmer.wasFrozen = false
+            swimmer.residual = TankScene.SwimPose(
+                position: CGPoint(x: swimmer.node.position.x - target.x, y: swimmer.node.position.y - target.y),
+                rotation: TankScene.shortestAngle(swimmer.node.zRotation - pose.rotation),
+                scale: swimmer.node.xScale - pose.scale
+            )
+        }
+        swimmer.residual = TankScene.decayed(swimmer.residual, over: delta)
+
+        swimmer.node.position = CGPoint(
+            x: target.x + swimmer.residual.position.x,
+            y: target.y + swimmer.residual.position.y
+        )
+        swimmer.node.zRotation = pose.rotation + swimmer.residual.rotation
+        swimmer.node.setScale(pose.scale + swimmer.residual.scale)
+    }
+
+    /// Holds a creature's crackle, if it carries one, on the creature.
+    ///
+    /// Sized from `node.size`, the resting size, and not from the rendered extent, which
+    /// `setScale` moves every frame with the swim's pulse: a field that breathed with it
+    /// would read as the charge pulsing rather than as the creature moving. The tank
+    /// sizes its field the same way, for the same reason.
+    private func pinElectricAura(of swimmer: Swimmer) {
+        guard let aura = swimmer.aura else { return }
+        aura.position = swimmer.node.position
+        aura.particlePositionRange = TankScene.electricAuraField(around: swimmer.node.size)
+    }
+
+    private func react(_ swimmer: Swimmer, with reaction: Reaction, gesture: CreatureShowcaseView.Gesture) {
+        onGesture?(swimmer.index, gesture)
+        guard swimmer.reaction == nil else { return }
+        swimmer.reaction = reaction
+        swimmer.reactionEndsAt = sceneClock + reaction.duration.timeInterval
+        swimmer.node.removeAction(forKey: CreatureReactionAnimation.actionKey)
+        if reaction == .fart {
+            CreatureReactionAnimation.releaseFartBurst(from: swimmer.node, vent: swimmer.vent, in: self)
+        }
+        swimmer.node.run(
+            CreatureReactionAnimation.action(for: reaction, vent: swimmer.vent),
+            withKey: CreatureReactionAnimation.actionKey
+        )
+    }
+
+    // MARK: Touch
+
+    /// The tank's two tap gestures, wired the tank's way: a double tap suppresses the
+    /// single tap, so a double tap only farts.
+    private func installRecognizers(on view: SKView) {
+        for recognizer in recognizers {
+            recognizer.view?.removeGestureRecognizer(recognizer)
+        }
+        let singleTap = UITapGestureRecognizer(target: self, action: #selector(handleSingleTap(_:)))
+        singleTap.numberOfTapsRequired = 1
+        let doubleTap = UITapGestureRecognizer(target: self, action: #selector(handleDoubleTap(_:)))
+        doubleTap.numberOfTapsRequired = 2
+        singleTap.require(toFail: doubleTap)
+        view.addGestureRecognizer(singleTap)
+        view.addGestureRecognizer(doubleTap)
+        recognizers = [singleTap, doubleTap]
+    }
+
+    @objc private func handleSingleTap(_ recognizer: UITapGestureRecognizer) {
+        guard recognizer.state == .ended, let swimmer = swimmer(at: recognizer) else { return }
+        react(swimmer, with: Reaction.tapReactions.randomElement() ?? .wiggle, gesture: .tap)
+    }
+
+    @objc private func handleDoubleTap(_ recognizer: UITapGestureRecognizer) {
+        guard recognizer.state == .ended, let swimmer = swimmer(at: recognizer) else { return }
+        react(swimmer, with: .fart, gesture: .doubleTap)
+    }
+
+    /// The creature under a touch, with the tank's generous hit area (the sprite's box
+    /// grown by a quarter on every side). Where two overlap, the nearer centre wins.
+    private func swimmer(at recognizer: UIGestureRecognizer) -> Swimmer? {
+        guard let view else { return nil }
+        let point = convertPoint(fromView: recognizer.location(in: view))
+        return swimmers
+            .filter { swimmer in
+                let frame = swimmer.node.frame
+                return frame.insetBy(dx: -frame.width * 0.25, dy: -frame.height * 0.25).contains(point)
+            }
+            .min { lhs, rhs in
+                hypot(lhs.node.position.x - point.x, lhs.node.position.y - point.y)
+                    < hypot(rhs.node.position.x - point.x, rhs.node.position.y - point.y)
+            }
+    }
+}
+
+private extension Duration {
+    /// The duration in seconds, for comparison against the scene's clock.
+    var timeInterval: TimeInterval {
+        let parts = components
+        return TimeInterval(parts.seconds) + TimeInterval(parts.attoseconds) / 1e18
+    }
+}
+#endif

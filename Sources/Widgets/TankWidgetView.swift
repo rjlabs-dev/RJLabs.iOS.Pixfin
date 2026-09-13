@@ -288,9 +288,10 @@ struct TankWidgetView: View {
     /// second ~93 MB copy of the catalog inside the app.
     ///
     /// The catalog branch is not dead code, and it is never taken in the
-    /// extension: `TankWidgetShowcase` mounts this same view *inside the app*
-    /// for the App Store deck's `07_WidgetAndWatch` frame, where the catalog is
-    /// present. Without it that marketing frame would render an SF Symbol.
+    /// extension: `TankWidgetShowcase` mounts this same view *inside the app*,
+    /// for onboarding's home-screen page and the App Store deck's
+    /// `07_WidgetAndWatch` frame, where the catalog is present. Without it both
+    /// would render an SF Symbol.
     @ViewBuilder
     private func sprite(_ metrics: Metrics) -> some View {
         if let cached = entry.sprite {

@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// The Apple Watch mock-up the screenshot deck composites the real watch glance
+/// The Apple Watch artwork `WatchGlanceMockup` composites the real watch glance
 /// into, plus the geometry of its display.
 ///
 /// Every number below is measured off `watch-bezel.png` itself (1018 × 1515),
@@ -22,7 +22,8 @@ enum WatchBezel {
     /// a watch-less frame rather than a crash — but it trips an assertion on the
     /// way, because a marketing capture is the one place a silent fallback is
     /// worse than a failure: without it a `fastlane screenshots` run would
-    /// cheerfully write a listing image with no watch in it and go green.
+    /// cheerfully write a listing image with no watch in it and go green, and
+    /// onboarding's home-screen page would lose its watch just as quietly.
     static var image: Image? {
         guard let art = UIImage(named: "watch-bezel", in: .module, with: nil) else {
             assertionFailure("watch-bezel is missing from GlanceShowcase's asset catalog")

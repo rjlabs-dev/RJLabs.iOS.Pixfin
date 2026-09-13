@@ -86,7 +86,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Terminé"
+            "value" : "Terminer"
           }
         },
         "it" : {
@@ -182,7 +182,7 @@
       }
     },
     "Onboarding.Common.NotNow" : {
-      "comment" : "Secondary CTA on permission screens - advances without invoking the system sheet",
+      "comment" : "Secondary CTA on permission screens - advances without invoking the system sheet. Use Apple's own wording for \"Not Now\" in the language.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -206,7 +206,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus tard"
+            "value" : "Pas maintenant"
           }
         },
         "it" : {
@@ -218,7 +218,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あとで"
+            "value" : "今はしない"
           }
         },
         "pt" : {
@@ -230,73 +230,73 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "暂不"
+            "value" : "以后"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "暫不"
+            "value" : "現在不要"
           }
         }
       }
     },
     "Onboarding.Concept.Subtitle" : {
-      "comment" : "Onboarding screen 1 - subhead",
+      "comment" : "Onboarding screen 1 - subhead, under one betta floating as a hatchling and as an adult. \"It\" is the headline's fish. Where the verb of \"It thrives\" could read as a command to the user (it looks like the imperative after \"Drink\" and \"walk\"), give that sentence an explicit subject.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trinke Wasser, und dein Tier wächst heran; geh spazieren, und es erkundet die Welt. Ein echtes Meerestier – Fisch, Oktopus, Qualle oder Seepferdchen –, dem es gut geht, wenn du gut auf dich achtest."
+            "value" : "Trinke Wasser, und dein Tier wächst heran; geh spazieren, und es erkundet die Welt. Es gedeiht, wenn du gut auf dich achtest."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drink water and it grows up; walk and it explores. A real marine creature - fish, octopus, jellyfish, or seahorse - that thrives when you take care of yourself."
+            "value" : "Drink water and it grows; walk and it explores. It thrives when you take care of yourself."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bebe agua y crecerá; camina y explorará. Una criatura marina real, ya sea pez, pulpo, medusa o caballito de mar, que prospera cuando te cuidas."
+            "value" : "Bebe agua y crecerá; camina y explorará. Tu pez prospera cuando te cuidas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buvez de l’eau et elle grandit ; marchez et elle explore. Une véritable créature marine - poisson, poulpe, méduse ou hippocampe - qui s’épanouit quand vous prenez soin de vous."
+            "value" : "Buvez de l’eau et il grandit ; marchez et il explore. Il s’épanouit quand vous prenez soin de vous."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bevi acqua e crescerà; cammina ed esplorerà. Una vera creatura marina, che sia un pesce, un polpo, una medusa o un cavalluccio marino, che sta bene quando ti prendi cura di te."
+            "value" : "Bevi acqua e crescerà; cammina ed esplorerà. Il tuo pesce prospera quando ti prendi cura di te."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水を飲むと育ち、歩くと冒険に出かけます。魚、タコ、クラゲ、タツノオトシゴなど実在の海の生き物が、あなたが自分を大切にするほど元気に育ちます。"
+            "value" : "水を飲むと育ち、歩くと冒険に出かけます。あなたが自分を大切にするほど、この子も元気になります。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uma criatura marinha de verdade - peixe, polvo, água-viva ou cavalo-marinho - que cresce quando você bebe água e explora quando você caminha. Ela prospera quando você se cuida."
+            "value" : "Ele cresce quando você bebe água, explora quando você caminha e prospera quando você se cuida."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "喝水，它就会长大；走路，它就会去探索。一只真实的海洋生物——鱼、章鱼、水母或海马——在你照顾好自己时茁壮成长。"
+            "value" : "喝水，它就会长大；走路，它就会去探索。你照顾好自己，它就会茁壮成长。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "喝水，牠就會長大；走路，牠就會去探索。一隻真實的海洋生物——魚、章魚、水母或海馬——在你照顧好自己時茁壯成長。"
+            "value" : "喝水，牠就會長大；走路，牠就會去探索。你照顧好自己，牠就會茁壯成長。"
           }
         }
       }
@@ -362,61 +362,61 @@
       }
     },
     "Onboarding.Depth.Subtitle" : {
-      "comment" : "Onboarding screen 3 - subhead",
+      "comment" : "Onboarding screen 3 - subhead, under a floating school of paywalled creatures. Points at the creature's name because the name is what opens its species sheet; tapping the creature itself plays a reaction. \"Your creature\" is the user's own named creature: use the app's usual word for it, not a generic word for an organism.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe ein Meerestier an, um seine Art und seine Welt kennenzulernen."
+            "value" : "Tippe auf den Namen deines Tiers, um mehr über die Art und ihre Welt zu erfahren."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap any marine creature to learn its species and the world it lives in."
+            "value" : "Tap your creature's name to learn its species and the world it lives in."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca cualquier criatura marina para conocer su especie y el mundo en el que vive."
+            "value" : "Toca el nombre de tu criatura para conocer su especie y el mundo en el que vive."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez une créature marine pour découvrir son espèce et le monde où elle vit."
+            "value" : "Touchez le nom de votre créature pour découvrir son espèce et le monde où elle vit."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca una creatura marina per scoprire la sua specie e il mondo in cui vive."
+            "value" : "Tocca il nome della tua creatura per scoprire la sua specie e il mondo in cui vive."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "海の生き物をタップすると、その種類と暮らしている世界を知ることができます。"
+            "value" : "生き物の名前をタップすると、その種類や暮らしている世界を知ることができます。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque em qualquer criatura marinha para conhecer sua espécie e o mundo em que ela vive."
+            "value" : "Toque no nome da sua criatura para conhecer a espécie dela e o mundo em que ela vive."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "点按任意海洋生物，了解它的物种和它生活的世界。"
+            "value" : "轻点伙伴的名字，了解它所属的物种和它生活的世界。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下任意海洋生物，瞭解牠的物種和牠生活的世界。"
+            "value" : "點一下夥伴的名字，瞭解牠所屬的物種和牠生活的世界。"
           }
         }
       }
@@ -488,7 +488,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbindung zu Apple Health fehlgeschlagen. Du kannst den Zugriff später in der Health-App erlauben."
+            "value" : "Die Verbindung zu Apple Health konnte nicht hergestellt werden. Du kannst den Zugriff später in der Health-App erlauben."
           }
         },
         "en" : {
@@ -500,7 +500,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No se pudo conectar con Apple Salud. Puedes autorizar el acceso más tarde en la app Salud."
+            "value" : "No se pudo conectar con la app Salud. Puedes autorizar el acceso más tarde en Salud."
           }
         },
         "fr" : {
@@ -530,13 +530,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "无法连接 Apple 健康。你可以稍后在「健康」App 中授予访问权限。"
+            "value" : "无法连接 Apple 健康。你可以稍后在「健康」App 中允许访问。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法連接 Apple 健康。你可以稍後在「健康」App 中授予存取權限。"
+            "value" : "無法連接 Apple 健康。你可以稍後在「健康」App 中允許存取。"
           }
         }
       }
@@ -752,7 +752,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salute è già collegata"
+            "value" : "L’app Salute è già collegata"
           }
         },
         "ja" : {
@@ -836,7 +836,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple 健康的存取權限已關閉。請開啟「健康」，在「個人資料」>「App」>「Pixfin」中允許存取。"
+            "value" : "Apple 健康的存取權限已關閉。請打開「健康」，然後在「個人資料」>「App」>「Pixfin」中允許存取。"
           }
         }
       }
@@ -896,67 +896,67 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟「健康」"
+            "value" : "打開「健康」"
           }
         }
       }
     },
     "Onboarding.HealthKit.Subtitle" : {
-      "comment" : "Onboarding screen 4 - subhead. Mentions the canonical 250 mL sample size so users see in Apple Health what each Pixfin water log writes (volume isn't tracked in-app, but HealthKit's `dietaryWater` API requires a quantity).",
+      "comment" : "Onboarding screen 4 - subhead. Word \"save your water intake to Apple Health\" as NSHealthUpdateUsageDescription (InfoPlist.xcstrings) does, never as a literal \"write back\". Steps are read from Apple Health too; the English names it once because the \"Connect Health\" headline already says so. Each water log is stored in Apple Health as one fixed 250 mL entry, whatever the glass actually held (Pixfin only counts glasses; HealthKit's `dietaryWater` needs a quantity). \"(about one cup)\" is for readers who don't think in milliliters; metric locales can drop it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir lesen deine Schritte aus Apple Health und schreiben deine Wasseraufnahme zurück. Pro Eintrag werden 250 ml (etwa ein Glas) gespeichert. Wir geben diese Daten niemals weiter."
+            "value" : "Wir lesen deine Schritte aus Apple Health und speichern dort deine Wasseraufnahme – pro Eintrag 250 ml (etwa ein Glas). Wir geben diese Daten niemals weiter."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We'll read your steps from Apple Health and write your water intake back. Each log writes 250 mL (about one cup). We never share this data."
+            "value" : "We'll read your steps and save your water intake to Apple Health. Each glass you log adds 250 mL (about one cup). We never share this data."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leeremos tus pasos desde la app Salud y guardaremos ahí tu consumo de agua. Cada vaso registra 250 ml (aproximadamente una taza). Nunca compartimos estos datos."
+            "value" : "Leeremos tus pasos desde la app Salud y guardaremos ahí tu consumo de agua. Cada vaso que registres cuenta como 250 ml. Nunca compartimos estos datos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous lirons vos pas depuis Apple Santé et y enregistrerons votre consommation d’eau. Chaque verre enregistre 250 ml (environ une tasse). Ces données ne sont jamais partagées."
+            "value" : "Nous lirons vos pas dans Apple Santé et y enregistrerons votre consommation d’eau. Chaque verre correspond à 250 ml. Ces données ne sont jamais partagées."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leggeremo i tuoi passi da Salute, dove registreremo anche il tuo consumo d’acqua. Ogni bicchiere che registri vale 250 ml. Non condividiamo mai questi dati."
+            "value" : "Leggeremo i tuoi passi dall’app Salute, dove salveremo anche il tuo consumo d’acqua. Ogni bicchiere che registri vale 250 ml. Non condividiamo mai questi dati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ヘルスケアから歩数を読み取り、水分摂取量を書き込みます。1回の記録につき250mL（コップ約1杯）を書き込みます。このデータを共有することはありません。"
+            "value" : "歩数はヘルスケアから読み取り、水分摂取量はヘルスケアに保存します。1回の記録につき250mL（コップ約1杯）です。このデータを共有することはありません。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vamos ler seus passos do Apple Saúde e salvar lá o seu consumo de água. Cada registro grava 250 ml (cerca de um copo). Nunca compartilhamos esses dados."
+            "value" : "Vamos ler seus passos do Apple Saúde e salvar nele o seu consumo de água. Cada registro adiciona 250 ml (cerca de um copo). Nunca compartilhamos esses dados."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我们会从 Apple 健康读取你的步数，并把你的饮水记录写回去。每次记录写入 250 毫升（约一杯）。我们绝不会分享这些数据。"
+            "value" : "我们会从 Apple 健康读取你的步数，并把你的饮水记录保存到 Apple 健康。每次记录写入 250 毫升（约一杯）。我们绝不会分享这些数据。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我們會從 Apple 健康讀取你的步數，並把你的飲水記錄寫回去。每次記錄寫入 250 毫升（約一杯）。我們絕不會分享這些資料。"
+            "value" : "我們會從 Apple 健康讀取你的步數，並把你的飲水記錄儲存到 Apple 健康。每次記錄寫入 250 毫升（約一杯）。我們絕不會分享這些資料。"
           }
         }
       }
@@ -980,7 +980,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conectar Salud"
+            "value" : "Conectar con Salud"
           }
         },
         "fr" : {
@@ -1082,61 +1082,61 @@
       }
     },
     "Onboarding.Notifications.Disabled" : {
-      "comment" : "Explanation shown on the notifications screen when notifications were previously denied - the system won't re-prompt, so the user must enable them in iOS Settings",
+      "comment" : "Explanation shown on the notifications screen when notifications were previously denied - the system won't re-prompt, so the user must enable them in iOS Settings. Name the notified moment the same way as Onboarding.Notifications.Subtitle.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mitteilungen sind ausgeschaltet. Schalte sie in den Einstellungen ein, um Bescheid zu bekommen, wenn etwas aufblüht."
+            "value" : "Mitteilungen sind ausgeschaltet. Schalte sie in den Einstellungen ein, um Bescheid zu bekommen, wenn dein Tier ausgewachsen ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notifications are turned off. Turn them on in Settings to get a tap when something blooms."
+            "value" : "Notifications are turned off. Turn them on in Settings to get a tap when your creature grows up."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las notificaciones están desactivadas. Actívalas en Ajustes para recibir un aviso cuando algo florezca."
+            "value" : "Las notificaciones están desactivadas. Actívalas en Ajustes para recibir un aviso cuando tu criatura alcance la madurez."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les notifications sont désactivées. Activez-les dans les Réglages pour être prévenu à chaque éclosion."
+            "value" : "Les notifications sont désactivées. Activez-les dans les Réglages pour savoir quand votre créature arrive à maturité."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le notifiche sono disattivate. Attivale in Impostazioni per ricevere un avviso quando qualcosa sboccia."
+            "value" : "Le notifiche sono disattivate. Attivale in Impostazioni per ricevere un avviso quando la tua creatura raggiunge l’età adulta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通知がオフになっています。設定でオンにすると、水槽に変化があったときにお知らせします。"
+            "value" : "通知がオフになっています。設定でオンにすると、水槽の生き物がすっかり大きく育ったときにお知らせします。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As notificações estão desativadas. Ative-as nos Ajustes para receber um aviso quando algo florescer."
+            "value" : "As notificações estão desativadas. Ative-as nos Ajustes para receber um aviso quando sua criatura amadurecer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通知已关闭。在「设置」中打开，就能在有新变化时收到提醒。"
+            "value" : "通知已关闭。在「设置」中打开，就能在伙伴完全长大时收到提醒。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "通知已關閉。在「設定」中開啟，就能在有新變化時收到提醒。"
+            "value" : "通知已關閉。在「設定」中開啟，就能在夥伴完全長大時收到提醒。"
           }
         }
       }
@@ -1256,73 +1256,73 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "開啟「設定」"
+            "value" : "打開「設定」"
           }
         }
       }
     },
     "Onboarding.Notifications.Subtitle" : {
-      "comment" : "Onboarding screen 5 - subhead",
+      "comment" : "Onboarding screen 5 - subhead. \"Get a tap\" is figurative: a gentle notification, like a tap on the shoulder. Not the user tapping the screen, and not a promise of vibration. The milestone notification fires when the tank completes, with the creature at its final, adult stage (Tank.Completion.Push.Body: \"Your creature has matured.\"). \"Grows up\" means that moment, not each growth stage along the way; Onboarding.Concept.Subtitle uses plain \"grows\" for the growing itself.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lass dich benachrichtigen, wenn in deinem Aquarium etwas aufblüht."
+            "value" : "Wir sagen dir Bescheid, wenn dein Tier ausgewachsen ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get a tap when something blooms in your aquarium."
+            "value" : "Get a tap when your creature grows up."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Recibe un aviso cuando algo florezca en tu acuario."
+            "value" : "Recibe un aviso cuando tu criatura alcance la madurez."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Soyez prévenu quand votre aquarium s’épanouit."
+            "value" : "Nous vous ferons signe quand votre créature arrivera à maturité."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ricevi un avviso quando qualcosa sboccia nel tuo acquario."
+            "value" : "Ricevi un avviso quando la tua creatura raggiunge l’età adulta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水槽に変化があったときにお知らせします。"
+            "value" : "水槽の生き物がすっかり大きく育ったときにお知らせします。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Receba um aviso quando algo florescer no seu aquário."
+            "value" : "Receba um aviso quando sua criatura amadurecer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水族箱里有新变化时，轻轻提醒你一下。"
+            "value" : "你的伙伴完全长大时，轻轻提醒你一下。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水族箱裡有新變化時，輕輕提醒你一下。"
+            "value" : "你的夥伴完全長大時，輕輕提醒你一下。"
           }
         }
       }
     },
     "Onboarding.Notifications.Title" : {
-      "comment" : "Onboarding screen 5 - headline",
+      "comment" : "Onboarding screen 5 - headline. Addressed to the user: prefer wording that does not agree with the user's gender, and don't promise more than milestone notifications.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1346,13 +1346,13 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Restez informé"
+            "value" : "Restez au courant"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resta aggiornato"
+            "value" : "Non perderti nulla"
           }
         },
         "ja" : {
@@ -1370,133 +1370,133 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不错过每个瞬间"
+            "value" : "不错过精彩时刻"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不錯過每個瞬間"
+            "value" : "不錯過精彩時刻"
           }
         }
       }
     },
     "Onboarding.Surface.Subtitle" : {
-      "comment" : "Onboarding screen 2 - subhead",
+      "comment" : "Onboarding screen 2 - subhead, between a home-screen widget above it and an Apple Watch below it, both showing the same creature. Names both. Keep \"Apple Watch\" untranslated, and keep it to two lines on a small iPhone: every line it gains is taken out of the watch below it. The widget and the watch are still pictures, so \"come to life\" has to stay figurative, never \"starts moving\".",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sieh zu, wie dein Aquarium im Widget auf dem Home-Bildschirm zum Leben erwacht."
+            "value" : "Dein Aquarium erwacht im Widget und auf deiner Apple Watch zum Leben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Watch your aquarium come to life on your home screen widget."
+            "value" : "See your aquarium come to life in a widget and on your Apple Watch."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mira cómo tu acuario cobra vida en el widget de tu pantalla de inicio."
+            "value" : "Mira cómo tu acuario cobra vida en un widget y en tu Apple Watch."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regardez votre aquarium prendre vie dans le widget de votre écran d’accueil."
+            "value" : "Votre aquarium prend vie dans un widget et sur votre Apple Watch."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guarda il tuo acquario prendere vita nel widget della schermata Home."
+            "value" : "Guarda il tuo acquario prendere vita in un widget e sul tuo Apple Watch."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ホーム画面のウィジェットで、水槽が動き出します。"
+            "value" : "ウィジェットと Apple Watch で、いつでも水槽をのぞけます。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veja seu aquário ganhar vida no widget da tela de início."
+            "value" : "Veja seu aquário ganhar vida em um widget e no seu Apple Watch."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在主屏幕小组件上，看着你的水族箱活起来。"
+            "value" : "在小组件和 Apple Watch 上，看着你的水族箱活起来。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在主畫面小工具上，看著你的水族箱活起來。"
+            "value" : "在小工具和 Apple Watch 上，看著你的水族箱活起來。"
           }
         }
       }
     },
     "Onboarding.Surface.Title" : {
-      "comment" : "Onboarding screen 2 - headline",
+      "comment" : "Onboarding screen 2 - headline, under a home-screen widget and above an Apple Watch, both showing the same creature. Says the creature is on the home screen and on the wrist. Keep it to two lines on a small iPhone: every line it gains is taken out of the watch below it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Direkt auf dem Home-Bildschirm"
+            "value" : "Immer im Blick – auch am Handgelenk"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Right on your home screen"
+            "value" : "On your home screen and wrist"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Justo en tu pantalla de inicio"
+            "value" : "En tu pantalla de inicio y en tu muñeca"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Directement sur votre écran d’accueil"
+            "value" : "Sur l’écran d’accueil et au poignet"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Proprio sulla schermata Home"
+            "value" : "Sulla schermata Home e al polso"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ホーム画面でいつでも"
+            "value" : "ホーム画面でも手首でも"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bem na sua tela de início"
+            "value" : "Na tela de início e no pulso"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "就在你的主屏幕上"
+            "value" : "就在主屏幕和手腕上"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "就在你的主畫面上"
+            "value" : "就在主畫面和手腕上"
           }
         }
       }

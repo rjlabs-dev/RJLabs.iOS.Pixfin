@@ -92,10 +92,12 @@ struct TankGlancePage: View {
     ///
     /// The catalog branch in the middle is never taken on a watch and is not
     /// dead code: this page is also mounted on the iOS host, by
-    /// `TankGlanceShowcase` for the App Store deck's watch frame and by the
-    /// watch-page snapshot tests. Both run in a process that has no sprite
-    /// cache but does link `CreatureArt`, so without it the marketing frame and
-    /// the baselines would render an SF Symbol where the creature belongs.
+    /// `TankGlanceShowcase` for the App Store deck's watch frames and onboarding's
+    /// home-screen page, and by the watch-page snapshot tests. None of them seeds a
+    /// cached sprite key, so the first branch never matches, but all of them run in
+    /// a process that links `CreatureArt`, so without this one the marketing
+    /// frames, onboarding and the baselines would render an SF Symbol where the
+    /// creature belongs.
     @ViewBuilder
     private func sprite(species: Species, stage: GrowthStage, variantID: String?) -> some View {
         if store.cachedSpriteKey == CreatureSpriteKey.make(species: species, stage: stage, variantID: variantID),

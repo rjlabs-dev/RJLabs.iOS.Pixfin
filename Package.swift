@@ -144,6 +144,20 @@ let package = Package(
                 "AppDependencies",
                 "Analytics",
                 "TankBackground",
+                // The home-screen page draws the shipped widget view through
+                // `TankWidgetShowcase` rather than a drawing of one. `Widgets` is
+                // not a feature and links no art catalog, so this edge cannot put
+                // another copy of the sprites into any product.
+                "Widgets",
+                // The growth and roster pages' creatures float and react through
+                // `CreatureShowcaseView`, which runs the tank's own swim and reaction
+                // code. It does not link the art catalog either.
+                "CreatureSimulation",
+                // The home-screen page puts a watch under its copy through
+                // `WatchGlanceMockup`, the App Store frame's own, so the two cannot
+                // draw different watches. Its one resource, the bezel artwork, only
+                // lands in the app, which `Root` already carried it into.
+                "GlanceShowcase",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -512,7 +526,9 @@ let package = Package(
         // thing in the app that links BOTH `Widgets` and `WatchUI` (two surfaces
         // that otherwise belong to other processes entirely), and it carries the
         // watch bezel artwork, which has no business sitting in the app's
-        // routing spine. Reached only from a DEBUG branch in `RootView`.
+        // routing spine. The frame is reached only from a DEBUG branch in
+        // `RootView`; its watch, `WatchGlanceMockup`, is also onboarding's, which
+        // draws the same watch under its home-screen page's copy.
         .target(
             name: "GlanceShowcase",
             dependencies: [
@@ -582,6 +598,10 @@ let package = Package(
             name: "OnboardingTests",
             dependencies: [
                 "Onboarding",
+                // The reducer's creature-touch action carries the showcase's gesture.
+                "CreatureSimulation",
+                // The home-screen page's watch is sized against the mock-up's glance.
+                "GlanceShowcase",
                 "Models",
                 "SharedUI",
                 "AppDependencies",
