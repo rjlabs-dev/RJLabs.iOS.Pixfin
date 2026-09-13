@@ -152,23 +152,32 @@ public struct TankFeature {
         /// happened, and the refused tap itself pays out nothing - it neither
         /// raises this nor extends it.
         ///
-        /// Purely cosmetic. The cooldown derives from the hydration log's own
-        /// timestamps, so a lost or cancelled clear effect costs a lingering
-        /// line and never a wrong guard.
+        /// Purely cosmetic. The cooldown's guard reads log timestamps rather
+        /// than this, so a lost or cancelled clear effect costs a lingering line
+        /// and never a wrong guard.
         public var waterPraise: Int?
 
         /// When the ten-second `WaterLogCooldown` raised by the last log runs
         /// out, or `nil` when a log may be made now. Drives the quick-add
         /// button's countdown ring and its disabled state.
         ///
-        /// Display state, not the rule. The guard itself derives from the
-        /// hydration log's own newest timestamp, so it is right across a
-        /// relaunch, a restore, and a log made from the sheet or the wrist -
-        /// none of which this field would have seen. Raised on every log that
+        /// Display state, not the rule. The guard itself reads timestamps -
+        /// see `waterLogCooldownRemaining(now:)` - so it is right across a
+        /// relaunch and a restore, which this field would not have seen, and
+        /// cannot get stuck on a lost clear effect. Raised on every log that
         /// PERSISTED, including one past the daily allowance, because the button
         /// is inert either way and must say so either way; `waterPraise` above
         /// is the half that defers to the cap notice.
         public var waterCooldownEndsAt: Date?
+
+        /// When this tank last accepted a water log, from any surface - the FAB,
+        /// the wrist or the sheet - for the ten-second `WaterLogCooldown`.
+        ///
+        /// Half of the quick-add guard, and what the sheet is seeded with when it
+        /// opens. A sheet log is persisted at `entryDate`, the moment the sheet
+        /// *opened*, so the hydration log's own timestamps cannot say when it was
+        /// made - for the FAB's guard or for a sheet reopened straight after it.
+        var lastWaterLoggedAt: Date?
 
         /// Whether the tank scene is actually on screen and drawing. Both halves
         /// are needed and neither implies the other: backgrounding the app does
@@ -323,6 +332,7 @@ public struct TankFeature {
             self.launchReportOwed = false
             self.waterPraise = nil
             self.waterCooldownEndsAt = nil
+            self.lastWaterLoggedAt = nil
             self.audioJourneyID = nil
             self.ambientAudioSequence = 0
             self.morphOffers = []
@@ -487,6 +497,27 @@ public struct TankFeature {
             progression.hydrationLog
                 .filter { calendar.isDate($0.loggedAt, inSameDayAs: now) }
                 .count
+        }
+
+        /// Seconds before quick-add may log again, or `nil` when it may log now.
+        ///
+        /// The later of two windows, because neither timestamp is right on its
+        /// own. The hydration log's newest entry is right across a relaunch and a
+        /// restore, but a sheet log is stamped with the moment the sheet opened:
+        /// after a sheet that sat open for a minute the newest entry reads a
+        /// minute old, and reading it alone let a FAB or wrist tap through inside
+        /// the sheet log's window. `lastWaterLoggedAt` covers that, but it cannot
+        /// see a log from before a relaunch, which is what the first half is for.
+        ///
+        /// Both halves err open the way `WaterLogCooldown` does, so a clock that
+        /// went backwards cannot lock the button out.
+        func waterLogCooldownRemaining(now: Date) -> TimeInterval? {
+            [
+                WaterLogCooldown.remaining(in: progression.hydrationLog, now: now),
+                WaterLogCooldown.remaining(after: lastWaterLoggedAt, now: now),
+            ]
+            .compactMap { $0 }
+            .max()
         }
 
         /// Water reminders that will actually fire - the number on the Reminders pill.
@@ -978,7 +1009,7 @@ extension TankFeature {
             // place. The praise line raised by the log that *did* count is
             // already on screen for exactly this window, so the user is not left
             // with an unexplained dead button.
-            guard WaterLogCooldown.allows(state.progression.hydrationLog, now: now) else {
+            guard state.waterLogCooldownRemaining(now: now) == nil else {
                 return .none
             }
             return .run { [hydrationRepository, now] send in
@@ -992,11 +1023,20 @@ extension TankFeature {
 
         case let .waterLogResult(.success(outcome)):
             state.recordActivityToday(now: now)
+            // A wrist log can land while the sheet is open, and the sheet's guard
+            // knows only the logs it made or loaded - so pass this one in, or a
+            // sheet tap straight after it logs again inside its window. Guarded on
+            // presence, because a presented action sent to a nil child is a runtime
+            // warning, and read before the merge below takes `&state`.
+            let sheetCooldown: Effect<Action> = state.waterLog != nil
+                ? .send(.waterLog(.presented(.loggedElsewhere(at: now))))
+                : .none
             return .merge(
                 .send(.progression(.waterLogged(outcome.entry))),
                 .send(.delegate(.waterLogged(outcome.entry))),
                 waterLogHaptic(source: outcome.source),
-                beginWaterCooldown(&state)
+                beginWaterCooldown(&state),
+                sheetCooldown
             )
 
         case .waterCooldownFinished:
@@ -1033,7 +1073,15 @@ extension TankFeature {
             // default reads the real wall clock, which makes test diffs
             // flake by milliseconds (the test's expected closure and the
             // reducer call `Date()` at slightly different moments).
-            state.waterLog = WaterLogFeature.State(entryDate: now)
+            //
+            // Seeded with the last log this tank accepted, because the sheet's own
+            // entries cannot tell it: a sheet log carries the moment its sheet
+            // opened, so a sheet reopened straight after logging would otherwise
+            // read that log as long past and let the next tap through.
+            state.waterLog = WaterLogFeature.State(
+                entryDate: now,
+                lastLoggedAt: state.lastWaterLoggedAt
+            )
             return .none
 
         case let .waterLog(.presented(.delegate(.logged(entry)))):
@@ -2025,8 +2073,8 @@ extension TankFeature {
 
         // The tap the cooldown refused. It reads the same predicate the
         // reducer's own guard does, against the same state: this closure runs
-        // ahead of the base reducer, so the hydration log it sees is the one the
-        // guard saw, and the two can only ever agree.
+        // ahead of the base reducer, so the log and the last-log time it sees are
+        // the ones the guard saw, and the two can only ever agree.
         case let .quickAddWaterTapped(source):
             return waterLogThrottledCommands(state: state, source: source)
 
@@ -2542,9 +2590,12 @@ extension TankFeature {
     /// so the line agrees with the number the user is looking at. Below the
     /// allowance raw and credited are the same number anyway.
     ///
-    /// `cancelInFlight` so back-to-back logs restart the window rather than
-    /// letting the first log's timer cut the second one's short.
+    /// `cancelInFlight` so a log landing inside a running window restarts it
+    /// rather than letting the earlier log's timer cut the new one short. The
+    /// guard reads the wall clock and this timer the monotonic one, so that only
+    /// happens when the wall clock jumps ahead.
     private func beginWaterCooldown(_ state: inout State) -> Effect<Action> {
+        state.lastWaterLoggedAt = now
         state.waterCooldownEndsAt = now.addingTimeInterval(WaterLogCooldown.interval)
         // Floored at 1: the count is read after the repository persisted, so it
         // is never really 0 - but a stub that returns an entry without writing
@@ -2586,7 +2637,7 @@ extension TankFeature {
         guard
             let tank = state.currentTank,
             !tank.isCompleted,
-            !WaterLogCooldown.allows(state.progression.hydrationLog, now: now)
+            state.waterLogCooldownRemaining(now: now) != nil
         else { return [] }
         return [.track(.init(
             id: .waterLogThrottled,

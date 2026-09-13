@@ -179,14 +179,22 @@ struct WatchAppFeatureTests {
         #expect(await haptics.calls == [.waterLogged])
 
         await clock.advance(by: .seconds(1))
-        #expect(store.state.cooldownEndsAt == nil)
+        // Received rather than read off `store.state`: a non-exhaustive store leaves an
+        // action its effects delivered out of `state` until it is received or skipped,
+        // so the read would still see the open window.
+        await store.receive(\.cooldownFinished) { $0.cooldownEndsAt = nil }
         #expect(await haptics.calls == [.waterLogged, .cooldownFinished])
     }
 
-    /// `cancelInFlight` on the window's timer. Two taps seven seconds apart must
-    /// leave the button waiting until ten seconds after the SECOND one -
-    /// without it the first tap's timer closes the window three seconds early,
+    /// `cancelInFlight` on the window's timer. The guard reads the wall clock and
+    /// the timer runs on the monotonic one, so a tap can only land inside a
+    /// running window when the wall clock jumps ahead - a time sync, or the user
+    /// setting the clock. When it does, the new window has to run its full ten
+    /// seconds: without `cancelInFlight` the first tap's timer closes it early,
     /// so the ring clears while the reducer's guard is still refusing.
+    ///
+    /// Two taps seven seconds apart on both clocks, which is what this used to
+    /// send, never reach the timer: the guard refuses the second.
     @Test("a second log restarts the window rather than inheriting the first one's timer")
     func secondLogRestartsTheWindow() async {
         let clock = TestClock()
@@ -207,22 +215,28 @@ struct WatchAppFeatureTests {
         await store.send(.logTapped)
         #expect(store.state.cooldownEndsAt == Self.now.addingTimeInterval(10))
 
+        // Seven seconds on the timer's clock, ten on the wall clock: the guard
+        // allows the second tap while the first window's timer is still running.
         await clock.advance(by: .seconds(7))
-        store.dependencies.date.now = Self.now.addingTimeInterval(7)
+        store.dependencies.date.now = Self.now.addingTimeInterval(10)
         await store.send(.logTapped)
-        #expect(store.state.cooldownEndsAt == Self.now.addingTimeInterval(17))
+        #expect(store.state.cooldownEndsAt == Self.now.addingTimeInterval(20))
 
         // The first tap's timer would have fired here. It was cancelled, so the
-        // window is still open.
+        // window is still open. Skipped first, so a `cooldownFinished` that did
+        // arrive would show in `store.state` instead of hiding behind the last
+        // action the store seated.
         await clock.advance(by: .seconds(3))
-        #expect(store.state.cooldownEndsAt != nil)
+        await store.skipReceivedActions(strict: false)
+        #expect(store.state.cooldownEndsAt == Self.now.addingTimeInterval(20))
 
         await clock.advance(by: .seconds(7))
-        #expect(store.state.cooldownEndsAt == nil)
+        await store.receive(\.cooldownFinished) { $0.cooldownEndsAt = nil }
+        await store.finish()
 
-        // The cancelled first timer must not buzz either - one window was
-        // opened twice, so it closes once. Without `cancelInFlight` there would
-        // be a stray buzz three seconds early, announcing a button that the
+        // The cancelled first timer must not buzz either - two windows opened,
+        // and one closed. Without `cancelInFlight` there would be a stray buzz
+        // three seconds into the new window, announcing a button that the
         // reducer's own guard was still refusing.
         let calls = await haptics.calls
         #expect(calls.filter { $0 == .cooldownFinished }.count == 1)
@@ -246,6 +260,11 @@ struct WatchAppFeatureTests {
         store.exhaustivity = .off
 
         await store.send(.logTapped)
+        // The first window closes before the second tap, as it would have ten
+        // seconds later on a real wrist. Without waiting for it, the second tap's
+        // `cancelInFlight` can cancel an immediate timer that has not run yet, and
+        // one window reads as closing instead of two.
+        await store.receive(\.cooldownFinished)
         // The wrist's clock is a dependency, so a later tap is a later `now`
         // rather than a wait.
         store.dependencies.date.now = Self.now.addingTimeInterval(WaterLogCooldown.interval)

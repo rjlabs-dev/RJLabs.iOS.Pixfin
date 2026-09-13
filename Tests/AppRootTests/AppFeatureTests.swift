@@ -65,6 +65,14 @@ struct AppFeatureTests {
                 // nowhere else. The cases that activate one swap in a stub; anything
                 // else reaching it fails loudly.
                 $0.widgetInfoService = UnimplementedWidgetInfoService()
+                // A return to the Gallery tab and a tank completion both reload the roster.
+                // The live implementations, because the completion case proves that path
+                // against the real `@Shared(.galleryRecords)` slice - but built here rather
+                // than left to `liveValue`. That is a process-wide `static let`, so its slices
+                // stay bound to the storage of whichever test resolved it first, and a roster
+                // seeded by a later test would be invisible to it.
+                $0.galleryRepository = GalleryRepositoryImpl()
+                $0.galleryStatsRepository = GalleryStatsRepositoryImpl()
                 dependencies(&$0)
             }
             store.exhaustivity = .off(showSkippedAssertions: false)
@@ -913,6 +921,10 @@ struct AppFeatureTests {
 
         await store.send(.tank(.tank(.delegate(.tankCompleted(completed)))))
         await store.finish()
+        // `finish()` waits for the reload but leaves the actions it delivered out of
+        // `store.state`, which a non-exhaustive store only updates once they are received
+        // or skipped. Skipping seats the roster without naming the action that carried it.
+        await store.skipReceivedActions()
 
         #expect(
             store.state.gallery.gallery.records.contains(archived),

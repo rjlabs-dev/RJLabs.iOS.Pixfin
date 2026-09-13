@@ -860,6 +860,10 @@ struct TankFeatureTests {
             entitlement: .notSubscribed,
             recorder: recorder
         )
+        // The first action with a tank fills `state.simulation` through the
+        // `pushSimulationInputs` wrapper, which is covered in
+        // CreatureSimulationFeatureTests - so this asserts the paywall only.
+        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.premiumPillTapped) {
             $0.paywall = PaywallFeature.State(
@@ -889,6 +893,9 @@ struct TankFeatureTests {
     )
     func premiumPillIsRefusedForSubscribers(entitlement: Entitlement) async {
         let store = Self.makeStore(currentTank: Self.activeTank(), entitlement: entitlement)
+        // Off for the same reason as above: the tap still fills `state.simulation`,
+        // which is not what this case is about.
+        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.premiumPillTapped)
         #expect(store.state.paywall == nil)
@@ -1981,17 +1988,175 @@ struct TankFeatureTests {
         #expect(store.state.waterCooldownEndsAt == nil)
     }
 
-    /// `cancelInFlight` on the window's timer. Two logs seven seconds apart must
-    /// leave the button waiting until ten seconds after the SECOND one - without
-    /// it the first log's timer closes the window three seconds early, so the
-    /// ring clears while the reducer's guard is still refusing.
+    /// A sheet log closes quick-add for its ten seconds too, from the FAB and from
+    /// the wrist.
+    ///
+    /// The sheet stamps its entry with the moment it opened, so after a sheet that
+    /// sat open for a minute the newest entry reads a minute old, and a guard that
+    /// read entry timestamps alone let the next tap straight through. The throttle
+    /// event is asserted as well because it mirrors the guard: a mirror left on
+    /// the old rule would drop exactly these taps from `water_log_throttled`.
+    @Test(
+        "a tap inside a sheet log's window is refused, though the sheet stamped its entry earlier",
+        arguments: [WaterLogSource.tankFab, .watch]
+    )
+    func quickAddInsideSheetLogWindowIsRefused(_ source: WaterLogSource) async {
+        let recorder = RecordingAnalyticsProvider()
+        let sheetOpened = Self.fixedNow.addingTimeInterval(-60)
+        let sheetEntry = HydrationEntry(
+            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000008")!,
+            loggedAt: sheetOpened
+        )
+        // The sheet persists its entry before it reports the log, so it is already here.
+        let log = Shared<[HydrationEntry]>(value: [sheetEntry])
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            hydrationLog: log,
+            now: sheetOpened,
+            // Unimplemented: reaching the repository at all is the failure this
+            // test is looking for.
+            hydrationRepository: UnimplementedHydrationRepository(),
+            continuousClock: clock,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.viewWaterLogsTapped)
+        store.dependencies.date.now = Self.fixedNow
+        await store.send(.waterLog(.presented(.delegate(.logged(sheetEntry)))))
+        await store.send(.waterLog(.presented(.delegate(.dismissed))))
+
+        await clock.advance(by: .seconds(7))
+        store.dependencies.date.now = Self.fixedNow.addingTimeInterval(7)
+        await store.send(.quickAddWaterTapped(source))
+
+        #expect(log.wrappedValue.count == 1)
+        // A refused tap opens no window of its own, so the ring is still the sheet log's.
+        #expect(store.state.waterCooldownEndsAt
+            == Self.fixedNow.addingTimeInterval(WaterLogCooldown.interval))
+
+        // Let the sheet log's window close, so nothing is left in flight.
+        await clock.advance(by: .seconds(3))
+        await store.receive(\.waterCooldownFinished)
+        await store.finish()
+
+        let throttled = await recorder.commands.filter { command in
+            if case let .track(event) = command { return event.id == .waterLogThrottled }
+            return false
+        }
+        #expect(throttled == [.track(.init(
+            id: .waterLogThrottled,
+            properties: [
+                .source:      .string(source.rawValue),
+                .tankId:      .string(Self.tankID.uuidString),
+                .tankOrdinal: .int(1),
+                .speciesId:   .string("goldfish"),
+                .dayNumber:   .int(2),
+                // The sheet's entry only - this tap persisted nothing.
+                .todayCount:  .int(1),
+            ]
+        ))])
+    }
+
+    /// A wrist log while the sheet is open closes the sheet's button for that log's
+    /// window.
+    ///
+    /// The sheet's guard knows the logs it made and the ones it loaded, and nothing
+    /// else, so until the tank passed the wrist log in, a sheet tap straight after
+    /// it logged again inside that log's window.
+    @Test("a wrist log while the sheet is open refuses the sheet's next tap")
+    func watchLogWhileSheetOpenRefusesTheSheetTap() async {
+        let watchEntry = HydrationEntry(
+            id: UUID(uuidString: "CC000000-0000-0000-0000-00000000000A")!,
+            loggedAt: Self.fixedNow
+        )
+        let log = Shared<[HydrationEntry]>(value: [])
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            hydrationLog: log,
+            now: Self.fixedNow,
+            // Returns the wrist's entry for any add, so a sheet tap that got through
+            // would persist a second copy of it.
+            hydrationRepository: StubHydrationRepository(addOutcome: .success(watchEntry), log: log),
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.viewWaterLogsTapped)
+        await store.send(.quickAddWaterTapped(.watch))
+        await store.receive(\.waterLogResult.success)
+        await store.receive(\.waterLog.presented.loggedElsewhere, Self.fixedNow)
+
+        store.dependencies.date.now = Self.fixedNow.addingTimeInterval(3)
+        await store.send(.waterLog(.presented(.logTapped)))
+
+        // Let both windows close, so nothing is left in flight.
+        await clock.advance(by: .seconds(WaterLogCooldown.interval))
+        await store.finish()
+
+        #expect(log.wrappedValue == [watchEntry])
+    }
+
+    /// A sheet reopened straight after a log in the sheet closes its button for that
+    /// log's window.
+    ///
+    /// A reopened sheet seeds its guard from today's entries, and a sheet entry
+    /// carries the moment its own sheet opened - so it read the log it had just made
+    /// as long past and let the next tap through. The tank now hands it the last
+    /// log it accepted.
+    @Test("a sheet reopened inside its last log's window refuses its next tap")
+    func sheetReopenedInsideItsLogWindowRefusesTheTap() async {
+        let sheetOpened = Self.fixedNow.addingTimeInterval(-60)
+        let sheetEntry = HydrationEntry(
+            id: UUID(uuidString: "CC000000-0000-0000-0000-00000000000B")!,
+            loggedAt: sheetOpened
+        )
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            // The first sheet persisted its entry before it reported the log.
+            hydrationLog: Shared(value: [sheetEntry]),
+            now: sheetOpened,
+            // Unimplemented: a tap in the reopened sheet that reached the repository
+            // is the failure this test is looking for.
+            hydrationRepository: UnimplementedHydrationRepository(),
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.viewWaterLogsTapped)
+        store.dependencies.date.now = Self.fixedNow
+        await store.send(.waterLog(.presented(.delegate(.logged(sheetEntry)))))
+        await store.send(.waterLog(.presented(.delegate(.dismissed))))
+
+        store.dependencies.date.now = Self.fixedNow.addingTimeInterval(3)
+        await store.send(.viewWaterLogsTapped)
+        await store.send(.waterLog(.presented(.logTapped)))
+
+        // Let the first sheet log's window close, so nothing is left in flight.
+        await clock.advance(by: .seconds(WaterLogCooldown.interval))
+        await store.finish()
+    }
+
+    /// `cancelInFlight` on the window's timer. The guard reads the wall clock and
+    /// the timer runs on the monotonic one, so a log can land inside a running
+    /// window when the wall clock jumps ahead - a time sync, or the user setting
+    /// the clock. When it does, the new window has to run its full ten seconds:
+    /// without `cancelInFlight` the first log's timer closes it three seconds in,
+    /// so the ring clears while the reducer's guard is still refusing.
+    ///
+    /// Two FAB taps seven seconds apart on both clocks, which is what this used to
+    /// send, never reach the timer, and neither does a sheet log followed by a FAB
+    /// tap: the guard refuses both, see `quickAddInsideSheetLogWindowIsRefused`.
     @Test("a second log restarts the window rather than inheriting the first one's timer")
     func secondLogRestartsTheWindow() async {
         let first = HydrationEntry(
             id: UUID(uuidString: "CC000000-0000-0000-0000-000000000008")!,
             loggedAt: Self.fixedNow
         )
-        let later = Self.fixedNow.addingTimeInterval(7)
+        let later = Self.fixedNow.addingTimeInterval(WaterLogCooldown.interval)
         let second = HydrationEntry(
             id: UUID(uuidString: "CC000000-0000-0000-0000-000000000009")!,
             loggedAt: later
@@ -2012,6 +2177,8 @@ struct TankFeatureTests {
         #expect(store.state.waterCooldownEndsAt
             == Self.fixedNow.addingTimeInterval(WaterLogCooldown.interval))
 
+        // Seven seconds on the timer's clock, ten on the wall clock: the guard
+        // allows the second log while the first window's timer is still running.
         await clock.advance(by: .seconds(7))
         store.dependencies.date.now = later
         store.dependencies.hydrationRepository =
@@ -2022,11 +2189,16 @@ struct TankFeatureTests {
             == later.addingTimeInterval(WaterLogCooldown.interval))
 
         // The first log's timer would have fired here. It was cancelled, so the
-        // window is still open.
+        // window is still open. Skipped first, so a `waterCooldownFinished` that
+        // did arrive would show in `store.state` instead of hiding behind the last
+        // action the store seated.
         await clock.advance(by: .seconds(3))
-        #expect(store.state.waterCooldownEndsAt != nil)
+        await store.skipReceivedActions(strict: false)
+        #expect(store.state.waterCooldownEndsAt
+            == later.addingTimeInterval(WaterLogCooldown.interval))
 
         await clock.advance(by: .seconds(7))
+        await store.receive(\.waterCooldownFinished)
         #expect(store.state.waterCooldownEndsAt == nil)
     }
 
@@ -3673,14 +3845,23 @@ struct TankFeatureTests {
     /// flash keeps going on the finished-tank screen (it shares the active
     /// tank's backdrop), but the bed has switched to the celebration loop and
     /// thunder over *"Tank complete!"* would trample the payoff.
+    ///
+    /// Completed through the real archive action, because the scheduler is
+    /// cancelled by a change handler that only sees a transition happening inside
+    /// an action - which is where completion happens in the app. Marking the tank
+    /// complete from outside, as this used to, made `isThunderAudible` false before
+    /// any action ran, so no transition was seen and the loop kept playing.
     @Test("a completed tank stops thunder, leaving the celebration loop the screen")
     func completedTankSilencesThunder() async {
         let clock = TestClock()
         let sfx = RecordingSoundEffectService()
         let store = Self.makeStore(
             currentTank: Self.stormTank(),
+            lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             soundEnabled: true,
             now: Self.stormNow(elapsed: 0),
+            hydrationRepository: MockHydrationRepository(),
+            notificationsService: PassthroughNotificationsService(),
             ambientAudioService: RecordingAmbientAudioService(),
             soundEffectService: sfx,
             continuousClock: clock
@@ -3690,13 +3871,19 @@ struct TankFeatureTests {
         await store.send(.sceneVisibilityChanged(true))
         #expect(store.state.isThunderAudible)
 
-        store.state.$currentTank.withLock {
-            $0?.completedAt = Self.stormNow(elapsed: 0)
-        }
-        await store.send(.ambientAudioReevaluate)
+        await store.send(.progression(.delegate(.tankCompleted)))
         #expect(!store.state.isThunderAudible)
         await clock.advance(by: .seconds(120))
-        #expect(await sfx.calls.isEmpty)
+        // Thunder cues only: the completion bloom plays its own stage-up sound here.
+        let thunderCues = ThunderCue.allCases.map {
+            RecordingSoundEffectService.Call.play(name: $0.soundEffectName)
+        }
+        let calls = await sfx.calls
+        #expect(!calls.contains { thunderCues.contains($0) })
+
+        // Stops the celebration beat repeating, so `finish()` can drain.
+        await store.send(.reduceMotionChanged(true))
+        await clock.advance(by: .seconds(CreatureSimulationFeature.celebrationBeatInterval))
         await store.finish()
     }
 
@@ -4396,6 +4583,13 @@ extension TankFeatureTests {
             // forwarding test injects a TestClock to control the
             // CreatureSimulation timer deterministically.
             $0.continuousClock      = continuousClock
+            // Seeded rather than left unset: a completed tank's celebration beat
+            // and a single tap on the creature both pick a reaction at random,
+            // and the unset dependency records an issue the moment it is read.
+            // Most completion tests stop the beat with Reduce Motion before its
+            // first pick, but `completedTankSilencesThunder` cannot - Reduce
+            // Motion silences thunder by itself - so its beat keeps firing.
+            $0.withRandomNumberGenerator = WithRandomNumberGenerator(LCRNG(seed: 1))
         }
     }
 }

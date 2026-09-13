@@ -23,17 +23,24 @@ public struct WaterLogFeature {
         /// Tracked here rather than read off `todaysEntries`, because a sheet
         /// log is persisted at `entryDate` - the moment the sheet was *opened* -
         /// so every entry made in one sitting carries the same timestamp and
-        /// the elapsed time between two of them reads as zero. Seeded from
-        /// today's entries on load, so a log made at the FAB moments before the
-        /// sheet was opened still counts against the next tap here.
+        /// the elapsed time between two of them reads as zero. Seeded by the
+        /// presenter with the last log it accepted, folded forward with today's
+        /// entries on load - so a log made at the FAB moments before the sheet was
+        /// opened still counts against the next tap here - and moved forward again
+        /// by `loggedElsewhere` when a log lands elsewhere while the sheet is open.
         var lastLoggedAt: Date?
         @Presents var reminders: WaterRemindersFeature.State?
 
-        public init(entryDate: Date = Date()) {
+        /// - Parameter lastLoggedAt: When the presenter last accepted a water log,
+        ///   from any surface. Needed because today's entries cannot say: a sheet
+        ///   log carries the moment its own sheet opened, so a sheet reopened
+        ///   straight after logging would read that log as long past.
+        public init(entryDate: Date = Date(), lastLoggedAt: Date? = nil) {
             self.entryDate = entryDate
             self.todaysEntries = []
             self.isLoading = false
             self.errorAlert = ErrorAlert.State()
+            self.lastLoggedAt = lastLoggedAt
             self.cooldownEndsAt = nil
         }
 
@@ -65,6 +72,14 @@ public struct WaterLogFeature {
         /// The ten-second window a log opened has closed: the button is live
         /// again and the congratulation is owed no longer.
         case cooldownFinished
+        /// A log was accepted somewhere other than this sheet while it is open -
+        /// in practice the wrist, since the sheet covers the FAB.
+        ///
+        /// Sent by the tank, the only reducer that sees both. Without it this
+        /// sheet's guard knew the logs it made and the ones it loaded, and nothing
+        /// else, so a tap here straight after a wrist log went through inside that
+        /// log's window.
+        case loggedElsewhere(at: Date)
         case deleteSwiped(UUID)
         case deleteComplete(Result<UUID, Error>)
         /// The screen behind a sheet is showing again, so it announces itself.
@@ -93,14 +108,31 @@ public struct WaterLogFeature {
 
     /// Closes the cooldown window after `seconds`.
     ///
-    /// `cancelInFlight` so back-to-back logs restart the window rather than
-    /// letting the first one's timer cut the second one short.
+    /// `cancelInFlight` so a new window replaces a running one instead of racing
+    /// it. A reload or a log reported from elsewhere re-adopts the window it
+    /// finds, and after the wall clock jumps ahead of this timer's clock a log can
+    /// land inside one, where the old timer would cut the new window short.
     private func cooldownTimer(seconds: TimeInterval) -> Effect<Action> {
         .run { [clock] send in
             try await clock.sleep(for: .seconds(seconds))
             await send(.cooldownFinished)
         }
         .cancellable(id: CancelID.cooldown, cancelInFlight: true)
+    }
+
+    /// Folds a log time into `lastLoggedAt` and shows whatever is left of that
+    /// log's window, so the button waits for it rather than looking ready and then
+    /// silently refusing the tap.
+    ///
+    /// Folded rather than assigned, so an older time can never reopen the gate.
+    private func adoptCooldown(after loggedAt: Date?, state: inout State) -> Effect<Action> {
+        state.lastLoggedAt = [state.lastLoggedAt, loggedAt].compactMap { $0 }.max()
+        guard let remaining = WaterLogCooldown.remaining(
+            after: state.lastLoggedAt,
+            now: now
+        ) else { return .none }
+        state.cooldownEndsAt = now.addingTimeInterval(remaining)
+        return cooldownTimer(seconds: remaining)
     }
 
     private enum CancelID: Hashable {
@@ -138,18 +170,10 @@ public struct WaterLogFeature {
                 // optimistic remove, and a sheet entry carries `entryDate` -
                 // older than a log made from this sheet moments ago - so a plain
                 // assignment would let a failed swipe reopen the gate.
-                state.lastLoggedAt = [state.lastLoggedAt, entries.map(\.loggedAt).max()]
-                    .compactMap { $0 }
-                    .max()
+                //
                 // A log made at the tank's FAB moments before this sheet opened
-                // still has a window running, and the button has to show it -
-                // otherwise it looks ready and then silently refuses the tap.
-                guard let remaining = WaterLogCooldown.remaining(
-                    after: state.lastLoggedAt,
-                    now: now
-                ) else { return .none }
-                state.cooldownEndsAt = now.addingTimeInterval(remaining)
-                return cooldownTimer(seconds: remaining)
+                // still has a window running, and the button has to show it.
+                return adoptCooldown(after: entries.map(\.loggedAt).max(), state: &state)
 
             case .loadComplete(.failure):
                 state.isLoading = false
@@ -185,6 +209,9 @@ public struct WaterLogFeature {
                     .send(.delegate(.logged(entry))),
                     cooldownTimer(seconds: WaterLogCooldown.interval)
                 )
+
+            case let .loggedElsewhere(at: loggedAt):
+                return adoptCooldown(after: loggedAt, state: &state)
 
             case .cooldownFinished:
                 state.cooldownEndsAt = nil

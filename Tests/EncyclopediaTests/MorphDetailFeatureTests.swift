@@ -71,16 +71,27 @@ struct MorphDetailFeatureTests {
         }
     }
 
+    /// Every store gets file storage of its own, so the tank it seeds is one no other
+    /// test can see or overwrite.
+    ///
+    /// Without it `@Shared(.currentTank)` is a single slice for every case of a
+    /// parameterized test, and the cases run in parallel. The shape tests failed that
+    /// way: every case recorded the same `wear_state` - a different one on each run -
+    /// so only the case whose shape happened to match passed.
     private static func makeStore(
         currentTank: Tank?,
         recorder: RecordingAnalyticsProvider? = nil
     ) -> TestStoreOf<MorphDetailFeature> {
-        let initial = MorphDetailFeature.State(species: goldfish, variant: shubunkin)
-        initial.$currentTank.withLock { $0 = currentTank }
-        return TestStore(initialState: initial) {
-            MorphDetailFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: recorder.map { [$0] } ?? [])
+        withDependencies {
+            $0.defaultFileStorage = .inMemory
+        } operation: {
+            let initial = MorphDetailFeature.State(species: goldfish, variant: shubunkin)
+            initial.$currentTank.withLock { $0 = currentTank }
+            return TestStore(initialState: initial) {
+                MorphDetailFeature()
+            } withDependencies: {
+                $0.analyticsService = AnalyticsServiceImpl(providers: recorder.map { [$0] } ?? [])
+            }
         }
     }
 

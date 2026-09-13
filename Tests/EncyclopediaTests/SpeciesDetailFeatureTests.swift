@@ -58,18 +58,29 @@ struct SpeciesDetailFeatureTests {
         )
     }
 
+    /// Every store gets its own file and in-memory storage, so the tank and roster it
+    /// seeds are ones no other test can see or overwrite.
+    ///
+    /// Without it both slices are shared by every case of a parameterized test, and the
+    /// cases run in parallel. `onLoadAnnouncesScreenAndView` failed that way on every run:
+    /// the between-tanks case read the running tank its sibling case had seeded.
     private static func makeStore(
         currentTank: Tank?,
         records: [GalleryRecord] = [],
         recorder: RecordingAnalyticsProvider? = nil
     ) -> TestStoreOf<SpeciesDetailFeature> {
-        let initial = SpeciesDetailFeature.State(species: goldfish)
-        initial.$currentTank.withLock { $0 = currentTank }
-        initial.$galleryRecords.withLock { $0 = records }
-        return TestStore(initialState: initial) {
-            SpeciesDetailFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: recorder.map { [$0] } ?? [])
+        withDependencies {
+            $0.defaultFileStorage = .inMemory
+            $0.defaultInMemoryStorage = InMemoryStorage()
+        } operation: {
+            let initial = SpeciesDetailFeature.State(species: goldfish)
+            initial.$currentTank.withLock { $0 = currentTank }
+            initial.$galleryRecords.withLock { $0 = records }
+            return TestStore(initialState: initial) {
+                SpeciesDetailFeature()
+            } withDependencies: {
+                $0.analyticsService = AnalyticsServiceImpl(providers: recorder.map { [$0] } ?? [])
+            }
         }
     }
 

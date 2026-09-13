@@ -100,6 +100,9 @@ struct WaterLogFeatureTests {
         } withDependencies: {
             $0.hydrationRepository = StubHydrationRepository(loadResult: .success(entries))
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            // An hour after the newest entry, so the load finds no cooldown still
+            // running and this case stays about the entries.
+            $0.date.now = Self.noon.addingTimeInterval(3600)
         }
 
         await store.send(.onLoad) {
@@ -217,6 +220,8 @@ struct WaterLogFeatureTests {
         } withDependencies: {
             $0.hydrationRepository = StubHydrationRepository(addResult: .failure(.boom))
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            // The tap's cooldown guard reads the clock even with no earlier log.
+            $0.date.now = Self.noon
         }
 
         await store.send(.logTapped) {
@@ -286,6 +291,9 @@ struct WaterLogFeatureTests {
                 deleteResult: .failure(.boom)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            // An hour after the newest entry, so the reverting reload finds no
+            // cooldown still running.
+            $0.date.now = Self.noon.addingTimeInterval(3600)
         }
 
         await store.send(.deleteSwiped(Self.id1)) {
@@ -384,11 +392,80 @@ struct WaterLogFeatureTests {
         await store.receive(\.cooldownFinished) { $0.cooldownEndsAt = nil }
     }
 
-    /// `cancelInFlight` on the window's timer. Two logs seven seconds apart must
-    /// leave the button waiting until ten seconds after the SECOND one - without
-    /// it the first log's timer closes the window three seconds early, so the
-    /// button goes live while the reducer's guard is still refusing, which is
+    /// The tank reports a log made elsewhere while the sheet is open - a wrist log,
+    /// in practice. The sheet adopts what is left of that log's window, as a load
+    /// does, so its button shows the wait and a tap inside it records nothing.
+    @Test("a log reported from elsewhere closes the sheet's button for what is left of its window")
+    func loggedElsewhereAdoptsItsWindow() async {
+        let clock = TestClock()
+        let store = TestStore(initialState: WaterLogFeature.State()) {
+            WaterLogFeature()
+        } withDependencies: {
+            // Unimplemented: a tap that reached the repository is the failure.
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+            $0.date.now = Self.noon
+            $0.continuousClock = clock
+        }
+
+        // Logged three seconds ago, so seven remain.
+        await store.send(.loggedElsewhere(at: Self.noon.addingTimeInterval(-3))) {
+            $0.lastLoggedAt = Self.noon.addingTimeInterval(-3)
+            $0.cooldownEndsAt = Self.noon.addingTimeInterval(7)
+        }
+
+        // Refused: no loading, no request, no change at all.
+        await store.send(.logTapped)
+
+        await clock.advance(by: .seconds(7))
+        await store.receive(\.cooldownFinished) { $0.cooldownEndsAt = nil }
+    }
+
+    /// The presenter seeds the sheet with the last log it accepted, because a sheet
+    /// reopened straight after logging cannot find that log in its entries: a sheet
+    /// log carries the moment its own sheet opened. The load then shows that log's
+    /// window, whatever the entries say.
+    @Test("a sheet seeded with a recent log adopts that log's window on load")
+    func seededLastLogIsAdoptedOnLoad() async {
+        let clock = TestClock()
+        // The earlier sheet's log, stamped when that sheet opened this morning.
+        let entry = HydrationEntry(id: Self.id1, loggedAt: Self.morning)
+        let store = TestStore(
+            initialState: WaterLogFeature.State(
+                entryDate: Self.noon,
+                lastLoggedAt: Self.noon.addingTimeInterval(-4)
+            )
+        ) {
+            WaterLogFeature()
+        } withDependencies: {
+            $0.hydrationRepository = StubHydrationRepository(loadResult: .success([entry]))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+            $0.date.now = Self.noon
+            $0.continuousClock = clock
+        }
+
+        await store.send(.onLoad) { $0.isLoading = true }
+        // The seeded time survives the fold, so six of its ten seconds remain.
+        await store.receive(\.loadComplete.success) {
+            $0.isLoading = false
+            $0.todaysEntries = [entry]
+            $0.cooldownEndsAt = Self.noon.addingTimeInterval(6)
+        }
+
+        await clock.advance(by: .seconds(6))
+        await store.receive(\.cooldownFinished) { $0.cooldownEndsAt = nil }
+    }
+
+    /// `cancelInFlight` on the window's timer. The guard reads the wall clock and
+    /// the timer runs on the monotonic one, so a second log can only land inside a
+    /// running window when the wall clock jumps ahead - a time sync, or the user
+    /// setting the clock. When it does, the new window has to run its full ten
+    /// seconds: without `cancelInFlight` the first log's timer closes it early, so
+    /// the button goes live while the reducer's guard is still refusing, which is
     /// the exact mismatch the countdown exists to prevent.
+    ///
+    /// Two logs seven seconds apart on both clocks, which is what this used to
+    /// send, never reach the timer: the guard refuses the second.
     @Test("a second log restarts the window rather than inheriting the first one's timer")
     func secondLogRestartsTheWindow() async {
         let clock = TestClock()
@@ -408,22 +485,25 @@ struct WaterLogFeatureTests {
         await store.receive(\.logComplete.success)
         #expect(store.state.cooldownEndsAt == Self.noon.addingTimeInterval(10))
 
-        // Seven seconds on, the guard allows again only because the clock moved;
-        // log a second time.
+        // Seven seconds on the timer's clock, ten on the wall clock: the guard
+        // allows the second log while the first window's timer is still running.
         await clock.advance(by: .seconds(7))
-        store.dependencies.date.now = Self.noon.addingTimeInterval(7)
+        store.dependencies.date.now = Self.noon.addingTimeInterval(10)
         store.dependencies.hydrationRepository = StubHydrationRepository(addResult: .success(second))
         await store.send(.logTapped)
         await store.receive(\.logComplete.success)
-        #expect(store.state.cooldownEndsAt == Self.noon.addingTimeInterval(17))
+        #expect(store.state.cooldownEndsAt == Self.noon.addingTimeInterval(20))
 
         // The first log's timer would have fired here. It was cancelled, so the
-        // window is still open.
+        // window is still open. Skipped first, so a `cooldownFinished` that did
+        // arrive would show in `store.state` instead of hiding behind the last
+        // action the store seated.
         await clock.advance(by: .seconds(3))
-        #expect(store.state.cooldownEndsAt != nil)
+        await store.skipReceivedActions(strict: false)
+        #expect(store.state.cooldownEndsAt == Self.noon.addingTimeInterval(20))
 
         await clock.advance(by: .seconds(7))
-        #expect(store.state.cooldownEndsAt == nil)
+        await store.receive(\.cooldownFinished) { $0.cooldownEndsAt = nil }
     }
 
     @Test("logTapped once the cooldown has elapsed logs normally")
@@ -486,6 +566,8 @@ struct WaterLogFeatureTests {
         } withDependencies: {
             $0.hydrationRepository = StubHydrationRepository(addResult: .failure(.boom))
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            // The tap's cooldown guard reads the clock even with no earlier log.
+            $0.date.now = Self.noon
         }
 
         await store.send(.logTapped) {

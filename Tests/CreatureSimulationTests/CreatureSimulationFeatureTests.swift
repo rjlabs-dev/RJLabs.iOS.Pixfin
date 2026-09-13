@@ -1235,18 +1235,3 @@ extension CreatureSimulationFeatureTests {
         return tank
     }
 }
-
-// MARK: - Deterministic RNG
-
-/// A small seeded linear-congruential generator so `withRandomNumber
-/// Generator`-driven reducer code is reproducible in tests. Well-
-/// distributed (never constant), so `randomElement(using:)`'s rejection
-/// sampling can't loop — unlike a constant generator.
-private struct LCRNG: RandomNumberGenerator {
-    private var state: UInt64
-    init(seed: UInt64) { self.state = seed }
-    mutating func next() -> UInt64 {
-        state = state &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
-        return state
-    }
-}

@@ -280,9 +280,11 @@ public struct WatchAppFeature {
                     // is optimistic, so a buzz on a refused tap is a payout with
                     // nothing behind it at all.
                     .run { [hapticsService] _ in await hapticsService.waterLogged() },
-                    // `cancelInFlight` so back-to-back logs restart the window
-                    // rather than letting the first one's timer cut the second
-                    // one short.
+                    // `cancelInFlight` so a tap that lands inside a running
+                    // window restarts it rather than letting the first tap's
+                    // timer cut the new one short. The guard above reads the
+                    // wall clock and this timer the monotonic one, so that only
+                    // happens when the wall clock jumps ahead.
                     .run { [clock] send in
                         try await clock.sleep(for: .seconds(WaterLogCooldown.interval))
                         await send(.cooldownFinished)
