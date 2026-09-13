@@ -356,7 +356,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的夥伴已經長大了。開啟 Pixfin 一起慶祝吧。"
+            "value": "你的夥伴已經長大了。打開 Pixfin 一起慶祝吧。"
           }
         }
       }
@@ -1100,7 +1100,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Colores. Ver otros aspectos para esta criatura"
+            "value": "Colores. Ver otros aspectos de esta criatura"
           }
         },
         "fr": {
@@ -1130,13 +1130,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "配色。查看这只生物的其他样子"
+            "value": "配色。查看这只伙伴的其他样子"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "配色。查看這隻生物的其他樣子"
+            "value": "配色。檢視這隻夥伴的其他樣子"
           }
         }
       }
@@ -1190,13 +1190,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@。更改这只生物的配色"
+            "value": "%@。更改这只伙伴的配色"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@。更改這隻生物的配色"
+            "value": "%@。更改這隻夥伴的配色"
           }
         }
       }

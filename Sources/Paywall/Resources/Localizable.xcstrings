@@ -26,7 +26,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les %lld, avec l'habitat, le régime et le comportement réels de chaque espèce."
+            "value": "Les %lld, avec l’habitat, le régime et le comportement réels de chaque espèce."
           }
         },
         "it": {
@@ -266,13 +266,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "De vraies variétés d'élevage de votre créature, offertes dans chaque aquarium."
+            "value": "De vraies variétés d’élevage de votre créature, offertes dans chaque aquarium."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vere varietà d'allevamento della tua creatura, gratis in ogni acquario."
+            "value": "Vere varietà d’allevamento della tua creatura, gratis in ogni acquario."
           }
         },
         "ja": {
@@ -626,7 +626,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Moyennes mensuelles, records personnels et records d'aquarium."
+            "value": "Moyennes mensuelles, records personnels et records d’aquarium."
           }
         },
         "it": {
@@ -872,7 +872,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Con l'abbonamento sblocchi anche:"
+            "value": "Con l’abbonamento sblocchi anche:"
           }
         },
         "ja": {
@@ -1166,13 +1166,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déjà abonné ? Restaurer l'achat"
+            "value": "Déjà abonné ? Restaurer l’achat"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hai già l'abbonamento? Ripristina l'acquisto"
+            "value": "Hai già l’abbonamento? Ripristina l’acquisto"
           }
         },
         "ja": {
@@ -1772,7 +1772,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inizia il piano annuale a %@. Annulla prima e resta gratis."
+            "value": "Si attiva il tuo piano annuale da %@. Se annulli prima, non paghi nulla."
           }
         },
         "ja": {
@@ -1832,7 +1832,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inizia il piano annuale. Annulla prima e resta gratis."
+            "value": "Si attiva il tuo piano annuale. Se annulli prima, non paghi nulla."
           }
         },
         "ja": {
@@ -2552,7 +2552,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ricorrente. Disdici quando vuoi."
+            "value": "Ricorrente. Annulla quando vuoi."
           }
         },
         "ja": {
@@ -2846,7 +2846,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "7 jours d'essai gratuit."
+            "value": "7 jours d’essai gratuit."
           }
         },
         "it": {
@@ -2912,7 +2912,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Addebito una volta l'anno."
+            "value": "Addebito una volta l’anno."
           }
         },
         "ja": {
@@ -3092,7 +3092,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "all'anno"
+            "value": "all’anno"
           }
         },
         "ja": {
@@ -3230,7 +3230,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法载入价格，点按重试"
+            "value": "无法载入价格，轻点重试"
           }
         },
         "zh-Hant": {

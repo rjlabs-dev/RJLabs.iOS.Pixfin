@@ -117,7 +117,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法在此裝置上開啟「郵件」。你可以隨時透過 support@rjlabs.app 聯絡我們。"
+            "value" : "無法在此裝置上打開「郵件」。你可以隨時透過 support@rjlabs.app 聯絡我們。"
           }
         }
       }
@@ -177,7 +177,7 @@
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無法開啟「郵件」"
+            "value" : "無法打開「郵件」"
           }
         }
       }

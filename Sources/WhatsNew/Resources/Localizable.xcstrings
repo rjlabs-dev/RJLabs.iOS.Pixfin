@@ -1424,7 +1424,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Acesso à Saúde detectado mais rápido"
+            "value" : "Acesso ao Apple Saúde detectado mais rápido"
           }
         },
         "zh-Hans" : {
@@ -1964,7 +1964,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A configuração podia travar na etapa da Saúde se a janela de permissão não abrisse. Agora ela avisa e segue em frente."
+            "value" : "A configuração podia travar na etapa do Apple Saúde se a janela de permissão não abrisse. Agora ela avisa e segue em frente."
           }
         },
         "zh-Hans" : {
@@ -2666,7 +2666,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Réglages propose désormais une option « Site web », qui ouvre la page dans votre langue sans quitter l’app."
+            "value" : "Les Réglages proposent désormais une option « Site web », qui ouvre la page dans votre langue sans quitter l’app."
           }
         },
         "it" : {
@@ -2684,7 +2684,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajustes agora tem uma opção “Site”, que abre a página no seu idioma sem sair do app."
+            "value" : "Os Ajustes agora têm uma opção “Site”, que abre a página no seu idioma sem sair do app."
           }
         },
         "zh-Hans" : {

@@ -1161,7 +1161,7 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salud de Apple"
+            "value" : "App Salud"
           }
         },
         "fr" : {
@@ -2091,13 +2091,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所有生物和主题，无限收藏空间"
+            "value" : "所有伙伴和主题，无限收藏空间"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "所有生物和主題，無限收藏空間"
+            "value" : "所有夥伴和主題，無限收藏空間"
           }
         }
       }
@@ -2949,7 +2949,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Berühre und halte eine freie Stelle auf dem Home-Bildschirm, bis die Apps zu wackeln beginnen."
+            "value" : "Lege den Finger auf eine freie Stelle des Home-Bildschirms, bis die Apps zu wackeln beginnen."
           }
         },
         "en" : {
@@ -2991,13 +2991,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在主屏幕的空白处触摸并按住，直到 App 开始晃动。"
+            "value" : "按住主屏幕的空白处，直至 App 开始抖动。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在主畫面的空白處觸控並按住，直到 App 開始晃動。"
+            "value" : "按住主畫面的空白處，直到 App 開始晃動。"
           }
         }
       }
@@ -3051,13 +3051,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "点按顶部角落的「编辑」，然后选择「添加小组件」。"
+            "value" : "轻点顶部角落的「编辑」，然后选择「添加小组件」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下頂端角落的「編輯」，然後選擇「新增小工具」。"
+            "value" : "點一下頂端角落的「編輯」，然後選擇「加入小工具」。"
           }
         }
       }
@@ -3111,13 +3111,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "搜索 Pixfin，选择一个小组件尺寸，然后点按「添加小组件」。"
+            "value" : "搜索 Pixfin，选择一个小组件尺寸，然后轻点「添加小组件」。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "搜尋 Pixfin，選擇一個小工具尺寸，然後點一下「新增小工具」。"
+            "value" : "搜尋 Pixfin，選擇一個小工具尺寸，然後點一下「加入小工具」。"
           }
         }
       }

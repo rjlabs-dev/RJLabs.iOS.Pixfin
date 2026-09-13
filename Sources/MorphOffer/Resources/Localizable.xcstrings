@@ -565,7 +565,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une variété déjà achetée te reste acquise, et la remettre plus tard est gratuit."
+            "value": "Une variété déjà achetée vous reste acquise, et la remettre plus tard est gratuit."
           }
         },
         "it": {
@@ -625,7 +625,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu peux changer les couleurs de ta créature jusqu’à ce que l’aquarium soit terminé. Ensuite, elle est archivée telle quelle."
+            "value": "Vous pouvez changer les couleurs de votre créature jusqu’à ce que l’aquarium soit terminé. Ensuite, elle est archivée telle quelle."
           }
         },
         "it": {
@@ -685,7 +685,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’achat n’a pas abouti. Réessaie."
+            "value": "L’achat n’a pas abouti. Veuillez réessayer."
           }
         },
         "it": {
@@ -805,7 +805,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet achat doit être approuvé. Ta variété t’attendra au prochain aquarium."
+            "value": "Cet achat doit être approuvé. Votre variété vous attendra au prochain aquarium."
           }
         },
         "it": {

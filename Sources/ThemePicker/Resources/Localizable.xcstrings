@@ -938,55 +938,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle das Meerestier, das dein Becken bewohnen wird."
+            "value": "Wähle das Tier, das dein Becken bewohnen wird."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick the marine creature that will star in your tank."
+            "value": "Pick the creature that will star in your tank."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige la criatura marina que protagonizará tu acuario."
+            "value": "Elige la criatura que protagonizará tu acuario."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez la créature marine qui sera la vedette de votre aquarium."
+            "value": "Choisissez la créature qui sera la vedette de votre aquarium."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegli la creatura marina che sarà la protagonista del tuo acquario."
+            "value": "Scegli la creatura che sarà la protagonista del tuo acquario."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "水槽の主役になる海の生き物を選びましょう。"
+            "value": "水槽の主役になる生き物を選びましょう。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolha a criatura marinha que vai ser a estrela do seu aquário."
+            "value": "Escolha a criatura que vai ser a estrela do seu aquário."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "选择将在你鱼缸中担任主角的海洋生物。"
+            "value": "选择将在你鱼缸中担任主角的伙伴。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選擇將在你魚缸中擔任主角的海洋生物。"
+            "value": "選擇將在你魚缸中擔任主角的夥伴。"
           }
         }
       }
