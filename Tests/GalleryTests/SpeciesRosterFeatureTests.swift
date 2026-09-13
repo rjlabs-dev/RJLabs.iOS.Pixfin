@@ -276,7 +276,7 @@ struct SpeciesRosterFeatureTests {
     func isLockedReadsHandedDownIDs() {
         let goldfish = Self.species("goldfish")
         let records = (0..<3).map { Self.record(species: goldfish, index: $0) }
-        var state = SpeciesRosterFeature.State(
+        let state = SpeciesRosterFeature.State(
             species: goldfish,
             records: records,
             lockedRecordIDs: [records[2].id]
@@ -303,7 +303,7 @@ struct SpeciesRosterFeatureTests {
     func premiumReleasesLockedRowsWithoutANewSet() {
         let goldfish = Self.species("goldfish")
         let records = (0..<3).map { Self.record(species: goldfish, index: $0) }
-        var state = SpeciesRosterFeature.State(
+        let state = SpeciesRosterFeature.State(
             species: goldfish,
             records: records,
             lockedRecordIDs: [records[1].id, records[2].id]
@@ -329,7 +329,7 @@ struct SpeciesRosterFeatureTests {
     func trialAlsoReleasesLockedRows() {
         let goldfish = Self.species("goldfish")
         let records = (0..<3).map { Self.record(species: goldfish, index: $0) }
-        var state = SpeciesRosterFeature.State(
+        let state = SpeciesRosterFeature.State(
             species: goldfish,
             records: records,
             lockedRecordIDs: [records[2].id]

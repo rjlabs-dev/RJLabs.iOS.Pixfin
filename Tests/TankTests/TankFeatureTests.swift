@@ -2587,7 +2587,7 @@ struct TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.progression(.delegate(.creatureAdvanced(
-            CreatureStageAdvance(
+            ProgressionFeature.CreatureStageAdvance(
                 stage: GrowthStage(id: "fry", nameKey: "GrowthStage.Fry"),
                 index: 1
             )

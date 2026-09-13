@@ -106,7 +106,7 @@ public struct HostedWebPageView: View {
     /// a page that does not look for it, or does not see it, simply renders as
     /// it does in a browser. The legal pages are that case already - they carry
     /// no header and no script, so this changes nothing for them.
-    static let userAgentApplicationName = "Pixfin"
+    nonisolated static let userAgentApplicationName = "Pixfin"
 
     let url: URL
     /// The native inline nav title. Passed as a built `Text` rather than a key,
