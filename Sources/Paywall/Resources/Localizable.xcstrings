@@ -722,61 +722,61 @@
       }
     },
     "Paywall.Benefit.Themes.Body %lld": {
-      "comment": "Benefit row body - Themes. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence. The count is interpolated from the bundled catalog so it can never drift from its source; it only ever grows, so `one` is unreachable and no plural variation is needed.",
+      "comment": "Benefit row body - Themes. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence. The count is interpolated from the bundled catalog so it can never drift from its source; it only ever grows, so `one` is unreachable and no plural variation is needed. List the biomes in the order of the colour bands on the tile beside this text, top to bottom: Amazon, Tropical Reef, Satoyama, Deep Sea. The bands come from the theme order in code and this sentence does not, so reorder it by hand if that order changes. Satoyama is marked as Japanese because outside Japan the word explains nothing, and this row, unlike the theme picker and the section headers, shows it without the kanji or a 'Japanese countryside' subtitle. en and de give Deep Sea its own article so the genitive on Satoyama cannot read as covering it too, and es uses the adjective (`Satoyama japonés`) rather than its App Store listing's `de Japón` for the same reason.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle %lld: Tropisches Riff, Tiefsee, Satoyama und Amazonas."
+            "value": "Alle %lld: Amazonas, Tropisches Riff, Japans Satoyama-Landschaft und die Tiefsee."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All %lld: Tropical Reef, Deep Sea, Satoyama and the Amazon."
+            "value": "All %lld: the Amazon, Tropical Reef, Japan's Satoyama countryside and the Deep Sea."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los %lld: Arrecife tropical, Abismo, Satoyama y Amazonas."
+            "value": "Los %lld: Amazonas, Arrecife tropical, Satoyama japonés y Abismo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les %lld : Récif tropical, Abysses, Satoyama et Amazonie."
+            "value": "Les %lld : Amazonie, Récif tropical, Satoyama japonais et Abysses."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutti e %lld: Barriera corallina, Abissi, Satoyama e Amazzonia."
+            "value": "Tutti e %lld: Amazzonia, Barriera corallina, Satoyama giapponese e Abissi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サンゴ礁、深海、里山、アマゾン川の%lldつすべて。"
+            "value": "アマゾン川、サンゴ礁、日本の里山、深海の%lldつすべて。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os %lld: Recife Tropical, Mar Profundo, Satoyama e Amazônia."
+            "value": "Os %lld: Amazônia, Recife Tropical, Satoyama japonês e Mar Profundo."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部 %lld 个：热带珊瑚礁、深海、里山、亚马逊河。"
+            "value": "全部 %lld 个：亚马逊河、热带珊瑚礁、日本的里山、深海。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部 %lld 個：熱帶珊瑚礁、深海、里山、亞馬遜河。"
+            "value": "全部 %lld 個：亞馬遜河、熱帶珊瑚礁、日本的里山、深海。"
           }
         }
       }
