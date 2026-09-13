@@ -619,10 +619,10 @@ struct OnboardingFeatureTests {
     }
 
     /// The other half: leaving the same screen by its own control reports `control`, so the
-    /// two are separable rather than the swipe being inferred from an absence. Inferring it
-    /// from event ordering is NOT safe - the analytics reducer's ordering guarantee holds
-    /// within one action and not across two, so a genuine skip can land *after* the arrival
-    /// it caused.
+    /// two are separable rather than the swipe being inferred from an absence. That inference
+    /// was once unsafe because ordering held only within one action; it holds across actions
+    /// now, but it would still need every exit event known by name and delivered, which the
+    /// property does not.
     @Test("skipping the HealthKit screen reports the arrival as a control")
     func skippingHealthKitReportsAControl() async {
         let recorder = RecordingAnalyticsProvider()

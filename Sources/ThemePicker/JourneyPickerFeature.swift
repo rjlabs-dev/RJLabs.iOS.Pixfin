@@ -143,11 +143,14 @@ public struct JourneyPickerFeature {
 
             case .continueTapped:
                 guard let journey = state.selectedJourney else { return [] }
+                // The tier on the step's exit as well as its entry, so the step's own
+                // drop-off splits by tier (see `ThemePickerFeature`'s continue).
                 return [.track(.init(
                     id: .themePickerJourneyContinued,
                     properties: [
                         .theme:     .string(state.theme.analyticsName),
                         .journeyId: .string(journey.id),
+                        .isPremium: .bool(state.entitlement.isPremium),
                     ]
                 ))]
 

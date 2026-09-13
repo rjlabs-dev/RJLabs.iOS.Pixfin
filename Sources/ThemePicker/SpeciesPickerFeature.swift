@@ -25,6 +25,10 @@ public struct SpeciesPickerFeature {
         public let journey: Journey
         var availableSpecies: [Species]
         var selectedSpecies: Species?
+        /// App-wide premium entitlement, read for analytics only: nothing on this step is
+        /// locked, since the theme was chosen a step back. Every step of the new-tank flow
+        /// reports the tier, so the funnel can be read per tier end to end.
+        @Shared(.iapEntitlements) var entitlement: Entitlement
 
         /// `preselectedSpecies` seeds the selection from outside the flow -
         /// the Gallery's "raise this one next" CTA carries a species across the
@@ -48,6 +52,17 @@ public struct SpeciesPickerFeature {
         }
 
         var canContinue: Bool { selectedSpecies != nil }
+
+        // `@Shared` isn't `Hashable`, so the compiler can't synthesize `Hashable` through the
+        // wrapper. Hash the wrapped entitlement value (what the synthesized `==` already
+        // compares) with the rest - same shape as `JourneyPickerFeature.State`.
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(theme)
+            hasher.combine(journey)
+            hasher.combine(availableSpecies)
+            hasher.combine(selectedSpecies)
+            hasher.combine(entitlement)
+        }
     }
 
     public enum Action: BindableAction, Sendable {
@@ -120,6 +135,9 @@ public struct SpeciesPickerFeature {
             // `tank_created` that does report the journey. Dropping it here is
             // what makes per-journey drop-off unanswerable.
             let journeyID: AnalyticsValue = .string(state.journey.id)
+            // The tier rides every step for the same reason, and is read off the shared slice
+            // rather than inferred from the theme: Freshwater is picked from both tiers.
+            let isPremium: AnalyticsValue = .bool(state.entitlement.isPremium)
             switch action {
             case .onLoad:
                 return [
@@ -129,6 +147,7 @@ public struct SpeciesPickerFeature {
                         properties: [
                             .theme:     .string(state.theme.analyticsName),
                             .journeyId: journeyID,
+                            .isPremium: isPremium,
                         ]
                     )),
                 ]
@@ -139,6 +158,7 @@ public struct SpeciesPickerFeature {
                     properties: [
                         .speciesId: .string(species.id),
                         .journeyId: journeyID,
+                        .isPremium: isPremium,
                     ]
                 ))]
 
@@ -149,6 +169,7 @@ public struct SpeciesPickerFeature {
                     properties: [
                         .speciesId: .string(species.id),
                         .journeyId: journeyID,
+                        .isPremium: isPremium,
                     ]
                 ))]
 

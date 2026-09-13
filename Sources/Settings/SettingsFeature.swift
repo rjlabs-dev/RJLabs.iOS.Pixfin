@@ -194,7 +194,9 @@ public struct SettingsFeature {
         /// the foreground: the Health row sends the user to the Health app and the
         /// Notifications row to iOS Settings, and both bring them straight back to
         /// rows whose `.onLoad` fired long before the trip and would otherwise keep
-        /// the pre-trip answer. Untracked - nothing new is on screen.
+        /// the pre-trip answer. Also sent when the onboarding replay closes, which
+        /// can grant both permissions without the app ever leaving the foreground -
+        /// see `Delegate.onboardingReplayClosed`. Untracked - nothing new is on screen.
         case refreshStatus
         case statusResolved(stepsAccess: StepsReadAccess, waterWriteAuthorized: Bool, notifications: Bool)
 
@@ -232,6 +234,34 @@ public struct SettingsFeature {
         case paywall(PresentationAction<PaywallFeature.Action>)
         case onboarding(PresentationAction<OnboardingFeature.Action>)
         case feedback(PresentationAction<FeedbackFeature.Action>)
+
+        case delegate(Delegate)
+    }
+
+    @CasePathable
+    public enum Delegate: Equatable, Sendable {
+        /// The onboarding replay sheet closed, by whichever route - run to the end, the
+        /// close button, or a swipe down.
+        ///
+        /// It exists because the replay is the one place after launch where Apple's own
+        /// permission sheets can appear. Health's Connect button requests authorization
+        /// in-process whenever Pixfin has never asked, which is exactly the state of
+        /// someone who swiped past that page on their first run, and the notifications
+        /// prompt does the same. Both sheets are presented over the app, so a grant made
+        /// in one never takes the scene to the background - and a return from the
+        /// background is the only other moment anything re-reads permission state. So
+        /// before this, a grant made here left the step observer unarmed, the tank's
+        /// connect prompt up and this screen's rows reading the old answer until the app
+        /// was next backgrounded.
+        ///
+        /// For that same person it is also the only route to the Health sheet at all. The
+        /// tank's prompt, Stats and the Health row here all open the Health app, which
+        /// has no Pixfin entry to toggle until the app has asked once.
+        ///
+        /// Reported on every close rather than only on a completed tour with a grant in
+        /// it: the tour can be closed from the notifications page after granting Health,
+        /// and a re-read that finds nothing new costs one read and changes nothing.
+        case onboardingReplayClosed
     }
 
     @Dependency(\.subscriptionService)  var subscriptionService
@@ -239,6 +269,18 @@ public struct SettingsFeature {
     @Dependency(\.notificationsService) var notificationsService
     @Dependency(\.openURL)              var openURL
     @Dependency(\.sharingService)       var sharingService
+
+    /// What a closed onboarding replay owes, whichever route closed it.
+    ///
+    /// Concatenated, so the screen is announced before the parent hears of the close: the
+    /// re-probe that follows can report a changed permission, and that event should be
+    /// stamped `settings`, which is what is on screen, rather than `onboarding`.
+    private static func onboardingReplayClosed() -> Effect<Action> {
+        .concatenate(
+            .send(.screenReappeared),
+            .send(.delegate(.onboardingReplayClosed))
+        )
+    }
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -478,8 +520,13 @@ public struct SettingsFeature {
 
             // The interactive swipe: `ifLet` has already nil'd the presentation, so there is
             // nothing to clear - only the announcement is owed.
-            case .paywall(.dismiss), .onboarding(.dismiss), .feedback(.dismiss):
+            case .paywall(.dismiss), .feedback(.dismiss):
                 return .send(.screenReappeared)
+
+            // The replay's own swipe owes the announcement too, and the parent its close as
+            // well: a permission granted inside the tour is just as live however the sheet went.
+            case .onboarding(.dismiss):
+                return Self.onboardingReplayClosed()
 
             case .screenReappeared, .tabReappeared:
                 return .none
@@ -489,10 +536,10 @@ public struct SettingsFeature {
 
             case .onboarding(.presented(.delegate(.completed))),
                  .onboarding(.presented(.delegate(.dismissed))):
-                // Completed or closed early — either way the replay sheet is done. (Replay never
+                // Completed or closed early - either way the replay sheet is done. (Replay never
                 // flips `hasSeenOnboarding`; that's RootFeature's first-launch concern.)
                 state.onboarding = nil
-                return .send(.screenReappeared)
+                return Self.onboardingReplayClosed()
 
             case .onboarding:
                 return .none
@@ -502,6 +549,9 @@ public struct SettingsFeature {
                 return .send(.screenReappeared)
 
             case .feedback:
+                return .none
+
+            case .delegate:
                 return .none
             }
         }
@@ -531,12 +581,21 @@ public struct SettingsFeature {
                 ))]
 
             case .subscriptionRowTapped:
-                // Mirror the reducer's lifetime guard — the row is
+                // Mirror the reducer's lifetime guard - the row is
                 // non-interactive in that state, so the tap shouldn't
                 // exist in analytics either. Keeps the `subscription_tapped`
                 // funnel honest (taps that don't lead anywhere don't count).
                 if case .lifetime = state.entitlement.status { return [] }
-                return [.track(.init(id: .settingsSubscriptionTapped))]
+                // `is_premium` because this one row is two doors. A free user's tap opens
+                // the paywall; a subscriber's or trialist's opens Apple's manage sheet,
+                // which records nothing of its own. That second half is the only
+                // cancel-intent signal the app has, and a bare event could not separate it
+                // from the paywall traffic. With lifetime excluded above, the Bool maps onto
+                // the two destinations exactly: `isPremium` is true for a trial as well.
+                return [.track(.init(
+                    id: .settingsSubscriptionTapped,
+                    properties: [.isPremium: .bool(state.entitlement.isPremium)]
+                ))]
 
             case .restoreTapped:
                 guard !state.isRestoring else { return [] }

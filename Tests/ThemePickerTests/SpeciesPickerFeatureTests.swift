@@ -59,6 +59,7 @@ struct SpeciesPickerFeatureTests {
                     // holds several journeys and no tank id exists yet to join
                     // these events to `tank_created`.
                     .journeyId: .string(Self.freshwaterJourney.id),
+                    .isPremium: .bool(false),
                 ]
             )),
         ])
@@ -121,6 +122,7 @@ struct SpeciesPickerFeatureTests {
                 properties: [
                     .speciesId: .string("goldfish"),
                     .journeyId: .string(Self.freshwaterJourney.id),
+                    .isPremium: .bool(false),
                 ]
             )),
         ])
@@ -156,6 +158,7 @@ struct SpeciesPickerFeatureTests {
                 properties: [
                     .speciesId: .string("betta"),
                     .journeyId: .string(Self.freshwaterJourney.id),
+                    .isPremium: .bool(false),
                 ]
             )),
         ])
@@ -190,6 +193,44 @@ struct SpeciesPickerFeatureTests {
                 properties: [
                     .speciesId: .string("goldfish"),
                     .journeyId: .string(Self.freshwaterJourney.id),
+                    .isPremium: .bool(false),
+                ]
+            )),
+        ])
+    }
+
+    /// Nothing on this step is locked, so the tier is carried purely for the funnel - which
+    /// makes it the step most likely to end up reporting a constant. A subscriber's continue
+    /// has to read `true` for the property to be worth anything.
+    @Test("a subscriber's continue reports is_premium=true, read off the shared entitlement")
+    func continueTappedBySubscriberReportsPremium() async {
+        let recorder = RecordingAnalyticsProvider()
+        let goldfish = Self.freshwaterSpecies[0]
+        var initial = SpeciesPickerFeature.State(
+            theme: .freshwater,
+            journey: Self.freshwaterJourney
+        )
+        initial.selectedSpecies = goldfish
+        initial.$entitlement.withLock { $0 = .lifetime }
+        let store = TestStore(initialState: initial) {
+            SpeciesPickerFeature()
+        } withDependencies: {
+            $0.speciesRepository = UnimplementedSpeciesRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped)
+        await store.receive(\.delegate.speciesSelected)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerSpeciesContinued,
+                properties: [
+                    .speciesId: .string("goldfish"),
+                    .journeyId: .string(Self.freshwaterJourney.id),
+                    .isPremium: .bool(true),
                 ]
             )),
         ])

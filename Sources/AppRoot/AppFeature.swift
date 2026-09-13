@@ -230,6 +230,21 @@ public struct AppFeature {
         return .send(.whatsNewAutoPresented(from: openedFrom))
     }
 
+    /// Asks every reader of permission state to read it again: HealthSync re-probes steps
+    /// access, which re-arms the step observer and, through `healthAccessChanged`, updates the
+    /// tank's connect prompt; Settings re-reads its three rows, which cover water-write and
+    /// notifications as well.
+    ///
+    /// Nothing in the system reports a permission changing under a running process, so this
+    /// is sent from the two moments one can: a return from the background, and the onboarding
+    /// replay closing. One helper for both, so the two can never re-read different things.
+    private static func reprobePermissions() -> Effect<Action> {
+        .merge(
+            .send(.healthSync(.refreshAccess)),
+            .send(.settings(.refreshStatus))
+        )
+    }
+
     public var body: some ReducerOf<Self> {
         BindingReducer()
         Scope(\.tank, action: \.tank, TankNavigationStackFeature.init)
@@ -318,13 +333,12 @@ public struct AppFeature {
                     state.backgroundedSinceActive = false
                     state.hasBeenActive = true
 
-                    // Coming back from the Health app (or iOS Settings) is the only way
-                    // a permission changes while the process is alive, and nothing in
-                    // the system tells the app when it happens - so the return is the
-                    // moment to ask again. HealthSync re-probes steps access, which
-                    // re-arms the step observer and, through `healthAccessChanged`,
-                    // takes down the tank's connect prompt; Settings re-reads its three
-                    // status rows, which cover water-write and notifications as well.
+                    // Coming back from the Health app (or iOS Settings) is how a
+                    // permission changes while the process is alive, bar one - the
+                    // onboarding replay, which asks in-app and is handled on its own
+                    // below - and nothing in the system tells the app when it happens,
+                    // so the return is the moment to ask again. `reprobePermissions`
+                    // says what gets re-read.
                     //
                     // The first open of a process launched in the background is a
                     // return too, and the one that needs it most: its launch probe ran
@@ -333,12 +347,7 @@ public struct AppFeature {
                     // so its own inactive → active hop does not double the launch probe.
                     // A presented Stats sheet is the tank's to refresh, off its own
                     // foreground signal.
-                    let reprobe: Effect<Action> = returned
-                        ? .merge(
-                            .send(.healthSync(.refreshAccess)),
-                            .send(.settings(.refreshStatus))
-                        )
-                        : .none
+                    let reprobe: Effect<Action> = returned ? Self.reprobePermissions() : .none
                     guard isFirstActivation else { return reprobe }
 
                     // Once per process, now that someone is looking. Sequenced ahead of
@@ -571,6 +580,18 @@ public struct AppFeature {
             case .healthSync(.delegate(.stepsUpdated)):
                 return .send(.tank(.tank(.progression(.stepsChanged))))
 
+            // Settings → HealthSync + Settings: the onboarding replay closed.
+            //
+            // The replay is the one place after launch that can put Apple's own permission
+            // sheets up, and it presents them over the app - so a grant made there never
+            // produces the return from the background that re-probes in `scenePhaseChanged`.
+            // Without this, someone who swiped past the Health page on their first run and
+            // connected it through the replay kept an unarmed step observer, a connect prompt
+            // on the tank and "Not connected" in Settings until the app next left the
+            // foreground. Same re-read as the return, from the other moment it is owed.
+            case .settings(.delegate(.onboardingReplayClosed)):
+                return Self.reprobePermissions()
+
             // HealthSync owns the steps-read probe; the two surfaces that have
             // something to say about it are fed from here rather than probing
             // again, so they cannot disagree with the observer or each other.
@@ -579,10 +600,15 @@ public struct AppFeature {
             // AND-gated on the steps bar, so with no access a tank can never
             // finish, and a bar pinned at 0 looks exactly like a tank whose owner
             // hasn't walked yet. Without the prompt that is silent and permanent.
+            //
+            // The tank's push returns an effect, and it is run rather than dropped: it is the
+            // connect prompt's impression when this answer is what puts the prompt in front of
+            // someone, which nothing else can report - the tank's own view event went out
+            // before the probe landed.
             case let .healthSync(.delegate(.healthAccessChanged(canReadSteps))):
-                state.tank.tank.reduce(canReadSteps: canReadSteps)
                 state.settings.reduce(stepsAccessible: canReadSteps)
-                return .none
+                return state.tank.tank.reduce(canReadSteps: canReadSteps)
+                    .map { .tank(.tank($0)) }
 
             default:
                 return .none

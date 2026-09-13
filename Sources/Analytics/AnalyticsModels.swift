@@ -208,6 +208,11 @@ public enum AnalyticsEventId: String, Sendable {
 
     // MARK: Settings
     case settingsViewed                    = "settings_viewed"
+    /// The Pixfin Premium card in Settings. Carries `is_premium`, because the one row
+    /// opens two different things: the guided paywall for a free user, and Apple's
+    /// manage-subscription sheet for a subscriber or trialist, which reports nothing of
+    /// its own. The second half is the app's only cancel-intent signal. A lifetime owner's
+    /// card is read-only, so their tap is not recorded at all.
     case settingsSubscriptionTapped        = "settings_subscription_tapped"
     case settingsRestoreTapped             = "settings_restore_tapped"
     case settingsRestoreSucceeded          = "settings_restore_succeeded"
@@ -332,7 +337,9 @@ public enum AnalyticsEventId: String, Sendable {
     case morphUpsellTapped                 = "morph_upsell_tapped"
     /// A tank actually carries a morph. Fires at creation when one was picked
     /// in the new-tank flow, and again on a mid-tank apply, so its
-    /// `entry_point` is what separates the two surfaces' conversion.
+    /// `morph_entry_point` is what separates the surfaces' conversion. Not
+    /// `entry_point`, which is the paywall's property - a query written from an
+    /// earlier version of this note would have read that one and found nothing.
     ///
     /// **`is_premium` says whether the morph was paid for.** A free user reaches
     /// this through a $0.99 purchase, a spent credit, or by putting back a morph
@@ -351,7 +358,14 @@ public enum AnalyticsEventId: String, Sendable {
 
     // MARK: Tank
     case tankViewed                        = "tank_viewed"
+    /// The empty tank's "Create your first tank". With `tank_start_new_tapped`, one of the
+    /// two doors into the new-tank flow, and like every step of that flow it carries
+    /// `is_premium`: its denominator is `tank_viewed`, which splits by tier, and the flow's
+    /// own first event cannot stand in for it, since both doors lead there.
     case tankCreateFirstTapped             = "tank_create_first_tapped"
+    /// The completed tank's "Start a new tank" - the other door into the new-tank flow,
+    /// carrying `is_premium` for the same reason. The one where a bare count merged the most:
+    /// both tiers finish tanks and come through it.
     case tankStartNewTapped                = "tank_start_new_tapped"
     /// The Water quick-stat pill was tapped, opening the water-log sheet.
     ///
@@ -388,6 +402,14 @@ public enum AnalyticsEventId: String, Sendable {
     /// as `tankPillDaysTapped` only pushed the misnomer one layer up, onto every reader
     /// and every test. Same split the `daysPill` accessibility id keeps, and the same
     /// one the snowflake moray's `glass-eel` / `elver` stage ids keep.
+    ///
+    /// **Carries `is_premium`, and it is the Stats screen's visit count.** `$screen: stats`
+    /// and `stats_viewed` fire again every time a locked card's paywall closes back over the
+    /// screen - six times in one visit on a device log - so this tap is the only event that
+    /// fires once per visit. It shipped bare, which left the visit count with a merged
+    /// numerator against `tank_viewed`'s split denominator. The tier rather than anything the
+    /// pill shows, because the pill shows nothing, and the tier is what decides whether the
+    /// screen it opens is one free card over five locks or six live ones.
     case tankPillStatsTapped               = "tank_pill_days_tapped"
     /// The Reminders pill on the active tank was tapped.
     ///
@@ -403,18 +425,33 @@ public enum AnalyticsEventId: String, Sendable {
     /// pill was built to answer is specifically whether it reaches the users with NO
     /// reminders set.
     case tankPillRemindersTapped           = "tank_pill_reminders_tapped"
-    /// The connect-Health prompt under the steps bar was tapped.
-    ///
-    /// Its denominator is `health_sync_authorization_changed { granted: false }`,
-    /// NOT `tank_viewed`. An earlier note here claimed `tank_viewed` implied the
-    /// prompt's visibility; it does not, and could not. The prompt shows when
-    /// steps are unreadable on an active tank, and that answer arrives from an
-    /// async HealthKit probe that resolves *after* the tank view loads -
-    /// measured across every session in production, `tank_viewed` led the probe
-    /// by 4ms to 706ms, every time. A steps-access property on `tank_viewed`
-    /// would therefore report the optimistic pre-probe default in every case,
-    /// which is worse than absent because it looks like an answer.
+    /// The connect-Health prompt under the steps bar was tapped. Its denominator is
+    /// `tank_connect_health_viewed`, and the two carry the same payload so they split the
+    /// same way.
     case tankConnectHealthTapped           = "tank_connect_health_tapped"
+    /// The connect-Health prompt was on a tank screen someone was looking at - the
+    /// impression `tank_connect_health_tapped` is divided by.
+    ///
+    /// Two notes here named other denominators, and both were wrong. `tank_viewed` cannot
+    /// say the prompt was visible: it shows when steps are unreadable on an active tank,
+    /// and that answer comes from an async HealthKit probe that resolves *after* the tank
+    /// view loads - in production `tank_viewed` led the probe by 4ms to 706ms, every time -
+    /// so a property on it would only ever report the optimistic pre-probe default.
+    /// `health_sync_authorization_changed { granted: false }` replaced it and could not say
+    /// so either: it fires once per process whether or not a tank exists, while the prompt
+    /// needs an active one. A device log showed the gap - the only `granted: false` of a
+    /// session fired on the empty tank, under the onboarding paywall, and when a tank was
+    /// created later in that session the prompt went up with nothing to record it.
+    ///
+    /// So the prompt reports itself, on the same appearances `tank_viewed` counts. Beside
+    /// that event whenever a report of the tank finds the prompt drawn - a new tank, a tab
+    /// switch, a sheet closing, a pop, an owed launch report - and from the access answer's
+    /// own arrival when that answer is what puts it on a screen already in front of
+    /// someone. A return to the foreground is not an appearance, exactly as it is not one
+    /// for `tank_viewed`, so a trip to the Health app and back adds nothing.
+    ///
+    /// Carries `tank_id`, `tank_ordinal` and `water_segment`, like the tap.
+    case tankConnectHealthViewed           = "tank_connect_health_viewed"
     // Paired with `settingsSoundToggled` rather than named after the pill it
     // sits in: the same preference is flipped from two places, and the useful
     // read is on/off rate across both, with the id naming which surface did it.
@@ -460,7 +497,8 @@ public enum AnalyticsEventId: String, Sendable {
     case galleryLockedBiomeTapped          = "gallery_locked_biome_tapped"
     /// The free-cap banner on the gallery header.
     case galleryCapBannerTapped            = "gallery_cap_banner_tapped"
-    /// The per-species roster, opened when one species has several creatures.
+    /// The per-species roster, opened from any collected species cell - a species
+    /// raised once included, which used to skip straight to the creature's entry.
     case gallerySpeciesRosterViewed        = "gallery_species_roster_viewed"
     case galleryEntryViewed                = "gallery_entry_viewed"
 
@@ -509,6 +547,40 @@ public enum AnalyticsEventId: String, Sendable {
     case statsViewed                       = "stats_viewed"
     case statsShareTapped                  = "stats_share_tapped"
     case statsUnlockTapped                 = "stats_unlock_tapped"
+    /// A "Connect Apple Health" button on a Stats card, which opens the Health app. Its
+    /// denominator is `stats_connect_health_viewed`, and the two carry the same payload so
+    /// they split the same way.
+    ///
+    /// Counted per tap, where the impression counts once per visit, so a second trip to the
+    /// Health app in one visit counts again: taps over impressions is taps per prompted visit.
+    ///
+    /// The action behind it existed from the start, with a note that it was there "so the
+    /// future analytics event has a place to land", and nothing ever landed: of the three
+    /// surfaces that send someone to the Health app - this one, the tank's prompt and the
+    /// Settings row - it was the only one that recorded neither a tap nor an impression.
+    case statsConnectHealthTapped          = "stats_connect_health_tapped"
+    /// The Stats screen showed the connect-Health prompt - the Stats counterpart of
+    /// `tank_connect_health_viewed`, and for the same reason: `stats_viewed` cannot say the
+    /// prompt was up, because the screen reports itself from its load and the steps check that
+    /// decides whether the prompt is drawn comes back after that.
+    ///
+    /// **Once per presentation of the sheet, not once per appearance**, which is where it
+    /// parts from the tank's. Each locked card's Unlock opens the paywall over this screen and
+    /// each close reveals it again, so counting appearances made one visit worth as many
+    /// impressions as paywalls it closed - a device log recorded six for a single visit - and
+    /// put that inflation on the free users working through the locks. The tank's impression
+    /// can afford appearances because `tank_id` dedupes them; nothing here could.
+    ///
+    /// So it fires the first time the prompt is in front of someone during a presentation:
+    /// when the steps check (or a failed steps read) puts it up on a screen no paywall is
+    /// covering, or on that paywall's close if it went up behind one. Nothing after that
+    /// counts, a return from the Health app with steps still off included.
+    ///
+    /// One impression however many cards draw the prompt, and `is_premium` says which count
+    /// that was: one card for a free user, whose premium cards are locked, and up to five for
+    /// a subscriber. Subscribing from one of those paywalls does not count it again, so that
+    /// visit keeps the tier its impression was counted with.
+    case statsConnectHealthViewed          = "stats_connect_health_viewed"
 
     // MARK: Notifications
     /// A notification was TAPPED. `tank_completion_push_scheduled` says a push
@@ -596,11 +668,14 @@ public enum AnalyticsParameterId: String, Sendable {
     case theme                 = "theme"
     case speciesId             = "species_id"
     case journeyId             = "journey_id"
-    /// Which surface presented the paywall. The paywall is reachable from eight
-    /// places - seven taps on something locked, and the one placement the app
-    /// opens itself when a creature is named - so without this the conversion
-    /// funnel can't be attributed to the trigger, the one thing that says where
-    /// the CTAs should live.
+    /// Which surface presented the paywall - one of the thirteen `PaywallEntryPoint`
+    /// cases. Seven are a tap on something gated (a locked theme, journey, biome,
+    /// encyclopedia section or Stats card, and the free cap's two surfaces), two are
+    /// the crown pill, gated by nothing at all, one is the Settings premium card, one
+    /// is the colour-morph sheet's upsell line, and two are placements the app opens
+    /// itself: after onboarding completes, and at certain tank completions. Naming a
+    /// creature never opens it. Without this the conversion funnel can't be attributed
+    /// to the trigger, the one thing that says where the CTAs should live.
     case entryPoint            = "entry_point"
     /// Correlation key stitching one tank's whole life together — created →
     /// logged → advanced → completed → archived → shared. `tank_ordinal` is

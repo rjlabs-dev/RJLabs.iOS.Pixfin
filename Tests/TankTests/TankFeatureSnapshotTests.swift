@@ -604,7 +604,8 @@ extension TankFeatureSnapshotTests {
             entitlement: Shared(value: entitlement)
         )
         state.reduceMotion = reduceMotion
-        state.reduce(canReadSteps: canReadSteps)
+        // The returned effect is the prompt's impression; a snapshot has no store to run it.
+        _ = state.reduce(canReadSteps: canReadSteps)
         state.morphOffers = morphOffers
         state.waterPraise = waterPraise
         // Deliberately in the PAST relative to the real clock a baseline is

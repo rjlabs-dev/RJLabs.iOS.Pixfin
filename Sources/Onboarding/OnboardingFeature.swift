@@ -46,9 +46,11 @@ public struct OnboardingFeature {
         /// people who never saw Apple's sheet, and `onboarding_completed
         /// { healthKitGranted: false }` indistinguishable from a decline.
         ///
-        /// Inferring it from event ordering instead is NOT safe and was tried: the analytics
-        /// reducer's ordering guarantee holds within one action, not across two, so a
-        /// genuine skip can land after the arrival it caused.
+        /// Inferring it from event ordering instead was tried, back when the analytics
+        /// reducer's ordering held only within one action and a genuine skip could land
+        /// after the arrival it caused. Ordering now holds across actions, but this flag is
+        /// still the reliable signal: the inference needs every exit event known by name
+        /// and delivered, and the flag needs neither (see `continueTapped`'s analytics).
         ///
         /// Set by `setStep` and cleared by the arrival that reads it, so it describes the
         /// change currently being reported and nothing else.
@@ -492,10 +494,15 @@ public struct OnboardingFeature {
                 // to matter. It did, and the rate was the thing that could not be measured
                 // without it.
                 //
-                // Do NOT try to recover it from event ordering instead. That inference is
-                // unsafe and was tried: the ordering guarantee in `AnalyticsReducer` holds
-                // within one action and not across two, so a genuine skip can land after the
-                // arrival it caused - which is exactly what a device log recorded.
+                // Do NOT try to recover it from event ordering instead. The inference was tried
+                // while ordering held only within one action, and a device log caught a
+                // genuine skip landing after the arrival it caused. `AnalyticsReducer` now
+                // guarantees order across actions as well, so that failure is gone - but the
+                // property still beats the inference. Reading a swipe off the stream needs a
+                // per-device sequence query that knows every exit event by name, so an exit
+                // event added later silently breaks it, and one lost in delivery turns a
+                // deliberate exit into a false swipe. A property on the arrival is a plain
+                // filter, and neither can happen to it.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
                 case .notifications: return [Self.event(.onboardingNotificationsContinued, state: state)]

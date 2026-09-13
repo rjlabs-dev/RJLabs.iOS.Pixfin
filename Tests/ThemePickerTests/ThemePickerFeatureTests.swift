@@ -290,7 +290,40 @@ struct ThemePickerFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .themePickerContinued,
-                properties: [.theme: .string("freshwater")]
+                properties: [
+                    .theme:     .string("freshwater"),
+                    // Freshwater is picked from both tiers, so the theme cannot say
+                    // which funnel this exit belongs to - the tier has to.
+                    .isPremium: .bool(false),
+                ]
+            )),
+        ])
+    }
+
+    @Test("continueTapped by a subscriber reports is_premium=true on the same Freshwater exit")
+    func continueTappedBySubscriberReportsPremium() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = ThemePickerFeature.State()
+        initial.selectedTheme = .freshwater
+        initial.$entitlement.withLock { $0 = .lifetime }
+        let store = TestStore(initialState: initial) {
+            ThemePickerFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped)
+        await store.receive(\.delegate.themeSelected, .freshwater)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerContinued,
+                properties: [
+                    .theme:     .string("freshwater"),
+                    .isPremium: .bool(true),
+                ]
             )),
         ])
     }

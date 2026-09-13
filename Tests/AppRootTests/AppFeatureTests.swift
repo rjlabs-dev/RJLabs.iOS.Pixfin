@@ -587,6 +587,65 @@ struct AppFeatureTests {
         ])
     }
 
+    /// The connect prompt's payload for the seeded tank: 6 logs of tank #1's 15 is segment 2.
+    private static var seededPromptPayload: [AnalyticsParameterId: AnalyticsValue] {
+        [
+            .tankId:       .string(seededTankID.uuidString),
+            .tankOrdinal:  .int(1),
+            .waterSegment: .int(2),
+        ]
+    }
+
+    /// The launch case the old denominator stood in for. The tank reports itself before the
+    /// probe lands, so that report can never show the prompt; the answer's own arrival is the
+    /// moment the prompt goes up in front of someone, and it has to count itself.
+    @Test("an access answer that puts the connect prompt on a tank someone is looking at reports the prompt's impression")
+    func accessAnswerOnVisibleTankReportsThePrompt() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            Self.seedActiveTank(&state)
+            // The tank tab on screen in the foreground, as it is when the launch probe lands.
+            state.tank.tank.isSceneVisible = true
+        })
+
+        await store.send(.healthSync(.delegate(.healthAccessChanged(false))))
+        await store.receive(\.tank.tank.stepsConnectPromptAppeared)
+        await store.finish()
+
+        #expect(await recorder.commands == [
+            .track(.init(id: .healthSyncAuthorizationChanged, properties: [.granted: .bool(false)])),
+            .track(.init(id: .tankConnectHealthViewed, properties: Self.seededPromptPayload)),
+        ])
+    }
+
+    /// The same answer landing while another tab is on screen shows the prompt to nobody, so
+    /// it counts nothing - and the report of the tank that follows, when the user comes back
+    /// to it, is what counts the prompt instead. Once, not twice.
+    @Test("an access answer while the tank is out of sight counts nothing until the tank is reported again")
+    func accessAnswerOutOfSightWaitsForTheTankReport() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            Self.seedActiveTank(&state)
+            state.tank.tank.isSceneVisible = false
+        })
+
+        await store.send(.healthSync(.delegate(.healthAccessChanged(false))))
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .healthSyncAuthorizationChanged, properties: [.granted: .bool(false)])),
+        ])
+
+        await store.send(.tabAppeared(.tank))
+        await store.finish()
+        let commands = await recorder.commands
+        let trackedIDs = commands.compactMap { command -> AnalyticsEventId? in
+            guard case let .track(event) = command else { return nil }
+            return event.id
+        }
+        #expect(trackedIDs == [.healthSyncAuthorizationChanged, .tankViewed, .tankConnectHealthViewed])
+        #expect(commands.last == .track(.init(id: .tankConnectHealthViewed, properties: Self.seededPromptPayload)))
+    }
+
     // MARK: - Scene phase → permission re-probe
 
     /// The reported bug: the user taps the tank's connect prompt, turns Steps on in
@@ -600,7 +659,7 @@ struct AppFeatureTests {
         let store = Self.makeStore(recorder: recorder, configure: { state in
             // The state the prompt is shown in.
             state.tank.tank.$currentTank.withLock { $0 = nil }
-            state.tank.tank.reduce(canReadSteps: false)
+            _ = state.tank.tank.reduce(canReadSteps: false)
             state.settings.reduce(stepsAccessible: false)
             // Already on screen, so this trip is a return rather than a first activation.
             state.hasBeenActive = true
@@ -722,6 +781,44 @@ struct AppFeatureTests {
 
         await store.finish()
         #expect(widgets.queries.value == 1)
+    }
+
+    /// The other moment a permission changes under a running process, and the one the scene
+    /// phase cannot see. The replay's Connect button asks in-app whenever Pixfin has never
+    /// asked - the state of someone who swiped past the Health page on their first run - and
+    /// Apple's sheet is presented over the app, so granting in it involves no trip to the
+    /// background and no return to re-probe on. Before this, that person came back to Settings
+    /// reading "Not connected", a tank still asking them to connect Health, and an unarmed step
+    /// observer, until the app next left the foreground.
+    @Test("closing the onboarding replay re-probes Health access and refreshes the Settings rows")
+    func onboardingReplayCloseReprobesAccess() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            // What the app believed before the replay: no step access.
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            _ = state.tank.tank.reduce(canReadSteps: false)
+            state.settings.reduce(stepsAccessible: false)
+        }, dependencies: {
+            // What Health answers once Steps was granted inside the tour.
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000, waterAuthorized: true)
+            $0.notificationsService = StubNotificationsService(authorized: true)
+        })
+
+        await store.send(.settings(.delegate(.onboardingReplayClosed)))
+        await store.receive(\.healthSync.refreshAccess)
+        await store.receive(\.settings.refreshStatus)
+        await store.finish()
+        // Same drain as the foreground case: the probes' answers arrive behind them, and a
+        // non-exhaustive store leaves `store.state` on the pre-probe snapshot until skipped.
+        await store.skipReceivedActions()
+
+        #expect(store.state.tank.tank.canReadSteps == true)
+        #expect(store.state.settings.stepsAccessible == true)
+        #expect(store.state.settings.waterWriteAuthorized == true)
+        #expect(store.state.settings.notificationsAuthorized == true)
+        #expect(await recorder.commands == [
+            .track(.init(id: .healthSyncAuthorizationChanged, properties: [.granted: .bool(true)])),
+        ])
     }
 
     // MARK: - CloudSync → Tank progression (reinstall stage-restore)

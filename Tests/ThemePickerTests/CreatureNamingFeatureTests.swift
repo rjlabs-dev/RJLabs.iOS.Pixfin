@@ -111,6 +111,7 @@ struct CreatureNamingFeatureTests {
                 properties: [
                     .speciesId: .string("goldfish"),
                     .journeyId: .string(Self.journey.id),
+                    .isPremium: .bool(false),
                 ]
             )),
         ])
@@ -271,6 +272,7 @@ struct CreatureNamingFeatureTests {
                     .theme:     .string("freshwater"),
                     .speciesId: .string("goldfish"),
                     .journeyId: .string(Self.journey.id),
+                    .isPremium: .bool(false),
                 ]
             )),
         ])
@@ -582,6 +584,42 @@ struct CreatureNamingFeatureTests {
                     // The flow's terminal step, and the only place the journey
                     // is reportable before a tank exists to carry its id.
                     .journeyId: .string(Self.journey.id),
+                    .isPremium: .bool(false),
+                ]
+            )),
+        ])
+    }
+
+    /// The terminal step of a funnel read per tier, so a subscriber's confirm has to report
+    /// it - a Freshwater goldfish is a tank either tier can start, which is exactly the case
+    /// `theme` cannot tell apart.
+    @Test("a subscriber's confirm reports is_premium=true")
+    func confirmTappedBySubscriberReportsPremium() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            Self.makeState(name: "Goldie", entitlement: .lifetime),
+            recorder: recorder
+        )
+
+        await store.send(.confirmTapped)
+        await store.receive(\.delegate, .confirmed(
+            theme: .freshwater,
+            journey: Self.journey,
+            species: Self.goldfish,
+            name: "Goldie",
+            variantID: nil
+        ))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerConfirmed,
+                properties: [
+                    .theme:     .string("freshwater"),
+                    .speciesId: .string("goldfish"),
+                    .journeyId: .string(Self.journey.id),
+                    .isPremium: .bool(true),
                 ]
             )),
         ])
@@ -610,6 +648,7 @@ struct CreatureNamingFeatureTests {
                     .theme:     .string("freshwater"),
                     .speciesId: .string("goldfish"),
                     .journeyId: .string(Self.journey.id),
+                    .isPremium: .bool(false),
                 ]
             )),
         ])

@@ -479,13 +479,9 @@ extension TankNavigationStackFeature {
     static func revealCommands(_ screen: AnalyticsScreen,
                                tank: TankFeature.State) -> [AnalyticsCommand] {
         guard screen == .tank else { return [.screen(screen)] }
-        return [
-            .screen(screen),
-            .track(.init(
-                id: .tankViewed,
-                properties: TankFeature.tankViewedProperties(state: tank)
-            )),
-        ]
+        // Through the tank's own builder, so a reveal carries the connect prompt's impression
+        // exactly when every other report of the tank does.
+        return [.screen(screen)] + TankFeature.tankViewedCommands(state: tank)
     }
 
     /// The ids left after `id` and everything pushed on top of it are popped.

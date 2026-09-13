@@ -10,12 +10,12 @@ import SwiftUI
 /// Weekly stats — rolling-7-day daily steps + daily water-log counts shown
 /// as two stacked bar charts inside a single card, each with its own 7-day
 /// average. Presented as a sheet
-/// from the Home tab's "Days active" pill. Single entry point; the share
+/// from the Home tab's Stats pill. Single entry point; the share
 /// button renders a weekly-summary card through `SharingService`.
 ///
 /// Steps half: gated on readable steps. A probe that reads no steps, or a
 /// thrown read, falls back to a "Connect Apple Health" prompt that
-/// deep-links to Settings - except when the read could not open Health's
+/// opens the Health app - except when the read could not open Health's
 /// store at all, which waits for the next return rather than prompting.
 /// Water half: always renders from `HydrationRepository.dailyCounts(from:to:)`
 /// regardless of HealthKit state.
@@ -83,6 +83,18 @@ public struct StatsFeature {
         var isLoadingStepsWater: Bool
         /// The subscription paywall, presented from a locked card's Unlock CTA.
         @Presents var paywall: PaywallFeature.State?
+        /// Whether this presentation of the sheet has counted the connect prompt's impression.
+        ///
+        /// Once per presentation rather than once per appearance, because of the locked cards.
+        /// Each Unlock opens the paywall over this screen and each close reveals the screen
+        /// again, so counting appearances made one visit worth as many impressions as paywalls
+        /// it closed - a device log recorded six for a single visit - and put that inflation on
+        /// the free users working through the locks rather than spreading it evenly. The tank's
+        /// prompt can count appearances because `tank_id` dedupes them; nothing on this screen
+        /// could.
+        ///
+        /// Never reset: the tank builds a fresh `State` for every presentation.
+        var connectPromptReported: Bool
 
         public init() {
             // Seed with Date() — the reducer recomputes from
@@ -117,6 +129,7 @@ public struct StatsFeature {
             self.isLoadingPersonalBestsWater = false
             self.stepsWaterComparison = .empty
             self.isLoadingStepsWater = false
+            self.connectPromptReported = false
         }
     }
 
@@ -141,6 +154,24 @@ public struct StatsFeature {
         /// an `unknown` screen already has a probe on its way, and an `unavailable`
         /// one has nothing coming until something asks again.
         case unavailable
+
+        /// What an answer about steps access draws on this screen.
+        ///
+        /// The one statement of which answers become the Connect prompt, shared by the two
+        /// places an answer lands: the steps check, and a failed steps read. Two copies of the
+        /// mapping could disagree about exactly the answers the prompt's impression is counted
+        /// on.
+        ///
+        /// A failed steps read comes through `StepsReadAccess(readFailure:)`, which classifies
+        /// the throw the way a probe answers: a locked store is `unknown`, anything else
+        /// `notReadable`.
+        init(answer: StepsReadAccess) {
+            switch answer {
+            case .readable:    self = .granted
+            case .notReadable: self = .denied
+            case .unknown:     self = .unavailable
+            }
+        }
     }
 
     // MARK: Action
@@ -177,6 +208,11 @@ public struct StatsFeature {
         case closeTapped
         case shareTapped
         case connectAppleHealthTapped
+        /// The connect prompt is in front of someone for the first time in this presentation
+        /// of the sheet. Analytics only, sent by the reducer once it has marked the count, which
+        /// the analytics closure could not do: it runs before the reducer (see
+        /// `State.connectPromptReported`).
+        case connectPromptAppeared
         /// Which premium card's Unlock CTA was tapped. It names the card on
         /// `stats_unlock_tapped` AND becomes the paywall's `lockedStatsCard`, so
         /// the tap and the presentation it opens report the same five tokens out
@@ -223,6 +259,31 @@ public struct StatsFeature {
             id: .statsViewed,
             properties: [.isPremium: .bool(state.entitlement.isPremium)]
         ))
+    }
+
+    /// The connect prompt's impression, when this presentation of the sheet owes one: the prompt
+    /// drawn, no paywall covering it, and nothing counted yet. Returned as its own action for
+    /// the analytics to map, because the count remembers and the analytics closure, which runs
+    /// before the reducer, cannot write down that it counted.
+    ///
+    /// Called from every place the prompt can come into view: the steps check and a failed
+    /// steps read, which put it up, and the reveal after a paywall closes, which is the first
+    /// time a prompt that went up behind that paywall is in front of anyone. Every later reveal
+    /// finds it counted, which is what keeps a visit through five locked cards to one.
+    private static func connectPromptImpression(_ state: inout State) -> Effect<Action> {
+        guard state.stepsAccess == .denied, state.paywall == nil, !state.connectPromptReported else {
+            return .none
+        }
+        state.connectPromptReported = true
+        return .send(.connectPromptAppeared)
+    }
+
+    /// The prompt's tap and its impression share one payload, so the tap rate splits the way
+    /// its denominator does. `is_premium` because the tier decides how many cards draw the
+    /// prompt: a free user's premium cards are locked, so theirs is one card, where a
+    /// subscriber's is up to five.
+    static func connectHealthCommand(_ id: AnalyticsEventId, state: State) -> AnalyticsCommand {
+        .track(.init(id: id, properties: [.isPremium: .bool(state.entitlement.isPremium)]))
     }
 
     public var body: some ReducerOf<Self> {
@@ -321,23 +382,25 @@ public struct StatsFeature {
                 // must reflect steps access specifically: a user can grant
                 // water-write while denying steps-read (independent toggles in
                 // Health), so the write permission can't stand in for it.
+                //
+                // What the answer draws comes from `StepsAccess(answer:)`, the mapping a failed
+                // steps read shares. An answer that puts the prompt up may owe this
+                // presentation's impression of it.
+                state.stepsAccess = StepsAccess(answer: stepsAccess)
                 switch stepsAccess {
                 case .readable:
-                    state.stepsAccess = .granted
                     return .run { [healthKitService, from = state.windowStart, to = state.windowEnd] send in
                         await send(.loadStepsCompleted(Result {
                             try await healthKitService.dailySteps(from: from, to: to)
                         }))
                     }
                 case .notReadable:
-                    state.stepsAccess = .denied
                     state.isLoadingSteps = false
-                    return .none
+                    return Self.connectPromptImpression(&state)
                 case .unknown:
                     // Health's store was locked, so the read answered nothing. The steps
                     // half keeps its loading state rather than the prompt, and the next
                     // return to the foreground reloads it.
-                    state.stepsAccess = .unavailable
                     return .none
                 }
 
@@ -347,20 +410,18 @@ public struct StatsFeature {
                 return .none
 
             case let .loadStepsCompleted(.failure(error)):
-                // A read that failed because the store locked between the probe and
-                // this fetch is the same open question as a locked probe, not a
-                // denial, so it waits the same way.
-                guard StepsReadAccess(readFailure: error) != .unknown else {
-                    state.stepsAccess = .unavailable
-                    return .none
-                }
+                // Classified the way a probe answers, through the same mapping the probe's
+                // own answer takes. A read that failed because the store locked between the
+                // probe and this fetch is the same open question as a locked probe, not a
+                // denial, so it waits the same way, with `isLoadingSteps` still set.
+                state.stepsAccess = StepsAccess(answer: StepsReadAccess(readFailure: error))
+                guard state.stepsAccess == .denied else { return .none }
                 // Silent fallback. A failed read looks like no access from
-                // the user's POV — the Connect prompt is the friendlier
+                // the user's POV - the Connect prompt is the friendlier
                 // surface than an error alert. Water-side failures get the
                 // alert because there's no authorization layer to blame.
                 state.isLoadingSteps = false
-                state.stepsAccess = .denied
-                return .none
+                return Self.connectPromptImpression(&state)
 
             case .loadWaterCompleted(.success(let counts)):
                 state.isLoadingWater = false
@@ -476,9 +537,12 @@ public struct StatsFeature {
                 }
 
             case .connectAppleHealthTapped:
-                // Action exists so the future analytics event has a
-                // place to land; URL-open is handled at the view layer
-                // via @Environment(\.openURL).
+                // State-free: the view opens the Health app via `@Environment(\.openURL)`,
+                // and the analytics closure records the tap as `stats_connect_health_tapped`.
+                return .none
+
+            case .connectPromptAppeared:
+                // Reported, not acted on - `connectPromptImpression` has already marked the count.
                 return .none
 
             case let .unlockTapped(card):
@@ -546,8 +610,11 @@ public struct StatsFeature {
             case .paywall(.dismiss):
                 return .send(.screenReappeared)
 
+            // A reveal can be the first time the connect prompt is in front of anyone - one that
+            // went up while the paywall covered the screen - so it may owe this presentation's
+            // impression. Every reveal after that finds it counted.
             case .screenReappeared:
-                return .none
+                return Self.connectPromptImpression(&state)
 
             case .paywall:
                 return .none
@@ -569,6 +636,16 @@ public struct StatsFeature {
             switch action {
             case .onLoad:
                 return [.screen(.stats), Self.viewedCommand(state: state)]
+
+            // The connect prompt's impression, once per presentation of the sheet (see
+            // `stats_connect_health_viewed`). The reducer decides when, and sends this, because
+            // the count has to remember that it happened.
+            case .connectPromptAppeared:
+                return [Self.connectHealthCommand(.statsConnectHealthViewed, state: state)]
+
+            case .connectAppleHealthTapped:
+                return [Self.connectHealthCommand(.statsConnectHealthTapped, state: state)]
+
             // Tier, because the card is tier-adaptive: a free share is the
             // weekly chart alone, a subscriber's also carries the all-time
             // records section. Without it the two are one undifferentiated
@@ -603,7 +680,9 @@ public struct StatsFeature {
 
             // The track without the screen on the reveal path, and with it on load: the view
             // event has to fire wherever the screen does, or the two stop counting the same
-            // thing. Every other screen with a view event already pairs this way.
+            // thing. Every other screen with a view event already pairs this way. The connect
+            // prompt's impression deliberately does not pair with it: that counts once per
+            // presentation, and the reducer sends it after these when a reveal owes it.
             case .screenReappeared:
                 return [.screen(.stats), Self.viewedCommand(state: state)]
 

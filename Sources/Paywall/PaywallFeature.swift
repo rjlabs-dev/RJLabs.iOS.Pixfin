@@ -39,10 +39,10 @@ public enum PaywallBenefit: String, Sendable, Hashable, CaseIterable {
 /// attached to every step of the conversion funnel, so "which surface converts"
 /// — the question that decides where the CTAs belong — is answerable.
 ///
-/// The parameter is deliberately **required**: the paywall is reachable from a
-/// dozen places, and a default would let a thirteenth silently report itself as
-/// one of the others. Add a case when you add an entry point; a compile error at
-/// the new call site is the whole point.
+/// The parameter is deliberately **required**: the paywall is reachable from
+/// thirteen places, and a default would let a fourteenth silently report itself
+/// as one of the others. Add a case when you add an entry point; a compile error
+/// at the new call site is the whole point.
 public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// Settings → the "Pixfin Premium" / current-plan row.
     case settingsSubscription = "settings_subscription"
@@ -75,7 +75,8 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// a browsing tap rather than a creation one, and conflating them would
     /// hide which of the two actually converts.
     case galleryLockedBiome   = "gallery_locked_biome"
-    /// Encyclopedia → a locked Tropical Reef / Deep Sea section.
+    /// Encyclopedia → a locked premium biome's section: Amazon River, Tropical Reef,
+    /// Satoyama or Deep Sea.
     case encyclopediaLocked   = "encyclopedia_locked"
     /// Stats → a premium card's `LockedStatCard` Unlock button.
     case statsCard            = "stats_card"
@@ -105,7 +106,10 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
     /// else on the funnel would reveal. Summing the two would hide whichever is
     /// the weaker surface behind the stronger.
     case emptyTankPill        = "empty_tank_pill"
-    /// New-tank flow → the colour-morph sheet's "free with Premium" line.
+    /// The colour-morph sheet's "free with Premium" line, from whichever of its three
+    /// surfaces opened the sheet: the new-tank flow's naming step, the tank's morph
+    /// button, or a variety's encyclopedia entry. `morph_entry_point` rides the funnel
+    /// to say which.
     ///
     /// The one entry point that opens from a *sale* rather than from something
     /// locked: the user is looking at a $0.99 charge and being told the
@@ -209,8 +213,8 @@ public struct PaywallFeature {
     /// event has been built from the state that action found, which is also the
     /// last event this presentation sends.
     ///
-    /// **Two properties, not the five `tank_created` carries, and the cut is the
-    /// point.** `theme` and `species_id` on a paywall event mean the biome and
+    /// **Two properties, not the five that describe the tank on `tank_created`,
+    /// and the cut is the point.** `theme` and `species_id` on a paywall event mean the biome and
     /// the creature that *gated* the user (`State.attribution`), so the tank's
     /// own copies cannot also live here: carrying both put
     /// `theme: tropical-reef` beside `species_id: goldfish` on a single
@@ -335,16 +339,17 @@ public struct PaywallFeature {
         /// Four entry points have one and pass it: `themeLocked` (the tapped
         /// card), `journeyLocked` (its journey's theme), `galleryLockedBiome`
         /// (the tapped cell's biome) and `encyclopediaLocked` (the tapped
-        /// section). The other six are gated by nothing themed - the free
-        /// gallery cap, a stats card, Settings, onboarding, a completed tank,
-        /// the morph sheet - and leave it `nil`, which keeps the property absent
-        /// rather than blank on those events.
+        /// section). The other nine are gated by nothing themed - the free
+        /// gallery cap's two surfaces, a stats card, Settings, onboarding, a
+        /// completed tank, the crown pill's two, the morph sheet - and leave it
+        /// `nil`, which keeps the property absent rather than blank on those
+        /// events.
         ///
         /// **Adding a theme-gated entry point means passing this too.** It is
-        /// defaulted rather than required because six of the ten genuinely have
-        /// no theme and 79 construction sites would otherwise all have to write
-        /// `lockedTheme: nil`; the trade is that the compiler cannot catch an
-        /// eleventh that forgets.
+        /// defaulted rather than required because nine of the thirteen genuinely
+        /// have no theme and 79 construction sites would otherwise all have to
+        /// write `lockedTheme: nil`; the trade is that the compiler cannot catch a
+        /// fourteenth that forgets.
         public let lockedTheme: SpeciesTheme?
         /// The creature that gated this person - the species cell they tapped
         /// in a locked biome, and nothing else. **One** entry point has one:
@@ -399,7 +404,7 @@ public struct PaywallFeature {
         ///
         /// An id rather than the `CreatureVariant`, unlike `lockedSpecies`: `Paywall` links
         /// no catalog, and the sheet has no use for the value beyond naming it. Absent
-        /// rather than blank on the other eleven entry points.
+        /// rather than blank on the other twelve entry points.
         public let upsellVariantID: String?
         /// Which morph sheet's upsell line sent this person, when one did. **One** entry
         /// point has one: `morphOffer`, the same one `upsellVariantID` belongs to.

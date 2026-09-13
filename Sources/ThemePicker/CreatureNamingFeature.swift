@@ -340,6 +340,9 @@ public struct CreatureNamingFeature {
                         properties: [
                             .speciesId: .string(state.species.id),
                             .journeyId: journeyID,
+                            // Tier on both the step's view and its confirm, like every
+                            // other step of the flow, so the terminal rate splits by it.
+                            .isPremium: .bool(state.entitlement.isPremium),
                         ]
                     )),
                 ]
@@ -388,6 +391,10 @@ public struct CreatureNamingFeature {
                     .theme:     .string(state.theme.analyticsName),
                     .speciesId: .string(state.species.id),
                     .journeyId: journeyID,
+                    // Read at the confirm, so someone who subscribed from the morph
+                    // sheet's upsell a moment ago confirms as premium - which is right:
+                    // the subscription is what they start this tank on.
+                    .isPremium: .bool(state.entitlement.isPremium),
                 ]
                 // Absent rather than empty when the creature is canonical - a
                 // blank string reads as its own variant in a breakdown.

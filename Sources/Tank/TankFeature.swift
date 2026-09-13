@@ -408,6 +408,34 @@ public struct TankFeature {
             phase == .active && !canReadSteps
         }
 
+        /// Whether the connect prompt is on a tank screen someone is looking at, which is
+        /// the condition its impression is counted on when an access answer turns it on.
+        ///
+        /// Every clause that declines has a later report of the tank that counts the prompt
+        /// instead, which is what keeps it to one impression per appearance: the app in the
+        /// foreground with no launch report owed (else the first activation's owed report),
+        /// the tank tab on screen (else the switch back to it), and none of the five sheets
+        /// this feature presents over the tank (else that sheet's close). The creature-detail
+        /// sheet belongs to the simulation and its close re-reports nothing, so it does not
+        /// hold the count back.
+        ///
+        /// One order would count twice, and is accepted: a probe landing after the tab has
+        /// appeared but before its load has reported. The load reads the prompt as drawn and
+        /// counts it again. Production has never seen the probe beat the load - `tank_viewed`
+        /// led it by 4ms to 706ms in every session measured - and closing the gap would need
+        /// a loaded flag on this state that every exhaustive load test would have to assert.
+        var isStepsConnectPromptInFront: Bool {
+            showsStepsConnectPrompt
+                && isForeground
+                && isSceneVisible
+                && !launchReportOwed
+                && waterLog == nil
+                && waterReminders == nil
+                && paywall == nil
+                && morphOffer == nil
+                && stats == nil
+        }
+
         /// Whether the day's water allowance is spent, for a tank that has one.
         ///
         /// Three-valued on purpose. `nil` is "there is no allowance to speak
@@ -634,6 +662,11 @@ public struct TankFeature {
         /// records the event; opening the Health app is the view's job via
         /// `@Environment(\.openURL)`, matching how Stats and Settings do it.
         case connectAppleHealthTapped
+        /// A steps-access answer turned the connect prompt on while the tank was in front of
+        /// someone. Analytics only - sent by the effect `State.reduce(canReadSteps:)` returns,
+        /// because the answer arrives as a push from the parent rather than as an action this
+        /// feature's analytics could see.
+        case stepsConnectPromptAppeared
         case shareCompletionTapped
         /// Share the ACTIVE tank as a day-N progress report (the Share pill on
         /// the in-progress screen). Distinct from `shareCompletionTapped`,
@@ -1235,6 +1268,10 @@ extension TankFeature {
             state.presentPaywall(
                 entryPoint: state.phase == .empty ? .emptyTankPill : .tankPill
             )
+            return .none
+
+        case .stepsConnectPromptAppeared:
+            // Reported, not acted on - see the analytics map.
             return .none
 
         case .connectAppleHealthTapped:
@@ -1856,6 +1893,42 @@ extension TankFeature {
         return properties
     }
 
+    /// Every report of the tank screen: `tank_viewed`, followed by the connect prompt's
+    /// impression whenever the prompt is part of what is being reported.
+    ///
+    /// Routed through one place so the prompt's impression follows `tank_viewed` to every
+    /// report site - a sheet closing, a tab switch, a pop, an owed launch report, a new tank -
+    /// and cannot fall behind when a report site is added.
+    /// Before a probe has answered, `canReadSteps` holds its optimistic default and the
+    /// prompt is not drawn, so a report made then carries no impression. That is honest
+    /// rather than stale: the prompt is not on screen yet, and the answer that puts it
+    /// there reports it through `State.reduce(canReadSteps:)`.
+    static func tankViewedCommands(state: State) -> [AnalyticsCommand] {
+        var commands: [AnalyticsCommand] = [
+            .track(.init(id: .tankViewed, properties: tankViewedProperties(state: state))),
+        ]
+        if state.showsStepsConnectPrompt {
+            commands.append(.track(.init(
+                id: .tankConnectHealthViewed,
+                properties: stepsConnectPromptProperties(state: state)
+            )))
+        }
+        return commands
+    }
+
+    /// The connect prompt's payload, shared by its impression and its tap so the two split
+    /// the same way. `water_segment` because the prompt stays up for a tank's whole life, and
+    /// the question worth asking is whether a tap gets likelier as the water bar fills: a full
+    /// water bar beside a steps bar pinned at 0 is a tank that can never finish.
+    static func stepsConnectPromptProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
+        guard let tank = state.currentTank else { return [:] }
+        return [
+            .tankId:       .string(tank.id.uuidString),
+            .tankOrdinal:  .int(tank.tankOrdinal),
+            .waterSegment: .int(state.progression.computedWaterSegment),
+        ]
+    }
+
     static func mapAnalytics(state: State, action: Action) -> [AnalyticsCommand] {
         switch action {
 
@@ -1994,12 +2067,11 @@ extension TankFeature {
             // after this event fires - in production, every single time, by 4ms
             // to 706ms - so the property could only ever report the optimistic
             // pre-probe default. `health_sync_authorization_changed { granted }`
-            // is where the access question is answered.
-            let properties = Self.tankViewedProperties(state: state)
-            return [
-                .screen(.tank),
-                .track(.init(id: .tankViewed, properties: properties)),
-            ]
+            // is where the access question is answered, and the connect prompt it
+            // can put on screen reports itself: beside this event when a report is
+            // made with the prompt already drawn, and from the answer's own arrival
+            // otherwise (`tankViewedCommands`).
+            return [.screen(.tank)] + Self.tankViewedCommands(state: state)
 
         // The launch report a load held back while the app was out of the foreground,
         // delivered by the first activation - so a background relaunch the user then opens
@@ -2018,10 +2090,7 @@ extension TankFeature {
         // either way, so no later return reports it.
         case .foregroundChanged(true):
             guard state.launchReportOwed, state.paywall == nil else { return [] }
-            return [
-                .screen(.tank),
-                .track(.init(id: .tankViewed, properties: Self.tankViewedProperties(state: state))),
-            ]
+            return [.screen(.tank)] + Self.tankViewedCommands(state: state)
 
         case .cloudRestoreCompleted, .tabReappeared:
             // A CloudKit restore seated a tank that did not exist when the tab loaded, so
@@ -2056,13 +2125,24 @@ extension TankFeature {
             // foreground, whose first activation has already settled the owed report, so
             // this costs `tabReappeared` nothing either.
             guard state.paywall == nil, !state.launchReportOwed else { return [] }
-            return [.track(.init(id: .tankViewed, properties: Self.tankViewedProperties(state: state)))]
+            return Self.tankViewedCommands(state: state)
 
+        // The two doors into the new-tank flow, carrying the tier like every step of the flow
+        // behind them. Their denominator is `tank_viewed`, which splits by it, so a bare tap
+        // left the first step of a per-tier funnel with a split denominator and a merged
+        // numerator - and the flow's own first event cannot stand in, since both doors lead
+        // there. Pre-base is the right read: a tap changes nothing about who is tapping.
         case .createFirstTankTapped:
-            return [.track(.init(id: .tankCreateFirstTapped))]
+            return [.track(.init(
+                id: .tankCreateFirstTapped,
+                properties: [.isPremium: .bool(state.entitlement.isPremium)]
+            ))]
 
         case .startNewTankTapped:
-            return [.track(.init(id: .tankStartNewTapped))]
+            return [.track(.init(
+                id: .tankStartNewTapped,
+                properties: [.isPremium: .bool(state.entitlement.isPremium)]
+            ))]
 
         // The two branches below are the only places a water log becomes real,
         // and they emit the same event so the habit has ONE number. The tap
@@ -2158,10 +2238,7 @@ extension TankFeature {
             // its count can't be read against `$screen`, which fires on every one of them.
             // Pre-base state is the right state to read here: closing a sheet changes what
             // is on screen, never what the tank is.
-            return [
-                .screen(.tank),
-                .track(.init(id: .tankViewed, properties: Self.tankViewedProperties(state: state))),
-            ]
+            return [.screen(.tank)] + Self.tankViewedCommands(state: state)
 
         // The paywall's dismissal event, as opposed to its screen. The screen belongs to
         // the navigation stack, which is the only thing that can see which pushed picker a
@@ -2193,8 +2270,18 @@ extension TankFeature {
             guard let waterLog = state.waterLog else { return [] }
             return [WaterLogFeature.dismissedCommand(state: waterLog)]
 
+        // The tier, because this tap is the Stats screen's visit count: `stats_viewed` fires
+        // again every time a locked card's paywall closes back over that screen, so it counts
+        // appearances rather than visits. A bare tap left the visit count merged across tiers
+        // while `tank_viewed`, which it is read against, splits by them. The tier rather than
+        // anything the pill shows, because the pill shows nothing, and the tier decides whether
+        // the screen it opens is one free card over five locks or six live ones. Pre-base is the
+        // right read - a tap changes nothing about who is tapping.
         case .statsPillTapped:
-            return [.track(.init(id: .tankPillStatsTapped))]
+            return [.track(.init(
+                id: .tankPillStatsTapped,
+                properties: [.isPremium: .bool(state.entitlement.isPremium)]
+            ))]
 
         case .remindersPillTapped:
             // The count the pill was showing when it was tapped. Without it the event
@@ -2218,7 +2305,21 @@ extension TankFeature {
             return [WaterRemindersFeature.dismissedCommand(state: reminders)]
 
         case .connectAppleHealthTapped:
-            return [.track(.init(id: .tankConnectHealthTapped))]
+            return [.track(.init(
+                id: .tankConnectHealthTapped,
+                properties: Self.stepsConnectPromptProperties(state: state)
+            ))]
+
+        // The impression the answer's own arrival owes, which `tankViewedCommands` cannot
+        // carry: the answer lands after the tank was reported. Re-checked here because the
+        // send is a hop behind the push that raised it, and a prompt gone by then was never
+        // seen.
+        case .stepsConnectPromptAppeared:
+            guard state.showsStepsConnectPrompt else { return [] }
+            return [.track(.init(
+                id: .tankConnectHealthViewed,
+                properties: Self.stepsConnectPromptProperties(state: state)
+            ))]
 
         case .morphButtonTapped:
             // Re-checks the reducer's own guard so a tap that opens nothing
@@ -2371,16 +2472,24 @@ extension TankFeature {
                 .speciesId:   .string(tank.companionSpecies.id),
                 .journeyId:   .string(tank.journeyID),
                 .tankOrdinal: .int(tank.tankOrdinal),
+                // The tier the tank was started on, closing the new-tank funnel the way
+                // every one of its steps now reports it. Not the tautology it is on a
+                // purchase: a free user starts Freshwater tanks and a subscriber any tank,
+                // so the value genuinely varies - and without it "what share of tank starts
+                // come from free users" had only `theme` to go on, which Freshwater blurs.
+                .isPremium:   .bool(state.entitlement.isPremium),
             ]
             // Absent rather than empty on a canonical creature - a blank string
             // reads as its own variant in a breakdown.
             if let variantID = tank.variantID {
                 createdProperties[.variantId] = .string(variantID)
             }
+            // A new tank started without step access is where the connect prompt first
+            // appears for most people - the probe answered long before, on an empty tank that
+            // could not show it - so this report carries the prompt's impression with it.
             var commands: [AnalyticsCommand] = [
                 .track(.init(id: .tankCreated, properties: createdProperties)),
-                .track(.init(id: .tankViewed, properties: Self.tankViewedProperties(state: state))),
-            ]
+            ] + Self.tankViewedCommands(state: state)
             // The only event that says a tank actually carries a morph.
             // Everything before it in the morph funnel is intent. Whether that
             // morph was paid for is `is_premium`: a free user's was bought with
@@ -2767,8 +2876,17 @@ extension TankFeature.State {
     /// down from `HealthSyncFeature`, which owns the probe. Tank never resolves
     /// it itself - two probes could disagree, and the one the step observer
     /// actually armed on is the one that matters here.
-    public mutating func reduce(canReadSteps: Bool) {
+    ///
+    /// Returns the connect prompt's impression when this answer is what turns the prompt
+    /// on in front of someone - the case no `tank_viewed` can cover, because that event
+    /// fires before the probe lands and so always reads the optimistic default. The parent
+    /// has to run the effect; a caller that only sets up state (a test, a snapshot)
+    /// discards it explicitly.
+    public mutating func reduce(canReadSteps: Bool) -> Effect<TankFeature.Action> {
+        let wasShowing = showsStepsConnectPrompt
         self.canReadSteps = canReadSteps
+        guard !wasShowing, isStepsConnectPromptInFront else { return .none }
+        return .send(.stepsConnectPromptAppeared)
     }
 
     /// Builds and seats a fresh `Tank` into `@Shared(.currentTank)`.

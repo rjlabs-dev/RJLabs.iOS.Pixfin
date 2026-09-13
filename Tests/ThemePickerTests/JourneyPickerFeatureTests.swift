@@ -277,6 +277,7 @@ struct JourneyPickerFeatureTests {
                 properties: [
                     .theme:     .string("freshwater"),
                     .journeyId: .string(drift.id),
+                    .isPremium: .bool(false),
                 ]
             )),
         ])

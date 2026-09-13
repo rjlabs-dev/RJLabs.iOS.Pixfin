@@ -84,9 +84,11 @@ public struct HealthSyncFeature {
         /// app comes straight back to the app, and nothing else re-reads the
         /// answer until the next process launch - so without this the tank's
         /// connect prompt stays up, the step observer stays unarmed, and the tank
-        /// stays unfinishable until the app is killed. Same body as `.start`;
-        /// the result path dedupes the delegate and guards the observer, so it
-        /// is safe to send as often as the scene activates.
+        /// stays unfinishable until the app is killed. Also sent when the
+        /// onboarding replay closes: its Connect button can put Apple's sheet up
+        /// over the app, and a grant made there involves no return at all. Same
+        /// body as `.start`; the result path dedupes the delegate and guards the
+        /// observer, so it is safe to send as often as the scene activates.
         case refreshAccess
         /// Protected data became available - the device was unlocked - while a
         /// probe that found Health's store locked was waiting for it. Same body
@@ -149,14 +151,18 @@ public struct HealthSyncFeature {
 
             case .start, .refreshAccess, .protectedDataBecameAvailable:
                 // Probe Health access on every launch (and again on every return to
-                // the foreground), then arm the step observer.
-                // The permission *request* is NOT made here — onboarding presents
-                // the Health sheet before the app is reachable, so access is always
-                // decided by the time this runs. Resolve the two signals
-                // INDEPENDENTLY — steps-read via a probe read (Apple hides read-auth
-                // status) and water-write via its own status — so denying water
-                // never zeroes steps. A user who declined re-enables in the Health
-                // app (surfaced via Settings → Apple Health), not a launch re-prompt.
+                // the foreground, and when the onboarding replay closes), then arm the
+                // step observer.
+                // The permission *request* is NOT made here - onboarding presents
+                // the Health sheet before the app is reachable, so access is normally
+                // decided by the time this runs. (Not always: the tour is a pager, and
+                // a swipe past the Health page leaves it unasked. The replay in
+                // Settings is where that gets asked, which is why its close re-runs
+                // this.) Resolve the two signals INDEPENDENTLY - steps-read via a
+                // probe read (Apple hides read-auth status) and water-write via its
+                // own status - so denying water never zeroes steps. A user who
+                // declined re-enables in the Health app (surfaced via Settings →
+                // Apple Health), not a launch re-prompt.
                 //
                 // `.refreshAccess` is what turns a grant made during that trip into
                 // a live change: the process is still running, so no launch will

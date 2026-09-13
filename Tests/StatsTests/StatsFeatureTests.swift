@@ -176,7 +176,9 @@ struct StatsFeatureTests {
         await store.receive(\.stepsAuthChecked, .notReadable) {
             $0.stepsAccess = .denied
             $0.isLoadingSteps = false
+            $0.connectPromptReported = true
         }
+        await store.receive(\.connectPromptAppeared)
         await store.receive(\.loadWaterCompleted.success) {
             $0.isLoadingWater = false
             $0.dailyWater = waterCounts
@@ -184,9 +186,13 @@ struct StatsFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
+        // The prompt's impression comes from the answer that puts it up, behind the load's own
+        // report: `stats_viewed` went out while the steps check was still in flight, so it
+        // could never have said the prompt was showing.
         #expect(recorded == [
             .screen(.stats),
             .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
+            .track(.init(id: .statsConnectHealthViewed, properties: [.isPremium: .bool(false)])),
         ])
     }
 
@@ -502,13 +508,18 @@ struct StatsFeatureTests {
         await store.receive(\.loadStepsCompleted.failure) {
             $0.isLoadingSteps = false
             $0.stepsAccess = .denied
+            $0.connectPromptReported = true
         }
+        await store.receive(\.connectPromptAppeared)
 
         await store.finish()
         let recorded = await recorder.commands
+        // The failed read is what puts the prompt up here - the probe had said readable - so
+        // it is the one that counts the impression.
         #expect(recorded == [
             .screen(.stats),
             .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
+            .track(.init(id: .statsConnectHealthViewed, properties: [.isPremium: .bool(false)])),
         ])
     }
 
@@ -676,10 +687,22 @@ struct StatsFeatureTests {
         ])
     }
 
-    @Test("connectAppleHealthTapped: no state change, no effect, no analytics")
-    func connectAppleHealthTappedNoOp() async {
+    // MARK: - Connect-Health prompt
+
+    /// The tap used to record nothing at all, behind a reducer note saying the action existed
+    /// "so the future analytics event has a place to land". The tier rides along because it
+    /// decides how many cards were drawing the prompt the user tapped.
+    @Test(
+        "connectAppleHealthTapped tracks stats_connect_health_tapped with the tier, and changes nothing",
+        arguments: [false, true]
+    )
+    func connectAppleHealthTappedTracks(isPremium: Bool) async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: StatsFeature.State()) {
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = isPremium ? .lifetime : .notSubscribed }
+        // The state the button is drawn in.
+        initial.stepsAccess = .denied
+        let store = TestStore(initialState: initial) {
             StatsFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
@@ -690,8 +713,220 @@ struct StatsFeatureTests {
         await store.send(.connectAppleHealthTapped)
 
         await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
+        #expect(await recorder.commands == [
+            .track(.init(id: .statsConnectHealthTapped, properties: [.isPremium: .bool(isPremium)])),
+        ])
+    }
+
+    /// A reveal - the paywall closing back over the screen - reports `stats_viewed` every time,
+    /// since that has to count what `$screen` counts. The prompt's impression rides along only
+    /// when the prompt is up and this presentation has not counted it yet; the already-counted
+    /// half is the device log's case, where every close counted it again.
+    @Test(
+        "a reveal counts the connect prompt only while it is up and not yet counted in this presentation",
+        arguments: [StatsFeature.StepsAccess.unknown, .granted, .denied, .unavailable], [false, true]
+    )
+    func revealCountsThePromptOncePerPresentation(access: StatsFeature.StepsAccess, alreadyCounted: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        initial.stepsAccess = access
+        initial.connectPromptReported = alreadyCounted
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        // `unavailable` draws as a load in flight, not as the prompt, so it owes nothing either.
+        let owesImpression = access == .denied && !alreadyCounted
+
+        await store.send(.screenReappeared) {
+            if owesImpression { $0.connectPromptReported = true }
+        }
+        if owesImpression {
+            await store.receive(\.connectPromptAppeared)
+        }
+
+        await store.finish()
+        var expected: [AnalyticsCommand] = [
+            .screen(.stats),
+            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
+        ]
+        if owesImpression {
+            expected.append(
+                .track(.init(id: .statsConnectHealthViewed, properties: [.isPremium: .bool(false)]))
+            )
+        }
+        #expect(await recorder.commands == expected)
+    }
+
+    /// The answer that first puts the prompt up counts it, whether it arrives on the first load
+    /// or on the reload after a load that found Health's store locked - and carries the tier,
+    /// which says whether one card was drawing the prompt or up to five.
+    @Test(
+        "the answer that first puts the connect prompt up counts its impression, with the tier",
+        arguments: [StatsFeature.StepsAccess.unknown, .unavailable], [false, true]
+    )
+    func notReadableAnswerCountsThePromptTheFirstTime(access: StatsFeature.StepsAccess, isPremium: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = isPremium ? .lifetime : .notSubscribed }
+        initial.stepsAccess = access
+        // A load or a reload in flight, which is what every one of these answers arrives into.
+        initial.isLoadingSteps = true
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsAuthChecked(.notReadable)) {
+            $0.stepsAccess = .denied
+            $0.isLoadingSteps = false
+            $0.connectPromptReported = true
+        }
+        await store.receive(\.connectPromptAppeared)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .statsConnectHealthViewed, properties: [.isPremium: .bool(isPremium)])),
+        ])
+    }
+
+    /// An answer that finds the prompt already counted in this presentation counts nothing, by
+    /// either of the two ways back to it: the reload racing a flip back to off, which finds the
+    /// prompt still drawn, and a steps read failing right after access came back, which takes
+    /// the prompt down and puts it straight back up.
+    @Test("an answer that puts the connect prompt back up after it was counted counts nothing")
+    func answerAfterThePromptWasCountedCountsNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        initial.stepsAccess = .denied
+        initial.isLoadingSteps = true
+        initial.connectPromptReported = true
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(dailyStepsResult: .failure(.boom))
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // The reload racing a flip back to off.
+        await store.send(.stepsAuthChecked(.notReadable)) {
+            $0.isLoadingSteps = false
+        }
+
+        // Access came back, and the weekly read that followed failed.
+        await store.send(.stepsAuthChecked(.readable)) {
+            $0.stepsAccess = .granted
+        }
+        await store.receive(\.loadStepsCompleted.failure) {
+            $0.stepsAccess = .denied
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// A prompt that goes up while the paywall covers the screen was seen by nobody, so the
+    /// answer counts nothing - and the paywall's close, which re-reports the screen, counts it
+    /// instead. Once, not twice.
+    @Test("a connect prompt that goes up behind the paywall is counted once, when the paywall closes")
+    func promptBehindThePaywallCountsOnTheReveal() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        initial.isLoadingSteps = true
+        initial.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: .monthlyAverage)
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsAuthChecked(.notReadable)) {
+            $0.stepsAccess = .denied
+            $0.isLoadingSteps = false
+        }
+        await store.finish()
+        #expect(await recorder.commands == [])
+
+        // The ✕ rather than the swipe, so the only events are the reveal's: the paywall reports
+        // its own close, and a swipe would add the dismissal this feature owes on its behalf.
+        await store.send(.paywall(.presented(.delegate(.dismissed)))) {
+            $0.paywall = nil
+        }
+        await store.receive(\.screenReappeared) {
+            $0.connectPromptReported = true
+        }
+        await store.receive(\.connectPromptAppeared)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .screen(.stats),
+            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
+            .track(.init(id: .statsConnectHealthViewed, properties: [.isPremium: .bool(false)])),
+        ])
+    }
+
+    /// The device log that changed the rule: one free visit with the prompt up, and the user
+    /// tapping Unlock on the locked cards one after another. Every paywall that closed revealed
+    /// the screen and counted the prompt again - six impressions for one visit. Each reveal
+    /// still reports `stats_viewed`; the prompt stays counted once.
+    @Test("a visit through several locked cards counts the connect prompt once, while stats_viewed reports every reveal")
+    func visitThroughLockedCardsCountsThePromptOnce() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = StatsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        // The load's steps check still in flight.
+        initial.isLoadingSteps = true
+        let store = TestStore(initialState: initial) {
+            StatsFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hydrationRepository = UnimplementedHydrationRepository()
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsAuthChecked(.notReadable)) {
+            $0.stepsAccess = .denied
+            $0.isLoadingSteps = false
+            $0.connectPromptReported = true
+        }
+        await store.receive(\.connectPromptAppeared)
+
+        // Each closed with its ✕, for the reason the test above gives: the swipe adds a
+        // dismissal event that says nothing about the prompt.
+        for card in [PaywallStatsCard.monthlyAverage, .personalBests] {
+            await store.send(.unlockTapped(card)) {
+                $0.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: card)
+            }
+            await store.send(.paywall(.presented(.delegate(.dismissed)))) {
+                $0.paywall = nil
+            }
+            await store.receive(\.screenReappeared)
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .statsConnectHealthViewed, properties: [.isPremium: .bool(false)])),
+            .track(.init(id: .statsUnlockTapped, properties: [.card: .string("monthly_average")])),
+            .screen(.stats),
+            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
+            .track(.init(id: .statsUnlockTapped, properties: [.card: .string("personal_bests")])),
+            .screen(.stats),
+            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
+        ])
     }
 
     @Test("reduceMotionChanged(true): state.reduceMotion becomes true")

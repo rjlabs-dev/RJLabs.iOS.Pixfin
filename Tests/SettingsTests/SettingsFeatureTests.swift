@@ -234,7 +234,7 @@ struct SettingsFeatureTests {
 
     // MARK: - Subscription row
 
-    @Test("subscriptionRowTapped presents guided Paywall sheet; tracks tap")
+    @Test("subscriptionRowTapped presents guided Paywall sheet; tracks tap with is_premium=false")
     func subscriptionRowTappedPresentsPaywall() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: SettingsFeature.State()) {
@@ -253,10 +253,14 @@ struct SettingsFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .settingsSubscriptionTapped))])
+        // The tier is what separates this door from the manage-sheet one below: the event id
+        // is the same for both, and only a subscriber's tap is a cancel-intent signal.
+        #expect(recorded == [
+            .track(.init(id: .settingsSubscriptionTapped, properties: [.isPremium: .bool(false)])),
+        ])
     }
 
-    @Test("subscriptionRowTapped with active subscription → opens Apple manage sheet (not the paywall); tracks tap")
+    @Test("subscriptionRowTapped with active subscription → opens Apple manage sheet (not the paywall); tracks tap with is_premium=true")
     func subscriptionRowTappedOpensManageSheetForSubscribed() async {
         let recorder = RecordingAnalyticsProvider()
         let initial = SettingsFeature.State()
@@ -283,10 +287,12 @@ struct SettingsFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .settingsSubscriptionTapped))])
+        #expect(recorded == [
+            .track(.init(id: .settingsSubscriptionTapped, properties: [.isPremium: .bool(true)])),
+        ])
     }
 
-    @Test("subscriptionRowTapped during a free trial → also opens manage sheet (trial is an auto-renewing subscription)")
+    @Test("subscriptionRowTapped during a free trial → also opens manage sheet (trial is an auto-renewing subscription); tracks is_premium=true")
     func subscriptionRowTappedOpensManageSheetForTrial() async {
         let recorder = RecordingAnalyticsProvider()
         let initial = SettingsFeature.State()
@@ -309,7 +315,9 @@ struct SettingsFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .settingsSubscriptionTapped))])
+        #expect(recorded == [
+            .track(.init(id: .settingsSubscriptionTapped, properties: [.isPremium: .bool(true)])),
+        ])
     }
 
     @Test("manageSubscriptionsDismissed → clears intent flag and re-reads entitlement (cancellation lands immediately)")
@@ -888,6 +896,67 @@ struct SettingsFeatureTests {
         await store.send(.onboarding(.presented(.delegate(.dismissed)))) {
             $0.onboarding = nil
         }
+    }
+
+    /// The replay is the one place after launch where Apple's own permission sheets can
+    /// appear, and they are presented over the app, so a grant made in one never takes the
+    /// scene to the background - the only other moment anything re-reads permission state.
+    /// Before this, someone who swiped past the Health page on their first run and connected
+    /// it through the replay came back to a tank still asking them to connect Health.
+    ///
+    /// Every route counts, the swipe included, since it never reaches the tour's own reducer.
+    /// And the order is asserted, not just the presence: the screen goes first so an answer
+    /// the parent's re-probe turns up is stamped with the screen that is actually showing.
+    @Test(
+        "closing the onboarding replay tells the parent, after Settings has announced itself",
+        arguments: SettingsSheetDismissal.allCases.filter(\.closesReplay)
+    )
+    func onboardingReplayCloseNotifiesParent(dismissal: SettingsSheetDismissal) async {
+        var initial = SettingsFeature.State()
+        dismissal.present(on: &initial)
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(dismissal.action) {
+            dismissal.clear(on: &$0)
+        }
+        // In order: a non-exhaustive `receive` discards whatever it skips, so a delegate that
+        // arrived first would be dropped here and fail the second receive.
+        await store.receive(\.screenReappeared)
+        await store.receive(\.delegate.onboardingReplayClosed)
+        await store.finish()
+    }
+
+    /// The other two sheets close without touching a permission, so they owe the screen and
+    /// nothing more. Exhaustive, which is what makes the absence of a delegate an assertion.
+    @Test(
+        "closing the paywall or the feedback sheet announces Settings and reports no replay close",
+        arguments: SettingsSheetDismissal.allCases.filter { !$0.closesReplay }
+    )
+    func otherSheetClosesDoNotReportReplayClose(dismissal: SettingsSheetDismissal) async {
+        var initial = SettingsFeature.State()
+        dismissal.present(on: &initial)
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [RecordingAnalyticsProvider()])
+        }
+
+        await store.send(dismissal.action) {
+            dismissal.clear(on: &$0)
+        }
+        await store.receive(\.screenReappeared)
+        await store.finish()
     }
 
     // MARK: - Feedback
@@ -1477,6 +1546,19 @@ enum SettingsSheetDismissal: CaseIterable, Sendable {
             state.onboarding = nil
         case .feedbackCloseButton, .feedbackSwipeDown:
             state.feedback = nil
+        }
+    }
+
+    /// Whether this route closes the onboarding replay, and so owes the parent
+    /// `Delegate.onboardingReplayClosed`. Spelled out case by case rather than defaulted, so a
+    /// route added later has to decide.
+    var closesReplay: Bool {
+        switch self {
+        case .onboardingCloseButton, .onboardingCompleted, .onboardingSwipeDown:
+            return true
+        case .paywallCloseButton, .paywallSwipeDown, .paywallSubscribed,
+             .feedbackCloseButton, .feedbackSwipeDown:
+            return false
         }
     }
 }

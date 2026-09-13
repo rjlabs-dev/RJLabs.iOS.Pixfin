@@ -118,9 +118,17 @@ public struct ThemePickerFeature {
 
             case .continueTapped:
                 guard let theme = state.selectedTheme else { return [] }
+                // `is_premium` on every step, not only the view and the tap above: the flow
+                // is a funnel read per tier - does a free user who meets four locked biomes
+                // still start a tank? - and a step without the tier leaves that funnel with a
+                // split denominator and a merged numerator. `theme` cannot stand in for it,
+                // since Freshwater is picked from both tiers.
                 return [.track(.init(
                     id: .themePickerContinued,
-                    properties: [.theme: .string(theme.analyticsName)]
+                    properties: [
+                        .theme:     .string(theme.analyticsName),
+                        .isPremium: .bool(state.entitlement.isPremium),
+                    ]
                 ))]
 
             default:

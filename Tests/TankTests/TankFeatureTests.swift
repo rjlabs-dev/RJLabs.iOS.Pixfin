@@ -24,15 +24,31 @@ struct TankFeatureTests {
 
     // MARK: - Empty state
 
-    @Test("createFirstTankTapped emits .delegate(.openNewTankFlow) for the parent NavigationStack to push")
-    func createFirstTankRequestsPush() async {
+    @Test(
+        "createFirstTankTapped emits .delegate(.openNewTankFlow) for the parent NavigationStack to push; tracks the tap with the tier",
+        arguments: [false, true]
+    )
+    func createFirstTankRequestsPush(isPremium: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: nil,
-            lifetimeTanksStarted: 0
+            lifetimeTanksStarted: 0,
+            // A subscriber meets the empty state too - a lifetime owner on a new device, before
+            // anything is restored - so the tier genuinely varies here.
+            entitlement: isPremium ? .lifetime : .notSubscribed,
+            recorder: recorder
         )
 
         await store.send(.createFirstTankTapped)
         await store.receive(\.delegate.openNewTankFlow)
+
+        await store.finish()
+        // The first step of a funnel read per tier: the empty state's `tank_viewed` splits by
+        // it, and the flow's own first event cannot stand in, since the completed tank's
+        // button leads there as well.
+        #expect(await recorder.commands == [
+            .track(.init(id: .tankCreateFirstTapped, properties: [.isPremium: .bool(isPremium)])),
+        ])
     }
 
     // MARK: - New-tank confirm
@@ -2775,11 +2791,19 @@ struct TankFeatureTests {
 
     // MARK: - Pill taps
 
-    @Test("statsPillTapped presents the weekly stats sheet; tracks tankPillStatsTapped")
-    func statsPillPresentsStats() async {
+    /// The tap is the Stats screen's only once-per-visit event - `stats_viewed` re-fires every
+    /// time a locked card's paywall closes back over that screen - so it carries the tier the
+    /// visit count is split by. Both tiers, because a property that only ever read `false`
+    /// here would be indistinguishable from one hard-coded to it.
+    @Test(
+        "statsPillTapped presents the weekly stats sheet; tracks tankPillStatsTapped with the tier",
+        arguments: [false, true]
+    )
+    func statsPillPresentsStats(isPremium: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
+            entitlement: isPremium ? .lifetime : .notSubscribed,
             recorder: recorder
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -2790,7 +2814,9 @@ struct TankFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .tankPillStatsTapped))])
+        #expect(recorded == [
+            .track(.init(id: .tankPillStatsTapped, properties: [.isPremium: .bool(isPremium)])),
+        ])
     }
 
     /// The pill exists because the reminders screen was unreachable in practice: its only
@@ -2885,7 +2911,9 @@ struct TankFeatureTests {
     // `reduce(canReadSteps:)` is the parent's entry point, not an action - the
     // steps probe belongs to HealthSync and AppFeature pushes the answer down -
     // so these drive `State` directly. `store.state` is used only to build one
-    // safely (the Shared slices are already bound by `makeStore`).
+    // safely (the Shared slices are already bound by `makeStore`). The effect it
+    // returns is the prompt's impression, which these discard; `AppFeatureTests`
+    // runs it end to end.
 
     @Test("the steps connect prompt shows only on a running tank with no step access")
     func stepsConnectPromptVisibility() {
@@ -2896,12 +2924,12 @@ struct TankFeatureTests {
         #expect(state.canReadSteps == true)
         #expect(state.showsStepsConnectPrompt == false)
 
-        state.reduce(canReadSteps: false)
+        _ = state.reduce(canReadSteps: false)
         #expect(state.showsStepsConnectPrompt == true)
 
         // Back again, so the prompt can't be satisfied by a one-way latch: the
         // user grants access in Health and returns.
-        state.reduce(canReadSteps: true)
+        _ = state.reduce(canReadSteps: true)
         #expect(state.showsStepsConnectPrompt == false)
     }
 
@@ -2909,7 +2937,7 @@ struct TankFeatureTests {
     func stepsConnectPromptHiddenWhenCompleted() {
         var state = Self.makeStore(currentTank: Self.activeTank(completedAt: Self.fixedNow)).state
 
-        state.reduce(canReadSteps: false)
+        _ = state.reduce(canReadSteps: false)
         // The AND-gate already closed, so no steps are owed and a warning here
         // would only contradict the celebration on screen.
         #expect(state.showsStepsConnectPrompt == false)
@@ -2919,11 +2947,11 @@ struct TankFeatureTests {
     func stepsConnectPromptHiddenWhenEmpty() {
         var state = Self.makeStore(currentTank: nil).state
 
-        state.reduce(canReadSteps: false)
+        _ = state.reduce(canReadSteps: false)
         #expect(state.showsStepsConnectPrompt == false)
     }
 
-    @Test("connectAppleHealthTapped tracks tankConnectHealthTapped and mutates nothing")
+    @Test("connectAppleHealthTapped tracks tankConnectHealthTapped with the prompt's payload and mutates nothing")
     func connectAppleHealthTapTracks() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(currentTank: Self.activeTank(), recorder: recorder)
@@ -2937,17 +2965,146 @@ struct TankFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .tankConnectHealthTapped))])
+        // The same payload the impression carries, so the tap rate splits the way its
+        // denominator does. No water logged on this tank, so segment 0.
+        #expect(recorded == [
+            .track(.init(id: .tankConnectHealthTapped, properties: Self.stepsConnectPromptPayload)),
+        ])
+    }
+
+    /// The payload the connect prompt's impression and tap share, for `activeTank()` with no
+    /// water logged.
+    private static var stepsConnectPromptPayload: [AnalyticsParameterId: AnalyticsValue] {
+        [
+            .tankId:       .string(tankID.uuidString),
+            .tankOrdinal:  .int(1),
+            .waterSegment: .int(0),
+        ]
+    }
+
+    /// The ids of every tracked event, in order, for assertions about which events a report
+    /// carried and in what sequence without restating `tank_viewed`'s whole payload.
+    private static func trackedIDs(_ recorder: RecordingAnalyticsProvider) async -> [AnalyticsEventId] {
+        let commands = await recorder.commands
+        return commands.compactMap { command -> AnalyticsEventId? in
+            guard case let .track(event) = command else { return nil }
+            return event.id
+        }
+    }
+
+    /// The answer's own arrival counts the prompt only when someone can see it. Every clause of
+    /// the gate is load-bearing on its own, and each exclusion has a report that picks the
+    /// prompt up later: the first activation for an owed report, a tab switch for another
+    /// tab, and a sheet's close for the five sheets this feature presents over the tank.
+    @Test("the connect prompt is in front only on a foregrounded, visible, uncovered tank with no report owed")
+    func stepsConnectPromptInFrontGate() {
+        var state = Self.makeStore(currentTank: Self.activeTank()).state
+        _ = state.reduce(canReadSteps: false)
+        state.isSceneVisible = true
+        #expect(state.isStepsConnectPromptInFront)
+
+        var backgrounded = state
+        backgrounded.isForeground = false
+        #expect(!backgrounded.isStepsConnectPromptInFront, "a pocketed phone sees nothing")
+
+        var otherTab = state
+        otherTab.isSceneVisible = false
+        #expect(!otherTab.isStepsConnectPromptInFront, "another tab is on screen")
+
+        var reportOwed = state
+        reportOwed.launchReportOwed = true
+        #expect(!reportOwed.isStepsConnectPromptInFront, "the owed report carries the prompt when it is delivered")
+
+        var covered = state
+        covered.paywall = PaywallFeature.State(entryPoint: .tankPill)
+        #expect(!covered.isStepsConnectPromptInFront, "the sheet's close re-reports the tank, prompt included")
+
+        var readable = state
+        _ = readable.reduce(canReadSteps: true)
+        #expect(!readable.isStepsConnectPromptInFront, "no prompt at all once steps are readable")
+    }
+
+    /// The case the old denominator could not see. Every report of the tank screen carries the
+    /// prompt's impression while the prompt is drawn, and a tab switch stands in for all of
+    /// them: they share one builder.
+    @Test("a report of the tank carries the connect prompt's impression right after tank_viewed while the prompt is drawn")
+    func tankReportCarriesThePromptImpression() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: Self.activeTank(), recorder: recorder) {
+            _ = $0.reduce(canReadSteps: false)
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.tabReappeared)
+        await store.finish()
+
+        #expect(await Self.trackedIDs(recorder) == [.tankViewed, .tankConnectHealthViewed])
+        #expect(await recorder.commands.last == .track(.init(
+            id: .tankConnectHealthViewed,
+            properties: Self.stepsConnectPromptPayload
+        )))
+    }
+
+    /// Both ways the prompt is absent from a report: steps readable, and a completed tank,
+    /// which hides the prompt whatever the access is. Neither may count an impression.
+    @Test("a report of the tank carries no prompt impression when steps are readable or the tank is complete")
+    func tankReportWithoutThePromptCountsNothing() async {
+        let readableRecorder = RecordingAnalyticsProvider()
+        let readable = Self.makeStore(currentTank: Self.activeTank(), recorder: readableRecorder)
+        readable.exhaustivity = .off(showSkippedAssertions: false)
+        await readable.send(.tabReappeared)
+        await readable.finish()
+        #expect(await Self.trackedIDs(readableRecorder) == [.tankViewed])
+
+        let completedRecorder = RecordingAnalyticsProvider()
+        let completed = Self.makeStore(
+            currentTank: Self.activeTank(completedAt: Self.fixedNow),
+            recorder: completedRecorder
+        ) {
+            _ = $0.reduce(canReadSteps: false)
+        }
+        completed.exhaustivity = .off(showSkippedAssertions: false)
+        await completed.send(.tabReappeared)
+        await completed.finish()
+        #expect(await Self.trackedIDs(completedRecorder) == [.tankViewed])
+    }
+
+    /// The impression the access answer's arrival sends, and the re-check behind it: the send is
+    /// a hop behind the push that raised it, and a prompt gone by then was never seen.
+    @Test("stepsConnectPromptAppeared reports the prompt's impression, and nothing once the prompt is gone")
+    func stepsConnectPromptAppearedTracksWhileShowing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(currentTank: Self.activeTank(), recorder: recorder) {
+            _ = $0.reduce(canReadSteps: false)
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.stepsConnectPromptAppeared)
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .tankConnectHealthViewed, properties: Self.stepsConnectPromptPayload)),
+        ])
+
+        let goneRecorder = RecordingAnalyticsProvider()
+        let gone = Self.makeStore(currentTank: Self.activeTank(), recorder: goneRecorder)
+        gone.exhaustivity = .off(showSkippedAssertions: false)
+        await gone.send(.stepsConnectPromptAppeared)
+        await gone.finish()
+        #expect(await goneRecorder.commands == [], "steps are readable, so there was no prompt to see")
     }
 
     // MARK: - Completed-tank "Start a new tank"
 
-    @Test("startNewTankTapped emits .delegate(.openNewTankFlow); tracks tankStartNewTapped")
-    func startNewTankEmitsDelegate() async {
+    @Test(
+        "startNewTankTapped emits .delegate(.openNewTankFlow); tracks tankStartNewTapped with the tier",
+        arguments: [false, true]
+    )
+    func startNewTankEmitsDelegate(isPremium: Bool) async {
         let completed = Self.activeTank(completedAt: Self.fixedNow)
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: completed,
+            entitlement: isPremium ? .lifetime : .notSubscribed,
             recorder: recorder
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -2957,7 +3114,11 @@ struct TankFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .tankStartNewTapped))])
+        // Both tiers finish tanks and come through this button, so it is where a bare count
+        // merged the most: the completed screen's `tank_viewed` splits by tier.
+        #expect(recorded == [
+            .track(.init(id: .tankStartNewTapped, properties: [.isPremium: .bool(isPremium)])),
+        ])
     }
 
     @Test("completedRecord resolves the archived record by tankID once the tank is completed")
@@ -3235,6 +3396,8 @@ struct TankFeatureTests {
                 .speciesId:   .string("goldfish"),
                 .journeyId:   .string(freshwaterDrift.id),
                 .tankOrdinal: .int(1),
+                // The new-tank funnel's last step, split by tier like every step before it.
+                .isPremium:   .bool(false),
             ]
         )))
 
