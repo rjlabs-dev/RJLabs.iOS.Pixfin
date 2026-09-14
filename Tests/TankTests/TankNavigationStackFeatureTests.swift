@@ -356,6 +356,114 @@ struct TankNavigationStackFeatureTests {
         await store.finish()
     }
 
+    // MARK: - Onboarding offer
+
+    /// A fresh install's entitlement slice reads `.notSubscribed` for a subscriber too, until the
+    /// launch reconcile has answered - which is what showed a reinstalled subscriber the guided
+    /// paywall straight after the tour. So the offer is only made on a confirmed answer, skipped
+    /// on a premium one whether confirmed or not, and held otherwise.
+    @Test("the onboarding offer is made, skipped or held by what StoreKit has said",
+          arguments: [Entitlement.notSubscribed, .lifetime], [true, false])
+    func onboardingOfferFollowsTheAnswer(entitlement: Entitlement, resolved: Bool) {
+        var state = Self.onboardedState(entitlement: entitlement, resolved: resolved)
+
+        state.offerOnboardingPaywall()
+
+        let made = !entitlement.isPremium && resolved
+        let held = !entitlement.isPremium && !resolved
+        #expect(
+            state.tank.paywall == (made ? Self.onboardingPaywall : nil),
+            "made only on a confirmed free answer (\(entitlement.status), resolved: \(resolved))"
+        )
+        #expect(
+            state.onboardingPaywallPending == held,
+            "held only while a non-premium answer is unconfirmed (\(entitlement.status), resolved: \(resolved))"
+        )
+    }
+
+    /// The held offer's other half: once StoreKit confirms the user doesn't pay, and they are still
+    /// on the empty Tank tab the tour left them on, the offer is made.
+    @Test("a held onboarding offer is made once StoreKit answers free")
+    func heldOnboardingOfferIsMadeOnAFreeAnswer() {
+        var state = Self.onboardedState(entitlement: .notSubscribed, resolved: false)
+        state.offerOnboardingPaywall()
+
+        // The reconcile publishes what StoreKit said and marks it resolved before it reports.
+        state.$entitlementResolved.withLock { $0 = true }
+        state.settleOnboardingPaywall(tankTabIsVisible: true)
+
+        #expect(state.tank.paywall == Self.onboardingPaywall)
+        #expect(!state.onboardingPaywallPending)
+    }
+
+    /// A held offer belongs to the empty Tank tab the tour handed over to, so an answer that the
+    /// user already pays drops it, and so does anything that has moved them on from that screen:
+    /// made then, it would land on top of something they chose to do.
+    @Test("a held onboarding offer is dropped once the answer is premium or the user has moved on",
+          arguments: OnboardingOfferDrop.allCases)
+    func heldOnboardingOfferIsDropped(reason: OnboardingOfferDrop) {
+        var state = Self.onboardedState(entitlement: .notSubscribed, resolved: false)
+        state.offerOnboardingPaywall()
+
+        var tankTabIsVisible = true
+        switch reason {
+        case .answeredPremium:
+            state.tank.$entitlement.withLock { $0 = .lifetime }
+        case .leftTheTab:
+            tankTabIsVisible = false
+        case .openedTheNewTankFlow:
+            state.openNewTankFlow()
+        case .startedATank:
+            state.tank.$currentTank.withLock { $0 = Self.activeTank() }
+        case .openedThePaywallFromTheCrown:
+            state.tank.presentPaywall(entryPoint: .emptyTankPill)
+        }
+        state.$entitlementResolved.withLock { $0 = true }
+        state.settleOnboardingPaywall(tankTabIsVisible: tankTabIsVisible)
+
+        #expect(!state.onboardingPaywallPending, "settled either way, so nothing later can make it (\(reason))")
+        #expect(
+            state.tank.paywall == (reason == .openedThePaywallFromTheCrown
+                ? PaywallFeature.State(entryPoint: .emptyTankPill)
+                : nil),
+            "no guided offer, and a sheet the user opened is left as it is (\(reason))"
+        )
+    }
+
+    /// Every launch reports the reconcile, and only one that ended a tour before StoreKit answered
+    /// has an offer held - so on any other launch, a free user sitting on the empty state included,
+    /// the answer arriving must present nothing.
+    @Test("settling with no onboarding offer held presents nothing")
+    func settlingWithNoOfferHeldPresentsNothing() {
+        var state = Self.onboardedState(entitlement: .notSubscribed, resolved: true)
+
+        state.settleOnboardingPaywall(tankTabIsVisible: true)
+
+        #expect(state.tank.paywall == nil)
+    }
+
+    /// Computed rather than stored: the paywall state carries `@Shared` references, and a static
+    /// would bind them to whichever test first touched it.
+    private static var onboardingPaywall: PaywallFeature.State {
+        PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+    }
+
+    /// The empty Tank tab a tour hands over to, with the three slices the offer reads value-backed
+    /// rather than persisted: the cases of a parameterized test share persisted `@Shared`
+    /// references, and these cases set them differently.
+    private static func onboardedState(
+        entitlement: Entitlement,
+        resolved: Bool
+    ) -> TankNavigationStackFeature.State {
+        var state = TankNavigationStackFeature.State()
+        state.tank = TankFeature.State(
+            currentTank: Shared<Tank?>(value: nil),
+            entitlement: Shared(value: entitlement)
+        )
+        state.$entitlementResolved = Shared(value: resolved)
+        return state
+    }
+
     // MARK: - Naming step → collapse + commit
 
     // MARK: - Screen attribution across the stack
@@ -473,10 +581,12 @@ struct TankNavigationStackFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         var initial = TankNavigationStackFeature.State()
         // Pinned rather than read off the shared slices: the offer is withheld from a premium
-        // entitlement, and a fresh install lands on the empty state.
+        // entitlement, held while StoreKit has not answered, and a fresh install lands on the
+        // empty state. Answered here, so the offer is made at the handover.
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
         initial.tank.$currentTank.withLock { $0 = nil }
-        initial.presentGuidedPaywall(entryPoint: .onboardingCompleted)
+        initial.$entitlementResolved.withLock { $0 = true }
+        initial.offerOnboardingPaywall()
         let store = Self.makeStore(initial, recorder: recorder)
 
         await store.send(.tank(.onLoad))
@@ -512,7 +622,8 @@ struct TankNavigationStackFeatureTests {
         var initial = TankNavigationStackFeature.State()
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
         initial.tank.$currentTank.withLock { $0 = nil }
-        initial.presentGuidedPaywall(entryPoint: .onboardingCompleted)
+        initial.$entitlementResolved.withLock { $0 = true }
+        initial.offerOnboardingPaywall()
         let currentTank = initial.tank.$currentTank
         let store = Self.makeStore(initial, recorder: recorder)
 
@@ -546,7 +657,8 @@ struct TankNavigationStackFeatureTests {
         var completed = Self.activeTank()
         completed.completedAt = Date(timeIntervalSinceReferenceDate: 86_400)
         initial.tank.$currentTank.withLock { $0 = completed }
-        initial.presentGuidedPaywall(entryPoint: .tankCompleted)
+        // Seated the way archival seats it.
+        initial.tank.presentPaywall(entryPoint: .tankCompleted, presentation: .guided)
         let store = Self.makeStore(initial, recorder: recorder)
 
         // The phase first, as the view delivers it, then the load it gates.
@@ -992,4 +1104,13 @@ enum PaywallDismissal: CaseIterable, Sendable {
         case .subscribed:  return .tank(.paywall(.presented(.delegate(.subscribed(.lifetime)))))
         }
     }
+}
+
+/// What a held onboarding offer can be dropped for once StoreKit answers.
+enum OnboardingOfferDrop: CaseIterable, Sendable {
+    case answeredPremium
+    case leftTheTab
+    case openedTheNewTankFlow
+    case startedATank
+    case openedThePaywallFromTheCrown
 }

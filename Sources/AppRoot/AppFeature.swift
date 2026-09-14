@@ -110,9 +110,11 @@ public struct AppFeature {
 
         public init() {}
 
-        /// Presents the existing guided paywall modal over the Home tab.
-        public mutating func presentGuidedPaywall(entryPoint: PaywallEntryPoint) {
-            tank.presentGuidedPaywall(entryPoint: entryPoint)
+        /// Offers the guided paywall that follows the onboarding tour. Held, rather
+        /// than made, while the launch entitlement reconcile has not answered; see
+        /// `TankNavigationStackFeature.State.offerOnboardingPaywall()`.
+        public mutating func offerOnboardingPaywall() {
+            tank.offerOnboardingPaywall()
         }
     }
 
@@ -188,11 +190,14 @@ public struct AppFeature {
         /// `NotificationPresenter`'s delegate callback, which is the only place
         /// iOS reports a tap at all.
         case notificationOpened(PushNotificationKind)
+        /// The launch entitlement reconcile has answered. Forwarded by `RootFeature`,
+        /// which runs the reconcile from process start so the answer can land while
+        /// onboarding is still on screen, and only forwards it once this screen is up.
+        case entitlementReconciled
     }
 
     public init() {}
 
-    @Dependency(\.subscriptionService) var subscriptionService
     @Dependency(\.morphPurchaseService) var morphPurchaseService
     @Dependency(\.widgetInfoService)   var widgetInfoService
     // Only for the encyclopedia's "use this look" hop: the Tank tab resolves
@@ -290,18 +295,12 @@ public struct AppFeature {
                             await send(.notificationOpened(kind))
                         }
                     },
-                    // Reconcile @Shared(.iapEntitlements) with StoreKit on
-                    // launch — the service publishes the slice every feature
-                    // gates on, and this first touch also starts its lifetime
-                    // transaction-updates listener (renewals / refunds
-                    // re-publish live). `reconcileAtLaunch` tolerates the
-                    // fresh-install / new-Apple-ID window where StoreKit hasn't
-                    // synced the account's purchases yet: it re-reads on a short
-                    // backoff so a lifetime owner resolves here instead of only
-                    // after the paywall's later read.
-                    .run { [subscriptionService] _ in
-                        await subscriptionService.reconcileAtLaunch()
-                    },
+                    // The StoreKit entitlement reconcile is not in this list, and
+                    // used to be. It runs from `RootFeature.launch` instead, on every
+                    // launch including one that opens onto onboarding: from here it
+                    // could only start once the tour had already handed over, which
+                    // is where the onboarding offer is decided.
+                    //
                     // Morph transactions are deliberately left unfinished until
                     // a tank spends them, and `SubscriptionServiceImpl` no
                     // longer touches products it does not own - so this is the
@@ -418,6 +417,14 @@ public struct AppFeature {
             // activation; the `.analytics` modifier records `widget_active` from the
             // result.
             case .widgetConfigsLoaded:
+                return .none
+
+            // StoreKit has answered, so an onboarding offer held for the answer can be
+            // made or dropped. The tab is read here because it is this reducer's to
+            // know: an offer seated on a tab the user has left would land on top of
+            // wherever they went.
+            case .entitlementReconciled:
+                state.tank.settleOnboardingPaywall(tankTabIsVisible: state.selectedTab == .tank)
                 return .none
 
             // Widget tap-through: a `.widgetURL` deep link opened the app. Parse

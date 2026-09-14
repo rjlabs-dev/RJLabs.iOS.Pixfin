@@ -44,12 +44,70 @@ public struct TankNavigationStackFeature {
         /// when the flow is abandoned.
         var pendingPreferredSpecies: Species?
 
+        /// Whether the launch entitlement reconcile has answered on this install.
+        ///
+        /// The onboarding offer needs it because `tank.entitlement` alone cannot tell
+        /// a free user from a subscriber StoreKit has not answered for yet: deleting
+        /// the app takes the App Group container with it, so a reinstall starts with
+        /// the slice back at its `.notSubscribed` default either way.
+        @Shared(.entitlementResolved) var entitlementResolved: Bool
+
+        /// The onboarding offer was asked for before the launch reconcile had
+        /// answered, and is held until it does. See `offerOnboardingPaywall()`.
+        var onboardingPaywallPending = false
+
         public init() {}
 
-        /// Presents the existing paywall sheet, including before a tank exists.
-        public mutating func presentGuidedPaywall(entryPoint: PaywallEntryPoint) {
+        /// Offers the guided paywall that follows the onboarding tour, on the Home
+        /// tab before a tank exists.
+        ///
+        /// Made at once only when the answer is already in. A premium entitlement
+        /// skips it outright. A `.notSubscribed` one is only trusted once the launch
+        /// reconcile has confirmed it, because until then it is just the default a
+        /// reinstall starts from: a subscriber who deleted the app and installed it
+        /// again was shown this offer straight after the tour, decided on a slice
+        /// nothing had filled yet. So an unconfirmed answer holds the offer instead,
+        /// and `settleOnboardingPaywall(tankTabIsVisible:)` makes or drops it once
+        /// StoreKit has answered.
+        ///
+        /// The reconcile starts at process launch, so the answer is usually in by
+        /// the time the tour ends and the offer appears exactly as it always did.
+        public mutating func offerOnboardingPaywall() {
             guard !tank.entitlement.isPremium else { return }
-            tank.presentPaywall(entryPoint: entryPoint, presentation: .guided)
+            guard entitlementResolved else {
+                onboardingPaywallPending = true
+                return
+            }
+            tank.presentPaywall(entryPoint: .onboardingCompleted, presentation: .guided)
+        }
+
+        /// Makes or drops a held onboarding offer, now that the launch reconcile has
+        /// answered. A no-op when nothing is held, which is every launch but the one
+        /// that ended a tour before StoreKit had answered.
+        ///
+        /// Dropped rather than kept for later when the answer is premium, and also
+        /// when the user has already moved on from the screen the offer was meant
+        /// for: the Tank tab's empty state, as the tour left it. Another tab, the
+        /// new-tank flow, a tank already started, or a paywall they opened
+        /// themselves from the crown would each put the offer on top of something
+        /// they chose to do, and it is meant to come before the first tank rather
+        /// than interrupt it. A free user who is dropped here meets the same guided
+        /// flow again when their first tank completes.
+        ///
+        /// The empty state carries no other sheet - water, reminders, stats and the
+        /// morph offer all need a tank or the flow - so the paywall slot is the only
+        /// presentation left to check.
+        public mutating func settleOnboardingPaywall(tankTabIsVisible: Bool) {
+            guard onboardingPaywallPending else { return }
+            onboardingPaywallPending = false
+            guard
+                !tank.entitlement.isPremium,
+                tankTabIsVisible,
+                path.isEmpty,
+                tank.phase == .empty,
+                tank.paywall == nil
+            else { return }
+            tank.presentPaywall(entryPoint: .onboardingCompleted, presentation: .guided)
         }
 
         /// Opens - or restarts - the new-tank flow at its theme step.

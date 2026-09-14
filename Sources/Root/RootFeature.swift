@@ -49,7 +49,12 @@ public struct RootFeature {
         case launch
         case screen(Screen.Action)
         case openURL(URL)
+        /// The launch entitlement reconcile has answered: StoreKit's record is in
+        /// `@Shared(.iapEntitlements)`, and `@Shared(.entitlementResolved)` says so.
+        case entitlementReconciled
     }
+
+    @Dependency(\.subscriptionService) var subscriptionService
 
     public var body: some ReducerOf<Self> {
         Scope(\.screen, action: \.screen) {
@@ -58,30 +63,64 @@ public struct RootFeature {
         Reduce { state, action in
             switch action {
             case .launch:
-                // Arm launch-time coordination (HealthKit step observer, watch +
-                // cloud sync, entitlement reconcile) at process start - dispatched by
-                // the app delegate so it runs on every launch without depending on a
-                // view. A background relaunch usually does connect the scene and
-                // build the views, with nobody looking, but not always, and a launch
-                // that connects no scene must still arm the observer. Nothing armed
-                // here may assume the user is looking; `AppFeature` waits for an
-                // activation before anything that does. No-op during onboarding; once
-                // that finishes and the app screen mounts, the app screen's own view
-                // `.onLoad` arms coordination (the idempotent guard dedupes the two).
-                guard case .app = state.screen else { return .none }
-                return .send(.screen(.app(.onLoad)))
+                // Reconcile the entitlement with StoreKit at process start, whichever
+                // screen is up. The service publishes the slice every feature gates on,
+                // and this first touch also starts its lifetime transaction-updates
+                // listener, so renewals and refunds re-publish live.
+                //
+                // It is started here rather than from the app screen's launch
+                // coordination below because of onboarding. The tour ends by offering
+                // the guided paywall, and that offer has to know whether the user
+                // already pays. On a reinstall nothing on disk can say: the App Group
+                // container went with the app, so a subscriber's slice reads
+                // `.notSubscribed` until StoreKit answers. Started from the app screen,
+                // the reconcile only began once the tour had already handed over, and
+                // subscribers were offered the paywall. Started here it runs during the
+                // tour, so the answer is usually in by the end of it, and an offer
+                // asked for before then is held until `entitlementReconciled` below.
+                //
+                // `reconcileAtLaunch` tolerates the fresh-install window where StoreKit
+                // hasn't synced the account's purchases yet: it re-reads on a short
+                // backoff so a subscriber resolves here instead of only after the
+                // paywall's later read. `.launch` is sent once per process, by the app
+                // delegate, so this runs once.
+                let reconcile: Effect<Action> = .run { [subscriptionService] send in
+                    await subscriptionService.reconcileAtLaunch()
+                    await send(.entitlementReconciled)
+                }
+
+                // The rest of launch-time coordination (HealthKit step observer, watch
+                // and cloud sync) belongs to the app screen - dispatched from here so it
+                // runs on every launch without depending on a view. A background
+                // relaunch usually does connect the scene and build the views, with
+                // nobody looking, but not always, and a launch that connects no scene
+                // must still arm the observer. Nothing armed here may assume the user is
+                // looking; `AppFeature` waits for an activation before anything that
+                // does. Not forwarded during onboarding; once that finishes and the app
+                // screen mounts, the app screen's own view `.onLoad` arms coordination
+                // (the idempotent guard dedupes the two).
+                guard case .app = state.screen else { return reconcile }
+                return .merge(reconcile, .send(.screen(.app(.onLoad))))
 
             case .screen(.onboarding(.delegate(.completed))):
                 state.$hasSeenOnboarding.withLock { $0 = true }
                 var app = AppFeature.State()
-                // Onboarding is replaced by the app. Its Home tab presents the
-                // existing guided paywall as a separate modal, outside the pager.
-                app.presentGuidedPaywall(entryPoint: .onboardingCompleted)
+                // Onboarding is replaced by the app. Its Home tab offers the guided
+                // paywall as a separate modal, outside the pager - held, not shown,
+                // if StoreKit has not answered yet.
+                app.offerOnboardingPaywall()
                 state.screen = .app(app)
                 // No explicit onLoad dispatch: the app screen's view fires its
                 // own `.onLoad` when it appears (the idempotent guard makes that
                 // safe alongside the delegate's `.launch`).
                 return .none
+
+            // Only the app screen has anything to do with the answer - a held offer to
+            // settle. During onboarding there is nothing to forward to, and nothing is
+            // lost: the slice already says what StoreKit said, and the handover reads it.
+            case .entitlementReconciled:
+                guard case .app = state.screen else { return .none }
+                return .send(.screen(.app(.entitlementReconciled)))
 
             // Inbound deep links (widget tap-throughs today) belong to the app
             // screen — forward when it's mounted, ignore during onboarding.

@@ -115,7 +115,7 @@ public enum AppLaunch {
     /// XCUITest dependency overrides — MUST run before any `@Dependency` is resolved (hence
     /// first in `bootstrap`). Every UI-test launch gets a subscription mock, flagged or not, so
     /// the run never reads real StoreKit: with `premiumEntitlement` set it's the lifetime mock, so
-    /// AppFeature's async reconcile re-derives `.lifetime` instead of overwriting the seed below;
+    /// the async launch reconcile re-derives `.lifetime` instead of overwriting the seed below;
     /// with no flag it's the free-tier mock, so the simulator's persistent transaction store can't
     /// publish a stale entitlement over the clean-slate reset (see the `else` branch).
     private static func prepareUITestDependencies() {
@@ -582,7 +582,7 @@ public enum AppLaunch {
         // LockedStatCard placeholders — the footage would advertise the paywall rather than the
         // product.
         //
-        // This write alone is NOT enough, and that is the trap: `AppFeature`'s launch reconcile
+        // This write alone is NOT enough, and that is the trap: the launch reconcile
         // calls the subscription service, and the real one re-derives the simulator's empty
         // `currentEntitlements` and clobbers this a moment later. The callers therefore also pass
         // `premiumEntitlement`, which swaps in the lifetime mock before any dependency resolves.

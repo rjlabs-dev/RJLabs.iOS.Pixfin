@@ -49,7 +49,7 @@ struct RootFeatureTests {
 
     // MARK: - Onboarding completion
 
-    @Test("first-run onboarding opens the guided paywall regardless of permission choices",
+    @Test("first-run onboarding opens the guided paywall for a free user regardless of permission choices",
           arguments: [true, false], [true, false])
     func onboardingCompletionPresentsGuidedPaywall(healthKitGranted: Bool, notificationsGranted: Bool) async {
         let recorder = RecordingAnalyticsProvider()
@@ -57,6 +57,11 @@ struct RootFeatureTests {
             $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         } operation: {
+            // StoreKit has already answered that this user doesn't pay - the launch reconcile
+            // runs during the tour and usually finishes first - so the offer is made at the
+            // handover. The same value in every case, so sharing the slice across them is safe.
+            @Shared(.entitlementResolved) var entitlementResolved: Bool
+            $entitlementResolved.withLock { $0 = true }
             let store = TestStore(initialState: RootFeature.State()) {
                 RootFeature()
             }
@@ -126,22 +131,163 @@ struct RootFeatureTests {
         ]))])
     }
 
-    // MARK: - Launch
-
-    @Test(".launch during onboarding is a no-op (app screen not mounted yet)")
-    func launchDuringOnboardingNoOp() async {
+    /// A subscriber who deletes the app and installs it again starts with nothing on disk. The App
+    /// Group container goes with the app, so the entitlement slice is back at its `.notSubscribed`
+    /// default and nothing has resolved it on this install, while StoreKit, which does hold the
+    /// subscription, may not have synced it back yet.
+    ///
+    /// The tour's handover is where the offer is decided, and it used to read that empty default
+    /// as a free user: the launch reconcile only started from the app screen, after the handover.
+    /// Seen on device: subscribed on 2.1.2, deleted, installed 2.2.0, and the guided paywall came up
+    /// straight after the tour.
+    ///
+    /// The worst case is modelled on purpose - the tour ends before StoreKit has answered at all -
+    /// because the reconcile now starting during the tour makes that rarer rather than impossible.
+    /// The premium test above cannot see any of this, because it seeds the slice before the tour
+    /// ends, which is an install an earlier launch already reconciled. And the first assertion is
+    /// on the handover itself: a sheet that comes up and is taken down again once StoreKit answers
+    /// is still the sheet the subscriber saw.
+    @Test("a subscriber who reinstalls is not shown the guided paywall after onboarding")
+    func reinstalledSubscriberSkipsGuidedPaywall() async {
+        let recorder = RecordingAnalyticsProvider()
+        let subscription = Entitlement(status: .subscribed(renewsOn: .distantFuture))
+        let (syncLanded, sync) = AsyncStream.makeStream(of: Void.self)
         await withDependencies {
             $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.subscriptionService = UnsyncedSubscriptionService(
+                entitlement: subscription,
+                syncLanded: syncLanded
+            )
         } operation: {
+            // Pinned rather than left to the defaults, because the reinstall is the whole case:
+            // nothing cached, and nothing resolved.
+            @Shared(.iapEntitlements) var cachedEntitlement: Entitlement
+            @Shared(.entitlementResolved) var entitlementResolved: Bool
+            $cachedEntitlement.withLock { $0 = .notSubscribed }
+            $entitlementResolved.withLock { $0 = false }
+
             let store = TestStore(initialState: RootFeature.State()) {
                 RootFeature()
             }
-            // Fresh install → onboarding screen. `.launch` forwards `.app(.onLoad)`
-            // only when the app screen is mounted, so here it changes nothing.
-            // (On an already-onboarded launch it forwards to AppFeature.onLoad;
-            // that arms the launch cascade, exercised at runtime / integration.)
+            // Non-exhaustive because the offer is the only thing under test.
+            store.exhaustivity = .off(showSkippedAssertions: false)
+
+            // In the order a reinstall runs them: the app delegate's launch at process start,
+            // then the tour ending while StoreKit is still syncing.
             await store.send(.launch)
+            await store.send(.screen(.onboarding(.delegate(.completed(
+                OnboardingFeature.OnboardingResult(healthKitGranted: true, notificationsGranted: true)
+            )))))
+
+            #expect(store.state.screen.is(\.app), "completing onboarding hands over to the app")
+            #expect(
+                store.state.screen.app?.tank.tank.paywall == nil,
+                "the offer was decided before StoreKit had answered, so a reinstalled subscriber saw the guided paywall"
+            )
+
+            // StoreKit catches up and the reconcile publishes what the account owns.
+            sync.yield()
+            await store.receive(\.entitlementReconciled)
             await store.finish()
+
+            #expect(
+                store.state.screen.app?.tank.tank.entitlement == subscription,
+                "the reconcile's answer landed, so the check below is not vacuous"
+            )
+            #expect(
+                store.state.screen.app?.tank.tank.paywall == nil,
+                "an answer of subscribed drops the held offer rather than making it"
+            )
+        }
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .onboardingCompleted, properties: [
+            .isReplay: .bool(false),
+            .healthKitGranted: .bool(true),
+            .notificationsGranted: .bool(true),
+        ]))])
+    }
+
+    /// The same timeline for a free user, and the thing holding the offer must not cost: once
+    /// StoreKit has answered that they don't pay, the offer is made - on the empty Tank tab the
+    /// tour handed over to, which is where they still are.
+    @Test("a free user whose entitlement StoreKit answers after the tour still gets the offer")
+    func freeUserOfferIsMadeOnceStoreKitAnswers() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (syncLanded, sync) = AsyncStream.makeStream(of: Void.self)
+        await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.subscriptionService = UnsyncedSubscriptionService(
+                entitlement: .notSubscribed,
+                syncLanded: syncLanded
+            )
+        } operation: {
+            @Shared(.iapEntitlements) var cachedEntitlement: Entitlement
+            @Shared(.entitlementResolved) var entitlementResolved: Bool
+            $cachedEntitlement.withLock { $0 = .notSubscribed }
+            $entitlementResolved.withLock { $0 = false }
+
+            let store = TestStore(initialState: RootFeature.State()) {
+                RootFeature()
+            }
+            store.exhaustivity = .off(showSkippedAssertions: false)
+
+            await store.send(.launch)
+            await store.send(.screen(.onboarding(.delegate(.completed(
+                OnboardingFeature.OnboardingResult(healthKitGranted: true, notificationsGranted: true)
+            )))))
+            #expect(
+                store.state.screen.app?.tank.tank.paywall == nil,
+                "not even a free user is offered anything before StoreKit has said they are free"
+            )
+
+            sync.yield()
+            await store.receive(\.entitlementReconciled)
+            await store.finish()
+
+            #expect(
+                store.state.screen.app?.tank.tank.paywall
+                    == PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided),
+                "the held offer is made once the answer is free"
+            )
+        }
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(id: .onboardingCompleted, properties: [
+            .isReplay: .bool(false),
+            .healthKitGranted: .bool(true),
+            .notificationsGranted: .bool(true),
+        ]))])
+    }
+
+    // MARK: - Launch
+
+    /// The entitlement reconcile runs from `.launch` whichever screen is up, so a fresh install
+    /// asks StoreKit while the tour is still on screen rather than after it has handed over. The
+    /// rest of the launch cascade still waits for the app screen.
+    @Test(".launch during onboarding reconciles the entitlement and forwards nothing to the app")
+    func launchDuringOnboardingReconcilesEntitlement() async {
+        await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            // Answers at once: the protocol's own `reconcileAtLaunch` is a single read that
+            // marks the entitlement resolved.
+            $0.subscriptionService = MockSubscriptionServiceFreeTier()
+        } operation: {
+            @Shared(.entitlementResolved) var entitlementResolved: Bool
+            $entitlementResolved.withLock { $0 = false }
+            let store = TestStore(initialState: RootFeature.State()) {
+                RootFeature()
+            }
+            // Fresh install → onboarding screen. Nothing is forwarded to `AppFeature`, which
+            // does not exist yet: the answer is simply left in the slice for the handover.
+            // (On an already-onboarded launch `.launch` also forwards `.app(.onLoad)`, which
+            // arms the rest of the launch cascade, exercised at runtime / integration.)
+            await store.send(.launch)
+            await store.receive(\.entitlementReconciled)
+            await store.finish()
+
+            #expect(entitlementResolved, "the reconcile ran while onboarding was on screen")
+            #expect(store.state.screen.is(\.onboarding))
         }
     }
 
@@ -152,5 +298,65 @@ struct RootFeatureTests {
     /// when the test process exits.
     private static func uniqueSuite() -> String {
         "RootFeatureTests.\(UUID().uuidString)"
+    }
+}
+
+// MARK: - Stubs
+
+/// StoreKit on the first launch after a reinstall: the account owns `entitlement`, but the device
+/// has not synced it back until `syncLanded` yields.
+///
+/// Modelled on what the live service does in that window, not on the answer the user is owed in
+/// the end. Until the sync lands a single read of `Transaction.currentEntitlements` comes back
+/// empty, so `currentEntitlement()` and `refreshEntitlements()` publish `.notSubscribed`, exactly
+/// as `SubscriptionServiceImpl` would. Only the launch reconcile waits the sync out - it re-reads
+/// on a backoff and commits nothing until a read finds the purchase - so here it suspends until
+/// the test lets the sync land, then publishes the account's entitlement and marks it resolved.
+///
+/// Holding the answer back is what lets a test end the tour first, which a real reinstall does
+/// not promise against. A stub that answered at once would also pass for an offer decided on
+/// whichever read happened to land in time.
+private struct UnsyncedSubscriptionService: SubscriptionService {
+
+    /// What the account owns, once StoreKit has it.
+    let entitlement: Entitlement
+    /// Yields when StoreKit has synced the account's purchases back to this install.
+    let syncLanded: AsyncStream<Void>
+    let synced = LockIsolated(false)
+
+    func currentEntitlement() async -> Entitlement { publish(read()) }
+
+    func refreshEntitlements() async throws -> Entitlement { publish(read()) }
+
+    func reconcileAtLaunch() async {
+        for await _ in syncLanded { break }
+        synced.setValue(true)
+        publish(entitlement)
+        @Shared(.entitlementResolved) var resolved: Bool
+        $resolved.withLock { $0 = true }
+    }
+
+    func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
+        Issue.record("SubscriptionService.purchase should not be called in this test")
+        return .notSubscribed
+    }
+
+    func restorePurchases() async throws -> Entitlement {
+        Issue.record("SubscriptionService.restorePurchases should not be called in this test")
+        return .notSubscribed
+    }
+
+    /// A single read: empty until the sync has landed, the account's entitlement after.
+    private func read() -> Entitlement {
+        synced.value ? entitlement : .notSubscribed
+    }
+
+    /// Mirrors the production contract: every `SubscriptionService` publishes the entitlement it
+    /// hands back to the app-wide `@Shared(.iapEntitlements)` slice, an empty read included.
+    @discardableResult
+    private func publish(_ entitlement: Entitlement) -> Entitlement {
+        @Shared(.iapEntitlements) var shared: Entitlement
+        $shared.withLock { $0 = entitlement }
+        return entitlement
     }
 }

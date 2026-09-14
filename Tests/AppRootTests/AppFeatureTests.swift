@@ -1144,6 +1144,39 @@ struct AppFeatureTests {
         await store.finish()
     }
 
+    // MARK: - Launch reconcile → held onboarding offer
+
+    /// A tour that ends before StoreKit has answered holds its guided offer, and the launch
+    /// reconcile's answer reaches it through here. The tab gate is this reducer's half of the
+    /// rule, because only it knows the tab: the offer is made if the user is still on the Tank
+    /// tab, and dropped if they have gone to another, where it would land on top of wherever
+    /// they went. What else drops it is the stack's to decide, and is covered there.
+    @Test("the reconcile's answer makes a held onboarding offer only while the Tank tab is showing",
+          arguments: [AppFeature.Tab.tank, .gallery, .settings])
+    func entitlementReconciledSettlesTheHeldOffer(tab: AppFeature.Tab) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            // A free user whose answer was not in when the tour ended, on the empty state.
+            state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.$entitlementResolved.withLock { $0 = false }
+            state.offerOnboardingPaywall()
+            state.selectedTab = tab
+        }
+        #expect(store.state.tank.onboardingPaywallPending, "the precondition: an offer is held")
+
+        await store.send(.entitlementReconciled)
+
+        #expect(
+            (store.state.tank.tank.paywall != nil) == (tab == .tank),
+            "the offer is made on the Tank tab and nowhere else (\(tab))"
+        )
+        #expect(!store.state.tank.onboardingPaywallPending, "settled either way (\(tab))")
+
+        await store.finish()
+        #expect(await recorder.commands == [], "settling the offer reports nothing of its own")
+    }
+
     // MARK: - What's New auto-present
 
     /// The whole mechanic in one case: a minor update presents, snapshots the
