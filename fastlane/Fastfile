@@ -227,6 +227,10 @@ platform :ios do
     # `<language>/{iPhone,iPad,watch}/`. So a narrowed run overwrites only what it re-captures and
     # leaves the rest of the deck standing. (The two hand-captured extras do sit flat at the
     # language root, so those are still wiped - re-add them after any run, narrowed or not.)
+    #
+    # The same one-level glob means snapshot can never remove a frame the suite stopped capturing,
+    # so organize_screenshots! does that itself - by the whole suite, not by this run's selection,
+    # which is what keeps it safe here. See prune_retired_screenshots!.
     selection = resolve_screenshot_selection(options[:test])
     frames = (selection || screenshot_test_index).map { |entry| entry[:frame] }
 
@@ -427,7 +431,7 @@ platform :ios do
     # Second half of the screenshot pipeline. `screenshots` captures bare device screens;
     # this frames them.
     #
-    #   in   fastlane/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png   (disposable, wiped every capture)
+    #   in   fastlane/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png   (disposable raw captures)
     #   out  marketing/screenshots/<locale>/{iPhone,iPad,watch}/NN_Name.png  (the upload set)
     #
     # Each phone/tablet frame is redrawn on the themed gradient with its localized marketing
@@ -460,6 +464,12 @@ platform :ios do
     unless Dir.exist?(src_dir) && Dir[File.join(src_dir, "*", "*", "*.png")].any?
       UI.user_error!("No captures under #{src_dir} - run `fastlane screenshots` first.")
     end
+
+    # Before composing rather than only at capture: a deck captured before a frame was renamed
+    # still holds the old frame until the next capture, and composing from it is exactly how the
+    # retired 04_DeepSea reached App Store Connect. compose.mjs then deletes that frame's own
+    # output, so the upload set ends up matching the suite without a half-hour re-capture.
+    prune_retired_screenshots!(src_dir)
 
     args = ["node", script, "--src", src_dir, "--out", out_dir]
     { lang: "--locales", device: "--devices", frame: "--frames" }.each do |key, flag|
@@ -529,6 +539,11 @@ platform :ios do
       next
     end
 
+    # For the same reason as in store_screenshots: a retired frame left in the raw deck was
+    # re-rendered on every run, which kept the jellyfish 04_deepsea.webp on the site after
+    # 04_FloodedForest replaced it. compose.mjs deletes the retired WebP.
+    prune_retired_screenshots!(src_dir)
+
     args = ["node", script, "--web", "--src", src_dir, "--out", out_dir]
     { lang: "--locales", frame: "--frames" }.each do |key, flag|
       args += [flag, options[key].to_s] if options[key]
@@ -539,6 +554,38 @@ platform :ios do
     # The renderer asserts every frame's pixel size before converting it, so a
     # mis-sized deck fails here rather than silently landing on the site.
     sh(*args)
+
+    # The pages name their screenshots by frame, in the web repo's tools/pixfin/content.json, and
+    # nothing renames them there when a frame is renamed here. While retired WebPs lingered that
+    # mismatch was invisible - the page just kept showing the old frame. Now that the render above
+    # deletes them, committing would leave a page pointing at a missing image, so stop first and
+    # say which reference to fix. See landing_page_screenshot_references on why committed pages.
+    missing = lambda do |references|
+      references.reject { |reference| File.exist?(File.join(out_dir, reference)) }
+    end
+    dangling = missing.call(landing_page_screenshot_references(web_repo))
+    unless dangling.empty?
+      by_file = dangling.group_by { |reference| File.basename(reference) }
+                        .map { |file, references| "#{file} (#{references.map { |r| File.dirname(r) }.join(', ')})" }
+      # The two ways to get here need different instructions. The usual one after a rename is
+      # pages already rebuilt but not yet committed, where "point the pages at the new file"
+      # reads as if that work still had to be done - so check the working tree before saying so.
+      fix =
+        if missing.call(landing_page_screenshot_references(web_repo, committed: false)).empty?
+          "The pages in the working tree already point at screenshots that exist - they just aren't " \
+          "committed. Commit tools/pixfin/content.json and the pages under public/apps/pixfin together " \
+          "with the image changes this run left in the working tree, as one commit; this lane then has " \
+          "nothing left to do."
+        else
+          "A frame was renamed or dropped. Point the pages at its new file - a tour frame's `img` in " \
+          "tools/pixfin/content.json, or the hero's pair in tools/pixfin/build-pages.mjs - rebuild them " \
+          "with `node tools/pixfin/build-pages.mjs`, commit that, and re-run this lane."
+        end
+      UI.user_error!(
+        "The committed landing pages in #{web_repo} reference screenshots that no longer exist: " \
+        "#{by_file.join('; ')}. #{fix} Nothing was committed."
+      )
+    end
 
     rel = "public/apps/pixfin/img"
     sh("git", "-C", web_repo, "add", "--all", rel)
@@ -611,8 +658,9 @@ platform :ios do
 
     staged = stage_app_store_upload!(root, languages, screenshots: !skip_screenshots, fields: fields)
 
-    # Staging first is deliberate: a missing deck or a wrong-sized frame fails above
-    # this line, so App Store Connect is never emptied for an upload that can't run.
+    # Staging first is deliberate: a missing deck, a wrong-sized frame, or a deck whose
+    # frames don't match the screenshot suite fails above this line, so App Store Connect
+    # is never emptied for an upload that can't run or would put the wrong set back.
     purge_remote_screenshots!(languages) unless skip_screenshots
 
     begin
@@ -807,19 +855,6 @@ platform :ios do
   end
 end
 
-# Re-file a finished `capture_screenshots` run into per-device decks, and cut the
-# watch frames out of the phone capture at the watch's own pixel size.
-#
-#   en-US/iPhone 16 Pro Max-01_Hero.png  →  en-US/iPhone/01_Hero.png
-#   en-US/iPad Pro 13-inch (M4)-01_Hero.png  →  en-US/iPad/01_Hero.png
-#   en-US/iPhone 16 Pro Max-08_WatchGlance.png  →  en-US/watch/01_Glance.png (cropped)
-#
-# Runs over the whole output directory rather than a single language, because
-# snapshot writes one folder per language and every one needs the same treatment.
-#
-# Only top-level PNGs in a language folder are touched, so re-running the
-# organizer over an already-organized directory is a no-op rather than a mess -
-# though `clear_previous_screenshots(true)` means a real run always starts flat.
 # Every frame the screenshot suite captures, read straight out of the test source
 # so this is never a second list to maintain. Each test method maps 1:1 to the
 # `snapshot(...)` name it takes, and that name is what lands on disk, so one scan
@@ -834,6 +869,24 @@ def screenshot_test_index
               .map { |method, frame| { method: method, frame: frame } }
   UI.user_error!("Couldn't read any screenshot tests from #{SCREENSHOT_TEST_SOURCE}.") if index.empty?
   index
+end
+
+# The frames each deck folder holds when it is complete, derived from the suite:
+#
+#   { "iPhone" => ["01_Hero", ... "07_WidgetAndWatch"], "iPad" => [...], "watch" => ["01_Glance", "02_LogWater"] }
+#
+# Every capture but the watch pair in each device deck, and the watch pair - under the
+# names organize_screenshots! gives them - in `watch/`. The suite is the only list of
+# frames there is, so this is what each stage measures its deck against: the organizer
+# and the compose lanes to delete what the suite no longer captures, and the App Store
+# upload to refuse a deck that doesn't match it.
+def expected_deck_frames
+  captured = screenshot_test_index.map { |entry| entry[:frame] }
+  device_frames = captured.reject { |frame| WATCH_FRAMES.key?(frame) }
+
+  decks = SCREENSHOT_DEVICES.values.to_h { |meta| [meta[:folder], device_frames] }
+  decks["watch"] = WATCH_FRAMES.select { |capture, _| captured.include?(capture) }.values
+  decks
 end
 
 # The Snapfile's language list, parsed rather than restated. These are the App
@@ -948,6 +1001,95 @@ def clear_snapshot_language_cache!
   )
 end
 
+# Delete every filed frame the screenshot suite no longer captures from the deck folders
+# of each language under `dir`, and return how many files went.
+#
+# WHY THIS EXISTS. Nothing else ever removes a frame. snapshot's clear_previous_screenshots
+# only globs `<output>/*/*.png`, one level deep, and every filed frame sits a level below
+# that - which is what lets a narrowed re-run leave the rest of the deck alone, and also
+# why a renamed frame lived on beside its replacement. When 04_DeepSea became
+# 04_FloodedForest, the old jellyfish capture stayed in every deck; compose.mjs framed
+# whatever it found and the upload staged whatever was framed, so it went to App Store
+# Connect as the fourth screenshot of each deck, ahead of the angelfish that replaced it,
+# and web_screenshots kept re-rendering it for the landing pages.
+#
+# Pruning by the whole suite rather than by what one run selected is what keeps this safe
+# for a narrowed run: `test:05` still only removes frames that no test captures at all.
+# Only PNGs directly inside a deck folder are candidates, so the hand-captured extras at
+# the language root are left alone.
+def prune_retired_screenshots!(dir)
+  return 0 unless File.directory?(dir)
+
+  expected = expected_deck_frames
+  retired = Dir.children(dir).sort.flat_map do |language|
+    expected.flat_map do |deck, frames|
+      Dir[File.join(dir, language, deck, "*.png")].sort.reject do |path|
+        frames.include?(File.basename(path, ".png"))
+      end
+    end
+  end
+  return 0 if retired.empty?
+
+  FileUtils.rm_f(retired)
+  names = retired.map { |path| File.basename(path, ".png") }.uniq.sort
+  UI.important(
+    "Removed #{retired.length} file(s) for #{names.join(', ')} from #{dir} - " \
+    "no test in #{SCREENSHOT_TEST_SOURCE} captures #{names.length == 1 ? 'that frame' : 'those frames'} any more."
+  )
+  retired.length
+end
+
+# Every screenshot the landing pages in the web repo reference, as `<webLocale>/<file>.webp`
+# paths relative to public/apps/pixfin/img - from the COMMITTED pages by default, or from
+# the working tree with `committed: false`.
+#
+# Read out of the generated pages rather than content.json, because the pages are what
+# ship - and they carry two the page builder names itself (the hero's 01_hero and
+# 05_gallery) that content.json never lists.
+#
+# Committed pages are what web_screenshots checks, because it commits only images. Its
+# commit deletes a retired WebP, so it is only safe to make once the pages that reference
+# that WebP have been fixed AND committed - rebuilt pages still sitting in the working tree
+# would let a push deploy the deletion under the old pages. The working tree is read only
+# to tell "fix the pages" apart from "commit the pages you already fixed" in its error.
+def landing_page_screenshot_references(web_repo, committed: true)
+  pattern = %r{/apps/pixfin/img/([a-z-]+/\d{2}_\w+\.webp)}
+
+  pages =
+    if committed
+      # UTF-8 explicitly, as in screenshot_test_index: the pages carry non-ASCII, and a
+      # non-UTF-8 locale would otherwise fail the scan on the first stray byte.
+      git = lambda do |*arguments|
+        IO.popen(["git", "-C", web_repo, *arguments], err: File::NULL, external_encoding: "UTF-8", &:read)
+      end
+      git.call("ls-tree", "-r", "--name-only", "HEAD", "--", "public/apps/pixfin")
+         .lines.map(&:strip)
+         .select { |path| path.match?(%r{\Apublic/apps/pixfin/(?:[^/]+/)?index\.html\z}) }
+         .map { |path| git.call("show", "HEAD:#{path}") }
+    else
+      pixfin = File.join(web_repo, "public", "apps", "pixfin")
+      [File.join(pixfin, "index.html"), *Dir[File.join(pixfin, "*", "index.html")]]
+        .select { |path| File.exist?(path) }
+        .map { |path| File.read(path, encoding: "UTF-8") }
+    end
+
+  pages.flat_map { |html| html.scan(pattern).flatten }.uniq.sort
+end
+
+# Re-file a finished `capture_screenshots` run into per-device decks, and cut the
+# watch frames out of the iPad capture at the watch's own pixel size.
+#
+#   en-US/iPhone 16 Pro Max-01_Hero.png  →  en-US/iPhone/01_Hero.png
+#   en-US/iPad Pro 13-inch (M4)-01_Hero.png  →  en-US/iPad/01_Hero.png
+#   en-US/iPad Pro 13-inch (M4)-08_WatchGlance.png  →  en-US/watch/01_Glance.png (cropped)
+#
+# Runs over the whole output directory rather than a single language, because
+# snapshot writes one folder per language and every one needs the same treatment.
+#
+# Only top-level PNGs in a language folder are filed, so re-running the organizer
+# over an already-organized directory is a no-op rather than a mess - though
+# `clear_previous_screenshots(true)` means a real run always starts flat. It then
+# prunes the decks, which is just as idempotent: see prune_retired_screenshots!.
 def organize_screenshots!(dir, expect_watch: true)
   unless File.directory?(dir)
     UI.user_error!("No screenshots at #{dir} - did capture_screenshots run?")
@@ -993,6 +1135,10 @@ def organize_screenshots!(dir, expect_watch: true)
   # snapshot's index page links the flat filenames this just moved, so every image
   # on it would 404. Drop it rather than ship a broken artifact.
   FileUtils.rm_f(File.join(dir, "screenshots.html"))
+
+  # A frame renamed or dropped from the suite would otherwise sit in the deck beside
+  # its replacement indefinitely, and every consumer ships what is on disk.
+  prune_retired_screenshots!(dir)
 
   if cropped.zero? && expect_watch
     UI.important("No watch frames found - is #{WATCH_SOURCE_DEVICE} still in SCREENSHOT_DEVICES?")
@@ -1336,6 +1482,7 @@ def stage_app_store_upload!(root, languages, screenshots: true, fields: nil)
   decks_root = File.join(root, "marketing", "screenshots")
 
   sizes = store_screenshot_sizes if screenshots
+  expected = expected_deck_frames if screenshots
 
   staged = Dir.mktmpdir("pixfin-appstore-")
   FileUtils.mkdir_p(File.join(staged, "metadata"))
@@ -1379,6 +1526,25 @@ def stage_app_store_upload!(root, languages, screenshots: true, fields: nil)
 
       frames = Dir[File.join(deck_dir, "*.png")].sort
       UI.user_error!("The #{language} #{deck} deck is empty (#{deck_dir}).") if frames.empty?
+
+      # Every PNG in a deck folder is uploaded, so the deck has to be exactly the suite's
+      # frames. An extra one is a stale screenshot on the listing - the retired 04_DeepSea
+      # jellyfish went up this way, fourth in every deck, ahead of the angelfish that
+      # replaced it - and a missing one is a gap. Checked while staging, so neither can
+      # get as far as purge_remote_screenshots! emptying App Store Connect.
+      names = frames.map { |path| File.basename(path, ".png") }
+      retired = names - expected.fetch(deck)
+      missing = expected.fetch(deck) - names
+      unless retired.empty? && missing.empty?
+        problems = []
+        problems << "holds #{retired.join(', ')}, which no screenshot test captures any more" unless retired.empty?
+        problems << "is missing #{missing.join(', ')}" unless missing.empty?
+        UI.user_error!(
+          "The #{language} #{deck} deck #{problems.join(' and ')} (#{deck_dir}). Re-run " \
+          "`fastlane store_screenshots`, which removes retired frames. A missing frame also needs " \
+          "`fastlane screenshots` if it was never captured, or a caption in captions.json if compose skipped it."
+        )
+      end
 
       frames.each do |path|
         size = png_pixel_size(path)

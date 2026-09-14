@@ -227,8 +227,12 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// **Renaming note:** this capture has been `04_Reef`, then `04_DeepSea`, and is now
     /// `04_FloodedForest`. The caption key in `marketing/screenshots/src/captions.json` moves with
     /// it - its label names the biome, so a stale key there is not a cosmetic mismatch but nine
-    /// locales telling the reader they are looking at the deep sea. The studio deck's slide id and
-    /// its "unlock the reef 🐙" label remain stale copy from the first of those renames.
+    /// locales telling the reader they are looking at the deep sea. So do the frame's `id` and
+    /// `img` in the web repo's `tools/pixfin/content.json`, which names the landing pages'
+    /// screenshots - missed on the last rename, which left the pages showing the retired jellyfish.
+    /// The lanes now delete a retired frame's files, so a page still pointing at one stops
+    /// `fastlane web_screenshots` instead. The studio deck's slide id and its "unlock the reef 🐙"
+    /// label remain stale copy from the first of those renames.
     func testScreenshot04FloodedForest() {
         launchScreenshot(.screenshotFloodedForest, .premiumEntitlement, .screenshotPose)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),

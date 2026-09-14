@@ -29,6 +29,13 @@
 //
 //   out  <--out>/<webLocale>/NN_name.webp
 //
+// RETIRED FRAMES. Every output directory a run touches is left holding exactly the
+// frames it can compose from the captures, whatever --frames narrows the render to,
+// so a frame renamed or dropped from the capture suite loses its old output here
+// rather than being uploaded beside its replacement. Without it, the retired
+// 04_DeepSea jellyfish stayed fourth in every App Store deck and on the landing
+// pages after 04_FloodedForest replaced it.
+//
 // Usage:
 //   node compose.mjs [--locales en-US,ja] [--devices iPhone] [--frames 01,05]
 //                    [--src DIR] [--out DIR] [--chrome PATH] [--jobs N] [--keep-html]
@@ -348,7 +355,10 @@ const tmpHtml = mkdtempSync(path.join(tmpdir(), "pixfin-html-"));
 const tasks = [];
 const passthrough = [];
 const warnings = [];
+// Every output directory this run owns, with the frame files it should hold when done.
+const decks = [];
 const webC = webCanvas();
+const wanted = (frameId) => !wantFrames || wantFrames.some((f) => frameId.startsWith(f) || frameId === f);
 
 let locales = dirs(srcRoot).sort();
 if (wantLocales) locales = locales.filter((l) => wantLocales.includes(l));
@@ -367,20 +377,32 @@ for (const locale of locales) {
     // The pages only ever draw the phone: the iPad deck is never shown, and the
     // watch appears inside 07_WidgetAndWatch rather than as its own image.
     if (webMode && device !== "iPhone") continue;
+    const passthroughDevice = !webMode && PASSTHROUGH_DEVICES.includes(device);
+    const dev = DEVICES[device];
+    if (!webMode && !passthroughDevice && !dev) {
+      warnings.push(`skipped ${locale}/${device} — no output size defined for that device`);
+      continue;
+    }
     const inDir = path.join(srcRoot, locale, device);
     const outDir = webMode
       ? path.join(outRoot, WEB_LOCALES[locale])
       : path.join(outRoot, locale, device);
     const shots = readdirSync(inDir).filter((f) => f.endsWith(".png")).sort();
+    // Filled for every capture that can be composed, BEFORE the --frames filter, so a
+    // narrowed run never mistakes the frames it isn't re-rendering for retired ones.
+    const keep = new Set();
+    decks.push({ outDir, keep });
 
     for (const file of shots) {
       const frameId = file.replace(/\.png$/, "");
-      if (wantFrames && !wantFrames.some((f) => frameId.startsWith(f) || frameId === f)) continue;
       const src = path.join(inDir, file);
 
       if (webMode) {
         // Lowercased on the way out: these become URL path segments.
-        const dst = path.join(outDir, `${frameId.toLowerCase()}.webp`);
+        const name = `${frameId.toLowerCase()}.webp`;
+        keep.add(name);
+        if (!wanted(frameId)) continue;
+        const dst = path.join(outDir, name);
         const html = path.join(tmpHtml, `web-${locale}-${frameId}.html`);
         writeFileSync(html, buildWebHTML(src));
         tasks.push({ locale, device, frameId, html, dst, outDir, w: webC.w, h: webC.h, web: true });
@@ -388,13 +410,16 @@ for (const locale of locales) {
       }
 
       const dst = path.join(outDir, file);
-      if (PASSTHROUGH_DEVICES.includes(device)) { passthrough.push({ src, dst, outDir }); continue; }
-
-      const dev = DEVICES[device];
-      if (!dev) { warnings.push(`skipped ${locale}/${device} — no output size defined for that device`); continue; }
+      if (passthroughDevice) {
+        keep.add(file);
+        if (wanted(frameId)) passthrough.push({ src, dst, outDir });
+        continue;
+      }
 
       const perLocale = captions[frameId];
       if (!perLocale) { warnings.push(`skipped ${locale}/${device}/${file} — no caption for frame "${frameId}"`); continue; }
+      keep.add(file);
+      if (!wanted(frameId)) continue;
       const caption = perLocale[locale] || perLocale["en-US"];
       if (!perLocale[locale]) warnings.push(`${locale}: frame "${frameId}" has no caption, fell back to en-US`);
 
@@ -405,10 +430,25 @@ for (const locale of locales) {
   }
 }
 
+// Retired frames: anything named like a frame, in a directory this run owns, that no
+// capture produces any more. Only frame-named files are candidates, so nothing else a
+// directory might hold is at risk.
+const FRAME_FILE = webMode ? /^\d{2}_.+\.webp$/ : /^\d{2}_.+\.png$/;
+const retired = [];
+for (const { outDir, keep } of decks) {
+  if (!existsSync(outDir)) continue;
+  for (const entry of readdirSync(outDir, { withFileTypes: true })) {
+    if (!entry.isFile() || !FRAME_FILE.test(entry.name) || keep.has(entry.name)) continue;
+    rmSync(path.join(outDir, entry.name), { force: true });
+    retired.push(path.relative(outRoot, path.join(outDir, entry.name)));
+  }
+}
+
 for (const { outDir } of [...tasks, ...passthrough]) mkdirSync(outDir, { recursive: true });
 for (const { src, dst } of passthrough) copyFileSync(src, dst);
 
 const what = webMode ? `web frames (${webC.w}x${webC.h})` : "screenshots";
+if (retired.length) console.log(`Removed ${retired.length} retired frame(s) no capture produces any more: ${retired.sort().join(", ")}`);
 console.log(`Composing ${tasks.length} ${what} across ${locales.length} locale(s) — ${jobs} at a time`);
 if (passthrough.length) console.log(`Copied ${passthrough.length} watch frame(s) through unchanged`);
 
