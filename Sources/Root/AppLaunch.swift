@@ -233,11 +233,13 @@ public enum AppLaunch {
             Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = steps }
             MockHealthKitService.setSteps(steps)
         }
-        // Mock the WaterLog history with 3 entries dated now (reminders already start empty from
-        // the reset above, so the Reminders list is deterministic).
+        // Mock the WaterLog history with 3 entries from moments ago (reminders already start empty
+        // from the reset above, so the Reminders list is deterministic). Floored at the start of
+        // the day, because the sheet lists today's entries and nothing else.
         if UITestLaunchArgument.seedWaterLog.isEnabled {
             let now = Date()
-            let entries = (0..<3).map { _ in HydrationEntry(loggedAt: now) }
+            let loggedAt = seededLogDate(now: now, notBefore: Calendar.current.startOfDay(for: now))
+            let entries = (0..<3).map { _ in HydrationEntry(loggedAt: loggedAt) }
             Shared(wrappedValue: [], .hydrationLog).withLock { $0 = entries }
         }
         if UITestLaunchArgument.premiumEntitlement.isEnabled {
@@ -875,10 +877,12 @@ public enum AppLaunch {
         let waterBudget = ProgressionBudgets.waterLogsBudget(forTankOrdinal: ordinal)
         // All but the final log are already logged. Water logs live in the lifetime
         // hydration log; the per-tank bar derives from entries logged at/after the
-        // tank's startedAt, so date them at `now` (== the tank's startedAt).
-        let logs = (0..<(waterBudget - 1)).map { _ in HydrationEntry(loggedAt: now) }
+        // tank's startedAt, so the logs and the tank's start share one date - and
+        // that date is not `now`, see `seededLogDate`.
+        let loggedAt = seededLogDate(now: now)
+        let logs = (0..<(waterBudget - 1)).map { _ in HydrationEntry(loggedAt: loggedAt) }
         let tank = Tank(
-            startedAt: now,
+            startedAt: loggedAt,
             tankStartStepsSnapshot: 0,
             tankOrdinal: ordinal,
             companionSpecies: species,
@@ -888,6 +892,24 @@ public enum AppLaunch {
             companionName: "Goldie"
         )
         return (tank, logs)
+    }
+
+    /// The date a seed stamps on the water logs it writes: two `WaterLogCooldown` windows back
+    /// from `now`, or `floor` when that is later.
+    ///
+    /// Never `now` itself. The cooldown guard reads the hydration log's newest entry, and a seed
+    /// that writes logs does so for the tap that comes next - so logs stamped at launch refuse
+    /// that tap, silently, for the first ten seconds of the run. That is the whole of an
+    /// XCUITest's window, and it is how every `TankCompletionUITests` case came to fail: each
+    /// launched one log short of completion, tapped, and waited on a completion whose log was
+    /// never written. Two windows leaves margin however quickly a test reaches the button, and
+    /// follows the interval if it ever changes.
+    ///
+    /// `floor` is for a seed whose logs must stay inside a boundary to be read at all - today's
+    /// history, or a tank's own span. It wins only when that boundary is less than two windows
+    /// old, where the two requirements cannot both hold.
+    private static func seededLogDate(now: Date, notBefore floor: Date = .distantPast) -> Date {
+        max(floor, now.addingTimeInterval(-2 * WaterLogCooldown.interval))
     }
 
     /// Tops the ACTIVE tank up to one water log short of completion, with its steps bar full.
@@ -928,12 +950,15 @@ public enum AppLaunch {
         let hydrationLog = Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog)
         let existing = hydrationLog.wrappedValue.filter { $0.loggedAt >= tank.startedAt }.count
         if existing < target {
-            let now = Date()
-            let added = (0..<(target - existing)).map { _ in HydrationEntry(loggedAt: now) }
+            // Floored at the tank's start, which the count above filters on: a log dated before
+            // it would neither fill the bar nor be counted, so every relaunch would add another
+            // batch.
+            let loggedAt = seededLogDate(now: Date(), notBefore: tank.startedAt)
+            let added = (0..<(target - existing)).map { _ in HydrationEntry(loggedAt: loggedAt) }
             hydrationLog.withLock { $0.append(contentsOf: added) }
         }
 
-        // Every added log is dated now, so a capped tank would credit four of them and the bar
+        // Every added log shares one date, so a capped tank would credit four of them and the bar
         // would barely move. The daily cap paces a tank being lived through day by day, which is
         // exactly what this flag skips, so it comes off - and only for this tank, since the cap is
         // a per-tank snapshot and the next tank is created capped as usual.

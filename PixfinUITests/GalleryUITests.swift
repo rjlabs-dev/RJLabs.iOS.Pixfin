@@ -266,9 +266,13 @@ final class GalleryUITests: PixfinUITestCase {
     func testPurchasingFromALockedBiomeCellUnlocksTheGrid() {
         let gallery = openGallery()   // default launch is free tier
 
+        // Swiped to before anything asks whether it exists, for the reason on `tapCell`: the reef
+        // section sits under Freshwater's and Amazon's, so on a phone the octopus is past the first
+        // screen of a lazy grid and not in the accessibility tree until the grid scrolls near it.
         let locked = element(AccessibilityID.Gallery.lockedCell("octopus"))
+        scrollIntoView(locked)
         XCTAssertTrue(locked.waitForExistence(timeout: 5), "Free tier should have a locked reef cell")
-        tapCell(AccessibilityID.Gallery.lockedCell("octopus"))
+        locked.tap()
         XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
                       "Tapping a locked biome's cell did not present the paywall")
 
