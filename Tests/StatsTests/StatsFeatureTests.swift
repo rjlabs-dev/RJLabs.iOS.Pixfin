@@ -699,7 +699,12 @@ struct StatsFeatureTests {
     func connectAppleHealthTappedTracks(isPremium: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = StatsFeature.State()
-        initial.$entitlement.withLock { $0 = isPremium ? .lifetime : .notSubscribed }
+        // Value-backed rather than written through the persisted `.iapEntitlements` key. The
+        // dependency cache is scoped to the test, not the argument, so every case of a
+        // parameterized test holds the same persisted reference - and cases running in parallel
+        // overwrote each other's tier, failing whichever lost the race: free in one run,
+        // premium in the next.
+        initial.$entitlement = Shared(value: isPremium ? .lifetime : .notSubscribed)
         // The state the button is drawn in.
         initial.stepsAccess = .denied
         let store = TestStore(initialState: initial) {
@@ -729,7 +734,9 @@ struct StatsFeatureTests {
     func revealCountsThePromptOncePerPresentation(access: StatsFeature.StepsAccess, alreadyCounted: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = StatsFeature.State()
-        initial.$entitlement.withLock { $0 = .notSubscribed }
+        // Value-backed for the reason `connectAppleHealthTappedTracks` gives. Every case here is
+        // free, so nothing leaks today, but a case added with the other tier would.
+        initial.$entitlement = Shared(value: .notSubscribed)
         initial.stepsAccess = access
         initial.connectPromptReported = alreadyCounted
         let store = TestStore(initialState: initial) {
@@ -742,11 +749,15 @@ struct StatsFeatureTests {
         // `unavailable` draws as a load in flight, not as the prompt, so it owes nothing either.
         let owesImpression = access == .denied && !alreadyCounted
 
-        await store.send(.screenReappeared) {
-            if owesImpression { $0.connectPromptReported = true }
-        }
+        // A trailing closure only where state changes. TestStore fails a closure that changes
+        // nothing, and a conditional one did exactly that on seven of these eight cases.
         if owesImpression {
+            await store.send(.screenReappeared) {
+                $0.connectPromptReported = true
+            }
             await store.receive(\.connectPromptAppeared)
+        } else {
+            await store.send(.screenReappeared)
         }
 
         await store.finish()
@@ -772,7 +783,9 @@ struct StatsFeatureTests {
     func notReadableAnswerCountsThePromptTheFirstTime(access: StatsFeature.StepsAccess, isPremium: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = StatsFeature.State()
-        initial.$entitlement.withLock { $0 = isPremium ? .lifetime : .notSubscribed }
+        // Value-backed for the reason `connectAppleHealthTappedTracks` gives. Here both free cases
+        // or both premium cases failed together, and the pair that failed changed between runs.
+        initial.$entitlement = Shared(value: isPremium ? .lifetime : .notSubscribed)
         initial.stepsAccess = access
         // A load or a reload in flight, which is what every one of these answers arrives into.
         initial.isLoadingSteps = true
