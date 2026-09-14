@@ -1,5 +1,5 @@
 {
-  "originHash" : "a165183d34ab3fee78b7d614782efb399b95fbdf9b99f49ff1df319a7ce3c7a6",
+  "originHash" : "ca727e3c2ce832e7544950789704d22acc9516e685222747d4a24e3ab1f72825",
   "pins" : [
     {
       "identity" : "combine-schedulers",
@@ -98,6 +98,15 @@
       "state" : {
         "revision" : "322d9ffeeba85c9f7c4984b39422ec7cc3c56597",
         "version" : "1.1.1"
+      }
+    },
+    {
+      "identity" : "swift-issue-reporting",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/pointfreeco/swift-issue-reporting",
+      "state" : {
+        "revision" : "71c7c9a761d1ca6ed4ccb6ced040fe1c1a39e8e7",
+        "version" : "2.1.0"
       }
     },
     {
