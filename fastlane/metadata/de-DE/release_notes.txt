@@ -1,1 +1,37 @@
-Fehlerbehebungen und Leistungsverbesserungen.
+Mit Pixfin 2.2 wählst du die Farben deines Goldfischs, Kampffischs oder Guppys.
+
+FÜNFZEHN ECHTE ZUCHTFORMEN
+Goldfisch, Kampffisch und Guppy gibt es jetzt in je fünf echten Zuchtformen, wie man sie auch beim Züchter findet:
+• Goldfisch: Shubunkin, Sarasa, Tancho, Black Moor und Bubble Eye
+• Kampffisch: Marble, Cambodian, Nemo, Butterfly und Mustard Gas
+• Guppy: Tuxedo, Albino, Red Koi, Japan Blue und Half Black Red
+
+Wenn du einem neuen Tier einen Namen gibst, wählst du die Zuchtform in der Zeile „Farbschlag“. Läuft dein Becken schon, tippst du unten links auf dem Becken-Bildschirm auf die runde Taste mit dem Bild deines Tiers. Bis das Becken fertig ist, kannst du eine Zuchtform wählen oder ändern. Mit Pixfin Premium sind alle Zuchtformen kostenlos. Ohne Premium gilt eine gekaufte Zuchtform für ein Becken. Zurück zu den ursprünglichen Farben oder zu einer Zuchtform, die du für dieses Becken schon gekauft hast, geht es immer kostenlos. Die Farben werden kräftiger, während dein Tier wächst, und auch Widget, Apple Watch und Galerie zeigen sie.
+
+Jede Zuchtform hat außerdem einen eigenen Eintrag im Lexikon: woher sie stammt und was sie besonders macht.
+
+AUF DEM BECKEN-BILDSCHIRM
+• Der Name deines Tiers steht jetzt oben auf dem Becken-Bildschirm. Tippe darauf, um dein Tier umzubenennen oder mehr über die Art zu erfahren.
+• Eine Glocke oben auf dem Becken-Bildschirm öffnet deine Trinkerinnerungen.
+• Die Zahl deiner aktiven Tage steht nicht mehr auf dem Becken-Bildschirm, sondern ganz oben in der Statistik.
+
+WASSER EINTRAGEN
+• Trägst du ein Glas ein, spürst du jetzt einen kurzen Impuls auf dem Gerät, mit dem du es einträgst, ob iPhone oder Apple Watch – bei einer neuen Wachstumsphase deines Tiers einen kräftigeren.
+• Zwischen zwei Gläsern liegt jetzt eine Pause von zehn Sekunden. Jede Taste zum Eintragen zählt die Wartezeit herunter, und unter dem Wasserbalken erscheint ein kurzes Lob.
+• Löschst du ein versehentlich eingetragenes Glas, sinkt der Wasserbalken – dein Tier fällt aber nie in eine frühere Wachstumsphase zurück.
+
+AUSSERDEM IN DIESEM UPDATE
+• Beim Start eines Beckens zeigen Themen und Szenen jetzt, welche Wasserfarbe dein Becken bekommt, und die Taste „Weiter“ bleibt immer sichtbar.
+• Im Thema „Amazonas“ lässt der Wind in der Szene „Flussgewitter“ den Regen jetzt schräg fallen, die Oberfläche flimmert dort, wo die Tropfen auftreffen, und Blitze erhellen das Wasser von oben. Bei eingeschaltetem Ton folgt auf jeden Blitz der Donner.
+• In den Einstellungen gibt es jetzt den Eintrag „Neuigkeiten“: Er zeigt, was mit den Updates von Pixfin dazukam und was behoben wurde.
+• Der Eintrag „Website“ in den Einstellungen öffnet die Pixfin-Seite in deiner Sprache, ohne dass du die App verlässt.
+
+FEHLERBEHEBUNGEN
+• Aktivierst du „Schritte“ in der Health-App und kehrst dann zu Pixfin zurück, merkt Pixfin das jetzt sofort und nicht erst nach einem Neustart.
+• Pixfin meldete manchmal, keine Schritte zu erhalten, obwohl „Schritte“ in der Health-App aktiviert war. Das passierte, wenn Pixfin im Hintergrund lief, während dein iPhone gesperrt war, denn dann lassen sich Health-Daten nicht lesen. Jetzt prüft Pixfin erneut, sobald du dein iPhone entsperrst.
+• Mit VoiceOver kannst du die Details deines Tiers jetzt öffnen, indem du seinen Namen auswählst. Vorher waren sie mit VoiceOver nicht erreichbar.
+• Tippst du in der Galerie auf ein gesperrtes Tier und holst dir dann Pixfin Premium, wird das Tier jetzt sofort freigeschaltet.
+• Beim Start eines Beckens springt die Liste nach dem Tippen auf eine Karte nicht mehr nach oben.
+• Wenn ein Becken fertig ist, läuft der Klangteppich der vorherigen Szene während der Feier nicht mehr weiter.
+• Dein Tier sitzt jetzt mittig im Wasser, mit Abstand zu den Tasten unten.
+• E-Mail-Links in der Datenschutzrichtlinie und den Nutzungsbedingungen öffnen jetzt deine Mail-App.

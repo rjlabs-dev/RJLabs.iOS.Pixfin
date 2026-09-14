@@ -1,1 +1,37 @@
-Corrección de errores y mejoras de rendimiento.
+Con Pixfin 2.2 eliges los colores de tu pez dorado, tu betta o tu guppy.
+
+QUINCE VARIEDADES REALES
+El pez dorado, el betta y el guppy tienen ahora cinco variedades reales cada uno, las mismas que crían los aficionados:
+• Pez dorado: Shubunkin, Sarasa, Tancho, Black Moor y Bubble Eye
+• Betta: Marble, Cambodian, Nemo, Butterfly y Mustard Gas
+• Guppy: Tuxedo, Albino, Red Koi, Japan Blue y Half Black Red
+
+Al ponerle nombre a una criatura nueva, elige una variedad en la fila «Variedad de color». Si tu acuario ya está en marcha, toca el botón redondo con la imagen de tu criatura, abajo a la izquierda en la pantalla del acuario. Puedes elegir o cambiar la variedad hasta que ese acuario termine. Todas las variedades son gratis con Pixfin Premium. Sin Premium, cada variedad que compres sirve para un solo acuario. Volver a los colores originales, o a una variedad que ya compraste para ese acuario, siempre es gratis. Los colores se intensifican a medida que tu criatura crece, y tu widget, tu Apple Watch y la Galería también los muestran.
+
+Cada variedad tiene además su propia entrada en la Enciclopedia: de dónde viene y qué la hace diferente.
+
+EN LA PANTALLA DEL ACUARIO
+• El nombre de tu criatura aparece ahora en la parte superior de la pantalla del acuario. Tócalo para cambiarlo o para leer sobre su especie.
+• Una campana en la parte superior de la pantalla del acuario abre tus recordatorios de agua.
+• El contador de días activos ya no está en la pantalla del acuario: ahora encabeza la pantalla de Estadísticas.
+
+REGISTRAR AGUA
+• Al registrar un vaso, ahora sientes una breve vibración en el iPhone o el Apple Watch donde lo registras, y una más fuerte cuando tu criatura alcanza una nueva etapa de crecimiento.
+• Ahora hay una pausa de diez segundos entre un vaso y el siguiente. Cada botón para registrar agua muestra cuánto falta y, tras cada vaso, aparecen unas palabras de ánimo bajo la barra de agua.
+• Si eliminas un vaso que registraste por error, la barra de agua baja, pero tu criatura nunca vuelve a una etapa anterior.
+
+TAMBIÉN EN ESTA ACTUALIZACIÓN
+• Al empezar un acuario, cada tema y cada escena muestran cómo será el agua de tu acuario, y el botón «Continuar» siempre queda a la vista.
+• En la escena Tormenta de río del tema Amazonas, el viento ahora inclina la lluvia, la superficie destella donde caen las gotas y los relámpagos iluminan el agua desde arriba. Con el sonido activado, cada relámpago va seguido de su trueno.
+• Ajustes tiene ahora una opción «Novedades» con lo que las actualizaciones de Pixfin han añadido y corregido.
+• La opción «Sitio web» de Ajustes abre la página de Pixfin en tu idioma sin salir de la app.
+
+CORRECCIONES
+• Si activas «Pasos» en la app Salud y vuelves a Pixfin, ahora lo detecta al momento, sin que tengas que cerrar y volver a abrir la app.
+• Pixfin podía decir que no recibía tus pasos aunque tuvieras activado «Pasos» en Salud. Ocurría cuando Pixfin se ejecutaba en segundo plano con el iPhone bloqueado, porque en ese momento no se pueden leer los datos de Salud. Ahora vuelve a comprobarlo cuando desbloqueas el iPhone.
+• Con VoiceOver ya puedes abrir los detalles de tu criatura seleccionando su nombre. Antes no había forma de llegar a ellos.
+• Si consigues Pixfin Premium después de tocar una criatura bloqueada en la Galería, esa criatura se desbloquea ahora al instante.
+• Al empezar un acuario, tocar una tarjeta ya no desplaza la lista al principio.
+• Al terminar un acuario ya no sigue sonando el ambiente de la escena anterior durante la celebración.
+• Tu criatura ahora queda centrada en el agua y ya no se superpone a los botones de abajo.
+• Los enlaces de correo de la Política de privacidad y de los Términos de servicio ahora abren tu app de correo.
