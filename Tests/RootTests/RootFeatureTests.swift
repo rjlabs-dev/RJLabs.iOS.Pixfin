@@ -187,8 +187,16 @@ struct RootFeatureTests {
             )
 
             // StoreKit catches up and the reconcile publishes what the account owns.
+            //
+            // The held offer is settled by the copy of the answer the root forwards to the app
+            // screen, and that has to be received as well. A test store's `state` only moves on
+            // to an action once it is asserted, and `finish()` doesn't move it at all, so without
+            // this receive every check below reads the app as it was before the answer reached
+            // it. The entitlement check would still pass, since the reconcile publishes before it
+            // reports, but the paywall one would pass whatever the settle did.
             sync.yield()
             await store.receive(\.entitlementReconciled)
+            await store.receive(\.screen.app.entitlementReconciled)
             await store.finish()
 
             #expect(
@@ -242,8 +250,11 @@ struct RootFeatureTests {
                 "not even a free user is offered anything before StoreKit has said they are free"
             )
 
+            // The forwarded answer is received too, for the reason given in the subscriber test
+            // above: the offer is made by that action, and `state` doesn't reach it otherwise.
             sync.yield()
             await store.receive(\.entitlementReconciled)
+            await store.receive(\.screen.app.entitlementReconciled)
             await store.finish()
 
             #expect(
