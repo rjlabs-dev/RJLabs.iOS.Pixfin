@@ -1,20 +1,19 @@
 import Models
 import SwiftUI
 
-/// The carousel's closing frame: the lifetime creature roster as a grid of
-/// matured sprites over a lifetime count.
+/// The lifetime creature roster as a grid of matured sprites over a lifetime
+/// count.
 ///
-/// Shared from the Gallery tab's toolbar, and used as the closing frame of the
-/// marketing carousel. "Here is everything you've raised" is the collection
-/// hook the whole loop is selling, and unlike a single-creature portrait it
-/// gets better the longer someone plays.
+/// Shared from the Gallery tab's toolbar. "Here is everything you've raised" is
+/// the collection hook the whole loop is selling, and unlike a single-creature
+/// portrait it gets better the longer someone plays.
 ///
 /// Free-tier users share the three creatures they can actually see — the
 /// gallery's cap is what the card renders, so the post never shows something
 /// the app has locked behind the paywall.
 ///
-/// `internal`: `SharingService` and the card export build it, and
-/// `@testable import SharedUI` exposes it to snapshot tests.
+/// `internal`: `SharingService` builds it, and `@testable import SharedUI`
+/// exposes it to snapshot tests.
 struct CreatureRosterCard: View {
 
     /// Matured creatures in display order — the caller decides (the Gallery

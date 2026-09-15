@@ -30,10 +30,10 @@ struct TankProgressCard: View {
 
     /// `Int.formatted()` reads `Locale.autoupdatingCurrent`, NOT SwiftUI's
     /// environment — so without threading this through, the card's numbers take
-    /// the locale of whatever process renders them (the marketing export came
-    /// out with narrow-space group separators: "40 000"). Reading the
-    /// environment makes the card follow its context and lets the export pin a
-    /// locale deterministically.
+    /// the locale of whatever process renders them (a render on a simulator in
+    /// another region came out with narrow-space group separators: "40 000").
+    /// Reading the environment makes the card follow its context and lets a
+    /// snapshot suite pin a locale deterministically.
     @Environment(\.locale) private var locale
 
     /// The card follows the app's appearance so it looks like the tank it was

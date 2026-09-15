@@ -91,8 +91,6 @@ marketing/clips/src/__pycache__/
 # blanket rule at the top of this file — it has to be excluded again here, inside the negated
 # tree, rather than relying on that rule.
 marketing/clips/src/**/.DS_Store
-# Rendered marketing card carousel (`fastlane cards`) — regenerable from fixtures
-marketing/cards/
 
 # Composed App Store screenshots (`fastlane store_screenshots`) — 9 locales x 16 frames of large
 # PNGs, regenerable from fastlane/screenshots. Same trailing-`**` trick as marketing/clips above:

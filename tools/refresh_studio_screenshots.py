@@ -202,7 +202,7 @@ def match_device_dir(language_dir: Path, deck: str) -> Path | None:
 def unorganized_hint(language_dir: Path) -> str:
     """The one wrong-state worth naming rather than leaving the caller to guess.
 
-    snapshot writes flat and device-prefixed (`iPhone 16 Pro Max-01_Hero.png`);
+    snapshot writes flat and device-prefixed (`iPhone 18 Pro Max-01_Hero.png`);
     the lane's `organize_screenshots!` is what files that into per-device folders.
     A run that died between the two leaves exactly this, and "no 'iphone' folder"
     on its own reads as a missing capture rather than an unfinished one.

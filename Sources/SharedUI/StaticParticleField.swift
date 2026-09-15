@@ -94,9 +94,8 @@ public struct StaticParticleField: View {
     /// A stable seed for a journey id.
     ///
     /// FNV-1a rather than `hashValue`: Swift seeds `Hashable` per process, so a
-    /// hash-derived scatter would differ between the app, the marketing export
-    /// and a snapshot run — which is exactly the reproducibility this exists to
-    /// provide.
+    /// hash-derived scatter would differ between the app and a snapshot run -
+    /// which is exactly the reproducibility this exists to provide.
     public static func seed(for journeyID: String) -> UInt64 {
         var hash: UInt64 = 0xCBF2_9CE4_8422_2325
         for byte in journeyID.utf8 {
@@ -578,10 +577,10 @@ extension StaticParticleField.Spec {
 /// SplitMix64 — small, fast, and *stable across processes*, which is the point.
 ///
 /// Swift's `SystemRandomNumberGenerator` and `Hashable` are both seeded per
-/// launch, so either would give the same card a different scatter in the app,
-/// in the marketing export and in a snapshot run. A card that cannot be
-/// re-rendered identically cannot be snapshot-tested, and a share sheet that
-/// reshuffles the water on every tap looks broken rather than alive.
+/// launch, so either would give the same card a different scatter in the app
+/// and in a snapshot run. A card that cannot be re-rendered identically cannot
+/// be snapshot-tested, and a share sheet that reshuffles the water on every tap
+/// looks broken rather than alive.
 struct SplitMix64: RandomNumberGenerator {
 
     private var state: UInt64

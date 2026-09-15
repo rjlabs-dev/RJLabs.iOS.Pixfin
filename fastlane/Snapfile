@@ -2,11 +2,12 @@
 #
 #   fastlane screenshots
 #
-# Captures on iPhone 16 Pro Max (6.9") + iPad Pro 13-inch (M4) (13") - Apple's two required
-# App Store display sizes, since Pixfin ships iPad - across all nine shipped localizations, light
-# mode. snapshot runs the whole ScreenshotUITests suite once per device per language and writes the
-# PNGs flat into one folder per language (fastlane/screenshots/<language>/), each filename getting
-# a per-device prefix (e.g. "iPhone 16 Pro Max-01_Hero.png") so nothing collides.
+# Captures on iPhone 18 Pro Max (6.9") + iPad Pro 13-inch (M5) (13"), both on iOS 27.0 - Apple's
+# two required App Store display sizes, since Pixfin ships iPad - across all nine shipped
+# localizations, light mode. snapshot runs the whole ScreenshotUITests suite once per device per
+# language and writes the PNGs flat into one folder per language (fastlane/screenshots/<language>/),
+# each filename getting a per-device prefix (e.g. "iPhone 18 Pro Max-01_Hero.png") so nothing
+# collides.
 #
 # **That flat layout is not the final one.** The Fastfile's `screenshots` lane runs
 # organize_screenshots! afterwards, which files each frame into its own deck and drops the prefix:
@@ -40,18 +41,26 @@
 # Still light-mode only. dark_mode is a single boolean rather than a list, so both appearances mean
 # a second capture_screenshots pass into its own output directory - see the Fastfile.
 #
-# Every name here must resolve to exactly ONE installed simulator (as the iPhone does today), so the
+# Every name here must resolve to exactly ONE installed simulator (as both do today), so the
 # Fastfile's warm-boot isn't ambiguous. Verify with:
-#   xcrun simctl list devices available | grep -iE 'iPhone 16 Pro Max|iPad Pro 13-inch'
-# If "iPad Pro 13-inch (M4)" collides across the installed iOS 26.0 runtimes, swap it for
-# "iPad Pro (12.9-inch) (6th generation)" (also a 13"-class App Store display). Keep this list in
-# sync with SCREENSHOT_DEVICES in the Fastfile - that map parses the device prefix back off every
-# filename, so a device here that is missing there has its whole deck left flat and unfiled, and a
-# device swap has to carry its scale across (the watch crop is arithmetic over that scale).
+#   xcrun simctl list devices available | grep -E 'iPhone 18 Pro Max|iPad Pro 13-inch \(M5\)'
+# No ios_version is set, and none is needed: snapshot resolves a name to the newest runtime that
+# has it, which is how both land on iOS 27.0. The warm-boot boots by name instead, so if a later
+# runtime ever adds a second copy of either, delete the stale one (`xcrun simctl delete <UDID>`)
+# rather than letting the warm-boot and snapshot pick different simulators.
+#
+# The M5 iPad replaced the M4 with the move to Xcode 27, only because Xcode doesn't create an M4
+# simulator on iOS 27 - the M5 is the 13-inch iPad it does. Both are 2064 x 2752 at 2x, as the
+# iPhone 18 Pro Max and the 16 Pro Max it replaced are both 1320 x 2868 at 3x (read off the
+# simulators' device profiles), so nothing downstream of the capture had to move with the swap. Keep
+# this list in sync with SCREENSHOT_DEVICES in the Fastfile - that map parses the device prefix back
+# off every filename, so a device here that is missing there has its whole deck left flat and
+# unfiled, and a device swap has to carry its scale across (the watch crop is arithmetic over that
+# scale).
 
 devices([
-  "iPhone 16 Pro Max",     # 6.9" — required iPhone display
-  "iPad Pro 13-inch (M4)", # 13"  — required iPad display
+  "iPhone 18 Pro Max",     # 6.9" - required iPhone display
+  "iPad Pro 13-inch (M5)", # 13"  - required iPad display
 ])
 # All nine shipped localizations. snapshot runs the whole suite once per (device, language), so
 # this is 9 x 2 x 9 = 162 captures from 18 xcodebuild passes, landing as 144 files (7 iPhone +
@@ -115,7 +124,7 @@ concurrent_simulators(false)
 # because the accessibility bridge only fully initializes with the Simulator app hosting the device
 # UI. headless(false) makes snapshot `open` the active Xcode's Simulator.app as part of its managed
 # launch (Helper.xcode_path/Applications/Simulator.app), which is what actually lets AX load. The
-# Fastfile's warm-boot complements this (a cold iOS 26 runtime's AX can take >60s).
+# Fastfile's warm-boot complements this (a cold boot's AX took >60s on the iOS 26 runtimes).
 headless(false)
 
 # Clean status bar (full battery, strong signal, fixed 9:41 time) for App Store polish.

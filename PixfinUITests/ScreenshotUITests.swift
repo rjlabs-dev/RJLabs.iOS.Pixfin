@@ -10,8 +10,8 @@ import XCTest
 /// Each test seats a polished, deterministic state with a `screenshot*` launch flag (seeded
 /// app-side in `AppLaunch.seedScreenshotStateIfRequested`), navigates to the target screen, and
 /// calls `snapshot(_:)`. One independent test per XCUITest-reachable App Store screen. Run with
-/// `fastlane screenshots`, which drives these once per device per language — iPhone 16 Pro Max
-/// (6.9") + iPad Pro 13-inch (M4) (13"), across all nine shipped localizations per
+/// `fastlane screenshots`, which drives these once per device per language — iPhone 18 Pro Max
+/// (6.9") + iPad Pro 13-inch (M5) (13"), across all nine shipped localizations per
 /// `fastlane/Snapfile`; `snapshot(_:)` is a harmless no-op outside fastlane. The tests are
 /// device- and locale-agnostic: they navigate by accessibility id and snapshot, so the same nine
 /// functions produce every device × language set with no branching. The lane files the flat,

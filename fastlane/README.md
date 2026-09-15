@@ -31,14 +31,6 @@ Build a Release archive, upload to TestFlight, then commit the build-number bump
 
 Capture App Store screenshots (all frames × both devices × nine localizations, or a slice via test:/device:/lang:)
 
-### ios cards
-
-```sh
-[bundle exec] fastlane ios cards
-```
-
-Render the marketing card carousel (day 1 → mature → roster, both aspects) into marketing/cards/
-
 ### ios store_screenshots
 
 ```sh

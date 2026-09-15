@@ -59,7 +59,8 @@ public struct RosterShareCreature: Equatable, Sendable, Identifiable {
 /// Two sizes rather than one because the destinations disagree: an Instagram
 /// feed carousel wants 4:5 (a 9:16 card crops badly there), while TikTok photo
 /// mode and Stories want 9:16 (a 4:5 card letterboxes with grey bars). The live
-/// in-app share sheet uses `.feed`; the marketing card export renders both.
+/// in-app share sheet only ever uses `.feed`, so nothing but the tests renders
+/// `.story`.
 public enum ShareCardFormat: String, CaseIterable, Sendable {
     /// 360×450 pt → 1080×1350 px. Instagram feed / carousel, and the default
     /// for the in-app share sheet.
@@ -300,8 +301,7 @@ public struct SharingServiceImpl: SharingService {
     /// directly without spinning up the share sheet.
     ///
     /// `format` picks the aspect: the in-app share sheet always uses `.feed`
-    /// (the carousel shape); the marketing card export renders both formats of
-    /// the same content.
+    /// (the carousel shape).
     ///
     /// `colorScheme` decides the appearance the card is drawn in, and passing it
     /// is not optional in spirit: **`ImageRenderer` inherits no trait from the
@@ -310,7 +310,7 @@ public struct SharingServiceImpl: SharingService {
     /// appearance rather than pinning dark — that pin is what made a Light-mode
     /// tank share as a dark card — getting this wrong is directly visible.
     /// `nil` resolves it from the key window, which is what the app wants; the
-    /// marketing export and the snapshot suites pin it instead.
+    /// snapshot suites pin it instead.
     @MainActor
     static func renderImage(
         for content: ShareContent,

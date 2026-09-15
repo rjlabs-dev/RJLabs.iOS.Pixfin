@@ -21,7 +21,6 @@
 
 require "fileutils"
 require "shellwords"
-require "json"
 require "tmpdir"
 
 default_platform(:ios)
@@ -41,17 +40,18 @@ BUILD_NUMBER_XCCONFIG = "App/Configs/Shared.xcconfig"
 # the device name, and this is what parses that prefix back off.
 #
 # The scale is what the watch crop is arithmetic over, so it is not decoration:
-# iPhone 16 Pro Max is 1320 × 2868 px over a 440 × 956 pt screen (3×), iPad Pro
-# 13-inch (M4) is 2064 × 2752 over 1032 × 1376 (2×).
+# iPhone 18 Pro Max is 1320 × 2868 px over a 440 × 956 pt screen (3×), iPad Pro
+# 13-inch (M5) is 2064 × 2752 over 1032 × 1376 (2×). Both screens are identical in
+# size and scale to the iPhone 16 Pro Max and M4 iPad they replaced on the move to
+# Xcode 27, so the watch crop and compose.mjs's capture sizes carried over untouched.
 SCREENSHOT_DEVICES = {
-  "iPhone 16 Pro Max"     => { folder: "iPhone", scale: 3 },
-  "iPad Pro 13-inch (M4)" => { folder: "iPad",   scale: 2 },
+  "iPhone 18 Pro Max"     => { folder: "iPhone", scale: 3 },
+  "iPad Pro 13-inch (M5)" => { folder: "iPad",   scale: 2 },
 }.freeze
 
 # The suite `capture_screenshots` runs, and the source the lane's `test:` selector
 # reads its frame list out of. Parsing the tests rather than restating them here
-# is the same move the `cards` lane makes with the species catalog: one list, in
-# the place that already had to be right.
+# keeps one list, in the place that already had to be right.
 SCREENSHOT_TEST_SUITE = "PixfinUITests/ScreenshotUITests".freeze
 SCREENSHOT_TEST_SOURCE = "PixfinUITests/ScreenshotUITests.swift".freeze
 
@@ -98,7 +98,7 @@ WATCH_OUTPUT_PX = [422, 514].freeze
 # the seam is black-over-black - which is why the field is black rather than a
 # marker colour), but taking a path with no rounding at all is better than
 # relying on it, and a native 2× render is what a real watch produces anyway.
-WATCH_SOURCE_DEVICE = "iPad Pro 13-inch (M4)"
+WATCH_SOURCE_DEVICE = "iPad Pro 13-inch (M5)"
 
 # Capture name → the name it takes inside the `watch/` deck. The watch is its own
 # App Store screenshot slot, so it gets its own numbering; the capture names stay
@@ -234,19 +234,22 @@ platform :ios do
     selection = resolve_screenshot_selection(options[:test])
     frames = (selection || screenshot_test_index).map { |entry| entry[:frame] }
 
-    # The XCUITest accessibility loader times out ("Failed to initialize for UI testing —
-    # XCTDaemonErrorDomain Code=18: Timed out waiting for AX loaded notification") when an
-    # iOS 26.x simulator is cold-booted by the test run — the AX system takes >60s to come up
-    # on a cold boot of that runtime. The same simulator passes warm in Xcode. So fully boot
-    # and settle EVERY target simulator FIRST, then let snapshot reuse them warm.
+    # The XCUITest accessibility loader times out ("Failed to initialize for UI testing -
+    # XCTDaemonErrorDomain Code=18: Timed out waiting for AX loaded notification") when a
+    # simulator is cold-booted by the test run - measured on the iOS 26.x runtimes, where the AX
+    # system took >60s to come up from cold. The same simulator passes warm in Xcode. So fully boot
+    # and settle EVERY target simulator FIRST, then let snapshot reuse them warm. The pre-warm
+    # stays for iOS 27 without having been tested either way: it costs one boot, and a cold-boot
+    # timeout costs a whole pass.
     #
     # snapshot runs the suite once per device PER LANGUAGE, so the default list must match
-    # fastlane/Snapfile's devices([...]). iPhone 16 Pro Max (6.9") + iPad Pro 13-inch (M4) (13") on
-    # iOS 26.0 — the 26.5 runtime's duplicate AX bundle wedges the loader, so capture on 26.0
-    # (Pixfin's minimum). Passes are devices × languages, so 18 by default and one for a fully
-    # narrowed run, and number_of_retries(0) means the first failure ends the lane — though every
-    # frame collected before it is already on disk, so a late failure costs the remaining locales
-    # rather than the run.
+    # fastlane/Snapfile's devices([...]): iPhone 18 Pro Max (6.9") + iPad Pro 13-inch (M5) (13"),
+    # both on iOS 27.0. (Before Xcode 27 the lane captured on iOS 26.0, because the 26.5 runtime's
+    # duplicate AX bundle wedged the loader - the first thing to suspect if a later runtime starts
+    # timing out.) Passes are devices × languages, so 18 by default and one for a fully narrowed
+    # run, and number_of_retries(0) means the first failure ends the lane - though every frame
+    # collected before it is already on disk, so a late failure costs the remaining locales rather
+    # than the run.
     devices = resolve_screenshot_devices(options[:device])
     languages = resolve_screenshot_languages(options[:lang])
 
@@ -263,9 +266,9 @@ platform :ios do
     # The operative fix lives in the Snapfile: `headless(false)`. snapshot defaults to headless
     # (headless: true) and, per its simulator_launcher_base, only `open`s the active Xcode's
     # Simulator.app when headless is false — so without it, snapshot runs windowless no matter what
-    # we boot here. The manual `open -a Simulator` + warm-boot below just PRE-warm each target so the
-    # cold iOS 26 AX (>60s) is ready by the time snapshot launches; `headless(false)` is what keeps
-    # the GUI attached for snapshot's own run.
+    # we boot here. The manual `open -a Simulator` + warm-boot below just PRE-warm each target so a
+    # cold boot's AX delay (>60s on iOS 26) is over by the time snapshot launches; `headless(false)`
+    # is what keeps the GUI attached for snapshot's own run.
     #
     # Worth knowing before trusting this too far: the warm boot below is NOT held across the run.
     # snapshot's prepare_simulators_for_launch kills the Simulator app and runs
@@ -308,7 +311,7 @@ platform :ios do
     end
 
     # snapshot leaves everything flat and device-prefixed
-    # (`en-US/iPhone 16 Pro Max-01_Hero.png`). File it into per-device decks and
+    # (`en-US/iPhone 18 Pro Max-01_Hero.png`). File it into per-device decks and
     # cut the two watch frames down to the watch's own pixel size.
     #
     # A run that selected no watch frame (or dropped the device they are cropped from) is
@@ -318,112 +321,6 @@ platform :ios do
       File.join(project_root(BUILD_NUMBER_XCCONFIG), "fastlane", "screenshots"),
       expect_watch: expect_watch
     )
-  end
-
-  desc "Render the marketing card carousel (day 1 → mature → roster, both aspects) into marketing/cards/"
-  lane :cards do |options|
-    # Unlike `screenshots`, this drives NO simulator UI. A share card is a pure
-    # SwiftUI view over a value and is never on screen — it goes straight from ImageRenderer into
-    # the share sheet — so the export lives next to the card, in SharedUITests, and this lane just
-    # runs that one test.
-    #
-    # The output directory is handed over in a REQUEST FILE (marketing/.card-export), not an
-    # environment variable. xcodebuild's `TEST_RUNNER_<NAME>` forwarding targets a test runner's
-    # host app, and an SPM test bundle has no host — the variable never arrives, and the export
-    # silently writes nothing (observed: lane green, zero PNGs). The test finds the request file
-    # relative to its own source path, exports, and deletes it. Absent the file — any normal ⌘U
-    # run — it returns immediately, the same way `snapshot(_:)` is a no-op outside a capture run.
-    #
-    #   fastlane cards                          # EVERY species, into marketing/cards/<species>/
-    #   fastlane cards species:octopus          # just one
-    #   fastlane cards species:jellyfish name:Wobble
-    #   fastlane cards out:/tmp/pixfin-cards    # render elsewhere
-    #
-    # Output is one directory per species — marketing/cards/goldfish/, .../octopus/, … — so a
-    # catalog run doesn't pile 140 files into one folder and two species' carousels can't mix.
-    # Stage indices are DERIVED from each species's own growth ladder, so a 3-stage octopus and a
-    # 7-stage moray both export coherent frames; nothing here assumes a 5-stage fish.
-    #
-    # Output is <NN>-<frame>-<feed|story>.png — numbered so the files sort into carousel order in
-    # an upload picker. feed = 1080×1350 (Instagram carousel), story = 1080×1920 (TikTok photo
-    # mode / Stories).
-    root = project_root(BUILD_NUMBER_XCCONFIG)
-    out_dir = options[:out] || File.join(root, "marketing", "cards")
-
-    # The request the test picks up. Written before the run and consumed by the test; cleaned up
-    # here too so a failed/filtered-out run can't leave a stale request behind to fire on someone's
-    # next ⌘U.
-    # Species ids read straight out of the catalog source (frozen once a species ships, so this
-    # isn't a second list to maintain). Used to validate `species:` up front and to know which
-    # directories to wipe — the Swift side still owns the authoritative catalog.
-    known = File.read(File.join(root, "Sources/AppDependencies/SpeciesRepository.swift"))
-                .scan(/^\s*id: "([a-z-]+)",/).flatten
-    UI.user_error!("Couldn't read any species ids from SpeciesRepository.swift.") if known.empty?
-
-    if options[:species]
-      # Validate here as well as Swift-side. The export test does `#require(catalog.species(id:))`
-      # with the valid list in its message, but xcpretty doesn't surface swift-testing failure
-      # text — a typo'd id would just print "Tests have failed" after a two-minute build.
-      unless known.include?(options[:species])
-        UI.user_error!("Unknown species '#{options[:species]}'. Available: #{known.sort.join(', ')}")
-      end
-      species_ids = [options[:species]]
-    else
-      species_ids = known
-    end
-
-    if options[:name] && species_ids.length > 1
-      UI.user_error!("`name:` needs a single `species:` — a catalog-wide run names each creature after its species.")
-    end
-
-    # Wipe only the directories this run rebuilds, so exporting one species doesn't destroy the
-    # other thirteen. Clearing matters because the "did it write anything?" check below counts
-    # PNGs on disk, and stale files from a previous run would mask an export that produced none.
-    species_ids.each { |id| FileUtils.rm_rf(File.join(out_dir, id)) }
-    FileUtils.mkdir_p(out_dir)
-
-    request_file = File.join(root, "marketing", ".card-export")
-    request = { "outputDirectory" => out_dir, "speciesIDs" => species_ids }
-    request["creatureName"] = options[:name] if options[:name]
-    File.write(request_file, JSON.generate(request))
-
-    # The cards render identically on any iOS simulator (fixed point sizes, scale pinned to 3 in
-    # the renderer), so this doesn't take a device list the way `screenshots` does — and it
-    # resolves a UDID rather than passing `name=`. A bare name implies `OS:latest`, which here is
-    # 26.5, while the iPhone 16 Pro Max this project keeps around lives on 26.0 (the screenshots
-    # lane pins that runtime deliberately) — so `name=iPhone 16 Pro Max` matches nothing and
-    # xcodebuild dies with "Unable to find a device matching the provided destination specifier".
-    # A UDID sidesteps the runtime split entirely and survives future runtime churn.
-    udid = simulator_udid!(options[:device])
-
-    begin
-      run_tests(
-        workspace: WORKSPACE,
-        scheme: SCHEME,
-        testplan: "AllTests",
-        only_testing: ["SharedUITests/MarketingCardExportTests"],
-        destination: "platform=iOS Simulator,id=#{udid}",
-        number_of_retries: 0
-      )
-    ensure
-      # Never leave a stale request behind — it would fire on someone's next ⌘U.
-      FileUtils.rm_f(request_file)
-    end
-
-    # A green test run that wrote nothing is the failure mode this handshake exists to prevent
-    # (the earlier env-var version did exactly that), so assert the artifacts rather than trusting
-    # the exit status.
-    # Count per requested species, so a partial export (some directories written, others not)
-    # fails instead of passing on the strength of the ones that worked.
-    missing = species_ids.reject { |id| Dir[File.join(out_dir, id, "*.png")].any? }
-    unless missing.empty?
-      UI.user_error!("No PNGs written for: #{missing.join(', ')} — the export didn't pick up the request file.")
-    end
-
-    # Count only the directories this run rebuilt — a recursive count over out_dir would report
-    # every species on disk ("140 cards across 1 species" after a single-species run).
-    rendered = species_ids.sum { |id| Dir[File.join(out_dir, id, "*.png")].length }
-    UI.success("🖼  #{rendered} cards across #{species_ids.length} species in #{out_dir}")
   end
 
   desc "Compose App Store-ready screenshots from the raw captures (all locales, or a slice via lang:/device:/frame:)"
@@ -448,8 +345,8 @@ platform :ios do
     # WHY A SEPARATE DIRECTORY. `deliver` defaults its screenshots_path to fastlane/screenshots,
     # which is exactly where snapshot dumps the raws AND wipes on every run
     # (clear_previous_screenshots) - so finals written there are destroyed by the next capture.
-    # The raws are inputs, not deliverables; marketing/ is where composed artifacts already live
-    # (see the `cards` lane), so the finals go there and a future upload lane points at them.
+    # The raws are inputs, not deliverables; marketing/ is where the renderer that composes them
+    # lives, so the finals go there too, and the `metadata` lane stages its upload from them.
     #
     # The renderer is Node driving headless Chrome, with no npm install and no venv - the same
     # engine the screenshots-studio editor previews in, which is what gets colour emoji and CJK
@@ -903,7 +800,7 @@ end
 
 # Selectors are matched case- and punctuation-insensitively, so `05_Gallery`,
 # `05_gallery`, `Gallery` and `testScreenshot05Gallery` all land on one frame, and
-# `iPhone` on the same device as `iPhone 16 Pro Max`. Typing an exact simulator
+# `iPhone` on the same device as `iPhone 18 Pro Max`. Typing an exact simulator
 # name at the shell is exactly the friction these options exist to remove.
 def normalize_selector(value)
   value.to_s.downcase.gsub(/[^a-z0-9]/, "")
@@ -1079,9 +976,9 @@ end
 # Re-file a finished `capture_screenshots` run into per-device decks, and cut the
 # watch frames out of the iPad capture at the watch's own pixel size.
 #
-#   en-US/iPhone 16 Pro Max-01_Hero.png  →  en-US/iPhone/01_Hero.png
-#   en-US/iPad Pro 13-inch (M4)-01_Hero.png  →  en-US/iPad/01_Hero.png
-#   en-US/iPad Pro 13-inch (M4)-08_WatchGlance.png  →  en-US/watch/01_Glance.png (cropped)
+#   en-US/iPhone 18 Pro Max-01_Hero.png  →  en-US/iPhone/01_Hero.png
+#   en-US/iPad Pro 13-inch (M5)-01_Hero.png  →  en-US/iPad/01_Hero.png
+#   en-US/iPad Pro 13-inch (M5)-08_WatchGlance.png  →  en-US/watch/01_Glance.png (cropped)
 #
 # Runs over the whole output directory rather than a single language, because
 # snapshot writes one folder per language and every one needs the same treatment.
@@ -1105,7 +1002,7 @@ def organize_screenshots!(dir, expect_watch: true)
     Dir[File.join(language_dir, "*.png")].sort.each do |path|
       name = File.basename(path, ".png")
 
-      # Device names contain hyphens ("iPad Pro 13-inch (M4)"), so match the known
+      # Device names contain hyphens ("iPad Pro 13-inch (M5)"), so match the known
       # prefixes rather than splitting on the separator.
       device = SCREENSHOT_DEVICES.keys.find { |candidate| name.start_with?("#{candidate}-") }
       unless device
@@ -1204,31 +1101,6 @@ end
 def png_pixel_size(path)
   output = `sips -g pixelWidth -g pixelHeight #{path.shellescape} 2>/dev/null`
   [output[/pixelWidth:\s*(\d+)/, 1].to_i, output[/pixelHeight:\s*(\d+)/, 1].to_i]
-end
-
-# Resolve the UDID of the simulator named `device` (assuming one install, like the Snapfile), boot
-# it with the Simulator GUI attached, and block until it's ready. Returns the UDID so the caller
-# can pin both recordVideo and the test destination to it. The GUI + warm boot are the same fix the
-# `screenshots` lane needs: a cold iOS 26 simulator's accessibility bridge can take >60s and a
-# headless (windowless) run fails the XCUITest "Timed out waiting for AX loaded" error.
-# Resolve an available iOS simulator's UDID *without* booting it — xcodebuild boots what it needs
-# for a plain unit-test run, and no GUI is required when nothing drives the UI. Returns the named
-# device when one is given (or found), otherwise the first available iPhone, so a lane that genuinely
-# doesn't care which simulator it lands on can't be broken by a runtime/device-name change.
-def simulator_udid!(device = nil)
-  devices = `xcrun simctl list devices available`.lines
-  line =
-    if device
-      devices.find { |l| l =~ /^\s*#{Regexp.escape(device)} \([0-9A-Fa-f-]+\)/ } ||
-        UI.user_error!("No available simulator named '#{device}'. Check `xcrun simctl list devices available`.")
-    else
-      devices.find { |l| l =~ /^\s*iPhone .*\([0-9A-Fa-f-]+\)/ }
-    end
-  UI.user_error!("No available iOS simulator found. Check `xcrun simctl list devices available`.") unless line
-
-  udid = line[/\(([0-9A-Fa-f-]+)\)/, 1]
-  UI.message("Using simulator #{line.strip} (#{udid})")
-  udid
 end
 
 # Absolute path to the project root. fastlane executes lanes with the working
