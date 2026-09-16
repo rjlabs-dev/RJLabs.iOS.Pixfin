@@ -558,22 +558,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// cut when the promoter video was re-ordered to open on the growth ladder, leaving a branch
     /// that could never be taken; it is in git history if a walking beat ever returns.
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
-        // `new-tank` is the one seed whose tank is created LIVE, by walking the picker flow during
-        // the run, so "steps since this tank began" is genuinely zero however many the store holds
-        // - which is what a real device shows on a fresh tank, since HealthSync re-anchors the
-        // observer at the new `startedAt`.
-        //
-        // The store is still filled for that shot, and the two reads disagreeing is the point.
-        // `stepsReadAccess()` is readable only when `cumulativeSteps > 0`, so a zero store would
-        // raise the "Pixfin isn't getting your steps" notice under the bar - the seed needs a
-        // positive total for the probe and a zero delta for the tank, and those are different
-        // methods. Every other seed constructs its tank up front and wants the total re-derived
-        // here, so only this one shot is excepted.
-        //
-        // Read by raw key because `AppDependencies` can't import `SharedUI` - keep the strings in
-        // step with `UITestLaunchValue.videoShot` and `VideoShot.newTank`.
-        let isLiveCreatedTank = UserDefaults.standard.string(forKey: "uitest-video-shot") == "new-tank"
-        let current = isLiveCreatedTank ? 0 : Self.steps.withLock { $0 }
+        let current = Self.steps.withLock { $0 }
         return AsyncStream { continuation in
             continuation.yield(current)
             continuation.finish()
@@ -588,7 +573,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// keeps the first match, which put "best day" in 2016 and "best month" in 2019. The
     /// template's ≥10k days also sat at indices 1/3/6, never adjacent, so the longest streak was
     /// mathematically always 1 day. Next to the water card's real 345-day streak it read as broken
-    /// software, on the App Store stats screenshot and in the marketing video's stats bit alike.
+    /// software on the App Store stats screenshot.
     ///
     /// So the series is now shaped deliberately:
     /// - the trailing week is pinned to the original template, so the weekly chart and the

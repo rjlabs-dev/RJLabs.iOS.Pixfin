@@ -286,10 +286,10 @@ public enum UITestLaunchArgument: String {
 /// `NSArgumentDomain` mechanism as `UITestLaunchArgument`, just read as a string instead of a
 /// Bool (`-uitest-video-species octopus` rather than `-uitest-video-shot YES`).
 ///
-/// Both marketing captures use it. The video needs it because one parameterized shot recorded
-/// once per species beats fourteen near-identical flags, and `Species.theme` means the species id
-/// alone resolves the theme, the journey and the growth-stage count. The watch deck needs it
-/// because its two frames differ only in which page they mount.
+/// Both marketing captures use it. The video needs it because a shot takes overrides (species,
+/// water logs, steps) rather than a flag per state, and `Species.theme` means the species id alone
+/// resolves the theme, the journey and the growth-stage count. The watch deck needs it because its
+/// two frames differ only in which page they mount.
 public enum UITestLaunchValue: String {
 
     /// Ordinal for `seedNearCompleteTank`, so completion tests can exercise the
@@ -325,48 +325,24 @@ public enum UITestLaunchValue: String {
     case videoWaterLogs = "uitest-video-water-logs"
 
     /// Which `VideoShot` to set up. Its presence is what arms the video seeding at all — there
-    /// is no separate Bool flag. Also read by `MockHealthKitService` (via this raw key, since
-    /// `AppDependencies` can't import `SharedUI`) to arm the live step ramp for the `steps` shot.
+    /// is no separate Bool flag.
     case videoShot = "uitest-video-shot"
 
-    /// Which tank in the user's lifetime this is (1, 2, 3+), defaulting to 1.
-    ///
-    /// Exists for VARIETY across the showcase beats. Every one of them seeded tank #1, so five
-    /// consecutive shots all read "20,000 / 40,000" on the steps bar and "x / 15" on the water
-    /// bar — the same two numbers, five times, which makes the run look like one screenshot
-    /// recoloured. The ordinal is what the difficulty ramp keys off, so moving it is also the
-    /// only honest way to show the app's real range.
-    ///
-    /// It moves BOTH budgets, and that is the catch worth knowing before setting it: the steps
-    /// target goes 40k / 50k / 60k and the water target goes 15 / 23 / 30 together. A beat aimed
-    /// at a specific stage crossing via `videoWaterLogs` therefore has to be re-aimed whenever
-    /// this changes, because the segment thresholds move with the budget.
-    case videoTankOrdinal = "uitest-video-tank-ordinal"
-
-    /// Steps to seed for the tank, overriding the shot's default.
-    ///
-    /// Also variety: the default was half the tank-#1 target, so every showcase beat sat at a
-    /// tidy 50%. Real tanks are not at half. Keep it clear of the target on any beat whose water
-    /// bar fills, though — both bars full is the completion AND-gate, and tripping it mid-shot
-    /// swaps the tank for the celebration screen and ends the take.
+    /// Steps to seed for the tank, overriding the shot's default of half the target — a real tank
+    /// is rarely at a tidy 50%. Keep it clear of the target on any take that isn't meant to
+    /// complete: both bars full is the completion AND-gate, and tripping it mid-take swaps the tank
+    /// for the celebration screen and ends the shot.
     case videoSteps = "uitest-video-steps"
 
     /// How many of the seeded water logs land on TODAY, which is what the Water pill counts.
     ///
-    /// The seed spreads its logs evenly across the tank's life, and a tank several days old puts
-    /// almost none of them inside today — so every showcase beat showed the same empty pill. This
-    /// re-times that many of them into today without changing the total, so the pill varies while
-    /// the bar underneath it stays exactly where the beat needs it.
+    /// The seed spreads its logs evenly across the tank's life, so how many land inside today
+    /// depends on the hour a take is recorded. This re-times that many of them into today without
+    /// changing the total, so the pill reads the same on every take while the bar underneath it
+    /// stays exactly where the take needs it.
     ///
     /// Absent, the logs keep the plain even spread.
     case videoTodayWater = "uitest-video-today-water"
-
-    /// Lifetime days-active count behind that pill, defaulting to 12.
-    ///
-    /// Also variety, and worth keeping plausible against the tank ordinal: somebody on their third
-    /// tank has been at this for weeks, somebody on their first has not. Keep it at or above the
-    /// tank's own day counter, or the pill claims fewer active days than the tank has existed.
-    case videoDaysActive = "uitest-video-days-active"
 
     /// The `-<key> <value>` pair to append to `XCUIApplication.launchArguments` (test side).
     public func launchArguments(_ value: String) -> [String] { ["-\(rawValue)", value] }
@@ -375,121 +351,37 @@ public enum UITestLaunchValue: String {
     public var stringValue: String? { UserDefaults.standard.string(forKey: rawValue) }
 }
 
-/// The shots the promoter journey video is cut from — one continuous ~35s walk through the app.
-///
-/// **A shot is not a beat.** Five of the video's ten beats are the same `waterMorph` shot with a
-/// different `videoSpecies`, so there is deliberately no `index` here: the running order lives in
-/// `montage.py`'s bit map and in the recorded filenames, which is the only place it can stay
-/// honest once one shot feeds several beats.
-///
-/// The split that matters is `seedsTank`: the shots that seat their own tank and hydration log,
-/// versus the ones taking their state from the proven `screenshot*` seeds, so the two seeding
-/// paths never fight over the same `@Shared` slices.
+/// The app states the marketing video takes (`VideoUITests`) are recorded from. A shot is a
+/// seeded starting state, not a take - one shot can feed several takes with different overrides,
+/// so there is deliberately no `index` here. Both seat a live first tank with its hydration log.
 public enum VideoShot: String, CaseIterable, Sendable {
 
-    /// No tank at all, so the Home tab opens on its empty state and the
-    /// new-tank flow is walkable from the top: theme → journey → species →
-    /// naming. The one shot that seeds *less* than the launch reset leaves,
-    /// rather than more.
-    ///
-    /// It exists because the Satoyama creator clips (`SatoyamaClipUITests`)
-    /// need the two picker screens the promoter reel deliberately cuts, and
-    /// because the screenshot deck's `screenshotMeet` - which reaches the same
-    /// flow - is wrong for video in exactly the way it is right for a still:
-    /// that flag suppresses the name field's auto-focus and prefills a name,
-    /// so the frame is keyboard-free.
-    /// A video of somebody naming a creature is a video of the keyboard.
-    case newTank = "new-tank"
-
-    /// The opener — one creature's whole life. Seeds 2 of the 15-log budget, which is still
-    /// stage 1 (the first segment doesn't cross until log 4), so tapping to 15 walks the complete
-    /// visible ladder: hatchling → fry → juvenile → sub-adult → mature.
-    case ladder
-
-    /// One water log crosses the final segment and the creature morphs. Feeds five beats, one per
-    /// showcase species — the variety run that answers "grows into what?" straight after the
-    /// opener. Seeds budget−1, so a single tap triggers the terminal morph for ANY species,
-    /// whether it has 3 stages or 7.
+    /// One water log crosses a segment and the creature morphs. Seeds budget−1 by default, so a
+    /// single tap triggers the terminal morph for ANY species, whether it has 3 stages or 7;
+    /// `videoWaterLogs` aims the tap at an earlier crossing instead. Seeding 3 logs and tapping
+    /// to the budget walks a whole ladder - the hatchling-to-mature footage the creator pitch
+    /// offers.
     case waterMorph = "water-morph"
 
     /// The payoff: one log trips the AND-gate, the bloom plays and the celebration card lands.
     case completion
 
-    /// The creature roster, slow-scrolled — the collection.
-    case gallery
-
-    /// The species catalog, slow-scrolled.
-    case encyclopedia
-
-    /// The Stats sheet, opened and given a single long swipe. The closing beat: the only screen
-    /// that answers "does it actually track anything".
-    case stats
-
     /// The creature's on-screen name for a given species, used by the seeded tanks so the
     /// completion card reads as somebody's pet rather than a label.
     ///
-    /// Only the species the video actually stars need an entry; anything else falls back to the
-    /// localized display name. "Sunny" matches the dev gallery roster's clownfish, so the creature
-    /// that completes in the payoff beat is the same one the gallery shows a beat later.
+    /// Only the species a take actually stars need an entry; anything else falls back to the
+    /// localized display name. "Sunny" matches the dev gallery roster's clownfish, so a clownfish
+    /// take never introduces a second name for the creature the gallery already shows.
     public static func creatureName(for speciesID: String) -> String? {
         switch speciesID {
         case "goldfish":  return "Goldie"
         case "clownfish": return "Sunny"
-        // The creator clips are recorded in Spanish and star a koi, so the
-        // seeded tanks carry the same Spanish name the naming clip is filmed
-        // typing - otherwise the creature is called "Luna" in one clip and
-        // "Koi" in the next three, which is a continuity break in her cut.
-        case "koi":       return "Luna"
         default:          return nil
         }
     }
-
-    /// Whether the shot seats its own tank + hydration log. `false` for the ones whose state comes
-    /// from the paired `screenshot*` flag the test passes alongside.
-    public var seedsTank: Bool {
-        switch self {
-        case .ladder, .waterMorph, .completion:            return true
-        case .newTank, .gallery, .encyclopedia, .stats:    return false
-        }
-    }
-
-    /// The full launch-argument block for capturing this shot BY HAND on a real device — paste it
-    /// as rows into Xcode → Edit Scheme → Run → Arguments → "Arguments Passed On Launch".
-    /// Recording on device rather than in the simulator is the point: the simulator drops frames
-    /// on exactly the animation-heavy moments this video is made of.
-    ///
-    /// `species` appends the `videoSpecies` override — required for the five showcase beats and
-    /// the clownfish completion, omitted for the goldfish opener and the screen shots.
-    public func schemeArgumentLines(
-        species: String? = nil,
-        waterLogs: Int? = nil,
-        tankOrdinal: Int? = nil,
-        steps: Int? = nil,
-        todayWater: Int? = nil,
-        daysActive: Int? = nil
-    ) -> [String] {
-        // `-uitest-premium-entitlement` is NOT optional: without it the launch StoreKit reconcile
-        // overwrites the seeded entitlement and the footage shows locked stats cards, the free
-        // 3-creature gallery cap and locked encyclopedia sections — the paywall, not the product.
-        var lines = ["-uitest-run YES", "-uitest-complete-onboarding YES",
-                     "-uitest-premium-entitlement YES",
-                     "-uitest-video-shot \(rawValue)"]
-        if let species { lines.append("-uitest-video-species \(species)") }
-        if let waterLogs { lines.append("-uitest-video-water-logs \(waterLogs)") }
-        if let tankOrdinal { lines.append("-uitest-video-tank-ordinal \(tankOrdinal)") }
-        if let steps { lines.append("-uitest-video-steps \(steps)") }
-        if let todayWater { lines.append("-uitest-video-today-water \(todayWater)") }
-        if let daysActive { lines.append("-uitest-video-days-active \(daysActive)") }
-        switch self {
-        case .gallery, .encyclopedia: lines.append("-uitest-screenshot-gallery YES")
-        case .stats:                  lines.append("-uitest-screenshot-stats YES")
-        default:                      break
-        }
-        return lines
-    }
 }
 
-/// The locales the promoter journey video is recorded in — one per shipping localization.
+/// The locales the marketing video takes are recorded in — one per shipping localization.
 ///
 /// **Language and region are separate axes and both matter.** `-AppleLanguages` picks the
 /// String Catalog, but every number, date and weekday in the app comes from
@@ -541,9 +433,9 @@ public enum VideoLocale: String, CaseIterable, Sendable {
         }
     }
 
-    /// The two launch arguments, ready to append to `XCUIApplication.launchArguments`. Also the
-    /// name of the locale's recording folder — `marketing/clips/<localeIdentifier>/1.mov` — so the
-    /// region stays visible in the path and in the assembled `pixfin-journey-<locale>.mp4`.
+    /// The two launch arguments, ready to append to `XCUIApplication.launchArguments`. The
+    /// `localeIdentifier` also names the recording folder, `marketing/clips/<localeIdentifier>/`,
+    /// so the region stays visible in the path.
     public var launchArguments: [String] {
         ["-AppleLanguages", languageArgumentValue, "-AppleLocale", localeIdentifier]
     }

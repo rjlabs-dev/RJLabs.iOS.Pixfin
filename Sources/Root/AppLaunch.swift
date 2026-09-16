@@ -558,19 +558,15 @@ public enum AppLaunch {
         }
     }
 
-    /// Seed the deterministic states the marketing VIDEO beats capture (`VideoUITests` — recorded
+    /// Seed the deterministic states the marketing VIDEO takes capture (`VideoUITests` — recorded
     /// by hand on a real device; there is no lane). Unlike the screenshot seeds (frozen hero
     /// poses), these seat a LIVE, swimming creature so a quick-add water tap triggers a visible
     /// stage-up on camera.
     ///
     /// Parameterized by launch VALUES rather than a flag per shot: `videoShot` picks the setup,
     /// `videoSpecies` picks the star, `videoWaterLogs` aims the tap at a specific crossing, and
-    /// `videoTankOrdinal` + `videoSteps` place the tank somewhere real on the difficulty ramp
-    /// instead of every beat sitting at tank #1, half-walked.
-    ///
-    /// Note the ordinal moves BOTH budgets together (steps 40k/50k/60k, water 15/23/30), so a
-    /// beat aimed by `videoWaterLogs` has to be re-aimed alongside it — the segment thresholds
-    /// are a fraction of the water budget, so they shift when it does.
+    /// `videoSteps` places the steps bar somewhere other than half full. The tank is always a
+    /// first tank - the budgets a new user starts on.
     /// `Species.theme` resolves the biome and therefore the journey, so one species id drives the
     /// whole scene. Runs only under `uiTestRun`, after the clean-slate reset.
     private static func seedVideoStateIfRequested() {
@@ -589,40 +585,10 @@ public enum AppLaunch {
         // Seeding here as well just removes the un-premium first frame before that lands.
         Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }
 
-        // Sound on for EVERY beat, not just the tank ones. Actual playback stays suppressed under
-        // `uiTestRun`, so this is only the in-scene speaker toggle's rendered state — but that
-        // toggle appears in more beats than you'd expect: the ladder beat settles on the tank, and
-        // the stats beat opens on the tank before the sheet covers it. Setting it only in the tank
-        // branch left those two showing sound OFF, which flickers against the neighbouring beats
-        // once the cut runs them back to back.
+        // Sound on. Actual playback stays suppressed under `uiTestRun`, so this is only the in-scene
+        // speaker toggle's rendered state - on camera in both takes, and sound OFF reads as a muted
+        // app in a video about it.
         Shared(wrappedValue: false, .soundEnabled).withLock { $0 = true }
-
-        // `newTank` seats no tank, but the take that uses it ENDS by creating one, and a tank
-        // created in a zero-step world renders the "Pixfin no recibe tus pasos" prompt under the
-        // steps bar. `stepsReadAccess()` is readable only on a read that returns steps
-        // (`cumulativeSteps > 0`), and the mock's store is only ever filled by the tank branch
-        // below, which this shot returns before - so the world it hands the new-tank flow claims
-        // Health is disconnected.
-        //
-        // The probe needs any positive total; 8,000 is chosen because a second reader takes this
-        // same store at face value - the progress share card asks `cumulativeSteps(since:` start
-        // of today `)` - so it should be a plausible day's walking rather than a bare `1`.
-        //
-        // It does NOT reach the steps bar. The tank this flow creates is created live, and
-        // `MockHealthKitService.stepUpdates` returns 0 for this shot precisely so the bar reads
-        // 0 / 40.000, which is what a real device shows on a fresh tank. See the note there for
-        // why the two reads are allowed to disagree.
-        //
-        // Only the mock, deliberately: tank creation resets `currentLifetimeSteps` to 0 and
-        // re-anchors the observer, so seeding the shared counter here would be overwritten.
-        if shot == .newTank {
-            MockHealthKitService.setSteps(8_000)
-        }
-
-        // The screen beats (gallery / encyclopedia / stats) take their state from the paired
-        // `screenshot*` seed the test passes alongside — reusing proven fixtures instead of
-        // duplicating them, and keeping two seeds from fighting over the same hydration log.
-        guard shot.seedsTank else { return }
 
         let now = Date()
         let cal = Calendar.current
@@ -630,16 +596,13 @@ public enum AppLaunch {
         guard let species = BundledSpeciesRepository().species(id: speciesID) else { return }
         let journey = BundledJourneyRepository().defaultJourney(for: species.theme)
 
-        // Which tank in the user's lifetime this is. Drives BOTH budgets off the difficulty ramp,
-        // so the showcase beats can each sit at a different point in it instead of all reading the
-        // same two numbers.
-        let ordinal = min(max(UITestLaunchValue.videoTankOrdinal.stringValue.flatMap(Int.init) ?? 1, 1), 3)
-
-        // The ramp, hardcoded to match every other seed in this file rather than pulling
-        // `Progression` into `Root` for two DEBUG constants — keep in step with
-        // `ProgressionBudgets.waterLogsBudget(forTankOrdinal:)` and `stepsBudget(forTankOrdinal:)`.
-        let waterBudget = [1: 15, 2: 23, 3: 30][ordinal] ?? 15
-        let stepsTerminal = [1: 40_000, 2: 50_000, 3: 60_000][ordinal] ?? 40_000
+        // A first tank, so the takes show the budgets a new user starts on. Hardcoded to match
+        // every other seed in this file rather than pulling `Progression` into `Root` for two DEBUG
+        // constants — keep in step with `ProgressionBudgets.waterLogsBudget(forTankOrdinal: 1)` and
+        // `stepsBudget(forTankOrdinal: 1)`.
+        let ordinal = 1
+        let waterBudget = 15
+        let stepsTerminal = 40_000
         let stepsPartial = stepsTerminal / 2
 
         // Pre-seeded logs decide where in its ladder the creature starts, and the step count
@@ -648,10 +611,8 @@ public enum AppLaunch {
         let defaultLogs: Int
         let defaultSteps: Int
         switch shot {
-        case .ladder:      defaultLogs = 3;               defaultSteps = stepsPartial  // still stage 1; 12 taps walk the ladder, first morph on tap 1
         case .waterMorph:  defaultLogs = waterBudget - 1; defaultSteps = stepsPartial  // one tap → terminal stage
         case .completion:  defaultLogs = waterBudget - 1; defaultSteps = stepsTerminal // one tap → AND-gate → bloom
-        case .newTank, .gallery, .encyclopedia, .stats: return                         // handled by the guard above
         }
 
         // `videoWaterLogs` aims the tap at a specific crossing when the shot's default one isn't
@@ -739,12 +700,10 @@ public enum AppLaunch {
         Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = seededSteps }
         MockHealthKitService.setSteps(seededSteps)
 
-        // Comfortably more than the tank's 5-day life, so the "Days active" pill reads a real
-        // number instead of the 1 the launch reset leaves behind, and stays consistent with the
-        // celebration's "days to complete". `videoDaysActive` varies it per beat — a flat 12
-        // across every shot is the same tell as a flat step count, and it should track the tank
-        // ordinal anyway, since somebody on their third tank has been at this for weeks.
-        let activeDays = max(UITestLaunchValue.videoDaysActive.stringValue.flatMap(Int.init) ?? 12, 1)
+        // Comfortably more than the tank's 5-day life, so the lifetime days-active count is a real
+        // number rather than the 1 the launch reset leaves behind, and never fewer days than the
+        // celebration's "days to complete".
+        let activeDays = 12
         let days = Set((0..<activeDays).compactMap {
             cal.date(byAdding: .day, value: -$0, to: now).map { DayKey($0, calendar: cal) }
         })

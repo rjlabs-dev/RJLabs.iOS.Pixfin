@@ -103,9 +103,8 @@ public struct CreatureNamingFeature {
             // the keyboard covering the Confirm CTA — prefilling here (under the same flag that
             // already suppresses auto-focus) keeps the frame clean and deterministic.
             //
-            // Screenshot capture only. The marketing video used to walk this same flow and needed
-            // a different name here, but its new-tank beat was cut — the video now opens on a
-            // creature mid-growth, so nothing in it reaches this screen.
+            // Screenshot capture only. The marketing video takes used to walk this same flow and
+            // needed a different name here; none of them reaches this screen any more.
             if UITestLaunchArgument.screenshotMeet.isEnabled {
                 // Matches the dev roster's betta, the same fixture-bookkeeping rule that puts
                 // "Sunny" on the clownfish and "Seraph" on the angelfish: one name per species
