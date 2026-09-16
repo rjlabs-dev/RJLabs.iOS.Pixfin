@@ -128,6 +128,13 @@ let package = Package(
             name: "Analytics",
             dependencies: [
                 "Models",
+                // For `ApplicationStateService`, which the background delivery gate
+                // in `AnalyticsServiceImpl.flush()` reads. Acyclic: `AppDependencies`
+                // depends on `Models` and nothing here, and it is deliberately kept
+                // free of TCA - that is the edge this package avoids, not this one.
+                // Reusing the protocol beats a second UIApplication read that could
+                // drift from its `.inactive`-is-foreground rule.
+                "AppDependencies",
                 .product(name: "Dependencies",           package: "swift-dependencies"),
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "PostHog",                package: "posthog-ios"),
@@ -574,6 +581,10 @@ let package = Package(
             dependencies: [
                 "Analytics",
                 "AppTesting",
+                // Direct, so the background delivery gate can be driven with a
+                // stub `ApplicationStateService` rather than left to whatever the
+                // test host's real application state happens to be.
+                "AppDependencies",
                 // Direct, so the provider's config posture can be asserted
                 // against a real PostHogConfig rather than a stand-in.
                 .product(name: "PostHog", package: "posthog-ios"),

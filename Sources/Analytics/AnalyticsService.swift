@@ -1,3 +1,4 @@
+import AppDependencies
 import Dependencies
 import Foundation
 import Models
@@ -26,6 +27,11 @@ public protocol AnalyticsService: Sendable {
     /// spoken for. That is not a dropped batch: appending and claiming happen under one lock,
     /// so a caller that finds the queue claimed has necessarily added its commands *before*
     /// the delivering caller's final look at it.
+    ///
+    /// "Everything" is subject to one filter, and `AnalyticsServiceImpl.flush()` is where it
+    /// lives: while the app is backgrounded, a command is dropped unless its event is
+    /// `isDeliverableInBackground`. Enqueue and flush are the only route a command takes to a
+    /// provider, which is what makes that one place enough.
     func flush() async
 }
 
@@ -101,6 +107,17 @@ private final class AnalyticsMailbox: Sendable {
     }
 }
 
+/// Reads as "the app is never backgrounded", so nothing is ever gated.
+///
+/// The default for `AnalyticsServiceImpl`, which is what keeps every existing suite
+/// recording the events it asserts on: a test cares what a reducer *emits*, not what
+/// the delivery policy does with it. Deliberately NOT `InertApplicationStateService`
+/// from `AppTesting` - that one never returns, and a flush awaiting it would hang.
+public struct ForegroundApplicationStateService: ApplicationStateService {
+    public init() {}
+    public func isBackground() async -> Bool { false }
+}
+
 /// Live `AnalyticsService`. Fans every command out to each registered
 /// `AnalyticsProvider` in the order given at init.
 public struct AnalyticsServiceImpl: AnalyticsService {
@@ -108,19 +125,74 @@ public struct AnalyticsServiceImpl: AnalyticsService {
     /// Per instance, so two stores never share a queue. In tests that is what keeps one
     /// suite's events out of another's recorder.
     private let mailbox = AnalyticsMailbox()
+    /// Read once per `flush`, to decide whether the batch may leave the app at all.
+    private let applicationState: any ApplicationStateService & Sendable
 
-    public init(providers: [any AnalyticsProvider]) {
+    public init(
+        providers: [any AnalyticsProvider],
+        applicationState: any ApplicationStateService & Sendable = ForegroundApplicationStateService()
+    ) {
         self.providers = providers
+        self.applicationState = applicationState
     }
 
     public func enqueue(_ commands: [AnalyticsCommand]) {
         mailbox.append(commands)
     }
 
+    /// Delivers everything recorded so far, dropping whatever may not leave the app
+    /// from the background.
+    ///
+    /// THE BACKGROUND GATE LIVES HERE, and here alone. iOS relaunches a terminated
+    /// Pixfin on its own - a HealthKit step delivery, a message from the watch - and
+    /// that relaunch connects the scene and builds the views, so a device nobody
+    /// touched used to emit a launch's worth of events and inflate active days,
+    /// sessions and retention with launches no user made. Individual surfaces had
+    /// been gated one at a time (`tank_viewed`, `widget_active`, the What's New
+    /// auto-present); this replaces that whack-a-mole with a default.
+    ///
+    /// Default-deny: while `applicationState` reports background, a command is
+    /// dropped unless its event is on the `isDeliverableInBackground` allowlist -
+    /// which carries the three things that genuinely happen out of sight (a tank
+    /// completing off a step delivery, a wrist water log, and the two push events
+    /// that fire *only* in the background). See that property for why an allowlist
+    /// and not a blanket drop.
+    ///
+    /// `flush` is the complete choke point on purpose: nothing in the app calls
+    /// `track` / `screen` / `send` directly, so every command in the product reaches
+    /// a provider through this loop. A future caller that bypasses it also bypasses
+    /// the gate - keep `enqueue` + `flush` the only route.
+    ///
+    /// State is read ONCE per flush rather than per command. It hops to the main
+    /// actor, and a batch's commands are microseconds apart, so per-command reads
+    /// would buy nothing and cost a hop each - on a path that already runs during
+    /// launch, where the main thread is busiest.
+    ///
+    /// Dropped, never deferred. Holding them for the next foreground would need the
+    /// queue persisted across the process being killed, which is the common end of a
+    /// background wake; an in-memory hold would lose exactly the events worth keeping
+    /// while adding the machinery. The allowlist keeps those instead.
     public func flush() async {
         guard mailbox.claimDelivery() else { return }
+        let isBackground = await applicationState.isBackground()
         while let batch = mailbox.next() {
-            await send(batch)
+            await send(batch.filter { Self.isDeliverable($0, isBackground: isBackground) })
+        }
+    }
+
+    /// Whether one command may leave the app given the live foreground state.
+    ///
+    /// `.screen` is gated outright: a screen view is by definition a claim that
+    /// someone is looking at it, so there is no background case where one is honest.
+    /// `.identify` and `.reset` pass - neither records activity, nothing in the app
+    /// sends them, and withholding a `reset` would silently skip clearing the stored
+    /// anonymous id rather than merely losing a datapoint.
+    static func isDeliverable(_ command: AnalyticsCommand, isBackground: Bool) -> Bool {
+        guard isBackground else { return true }
+        switch command {
+        case .track(let event):  return event.id.isDeliverableInBackground
+        case .screen:            return false
+        case .identify, .reset:  return true
         }
     }
 
@@ -159,6 +231,14 @@ extension DependencyValues {
         // Dev: log every analytics command to the console and never emit
         // production events. The live PostHog provider is wired only in the
         // Release branch below.
+        //
+        // NOT gated, deliberately, where Release is. Nothing leaves the device
+        // here, so gating would only silence console prints - and it would put
+        // `UIApplication.shared` on a path any test can reach: this value is what
+        // a suite gets whenever it does not override `analyticsService`, and a
+        // `.xctest` bundle is not an app. The gate is covered by
+        // `AnalyticsBackgroundDeliveryTests` against a stub, which is better
+        // evidence than watching a console go quiet.
         public static let liveValue: any AnalyticsService & Sendable = AnalyticsServiceImpl(
             providers: [ConsoleAnalyticsProvider()]
         )
@@ -173,7 +253,14 @@ extension DependencyValues {
             if let projectToken = Bundle.main.postHogProjectToken {
                 providers.append(PostHogAnalyticsProvider(projectToken: projectToken))
             }
-            return AnalyticsServiceImpl(providers: providers)
+            // `UIApplicationStateService` reads `applicationState` live, and reads
+            // `.inactive` as foreground - which is what a normal launch and a
+            // Control Center pull-down both look like, so neither is mistaken for a
+            // background wake.
+            return AnalyticsServiceImpl(
+                providers: providers,
+                applicationState: UIApplicationStateService()
+            )
         }()
         #endif
     }

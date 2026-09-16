@@ -601,6 +601,86 @@ public enum AnalyticsEventId: String, Sendable {
     case watchLogDelivered                 = "watch_log_delivered"
 }
 
+extension AnalyticsEventId {
+
+    /// Whether this event may reach a provider while the app is in the background.
+    ///
+    /// The default is **no**. The gate that reads this lives in
+    /// `AnalyticsServiceImpl.flush()`; this property is only the policy.
+    ///
+    /// The rule the list encodes: an event is deliverable in the background when it
+    /// records something that genuinely *happened* while the app was backgrounded.
+    /// An event that only records that the process woke up, or that a view loaded
+    /// with nobody looking, is not.
+    ///
+    /// iOS relaunches a terminated Pixfin on its own - a HealthKit step delivery, a
+    /// message from the watch - and that relaunch connects the scene and builds the
+    /// views, so everything downstream of it reported itself and a device nobody
+    /// touched emitted a launch's worth of events. Measured: one device on
+    /// 2026-09-16 emitted the `health_sync_*` pair at 02:37 and again at 05:11,
+    /// hours after its last `Application Backgrounded` and with no `Application
+    /// Opened` between them. Those inflate active days, sessions and retention with
+    /// launches no user made.
+    ///
+    /// Three paths are real and must survive, which is why this is an allowlist and
+    /// not a blanket drop:
+    ///
+    /// 1. **A tank completing off a step delivery.** The bar genuinely filled and
+    ///    the tank genuinely archived. `tankArchivedToGallery` is the canonical
+    ///    completion step - drop it and the finished tank's identity is gone, with
+    ///    nothing able to report it afterwards.
+    /// 2. **A wrist water log.** A real tap on a real watch with the phone in a
+    ///    pocket. Dropping it puts `water_logged` permanently out of step with the
+    ///    hydration log it counts.
+    /// 3. **The two completion-push events.** They fire *only* in the background by
+    ///    construction - the push itself is gated on `isBackground()` - so gating
+    ///    them is not "fewer events", it is zero events forever, and `push_opened`
+    ///    loses its denominator.
+    ///
+    /// Deliberately absent: `watchLogDelivered`, which `WatchUI` emits on the watch,
+    /// where the gate never applies at all - watchOS suspends the app when the wrist
+    /// drops, so a running reducer already implies someone is looking. Listing it
+    /// would be a line that can never be reached.
+    ///
+    /// `default` is `false`, so a new event is gated until someone decides
+    /// otherwise. That is the safe direction - a new event wrongly gated is missing
+    /// data in one place, where a new event wrongly sent is the noise this exists to
+    /// remove - but it does mean the membership is a decision rather than something
+    /// derivable. `AnalyticsBackgroundDeliveryTests` pins the exact set so widening
+    /// it is deliberate.
+    public var isDeliverableInBackground: Bool {
+        switch self {
+        // 1. A tank completing off a HealthKit step delivery - the whole cascade,
+        //    because a completion reported without the beats that produced it
+        //    leaves a funnel with a hole exactly where the background completions
+        //    are. `progressionCreatureAdvanced` belongs here for the water side:
+        //    a wrist log can cross a segment boundary and advance the creature.
+        case .progressionStepsBarFilled,
+             .progressionCreatureAdvanced,
+             .progressionTankCompleted,
+             .tankArchivedToGallery:
+            return true
+
+        // 2. A wrist water log. `waterLogThrottled` rides along because it is the
+        //    same tap, refused: counting accepted wrist logs in the background
+        //    while dropping the refused ones would skew the one comparison that
+        //    event exists to support.
+        case .waterLogged,
+             .waterLogThrottled:
+            return true
+
+        // 3. Background-only by construction.
+        case .tankCompletionPushScheduled,
+             .tankCompletionPushFailed:
+            return true
+
+        default:
+            return false
+        }
+    }
+}
+
+
 public enum AnalyticsParameterId: String, Sendable {
     /// The changelog version an auto-presented What's New sheet was opened *from*.
     case fromVersion                = "from_version"
