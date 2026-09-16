@@ -91,3 +91,16 @@ SENTRY_DSN =
 // so it overrides the project-level ENABLE_USER_SCRIPT_SANDBOXING = YES.
 
 ENABLE_USER_SCRIPT_SANDBOXING = NO
+
+// MARK: Linking
+//
+// Passes -dead_strip to the linker, so code nothing calls is dropped from each
+// binary, including unused code in the statically linked packages. Xcode's
+// default is NO, and no target sets it in the project file, so this value
+// reaches every target through the include. Swift's runtime metadata records
+// survive stripping, so dynamic casts and reflection keep working.
+//
+// Xcode's "Update to recommended settings" may still offer to enable it at the
+// project level, which has no xcconfig attached. That row can stay unchecked.
+
+DEAD_CODE_STRIPPING = YES
