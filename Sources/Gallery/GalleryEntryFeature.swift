@@ -1,4 +1,5 @@
 import Analytics
+import AppDependencies
 import ComposableArchitecture
 import Encyclopedia
 import Foundation
