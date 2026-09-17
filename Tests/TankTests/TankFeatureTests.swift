@@ -2664,6 +2664,228 @@ struct TankFeatureTests {
         #expect(state.showsDailyWaterCapNotice(now: Self.fixedNow) == false)
     }
 
+    /// The test above proves the *derivation* clears at midnight. These three are about
+    /// the clock that derivation is handed, which is a different thing and is where the
+    /// bug was: nothing told the tank the day had rolled over, so a screen held open
+    /// across midnight kept rendering yesterday's answer.
+    ///
+    /// **The device recording this was written from**, at 01:05 and 01:06 on the 18th:
+    /// the Water pill read 4 and the notice read "Today's water is in - keep sipping,
+    /// Electric eel grows again tomorrow" while, between the two frames, a log landed and
+    /// the water bar moved 21/30 -> 22/30. The bar was right and the two day-scoped
+    /// readings were a day stale, which is exactly the split to expect: the reducer reads
+    /// `@Dependency(\.date.now)` fresh on every action, so the log was credited against
+    /// today, while `ActiveTankContent` had read the clock once and SwiftUI never asked
+    /// it again. A water log mutates `hydrationLog`; neither `TankView.body` nor
+    /// `ActiveTankContent.body` observes that slice, so only the bar's own subtree was
+    /// invalidated and the frozen `now` it had been handed rode along unchanged. (It also
+    /// explains why the day counter still said "Day 14", and why the staleness cleared
+    /// itself on a stage advance - that writes `currentTank`, which `TankView` does
+    /// observe, so the whole subtree was rebuilt and the clock re-read.)
+    ///
+    /// So the assertion that matters is the **arrival**: a refresh has to reach this
+    /// reducer when the local day rolls over, the way reduce-motion, foreground and scene
+    /// visibility already do.
+    ///
+    /// Two things it pins beyond "something eventually happens". The advance is the
+    /// **exact** distance to local midnight, so a refresh that waits a flat 24 hours from
+    /// launch fails it; and the store is exhaustive about what it receives, so a short
+    /// poll fails it too, on the unasserted actions a per-minute tick would deliver
+    /// across this window. The refresh belongs at the boundary, once.
+    @Test("the day rolling over under a tank on screen refreshes the chrome's clock")
+    func dayRollingOverRefreshesTheChromeClock() async {
+        let calendar = Calendar.current
+        let dayStart = calendar.startOfDay(for: Self.fixedNow)
+        // 23:30 on the tank's second day: four logs already in, so the notice is up, and
+        // half an hour of the day left to run.
+        let lateEvening = dayStart.addingTimeInterval(23.5 * 3600)
+        // `startOfDay` over the added day rather than +86,400, matching how the reducer
+        // finds the boundary: a DST day is 23 or 25 hours as its zone says, and a zone
+        // whose clocks skip midnight still resolves to a real instant.
+        let nextMidnight = calendar.startOfDay(
+            for: calendar.date(byAdding: .day, value: 1, to: dayStart)!
+        )
+        let afterMidnight = nextMidnight.addingTimeInterval(6 * 60)
+
+        // Dated 08:01-08:04 the same day - after `activeTank()`'s `startedAt`, so they
+        // all count toward the tank, and on the same calendar day as `lateEvening`.
+        let log = Self.waterEntries(4, after: dayStart.addingTimeInterval(8 * 3600))
+
+        // The clock the app reads, moved by hand alongside the `TestClock`. The refresh
+        // reports a boundary only when the day it wakes on differs from the day it armed
+        // against, so a frozen date would (correctly) report nothing at all.
+        let wallClock = LockIsolated(lateEvening)
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(dailyWaterLogCap: 4),
+            hydrationLog: Shared(value: log),
+            date: DateGenerator { wallClock.value },
+            hydrationRepository: MockHydrationRepository(),
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        // Arming the refresh is what putting the tank in front of someone means.
+        await store.send(.sceneVisibilityChanged(true))
+
+        // The day's allowance is spent, so the notice is on screen. This half is the
+        // derivation, and it was always correct - it is the premise, not the assertion.
+        #expect(store.state.showsDailyWaterCapNotice(now: store.state.chromeNow ?? lateEvening))
+
+        // Cross into the next day. Nothing about the hydration log changes - the user is
+        // asleep - which is the whole point: the only thing that moves is the clock.
+        wallClock.setValue(afterMidnight)
+        await clock.advance(by: .seconds(nextMidnight.timeIntervalSince(lateEvening) + 1))
+
+        // THE ASSERTION. Without this reaching the reducer the chrome has no way to learn
+        // the day changed, and keeps drawing yesterday's notice over today's bar.
+        await store.receive(\.dayChanged)
+
+        // And what the chrome now renders from says the allowance is unspent again.
+        let chromeNow = store.state.chromeNow
+        #expect(chromeNow == afterMidnight)
+        #expect(store.state.showsDailyWaterCapNotice(now: chromeNow!) == false)
+        #expect(store.state.todayWaterLogCount(now: chromeNow!) == 0)
+
+        // A second night in the same session - which is what the re-arm buys, and the
+        // thing that would break silently if anyone made this a one-shot: the effect
+        // reports one boundary and the handler arms the next, so a screen left open keeps
+        // up for as long as it is left open.
+        let secondMidnight = calendar.startOfDay(
+            for: calendar.date(byAdding: .day, value: 1, to: nextMidnight)!
+        )
+        let secondMorning = secondMidnight.addingTimeInterval(6 * 60)
+        wallClock.setValue(secondMorning)
+        await clock.advance(by: .seconds(secondMidnight.timeIntervalSince(afterMidnight) + 1))
+        await store.receive(\.dayChanged)
+        #expect(store.state.chromeNow == secondMorning)
+
+        // Still armed for a third. Take the screen away so it cancels and `finish()` has
+        // nothing left to drain.
+        await store.send(.sceneVisibilityChanged(false))
+        await store.finish()
+    }
+
+    /// The other half: what the view actually renders from.
+    ///
+    /// `chromeNow` starts `nil` on purpose - before the first refresh the view's own read
+    /// is the fresher of the two, because SwiftUI built it moments ago - so the render
+    /// site is `store.chromeNow ?? now`, and this is the property that has to move for
+    /// the screen to change. Asserting it apart from the arrival above is what keeps the
+    /// two halves honest: an effect that fires into a state nobody reads fixes nothing,
+    /// and a state nobody writes is a render site that never moves.
+    ///
+    /// Both stores seed a value the refresh has to *overwrite*, which is the only way to
+    /// tell a refresh from a no-op - the reducer's clock is fixed in tests, so writing
+    /// the same instant back proves nothing.
+    @Test("chromeNow starts nil, and both refresh paths overwrite a stale one")
+    func chromeNowCarriesTheReducersClockRead() async {
+        // A box per store rather than one shared between them. Nothing here writes to it,
+        // so sharing would work - but a `Shared` reference handed to two TestStores is the
+        // shape that bites, and only the value matters to this test.
+        let entries = Self.waterEntries(4, after: Self.fixedNow.addingTimeInterval(-3600))
+        let stale = Self.fixedNow.addingTimeInterval(-86_400)
+
+        // Path one: the boundary itself.
+        let rollover = Self.makeStore(
+            currentTank: Self.activeTank(dailyWaterLogCap: 4),
+            hydrationLog: Shared(value: entries),
+            now: Self.fixedNow
+        ) { $0.chromeNow = stale }
+        rollover.exhaustivity = .off(showSkippedAssertions: false)
+
+        #expect(rollover.state.chromeNow == stale)
+        await rollover.send(.dayChanged)
+        #expect(rollover.state.chromeNow == Self.fixedNow)
+        await rollover.finish()
+
+        // Path two: the tank coming back in front of someone. A scene-phase change
+        // re-runs `TankView.body` and so re-reads the clock by itself, but a tab return
+        // does not necessarily, and this screen must not depend on which one happened.
+        let returning = Self.makeStore(
+            currentTank: Self.activeTank(dailyWaterLogCap: 4),
+            hydrationLog: Shared(value: entries),
+            now: Self.fixedNow
+        ) { $0.chromeNow = stale }
+        returning.exhaustivity = .off(showSkippedAssertions: false)
+
+        #expect(returning.state.chromeNow == stale)
+        await returning.send(.sceneVisibilityChanged(true))
+        #expect(returning.state.chromeNow == Self.fixedNow)
+
+        await returning.send(.sceneVisibilityChanged(false))
+        await returning.finish()
+    }
+
+    /// A default `nil` rather than an instant read at `State.init`, which is the one thing
+    /// that would have made this property expensive: `init` runs outside `withDependencies`,
+    /// so it would read the wall clock and every store in the suite would then see it move
+    /// to the injected `now` on the first refresh - a state mutation in tests that say
+    /// nothing about clocks.
+    @Test("chromeNow defaults to nil so the render site falls back to the view's own read")
+    func chromeNowDefaultsToNil() {
+        #expect(Self.state(tank: Self.activeTank(), hydrationLog: []).chromeNow == nil)
+    }
+
+    /// Nothing sleeps for a screen nobody is looking at. iOS suspends a backgrounded
+    /// process anyway, and the return to the foreground re-reads the clock, so a tick
+    /// that outlived its screen would be a timer with nothing to report to.
+    @Test(
+        "the refresh is cancelled when the tank leaves the screen",
+        arguments: DayClockExit.allCases
+    )
+    func refreshCancelledWhenTheTankLeavesTheScreen(exit: DayClockExit) async {
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(dailyWaterLogCap: 4),
+            hydrationLog: Shared(value: Self.waterEntries(4, after: Self.fixedNow.addingTimeInterval(-3600))),
+            lifetimeTanksStarted: 2,   // not the first tank, so no review-prompt effect
+            // No `date:` - the default `now: fixedNow` already installs a constant
+            // generator, which is all this test wants. (It is also the only form available
+            // here: `fixedNow` is main-actor-isolated by the suite's `@MainActor`, so a
+            // `DateGenerator` closure cannot reference it. The rollover test above needs
+            // the closure form and reads a local `LockIsolated` box instead.)
+            hydrationRepository: MockHydrationRepository(),
+            notificationsService: PassthroughNotificationsService(),
+            continuousClock: clock
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.sceneVisibilityChanged(true))
+        #expect(store.state.isDayClockRunning)
+
+        switch exit {
+        case .background:
+            await store.send(.foregroundChanged(false))
+        case .tabAway:
+            await store.send(.sceneVisibilityChanged(false))
+        case .completion:
+            // The one exit a child causes rather than the view, which is why the gate is
+            // attached after the `ifLet`s: a water log from the sheet finishing the tank
+            // has to close it as surely as backgrounding does.
+            await store.send(.progression(.delegate(.tankCompleted)))
+            await store.send(.reduceMotionChanged(true))   // stops the celebration beat
+            await clock.advance(by: .seconds(CreatureSimulationFeature.celebrationBeatInterval))
+        }
+
+        #expect(!store.state.isDayClockRunning)
+        // `finish()` is the assertion: a tick still sleeping on this clock would be an
+        // effect in flight, and TestStore fails on those.
+        await store.finish()
+    }
+
+    /// Named rather than a Bool pair so a failing case says which exit broke.
+    ///
+    /// Internal, not `fileprivate`: it is a `@Test` parameter type, and a test function is
+    /// internal, so Swift refuses the narrower access ("method must be declared fileprivate
+    /// because its parameter uses a fileprivate type"). `StatsFeatureSnapshotTests.Variant`
+    /// is the same shape and the same access for the same reason - the `fileprivate static`
+    /// fixtures further down this file are properties and methods, which have no such rule.
+    enum DayClockExit: CaseIterable, Sendable {
+        case background, tabAway, completion
+    }
+
     // MARK: - Sheet presentations
 
     @Test("viewWaterLogsTapped presents the WaterLog sheet")
@@ -3930,6 +4152,13 @@ struct TankFeatureTests {
         #expect(!store.state.isThunderAudible)
         await clock.advance(by: .seconds(120))
         #expect(await sfx.calls.isEmpty)
+
+        // The tank is still on screen, so the chrome's midnight refresh is armed and
+        // sleeping on this clock. Take the screen away so it cancels and `finish()` has
+        // nothing left to drain - `backgroundingCancelsThunder` and
+        // `completedTankSilencesThunder` need no such line because the state each of
+        // them ends in already closes that gate.
+        await store.send(.sceneVisibilityChanged(false))
         await store.finish()
     }
 
@@ -3957,6 +4186,13 @@ struct TankFeatureTests {
         #expect(!store.state.isThunderAudible)
         await clock.advance(by: .seconds(120))
         #expect(await sfx.calls.isEmpty)
+
+        // The tank is still on screen, so the chrome's midnight refresh is armed and
+        // sleeping on this clock. Take the screen away so it cancels and `finish()` has
+        // nothing left to drain - `backgroundingCancelsThunder` and
+        // `completedTankSilencesThunder` need no such line because the state each of
+        // them ends in already closes that gate.
+        await store.send(.sceneVisibilityChanged(false))
         await store.finish()
     }
 
@@ -4001,6 +4237,13 @@ struct TankFeatureTests {
         #expect(!store.state.isThunderAudible)
         await clock.advance(by: .seconds(120))
         #expect(await sfx.calls.isEmpty)
+
+        // The tank is still on screen, so the chrome's midnight refresh is armed and
+        // sleeping on this clock. Take the screen away so it cancels and `finish()` has
+        // nothing left to drain - `backgroundingCancelsThunder` and
+        // `completedTankSilencesThunder` need no such line because the state each of
+        // them ends in already closes that gate.
+        await store.send(.sceneVisibilityChanged(false))
         await store.finish()
     }
 
@@ -4661,6 +4904,11 @@ extension TankFeatureTests {
         entitlement: Entitlement = .notSubscribed,
         pendingMorph: PendingMorph? = nil,
         now: Date = fixedNow,
+        // Overrides `now` entirely, for the one thing a fixed instant cannot express: a
+        // clock that MOVES. The day-scoped chrome's refresh reports a boundary only when
+        // the day it wakes on differs from the day it was armed against, so a test of
+        // that has to advance the date alongside the `TestClock`.
+        date: DateGenerator? = nil,
         uuid: UUIDGenerator = .incrementing,
         hydrationRepository: any HydrationRepository = UnimplementedHydrationRepository(),
         // Only the archival breakdown effect queries HealthKit (per-day steps);
@@ -4712,7 +4960,7 @@ extension TankFeatureTests {
         return TestStore(initialState: initialState) {
             TankFeature()
         } withDependencies: {
-            $0.date.now = now
+            if let date { $0.date = date } else { $0.date.now = now }
             $0.uuid = uuid
             $0.hydrationRepository  = hydrationRepository
             $0.healthKitService     = healthKitService

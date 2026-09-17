@@ -129,6 +129,30 @@ public struct TankFeature {
         /// Backgrounding stops the ambient loops; returning resumes them.
         public var isForeground: Bool
 
+        /// The clock the tank's **day-scoped** chrome renders from - the Water pill's
+        /// count, the "today's water is in" notice, and the day counter.
+        ///
+        /// The fourth external input, threaded through `State` like reduce-motion,
+        /// foreground and scene visibility, and for the same reason: a view that reads
+        /// the world directly cannot be told when the world moved. `ActiveTankContent`
+        /// read `@Dependency(\.date.now)` in its `body` and nothing ever re-ran it - a
+        /// water log mutates `hydrationLog`, which neither that body nor `TankView`'s
+        /// observes, so the bar's own subtree re-rendered around a frozen clock. Held
+        /// open across midnight the screen kept yesterday's notice and yesterday's count
+        /// over a bar that was crediting today's logs.
+        ///
+        /// Written from `.dayChanged` and whenever the tank comes back in front of
+        /// someone (`isDayClockRunning`). `nil` before either, where the view's own read
+        /// is the fresher of the two - SwiftUI built it moments ago - so the render site
+        /// falls back to it.
+        ///
+        /// **Day resolution only.** It is deliberately pinned at the boundary rather than
+        /// tracking real time, so it is correct for anything asking *which day* and wrong
+        /// for anything asking *what time*. Nothing sub-day may read it; the cooldown
+        /// ring, the one thing on this screen that needs sub-second accuracy, keeps its
+        /// own `waterCooldownEndsAt`.
+        public var chromeNow: Date?
+
         /// The tab loaded while the app was out of the foreground, so its launch report -
         /// `$screen: tank` and `tank_viewed` - waits for the first activation.
         ///
@@ -186,6 +210,17 @@ public struct TankFeature {
         /// foregrounded. Pushed to the simulation, which uses it to hold a stage
         /// transformation until there is someone to watch it.
         public var canAnimateScene: Bool { isSceneVisible && isForeground }
+
+        /// Whether there is a day boundary worth watching for: an active tank, in front
+        /// of someone.
+        ///
+        /// Both halves are load-bearing. `canAnimateScene` because a midnight timer is
+        /// pointless in the background - iOS suspends the process, and the return to the
+        /// foreground re-reads the clock anyway - and pointless on another tab, where
+        /// nothing day-scoped is drawn. `phase == .active` because the notice, the pill
+        /// and the day counter only exist on a running tank; a completed one renders its
+        /// frozen archived stats and an empty one renders none of it.
+        var isDayClockRunning: Bool { canAnimateScene && phase == .active }
 
         /// Whether this scene's lightning should be sounding thunder.
         ///
@@ -329,6 +364,7 @@ public struct TankFeature {
             self.canReadSteps = true
             self.isSceneVisible = false
             self.isForeground = true
+            self.chromeNow = nil
             self.launchReportOwed = false
             self.waterPraise = nil
             self.waterCooldownEndsAt = nil
@@ -686,6 +722,19 @@ public struct TankFeature {
         /// they come straight back to a sheet that loaded once. The first activation
         /// also delivers a launch report the tab held back while it loaded out of sight.
         case foregroundChanged(Bool)
+        /// The local calendar day rolled over under a tank that is on screen.
+        ///
+        /// Sent by the midnight effect `isDayClockRunning` arms, and the only thing that
+        /// can tell this screen the day moved: nothing else arrives at midnight, and the
+        /// signals that do arrive - a water log, a step delivery, a watch snapshot - all
+        /// mutate slices no view in the chain observes, so they re-render the bar around
+        /// a clock nobody re-read.
+        ///
+        /// Refreshes `chromeNow` and re-arms for the following day. Re-arming from here
+        /// rather than looping inside the effect keeps one gate on the whole thing: the
+        /// next tick goes back through `dayTick(state:)` and so answers to a tank that
+        /// completed, a tab switch or a backgrounding in the same breath.
+        case dayChanged
         /// Re-evaluate playback because the active journey changed (a new tank
         /// was confirmed) without a visibility/foreground transition. Sent from
         /// the view on `currentTank.journeyID` change.
@@ -890,6 +939,29 @@ public struct TankFeature {
                 // already paired with a cancel, so this is insurance rather than
                 // the mechanism.
                 .cancellable(id: CancelID.thunder, cancelInFlight: true)
+            }
+        }
+        // The midnight refresh for the day-scoped chrome: the Water pill's count, the
+        // "today's water is in" notice and the day counter. Nothing else reaches this
+        // screen at a day boundary, so without it a tank left open across midnight
+        // renders yesterday's answers indefinitely - the state to be in at 1am, since
+        // the only thing that clears it is a view lifecycle event the user has to cause.
+        //
+        // Declarative rather than armed by hand from `.onLoad` / `foregroundChanged` /
+        // `sceneVisibilityChanged`: one predicate covers every way this screen arrives
+        // and leaves, including the ones a child causes. `chromeNow` is refreshed on the
+        // way in for the case the view cannot self-heal - a tab return does not
+        // necessarily re-run `TankView.body`, where a scene-phase change does - and the
+        // false edge cancels, so a sleeping tick never outlives the screen.
+        //
+        // Attached out here, after the `ifLet`s, for the same reason the thunder
+        // scheduler is: a water log from the sheet completing the tank has to stop the
+        // tick just as surely as backgrounding does.
+        .onChange(of: \.isDayClockRunning) { _, running in
+            Reduce { state, _ in
+                guard running else { return .cancel(id: CancelID.dayTick) }
+                state.chromeNow = self.now
+                return self.dayTick(state: state)
             }
         }
         .analytics(Self.mapAnalytics)
@@ -1217,6 +1289,12 @@ extension TankFeature {
                 resumeParkedTransformation(state: &state),
                 statsRefresh
             )
+
+        // The one place the chrome's clock moves without a view lifecycle event behind
+        // it. Re-armed rather than looped - see the action's note.
+        case .dayChanged:
+            state.chromeNow = now
+            return dayTick(state: state)
 
         case .ambientAudioReevaluate:
             return updateAmbientAudio(state: &state)
@@ -2717,6 +2795,57 @@ extension TankFeature {
         .cancellable(id: CancelID.waterCooldown, cancelInFlight: true)
     }
 
+    /// Sleeps to the next local midnight and reports it, or cancels when there is
+    /// nothing on screen to report it to.
+    ///
+    /// **It re-reads the clock on the far side of the sleep instead of trusting the
+    /// duration it slept.** A suspended process, a manual clock change and a timezone
+    /// edit all land here, and the only question that matters is whether the day is
+    /// still the one this was armed against - so that, rather than elapsed time, is
+    /// what decides whether anything is reported.
+    ///
+    /// That check is also what makes the effect inert under a frozen clock, which is
+    /// how every test in this suite runs unless it says otherwise: the default
+    /// `ImmediateClock` returns from the sleep at once, the day is unchanged, and the
+    /// effect finishes having sent nothing and left nothing in flight. A test that
+    /// wants the boundary advances a `TestClock` *and* its date generator.
+    private func dayTick(state: State) -> Effect<Action> {
+        guard state.isDayClockRunning else { return .cancel(id: CancelID.dayTick) }
+        return .run { [clock, date] send in
+            let armed = DayKey(date.now)
+            guard let boundary = Self.nextDayBoundary(after: date.now) else { return }
+            let wait = boundary.timeIntervalSince(date.now)
+            guard wait > 0 else { return }
+            try await clock.sleep(for: .seconds(wait))
+            guard DayKey(date.now) != armed else { return }
+            await send(.dayChanged)
+        }
+        // `cancelInFlight` because two of these would each report the same boundary and
+        // each re-arm, doubling on every day the app stays open. The false transitions
+        // are already paired with a cancel, so this is insurance rather than the
+        // mechanism - the same arrangement the thunder scheduler is under.
+        .cancellable(id: CancelID.dayTick, cancelInFlight: true)
+    }
+
+    /// The first instant of the next local day, plus a second.
+    ///
+    /// The second is not a rounding fudge - it is what stops the tick dying silently.
+    /// Woken *at* the boundary, clock granularity can leave `date.now` a hair short of
+    /// it, and this effect reports nothing when the day has not changed, so a wake that
+    /// lands early would report nothing and re-arm nothing. Landing past the boundary
+    /// makes the day change the certainty the guard assumes it is.
+    ///
+    /// Built by calendar arithmetic rather than by adding 86,400 so a DST day is 23 or
+    /// 25 hours as its zone says, and `startOfDay` so a zone whose clocks skip midnight
+    /// still resolves to a real instant.
+    private static func nextDayBoundary(
+        after date: Date,
+        calendar: Calendar = .current
+    ) -> Date? {
+        guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: date) else { return nil }
+        return calendar.startOfDay(for: tomorrow).addingTimeInterval(1)
+    }
+
     private enum CancelID: Hashable {
         case waterCooldown
         /// The long-running thunder scheduler. Cancelled the moment
@@ -2724,6 +2853,10 @@ extension TankFeature {
         /// the sound toggle, Reduce Motion, or the tank completing - so a
         /// sleeping effect can never outlive the flash it was answering.
         case thunder
+        /// The midnight refresh for the day-scoped chrome. Cancelled the moment
+        /// `State.isDayClockRunning` goes false - a backgrounding, a tab switch, the
+        /// tank completing - so no sleeping effect outlives the screen it was watching.
+        case dayTick
     }
 
     /// The tap that recorded nothing because it landed inside the ten-second
@@ -3185,7 +3318,17 @@ struct ActiveTankContent: View {
         // (pills, mood line, progress bars, CTA) floats over it on Liquid Glass.
         // No ScrollView / GeometryReader — the layout is one fixed screen with
         // the water filling everything behind the floating controls.
-        ActiveTankScreenContent(store: store, tank: tank, now: now) {
+        // `store.chromeNow` is read for two reasons at once. It is the observed
+        // property that re-runs this body - and so re-reads the clock below - when the
+        // reducer reports the day rolled over, which is the whole fix: a water log
+        // mutates `hydrationLog`, which neither this body nor `TankView`'s observes, so
+        // nothing else would. And it is the value rendered, so the notice and
+        // `tank_viewed`'s `water_cap_reached` read ONE clock rather than two that agree
+        // only until the app is left open past midnight.
+        //
+        // The fallback is this view's own read, which is right before the first refresh:
+        // SwiftUI built this body moments ago, so its clock is the fresher of the two.
+        ActiveTankScreenContent(store: store, tank: tank, now: store.chromeNow ?? now) {
             // The real water and creature layer is mounted by `TankView`, below
             // this content, so it keeps one identity across the completion flip.
             // What the slot still has to do is measure: the chrome centers the
