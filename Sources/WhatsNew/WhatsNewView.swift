@@ -304,7 +304,7 @@ extension ChangelogEntryKind {
 
 #Preview("Two releases unseen") {
     NavigationStack {
-        WhatsNewView(seenUpTo: "2.1.0")
+        WhatsNewView(seenUpTo: Changelog.releases.dropFirst(2).first?.version ?? "")
     }
 }
 

@@ -361,6 +361,126 @@
         }
       }
     },
+    "Changelog.completion-glide.Description" : {
+      "comment" : "Changelog entry description: when a tank completes, the creature glides into the centre of the celebration glow instead of hovering above it and then dropping into place",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn ein Becken fertig ist, gleitet dein Tier jetzt sanft in die Mitte des festlichen Leuchtens, statt kurz darüber zu schweben und dann an seinen Platz zu springen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When a tank is complete, your creature now glides to the center of its celebration glow, instead of hovering above it for a moment and then dropping into place."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al completar un acuario, tu criatura ahora se desliza hasta el centro del resplandor de la celebración, en lugar de quedarse un momento por encima y luego caer de golpe a su lugar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lorsqu’un aquarium est terminé, votre créature glisse désormais jusqu’au centre du halo de la célébration, au lieu de rester un instant au-dessus puis de descendre d’un coup à sa place."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando completi un acquario, ora la tua creatura scivola al centro dell’alone luminoso della celebrazione, invece di restare un attimo più in alto e poi scendere di colpo al suo posto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽が完成したとき、生き物がお祝いの光の中央へなめらかに移動するようになりました。これまでは一瞬その上にとどまってから、急に下がっていました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ao completar um aquário, sua criatura agora desliza até o centro do brilho da celebração, em vez de ficar um instante acima dele e depois descer de repente até o lugar certo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鱼缸完成时，伙伴现在会顺滑地移到庆祝光芒的正中间，不会再先在上方停留片刻，然后才突然落到该在的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "魚缸完成時，夥伴現在會流暢地移到慶祝光芒的正中間，不會再先在上方停留片刻，然後才突然落到該在的位置。"
+          }
+        }
+      }
+    },
+    "Changelog.completion-glide.Title" : {
+      "comment" : "Changelog entry title: when a tank completes, the creature glides into the centre of the celebration glow instead of hovering above it and then dropping into place",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Mittelpunkt der Feier"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centered for the celebration"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el centro de la celebración"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au centre de la célébration"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al centro della celebrazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "お祝いの光の中央へなめらかに"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No centro da celebração"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "庆祝时稳稳居中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "慶祝時穩穩置中"
+          }
+        }
+      }
+    },
     "Changelog.creature-centered.Description" : {
       "comment" : "Changelog entry description: the creature was resting slightly below the centre of the water band",
       "extractionState" : "manual",
@@ -2157,6 +2277,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "列表不再跳回頂端"
+          }
+        }
+      }
+    },
+    "Changelog.redeem-code.Description" : {
+      "comment" : "Changelog entry description: a code can be redeemed inside the app, from Settings or the Premium screen. Keep it plain: it must not read as a hint that a discount exists",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hast du einen Code? Löse ihn in den Einstellungen oder auf der Premium-Seite ein, ohne die App zu verlassen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have a code? Redeem it in Settings or on the Premium screen, without leaving the app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Tienes un código? Canjéalo en Ajustes o en la pantalla Premium, sin salir de la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez un code ? Utilisez-le dans les Réglages ou sur l’écran Premium, sans quitter l’app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai un codice? Riscattalo in Impostazioni o nella schermata Premium, senza uscire dall’app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コードをお持ちの方は、設定または Premium 画面から、アプリを離れずにそのまま使えるようになりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tem um código? Resgate nos Ajustes ou na tela Premium, sem sair do app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有兑换码？现在可以在设置或 Premium 页面兑换，不用离开 App。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有兌換碼？現在可以在設定或 Premium 畫面兌換，不用離開 App。"
+          }
+        }
+      }
+    },
+    "Changelog.redeem-code.Title" : {
+      "comment" : "Changelog entry title: a code can be redeemed inside the app, from Settings or the Premium screen. Keep it plain: it must not read as a hint that a discount exists",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codes direkt in der App einlösen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redeem a code in the app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Canjea un código en la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez un code dans l’app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riscatta un codice nell’app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ内でコードを使えます"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resgate um código no app"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App 内兑换代码"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App 內兌換代碼"
           }
         }
       }
