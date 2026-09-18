@@ -329,9 +329,9 @@ public enum UITestLaunchValue: String {
     case videoShot = "uitest-video-shot"
 
     /// Steps to seed for the tank, overriding the shot's default of half the target — a real tank
-    /// is rarely at a tidy 50%. Keep it clear of the target on any take that isn't meant to
-    /// complete: both bars full is the completion AND-gate, and tripping it mid-take swaps the tank
-    /// for the celebration screen and ends the shot.
+    /// is rarely at a tidy 50%. On `steps-completion` it is where the on-camera climb starts. The
+    /// seed clamps it below the target: both bars full is the completion AND-gate, and a full steps
+    /// bar at launch would complete the tank before the take begins.
     case videoSteps = "uitest-video-steps"
 
     /// How many of the seeded water logs land on TODAY, which is what the Water pill counts.
@@ -363,8 +363,11 @@ public enum VideoShot: String, CaseIterable, Sendable {
     /// offers.
     case waterMorph = "water-morph"
 
-    /// The payoff: one log trips the AND-gate, the bloom plays and the celebration card lands.
-    case completion
+    /// The payoff without a tap. Water is seeded full and steps at half, and the HealthKit mock
+    /// counts the steps up to the target on camera, so the last of them trips the AND-gate by
+    /// itself: the bloom plays and the celebration card lands. Made for footage of someone who is
+    /// plainly not walking while their steps bar fills - the dolphin ride.
+    case stepsCompletion = "steps-completion"
 
     /// The creature's on-screen name for a given species, used by the seeded tanks so the
     /// completion card reads as somebody's pet rather than a label.
@@ -374,9 +377,10 @@ public enum VideoShot: String, CaseIterable, Sendable {
     /// take never introduces a second name for the creature the gallery already shows.
     public static func creatureName(for speciesID: String) -> String? {
         switch speciesID {
-        case "goldfish":  return "Goldie"
-        case "clownfish": return "Sunny"
-        default:          return nil
+        case "goldfish":      return "Goldie"
+        case "clownfish":     return "Sunny"
+        case "river-dolphin": return "Pinky"
+        default:              return nil
         }
     }
 }

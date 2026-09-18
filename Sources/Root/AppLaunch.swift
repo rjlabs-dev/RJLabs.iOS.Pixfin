@@ -586,7 +586,7 @@ public enum AppLaunch {
         Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }
 
         // Sound on. Actual playback stays suppressed under `uiTestRun`, so this is only the in-scene
-        // speaker toggle's rendered state - on camera in both takes, and sound OFF reads as a muted
+        // speaker toggle's rendered state - on camera in every take, and sound OFF reads as a muted
         // app in a video about it.
         Shared(wrappedValue: false, .soundEnabled).withLock { $0 = true }
 
@@ -606,13 +606,14 @@ public enum AppLaunch {
         let stepsPartial = stepsTerminal / 2
 
         // Pre-seeded logs decide where in its ladder the creature starts, and the step count
-        // decides whether the AND-gate can trip. Only `completion` seeds terminal steps, so every
-        // other shot can log water freely without a completion screen cutting the take short.
+        // decides whether the AND-gate can trip. No shot starts with a full steps bar: the one take
+        // that completes gets there by climbing on camera, so water can be logged freely on every
+        // other shot without a completion screen cutting the take short.
         let defaultLogs: Int
         let defaultSteps: Int
         switch shot {
-        case .waterMorph:  defaultLogs = waterBudget - 1; defaultSteps = stepsPartial  // one tap → terminal stage
-        case .completion:  defaultLogs = waterBudget - 1; defaultSteps = stepsTerminal // one tap → AND-gate → bloom
+        case .waterMorph:       defaultLogs = waterBudget - 1; defaultSteps = stepsPartial  // one tap → terminal stage
+        case .stepsCompletion:  defaultLogs = waterBudget;     defaultSteps = stepsPartial  // the climb → AND-gate → bloom
         }
 
         // `videoWaterLogs` aims the tap at a specific crossing when the shot's default one isn't
@@ -624,16 +625,15 @@ public enum AppLaunch {
         )
 
         // `videoSteps` overrides the shot's default so the beats do not all sit at a tidy half.
-        // Clamped to the target: seeding past it would fill the steps bar, and on a beat whose
-        // water bar also fills that trips the completion AND-gate and swaps the tank for the
-        // celebration screen mid-take.
+        // Clamped below the target: a full steps bar next to `steps-completion`'s full water bar
+        // trips the completion AND-gate at launch, before the take has even started.
         let seededSteps = min(
             max(UITestLaunchValue.videoSteps.stringValue.flatMap(Int.init) ?? defaultSteps, 0),
-            stepsTerminal
+            stepsTerminal - 1
         )
 
-        // Back-dated so the day counter reads "Day 5" and, for `completion`, the celebration archives
-        // a believable "5 days" — the spec's target pace for a first tank. `daysToComplete` is the
+        // Back-dated so the day counter reads "Day 5" and, for `steps-completion`, the celebration
+        // archives a believable "5 days" — the spec's target pace for a first tank. `daysToComplete` is the
         // day counter (calendar-day delta + 1) read at the moment of completion, so a tank started
         // today archives as "1 day", which looks like a bug on camera.
         let startedAt = cal.date(byAdding: .day, value: -4, to: now) ?? now
@@ -656,8 +656,8 @@ public enum AppLaunch {
 
         // Deliberately never 1. Completing a tank fires `SKStoreReviewController.requestReview()`
         // when `lifetimeTanksStarted == 1` AND at least 3 days are active — so with the active
-        // days seeded below, the `completion` shot would pop the App Store rating dialog straight
-        // over the completion bloom and ruin the take. Kept at or above the tank's own ordinal
+        // days seeded below, the `steps-completion` shot would pop the App Store rating dialog
+        // straight over the completion bloom and ruin the take. Kept at or above the tank's own ordinal
         // too, since you cannot be on your third tank having started two.
         Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = max(2, ordinal) }
 
@@ -699,6 +699,14 @@ public enum AppLaunch {
         // the creature for the whole take.
         Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = seededSteps }
         MockHealthKitService.setSteps(seededSteps)
+
+        // `steps-completion` has no tap: the mock counts the steps up on camera and the last of them
+        // completes the tank. Eight seconds of stillness first - the time a take recorded by hand
+        // needs to start the screen recording once the tank is up - then a three-second climb, which
+        // is about how long the phone in the ride plate holds the screen before the bloom.
+        if shot == .stepsCompletion {
+            MockHealthKitService.rampSteps(to: stepsTerminal, after: .seconds(8), over: .seconds(3))
+        }
 
         // Comfortably more than the tank's 5-day life, so the lifetime days-active count is a real
         // number rather than the 1 the launch reset leaves behind, and never fewer days than the

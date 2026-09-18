@@ -437,7 +437,27 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     // — and the launch-time `setSteps(_:)` seed reach the same store with no
     // singleton.
     private static let steps = Mutex<Int>(0)
+    private static let stepsRamp = Mutex<StepsRamp?>(nil)
     private static let waterWriteCount = Mutex<Int>(0)
+
+    /// A climb of the step count on a fixed schedule, armed by a marketing-video seed so the steps
+    /// bar fills on camera. Scheduled against the clock rather than started by a stream, so an
+    /// observer that is cancelled and re-armed mid-climb picks the count up where it should be.
+    private struct StepsRamp: Sendable {
+        let from: Int
+        let target: Int
+        let start: ContinuousClock.Instant
+        let duration: Duration
+
+        var end: ContinuousClock.Instant { start + duration }
+
+        /// Eased at both ends, the way a real count settles.
+        func count(at now: ContinuousClock.Instant) -> Int {
+            let t = min(max((now - start) / duration, 0), 1)
+            let eased = t * t * (3 - 2 * t)
+            return from + Int((Double(target - from) * eased).rounded())
+        }
+    }
 
     public init() {}
 
@@ -445,6 +465,15 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// `cumulativeSteps` / `stepUpdates` reflects it.
     public static func setSteps(_ count: Int) {
         steps.withLock { $0 = count }
+    }
+
+    /// Marketing-video seed — schedules a climb from the stored count to `target`, starting `delay`
+    /// from now and lasting `duration`. Every `stepUpdates` stream opened before it ends follows it.
+    public static func rampSteps(to target: Int, after delay: Duration, over duration: Duration) {
+        let from = steps.withLock { $0 }
+        stepsRamp.withLock {
+            $0 = StepsRamp(from: from, target: target, start: .now + delay, duration: duration)
+        }
     }
 
     /// Count of `writeWater(on:)` calls — lets tests assert the
@@ -551,17 +580,39 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         return averages
     }
 
-    /// Yields the seeded count once and finishes.
-    ///
-    /// This used to branch on a `steps-journey` marketing-video shot, holding the stream open and
-    /// ramping the count to the tank-#1 terminal so the steps bar filled on camera. That shot was
-    /// cut when the promoter video was re-ordered to open on the growth ladder, leaving a branch
-    /// that could never be taken; it is in git history if a walking beat ever returns.
+    /// Yields the stored count once and finishes - unless the `steps-completion` video seed scheduled
+    /// a climb that has not ended yet, in which case the stream stays open and follows it. The
+    /// stored total moves with the climb, so `cumulativeSteps` and the stats reads agree with the
+    /// bar mid-take.
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         let current = Self.steps.withLock { $0 }
+        guard let ramp = Self.stepsRamp.withLock({ $0 }), ContinuousClock.now < ramp.end else {
+            return AsyncStream { continuation in
+                continuation.yield(current)
+                continuation.finish()
+            }
+        }
         return AsyncStream { continuation in
             continuation.yield(current)
-            continuation.finish()
+            let climb = Task {
+                let clock = ContinuousClock()
+                if ramp.start > clock.now { try? await clock.sleep(until: ramp.start) }
+                var last = current
+                // Twenty updates a second: smooth enough for the count label, light on the reducer.
+                while !Task.isCancelled {
+                    let now = clock.now
+                    let count = ramp.count(at: now)
+                    if count != last {
+                        Self.steps.withLock { $0 = count }
+                        continuation.yield(count)
+                        last = count
+                    }
+                    if now >= ramp.end { break }
+                    try? await clock.sleep(for: .milliseconds(50))
+                }
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in climb.cancel() }
         }
     }
 
