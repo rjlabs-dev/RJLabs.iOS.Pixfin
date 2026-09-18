@@ -268,9 +268,10 @@ final class SettingsUITests: PixfinUITestCase {
         XCTAssertTrue(redeem.isEnabled)
     }
 
-    /// A Lifetime owner has nothing a code could add, and a subscription code redeemed over
-    /// Lifetime would start a subscription they then pay for, so the row is not drawn.
-    func testRedeemCodeRowIsHiddenForLifetime() {
+    /// Anyone already premium has nothing a code could add, so the row is not drawn. Run as
+    /// a Lifetime owner, the only premium state the launch hooks seed; the reducer tests
+    /// cover a trial and a subscription.
+    func testRedeemCodeRowIsHiddenForPremium() {
         launch(onboardingSeen: true, premium: true)
         openTab(AccessibilityID.Tab.settings, label: "Settings")
         XCTAssertTrue(element(AccessibilityID.Settings.root).waitForExistence(timeout: 5),
@@ -278,7 +279,7 @@ final class SettingsUITests: PixfinUITestCase {
         // The premium card has rendered, so the section the row would sit in is on screen.
         XCTAssertTrue(element(AccessibilityID.Settings.subscriptionRow).waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons[AccessibilityID.Settings.redeemCodeRow].exists,
-                       "A Lifetime owner should not be offered a code")
+                       "A premium user should not be offered a code")
     }
 
     /// "Send feedback" opens the feedback sheet; its close button dismisses it.

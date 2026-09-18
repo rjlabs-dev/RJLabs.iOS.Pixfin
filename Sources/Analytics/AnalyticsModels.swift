@@ -230,9 +230,8 @@ public enum AnalyticsEventId: String, Sendable {
     case settingsRestoreEmpty              = "settings_restore_empty"
     case settingsRestoreCancelled          = "settings_restore_cancelled"
     case settingsRestoreFailed             = "settings_restore_failed"
-    /// "Redeem a code" under Restore. Carries `is_premium`, because the two tiers
-    /// redeem for different reasons: a free user is taking a first code, a subscriber
-    /// is most likely moving to a Lifetime one. A Lifetime owner has no row to tap.
+    /// "Redeem a code" under Restore. No properties: only a free user has the row, so
+    /// `is_premium` could only ever read `false`.
     case settingsRedeemCodeTapped          = "settings_redeem_code_tapped"
     case settingsHealthKitTapped           = "settings_health_kit_tapped"
     case settingsNotificationsTapped       = "settings_notifications_tapped"

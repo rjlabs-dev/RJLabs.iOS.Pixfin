@@ -480,8 +480,8 @@ public enum AccessibilityID {
         /// "Restore Purchases" row, and the inline result message it shows afterwards.
         public static let restoreRow = "settings.restore"
         public static let restoreMessage = "settings.restore-message"
-        /// "Redeem a code" row under Restore - opens Apple's offer-code sheet. Absent for a
-        /// Lifetime owner, who has nothing a code could add.
+        /// "Redeem a code" row under Restore - opens Apple's offer-code sheet. Only a free
+        /// user has it; anyone already premium has nothing a code could add.
         public static let redeemCodeRow = "settings.redeem-code"
         /// Permissions-section rows showing connection status. Each is a `Button` whose accessibility
         /// label combines its title with the status text ("Apple Health, Not connected" /

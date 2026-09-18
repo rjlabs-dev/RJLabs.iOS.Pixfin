@@ -713,7 +713,7 @@ struct SettingsFeatureTests {
 
     // MARK: - Redeem a code
 
-    @Test("redeemCodeTapped asks for Apple's sheet and clears a stale restore result; tracks is_premium=false for a free user")
+    @Test("redeemCodeTapped asks for Apple's sheet and clears a stale restore result; tracks the tap")
     func redeemCodeTappedPresentsSheet() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = SettingsFeature.State()
@@ -736,20 +736,28 @@ struct SettingsFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .settingsRedeemCodeTapped, properties: [.isPremium: .bool(false)])),
-        ])
+        // No `is_premium`: only a free user has the row, so it could only read `false`.
+        #expect(recorded == [.track(.init(id: .settingsRedeemCodeTapped))])
     }
 
-    /// A subscriber keeps the row: a creator who subscribed before being sent a Lifetime
-    /// code redeems it here, and `is_premium` is what tells that apart from a first code.
-    @Test("redeemCodeTapped as a subscriber still opens the sheet; tracks is_premium=true")
-    func redeemCodeTappedAsSubscriber() async {
+    /// Anyone already premium is not offered a code: the ones Pixfin hands out unlock what
+    /// they already have, and a subscription code redeemed over Lifetime would start a
+    /// subscription they then pay for. The view doesn't draw the row; the reducer holds the
+    /// same gate, so a stray dispatch can't open the sheet either.
+    @Test(
+        "redeemCodeTapped while premium in any form is a no-op and is not tracked",
+        arguments: [
+            Entitlement.lifetime,
+            Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000))),
+            Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 1_800_000_000))),
+        ]
+    )
+    func redeemCodeTappedIsNoOpWhilePremium(_ entitlement: Entitlement) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = SettingsFeature.State()
-        initial.$entitlement.withLock {
-            $0 = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000)))
-        }
+        // A reference of its own per case: argument cases run in parallel and would
+        // otherwise share one persisted entitlement slice.
+        initial.$entitlement = Shared(value: entitlement)
         let store = TestStore(initialState: initial) {
             SettingsFeature()
         } withDependencies: {
@@ -759,33 +767,6 @@ struct SettingsFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.redeemCodeTapped) {
-            $0.isPresentingRedeemCode = true
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .settingsRedeemCodeTapped, properties: [.isPremium: .bool(true)])),
-        ])
-    }
-
-    @Test("redeemCodeTapped with a Lifetime entitlement is a no-op and is not tracked")
-    func redeemCodeTappedIsNoOpForLifetime() async {
-        let recorder = RecordingAnalyticsProvider()
-        let initial = SettingsFeature.State()
-        initial.$entitlement.withLock { $0 = .lifetime }
-        let store = TestStore(initialState: initial) {
-            SettingsFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.notificationsService = UnimplementedNotificationsService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        // The view doesn't draw the row for Lifetime; the reducer holds the same gate, so a
-        // stray dispatch can't open a sheet that would start a subscription they then pay for.
         await store.send(.redeemCodeTapped)
 
         await store.finish()

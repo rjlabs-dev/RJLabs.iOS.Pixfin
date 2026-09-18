@@ -417,10 +417,12 @@ public struct SettingsFeature {
                 return .none
 
             case .redeemCodeTapped:
-                // A Lifetime owner has nothing a code could add, and a subscription code
-                // redeemed over Lifetime would start a subscription they then pay for. The
-                // row is hidden for them; this is the reducer's half of the same gate.
-                if case .lifetime = state.entitlement.status { return .none }
+                // Anyone already premium - on a trial, a subscription or Lifetime - is not
+                // offered a code: the ones Pixfin hands out unlock what they already have,
+                // and a subscription code redeemed over Lifetime would start a subscription
+                // they then pay for. The row is hidden for them; this is the reducer's half
+                // of the same gate.
+                guard !state.entitlement.isPremium else { return .none }
                 // Not over a restore in flight: that one can have Apple's sign-in sheet up.
                 guard !state.isRestoring, !state.isPresentingRedeemCode else { return .none }
                 state.isPresentingRedeemCode = true
@@ -657,13 +659,16 @@ public struct SettingsFeature {
             // Whether a code then went through is `offer_code_redeemed`'s to say: it is
             // reported from the transaction, and Settings reads the result off the shared
             // entitlement without an action of its own to hang a success event on.
+            //
+            // No `is_premium`: only a free user has the row, so it could only ever say
+            // `false`, and a property that never varies segments nothing.
             case .redeemCodeTapped:
-                if case .lifetime = state.entitlement.status { return [] }
-                guard !state.isRestoring, !state.isPresentingRedeemCode else { return [] }
-                return [.track(.init(
-                    id: .settingsRedeemCodeTapped,
-                    properties: [.isPremium: .bool(state.entitlement.isPremium)]
-                ))]
+                guard
+                    !state.entitlement.isPremium,
+                    !state.isRestoring,
+                    !state.isPresentingRedeemCode
+                else { return [] }
+                return [.track(.init(id: .settingsRedeemCodeTapped))]
 
             case .healthKitRowTapped:
                 // `granted` reports steps access — the core Health input. Water
@@ -1014,11 +1019,12 @@ struct SettingsScreenContent: View {
                     .accessibilityIdentifier(AccessibilityID.Settings.restoreMessage)
             }
 
-            // Hidden for a Lifetime owner: there is nothing a code could add, and a
-            // subscription code redeemed over Lifetime would start a subscription they
-            // then pay for. Everyone else keeps it, a subscriber included: a creator who
-            // subscribed before being sent a Lifetime code redeems it from here.
-            if !isLifetime {
+            // Only for a free user. Anyone already premium - on a trial, a subscription or
+            // Lifetime - has nothing a code could add, and a subscription code redeemed
+            // over Lifetime would start a subscription they then pay for. The one case it
+            // leaves out, a subscriber sent a Lifetime code, redeems it through the code's
+            // link instead.
+            if !store.entitlement.isPremium {
                 Button {
                     store.send(.redeemCodeTapped)
                 } label: {
