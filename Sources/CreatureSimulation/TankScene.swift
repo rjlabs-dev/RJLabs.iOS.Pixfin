@@ -80,8 +80,8 @@ final class TankScene: SKScene {
     private var sceneClock: TimeInterval = 0
 
     /// Time the creature has actually spent *swimming*. Deliberately NOT the
-    /// same as `sceneClock`: it stops advancing whenever an `SKAction` owns the
-    /// creature's transform (a stage transition or a tap reaction).
+    /// same as `sceneClock`: it stops advancing whenever an `SKAction` drives any
+    /// of the creature's transform (a stage transition or a tap reaction).
     ///
     /// This is what keeps the swim continuous across a freeze. The swim pose is
     /// a pure function of this clock, so if it kept running while the node sat
@@ -92,21 +92,22 @@ final class TankScene: SKScene {
     /// creature resumes from exactly the pose it paused in.
     private var swimClock: TimeInterval = 0
 
-    /// Whether an `SKAction` owned the creature on the previous tick, so the
-    /// freeze → swim handoff can be detected on its trailing edge.
-    private var wasSwimFrozen = false
+    /// Which `SKAction`, if any, drove part of the creature on the previous tick,
+    /// so an action taking or handing back part of the transform can be detected
+    /// as an edge.
+    private var lastTransformOwner = TransformOwner.swim
 
-    /// The inputs the swim pose is derived from, besides the clock. Compared
-    /// frame to frame so a change in them is treated as an edge, exactly like
-    /// an animation handing control back: both move the pose out from under a
-    /// creature that has not moved.
-    private struct SwimInputs: Equatable {
-        var params: SwimParams
-        var verticalOffset: CGFloat
-    }
-
-    /// Previous frame's swim inputs, or nil before the first pose is applied.
-    private var lastSwimInputs: SwimInputs?
+    /// Previous frame's swim parameters, or nil before the first pose is
+    /// applied. Compared frame to frame so a change is treated as an edge,
+    /// exactly like an animation handing control back: both move the pose out
+    /// from under a creature that has not moved.
+    ///
+    /// The vertical offset used to be compared here too, and must not be now.
+    /// `restPoint` glides instead of jumping, so the pose it produces is
+    /// continuous by construction - and comparing the gliding value would
+    /// re-measure the residual on every frame of the glide, folding the pose's
+    /// own motion into it and parking the creature.
+    private var lastSwimParams: SwimParams?
 
     /// Difference between where the creature actually *is* and where the swim
     /// pose says it should be, still being absorbed. Non-zero only after
@@ -116,11 +117,12 @@ final class TankScene: SKScene {
     /// Holding the swim clock (above) makes the common case exact, so this is
     /// the safety net for the discontinuities a held clock cannot cancel: an
     /// action cut short before it returned to rest, the scale-pop landing on
-    /// 1.0 while the bell-pulse expects a pulsed scale, the swim profile
+    /// 1.0 while the bell-pulse expects a pulsed scale, and the swim profile
     /// switching from calm to celebration (which changes the sway amplitude
-    /// underneath a fixed phase), and the water-band offset settling as the
-    /// active screen's geometry resolves. Measuring the gap against the node
-    /// rather than enumerating those causes means a future one is absorbed too.
+    /// underneath a fixed phase). Measuring the gap against the node rather
+    /// than enumerating those causes means a future one is absorbed too. A
+    /// moving water band is no longer one of them: `restPoint` glides on its
+    /// own spring, so the pose never jumps when the band does.
     ///
     /// It covers three channels only - position, rotation and node scale. It is
     /// blind to `creatureNode.size`, which `applyCreatureDisplaySize` writes
@@ -132,6 +134,33 @@ final class TankScene: SKScene {
     /// interpolating between two sprites' natural proportions, which is a
     /// different problem from keeping motion continuous.
     private var swimResidual = SwimPose(position: .zero, rotation: 0, scale: 0)
+
+    /// The height the swim is centred on, as drawn: `creatureVerticalOffset`
+    /// followed on a spring (`glided`) rather than jumped to. Nil before the
+    /// first pose, which starts on the target because there is nothing earlier
+    /// to be continuous with.
+    ///
+    /// The layout moves that target a long way at completion. The active screen
+    /// centres the creature in its water band and the completed screen on the
+    /// scene, about 80 points lower on a phone, and it moves a little on every
+    /// counted water log, whose praise line under the water bar lifts the band.
+    /// Both tend to land during a stage transition. This used to be absorbed by
+    /// `swimResidual`, which could only act once the transition handed control
+    /// back - so the creature sat at the old height for the whole flourish, off
+    /// centre in the completion aura already drawn around the new one, and then
+    /// dropped into place 1.3 seconds into the celebration.
+    ///
+    /// Held during a tap reaction, for the same reason the swim clock is: that
+    /// action moves the creature relative to where it was, so a still rest
+    /// point hands it back exactly where the reaction started.
+    private var restPoint: RestPoint?
+
+    /// The stage transition's glow ring and bubble burst while they play. They
+    /// frame the creature, and the creature can glide to a new rest point while
+    /// it transforms, so `pinTransitionFlourish` re-pins them to it every tick.
+    /// Weak because each removes itself from the scene when it is done.
+    private weak var transitionGlowNode: SKNode?
+    private weak var transitionBurstNode: SKEmitterNode?
 
     /// Reaction key used to schedule the visual `SKAction` exactly once
     /// per non-nil edge of `state.activeReaction`. Cleared on
@@ -351,29 +380,35 @@ final class TankScene: SKScene {
 
         guard let state = store?.state else { return }
 
-        // A keyed `SKAction` owns the creature's transform for the length of a
-        // stage transition or a tap reaction. The swim clock holds still for
-        // exactly that window so the pose the creature resumes into is the one
-        // it paused in.
-        let swimFrozen = state.activeStageTransition != nil || state.activeReaction != nil
-        swimClock = Self.advanced(swimClock, by: delta, frozen: swimFrozen)
+        // A keyed `SKAction` drives some of the creature's transform for the
+        // length of a stage transition or a tap reaction. The swim clock holds
+        // still for exactly that window so the pose the creature resumes into is
+        // the one it paused in.
+        let owner = Self.transformOwner(
+            reactionPlaying: state.activeReaction != nil,
+            stageTransitionPlaying: state.activeStageTransition != nil
+        )
+        swimClock = Self.advanced(swimClock, by: delta, frozen: !owner.swimClockRuns)
 
         applyFarPlane(
             stepsFraction: state.stepsFraction,
             time: sceneClock,
             reduceMotion: state.reduceMotion
         )
-        applyCreature(state, frozen: swimFrozen, delta: delta)
+        applyCreature(state, owner: owner, delta: delta)
+        // After `applyCreature`, so the glow ring and the bubble burst frame this
+        // frame's creature rather than last frame's.
+        pinTransitionFlourish()
         // After `applyCreature`, so the aura pins to this frame's creature
-        // position rather than last frame's — and outside it, so it keeps
-        // tracking through a stage transition or a tap reaction, where the
-        // creature is being moved by an `SKAction` and the swim math is frozen.
+        // position rather than last frame's - and outside it, so it keeps
+        // tracking through a tap reaction, where the creature is being moved by
+        // an `SKAction` and the swim math writes nothing.
         applyElectricAura(
             species: state.currentTank?.companionSpecies,
             reduceMotion: state.reduceMotion
         )
         applyReaction(state.activeReaction, vent: currentFartVent(state))
-        wasSwimFrozen = swimFrozen
+        lastTransformOwner = owner
 
         // The gradient backdrop and the journey's ambient particle field are
         // rendered by `TankBackgroundView`, composited behind this creature scene
@@ -411,12 +446,13 @@ final class TankScene: SKScene {
     /// Updates the creature's texture (per species), discrete scale (per
     /// growth stage), and per-frame transform (from swim params).
     ///
-    /// `frozen` says an `SKAction` currently owns the transform, so the swim
-    /// math must not write it; `delta` is this frame's elapsed time, used to
-    /// decay any residual left over from the last handoff.
+    /// `owner` says which `SKAction`, if any, drives part of the transform this
+    /// tick, so the swim math writes only the channels left to it; `delta` is
+    /// this frame's elapsed time, used to glide the rest point and to decay any
+    /// residual left over from the last handoff.
     private func applyCreature(
         _ state: CreatureSimulationFeature.State,
-        frozen: Bool,
+        owner: TransformOwner,
         delta: TimeInterval
     ) {
         guard let species = state.currentTank?.companionSpecies else {
@@ -494,19 +530,22 @@ final class TankScene: SKScene {
             lastStageTransitionRunKey = nil
         }
 
-        // Swim freeze while a stage transition OR a tap reaction plays:
-        // the keyed `SKAction` fully owns the node's transform for its
-        // short duration. Without this, the per-frame writes below
-        // reassert the absolute swim position/rotation/scale every frame
-        // and fight the action — a `moveBy` leap (etc.) only ever shows a
-        // single frame's fragment of its motion, so larger amplitudes look
-        // like they have no effect. The reducer clears the flag when the
-        // timer fires and per-frame swim resumes.
+        // A tap reaction's keyed `SKAction` moves, turns and scales the node
+        // itself for its short duration. Without this guard the per-frame writes
+        // below would reassert the absolute swim transform every frame and
+        // fight it - a `moveBy` leap (etc.) would only ever show a single
+        // frame's fragment of its motion, so larger amplitudes would look like
+        // they have no effect. The reducer clears the flag when the timer fires
+        // and the swim takes the transform back.
         //
-        // The caller holds `swimClock` still for the same window, so the pose
-        // below is the one the creature paused in rather than one that kept
-        // advancing without it.
-        guard !frozen else { return }
+        // A stage transition deliberately gets past this guard. Its action
+        // animates only alpha and scale, so position and rotation stay with the
+        // swim. The caller holds `swimClock` for it all the same, so the
+        // creature holds its pose through the flourish - but not its place: it
+        // keeps following its rest point, which is what lets the completion's
+        // move to the centre of the screen happen during the celebration rather
+        // than after it.
+        guard owner.swimWritesPosition else { return }
 
         #if DEBUG
         // Screenshot capture: pin the (already-mature, per the seed) creature to a resting hero
@@ -515,10 +554,20 @@ final class TankScene: SKScene {
         if poseForScreenshot {
             creatureNode.position = .zero
             creatureNode.zRotation = 0
-            creatureNode.setScale(1.0)
+            // A stage transition's action owns scale while it plays.
+            if owner.swimWritesScale {
+                creatureNode.setScale(1.0)
+            }
             return
         }
         #endif
+
+        // The height the swim is centred on, gliding toward the one the layout
+        // asks for rather than jumping to it. The first pose starts on it.
+        let restPoint = self.restPoint.map {
+            Self.glided($0, toward: state.creatureVerticalOffset, over: delta)
+        } ?? RestPoint(offset: state.creatureVerticalOffset, velocity: 0)
+        self.restPoint = restPoint
 
         // Creatures render at a constant size for the whole tank — they do
         // NOT grow with the water bar. Stage progression is conveyed only by
@@ -528,7 +577,7 @@ final class TankScene: SKScene {
         let pose = Self.swimPose(
             params: state.swimParams,
             time: swimClock,
-            verticalOffset: state.creatureVerticalOffset
+            verticalOffset: restPoint.offset
         )
 
         // Measure how far the creature actually is from the swim pose and carry
@@ -538,20 +587,18 @@ final class TankScene: SKScene {
         //
         // Strictly edge-triggered. Re-measuring every frame would fold the
         // pose's own motion into the residual and cancel it out, leaving the
-        // creature parked. There are two edges: an `SKAction` handing control
-        // back, and the pose's own inputs changing underneath a fixed phase  - 
-        // the calm → celebration profile swap at completion (which widens the
-        // sway) and the water-band offset being re-centered.
-        let inputs = SwimInputs(
-            params: state.swimParams,
-            verticalOffset: state.creatureVerticalOffset
-        )
-        // Nil on the very first pose, where there is no previous position to be
-        // continuous with - the creature simply starts on its path.
-        let inputsChanged = lastSwimInputs.map { $0 != inputs } ?? false
-        lastSwimInputs = inputs
+        // creature parked. There are two edges: an `SKAction` taking or handing
+        // back part of the transform, and the swim parameters changing
+        // underneath a fixed phase - the calm → celebration profile swap at
+        // completion, which widens the sway.
+        //
+        // Skipped on the very first pose, where there is no previous position to
+        // be continuous with - the creature simply starts on its path.
+        let isFirstPose = lastSwimParams == nil
+        let paramsChanged = !isFirstPose && lastSwimParams != state.swimParams
+        lastSwimParams = state.swimParams
 
-        if wasSwimFrozen || inputsChanged {
+        if !isFirstPose && (owner != lastTransformOwner || paramsChanged) {
             swimResidual = SwimPose(
                 position: CGPoint(
                     x: creatureNode.position.x - pose.position.x,
@@ -563,21 +610,40 @@ final class TankScene: SKScene {
                 // full rotation and the creature would unwind a slow backward
                 // spin - a worse artifact than the snap this replaces.
                 rotation: Self.shortestAngle(creatureNode.zRotation - pose.rotation),
+                // Measured even while a transition's action owns scale, and
+                // simply not applied until the swim takes scale back - at which
+                // point the owner changes again and this is re-measured.
                 scale: creatureNode.xScale - pose.scale
             )
         }
         swimResidual = Self.decayed(swimResidual, over: delta)
 
-        // `creatureVerticalOffset` (inside `pose`) shifts the resting/swim
-        // center up so the creature sits centered in the visible water band
-        // between the pills and the progress bars, not at the full-bleed
-        // scene's center.
+        // `restPoint` (inside `pose`) shifts the resting/swim centre up so the
+        // creature sits centred in the visible water band between the pills and
+        // the progress bars, not at the full-bleed scene's centre.
         creatureNode.position = CGPoint(
             x: pose.position.x + swimResidual.position.x,
             y: pose.position.y + swimResidual.position.y
         )
         creatureNode.zRotation = pose.rotation + swimResidual.rotation
-        creatureNode.setScale(pose.scale + swimResidual.scale)
+        // The transition's scale-pop settles the new sprite, so its action keeps
+        // scale for the whole window.
+        if owner.swimWritesScale {
+            creatureNode.setScale(pose.scale + swimResidual.scale)
+        }
+    }
+
+    /// Keeps the stage transition's glow ring and bubble burst on the creature.
+    ///
+    /// They frame it, and it no longer holds its place while it transforms: a
+    /// stage transition leaves position to the swim, so the creature follows
+    /// its rest point through the flourish (the completion's move to the centre
+    /// of the screen being the long one). Left where the transition started,
+    /// the ring would stay drawn around empty water as the creature glides away.
+    /// Both references go nil once their nodes remove themselves.
+    private func pinTransitionFlourish() {
+        transitionGlowNode?.position = creatureNode.position
+        transitionBurstNode?.position = creatureNode.position
     }
 
     // MARK: - Electric aura
@@ -963,6 +1029,125 @@ final class TankScene: SKScene {
         return spent ? SwimPose(position: .zero, rotation: 0, scale: 0) : decayed
     }
 
+    // MARK: - Transform ownership
+
+    /// Who drives the creature's transform this tick, and so which parts of it
+    /// the swim math may write.
+    ///
+    /// Three cases rather than a frozen flag, because the two actions that run
+    /// on the creature take different channels. A tap reaction moves, turns and
+    /// scales it. A stage transition animates only its alpha and scale, which
+    /// leaves position and rotation free. Treating the transition like a
+    /// reaction is what this replaced: it froze the creature in place for the
+    /// whole flourish, so any change to its rest point - the completion's move
+    /// to the centre of the screen above all - waited until the flourish was
+    /// over and then played as a slide.
+    enum TransformOwner: Equatable {
+
+        /// No action is running: the swim writes the whole transform.
+        case swim
+
+        /// The per-stage transformation. Its action owns alpha (the cross-fade)
+        /// and scale (the pop that settles the new sprite); the swim keeps
+        /// position and rotation.
+        case stageTransition
+
+        /// A tap reaction or a celebration beat. Its action moves, turns and
+        /// scales the creature itself, so the swim writes nothing.
+        case reaction
+
+        /// Whether the swim writes the creature's position and rotation.
+        var swimWritesPosition: Bool { self != .reaction }
+
+        /// Whether the swim writes the creature's scale.
+        var swimWritesScale: Bool { self == .swim }
+
+        /// Whether the swim clock advances. Held under either action, so the
+        /// creature resumes the pose it paused in. Under a transition that means
+        /// it stops swimming for the flourish but can still glide to a new rest
+        /// point.
+        var swimClockRuns: Bool { self == .swim }
+    }
+
+    /// The owner for this tick. A reaction outranks a transition: the reducer
+    /// drops taps while a transition plays, but a stage advance can still land
+    /// in the middle of a reaction, and that reaction's action is then moving
+    /// the node.
+    static func transformOwner(
+        reactionPlaying: Bool,
+        stageTransitionPlaying: Bool
+    ) -> TransformOwner {
+        if reactionPlaying { return .reaction }
+        if stageTransitionPlaying { return .stageTransition }
+        return .swim
+    }
+
+    // MARK: - Rest point
+
+    /// The height the swim is centred on as drawn, and how fast it is moving.
+    struct RestPoint: Equatable {
+
+        /// Scene points, up-positive - the same axis as
+        /// `CreatureSimulationFeature.State.creatureVerticalOffset`.
+        var offset: CGFloat
+
+        /// Scene points per second.
+        var velocity: CGFloat
+    }
+
+    /// How long the rest point takes to reach a new target: the response of the
+    /// critically damped spring it glides on, the same curve SwiftUI draws for
+    /// `.smooth(duration:)`. From rest that is within 5% of the target after
+    /// about 0.68s and within 2% after 0.84s, and it never overshoots.
+    ///
+    /// 0.9s so the completion move lands with the celebration rather than
+    /// behind it: `TankAuraView`'s arrival burst is centred where the creature
+    /// is going and expands over the same 0.9s. A spring rather than the
+    /// residual's exponential decay because a spring starts from rest, where
+    /// the decay moves fastest on its very first frame - which for an 80 point
+    /// move is a lurch.
+    ///
+    /// Not `private` so it can be a default argument of `glided` and so tests
+    /// assert against the tuned constant rather than a copy of it.
+    static let restPointResponse: TimeInterval = 0.9
+
+    /// The rest point after one frame of gliding toward `target`.
+    ///
+    /// The exact solution of a critically damped spring rather than a numerical
+    /// step, so it is stable at any frame delta and framerate independent: ten
+    /// short frames land exactly where one long one does. Carrying the velocity
+    /// is what keeps a target that moves again mid-glide from putting a kink in
+    /// the path.
+    ///
+    /// Snapped onto the target once it is too close to see and too slow to get
+    /// visibly further away, for the same reason the residual is: an
+    /// exponential never quite arrives on its own.
+    static func glided(
+        _ point: RestPoint,
+        toward target: CGFloat,
+        over delta: TimeInterval,
+        response: TimeInterval = restPointResponse
+    ) -> RestPoint {
+        guard delta > 0, response > 0 else { return point }
+        let omega = 2 * Double.pi / response
+        let w = CGFloat(omega)
+        let t = CGFloat(delta)
+        let decay = CGFloat(exp(-omega * delta))
+        // x(t) = (x0 + (v0 + w x0) t) e^(-w t), with x the distance from the
+        // target, and v(t) its derivative.
+        let displacement = point.offset - target
+        let slope = point.velocity + w * displacement
+        let nextDisplacement = (displacement + slope * t) * decay
+        let nextVelocity = (point.velocity - w * slope * t) * decay
+        let spent = abs(nextDisplacement) < swimResidualEpsilon
+            // Slow enough that it would cover less than the same distance over
+            // the spring's own time scale.
+            && abs(nextVelocity) < swimResidualEpsilon * w
+        return spent
+            ? RestPoint(offset: target, velocity: 0)
+            : RestPoint(offset: target + nextDisplacement, velocity: nextVelocity)
+    }
+
     /// The vent for whatever the tank is currently rendering, resolved from the
     /// same species and water segment `applyCreature` draws its sprite from, so
     /// the plume can never disagree with the drawing it comes out of. `.rear`
@@ -1021,6 +1206,11 @@ final class TankScene: SKScene {
     /// `lastStageTransitionRunKey` per non-nil edge); the whole sequence
     /// fits inside `StageTransition.duration`, after which the reducer
     /// clears the flag and per-frame swim resumes.
+    ///
+    /// The sequence animates alpha and scale only, never position, so the
+    /// creature can glide to a new rest point while it transforms - which is
+    /// why the glow ring and the bubble burst are kept on it every tick by
+    /// `pinTransitionFlourish` rather than left where they start.
     private func runStageTransition(texture: SKTexture, baseSize: CGSize, theme: SpeciesTheme) {
         let center = creatureNode.position
         let tint = Self.transitionTint(for: theme)
@@ -1042,6 +1232,7 @@ final class TankScene: SKScene {
         glow.blendMode = .add
         glow.alpha = 0
         addChild(glow)
+        transitionGlowNode = glow
         glow.run(.sequence([
             .group([
                 .sequence([
@@ -1057,7 +1248,12 @@ final class TankScene: SKScene {
         let burst = makeBubbleBurst()
         burst.position = center
         burst.zPosition = creatureNode.zPosition - 1
+        // Each bubble is handed to scene space as it is born, so the ones already
+        // released keep rising through the water instead of being dragged along
+        // as the emitter follows the creature.
+        burst.targetNode = self
         addChild(burst)
+        transitionBurstNode = burst
         let burstLife = Double(burst.particleLifetime + burst.particleLifetimeRange) + 0.3
         burst.run(.sequence([.wait(forDuration: burstLife), .removeFromParent()]))
 

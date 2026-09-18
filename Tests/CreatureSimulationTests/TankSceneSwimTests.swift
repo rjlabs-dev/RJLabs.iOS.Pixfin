@@ -6,7 +6,9 @@ import Testing
 @testable import CreatureSimulation
 
 /// Pure-function coverage for the creature's swim pose and the clock/residual
-/// arithmetic that keeps it continuous when an `SKAction` hands control back.
+/// arithmetic that keeps it continuous when an `SKAction` hands control back,
+/// plus which channels each action takes from the swim and the spring the rest
+/// point glides on.
 ///
 /// Writing the pose onto the SKSpriteNode, and holding the clock across a live
 /// stage transition, are render-side SpriteKit with no reducer or snapshot
@@ -273,6 +275,146 @@ struct TankSceneSwimTests {
             frames += 1
         }
         #expect(frames < Int(0.5 / frame))
+    }
+
+    // MARK: - Transform ownership
+
+    @Test("a stage transition keeps position with the swim; only a reaction takes it")
+    func stageTransitionLeavesPositionToTheSwim() {
+        let transition = TankScene.transformOwner(reactionPlaying: false, stageTransitionPlaying: true)
+        #expect(transition == .stageTransition)
+        // Its action animates alpha and scale only, so the creature keeps
+        // following its rest point while it transforms...
+        #expect(transition.swimWritesPosition)
+        #expect(!transition.swimWritesScale)
+        // ...but it stops swimming, which keeps the flourish a still moment.
+        #expect(!transition.swimClockRuns)
+
+        let reaction = TankScene.transformOwner(reactionPlaying: true, stageTransitionPlaying: false)
+        #expect(reaction == .reaction)
+        #expect(!reaction.swimWritesPosition)
+        #expect(!reaction.swimWritesScale)
+        #expect(!reaction.swimClockRuns)
+
+        let swim = TankScene.transformOwner(reactionPlaying: false, stageTransitionPlaying: false)
+        #expect(swim == .swim)
+        #expect(swim.swimWritesPosition)
+        #expect(swim.swimWritesScale)
+        #expect(swim.swimClockRuns)
+    }
+
+    @Test("a stage advance landing mid-reaction leaves the reaction in charge")
+    func reactionOutranksAStageTransition() {
+        // The reducer drops taps during a transition but not the other way
+        // round, so both can be up at once - and the reaction's action is the
+        // one moving the node.
+        #expect(
+            TankScene.transformOwner(reactionPlaying: true, stageTransitionPlaying: true) == .reaction
+        )
+    }
+
+    // MARK: - Rest point
+
+    /// The completion move on a phone, near enough: from the active screen's
+    /// water band down to the centre of the scene.
+    private let completionMove: CGFloat = 80
+
+    private func restPoint(_ offset: CGFloat, velocity: CGFloat = 0) -> TankScene.RestPoint {
+        TankScene.RestPoint(offset: offset, velocity: velocity)
+    }
+
+    @Test("a new rest point is reached without overshooting it")
+    func restPointNeverOvershoots() {
+        var current = restPoint(completionMove)
+        var previous = current.offset
+        for _ in 0..<90 {
+            current = TankScene.glided(current, toward: 0, over: 1.0 / 60.0)
+            #expect(current.offset <= previous)
+            // Critically damped: it never crosses the target and swings back.
+            #expect(current.offset >= 0)
+            previous = current.offset
+        }
+        #expect(current == restPoint(0))
+    }
+
+    @Test("the glide starts from rest instead of lurching")
+    func restPointEasesIn() {
+        let frame = 1.0 / 60.0
+        let glided = completionMove
+            - TankScene.glided(restPoint(completionMove), toward: 0, over: frame).offset
+        let decayed = completionMove
+            - TankScene.decayed(residual(x: completionMove), over: frame).position.x
+        // The residual's decay covers a tenth of the move on its first frame,
+        // which is what made the old drop into the aura read as a lurch. The
+        // spring has barely started.
+        #expect(glided < completionMove * 0.01)
+        #expect(glided < decayed / 10)
+    }
+
+    @Test("the completion move lands with the aura's 0.9s arrival burst")
+    func restPointSettlesWithTheAura() {
+        let frame = 1.0 / 60.0
+        var current = restPoint(completionMove)
+        for _ in 0..<Int((TankScene.restPointResponse / frame).rounded()) {
+            current = TankScene.glided(current, toward: 0, over: frame)
+        }
+        // Under 2% of the move left as the burst finishes expanding...
+        #expect(abs(current.offset) < completionMove * 0.02)
+
+        // ...and exactly on the target within another half second.
+        for _ in 0..<Int((0.5 / frame).rounded()) {
+            current = TankScene.glided(current, toward: 0, over: frame)
+        }
+        #expect(current == restPoint(0))
+    }
+
+    @Test("the glide is framerate independent - ten short frames land where one long one does")
+    func restPointIsFramerateIndependent() {
+        let once = TankScene.glided(restPoint(completionMove), toward: 0, over: 0.1)
+        var stepwise = restPoint(completionMove)
+        for _ in 0..<10 {
+            stepwise = TankScene.glided(stepwise, toward: 0, over: 0.01)
+        }
+        // A device dropping to 30fps must not glide at a different pace.
+        #expect(abs(once.offset - stepwise.offset) < 0.0001)
+        #expect(abs(once.velocity - stepwise.velocity) < 0.0001)
+    }
+
+    @Test("a target that moves again mid-glide is followed on from the current velocity")
+    func restPointCarriesItsVelocity() {
+        let frame = 1.0 / 60.0
+        var current = restPoint(completionMove)
+        for _ in 0..<12 {
+            current = TankScene.glided(current, toward: 0, over: frame)
+        }
+        #expect(current.velocity < 0)
+
+        // The target moves back up a fifth of a second in - the praise line
+        // under the water bar lifting the band again, say. The creature is still
+        // heading down, so it carries on for a moment and turns smoothly rather
+        // than reversing on the spot, which is what dropping the velocity would
+        // do.
+        let next = TankScene.glided(current, toward: completionMove, over: frame)
+        #expect(next.offset < current.offset)
+        #expect(abs(next.velocity) < abs(current.velocity))
+
+        var settling = next
+        for _ in 0..<120 {
+            settling = TankScene.glided(settling, toward: completionMove, over: frame)
+            #expect(settling.offset <= completionMove)
+        }
+        #expect(settling == restPoint(completionMove))
+    }
+
+    @Test("a zero-length frame leaves the rest point untouched")
+    func restPointZeroDeltaIsANoOp() {
+        let start = restPoint(40, velocity: -12)
+        #expect(TankScene.glided(start, toward: 0, over: 0) == start)
+    }
+
+    @Test("a rest point already on its target stays exactly there")
+    func restPointOnTargetStays() {
+        #expect(TankScene.glided(restPoint(30), toward: 30, over: 1.0 / 60.0) == restPoint(30))
     }
 }
 #endif
