@@ -47,7 +47,19 @@
       "subscriptions": [
         {
           "adHocOffers": [],
-          "codeOffers": [],
+          "codeOffers": [
+            {
+              "eligibility": [
+                "new",
+                "expired"
+              ],
+              "internalID": "43D6D930-A59B-41C7-8092-0ADB5E161DC2",
+              "isStackable": false,
+              "paymentMode": "free",
+              "referenceName": "Free month",
+              "subscriptionPeriod": "P1M"
+            }
+          ],
           "displayPrice": "29.99",
           "familyShareable": false,
           "groupNumber": 1,
