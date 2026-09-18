@@ -754,7 +754,7 @@ struct SettingsFeatureTests {
     )
     func redeemCodeTappedIsNoOpWhilePremium(_ entitlement: Entitlement) async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = SettingsFeature.State()
+        let initial = SettingsFeature.State()
         // A reference of its own per case: argument cases run in parallel and would
         // otherwise share one persisted entitlement slice.
         initial.$entitlement = Shared(value: entitlement)
