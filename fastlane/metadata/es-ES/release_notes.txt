@@ -1,1 +1,5 @@
-Corrección de errores y mejoras de rendimiento.
+Con Pixfin 2.3 puedes canjear un código sin salir de la app.
+
+Si tienes un código para Pixfin y todavía no cuentas con Premium, toca «¿Tienes un código? Canjéalo» en la pantalla Premium o «Canjear un código» en Ajustes. La propia ventana de Apple para escribir el código se abre dentro de Pixfin y, en cuanto tu código desbloquee Premium, vuelves directamente a donde estabas.
+
+Esta actualización también hace más fluido el momento en que completas un acuario. Tu criatura ahora se desliza hasta el centro del resplandor de la celebración, en lugar de quedarse un momento por encima y luego caer de golpe a su lugar.

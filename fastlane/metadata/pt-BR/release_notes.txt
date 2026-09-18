@@ -1,1 +1,5 @@
-Correções de bugs e melhorias de desempenho.
+Com o Pixfin 2.3, você pode resgatar um código sem sair do app.
+
+Se você tem um código para o Pixfin e ainda não tem o Premium, toque em “Tem um código? Resgate aqui” na tela Premium ou em “Resgatar um código” nos Ajustes. A janela da própria Apple para digitar o código abre dentro do Pixfin e, assim que o seu código desbloquear o Premium, você volta direto para onde estava.
+
+Esta atualização também deixa mais suave o momento em que você completa um aquário. Sua criatura agora desliza até o centro do brilho da celebração, em vez de ficar um instante acima dele e depois descer de repente até o lugar certo.

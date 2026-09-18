@@ -1,1 +1,5 @@
-Fehlerbehebungen und Leistungsverbesserungen.
+Mit Pixfin 2.3 kannst du Codes direkt in der App einlösen.
+
+Hast du einen Code für Pixfin und noch kein Premium, tippe auf der Premium-Seite auf „Hast du einen Code? Jetzt einlösen“ oder in den Einstellungen auf „Code einlösen“. Apples eigenes Fenster zur Eingabe des Codes öffnet sich direkt in Pixfin, und sobald dein Code Premium freischaltet, bist du sofort wieder dort, wo du warst.
+
+Außerdem läuft der Moment, in dem ein Becken fertig ist, jetzt runder. Dein Tier gleitet sanft in die Mitte des festlichen Leuchtens, statt kurz darüber zu schweben und dann an seinen Platz zu springen.

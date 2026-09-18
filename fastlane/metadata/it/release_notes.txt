@@ -1,1 +1,5 @@
-Correzione di bug e miglioramenti delle prestazioni.
+Con Pixfin 2.3 puoi riscattare un codice senza uscire dall’app.
+
+Se hai un codice per Pixfin e non hai ancora Premium, tocca «Hai un codice? Riscattalo» nella schermata Premium, oppure «Riscatta un codice» in Impostazioni. La finestra di Apple per inserire il codice si apre direttamente in Pixfin e, appena il codice sblocca Premium, torni subito dov’eri.
+
+Questo aggiornamento rende anche più fluido il momento in cui completi un acquario. Ora la tua creatura scivola al centro dell’alone luminoso della celebrazione, invece di restare un attimo più in alto e poi scendere di colpo al suo posto.
