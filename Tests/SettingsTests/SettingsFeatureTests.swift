@@ -711,6 +711,155 @@ struct SettingsFeatureTests {
         #expect(recorded == [])
     }
 
+    // MARK: - Redeem a code
+
+    @Test("redeemCodeTapped asks for Apple's sheet and clears a stale restore result; tracks is_premium=false for a free user")
+    func redeemCodeTappedPresentsSheet() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        initial.restoreMessage = .nothingToRestore
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            // Opening the sheet reads nothing; the re-read waits for it to close.
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.redeemCodeTapped) {
+            $0.isPresentingRedeemCode = true
+            $0.restoreMessage = nil
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .settingsRedeemCodeTapped, properties: [.isPremium: .bool(false)])),
+        ])
+    }
+
+    /// A subscriber keeps the row: a creator who subscribed before being sent a Lifetime
+    /// code redeems it here, and `is_premium` is what tells that apart from a first code.
+    @Test("redeemCodeTapped as a subscriber still opens the sheet; tracks is_premium=true")
+    func redeemCodeTappedAsSubscriber() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.$entitlement.withLock {
+            $0 = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000)))
+        }
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.redeemCodeTapped) {
+            $0.isPresentingRedeemCode = true
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .settingsRedeemCodeTapped, properties: [.isPremium: .bool(true)])),
+        ])
+    }
+
+    @Test("redeemCodeTapped with a Lifetime entitlement is a no-op and is not tracked")
+    func redeemCodeTappedIsNoOpForLifetime() async {
+        let recorder = RecordingAnalyticsProvider()
+        let initial = SettingsFeature.State()
+        initial.$entitlement.withLock { $0 = .lifetime }
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // The view doesn't draw the row for Lifetime; the reducer holds the same gate, so a
+        // stray dispatch can't open a sheet that would start a subscription they then pay for.
+        await store.send(.redeemCodeTapped)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("redeemCodeTapped while a restore is in flight is a no-op and is not tracked")
+    func redeemCodeTappedDuringRestoreIsNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        initial.isRestoring = true
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.redeemCodeTapped)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("redeemCodeDismissed clears the flag and re-reads the entitlement once; untracked")
+    func redeemCodeDismissedRereadsEntitlement() async {
+        let recorder = RecordingAnalyticsProvider()
+        let service = ReadCountingSubscriptionService()
+        var initial = SettingsFeature.State()
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        initial.isPresentingRedeemCode = true
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = service
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.redeemCodeDismissed) {
+            $0.isPresentingRedeemCode = false
+        }
+
+        await store.finish()
+        #expect(service.reads.value == 1)
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("redeemCodeDismissed with no sheet asked for is a no-op and reads nothing")
+    func redeemCodeDismissedWithoutSheetIsNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: SettingsFeature.State()) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.redeemCodeDismissed)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
     // MARK: - Permission row deep-links
 
     @Test("healthKitRowTapped opens the Health app; tracks with granted=false")
@@ -1434,6 +1583,24 @@ private struct StubSubscriptionService: SubscriptionService {
         $shared.withLock { $0 = entitlement }
         return entitlement
     }
+}
+
+/// Counts entitlement reads and publishes nothing, so a test can assert a re-read happened
+/// without the value it returns changing anything on screen.
+private struct ReadCountingSubscriptionService: SubscriptionService {
+
+    let reads = LockIsolated(0)
+
+    func currentEntitlement() async -> Entitlement {
+        reads.withValue { $0 += 1 }
+        return .notSubscribed
+    }
+
+    func refreshEntitlements() async throws -> Entitlement { await currentEntitlement() }
+
+    func purchase(plan: SubscriptionPlan) async throws -> Entitlement { .notSubscribed }
+
+    func restorePurchases() async throws -> Entitlement { .notSubscribed }
 }
 
 private struct ThrowingRestoreSubscriptionService: SubscriptionService {

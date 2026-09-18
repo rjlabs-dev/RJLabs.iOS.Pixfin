@@ -184,6 +184,33 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
+    /// The redeem link rides directly under Restore, so it is above the fold on both
+    /// presentations for the same reason. Presence only: tapping opens Apple's
+    /// redemption sheet, which can't be driven deterministically on the simulator.
+    func testRedeemCodeIsReachableWithoutScrolling() {
+        forEachPresentation { presentation in
+            reachPaywall(presentation)
+            XCTAssertTrue(app.buttons[AccessibilityID.Paywall.redeemCode].isHittable,
+                          "Redeem should be above the fold, under Restore")
+        }
+    }
+
+    /// Most people close the guided flow before its last page, and anyone holding a code
+    /// is shown it, so the link is on the first page as well as under Restore.
+    func testGuidedFirstPageOffersRedeemCode() {
+        launch(onboardingSeen: true, freeTierSubscription: true)
+        openTab(AccessibilityID.Tab.settings, label: "Settings", fallbackIndex: 2)
+        tapButton(AccessibilityID.Settings.subscriptionRow)
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
+                      "Guided paywall did not open")
+
+        let redeem = app.buttons[AccessibilityID.Paywall.guidedRedeemCode]
+        XCTAssertTrue(redeem.waitForExistence(timeout: 5), "First page has no redeem link")
+        XCTAssertTrue(redeem.isHittable, "The first page's redeem link should be on screen")
+        // Still on the first page: the link must not have taken the reader past it.
+        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.guidedValueNext].isHittable)
+    }
+
     /// All three plans are one stack now - Lifetime lost its "Prefer to pay once?"
     /// header - and Yearly is the pre-selected middle row.
     func testAllThreePlansAreOnOneStackWithYearlyPreselected() {

@@ -499,6 +499,10 @@ public struct PaywallFeature {
         /// presentation. A second cancel gets the plain message, never a
         /// second pitch - one offer is a recovery, two is a pursuit.
         var hasOfferedRecovery: Bool = false
+        /// Apple's offer-code sheet has been asked for and has not closed yet. An intent
+        /// flag the view mirrors into local state (see `offerCodeRedemptionSheet`),
+        /// cleared by `redeemCodeDismissed`.
+        var isPresentingRedeemCode: Bool = false
         var isLoading: Bool
         var isRestoring: Bool
         var errorMessage: ErrorMessage?
@@ -692,6 +696,15 @@ public struct PaywallFeature {
         /// payment sheet, so accepting is one tap rather than pick-then-tap.
         case recoveryAccepted
         case restoreTapped
+        /// "Have a code? Redeem it" - under Continue on the guided flow's first page, and
+        /// under Restore on both presentations.
+        case redeemCodeTapped
+        /// Apple's offer-code sheet closed, whether or not a code went through. Sent by
+        /// the view's bridge, the only thing that sees the sheet go.
+        case redeemCodeDismissed
+        /// The entitlement read back after that sheet closed. Premium means a code went
+        /// through, and the paywall closes the way a purchase closes it.
+        case redeemCodeResolved(Entitlement)
         case termsTapped
         case privacyTapped
         case closeTapped
@@ -715,6 +728,12 @@ public struct PaywallFeature {
     }
 
     @Dependency(\.subscriptionService) var subscriptionService
+    @Dependency(\.continuousClock) var clock
+
+    /// How long to wait before reading the entitlement a second time, when the read
+    /// straight after the redemption sheet closed came back free. See
+    /// `redeemCodeDismissed`.
+    static let redemptionRecheckDelay: Duration = .seconds(1)
 
     /// Whether a purchase failure earns the transaction-abandonment offer.
     /// Only a cancel, only from the yearly plan, and only once: Lifetime has
@@ -837,6 +856,42 @@ public struct PaywallFeature {
                         try await subscriptionService.restorePurchases()
                     }))
                 }
+
+            case .redeemCodeTapped:
+                // Same guard as Restore: Apple's sheet over a purchase or a restore in
+                // flight would put two StoreKit flows on screen at once.
+                guard !state.isLoading, !state.isRestoring, !state.isPresentingRedeemCode else {
+                    return .none
+                }
+                state.isPresentingRedeemCode = true
+                state.errorMessage = nil
+                state.restoreMessage = nil
+                return .none
+
+            case .redeemCodeDismissed:
+                guard state.isPresentingRedeemCode else { return .none }
+                state.isPresentingRedeemCode = false
+                return .run { [subscriptionService, clock] send in
+                    // Apple's sheet says nothing about what happened in it. A redeemed
+                    // code's transaction reaches the service's `Transaction.updates`
+                    // listener instead, which publishes the entitlement - so reading
+                    // the entitlement is the only way to know. Redeeming ends on
+                    // Apple's own confirmation screen, which has to be dismissed first,
+                    // so the listener has normally handled it by now; one more read a
+                    // moment later covers the case where it has not. Without it,
+                    // someone who has just redeemed a code is left looking at prices.
+                    var entitlement = await subscriptionService.currentEntitlement()
+                    if !entitlement.isPremium {
+                        try await clock.sleep(for: Self.redemptionRecheckDelay)
+                        entitlement = await subscriptionService.currentEntitlement()
+                    }
+                    await send(.redeemCodeResolved(entitlement))
+                }
+
+            case let .redeemCodeResolved(entitlement):
+                state.entitlement = entitlement
+                guard entitlement.isPremium else { return .none }
+                return .send(.delegate(.subscribed(entitlement)))
 
             case .termsTapped:
                 state.legalDocument = .terms
@@ -1195,6 +1250,29 @@ public struct PaywallFeature {
                     ])
                 ))]
 
+            // A code is the third way a session on this sheet can end with the person
+            // premium, beside a purchase and a restore, so it carries the funnel like
+            // both. `step` says which of the guided flow's two links was used - the first
+            // page's or the one under Restore - and is absent on the standard sheet,
+            // which has no pages. Guarded like the reducer, so a tap that changes nothing
+            // is not counted.
+            case .redeemCodeTapped:
+                guard !state.isLoading, !state.isRestoring, !state.isPresentingRedeemCode else {
+                    return []
+                }
+                let page: [AnalyticsParameterId: AnalyticsValue] = state.presentation == .guided
+                    ? [.step: .string(state.step.rawValue)]
+                    : [:]
+                return [.track(.init(id: .paywallRedeemCodeTapped, properties: attributed(page)))]
+
+            // Premium only: a sheet closed without a code is a tap with no success behind
+            // it, which the pair already says. The plan and the offer are on
+            // `offer_code_redeemed`, reported from the transaction itself; this is the
+            // half that knows which surface the code was entered from.
+            case let .redeemCodeResolved(entitlement):
+                guard entitlement.isPremium else { return [] }
+                return [.track(.init(id: .paywallRedeemCodeSucceeded, properties: funnel))]
+
             case .termsTapped:
                 return [.track(.init(id: .paywallTermsTapped))]
 
@@ -1352,6 +1430,11 @@ public struct PaywallView: View {
         // the iPhone bottom sheet, which sizes via detents. Applied here (once)
         // so all paywall entry points inherit it.
         .presentationSizing(.page)
+        // Apple's offer-code sheet, over the paywall. Both redeem links drive the one
+        // flag, so the guided flow's first page and the plans page share this.
+        .offerCodeRedemptionSheet(isRequested: store.isPresentingRedeemCode) {
+            store.send(.redeemCodeDismissed)
+        }
         .onLoad { store.send(.onLoad) }
     }
 }
@@ -1393,7 +1476,9 @@ struct PaywallScreenContent: View {
     /// demotion of the feature list and is the opposite: a returning user who
     /// just reinstalled needs exactly one control on this screen and should not
     /// have to read a pitch aimed at somebody who has never paid to find it.
-    /// Apple wants it prominent; above the fold is prominent.
+    /// Apple wants it prominent; above the fold is prominent. The redeem link sits
+    /// directly under it for the same reason: someone who was given a code is the
+    /// other person who should not be reading prices to find their way in.
     ///
     /// **The auto-renewal disclosure stays in the scroll rather than riding the
     /// pinned bar.** It runs to four lines in the long locales, which would take
@@ -1406,7 +1491,16 @@ struct PaywallScreenContent: View {
         VStack(spacing: 28) {
             subscriptionPlanCards
             priceLoadRetry
-            restoreButton
+            // The two ways in for someone who should not be paying here: they already
+            // did, or they were given a code. One block, so the section rhythm above and
+            // below is unchanged.
+            VStack(spacing: 12) {
+                restoreButton
+                PaywallRedeemCodeButton(
+                    store: store,
+                    accessibilityIdentifier: AccessibilityID.Paywall.redeemCode
+                )
+            }
             benefitRows
             disclosure
             legalLinks
@@ -2025,6 +2119,30 @@ struct PaywallGuidedContent: View {
     }
 }
 
+/// "Have a code? Redeem it" - opens Apple's offer-code sheet. Drawn in two places,
+/// under Continue on the guided flow's first page and under Restore, and styled
+/// like Restore so the two read as the same kind of control: a quiet way in for
+/// someone who should not be paying here. A text link rather than a button with
+/// weight of its own, so it does not suggest a discount to anyone without a code.
+private struct PaywallRedeemCodeButton: View {
+
+    let store: StoreOf<PaywallFeature>
+    let accessibilityIdentifier: String
+
+    var body: some View {
+        Button {
+            store.send(.redeemCodeTapped)
+        } label: {
+            Text("Paywall.CTA.RedeemCode", bundle: .module)
+                .font(.subheadline)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.tint)
+        .disabled(store.isLoading || store.isRestoring)
+        .accessibilityIdentifier(accessibilityIdentifier)
+    }
+}
+
 /// Page one: the roster is the pitch. Nine premium creatures in real art, the
 /// emotional reframe under them, and the first of the flow's several mentions
 /// of the trial - the flow's whole job is that a user reaches the prices
@@ -2081,14 +2199,26 @@ private struct PaywallGuidedValuePage: View {
             // its colour from the reef behind it - and a flow whose three pages
             // disagreed about what a primary button looks like is worse than
             // either answer.
-            Button {
-                store.send(.nextTapped)
-            } label: {
-                // Bare Text — the style owns the font / width / padding / label color.
-                Text("Paywall.Guided.Continue", bundle: .module)
+            VStack(spacing: 16) {
+                Button {
+                    store.send(.nextTapped)
+                } label: {
+                    // Bare Text — the style owns the font / width / padding / label color.
+                    Text("Paywall.Guided.Continue", bundle: .module)
+                }
+                .glassButtonStyle(tint: .accentColor)
+                .accessibilityIdentifier(AccessibilityID.Paywall.guidedValueNext)
+
+                // On this page as well as under Restore, because this page is where most
+                // people leave: of the first twelve real installs to see this flow after
+                // onboarding, seven closed it before reaching the plans. Anyone holding a
+                // code is shown this flow, since it only skips people who are already
+                // premium, so a link on the last page alone would miss most of them.
+                PaywallRedeemCodeButton(
+                    store: store,
+                    accessibilityIdentifier: AccessibilityID.Paywall.guidedRedeemCode
+                )
             }
-            .glassButtonStyle(tint: .accentColor)
-            .accessibilityIdentifier(AccessibilityID.Paywall.guidedValueNext)
             .padding(.horizontal, 24)
             .padding(.bottom, 56)
         }

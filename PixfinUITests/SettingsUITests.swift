@@ -259,6 +259,28 @@ final class SettingsUITests: PixfinUITestCase {
                        "Lifetime access should be informational, without a purchase button")
     }
 
+    /// "Redeem a code" sits under Restore for a free user. Presence only - tapping opens
+    /// Apple's redemption sheet, which can't be driven deterministically on the simulator.
+    func testRedeemCodeRowIsOffered() {
+        openSettings()
+        let redeem = app.buttons[AccessibilityID.Settings.redeemCodeRow]
+        XCTAssertTrue(redeem.waitForExistence(timeout: 5), "Settings has no redeem row")
+        XCTAssertTrue(redeem.isEnabled)
+    }
+
+    /// A Lifetime owner has nothing a code could add, and a subscription code redeemed over
+    /// Lifetime would start a subscription they then pay for, so the row is not drawn.
+    func testRedeemCodeRowIsHiddenForLifetime() {
+        launch(onboardingSeen: true, premium: true)
+        openTab(AccessibilityID.Tab.settings, label: "Settings")
+        XCTAssertTrue(element(AccessibilityID.Settings.root).waitForExistence(timeout: 5),
+                      "Settings tab did not appear")
+        // The premium card has rendered, so the section the row would sit in is on screen.
+        XCTAssertTrue(element(AccessibilityID.Settings.subscriptionRow).waitForExistence(timeout: 5))
+        XCTAssertFalse(app.buttons[AccessibilityID.Settings.redeemCodeRow].exists,
+                       "A Lifetime owner should not be offered a code")
+    }
+
     /// "Send feedback" opens the feedback sheet; its close button dismisses it.
     func testFeedbackOpensAndCloses() {
         openSettings()

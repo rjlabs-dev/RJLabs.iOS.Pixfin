@@ -35,7 +35,7 @@ struct AnalyticsBackgroundDeliveryTests {
     /// The exact membership, pinned. The property's `default` is `false`, so
     /// widening the set is a decision someone makes rather than one they fall into
     /// - this is what makes that decision visible in a diff.
-    @Test("exactly eight events are deliverable in the background")
+    @Test("exactly nine events are deliverable in the background")
     func allowlistMembershipIsExact() {
         let permitted: Set<AnalyticsEventId> = [
             // A tank completing off a step delivery.
@@ -49,6 +49,9 @@ struct AnalyticsBackgroundDeliveryTests {
             // Background-only by construction.
             .tankCompletionPushScheduled,
             .tankCompletionPushFailed,
+            // A code redeemed while the app was closed, whose transaction a background
+            // relaunch finishes - so it is never delivered again.
+            .offerCodeRedeemed,
         ]
 
         for id in permitted {

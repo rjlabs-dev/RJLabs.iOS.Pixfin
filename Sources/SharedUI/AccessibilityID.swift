@@ -144,6 +144,10 @@ public enum AccessibilityID {
         public static let guided = "paywall.guided"
         /// Continue on the guided flow's opening (value) page.
         public static let guidedValueNext = "paywall.guided.value.next"
+        /// "Have a code? Redeem it" under Continue on the guided flow's opening page. Its
+        /// own identifier rather than `redeemCode`'s, because the plans page carries that
+        /// one and a paged `TabView` keeps both pages in the tree at once.
+        public static let guidedRedeemCode = "paywall.guided.value.redeem-code"
         /// Continue on the guided flow's trial-timeline page.
         public static let guidedTrialNext = "paywall.guided.trial.next"
         /// Toolbar close button — dismisses the sheet without purchasing.
@@ -153,6 +157,10 @@ public enum AccessibilityID {
         /// never paid. Assert it is hittable on arrival: above the fold is the whole
         /// point of where it sits.
         public static let restore = "paywall.restore"
+        /// "Have a code? Redeem it", directly under `restore` - opens Apple's offer-code
+        /// sheet. Presence only in UI tests: the sheet is Apple's and can't be driven
+        /// deterministically on the simulator.
+        public static let redeemCode = "paywall.redeem-code"
         /// The benefit list's section header ("By subscribing you'll also unlock:"), which
         /// anchors the justification section as a whole. On the header rather than the
         /// container around it - a container identifier overwrites its descendants'. The
@@ -472,6 +480,9 @@ public enum AccessibilityID {
         /// "Restore Purchases" row, and the inline result message it shows afterwards.
         public static let restoreRow = "settings.restore"
         public static let restoreMessage = "settings.restore-message"
+        /// "Redeem a code" row under Restore - opens Apple's offer-code sheet. Absent for a
+        /// Lifetime owner, who has nothing a code could add.
+        public static let redeemCodeRow = "settings.redeem-code"
         /// Permissions-section rows showing connection status. Each is a `Button` whose accessibility
         /// label combines its title with the status text ("Apple Health, Not connected" /
         /// "Notifications, Disabled") — a denied-permission test asserts that suffix. Tapping

@@ -190,6 +190,12 @@ public struct AppFeature {
         /// `NotificationPresenter`'s delegate callback, which is the only place
         /// iOS reports a tap at all.
         case notificationOpened(PushNotificationKind)
+        /// An App Store offer code was redeemed for one of the plans, wherever it was
+        /// entered. Delivered by the StoreKit transaction listener through
+        /// `OfferCodeRedemption.redemptions`. Reported, not acted on: the entitlement it
+        /// grants is published by the listener itself, and every screen gating on it
+        /// reads that.
+        case offerCodeRedeemed(OfferCodeRedemption)
         /// The launch entitlement reconcile has answered. Forwarded by `RootFeature`,
         /// which runs the reconcile from process start so the answer can land while
         /// onboarding is still on screen, and only forwards it once this screen is up.
@@ -293,6 +299,16 @@ public struct AppFeature {
                     .run { send in
                         for await kind in NotificationPresenter.openedNotifications {
                             await send(.notificationOpened(kind))
+                        }
+                    },
+                    // Offer-code redemptions, for the lifetime of the process. Buffered
+                    // the same way as the taps above: a code redeemed in the App Store
+                    // while the app was closed is handed to the transaction listener as
+                    // soon as the process starts, which on a fresh install is while
+                    // onboarding is still on screen and this screen does not exist.
+                    .run { send in
+                        for await redemption in OfferCodeRedemption.redemptions {
+                            await send(.offerCodeRedeemed(redemption))
                         }
                     },
                     // The StoreKit entitlement reconcile is not in this list, and
@@ -449,6 +465,11 @@ public struct AppFeature {
                 let switched = state.selectedTab != .tank
                 state.selectedTab = .tank
                 return switched ? .send(.tabAppeared(.tank)) : .none
+
+            // Reported, not acted on - see the analytics closure. The listener that
+            // reports it has already published the entitlement the code granted.
+            case .offerCodeRedeemed:
+                return .none
 
             // Gallery → Tank: "Raise this one next" on a browsed species.
             // Cross-tab routing is AppFeature's job - the Gallery only
@@ -679,6 +700,20 @@ public struct AppFeature {
                 var properties = state.tank.tank.creatureContext
                 properties[.pushKind] = .string(kind.rawValue)
                 return [.track(.init(id: .pushOpened, properties: properties))]
+
+            // The only event that sees a code redeemed outside the app - in the App Store
+            // or through a redemption link - and the canonical count of redemptions
+            // wherever they happened. `offer_id` is how campaigns are told apart; absent
+            // rather than blank when StoreKit carried none, so a missing name does not
+            // read as a campaign of its own.
+            case let .offerCodeRedeemed(redemption):
+                var properties: [AnalyticsParameterId: AnalyticsValue] = [
+                    .plan: .string(redemption.plan.rawValue),
+                ]
+                if let offerID = redemption.offerID {
+                    properties[.offerId] = .string(offerID)
+                }
+                return [.track(.init(id: .offerCodeRedeemed, properties: properties))]
 
             // The revealed screen is the tab's own current one, not its root: a tab keeps
             // its navigation stack while it is away, so returning to one mid-flow reveals

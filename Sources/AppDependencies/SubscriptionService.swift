@@ -121,6 +121,15 @@ public final class SubscriptionServiceImpl: SubscriptionService {
                 // re-derive and publish so on-screen gating updates live,
                 // without any feature having to issue a new read.
                 published(await Self.deriveEntitlement(lastVerified: lastVerified))
+                // An offer code redeemed anywhere - Apple's sheet in the app, the
+                // App Store, a redemption link - lands here and nowhere else, so
+                // this is the one place that can report it. It reads the
+                // transaction this loop already holds rather than opening a second
+                // `Transaction.updates` iterator, which the app deliberately has
+                // only one of.
+                if let redemption = OfferCodeRedemption(transaction: transaction) {
+                    OfferCodeRedemption.report(redemption)
+                }
             }
         }
     }

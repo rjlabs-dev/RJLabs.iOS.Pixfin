@@ -1416,6 +1416,204 @@ struct PaywallFeatureTests {
         ])
     }
 
+    // MARK: - Redeem a code
+
+    @Test("redeemCodeTapped asks for Apple's sheet and clears stale messages; tracks the funnel, with no step on the standard sheet")
+    func redeemCodeTappedPresentsSheet() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        initial.errorMessage = .purchaseCancelled
+        initial.restoreMessage = .nothingToRestore
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            // Opening the sheet reads nothing - the read waits for it to close.
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.redeemCodeTapped) {
+            $0.isPresentingRedeemCode = true
+            $0.errorMessage = nil
+            $0.restoreMessage = nil
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallRedeemCodeTapped, properties: [
+                .entryPoint:   .string("settings_subscription"),
+                .presentation: .string("standard"),
+            ])),
+        ])
+    }
+
+    /// The guided flow draws the link twice - under Continue on its first page and under
+    /// Restore on the plans page - and `step` is the only thing that says which was used.
+    @Test(
+        "redeemCodeTapped on the guided flow carries the page it was tapped on",
+        arguments: [PaywallFeature.GuidedStep.value, .plans]
+    )
+    func redeemCodeTappedOnGuidedFlowCarriesStep(step: PaywallFeature.GuidedStep) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        initial.step = step
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.redeemCodeTapped) {
+            $0.isPresentingRedeemCode = true
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallRedeemCodeTapped, properties: [
+                .entryPoint:   .string("onboarding_completed"),
+                .presentation: .string("guided"),
+                .step:         .string(step.rawValue),
+            ])),
+        ])
+    }
+
+    @Test("redeemCodeTapped while a restore is in flight is a no-op and is not tracked")
+    func redeemCodeTappedDuringRestoreIsNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        initial.isRestoring = true
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // Apple's redemption sheet over its sign-in sheet would be two StoreKit flows at once.
+        await store.send(.redeemCodeTapped)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("the sheet closing with a code redeemed: one read finds premium, the paywall closes as for a purchase; tracks succeeded")
+    func redeemCodeDismissedPremiumClosesPaywall() async {
+        let recorder = RecordingAnalyticsProvider()
+        let service = SequencedEntitlementService(entitlements: [.lifetime])
+        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        initial.isPresentingRedeemCode = true
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = service
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            // No clock: a premium first read must not wait for anything, and the
+            // unimplemented default fails the test if it does.
+        }
+
+        await store.send(.redeemCodeDismissed) {
+            $0.isPresentingRedeemCode = false
+        }
+        await store.receive(\.redeemCodeResolved, .lifetime) {
+            $0.entitlement = .lifetime
+        }
+        await store.receive(\.delegate.subscribed, .lifetime)
+
+        await store.finish()
+        #expect(service.reads.value == 1)
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallRedeemCodeSucceeded, properties: [
+                .entryPoint:   .string("settings_subscription"),
+                .presentation: .string("standard"),
+            ])),
+        ])
+    }
+
+    /// The transaction reaches the listener rather than this sheet, so a first read can
+    /// beat it. The second read is what keeps someone who just redeemed a code from being
+    /// left on the prices.
+    @Test("a first read that beats the transaction listener is caught by the second one")
+    func redeemCodeDismissedPremiumOnSecondRead() async {
+        let recorder = RecordingAnalyticsProvider()
+        let service = SequencedEntitlementService(entitlements: [.notSubscribed, Self.trialEntitlement])
+        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        initial.isPresentingRedeemCode = true
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = service
+            $0.continuousClock = ImmediateClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.redeemCodeDismissed) {
+            $0.isPresentingRedeemCode = false
+        }
+        await store.receive(\.redeemCodeResolved, Self.trialEntitlement) {
+            $0.entitlement = Self.trialEntitlement
+        }
+        await store.receive(\.delegate.subscribed, Self.trialEntitlement)
+
+        await store.finish()
+        #expect(service.reads.value == 2)
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallRedeemCodeSucceeded, properties: [
+                .entryPoint:   .string("settings_subscription"),
+                .presentation: .string("standard"),
+            ])),
+        ])
+    }
+
+    @Test("the sheet closing without a code: two reads, the paywall stays, nothing is tracked")
+    func redeemCodeDismissedWithoutCodeKeepsPaywall() async {
+        let recorder = RecordingAnalyticsProvider()
+        let service = SequencedEntitlementService(entitlements: [.notSubscribed])
+        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        initial.isPresentingRedeemCode = true
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = service
+            $0.continuousClock = ImmediateClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.redeemCodeDismissed) {
+            $0.isPresentingRedeemCode = false
+        }
+        // No delegate: the person is still free, and closing the sheet is theirs to do.
+        await store.receive(\.redeemCodeResolved, .notSubscribed)
+
+        await store.finish()
+        // Exactly one re-read, never a poll.
+        #expect(service.reads.value == 2)
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("redeemCodeDismissed with no sheet asked for is a no-op and reads nothing")
+    func redeemCodeDismissedWithoutSheetIsNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.redeemCodeDismissed)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
     // MARK: - Close
 
     @Test("closeTapped emits delegate(.dismissed)")
@@ -2005,4 +2203,27 @@ private struct StubSubscriptionService: SubscriptionService {
         if let productsError { throw productsError }
         return productInfos
     }
+}
+
+/// Hands back one scripted entitlement per read, repeating the last, and counts the reads.
+/// What the redemption re-check needs: proof that it reads again when the first answer is
+/// free, and that it does not keep reading after that.
+private struct SequencedEntitlementService: SubscriptionService {
+
+    let entitlements: [Entitlement]
+    let reads = LockIsolated(0)
+
+    func currentEntitlement() async -> Entitlement {
+        let index = reads.withValue { count in
+            defer { count += 1 }
+            return count
+        }
+        return entitlements[min(index, entitlements.count - 1)]
+    }
+
+    func refreshEntitlements() async throws -> Entitlement { await currentEntitlement() }
+
+    func purchase(plan: SubscriptionPlan) async throws -> Entitlement { .notSubscribed }
+
+    func restorePurchases() async throws -> Entitlement { .notSubscribed }
 }

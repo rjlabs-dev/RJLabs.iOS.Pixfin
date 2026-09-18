@@ -518,6 +518,47 @@ struct AppFeatureTests {
         #expect(PushNotificationKind(identifier: "something.else") == .other)
     }
 
+    // MARK: - Offer-code redemption
+
+    @Test(
+        "an offer-code redemption tracks offer_code_redeemed with its plan and offer name, and changes nothing",
+        arguments: SubscriptionPlan.allCases
+    )
+    func offerCodeRedeemedTracks(_ plan: SubscriptionPlan) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            state.selectedTab = .settings
+        }
+
+        // Reported, not acted on: the tab stays where it was, because the listener that
+        // reported the code has already published the entitlement it granted.
+        await store.send(.offerCodeRedeemed(OfferCodeRedemption(plan: plan, offerID: "creator_maya")))
+        await store.finish()
+
+        #expect(store.state.selectedTab == .settings)
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .offerCodeRedeemed, properties: [
+                .plan:    .string(plan.rawValue),
+                .offerId: .string("creator_maya"),
+            ])),
+        ])
+    }
+
+    @Test("a redemption StoreKit named no offer for leaves offer_id absent rather than blank")
+    func offerCodeRedeemedWithoutOfferNameOmitsIt() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder)
+
+        await store.send(.offerCodeRedeemed(OfferCodeRedemption(plan: .lifetime, offerID: nil)))
+        await store.finish()
+
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .offerCodeRedeemed, properties: [.plan: .string("lifetime")])),
+        ])
+    }
+
     @Test("openURL with a widget deep link routes to widgetOpened")
     func openURLForwardsWidgetLink() async {
         let recorder = RecordingAnalyticsProvider()

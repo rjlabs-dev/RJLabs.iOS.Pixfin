@@ -93,6 +93,17 @@ public enum AnalyticsEventId: String, Sendable {
     case paywallRestoreEmpty               = "paywall_restore_empty"
     case paywallRestoreCancelled           = "paywall_restore_cancelled"
     case paywallRestoreFailed              = "paywall_restore_failed"
+    /// "Have a code? Redeem it" - on the guided flow's first page, and under Restore on
+    /// both presentations. Carries the funnel like every step, plus `step` on the guided
+    /// flow, which is what separates the first page's link from the plans page's.
+    case paywallRedeemCodeTapped           = "paywall_redeem_code_tapped"
+    /// The entitlement read back after Apple's redemption sheet closed was premium, so a
+    /// code went through from this sheet. Inferred, because the sheet itself reports
+    /// nothing. It is the third way a presentation can end with the person premium,
+    /// beside a purchase and a restore, and without it a redemption read as an
+    /// impression with no outcome. Which plan and which offer live on
+    /// `offer_code_redeemed`; this is the half that knows the surface.
+    case paywallRedeemCodeSucceeded        = "paywall_redeem_code_succeeded"
     case paywallDismissed                  = "paywall_dismissed"
     case paywallTermsTapped                = "paywall_terms_tapped"
     case paywallPrivacyTapped              = "paywall_privacy_tapped"
@@ -219,6 +230,10 @@ public enum AnalyticsEventId: String, Sendable {
     case settingsRestoreEmpty              = "settings_restore_empty"
     case settingsRestoreCancelled          = "settings_restore_cancelled"
     case settingsRestoreFailed             = "settings_restore_failed"
+    /// "Redeem a code" under Restore. Carries `is_premium`, because the two tiers
+    /// redeem for different reasons: a free user is taking a first code, a subscriber
+    /// is most likely moving to a Lifetime one. A Lifetime owner has no row to tap.
+    case settingsRedeemCodeTapped          = "settings_redeem_code_tapped"
     case settingsHealthKitTapped           = "settings_health_kit_tapped"
     case settingsNotificationsTapped       = "settings_notifications_tapped"
     case settingsWidgetGuideTapped         = "settings_widget_guide_tapped"
@@ -588,6 +603,15 @@ public enum AnalyticsEventId: String, Sendable {
     /// the re-engagement loop that was previously unmeasured.
     case pushOpened                        = "push_opened"
 
+    // MARK: Offer codes
+    /// An App Store offer code was redeemed for one of the plans. Reported by the
+    /// StoreKit transaction listener, so it counts a code redeemed anywhere - Apple's
+    /// sheet in the app, the App Store, a redemption link - and it is the only event
+    /// that sees the last two at all. Carries `plan` and `offer_id`, the offer's
+    /// reference name, which is how campaigns are told apart. Not the code itself:
+    /// StoreKit only names the offer, so every code in one offer reports as one.
+    case offerCodeRedeemed                 = "offer_code_redeemed"
+
     // MARK: Widget
     case widgetActive                      = "widget_active"
     case widgetOpened                      = "widget_opened"
@@ -622,7 +646,7 @@ extension AnalyticsEventId {
     /// Opened` between them. Those inflate active days, sessions and retention with
     /// launches no user made.
     ///
-    /// Three paths are real and must survive, which is why this is an allowlist and
+    /// Four paths are real and must survive, which is why this is an allowlist and
     /// not a blanket drop:
     ///
     /// 1. **A tank completing off a step delivery.** The bar genuinely filled and
@@ -636,6 +660,11 @@ extension AnalyticsEventId {
     ///    construction - the push itself is gated on `isBackground()` - so gating
     ///    them is not "fewer events", it is zero events forever, and `push_opened`
     ///    loses its denominator.
+    /// 4. **An offer code redeemed outside the app.** A code entered in the App Store
+    ///    or through a redemption link while Pixfin was closed is handed to the
+    ///    transaction listener on the next launch, and that launch can be a background
+    ///    relaunch. The listener finishes the transaction there, so it is never
+    ///    delivered again: dropping the event loses the redemption for good.
     ///
     /// Deliberately absent: `watchLogDelivered`, which `WatchUI` emits on the watch,
     /// where the gate never applies at all - watchOS suspends the app when the wrist
@@ -672,6 +701,11 @@ extension AnalyticsEventId {
         // 3. Background-only by construction.
         case .tankCompletionPushScheduled,
              .tankCompletionPushFailed:
+            return true
+
+        // 4. A code redeemed while the app was closed, first seen by a background
+        //    relaunch that finishes its transaction on the spot.
+        case .offerCodeRedeemed:
             return true
 
         default:
@@ -783,6 +817,9 @@ public enum AnalyticsParameterId: String, Sendable {
     case isPremium             = "is_premium"
     case creatureCount         = "creature_count"
     case plan                  = "plan"
+    /// The reference name of a redeemed App Store offer, on `offer_code_redeemed`.
+    /// Absent rather than blank when StoreKit carried none.
+    case offerId               = "offer_id"
     case todayCount            = "today_count"
     /// Whether a `water_logged` log advanced the tank, or fell past the day's
     /// 4-log progression cap. Without it the cap is invisible in the data:

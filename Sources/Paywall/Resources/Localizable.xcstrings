@@ -961,6 +961,66 @@
         }
       }
     },
+    "Paywall.CTA.RedeemCode": {
+      "comment": "Redeem link: opens Apple's offer-code sheet. Drawn under Continue on the guided flow's first page and directly under the Restore link, and phrased like it - a question, then the action - so the two read as the same kind of control. Keep it short and plain: to someone without a code it must not read as a hint that a discount exists.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hast du einen Code? Jetzt einlösen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Have a code? Redeem it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Tienes un código? Canjéalo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez un code ? Utilisez-le"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai un codice? Riscattalo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードをお持ちの方はこちら"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tem um código? Resgate aqui"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有兑换码？立即兑换"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有兌換碼？立即兌換"
+          }
+        }
+      }
+    },
     "Paywall.CTA.Relief.Lifetime": {
       "comment": "Line directly under the subscribe CTA when the Lifetime plan is selected - there is nothing to cancel, so it says the thing a lifetime buyer came for",
       "extractionState": "manual",

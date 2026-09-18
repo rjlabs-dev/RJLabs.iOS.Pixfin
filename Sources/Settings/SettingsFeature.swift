@@ -78,6 +78,11 @@ public struct SettingsFeature {
         /// local `@State` via `.onChange`, and signals dismissal back via
         /// `.manageSubscriptionsDismissed`.
         var isPresentingManageSubscriptions: Bool
+        /// Apple's offer-code sheet has been asked for and has not closed yet. The same
+        /// kind of intent flag as `isPresentingManageSubscriptions`, bridged into local
+        /// view state by `offerCodeRedemptionSheet` for the same reason, and cleared by
+        /// `redeemCodeDismissed`.
+        var isPresentingRedeemCode: Bool
         /// The legal screen currently pushed on the Settings stack, or `nil`.
         /// Privacy Policy / Terms of Service render in an in-app `WebView`
         /// loading the unlisted rjlabs.app/pixfin pages. Set by `.privacyTapped`
@@ -134,6 +139,7 @@ public struct SettingsFeature {
             self.feedback = nil
             self.widgetGuidePresented = false
             self.isPresentingManageSubscriptions = false
+            self.isPresentingRedeemCode = false
             self.legalDocument = nil
             self.websitePresented = false
             self.whatsNewPresented = false
@@ -204,6 +210,11 @@ public struct SettingsFeature {
         case manageSubscriptionsDismissed
         case restoreTapped
         case restoreComplete(Result<Entitlement, Error>)
+        /// "Redeem a code" under Restore.
+        case redeemCodeTapped
+        /// Apple's offer-code sheet closed, whether or not a code went through. Sent by
+        /// the view's bridge, the only thing that sees the sheet go.
+        case redeemCodeDismissed
 
         case healthKitRowTapped
         case notificationsRowTapped
@@ -404,6 +415,29 @@ public struct SettingsFeature {
                 // in analytics (settings_restore_failed.error_code) instead.
                 state.restoreMessage = .failed
                 return .none
+
+            case .redeemCodeTapped:
+                // A Lifetime owner has nothing a code could add, and a subscription code
+                // redeemed over Lifetime would start a subscription they then pay for. The
+                // row is hidden for them; this is the reducer's half of the same gate.
+                if case .lifetime = state.entitlement.status { return .none }
+                // Not over a restore in flight: that one can have Apple's sign-in sheet up.
+                guard !state.isRestoring, !state.isPresentingRedeemCode else { return .none }
+                state.isPresentingRedeemCode = true
+                // A restore result left on screen would describe the wrong action.
+                state.restoreMessage = nil
+                return .none
+
+            case .redeemCodeDismissed:
+                guard state.isPresentingRedeemCode else { return .none }
+                state.isPresentingRedeemCode = false
+                // The card reads the shared entitlement, which the service's transaction
+                // listener publishes when a code goes through, so it would update on its
+                // own. Re-read anyway, as the manage sheet's dismissal does: it costs one
+                // read and does not depend on the listener having got there first.
+                return .run { [subscriptionService] _ in
+                    _ = await subscriptionService.currentEntitlement()
+                }
 
             case .healthKitRowTapped:
                 // Opens the Health app — the only sanctioned destination that
@@ -617,6 +651,18 @@ public struct SettingsFeature {
                 return [.track(.init(
                     id: .settingsRestoreFailed,
                     properties: [.errorCode: .string(SubscriptionError.analyticsCode(for: error))]
+                ))]
+
+            // Mirrors the reducer's gates, so a tap that opens nothing is not counted.
+            // Whether a code then went through is `offer_code_redeemed`'s to say: it is
+            // reported from the transaction, and Settings reads the result off the shared
+            // entitlement without an action of its own to hang a success event on.
+            case .redeemCodeTapped:
+                if case .lifetime = state.entitlement.status { return [] }
+                guard !state.isRestoring, !state.isPresentingRedeemCode else { return [] }
+                return [.track(.init(
+                    id: .settingsRedeemCodeTapped,
+                    properties: [.isPremium: .bool(state.entitlement.isPremium)]
                 ))]
 
             case .healthKitRowTapped:
@@ -902,6 +948,11 @@ public struct SettingsView: View {
                 store.send(.manageSubscriptionsDismissed)
             }
         }
+        // Apple's offer-code sheet. The same two-way bridge as the manage sheet above,
+        // for the same reason, kept inside the modifier.
+        .offerCodeRedemptionSheet(isRequested: store.isPresentingRedeemCode) {
+            store.send(.redeemCodeDismissed)
+        }
     }
 }
 
@@ -961,6 +1012,28 @@ struct SettingsScreenContent: View {
                     .padding(.bottom, 12)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier(AccessibilityID.Settings.restoreMessage)
+            }
+
+            // Hidden for a Lifetime owner: there is nothing a code could add, and a
+            // subscription code redeemed over Lifetime would start a subscription they
+            // then pay for. Everyone else keeps it, a subscriber included: a creator who
+            // subscribed before being sent a Lifetime code redeems it from here.
+            if !isLifetime {
+                Button {
+                    store.send(.redeemCodeTapped)
+                } label: {
+                    Text("Settings.Subscription.RedeemCode.Title", bundle: .module)
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .foregroundStyle(.tint)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .frame(minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(store.isRestoring)
+                .accessibilityIdentifier(AccessibilityID.Settings.redeemCodeRow)
             }
         }
     }
