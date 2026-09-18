@@ -52,26 +52,65 @@ public struct TankWidgetProvider: TimelineProvider {
 
     public init() {}
 
-    /// The cached snapshot re-projected onto `date` — the stored tank + lifetime
-    /// counters are fixed, but the day counter and today's water count are
-    /// recomputed for `date` so a future-dated entry advances at midnight.
-    private func entry(at date: Date) -> TankWidgetEntry {
-        let stored = WidgetSnapshotStore.load() ?? .empty
+    /// The stored snapshot re-projected onto `date`.
+    ///
+    /// The tank and the lifetime counters are fixed across the timeline, so they
+    /// ride through; only the two day-scoped readings are recomputed, so a
+    /// future-dated entry advances the day counter at midnight and starts the new
+    /// day's count at 0.
+    ///
+    /// One consequence worth knowing: `make` stamps `generatedAt` with the date
+    /// it is given, so a re-projected snapshot's `generatedAt` is the *entry's*
+    /// date rather than when the app wrote it. Nothing on this surface reads it,
+    /// and the watch complication re-projects the same way - but do not read it
+    /// here as a "last written" timestamp.
+    ///
+    /// Deliberately `internal` and `static` rather than folded into the private
+    /// instance method below, and deliberately returning the snapshot rather than
+    /// a whole entry. The store it reads and the sprite cache the entry needs are
+    /// both files in a shared App Group container that no dependency override
+    /// reaches, so handing the stored snapshot in and leaving the sprite lookup
+    /// outside is the only way a test can exercise the roll-over without writing
+    /// global state an unrelated test bundle then inherits. Leaving the sprite
+    /// out costs the test nothing: the creature it is chosen for derives from the
+    /// tank and the bar, and this function changes neither.
+    static func snapshot(
+        from stored: WatchTankSnapshot,
+        at date: Date,
+        calendar: Calendar = .current
+    ) -> WatchTankSnapshot {
         // The per-tank cumulative count is fixed across the timeline (the user
         // isn't logging while a future entry renders), so carry it forward;
         // today's count resets to 0 once `date` rolls past the day the phone
         // built the snapshot. The phone computes both from the lifetime log,
         // which the widget process doesn't read.
-        let sameDay = Calendar.current.isDate(date, inSameDayAs: stored.generatedAt)
-        let snapshot = WatchTankSnapshot.make(
+        let sameDay = calendar.isDate(date, inSameDayAs: stored.generatedAt)
+        return WatchTankSnapshot.make(
             tank: stored.tank,
             currentLifetimeSteps: stored.currentLifetimeSteps,
             tankWaterLogCount: stored.tankWaterLogCount,
             todayWaterCount: sameDay ? stored.todayWaterCount : 0,
             creaturesRaised: stored.creaturesRaised,
             daysActive: stored.daysActive,
-            now: date
+            now: date,
+            calendar: calendar
         )
+    }
+
+    /// The first instant of the day after `date`.
+    ///
+    /// Taken from the calendar's own day boundary rather than by adding 86,400
+    /// seconds, because in a zone that shifts its clocks at midnight that day has
+    /// no 00:00 at all and a naive day's worth of seconds schedules the roll-over
+    /// a whole day late.
+    static func nextLocalMidnight(after date: Date, calendar: Calendar = .current) -> Date {
+        calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: date) ?? date)
+    }
+
+    /// One timeline entry for `date`: the cached snapshot re-projected onto it,
+    /// with the creature's sprite for that snapshot.
+    private func entry(at date: Date) -> TankWidgetEntry {
+        let snapshot = Self.snapshot(from: WidgetSnapshotStore.load() ?? .empty, at: date)
         return TankWidgetEntry(date: date, snapshot: snapshot, sprite: Self.sprite(for: snapshot))
     }
 
@@ -107,13 +146,10 @@ public struct TankWidgetProvider: TimelineProvider {
         completion: @escaping (Timeline<TankWidgetEntry>) -> Void
     ) {
         let now = Date()
-        let calendar = Calendar.current
-        let startOfTomorrow = calendar.startOfDay(
-            for: calendar.date(byAdding: .day, value: 1, to: now) ?? now
-        )
+        let nextMidnight = Self.nextLocalMidnight(after: now)
         // Entry now + one at the next local midnight so "Day N" and today's
         // count advance on the day rollover even with no intervening reload.
-        let entries = [entry(at: now), entry(at: startOfTomorrow)]
-        completion(Timeline(entries: entries, policy: .after(startOfTomorrow)))
+        let entries = [entry(at: now), entry(at: nextMidnight)]
+        completion(Timeline(entries: entries, policy: .after(nextMidnight)))
     }
 }
