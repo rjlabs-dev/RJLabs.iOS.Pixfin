@@ -104,3 +104,15 @@ marketing/screenshots/src/**/.DS_Store
 # Journey ambient-audio working files (masters, previews, bake scratch).
 # The shipped asset is the baked .m4a under Sources/AudioServices/Resources/Audio/.
 /audio/
+
+# Snapshot-test baselines. Reference images are re-recorded locally in Xcode and are
+# not pushed: they are already-compressed PNGs, so git cannot delta them, and every
+# re-record stores a whole new multi-megabyte copy per locale x appearance x device.
+# Left tracked they reached 8.1 GB of history against 1.3 GB live - 11,681 blob
+# versions of 3,209 paths, only 1,671 of which are still current.
+#
+# The cost this accepts: a fresh clone has no baselines, and the suites run under
+# `.snapshots(record: .missing)`, which records a missing baseline instead of failing.
+# So the first run after a clone rubber-stamps whatever it renders rather than
+# diffing it. Inspect a freshly recorded set before trusting it.
+Tests/**/__Snapshots__/
