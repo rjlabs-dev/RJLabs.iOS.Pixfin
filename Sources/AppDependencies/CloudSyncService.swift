@@ -19,7 +19,7 @@ public enum CloudAccountStatus: Sendable, Equatable {
 /// but never exercised.
 ///
 /// Each synced slice is one record in a single `MirroredValue` record type,
-/// keyed by the slice name (`currentTank`, `hydrationLog`, …) with one `data`
+/// keyed by the slice name (`currentTank`, `galleryRecords`, …) with one `data`
 /// field holding the slice's JSON blob. That keeps the schema trivial — no
 /// per-model field mapping — and matches the metadata-only storage rule: every
 /// record is ~1 KB, far under CloudKit's 1 MB record limit.
@@ -45,8 +45,8 @@ public protocol CloudSyncService: Sendable {
     /// Upsert a batch of element records in a `collection` (one CloudKit record
     /// per element, record type `MirroredElement`). Returns `true` on success;
     /// the caller advances its last-known snapshot only on `true`, so a failed
-    /// push is retried on the next save. Used by collection slices (`hydrationLog`,
-    /// `galleryRecords`) so concurrent appends union instead of clobbering.
+    /// push is retried on the next save. Used by collection slices
+    /// (`galleryRecords`) so concurrent appends union instead of clobbering.
     func upsertElements(collection: String, elements: [CloudElement]) async -> Bool
     /// Delete element records by full record name. Returns `true` on success.
     func deleteElements(recordNames: [String]) async -> Bool

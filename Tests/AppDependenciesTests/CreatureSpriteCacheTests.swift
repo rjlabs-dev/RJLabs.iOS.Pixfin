@@ -69,7 +69,7 @@ struct CreatureSpriteCacheTests {
     func outboxRecordsAndClears() {
         // The phone skips re-sending a sprite it has already transferred, so
         // this marker is what keeps a 0.3-2MB payload off the radio on every
-        // water log. `clear()` is what a failed transfer or a watch that
+        // distribution. `clear()` is what a failed transfer or a watch that
         // reports a missing sprite uses to force a re-send.
         CreatureSpriteOutbox.markSent(key: "outbox-tests-key")
         #expect(CreatureSpriteOutbox.sentKey() == "outbox-tests-key")

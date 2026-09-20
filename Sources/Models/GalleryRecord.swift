@@ -2,13 +2,12 @@ import Foundation
 
 /// A completed tank, archived to the user's lifetime creature gallery.
 ///
-/// Derived from `Tank` at archive time: when both bars reach their
-/// per-tank terminal segment (water at `tank.waterSegmentsPerBar`, steps
-/// at `tank.stepsSegmentsPerBar`), the active tank's state is projected
-/// into a `GalleryRecord` and appended to `@Shared(.galleryRecords)`. The
-/// live `Tank` carries in-progress state (current bar values, the running
-/// water log) that's noise once archived, so this is a thinner snapshot
-/// of just the fields the gallery cell + detail view need.
+/// Derived from `Tank` at archive time: when the steps bar reaches its
+/// terminal segment (`tank.growthSegmentsPerBar`), the active tank's state is
+/// projected into a `GalleryRecord` and appended to `@Shared(.galleryRecords)`.
+/// The live `Tank` carries in-progress state (the current bar value) that's
+/// noise once archived, so this is a thinner snapshot of just the fields the
+/// gallery cell + detail view need.
 ///
 /// `species` is captured by value (not by id-reference) because the bundled
 /// species catalog can grow across releases; an archived tank's species
@@ -43,12 +42,12 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     public let species: Species
     public let theme: SpeciesTheme
     public let journeyID: String
-    /// Snapshotted from the tank at archive time. Preserves the bar density
-    /// the user actually saw, so a "Re-render this tank" path inside
-    /// `CreatureDetailView` shows the same number of bar segments the
-    /// original tank rendered — important if the species's `stageCount`
-    /// changes in a future bundle revision.
-    public let waterSegmentsPerBar: Int
+    /// Snapshotted from the tank at archive time: the creature's growth-stage
+    /// transitions, which is also the steps bar's segment count. Preserves the
+    /// bar density the user actually saw - important if the species's
+    /// `stageCount` changes in a future bundle revision. Persisted under the
+    /// legacy key `waterSegmentsPerBar`; see `Tank.growthSegmentsPerBar`.
+    public let growthSegmentsPerBar: Int
     /// Snapshotted from the tank at archive time. Preserves the journey's
     /// segment density at the moment the tank was running, even if the
     /// bundled journey catalog later ships a revised count.
@@ -62,15 +61,14 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     /// matching the count the user actually saw on the tank's day counter.
     public let daysToComplete: Int
     public let totalSteps: Int
-    public let totalWaterLogs: Int
     public let decorPlacements: [DecorPlacement]
     public let seed: UInt64
-    /// Per-day steps + water across the tank's lifecycle (day 1 → day N),
-    /// powering the gallery's per-tank breakdown (peak day + daily-effort
-    /// chart). `var`, defaulted to `[]`, because it's filled by an async patch
-    /// right after the synchronous archival insert — capturing per-day steps
-    /// needs a HealthKit query that can't run inline in the completion reducer.
-    /// An empty value (a pre-patch read, or a rare archival-query failure) just
+    /// Per-day steps across the tank's lifecycle (day 1 → day N), powering the
+    /// gallery's per-tank breakdown (peak day + daily-effort chart).
+    /// `var`, defaulted to `[]`, because it's filled by an async patch right
+    /// after the synchronous archival insert — capturing per-day steps needs a
+    /// HealthKit query that can't run inline in the completion reducer. An
+    /// empty value (a pre-patch read, or a rare archival-query failure) just
     /// hides the breakdown; the frozen totals above are unaffected.
     public var dailyEffort: [DayEffort]
 
@@ -135,13 +133,12 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         species: Species,
         theme: SpeciesTheme,
         journeyID: String = "",
-        waterSegmentsPerBar: Int = 5,
+        growthSegmentsPerBar: Int = 5,
         stepsSegmentsPerBar: Int = 5,
         startedAt: Date,
         completedAt: Date,
         daysToComplete: Int,
         totalSteps: Int,
-        totalWaterLogs: Int,
         decorPlacements: [DecorPlacement] = [],
         seed: UInt64,
         dailyEffort: [DayEffort] = [],
@@ -155,13 +152,12 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         self.species = species
         self.theme = theme
         self.journeyID = journeyID
-        self.waterSegmentsPerBar = max(1, waterSegmentsPerBar)
+        self.growthSegmentsPerBar = max(1, growthSegmentsPerBar)
         self.stepsSegmentsPerBar = max(1, stepsSegmentsPerBar)
         self.startedAt = startedAt
         self.completedAt = completedAt
         self.daysToComplete = daysToComplete
         self.totalSteps = totalSteps
-        self.totalWaterLogs = totalWaterLogs
         self.decorPlacements = decorPlacements
         self.seed = seed
         self.dailyEffort = dailyEffort
@@ -176,7 +172,9 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     /// to `""`, which renderers translate to the theme's default journey).
     /// Same reasoning as `Tank`'s custom decoder — the gallery is the user's
     /// permanent record of past tanks, and an additive schema must never
-    /// reject older entries.
+    /// reject older entries. Raw values are the stored JSON keys and never
+    /// change, which is why the growth segment count still reads
+    /// `waterSegmentsPerBar`.
     private enum CodingKeys: String, CodingKey {
         case id
         case tankID
@@ -185,13 +183,12 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         case species
         case theme
         case journeyID
-        case waterSegmentsPerBar
+        case growthSegmentsPerBar = "waterSegmentsPerBar"
         case stepsSegmentsPerBar
         case startedAt
         case completedAt
         case daysToComplete
         case totalSteps
-        case totalWaterLogs
         case decorPlacements
         case seed
         case dailyEffort
@@ -208,13 +205,12 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         self.species = try c.decode(Species.self, forKey: .species)
         self.theme = try c.decode(SpeciesTheme.self, forKey: .theme)
         self.journeyID = try c.decodeIfPresent(String.self, forKey: .journeyID) ?? ""
-        self.waterSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .waterSegmentsPerBar) ?? 5)
+        self.growthSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .growthSegmentsPerBar) ?? 5)
         self.stepsSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .stepsSegmentsPerBar) ?? 5)
         self.startedAt = try c.decode(Date.self, forKey: .startedAt)
         self.completedAt = try c.decode(Date.self, forKey: .completedAt)
         self.daysToComplete = try c.decode(Int.self, forKey: .daysToComplete)
         self.totalSteps = try c.decode(Int.self, forKey: .totalSteps)
-        self.totalWaterLogs = try c.decode(Int.self, forKey: .totalWaterLogs)
         self.decorPlacements = try c.decode([DecorPlacement].self, forKey: .decorPlacements)
         self.seed = try c.decode(UInt64.self, forKey: .seed)
         self.dailyEffort = try c.decodeIfPresent([DayEffort].self, forKey: .dailyEffort) ?? []

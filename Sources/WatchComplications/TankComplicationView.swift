@@ -35,11 +35,11 @@ struct TankComplicationView: View {
     // MARK: Families
 
     private var circular: some View {
-        Gauge(value: metrics?.waterFraction ?? 0) {
-            Image(systemName: "drop.fill")
+        Gauge(value: metrics?.stepsFraction ?? 0) {
+            Image(systemName: "figure.walk")
         }
         .gaugeStyle(.accessoryCircularCapacity)
-        .tint(.cyan)
+        .tint(.green)
     }
 
     @ViewBuilder
@@ -55,7 +55,6 @@ struct TankComplicationView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
-                bar(icon: "drop.fill", value: metrics.waterFraction, tint: .cyan)
                 bar(icon: "figure.walk", value: metrics.stepsFraction, tint: .green)
             }
         } else {
@@ -64,9 +63,9 @@ struct TankComplicationView: View {
     }
 
     /// A compact icon + progress bar on one line, keeping the rectangular
-    /// complication within its ~3-line height. (The `.accessoryLinearCapacity`
-    /// gauge stacks the icon *above* the bar, which overflowed and clipped the
-    /// title row off the top.)
+    /// complication within its height. (The `.accessoryLinearCapacity` gauge
+    /// stacks the icon *above* the bar, which overflowed and clipped the title
+    /// row off the top when this family carried two bars.)
     private func bar(icon: String, value: Double, tint: Color) -> some View {
         HStack(spacing: 5) {
             Image(systemName: icon)
@@ -80,11 +79,12 @@ struct TankComplicationView: View {
     @ViewBuilder
     private var inline: some View {
         if let metrics {
-            // Inline complications are a single line — show today's water count.
+            // Inline complications are a single line - show how far the tank
+            // has been walked, which is how far it is from completing.
             Label {
-                Text(verbatim: "\(metrics.todayWaterCount)")
+                Text(metrics.stepsFraction, format: .percent.precision(.fractionLength(0)))
             } icon: {
-                Image(systemName: "drop.fill")
+                Image(systemName: "figure.walk")
             }
         } else {
             emptyLabel
@@ -107,8 +107,6 @@ struct TankComplicationView: View {
         /// instead of the environment locale.
         let nameText: Text
         let dayNumber: Int
-        let todayWaterCount: Int
-        let waterFraction: Double
         let stepsFraction: Double
     }
 
@@ -119,15 +117,10 @@ struct TankComplicationView: View {
                 ? tank.companionSpecies.displayNameText
                 : Text(verbatim: tank.companionName),
             dayNumber: entry.snapshot.dayNumber,
-            todayWaterCount: entry.snapshot.todayWaterCount,
-            // Continuous fills — the gauge / bars move on every log and walk
-            // instead of only at whole-segment milestones.
-            waterFraction: ProgressionBudgets.waterFraction(
-                logCount: entry.snapshot.tankWaterLogCount,
-                tankOrdinal: tank.tankOrdinal
-            ),
+            // A continuous fill - the gauge and bar move on every walk instead
+            // of only at whole-segment milestones.
             stepsFraction: ProgressionBudgets.stepsFraction(
-                stepDelta: entry.snapshot.currentLifetimeSteps - tank.tankStartStepsSnapshot,
+                stepDelta: entry.snapshot.tankStepDelta,
                 tankOrdinal: tank.tankOrdinal
             )
         )

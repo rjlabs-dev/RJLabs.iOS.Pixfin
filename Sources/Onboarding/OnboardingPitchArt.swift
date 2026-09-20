@@ -218,19 +218,17 @@ enum OnboardingShowcase {
     static var widgetSpecies: Species? { catalog.species(id: widgetSpeciesID) }
 
     /// The tank on the widget page, which its tile and its watch both show: four days
-    /// in, at the pace the budgets are tuned for.
+    /// in, at a pace a little under the one the budgets are tuned for.
     enum WidgetTank {
         /// The budgets of a first tank.
         static let tankOrdinal = 1
         /// Three days ago, so the tile reads Day 4.
         static let startedDaysAgo = 3
-        /// Twelve of a first tank's fifteen logs, three a day: far enough along that a
-        /// five-stage creature is a sub-adult rather than a larva, and short of full so
-        /// the tile shows a creature that is still growing.
-        static let waterLogCount = 12
-        /// 28,000 of a first tank's 40,000 steps, 7,000 a day.
-        static let lifetimeSteps = 28_000
-        static let todayWaterCount = 3
+        /// 32,000 of a first tank's 40,000 steps, 8,000 a day: past the third of a
+        /// five-stage creature's four growth lines, so it is a sub-adult rather than a
+        /// larva, and short of full so the tile shows a creature that is still growing.
+        /// 28,000 steps would have drawn a juvenile.
+        static let lifetimeSteps = 32_000
         static let daysActive = 4
     }
 
@@ -251,14 +249,12 @@ enum OnboardingShowcase {
             tankOrdinal: WidgetTank.tankOrdinal,
             companionSpecies: species,
             journeyID: journey.id,
-            waterSegmentsPerBar: max(1, species.stageCount - 1),
+            growthSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: journey.segmentsPerBar
         )
         return .make(
             tank: tank,
             currentLifetimeSteps: WidgetTank.lifetimeSteps,
-            tankWaterLogCount: WidgetTank.waterLogCount,
-            todayWaterCount: WidgetTank.todayWaterCount,
             creaturesRaised: 0,
             daysActive: WidgetTank.daysActive,
             now: now

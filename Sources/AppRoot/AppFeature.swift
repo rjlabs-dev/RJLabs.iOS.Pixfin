@@ -46,17 +46,6 @@ public struct AppFeature {
         /// Seeded with `.tank` because that is the tab on screen at launch, so its root has
         /// already announced by the time any switch can happen.
         var loadedTabs: Set<Tab> = [.tank]
-        /// A CloudKit restore seated a tank this launch, so the tab's own `tank_viewed`
-        /// reported no creature and owes a correction once the hydration log lands.
-        ///
-        /// Needed because neither restore action can trigger that correction alone.
-        /// `restoredCurrentTank` is guarded on the tank being locally nil - which is exactly
-        /// the condition that makes the launch report contextless - but it arrives before the
-        /// hydration log, so the creature's stage would still read as newly hatched.
-        /// `reconciledHydrationLog` has the right timing but fires on *every* launch, being a
-        /// union rather than a restore, so keying off it alone would double-report for
-        /// everyone. The flag is what pairs the right guard with the right moment.
-        var restoredTankThisLaunch = false
         /// Guards `onLoad` to a single run per process. Both the app delegate's
         /// `.launch` (which runs on every launch, including one that connects no
         /// scene at all) and the view's `.onLoad` (whenever the app screen's view
@@ -243,8 +232,7 @@ public struct AppFeature {
 
     /// Asks every reader of permission state to read it again: HealthSync re-probes steps
     /// access, which re-arms the step observer and, through `healthAccessChanged`, updates the
-    /// tank's connect prompt; Settings re-reads its three rows, which cover water-write and
-    /// notifications as well.
+    /// tank's connect prompt; Settings re-reads its rows, which cover notifications as well.
     ///
     /// Nothing in the system reports a permission changing under a running process, so this
     /// is sent from the two moments one can: a return from the background, and the onboarding
@@ -450,10 +438,10 @@ public struct AppFeature {
                 guard let family = WidgetDeepLink.family(from: url) else { return .none }
                 return .send(.widgetOpened(family))
 
-            // A tapped notification is always about the tank — the milestone
-            // push celebrates a completion, a reminder asks for a water log, and
-            // both live on the Home tab. Surfacing it mirrors the widget
-            // tap-through; `.analytics` records `push_opened`.
+            // A tapped notification lands on the tank — the milestone push
+            // celebrates a completion, a water reminder is the one habit prompt
+            // the app sends, and the Home tab is where both belong. Surfacing it
+            // mirrors the widget tap-through; `.analytics` records `push_opened`.
             case .notificationOpened:
                 let switched = state.selectedTab != .tank
                 state.selectedTab = .tank
@@ -519,12 +507,6 @@ public struct AppFeature {
                 )
                 return switched && !opened ? .send(.tabAppeared(.tank)) : .none
 
-            // Tank → HealthSync: every water log mirrors to Apple Health via
-            // the count-based write (HealthSync owns the canonical sample
-            // size internally).
-            case let .tank(.tank(.delegate(.waterLogged(entry)))):
-                return .send(.healthSync(.waterLogged(entry)))
-
             // Tank-completion broadcast → refresh the Gallery's roster.
             //
             // This hook used to return `.none`, on the belief that the Gallery
@@ -557,52 +539,25 @@ public struct AppFeature {
             // tank, so the observer stayed unarmed) — re-anchor now at the
             // restored tank's startedAt so steps count per-tank instead of
             // leaking the whole device-lifetime total.
+            //
+            // Progression re-syncs first, as a *restore* rather than a plain launch.
+            // Its crossing memory was armed at launch against no tank at all, and the
+            // step count is still this device's - zero on a fresh install - so the
+            // re-anchored observer's first delivery would otherwise replay every stage
+            // the restored creature had already reached as a fresh advance: a flourish
+            // and a haptic for growth the user watched happen on their other device.
+            // `.restoredFromCloud` marks that delivery as the restore catching up.
             case .cloudSync(.restoredCurrentTank):
-                state.restoredTankThisLaunch = true
-                return .send(.healthSync(.reanchor))
-
-            // CloudKit restored the hydration log. This is a *collection* fetch,
-            // so it lands well after the single-record `currentTank` (seconds
-            // later for a large log) — and, critically, writing @Shared(.hydrationLog)
-            // directly fires no TankFeature action, so nothing re-derives the
-            // creature's water-driven growth stage. Without this nudge the
-            // SpriteKit creature stays frozen at whatever stage it had when the
-            // tank was seated with an empty log (a stage-1 hatchling on reinstall),
-            // even though the live-derived water bar + mood caption read correctly.
-            // Re-run progression's launch coordination: `.start` re-syncs crossing
-            // memory and runs the launch-completion reconcile, and the reducer's
-            // post-action `pushSimulationInputs` re-pushes the now-correct water
-            // segment so the sprite jumps to the restored stage. Forwarded straight
-            // to `progression(.start)` (not `.onLoad`) to avoid re-emitting the
-            // `screen(.tank)` analytics event on every restore. Restore-only —
-            // `.reconciledHydrationLog` is dispatched solely from CloudSync's launch
-            // restore, never from a normal in-app water log.
-            case .cloudSync(.reconciledHydrationLog):
-                guard state.restoredTankThisLaunch else {
-                    return .send(.tank(.tank(.progression(.start))))
-                }
-                // Restore launch: the tank and its log are both in place now, so let the tab
-                // re-report itself. Cleared as it is consumed - the correction is owed once.
-                // Concatenated rather than merged so the re-report cannot land before the
-                // progression re-sync it describes.
-                state.restoredTankThisLaunch = false
                 return .concatenate(
-                    .send(.tank(.tank(.progression(.start)))),
-                    .send(.tank(.tank(.cloudRestoreCompleted)))
+                    .send(.tank(.tank(.progression(.restoredFromCloud)))),
+                    .send(.healthSync(.reanchor))
                 )
 
-            // Watch → phone: a wrist water-log request runs the canonical
-            // quick-add path (persist → progression → stage / completion →
-            // HealthKit mirror), exactly like tapping "Log" on the phone —
-            // tagged `.watch` so analytics can attribute wrist logs apart from
-            // phone-screen taps.
-            case .watchSync(.delegate(.logWaterRequested)):
-                return .send(.tank(.tank(.quickAddWaterTapped(.watch))))
-
             // HealthSync → Tank: a new lifetime step count (HealthKit observer
-            // tick, foreground or background) re-evaluates per-tank progression
-            // so a steps-finish-last tank completes — and, when the app isn't
-            // on-screen, fires the completion push. The per-tank delta + segment
+            // tick, foreground or background) re-evaluates per-tank progression,
+            // so the creature grows as the user walks and the tank completes the
+            // moment the bar fills — and, when the app isn't on-screen, fires the
+            // completion push. The per-tank delta + segment
             // math lives in ProgressionFeature, which reads the same @Shared
             // lifetime step counter HealthSync just wrote.
             case .healthSync(.delegate(.stepsUpdated)):
@@ -624,10 +579,11 @@ public struct AppFeature {
             // something to say about it are fed from here rather than probing
             // again, so they cannot disagree with the observer or each other.
             //
-            // The tank one is load-bearing rather than cosmetic: completion is
-            // AND-gated on the steps bar, so with no access a tank can never
-            // finish, and a bar pinned at 0 looks exactly like a tank whose owner
-            // hasn't walked yet. Without the prompt that is silent and permanent.
+            // The tank one is load-bearing rather than cosmetic: steps are the
+            // only thing that grows a creature or completes a tank, so with no
+            // access a tank never moves, and a bar pinned at 0 looks exactly like
+            // a tank whose owner hasn't walked yet. Without the prompt that is
+            // silent and permanent.
             //
             // The tank's push returns an effect, and it is run rather than dropped: it is the
             // connect prompt's impression when this answer is what puts the prompt in front of
@@ -648,16 +604,15 @@ public struct AppFeature {
             // push tap are the same question asked of two surfaces - which
             // creature, how grown, in which scene - and the answer only means
             // something against the tank view event, which reports the identical
-            // payload. The widget in particular draws the creature, its two bars
+            // payload. The widget in particular draws the creature, its steps bar
             // and a "Day N · stage" caption, so "does tap-through rise as the
             // creature nears mature" is the whole glanceable-joy question, and
             // `family` alone cannot answer it.
             //
             // Read inside each case rather than hoisted above the switch: this
             // closure runs for EVERY action in the app (every tab feature is
-            // composed into this reducer), and the water segment behind the
-            // stage is a filter over the lifetime hydration log. Hoisting it
-            // would pay that scan on every action to serve two of them.
+            // composed into this reducer), and building the payload on every one
+            // of them to serve two would be pure waste.
             switch action {
             // Fires only where the sheet actually opened: the reducer sends this
             // follow-up from the presenting branch alone, so it counts

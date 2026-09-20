@@ -53,7 +53,6 @@ struct SpeciesDetailFeatureTests {
             completedAt: Date(timeIntervalSince1970: TimeInterval(index + 1) * 86_400),
             daysToComplete: 5,
             totalSteps: 40_000,
-            totalWaterLogs: 15,
             seed: 0
         )
     }
@@ -285,7 +284,6 @@ struct SpeciesDetailFeatureTests {
             completedAt: Date(timeIntervalSince1970: 86_400),
             daysToComplete: 5,
             totalSteps: 1,
-            totalWaterLogs: 1,
             seed: 0
         ))
 

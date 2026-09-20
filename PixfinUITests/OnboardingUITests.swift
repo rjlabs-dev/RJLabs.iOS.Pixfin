@@ -189,8 +189,9 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// Replaying the tour when permissions are already granted: each permission screen
     /// confirms access and offers a forward button instead of the request CTA. `seedNearCompleteTank`
-    /// seeds the HealthKit step mock (40k → Health reads connected) and the DEBUG notifications mock
-    /// reports authorized by default, so both screens land in the "already granted" state.
+    /// seeds the HealthKit step mock (one step short of a 40,000-step tank, so the Health probe finds
+    /// steps and reads connected) and the DEBUG notifications mock reports authorized by default, so
+    /// both screens land in the "already granted" state.
     func testPermissionsAlreadyGrantedShowContinue() {
         launch(onboardingSeen: false, seedNearCompleteTank: true)
         walkPitchScreens()

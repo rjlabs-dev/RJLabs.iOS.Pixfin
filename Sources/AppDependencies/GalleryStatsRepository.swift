@@ -15,8 +15,6 @@ public protocol GalleryStatsRepository: Sendable {
 ///    tank's steps (`currentLifetimeSteps`, read directly). HealthSync anchors
 ///    the observer at the active tank's `startedAt`, so the counter is already
 ///    "steps since this tank" and holds across days.
-///  - `lifetimeWaterLogs` ← `hydrationLog.count` (the forever-accumulating
-///    union of every water log across every tank).
 ///  - `daysActiveCount` ← `@Shared(.daysActive).count`.
 ///
 /// The steps aggregation lives in `GalleryStats.contributed(...)` (pure,
@@ -28,7 +26,6 @@ public struct GalleryStatsRepositoryImpl: GalleryStatsRepository, Sendable {
     @Shared(.daysActive) private var daysActive: Set<DayKey>
     @Shared(.galleryRecords) private var records: [GalleryRecord]
     @Shared(.currentTank) private var currentTank: Tank?
-    @Shared(.hydrationLog) private var hydrationLog: [HydrationEntry]
 
     public init() {}
 
@@ -37,7 +34,6 @@ public struct GalleryStatsRepositoryImpl: GalleryStatsRepository, Sendable {
             records: records,
             currentTank: currentTank,
             currentLifetimeSteps: currentLifetimeSteps,
-            lifetimeWaterLogs: hydrationLog.count,
             daysActive: daysActive.count
         )
     }

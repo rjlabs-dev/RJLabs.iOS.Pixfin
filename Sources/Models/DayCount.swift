@@ -2,9 +2,9 @@ import Foundation
 
 /// A single calendar day paired with a non-negative count value.
 ///
-/// Used by the per-day aggregation methods on `HealthKitService` and
-/// `HydrationRepository` (rolling 7-day bar charts in the stats screen).
-/// Both producers MUST emit one `DayCount` per calendar day in the queried
+/// Used by the per-day aggregation methods on `HealthKitService` (rolling
+/// 7-day bar charts in the stats screen, the activity calendar, personal
+/// bests). Producers MUST emit one `DayCount` per calendar day in the queried
 /// `[from, to)` window, including zero-count days, so consumers can render
 /// a fixed-length bar series without compensating for missing buckets.
 ///

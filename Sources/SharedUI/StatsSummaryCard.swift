@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The shareable weekly-stats card that `SharingService` renders to a
 /// `UIImage` — a self-contained summary of the rolling 7 days: the date
-/// range, the week's step and water-log totals, and a 7-bar sparkline each.
+/// range, the week's step total, and a 7-bar sparkline.
 /// Drawn with plain shapes (no Charts dependency) so it lives cleanly in
 /// `SharedUI`. `internal`: only `SharingService` builds it, and
 /// `@testable import SharedUI` exposes it to snapshot tests.
@@ -23,7 +23,6 @@ struct StatsSummaryCard: View {
                 .font(.system(size: 24, weight: .bold, design: .rounded))
 
             statBlock(systemImage: "figure.walk", total: total(data.steps), series: data.steps)
-            statBlock(systemImage: "drop.fill", total: total(data.water), series: data.water)
 
             if !data.records.isEmpty {
                 recordsSection

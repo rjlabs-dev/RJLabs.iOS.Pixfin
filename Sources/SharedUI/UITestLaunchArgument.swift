@@ -28,17 +28,23 @@ public enum UITestLaunchArgument: String {
     /// *true* through `@Shared(.appStorage)` (a string `YES` doesn't round-trip into a Bool).
     case completeOnboarding = "uitest-complete-onboarding"
 
-    /// Seed a fresh ACTIVE tank (freshwater betta, day 1, 0 logs, ordinal 1) into `currentTank`
+    /// Seed a fresh ACTIVE tank (freshwater betta, day 1, no steps, ordinal 1) into `currentTank`
     /// so the Home tab opens straight onto the active-tank layout — lets Tank e2e tests exercise
     /// the "tank exists" state directly, without walking the create flow first.
     case seedActiveTank = "uitest-seed-active-tank"
 
-    /// Seed an active tank one water log short of completion with terminal steps.
-    /// Defaults to tank #1 (40,000 steps); `nearCompleteTankOrdinal` selects another.
+    /// Seed an active tank one step short of completion, and have the DEBUG HealthKit mock
+    /// deliver the last step a few seconds after launch - so the tank completes on its own, the
+    /// way a real one does when a step delivery fills its bar. Defaults to tank #1 (40,000
+    /// steps); `nearCompleteTankOrdinal` selects another.
+    ///
+    /// A tank completes on steps alone, so there is no tap to make: a test launches, waits, and
+    /// asserts what the completion put on screen.
     case seedNearCompleteTank = "uitest-seed-near-complete-tank"
 
-    /// Fill the tank you ALREADY have - steps to its terminal budget, water to one log short of
-    /// its budget - keeping its creature, theme, journey, name and ordinal exactly as they are.
+    /// Fill the tank you ALREADY have to one step short of its terminal budget, then deliver that
+    /// step a few seconds after launch, keeping its creature, theme, journey, name and ordinal
+    /// exactly as they are.
     ///
     /// The hand-set counterpart to `seedNearCompleteTank`, and the differences are the whole
     /// reason it exists. That flag *constructs* a tank (always a freshwater betta called Goldie)
@@ -51,21 +57,17 @@ public enum UITestLaunchArgument: String {
     /// `-uitest-fill-tank`. It is a no-op when there is no active tank, or when that tank has
     /// already completed.
     ///
-    /// Idempotent - it tops the tank up TO the target rather than adding to it - so leaving the
-    /// row on the scheme parks every launch one water tap short of completion rather than piling
-    /// logs up. Water stops one short deliberately: full steps plus full water is the completion
-    /// AND-gate, and tripping it during launch would swap the tank for the celebration screen
-    /// before you had looked at it.
+    /// Idempotent - it sets the tank's steps TO the target rather than adding to them. It stops
+    /// one step short of the budget deliberately: a full bar is the completion condition, and
+    /// completing during launch would swap the tank for the celebration screen before you had
+    /// looked at it. The final step lands a few seconds later, so you watch the creature reach
+    /// its last stage and the tank complete.
     case fillCurrentTank = "uitest-fill-tank"
 
     /// DEBUG: make a long-press *anywhere* on the creature scene present the creature-detail
     /// sheet. The scene's normal hit-test requires landing on the drifting creature node, which a
     /// fixed-coordinate UI-test press can't reliably hit; this flag relaxes it for the test.
     case creatureLongPressAnywhere = "uitest-creature-long-press-anywhere"
-
-    /// Seed the lifetime hydration log with 3 entries dated today, so the WaterLog sheet's
-    /// history shows mocked entries deterministically (clears any persisted log first).
-    case seedWaterLog = "uitest-seed-water-log"
 
     /// Skip the DEBUG gallery seed so the Gallery tab opens onto its empty-roster state. The
     /// dev roster (`MockGalleryRepository.seed`) is otherwise written on every DEBUG launch;
@@ -150,9 +152,9 @@ public enum UITestLaunchArgument: String {
 
     // MARK: - Screenshot capture (fastlane snapshot)
 
-    /// Seed the App Store hero state: a mature tank-#3+ **clownfish on the Tropical Reef**
-    /// (ordinal 15 → 60k / 30 budgets), water bar full (30 logs → mature), steps ~4/5, "Day 10",
-    /// 340 days active. Captured by `ScreenshotUITests.testScreenshot01Hero`, paired with
+    /// Seed the App Store hero state: a tank-#3+ **clownfish on the Tropical Reef** (ordinal 15 →
+    /// the 60k budget), steps ~4/5 - a sub-adult one walk from maturing, the most grown a running
+    /// tank's creature can be - "Day 10", 340 days active. Captured by `ScreenshotUITests.testScreenshot01Hero`, paired with
     /// `screenshotPose` so the creature lands centered and vibrant rather than mid-drift.
     ///
     /// Clownfish-on-reef rather than the goldfish this used to seed, on two counts that both
@@ -165,7 +167,7 @@ public enum UITestLaunchArgument: String {
     case screenshotHome = "uitest-screenshot-home"
 
     /// Seed a completed **moon jellyfish (Deep Sea)** tank plus its archived gallery record, so the
-    /// "Tank complete!" celebration scene shows with 10 days-to-complete / 60k steps / 30 logs.
+    /// "Tank complete!" celebration scene shows with 10 days-to-complete / 60k steps.
     /// Pair with `premiumEntitlement`: Deep Sea is a premium theme, and the guided completion
     /// paywall fires for a free user at ordinal 1 and every third after - which the seeded 15 is.
     ///
@@ -176,7 +178,7 @@ public enum UITestLaunchArgument: String {
     /// the app. This seeded a Freshwater betta and then an Amazon angelfish before it.
     case screenshotCompleted = "uitest-screenshot-completed"
 
-    /// Seed a mature premium **angelfish (Amazon)** tank for the premium-variety screenshot, which
+    /// Seed a premium **angelfish (Amazon)** tank for the premium-variety screenshot, which
     /// renders over `flooded-forest`'s igapó green. Pair with `premiumEntitlement` so the
     /// entitlement survives the StoreKit reconcile and the premium theme keeps rendering.
     ///
@@ -187,12 +189,12 @@ public enum UITestLaunchArgument: String {
     /// the completion frame, and a Tropical Reef octopus before that.
     case screenshotFloodedForest = "uitest-screenshot-flooded-forest"
 
-    /// Seed the lifetime-stats header (340 days active, 938 water logs, ~3.4M steps) atop the
+    /// Seed the lifetime-stats header (580 days active, the roster's steps) atop the
     /// **full 32-species roster** for the Gallery screenshot, ordered so the most striking
     /// creatures occupy the visible rows (see `AppLaunch`'s screenshot-roster helper).
     case screenshotGallery = "uitest-screenshot-gallery"
 
-    /// Seed a week of water history + an active tank for the Stats screenshot. Also read by
+    /// Seed an active tank for the Stats screenshot. Also read by
     /// `MockHealthKitService.dailySteps` (via its raw key, since `AppDependencies` can't import this
     /// enum) so it returns a varied 7-day step series and the weekly chart renders full bars.
     case screenshotStats = "uitest-screenshot-stats"
@@ -205,7 +207,7 @@ public enum UITestLaunchArgument: String {
     case screenshotMeet = "uitest-screenshot-meet"
 
     /// Freeze the tank creature in a resting hero pose — centered, upright, resting scale — so a
-    /// grabbed frame lands the mature creature deterministically instead of a random swim phase.
+    /// grabbed frame lands the creature deterministically instead of a random swim phase.
     /// On the completed scene it also suppresses the on-appearance bloom replay, which would
     /// otherwise set `activeStageTransition` and block the freeze. Read (DEBUG) by `TankScene`
     /// (the pose) + `TankFeature` (the bloom skip); passed by `testScreenshot01Hero`,
@@ -232,7 +234,7 @@ public enum UITestLaunchArgument: String {
     case screenshotWidget = "uitest-screenshot-widget"
 
     /// 07_WidgetAndWatch — the glance-showcase frame: a home-screen widget above an Apple Watch
-    /// mock, both starring the same mature guppy, over the empty tank's Still Water scene. The
+    /// mock, both starring the same guppy, over the empty tank's Still Water scene. The
     /// widget takes the family the device actually offers — medium on a phone, extra-large on iPad.
     ///
     /// Unlike every other `screenshot*` flag this seeds no state and navigates nowhere. It swaps
@@ -287,24 +289,24 @@ public enum UITestLaunchArgument: String {
 /// Bool (`-uitest-video-species octopus` rather than `-uitest-video-shot YES`).
 ///
 /// Both marketing captures use it. The video needs it because a shot takes overrides (species,
-/// water logs, steps) rather than a flag per state, and `Species.theme` means the species id alone
-/// resolves the theme, the journey and the growth-stage count. The watch deck needs it because its
-/// two frames differ only in which page they mount.
+/// steps) rather than a flag per state, and `Species.theme` means the species id alone resolves the
+/// theme, the journey and the growth-stage count. The watch deck needs it to say which page it
+/// mounts.
 public enum UITestLaunchValue: String {
 
     /// Ordinal for `seedNearCompleteTank`, so completion tests can exercise the
     /// first and every-third paywall cadence with the real progression budgets.
     case nearCompleteTankOrdinal = "uitest-near-complete-tank-ordinal"
 
-    /// Which watch page the App Store **watch deck** frame renders - `glance` or `water`, the raw
-    /// values of `WatchShowcaseView.Page`.
+    /// Which watch page the App Store **watch deck** frame renders - `glance`, the one raw value of
+    /// `WatchShowcaseView.Page`.
     ///
     /// Its presence is what arms the watch showcase at all; there is no separate Bool flag, the
     /// same shape `videoShot` uses. `RootView` swaps the whole app for `WatchShowcaseView` when it
-    /// parses, so like `screenshotGlances` this seeds no state and navigates nowhere - the two
-    /// pages are mounted from a fixture, not from the live `@Shared` slices.
+    /// parses, so like `screenshotGlances` this seeds no state and navigates nowhere - the page is
+    /// mounted from a fixture, not from the live `@Shared` slices.
     ///
-    /// watchOS has no XCUITest, so the frames are rendered inside a real watch point canvas on the
+    /// watchOS has no XCUITest, so the frame is rendered inside a real watch point canvas on the
     /// phone and cropped out of the capture to the exact watch pixel size by `fastlane screenshots`
     /// - see `WatchShowcaseView` for the geometry.
     case screenshotWatchPage = "uitest-screenshot-watch-page"
@@ -313,36 +315,15 @@ public enum UITestLaunchValue: String {
     /// Defaults to `goldfish` app-side when absent.
     case videoSpecies = "uitest-video-species"
 
-    /// Overrides how many water logs a creature beat is seeded with, so a shot can be aimed at a
-    /// specific stage transition instead of the shot's default.
-    ///
-    /// `waterMorph` normally seeds `budget − 1`, which makes one tap trigger the creature's FINAL
-    /// morph. That is the right default — it works for any species regardless of stage count — but
-    /// the last transition isn't always the most legible one. A jellyfish's sub-adult medusa and
-    /// medusa look much alike, while young medusa → sub-adult medusa is a real change; seeding 11
-    /// puts the tap on that crossing instead (segments cross at logs 3/6/9/12/15 for its 5-segment
-    /// bar, so the 12th log is the one that matters).
-    case videoWaterLogs = "uitest-video-water-logs"
-
     /// Which `VideoShot` to set up. Its presence is what arms the video seeding at all — there
     /// is no separate Bool flag.
     case videoShot = "uitest-video-shot"
 
-    /// Steps to seed for the tank, overriding the shot's default of half the target — a real tank
-    /// is rarely at a tidy 50%. On `steps-completion` it is where the on-camera climb starts. The
-    /// seed clamps it below the target: both bars full is the completion AND-gate, and a full steps
-    /// bar at launch would complete the tank before the take begins.
+    /// Steps to seed for the tank, overriding the shot's default - a real tank is rarely at a tidy
+    /// 50%. It is where the on-camera climb starts. The seed clamps it below the target: a full
+    /// steps bar is the completion condition, and a full bar at launch would complete the tank
+    /// before the take begins.
     case videoSteps = "uitest-video-steps"
-
-    /// How many of the seeded water logs land on TODAY, which is what the Water pill counts.
-    ///
-    /// The seed spreads its logs evenly across the tank's life, so how many land inside today
-    /// depends on the hour a take is recorded. This re-times that many of them into today without
-    /// changing the total, so the pill reads the same on every take while the bar underneath it
-    /// stays exactly where the take needs it.
-    ///
-    /// Absent, the logs keep the plain even spread.
-    case videoTodayWater = "uitest-video-today-water"
 
     /// The `-<key> <value>` pair to append to `XCUIApplication.launchArguments` (test side).
     public func launchArguments(_ value: String) -> [String] { ["-\(rawValue)", value] }
@@ -353,20 +334,20 @@ public enum UITestLaunchValue: String {
 
 /// The app states the marketing video takes (`VideoUITests`) are recorded from. A shot is a
 /// seeded starting state, not a take - one shot can feed several takes with different overrides,
-/// so there is deliberately no `index` here. Both seat a live first tank with its hydration log.
+/// so there is deliberately no `index` here. Both seat a live first tank, and in both the DEBUG
+/// HealthKit mock counts steps up on camera: there is no tap in either, because walking is the
+/// only thing that grows a creature now.
 public enum VideoShot: String, CaseIterable, Sendable {
 
-    /// One water log crosses a segment and the creature morphs. Seeds budget−1 by default, so a
-    /// single tap triggers the terminal morph for ANY species, whether it has 3 stages or 7;
-    /// `videoWaterLogs` aims the tap at an earlier crossing instead. Seeding 3 logs and tapping
-    /// to the budget walks a whole ladder - the hatchling-to-mature footage the creator pitch
-    /// offers.
-    case waterMorph = "water-morph"
+    /// A walk crosses one growth segment and the creature morphs. Seeds the steps just short of
+    /// the creature's next segment and climbs them across it, so it works for ANY species whether
+    /// it has 3 stages or 7; `videoSteps` aims the climb at a different crossing.
+    case stepsMorph = "steps-morph"
 
-    /// The payoff without a tap. Water is seeded full and steps at half, and the HealthKit mock
-    /// counts the steps up to the target on camera, so the last of them trips the AND-gate by
-    /// itself: the bloom plays and the celebration card lands. Made for footage of someone who is
-    /// plainly not walking while their steps bar fills - the dolphin ride.
+    /// The payoff. Steps are seeded at half and the HealthKit mock counts them up to the target on
+    /// camera, so the last of them fills the bar by itself: the creature reaches its final stage,
+    /// the bloom plays and the celebration card lands. Made for footage of someone who is plainly
+    /// not walking while their steps bar fills - the dolphin ride.
     case stepsCompletion = "steps-completion"
 
     /// The creature's on-screen name for a given species, used by the seeded tanks so the

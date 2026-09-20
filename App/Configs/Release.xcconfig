@@ -29,9 +29,13 @@ INFOPLIST_FILE = App/Info.plist
 // The canonical localized home is App/Localization/InfoPlist.xcstrings; the
 // English values below act as a fallback when the catalog isn't yet wired into
 // the target's resources.
+//
+// The update (write) string is never shown: Pixfin requests read access to steps
+// and nothing else. It stays because App Store validation asks an app that links
+// HealthKit for both purpose strings, and it says plainly that nothing is saved.
 
 INFOPLIST_KEY_NSHealthShareUsageDescription = Pixfin reads your daily step count to grow your aquarium.
-INFOPLIST_KEY_NSHealthUpdateUsageDescription = Pixfin saves your water intake to Apple Health.
+INFOPLIST_KEY_NSHealthUpdateUsageDescription = Pixfin only reads your steps from Apple Health and doesn't save anything to it.
 
 // MARK: Platform
 

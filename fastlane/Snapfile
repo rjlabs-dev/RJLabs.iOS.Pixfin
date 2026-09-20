@@ -23,11 +23,11 @@
 # the real home-screen widget and the real watch glance over the empty tank's water, neither being
 # XCUITest-reachable in its own right.
 #
-# The other two are the **watch deck** - 08_WatchGlance and 09_WatchLogWater. watchOS has no
-# XCUITest, so each renders one real watch page inside a real watch point canvas on the phone
-# (WatchShowcaseView) and the lane crops it out at the watch's own pixel size: 422 x 514, an Apple
-# Watch Ultra 3 (49mm). They are cropped from the **iPad** pass, where a 2x capture makes the crop
-# exact in both origin and size with no resampling; the iPhone's copies are discarded.
+# The last is the **watch deck** - 08_WatchGlance. watchOS has no XCUITest, so it renders one real
+# watch page inside a real watch point canvas on the phone (WatchShowcaseView) and the lane crops
+# it out at the watch's own pixel size: 422 x 514, an Apple Watch Ultra 3 (49mm). It is cropped
+# from the **iPad** pass, where a 2x capture makes the crop exact in both origin and size with no
+# resampling; the iPhone's copy is discarded.
 #
 # The two hand-captured frames all this supersedes still exist and are now optional: 07_Watch (a
 # real watchOS simulator) and 08_Widget (a real widget on a real home screen). Each captures

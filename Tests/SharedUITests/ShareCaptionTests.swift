@@ -60,7 +60,7 @@ struct ShareCaptionTests {
     @Test("the stats caption resolves and carries the brand hashtag")
     func statsCaption() {
         let caption = SharingServiceImpl.caption(
-            for: .statsSummary(StatsShareData(steps: [], water: [], windowStart: .now, windowEnd: .now))
+            for: .statsSummary(StatsShareData(steps: [], windowStart: .now, windowEnd: .now))
         )
 
         #expect(caption.contains("#Pixfin"))
@@ -79,7 +79,7 @@ struct ShareCaptionTests {
                 )
             ),
             SharingServiceImpl.caption(
-                for: .statsSummary(StatsShareData(steps: [], water: [], windowStart: .now, windowEnd: .now))
+                for: .statsSummary(StatsShareData(steps: [], windowStart: .now, windowEnd: .now))
             ),
         ]
         for caption in captions {
@@ -185,19 +185,17 @@ struct ShareCaptionTests {
         progress: 0.4
     )
 
+    /// A first tank's 40,000 steps over the 5-stage goldfish's 4 growth segments;
+    /// 22,400 of them is segment 2, a juvenile.
     static let progressData = TankProgressShareData(
         creatureName: "Goldie",
         species: goldfish,
         theme: .freshwater,
         stageIndex: 2,
         dayNumber: 3,
-        waterLogCount: 7,
-        waterBudget: 15,
-        waterSegmentsPerBar: 5,
-        stepDelta: 16_052,
+        stepDelta: 22_400,
         stepBudget: 40_000,
-        stepsSegmentsPerBar: 5,
-        todayWaterLogs: 3,
+        segmentsPerBar: 4,
         todaySteps: 5_888,
         scene: scene
     )
@@ -213,7 +211,6 @@ struct ShareCaptionTests {
         completedAt: Date(timeIntervalSince1970: 1_778_025_600),
         daysToComplete: 5,
         totalSteps: 52_000,
-        totalWaterLogs: 15,
         seed: 0
     )
 }

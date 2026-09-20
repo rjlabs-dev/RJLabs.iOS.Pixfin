@@ -104,12 +104,10 @@ WATCH_SOURCE_DEVICE = "iPad Pro 13-inch (M5)"
 # App Store screenshot slot, so it gets its own numbering; the capture names stay
 # globally unique because everything is flat on disk until this runs.
 #
-# The glance leads: the creature is what the watch app is *for*, the logging is
-# how. (The app's own TabView has water on top - the drawn page dots follow the
-# app, not the deck.)
+# The watch app is a single page, so the deck is a single frame; the map stays a
+# map so a second page would only need a row here.
 WATCH_FRAMES = {
-  "08_WatchGlance"   => "01_Glance",
-  "09_WatchLogWater" => "02_LogWater",
+  "08_WatchGlance" => "01_Glance",
 }.freeze
 
 # fastlane probes `xcodebuild -showBuildSettings` before a test run and gives it 3 seconds.
@@ -770,10 +768,10 @@ end
 
 # The frames each deck folder holds when it is complete, derived from the suite:
 #
-#   { "iPhone" => ["01_Hero", ... "07_WidgetAndWatch"], "iPad" => [...], "watch" => ["01_Glance", "02_LogWater"] }
+#   { "iPhone" => ["01_Hero", ... "07_WidgetAndWatch"], "iPad" => [...], "watch" => ["01_Glance"] }
 #
-# Every capture but the watch pair in each device deck, and the watch pair - under the
-# names organize_screenshots! gives them - in `watch/`. The suite is the only list of
+# Every capture but the watch frames in each device deck, and the watch frames - under
+# the names organize_screenshots! gives them - in `watch/`. The suite is the only list of
 # frames there is, so this is what each stage measures its deck against: the organizer
 # and the compose lanes to delete what the suite no longer captures, and the App Store
 # upload to refuse a deck that doesn't match it.

@@ -19,15 +19,21 @@ extension WatchTankSnapshot {
     public var creature: (species: Species, stage: GrowthStage, variantID: String?)? {
         guard let tank else { return nil }
         let species = tank.companionSpecies
-        let segment = ProgressionBudgets.waterSegment(
-            logCount: tankWaterLogCount,
+        return (species, species.growthStage(at: stageIndex), tank.variantID)
+    }
+
+    /// The stage index the creature is drawn at on every glance surface: the
+    /// growth segment the tank's steps have reached, floored by the stage the
+    /// tank has reached, exactly as the phone draws it. The floor rides along
+    /// inside the embedded `Tank`, so the wrist and the widget need no extra
+    /// field on the snapshot to agree with the screen. `0` with no tank.
+    public var stageIndex: Int {
+        guard let tank else { return 0 }
+        let segment = ProgressionBudgets.stepsSegment(
+            stepDelta: tankStepDelta,
             tankOrdinal: tank.tankOrdinal,
-            segmentsPerBar: tank.waterSegmentsPerBar
+            segmentsPerBar: tank.growthSegmentsPerBar
         )
-        // Floored by the stage the tank has reached, exactly as the phone draws it. The floor
-        // rides along inside the embedded `Tank`, so the wrist and the widget need no extra
-        // field on the snapshot to agree with the screen the sprite was chosen for.
-        let index = tank.displayedStageIndex(forWaterSegment: segment)
-        return (species, species.growthStage(forWaterSegment: index), tank.variantID)
+        return tank.displayedStageIndex(forGrowthSegment: segment)
     }
 }

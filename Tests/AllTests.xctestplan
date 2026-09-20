@@ -32,8 +32,8 @@
     {
       "target": {
         "containerPath": "container:",
-        "identifier": "WaterLogTests",
-        "name": "WaterLogTests"
+        "identifier": "WaterRemindersTests",
+        "name": "WaterRemindersTests"
       }
     },
     {

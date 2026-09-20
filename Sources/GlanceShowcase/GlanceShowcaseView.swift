@@ -9,7 +9,7 @@ import Widgets
 import WidgetKit
 
 /// The App Store deck's **07_WidgetAndWatch** frame: a home-screen widget above
-/// an Apple Watch, both showing the same mature guppy, floating over the empty
+/// an Apple Watch, both showing the same guppy, floating over the empty
 /// tank's Still Water scene.
 ///
 /// The widget is whichever family the device really offers, at the canvas it
@@ -91,8 +91,8 @@ public struct GlanceShowcaseView: View {
         // anchor the test: with no descendants left in the tree, the id cannot
         // leak onto the widget's or the glance's own leaves. `.combine` rather
         // than `.ignore` so the element carries the merged labels and is
-        // guaranteed to surface to XCUITest — the same shape the water/steps
-        // bars use for their own anchors.
+        // guaranteed to surface to XCUITest — the same shape the tank's steps
+        // bar uses for its own anchor.
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier(AccessibilityID.GlanceShowcase.root)
     }
@@ -243,24 +243,20 @@ public struct GlanceShowcaseView: View {
 /// to other processes, so there is no screen whose state could be wrong — only
 /// numbers to choose. Choosing them here keeps the whole frame in one file.
 ///
-/// The numbers are 01_Hero's, on a mature guppy: an experienced user (tank #15 →
-/// the 30-log / 60k-step steady-state budgets), water bar full so the creature
-/// has reached its terminal stage, steps at 4/5 — the "creature grown, walk to
-/// finish" state, and deliberately *not* both bars full, which would trip the
-/// completion gate. "Pip" is the guppy's name in the dev gallery roster, so the
-/// frame agrees with every other fixture in the app.
+/// The numbers are 01_Hero's, on a guppy: an experienced user (tank #15 → the
+/// 60k-step steady-state budget), steps at 4/5 — 48,000 steps is the second of
+/// the guppy's three growth segments, so a sub-adult one walk from maturing, and
+/// deliberately *not* a full bar, which would complete the tank. "Pip" is the
+/// guppy's name in the dev gallery roster, so the frame agrees with every other
+/// fixture in the app.
 enum GlanceShowcaseFixture {
 
     static let speciesID = "guppy"
     static let creatureName = "Pip"
     static let tankOrdinal = 15
     static let startedDaysAgo = 9
-    /// The tank-#15 water budget exactly → the bar fills and the 4-stage guppy
-    /// lands on `mature`.
-    static let waterLogCount = 30
     /// 4/5 of the tank-#15 steps budget.
     static let lifetimeSteps = 48_000
-    static let todayWaterCount = 3
     static let creaturesRaised = 32
     static let daysActive = 340
 
@@ -278,15 +274,13 @@ enum GlanceShowcaseFixture {
             tankOrdinal: tankOrdinal,
             companionSpecies: guppy,
             journeyID: journey.id,
-            waterSegmentsPerBar: max(1, guppy.stageCount - 1),
+            growthSegmentsPerBar: max(1, guppy.stageCount - 1),
             stepsSegmentsPerBar: journey.segmentsPerBar,
             companionName: creatureName
         )
         return .make(
             tank: tank,
             currentLifetimeSteps: lifetimeSteps,
-            tankWaterLogCount: waterLogCount,
-            todayWaterCount: todayWaterCount,
             creaturesRaised: creaturesRaised,
             daysActive: daysActive,
             now: now

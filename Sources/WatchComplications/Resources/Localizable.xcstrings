@@ -66,55 +66,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Fortschritt deines Beckens bei Wasser und Schritten."
+            "value" : "Der Fortschritt deines Beckens bei den Schritten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your tank's water and steps progress."
+            "value" : "Your tank's steps progress."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "El agua y los pasos de tu acuario."
+            "value" : "Los pasos de tu acuario."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’eau et les pas de votre aquarium."
+            "value" : "Les pas de votre aquarium."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I progressi di acqua e passi del tuo acquario."
+            "value" : "I progressi in passi del tuo acquario."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水槽の水分と歩数の進み具合。"
+            "value" : "水槽の歩数の進み具合。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O progresso de água e passos do seu aquário."
+            "value" : "O progresso de passos do seu aquário."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一览鱼缸的饮水与步数进度。"
+            "value" : "一览鱼缸的步数进度。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一覽魚缸的飲水與步數進度。"
+            "value" : "一覽魚缸的步數進度。"
           }
         }
       }

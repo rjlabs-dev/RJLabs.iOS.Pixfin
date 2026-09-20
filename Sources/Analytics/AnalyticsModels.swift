@@ -73,12 +73,10 @@ public enum AnalyticsEventId: String, Sendable {
     // MARK: HealthSync
     case healthSyncAuthorizationChanged    = "health_sync_authorization_changed"
     case healthSyncObservationStarted      = "health_sync_observation_started"
-    case healthSyncWaterWriteFailed        = "health_sync_water_write_failed"
 
     // MARK: Progression
     case progressionCreatureAdvanced       = "progression_creature_advanced"
     case progressionTankCompleted          = "progression_tank_completed"
-    case progressionStepsBarFilled         = "progression_steps_bar_filled"
 
     // MARK: Paywall
     case paywallViewed                     = "paywall_viewed"
@@ -168,54 +166,6 @@ public enum AnalyticsEventId: String, Sendable {
     /// Deep Sea?"), but a breakdown of this event by `species_id` is answering a
     /// question about the *gate*, never about what was on screen.
     case paywallBenefitViewed              = "paywall_benefit_viewed"
-
-    // MARK: WaterLog
-    /// THE canonical "a water log happened" event — the app's core habit, and
-    /// the only event that counts one. Fired once per persisted log from the
-    /// single point every path converges on (`TankFeature`), with `source`
-    /// naming which surface it came from. Water can be logged from the tank's
-    /// quick-add FAB, the water-log sheet, or the watch; before this existed
-    /// each fired a differently-named event with a different payload — and one
-    /// counted taps while another counted successes — so the product's central
-    /// number was a union of three events that disagreed on what they meant.
-    /// The per-surface events below survive alongside it, but none of them
-    /// counts a log: they measure intent (`water_log_log_tapped`), errors
-    /// (`water_log_log_failed`) and watch→phone transport (`watch_log_delivered`).
-    case waterLogged                       = "water_logged"
-    /// The other half of the water ledger, and the counterpart to `water_logged`:
-    /// additions and removals carry the same tank identity, so the two join and
-    /// subtract. Without a removal side a tank's credited count could not be
-    /// reconstructed from the stream at all, and the difficulty ramp those budgets
-    /// are tuned against was being read from additions alone.
-    ///
-    /// It replaced a sheet-side success event that fired on the identical act, one
-    /// for one, and carried nothing.
-    case waterLogDeleted                   = "water_log_deleted"
-    /// A log the cooldown refused: a tap that landed within ten seconds of the
-    /// previous log (`WaterLogCooldown`). Nothing was persisted, so it is
-    /// deliberately NOT a `water_logged` with a flag - it is the absence of one,
-    /// and folding it in would inflate the app's central number with taps that
-    /// recorded nothing.
-    ///
-    /// It exists because the guard is otherwise invisible. The mashing it
-    /// removes was only ever discoverable in analytics, so a fix that silently
-    /// erased its own evidence would leave "did the guard work, and is it
-    /// costing anyone a real log?" unanswerable.
-    ///
-    /// Emitted from `TankFeature` only, so `source` is `tank_fab` or `watch` and
-    /// never `sheet`. The sheet persists its own logs and holds no tank, so it
-    /// could carry neither this payload nor the tank identity that makes it
-    /// joinable - and it does not need to: a sheet tap the cooldown refused is
-    /// already a `water_log_log_tapped` with no `water_logged` and no
-    /// `water_log_log_failed` behind it, which is the sheet's own success rate
-    /// the way that pair was always meant to be read.
-    case waterLogThrottled                 = "water_log_throttled"
-    case waterLogLogTapped                 = "water_log_log_tapped"
-    case waterLogLogFailed                 = "water_log_log_failed"
-    case waterLogDeleteSwiped              = "water_log_delete_swiped"
-    case waterLogDeleteFailed              = "water_log_delete_failed"
-    case waterLogRemindersOpened           = "water_log_reminders_opened"
-    case waterLogDismissed                 = "water_log_dismissed"
 
     // MARK: Settings
     case settingsViewed                    = "settings_viewed"
@@ -381,16 +331,6 @@ public enum AnalyticsEventId: String, Sendable {
     /// carrying `is_premium` for the same reason. The one where a bare count merged the most:
     /// both tiers finish tanks and come through it.
     case tankStartNewTapped                = "tank_start_new_tapped"
-    /// The Water quick-stat pill was tapped, opening the water-log sheet.
-    ///
-    /// Carries `today_count`, the number the pill was showing. It is the sheet's
-    /// **denominator**: `screen(water_log)` is re-announced every time the
-    /// reminders sheet closes back onto it, so that counts appearances rather
-    /// than visits, and this tap is the only event that fires once per visit.
-    /// Paired with `water_log_dismissed`'s own `today_count` it makes a visit's
-    /// effect a subtraction rather than a walk back through whatever change
-    /// events happened to fire in between.
-    case tankViewLogsTapped                = "tank_view_logs_tapped"
     case tankCreatureTapped                = "tank_creature_tapped"
     case tankCreatureDoubleTapped          = "tank_creature_double_tapped"
     case tankCreatureLongPressed           = "tank_creature_long_pressed"
@@ -425,14 +365,8 @@ public enum AnalyticsEventId: String, Sendable {
     /// pill shows, because the pill shows nothing, and the tier is what decides whether the
     /// screen it opens is one free card over five locks or six live ones.
     case tankPillStatsTapped               = "tank_pill_days_tapped"
-    /// The Reminders pill on the active tank was tapped.
-    ///
-    /// Its own id rather than a `source` on `water_log_reminders_opened`, matching how
-    /// the share action is split per surface: the two are the reason this pill exists.
-    /// Reminders were reachable only from inside the water-log sheet, and across the
-    /// whole install base that route opened the screen zero times - so the number worth
-    /// reading is how many visits the pill produces that the buried entry never did,
-    /// which one merged count cannot answer.
+    /// The Reminders pill on the active tank was tapped - the only door to the
+    /// reminders schedule.
     ///
     /// Carries `enabled_count`, the number the pill was showing. Without it the event
     /// says the door was opened and nothing about who opened it, and the question this
@@ -464,7 +398,7 @@ public enum AnalyticsEventId: String, Sendable {
     /// someone. A return to the foreground is not an appearance, exactly as it is not one
     /// for `tank_viewed`, so a trip to the Health app and back adds nothing.
     ///
-    /// Carries `tank_id`, `tank_ordinal` and `water_segment`, like the tap.
+    /// Carries `tank_id`, `tank_ordinal` and `day_number`, like the tap.
     case tankConnectHealthViewed           = "tank_connect_health_viewed"
     // Paired with `settingsSoundToggled` rather than named after the pill it
     // sits in: the same preference is flipped from two places, and the useful
@@ -621,7 +555,6 @@ public enum AnalyticsEventId: String, Sendable {
     /// every other surface's does: at load the wrist has no snapshot yet, so it
     /// fires on the first one it adopts.
     case watchTankViewed                   = "watch_tank_viewed"
-    case watchLogDelivered                 = "watch_log_delivered"
 }
 
 extension AnalyticsEventId {
@@ -645,30 +578,26 @@ extension AnalyticsEventId {
     /// Opened` between them. Those inflate active days, sessions and retention with
     /// launches no user made.
     ///
-    /// Four paths are real and must survive, which is why this is an allowlist and
+    /// Three paths are real and must survive, which is why this is an allowlist and
     /// not a blanket drop:
     ///
-    /// 1. **A tank completing off a step delivery.** The bar genuinely filled and
-    ///    the tank genuinely archived. `tankArchivedToGallery` is the canonical
-    ///    completion step - drop it and the finished tank's identity is gone, with
-    ///    nothing able to report it afterwards.
-    /// 2. **A wrist water log.** A real tap on a real watch with the phone in a
-    ///    pocket. Dropping it puts `water_logged` permanently out of step with the
-    ///    hydration log it counts.
-    /// 3. **The two completion-push events.** They fire *only* in the background by
+    /// 1. **Growth off a step delivery.** The creature genuinely advanced, the bar
+    ///    genuinely filled and the tank genuinely archived. `tankArchivedToGallery`
+    ///    is the canonical completion step - drop it and the finished tank's
+    ///    identity is gone, with nothing able to report it afterwards.
+    /// 2. **The two completion-push events.** They fire *only* in the background by
     ///    construction - the push itself is gated on `isBackground()` - so gating
     ///    them is not "fewer events", it is zero events forever, and `push_opened`
     ///    loses its denominator.
-    /// 4. **An offer code redeemed outside the app.** A code entered in the App Store
+    /// 3. **An offer code redeemed outside the app.** A code entered in the App Store
     ///    or through a redemption link while Pixfin was closed is handed to the
     ///    transaction listener on the next launch, and that launch can be a background
     ///    relaunch. The listener finishes the transaction there, so it is never
     ///    delivered again: dropping the event loses the redemption for good.
     ///
-    /// Deliberately absent: `watchLogDelivered`, which `WatchUI` emits on the watch,
+    /// The watch's own events are not listed: `WatchUI` emits them on the watch,
     /// where the gate never applies at all - watchOS suspends the app when the wrist
-    /// drops, so a running reducer already implies someone is looking. Listing it
-    /// would be a line that can never be reached.
+    /// drops, so a running reducer already implies someone is looking.
     ///
     /// `default` is `false`, so a new event is gated until someone decides
     /// otherwise. That is the safe direction - a new event wrongly gated is missing
@@ -678,31 +607,22 @@ extension AnalyticsEventId {
     /// it is deliberate.
     public var isDeliverableInBackground: Bool {
         switch self {
-        // 1. A tank completing off a HealthKit step delivery - the whole cascade,
-        //    because a completion reported without the beats that produced it
-        //    leaves a funnel with a hole exactly where the background completions
-        //    are. `progressionCreatureAdvanced` belongs here for the water side:
-        //    a wrist log can cross a segment boundary and advance the creature.
-        case .progressionStepsBarFilled,
-             .progressionCreatureAdvanced,
+        // 1. Growth off a HealthKit step delivery - the whole cascade, because a
+        //    completion reported without the beats that produced it leaves a
+        //    funnel with a hole exactly where the background completions are.
+        //    Steps are the only thing that grows the creature, and they arrive
+        //    in the background as often as not.
+        case .progressionCreatureAdvanced,
              .progressionTankCompleted,
              .tankArchivedToGallery:
             return true
 
-        // 2. A wrist water log. `waterLogThrottled` rides along because it is the
-        //    same tap, refused: counting accepted wrist logs in the background
-        //    while dropping the refused ones would skew the one comparison that
-        //    event exists to support.
-        case .waterLogged,
-             .waterLogThrottled:
-            return true
-
-        // 3. Background-only by construction.
+        // 2. Background-only by construction.
         case .tankCompletionPushScheduled,
              .tankCompletionPushFailed:
             return true
 
-        // 4. A code redeemed while the app was closed, first seen by a background
+        // 3. A code redeemed while the app was closed, first seen by a background
         //    relaunch that finishes its transaction on the spot.
         case .offerCodeRedeemed:
             return true
@@ -764,7 +684,6 @@ public enum AnalyticsParameterId: String, Sendable {
     /// a *toggle tap* lands on, and PostHog properties are global across events,
     /// so one key meaning two things would be a mixed column.
     case soundEnabled          = "sound_enabled"
-    case source                = "source"
     case mode                  = "mode"
     case healthKitGranted      = "health_kit_granted"
     case notificationsGranted  = "notifications_granted"
@@ -819,42 +738,31 @@ public enum AnalyticsParameterId: String, Sendable {
     /// The reference name of a redeemed App Store offer, on `offer_code_redeemed`.
     /// Absent rather than blank when StoreKit carried none.
     case offerId               = "offer_id"
-    case todayCount            = "today_count"
-    /// Whether a `water_logged` log advanced the tank, or fell past the day's
-    /// 4-log progression cap. Without it the cap is invisible in the data:
-    /// nothing else in the payload says how often it binds, or whether the
-    /// people it binds on keep logging afterward.
-    case countedTowardTank     = "counted_toward_tank"
-    /// Standing state on `tank_viewed`: whether the day's water allowance was
-    /// already spent when the tank tab was opened. `counted_toward_tank` counts
-    /// logs that fell *past* the cap, so someone who logs exactly four emits
-    /// nothing - this is what makes the reach rate, and the cap notice's
-    /// impressions, countable at all. Absent when there is no allowance (no
-    /// tank, a completed one, or one started before the cap shipped).
-    case waterCapReached       = "water_cap_reached"
     case tankOrdinal           = "tank_ordinal"
     case creatureStage         = "creature_stage"
     case creatureStageIndex    = "creature_stage_index"
-    /// Standing state on `tank_viewed`: how many water-bar segments are lit,
-    /// `0...(species.stageCount - 1)`.
+    /// Standing state on `tank_viewed`: how many of the steps bar's segments
+    /// are lit, `0...tank.growthSegmentsPerBar` - one segment per growth-stage
+    /// transition, so 4 for a 5-stage fish and 6 for the 7-stage moray. A
+    /// bucketed index, never a step count or a fraction - it describes app
+    /// state, where a count would be a HealthKit-derived measurement of the
+    /// user.
     ///
-    /// Deliberately NOT the same number as `creature_stage_index`, though it was read as one
-    /// until the creature's stage became monotonic. The stage is floored by the furthest the
-    /// creature has reached, so deleting a water log moves this and leaves that where it was,
-    /// and only this one says where the water bar is. Absent unless a tank is active, for the
-    /// same reason `steps_segment` is.
-    case waterSegment          = "water_segment"
-    /// Standing state on `tank_viewed`: how many steps-bar segments are lit,
-    /// `0...journey.segmentsPerBar` (5 for every v1 journey). A bucketed index,
-    /// never a step count or a fraction - it describes which of the bar's
-    /// segments the UI is drawing, which is app state, where a count would be a
-    /// HealthKit-derived measurement of the user. Paired with `water_segment` it
-    /// locates a tank on both axes and makes the held-back state - water full,
-    /// steps partial, tank unfinishable - countable. Absent unless a tank is
-    /// active: a completed tank's steps bar is full by the AND-gate, so including
-    /// it would make a terminal 5 indistinguishable from a stuck one.
+    /// It has to be the bar the user is looking at, because it is read against
+    /// `creature_stage_index`: the creature's stage never goes backwards, so a
+    /// step count that comes down - or a stage floor carried over from when
+    /// something other than steps grew the creature - leaves the creature ahead
+    /// of its bar. On different denominators that comparison says nothing.
+    ///
+    /// The wire id stays `steps_segment`: renaming it would split a shipped
+    /// history in two for a cosmetic gain. The denominator did move, though,
+    /// with the release that made the steps bar the growth bar - before that it
+    /// reported the journey's 5-segment scenery index - so rows either side of
+    /// that release are not on one scale and must not be summed.
+    ///
+    /// Absent unless a tank is active: a completed tank's bar is full by
+    /// definition, so a terminal value there would say nothing.
     case stepsSegment          = "steps_segment"
-    case waterLogCount         = "water_log_count"
     case dayNumber             = "day_number"
     case recordsCount          = "records_count"
     /// How many of the bundled catalog's species the user has raised at least
@@ -872,7 +780,7 @@ public enum AnalyticsParameterId: String, Sendable {
     /// understate the conversion rate by however many people browse between
     /// tanks - which is most of them, since a tank runs 5 to 10 days.
     case canRaiseNext          = "can_raise_next"
-    /// How many hydration reminders exist.
+    /// How many water reminders exist.
     ///
     /// **A mutating event reports the schedule it LANDS ON; a non-mutating one reports the
     /// schedule it found.** So `water_reminders_added` / `_toggled` / `_deleted` state where
@@ -933,9 +841,9 @@ public enum AnalyticsParameterId: String, Sendable {
     /// does-a-small-purchase-lead-to-a-subscription question is unanswerable.
     case hasBoughtMorph        = "has_bought_morph"
     /// Where a morph event happened - the naming step, the tank's morph button,
-    /// or a variety's encyclopedia entry. Its own axis rather than folded into
-    /// `source`, which already means "which of three water-logging surfaces"
-    /// and would mix two unrelated vocabularies in one global property name.
+    /// or a variety's encyclopedia entry. Its own axis rather than a generic
+    /// `source`: PostHog keeps the history behind that older, retired name, so
+    /// reusing it would mix two unrelated vocabularies in one global property.
     ///
     /// The whole reason the tank button exists is the guess that it converts
     /// better than a screen opened once per tank; without this the two are
@@ -991,7 +899,6 @@ public enum AnalyticsScreen: String, Sendable {
     case morphOffer          = "morph_offer"
     case settings
     case feedback
-    case waterLog            = "water_log"
     case waterReminders      = "water_reminders"
     case gallery             = "gallery"
     case galleryEntry        = "gallery_entry"

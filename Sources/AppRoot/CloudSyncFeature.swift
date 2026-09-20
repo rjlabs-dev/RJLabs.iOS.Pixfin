@@ -9,9 +9,10 @@ import Models
 /// Its one job is **first-launch restore**: if iCloud is available, each
 /// mirrored slice that is locally empty is pulled down from the user's private
 /// CloudKit DB and seated, so a delete + reinstall (or a fresh device) recovers
-/// the user's tank, hydration log, gallery, and days-active history. Mirroring
-/// *writes* is owned by the `.cloudKitMirroredFileStorage` keys themselves;
-/// this feature only owns the read-back.
+/// the user's tank, gallery, and days-active history. Mirroring *writes* is owned
+/// by the `.cloudKitMirroredFileStorage` keys themselves; this feature only owns
+/// the read-back.
+///
 ///
 /// RELEASE-only in effect: in DEBUG the slices persist locally and
 /// `cloudSyncService` is a no-op, so `.start` short-circuits at the account
@@ -25,7 +26,6 @@ public struct CloudSyncFeature {
     @ObservableState
     public struct State: Equatable {
         @Shared var currentTank: Tank?
-        @Shared var hydrationLog: [HydrationEntry]
         @Shared var galleryRecords: [GalleryRecord]
         @Shared var daysActive: Set<DayKey>
         @Shared var lifetimeTanksStarted: Int
@@ -36,13 +36,11 @@ public struct CloudSyncFeature {
         // uses the keyed defaults — the real slices.
         public init(
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
-            hydrationLog: Shared<[HydrationEntry]> = Shared(wrappedValue: [], .hydrationLog),
             galleryRecords: Shared<[GalleryRecord]> = Shared(wrappedValue: [], .galleryRecords),
             daysActive: Shared<Set<DayKey>> = Shared(wrappedValue: [], .daysActive),
             lifetimeTanksStarted: Shared<Int> = Shared(wrappedValue: 0, .lifetimeTanksStarted)
         ) {
             self._currentTank = currentTank
-            self._hydrationLog = hydrationLog
             self._galleryRecords = galleryRecords
             self._daysActive = daysActive
             self._lifetimeTanksStarted = lifetimeTanksStarted
@@ -57,7 +55,6 @@ public struct CloudSyncFeature {
         // The append-collections reconcile (union) rather than restore-when-empty,
         // so a second device's appends merge in even when local already has data.
         case reconciledGalleryRecords([GalleryRecord])
-        case reconciledHydrationLog([HydrationEntry])
     }
 
     @Dependency(\.cloudSyncService) var cloudSyncService
@@ -101,12 +98,6 @@ public struct CloudSyncFeature {
                         }
                         await send(.reconciledGalleryRecords(records))
                     }
-                    if let cloud = await cloudSyncService.fetchElements(collection: "hydrationLog") {
-                        let entries = cloud.compactMap {
-                            try? JSONDecoder().decode(HydrationEntry.self, from: $0.data)
-                        }
-                        await send(.reconciledHydrationLog(entries))
-                    }
                 }
 
             // The single-value `.restored*` cases re-check emptiness before
@@ -137,14 +128,6 @@ public struct CloudSyncFeature {
                 }
                 guard merged.count != state.galleryRecords.count else { return .none }
                 state.$galleryRecords.withLock { $0 = merged }
-                return .none
-
-            case let .reconciledHydrationLog(cloud):
-                let merged = Self.union(local: state.hydrationLog, cloud: cloud) {
-                    $0.loggedAt < $1.loggedAt
-                }
-                guard merged.count != state.hydrationLog.count else { return .none }
-                state.$hydrationLog.withLock { $0 = merged }
                 return .none
             }
         }

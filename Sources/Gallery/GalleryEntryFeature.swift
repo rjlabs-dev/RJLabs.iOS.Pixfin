@@ -452,10 +452,6 @@ struct GalleryEntryContent: View {
                 value: String(record.totalSteps),
                 labelKey: "Gallery.Entry.Stats.Steps"
             )
-            StatCell(
-                value: String(record.totalWaterLogs),
-                labelKey: "Gallery.Entry.Stats.WaterLogs"
-            )
         }
     }
 }

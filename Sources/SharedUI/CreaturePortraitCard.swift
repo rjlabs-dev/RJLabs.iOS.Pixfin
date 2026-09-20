@@ -197,12 +197,6 @@ struct CreaturePortraitCard: View {
                 value: record.totalSteps.formatted(.number.notation(.compactName).locale(locale)),
                 caption: Text("Share.Stat.Steps", bundle: .module)
             )
-            divider
-            stat(
-                systemImage: "drop.fill",
-                value: record.totalWaterLogs.formatted(.number.locale(locale)),
-                caption: Text("Share.Stat.Water", bundle: .module)
-            )
         }
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity)

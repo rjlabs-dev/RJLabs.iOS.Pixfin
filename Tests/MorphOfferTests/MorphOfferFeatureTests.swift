@@ -821,7 +821,7 @@ struct MorphOfferFeatureTests {
 
     /// The paywall opens **over** this sheet rather than replacing it - the
     /// creature being sold is the reason to subscribe, so it stays in view.
-    /// Same shape as the reminders sheet over the water log.
+    /// Same shape as the paywall a locked Stats card opens over the Stats sheet.
     @Test("tapping the upsell opens the paywall over this sheet")
     func upsellPresentsPaywallOverTheSheet() async {
         let recorder = RecordingAnalyticsProvider()
@@ -971,8 +971,8 @@ struct MorphOfferFeatureTests {
 
     /// The swipe-down route. `ifLet` absorbs it, so the paywall never sees it, and this sheet
     /// owes both halves itself: the dismissal the ✕ would have recorded, and the
-    /// announcement - the same pair of cases `WaterLogFeature` keeps for the reminders sheet
-    /// over it.
+    /// announcement - the same pair of cases `StatsFeature` keeps for the paywall its locked
+    /// cards open over it.
     @Test("swiping the paywall away records the dismissal and re-announces the offer sheet")
     func swipingThePaywallAwayReAnnouncesTheSheet() async {
         let recorder = RecordingAnalyticsProvider()

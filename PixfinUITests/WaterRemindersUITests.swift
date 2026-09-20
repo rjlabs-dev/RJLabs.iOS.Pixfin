@@ -1,0 +1,160 @@
+import SharedUI
+import XCTest
+
+/// End-to-end tests for the water-reminders sheet, opened from the Reminders pill on the active
+/// tank.
+///
+/// Every launch starts from an empty schedule - the UI-test reset wipes the reminders file - so
+/// each test adds what it needs. The pill's count is read through its accessibility value, which
+/// carries the number the pill draws: the reminders that will actually fire.
+final class WaterRemindersUITests: PixfinUITestCase {
+
+    // MARK: - Opening and closing
+
+    /// The pill opens the sheet over the tank, and closing it returns to the tank.
+    func testRemindersPillOpensTheSheetAndCloseReturnsToTank() {
+        launchActiveTank()
+        let reminders = openReminders()
+        closeReminders(reminders)
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
+                      "Closing the Reminders sheet should return to the tank")
+    }
+
+    // MARK: - Editing the schedule
+
+    /// Add creates a reminder. Counted via `app.datePickers` (one per row), NOT `app.switches`:
+    /// a row's Toggle surfaces as TWO nested Switch elements, so switches double-count. The
+    /// schedule starts empty, so 0 → 1.
+    func testAddCreatesReminder() {
+        launchActiveTank()
+        openReminders()
+        addReminder()
+        assertCount(app.datePickers, equals: 1)
+    }
+
+    /// Swipe-to-delete removes a reminder (1 → 0).
+    func testDeleteRemovesReminder() {
+        launchActiveTank()
+        openReminders()
+        addReminder()
+        assertCount(app.datePickers, equals: 1)
+
+        // Cell 0 is the list's section header, so the reminder row is cell 1.
+        remindersList.cells.element(boundBy: 1).swipeLeft()
+        // A partial swipe reveals the action; a full swipe may delete outright. Guard the tap so
+        // both paths land on an empty schedule.
+        let delete = app.buttons[AccessibilityID.WaterReminders.deleteReminder]
+        if delete.waitForExistence(timeout: 2) { delete.tap() }
+
+        assertCount(app.datePickers, equals: 0)
+    }
+
+    // MARK: - The pill's count
+
+    /// The pill counts the reminders that will actually fire: none at first, and it says so; one
+    /// once a reminder is added, since a new one starts switched on; and none again once that
+    /// reminder is switched off, although it is still in the schedule. The count reaches the pill
+    /// through the schedule the pill and the sheet share, so each reading is taken with the sheet
+    /// closed.
+    func testPillCountsOnlyEnabledReminders() {
+        launchActiveTank()
+        let pill = remindersPill
+        XCTAssertTrue(pill.waitForExistence(timeout: 5), "Reminders pill missing")
+        assertValue(pill, equals: "0")
+
+        let reminders = openReminders()
+        addReminder()
+        assertCount(app.datePickers, equals: 1)
+        closeReminders(reminders)
+        assertValue(pill, equals: "1")
+
+        let reopened = openReminders()
+        let toggle = reminderSwitch
+        XCTAssertTrue(toggle.waitForExistence(timeout: 5), "Reminder row's switch missing")
+        // Disabled until the reopened sheet's authorization check lands, like Add.
+        waitUntilEnabled(toggle, "Reminder switch")
+        tapSwitch(toggle)
+        assertValue(toggle, equals: "0")
+        assertCount(app.datePickers, equals: 1)
+        closeReminders(reopened)
+
+        assertValue(pill, equals: "0")
+    }
+
+    // MARK: - Helpers
+
+    /// The Reminders pill on the tank's top row. A combined a11y element, so it is matched
+    /// type-agnostically rather than under `app.buttons`.
+    private var remindersPill: XCUIElement {
+        element(AccessibilityID.Tank.remindersPill)
+    }
+
+    /// The sheet's list. Row queries are scoped to it so nothing on the tank beneath can shift
+    /// an index.
+    private var remindersList: XCUIElement {
+        app.collectionViews[AccessibilityID.WaterReminders.root]
+    }
+
+    /// The first reminder row's switch.
+    private var reminderSwitch: XCUIElement {
+        remindersList.switches.firstMatch
+    }
+
+    /// Launches straight onto the seeded active tank, whose top row carries the Reminders pill.
+    private func launchActiveTank(file: StaticString = #filePath, line: UInt = #line) {
+        launch(onboardingSeen: true, seedActiveTank: true)
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
+                      "Active tank did not appear", file: file, line: line)
+    }
+
+    /// Opens the Reminders sheet from the tank's pill and returns its root.
+    @discardableResult
+    private func openReminders(file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        tapAny(AccessibilityID.Tank.remindersPill, file: file, line: line)
+        let sheet = element(AccessibilityID.WaterReminders.root)
+        XCTAssertTrue(sheet.waitForExistence(timeout: 5), "Reminders sheet did not open from the pill",
+                      file: file, line: line)
+        return sheet
+    }
+
+    /// Closes the sheet with its close button and waits for it to go.
+    private func closeReminders(_ sheet: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        tapButton(AccessibilityID.WaterReminders.close, file: file, line: line)
+        XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "Close did not dismiss the Reminders sheet",
+                      file: file, line: line)
+    }
+
+    /// Taps Add once. The button stays disabled until the sheet's authorization check lands (the
+    /// DEBUG notifications mock grants it), so this waits for it to enable first.
+    private func addReminder(file: StaticString = #filePath, line: UInt = #line) {
+        let add = app.buttons[AccessibilityID.WaterReminders.add]
+        XCTAssertTrue(add.waitForExistence(timeout: 5), "Add button missing", file: file, line: line)
+        waitUntilEnabled(add, "Add button", file: file, line: line)
+        add.tap()
+    }
+
+    /// Taps a SwiftUI `Toggle`. It can surface as a Switch wrapping a second Switch, and the inner
+    /// one is the control itself, so the tap goes there when it exists.
+    private func tapSwitch(_ toggle: XCUIElement) {
+        let inner = toggle.switches.firstMatch
+        (inner.exists ? inner : toggle).tap()
+    }
+
+    private func waitUntilEnabled(_ element: XCUIElement, _ name: String,
+                                  file: StaticString = #filePath, line: UInt = #line) {
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"),
+                                                object: element)
+        XCTAssertEqual(XCTWaiter().wait(for: [enabled], timeout: 5), .completed,
+                       "\(name) never enabled", file: file, line: line)
+    }
+
+    /// Waits until `element`'s accessibility value reads `expected` - the pill's count and a
+    /// switch's 0 / 1 both settle a moment after the change that moves them.
+    private func assertValue(_ element: XCUIElement, equals expected: String, timeout: TimeInterval = 5,
+                             file: StaticString = #filePath, line: UInt = #line) {
+        let predicate = NSPredicate(format: "value == %@", expected)
+        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)],
+                                      timeout: timeout)
+        XCTAssertEqual(result, .completed, "value never became \"\(expected)\"", file: file, line: line)
+    }
+}

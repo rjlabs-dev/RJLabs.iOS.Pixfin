@@ -4,23 +4,24 @@ import SharedUI
 import SwiftUI
 import WatchUI
 
-/// The App Store **watch deck** - the two watchOS screenshots, rendered on the
+/// The App Store **watch deck** - the watchOS screenshot, rendered on the
 /// iPhone and cropped out of the capture by `fastlane screenshots`.
 ///
 /// watchOS has no XCUITest and no `snapshot(_:)`, so the watch frames were
 /// hand-captured off a booted watch simulator and re-added after every run (the
-/// `screenshotWatch` flag still supports that path). This renders the same two
-/// real pages - `TankGlancePage` and `WaterLogPage`, via `WatchUI`'s two
-/// store-seeding showcase wrappers - inside a real watch canvas on a phone
-/// screen, which makes them ordinary members of `ScreenshotUITests`: captured on
-/// every device × language pass, cropped to the exact watch pixel size, never
-/// re-added by hand.
+/// `screenshotWatch` flag still supports that path). This renders the real
+/// page - `TankGlancePage`, via `WatchUI`'s store-seeding showcase wrapper -
+/// inside a real watch canvas on a phone screen, which makes it an ordinary
+/// member of `ScreenshotUITests`: captured on every device × language pass,
+/// cropped to the exact watch pixel size, never re-added by hand.
 ///
-/// **Both pages are the real views**, not replicas - the same claim
+/// **The page is the real view**, not a replica - the same claim
 /// `GlanceShowcaseView` makes about the widget and the glance. What is fixture
-/// here is the creature state; what is *drawn* is the two pieces of watchOS
-/// chrome that can't come along for the ride (the status-bar time and the
-/// `TabView` page dots), because neither exists on a phone.
+/// here is the creature state; what is *drawn* is the piece of watchOS chrome
+/// that can't come along for the ride (the status-bar time), because it does
+/// not exist on a phone.
+///
+/// The watch app is a single page, which is why no page dots are drawn.
 ///
 /// ### Geometry - read this before changing `canvas`
 ///
@@ -35,24 +36,14 @@ import WatchUI
 /// arithmetic over those numbers, so a change here silently mis-crops there.
 public struct WatchShowcaseView: View {
 
-    /// Which of the watch app's two pages this frame shows. The raw values are
-    /// the `-uitest-screenshot-watch-page` argument's vocabulary.
+    /// Which of the watch app's pages this frame shows. The raw values are the
+    /// `-uitest-screenshot-watch-page` argument's vocabulary.
+    ///
+    /// One case now - the watch app is the glance alone - kept as an enum so the
+    /// launch argument keeps its vocabulary and a second page has a place to go.
     public enum Page: String, CaseIterable, Sendable {
-        /// The tank glance - creature, rings, "Day N · stage". The deck's lead:
-        /// the creature is what the watch app is *for*, the logging is how.
+        /// The tank glance - creature, steps ring, "Day N · stage".
         case glance
-        /// One-tap water logging - today's count and the Log Water button.
-        case water
-
-        /// Index of this page in the watch app's vertical `TabView`
-        /// (`WaterLogPage` on top, `TankGlancePage` below), which is what the
-        /// drawn page dots have to agree with.
-        var tabIndex: Int {
-            switch self {
-            case .water:  return 0
-            case .glance: return 1
-            }
-        }
     }
 
     /// Held in `@State` so the fixture's `now` (and therefore the day counter) is
@@ -79,7 +70,7 @@ public struct WatchShowcaseView: View {
                 .clipped()
         }
         .ignoresSafeArea()
-        // A watch face is a dark-chrome surface and both pages are authored for
+        // A watch face is a dark-chrome surface and the page is authored for
         // one - the same reason `GlanceShowcaseView` pins its two devices dark.
         // Here it is also load-bearing for the capture: the phone honours the
         // simulator's appearance, and a Light-mode render would put dark text on
@@ -102,7 +93,6 @@ public struct WatchShowcaseView: View {
                 statusBar
                 pageContent
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                pageDots
             }
         }
     }
@@ -111,7 +101,6 @@ public struct WatchShowcaseView: View {
     private var pageContent: some View {
         switch page {
         case .glance: TankGlanceShowcase(snapshot: snapshot)
-        case .water:  WaterLogShowcase(snapshot: snapshot)
         }
     }
 
@@ -166,23 +155,6 @@ public struct WatchShowcaseView: View {
         .accessibilityHidden(true)
     }
 
-    /// The vertical `TabView`'s page indicator. Drawn for the same reason as the
-    /// time: `TabView` pagination doesn't survive being mounted one page at a
-    /// time, and the dots are the only thing on either frame that says the watch
-    /// app has a second screen - which is exactly what a two-frame deck wants a
-    /// viewer to notice.
-    private var pageDots: some View {
-        HStack(spacing: Layout.pageDotSpacing) {
-            ForEach(0..<Page.allCases.count, id: \.self) { index in
-                Circle()
-                    .fill(.white.opacity(index == page.tabIndex ? 1 : 0.3))
-                    .frame(width: Layout.pageDotDiameter, height: Layout.pageDotDiameter)
-            }
-        }
-        .padding(.bottom, Layout.pageDotBottomInset)
-        .accessibilityHidden(true)
-    }
-
     /// Apple's canonical marketing time. Only the hour and minute are rendered,
     /// so the date around them is arbitrary - but it is built from components
     /// rather than a literal so the value can't drift with the calendar.
@@ -199,8 +171,5 @@ public struct WatchShowcaseView: View {
     private enum Layout {
         static let statusBarInset: CGFloat = 18
         static let statusBarTopInset: CGFloat = 8
-        static let pageDotDiameter: CGFloat = 5
-        static let pageDotSpacing: CGFloat = 5
-        static let pageDotBottomInset: CGFloat = 8
     }
 }

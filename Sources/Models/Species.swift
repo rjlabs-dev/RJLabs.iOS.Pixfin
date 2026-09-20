@@ -12,12 +12,12 @@ import Foundation
 /// each have to fake it or break a global enum.
 ///
 /// Each `Species` ships its own ordered list of `GrowthStage`s, ordered
-/// from newborn to mature. The water bar's segment count for a tank is
+/// from newborn to mature. The steps bar's segment count for a tank is
 /// `stageCount - 1` — one segment per stage *transition* — snapshotted into
-/// `Tank.waterSegmentsPerBar` at tank creation, so the bar fills exactly as
+/// `Tank.growthSegmentsPerBar` at tank creation, so the bar fills exactly as
 /// the creature reaches its terminal stage (a 7-stage species → 6-segment
-/// water bar). Different species → different bar density. The total tank
-/// effort (water-log budget) is set by `tankOrdinal` and remains the same
+/// steps bar). Different species → different bar density. The total tank
+/// effort (steps budget) is set by `tankOrdinal` and remains the same
 /// regardless of species; only the *granularity* of feedback varies. A
 /// more-staged species gives the user more frequent stage-advance
 /// celebrations along the way to the same completion.
@@ -30,7 +30,7 @@ public struct Species: Hashable, Codable, Sendable, Identifiable {
 
     /// Ordered list of growth stages from newborn to mature, **at least
     /// one entry**. The last entry is the visible-mature state at tank
-    /// completion. Length is the species's contribution to the water bar's
+    /// completion. Length is the species's contribution to the steps bar's
     /// segment count.
     public let growthStages: [GrowthStage]
 
@@ -52,23 +52,22 @@ public struct Species: Hashable, Codable, Sendable, Identifiable {
         self.symbolPlaceholder = symbolPlaceholder
     }
 
-    /// The number of growth stages this species defines. The water bar's
+    /// The number of growth stages this species defines. The steps bar's
     /// segment count is `stageCount - 1` (one segment per stage transition,
-    /// snapshotted into `Tank.waterSegmentsPerBar` at tank creation). At
-    /// least 1; bundled catalog guarantees ≥ 4 for v1.
+    /// snapshotted into `Tank.growthSegmentsPerBar` at tank creation). At
+    /// least 1; bundled catalog guarantees ≥ 3.
     public var stageCount: Int { growthStages.count }
 
-    /// Returns the growth stage at a given segment index, clamped to the
-    /// species's stage range. Segment 0 → newborn, segment `stageCount - 1`
-    /// (the full water bar) → mature (the terminal stage; tank completion
-    /// fires there). Out-of-range indices clamp rather than crash so a
-    /// snapshot-stored segment from a future build that briefly went beyond
-    /// the range still renders.
-    public func growthStage(forWaterSegment segment: Int) -> GrowthStage {
+    /// Returns the growth stage at a given stage index, clamped to the
+    /// species's stage range. Index 0 → newborn, index `stageCount - 1`
+    /// (a full steps bar) → mature (the terminal stage; tank completion fires
+    /// there). Out-of-range indices clamp rather than crash so an index from a
+    /// future build that briefly went beyond the range still renders.
+    public func growthStage(at index: Int) -> GrowthStage {
         // Empty `growthStages` is a build-time bug, but the placeholder
         // keeps the renderer alive instead of crashing the home tab.
         guard !growthStages.isEmpty else { return .placeholder }
-        let clamped = max(0, min(growthStages.count - 1, segment))
+        let clamped = max(0, min(growthStages.count - 1, index))
         return growthStages[clamped]
     }
 }
@@ -105,7 +104,7 @@ public struct GrowthStage: Hashable, Codable, Sendable, Identifiable {
         self.nameKey = nameKey
     }
 
-    /// Last-resort fallback used by `Species.growthStage(forWaterSegment:)`
+    /// Last-resort fallback used by `Species.growthStage(at:)`
     /// when a malformed bundle ships a species with zero growth stages.
     /// Renders an empty stage so the rest of the tank scene stays readable.
     public static let placeholder = GrowthStage(id: "", nameKey: "")

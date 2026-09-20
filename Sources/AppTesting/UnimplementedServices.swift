@@ -23,10 +23,6 @@ public struct UnimplementedHealthKitService: HealthKitService {
         Issue.record("HealthKitService.requestAuthorization should not be called in this test")
         return false
     }
-    public func isWaterWriteAuthorized() async -> Bool {
-        Issue.record("HealthKitService.isWaterWriteAuthorized should not be called in this test")
-        return false
-    }
     public func stepsReadAccess() async -> StepsReadAccess {
         Issue.record("HealthKitService.stepsReadAccess should not be called in this test")
         return .notReadable
@@ -34,9 +30,6 @@ public struct UnimplementedHealthKitService: HealthKitService {
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
         Issue.record("HealthKitService.cumulativeSteps should not be called in this test")
         return 0
-    }
-    public func writeWater(on date: Date) async throws {
-        Issue.record("HealthKitService.writeWater should not be called in this test")
     }
     public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         Issue.record("HealthKitService.dailySteps should not be called in this test")
@@ -90,7 +83,7 @@ public struct UnimplementedNotificationsService: NotificationsService {
         return false
     }
     public func scheduleReminders(
-        _ reminders: [HydrationReminder],
+        _ reminders: [WaterReminder],
         title: String,
         body: String
     ) async throws {
@@ -122,12 +115,6 @@ public struct UnimplementedHapticsService: HapticsService {
     }
     public func stageAdvanced() async {
         Issue.record("HapticsService.stageAdvanced should not be called in this test")
-    }
-    public func waterLogged() async {
-        Issue.record("HapticsService.waterLogged should not be called in this test")
-    }
-    public func cooldownFinished() async {
-        Issue.record("HapticsService.cooldownFinished should not be called in this test")
     }
 }
 
@@ -238,25 +225,6 @@ public struct UnimplementedJourneyRepository: JourneyRepository {
     }
 }
 
-public struct UnimplementedHydrationRepository: HydrationRepository {
-    public init() {}
-    public func entries(on date: Date) async throws -> [HydrationEntry] {
-        Issue.record("HydrationRepository.entries should not be called in this test")
-        return []
-    }
-    public func add(on date: Date) async throws -> HydrationEntry {
-        Issue.record("HydrationRepository.add should not be called in this test")
-        return HydrationEntry(loggedAt: Date())
-    }
-    public func delete(id: UUID) async throws {
-        Issue.record("HydrationRepository.delete should not be called in this test")
-    }
-    public func dailyCounts(from: Date, to: Date) async throws -> [DayCount] {
-        Issue.record("HydrationRepository.dailyCounts should not be called in this test")
-        return []
-    }
-}
-
 public struct UnimplementedAnalyticsService: AnalyticsService {
     public init() {}
     /// The one that actually fires when a tracked action slips through: `AnalyticsReducer`
@@ -338,10 +306,6 @@ public struct UnimplementedWatchSyncService: WatchSyncService {
     }
     public func requestSprite(key: String) async {
         Issue.record("WatchSyncService.requestSprite should not be called in this test")
-    }
-    public func sendLogWater() async -> WatchLogDelivery {
-        Issue.record("WatchSyncService.sendLogWater should not be called in this test")
-        return .queued
     }
     public func events() -> AsyncStream<WatchSyncEvent> {
         Issue.record("WatchSyncService.events should not be called in this test")

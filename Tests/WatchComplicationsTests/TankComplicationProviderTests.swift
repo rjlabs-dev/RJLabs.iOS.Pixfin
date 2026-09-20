@@ -7,13 +7,13 @@ import Testing
 /// Covers the complication provider's re-projection of the cached snapshot onto
 /// a timeline entry's date, and the day boundary the timeline schedules against.
 ///
-/// `WatchTankSnapshot.dayNumber` and `todayWaterCount` are baked in by the phone
-/// at push time, and the phone pushes on gameplay change - nothing changes at
-/// midnight. So a complication rendering the stored snapshot verbatim showed
-/// yesterday's day counter and yesterday's count until the next water log or
-/// step delivery, which can be most of a day. Each entry recomputes both for its
-/// own date; the per-tank cumulative `tankWaterLogCount` (the bar) rides through
-/// unchanged, because the user is not logging while a future entry renders.
+/// `WatchTankSnapshot.dayNumber` is baked in by the phone at push time, and the
+/// phone pushes on gameplay change - nothing changes at midnight. So a
+/// complication rendering the stored snapshot verbatim showed yesterday's day
+/// counter until the next step delivery, which can be most of a day. Each entry
+/// recomputes it for its own date; the per-tank step count (the bar) rides
+/// through unchanged, because the user's steps do not move while a future entry
+/// renders.
 ///
 /// The provider reads `WatchSnapshotStore` - a file in a shared App Group
 /// container no dependency override can reach, so a test that seeded it would be
@@ -53,14 +53,12 @@ struct TankComplicationProviderTests {
     /// 00:00 UTC on day 4 - the entry the timeline schedules at the boundary.
     private static let afterMidnight = Date(timeIntervalSince1970: 4 * 86_400)
 
-    /// What the phone cached at `beforeMidnight`: day 4 of the tank, three logs
-    /// today, six credited toward the bar.
+    /// What the phone cached at `beforeMidnight`: day 4 of the tank, 20,000
+    /// steps walked into it.
     private static var stored: WatchTankSnapshot {
         WatchTankSnapshot.make(
             tank: tank,
             currentLifetimeSteps: 20_000,
-            tankWaterLogCount: 6,
-            todayWaterCount: 3,
             creaturesRaised: 1,
             daysActive: 4,
             now: beforeMidnight,
@@ -70,12 +68,11 @@ struct TankComplicationProviderTests {
 
     // MARK: - Re-projection
 
-    @Test("past midnight: the day counter advances, today's count resets, the bar carries forward")
-    func dayRollAdvancesDayAndResetsTodayCount() {
+    @Test("past midnight: the day counter advances, the steps bar carries forward")
+    func dayRollAdvancesDay() {
         let stored = Self.stored
         // What the phone baked in, an hour before the roll.
         #expect(stored.dayNumber == 4)
-        #expect(stored.todayWaterCount == 3)
 
         let entry = TankComplicationProvider.entry(
             from: stored,
@@ -85,10 +82,9 @@ struct TankComplicationProviderTests {
 
         #expect(entry.date == Self.afterMidnight)
         #expect(entry.snapshot.dayNumber == 5)
-        #expect(entry.snapshot.todayWaterCount == 0)
         // The bar is per-tank cumulative rather than day-scoped, so it must not
         // reset with the day - that would walk the creature's stage backwards.
-        #expect(entry.snapshot.tankWaterLogCount == 6)
+        #expect(entry.snapshot.tankStepDelta == 20_000)
         // Everything the clock has no bearing on rides through untouched.
         #expect(entry.snapshot.tank == stored.tank)
         #expect(entry.snapshot.currentLifetimeSteps == 20_000)
@@ -96,7 +92,7 @@ struct TankComplicationProviderTests {
         #expect(entry.snapshot.daysActive == 4)
     }
 
-    @Test("an entry on the snapshot's own day leaves both day-scoped readings alone")
+    @Test("an entry on the snapshot's own day leaves the day counter alone")
     func sameDayEntryIsUnchanged() {
         let entry = TankComplicationProvider.entry(
             from: Self.stored,
@@ -104,8 +100,7 @@ struct TankComplicationProviderTests {
             calendar: Self.utc
         )
         #expect(entry.snapshot.dayNumber == 4)
-        #expect(entry.snapshot.todayWaterCount == 3)
-        #expect(entry.snapshot.tankWaterLogCount == 6)
+        #expect(entry.snapshot.tankStepDelta == 20_000)
     }
 
     @Test("a snapshot several days stale lands on the right day, not one day on")
@@ -119,7 +114,6 @@ struct TankComplicationProviderTests {
             calendar: Self.utc
         )
         #expect(entry.snapshot.dayNumber == 7)
-        #expect(entry.snapshot.todayWaterCount == 0)
     }
 
     @Test("no tank: the day counter stays 0 rather than being invented")
@@ -131,7 +125,6 @@ struct TankComplicationProviderTests {
         )
         #expect(entry.snapshot.tank == nil)
         #expect(entry.snapshot.dayNumber == 0)
-        #expect(entry.snapshot.todayWaterCount == 0)
     }
 
     // MARK: - The scheduled boundary

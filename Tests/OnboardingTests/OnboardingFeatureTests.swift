@@ -96,8 +96,8 @@ struct OnboardingFeatureTests {
             OnboardingFeature()
         } withDependencies: {
             // Sheet completes (result) AND steps are readable (cumulativeSteps>0)
-            // → healthKitConnected = true. Water-write stays false in the stub,
-            // proving it's no longer the connection signal.
+            // → healthKitConnected = true. Readable steps are the connection
+            // signal, not the request's own return value.
             $0.healthKitService = StubHealthKitService(result: .success(true), cumulativeStepsValue: 5_000)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -1144,9 +1144,7 @@ private struct StubHealthKitService: HealthKitService {
         }
     }
     func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus { requestStatus }
-    func isWaterWriteAuthorized() async -> Bool { false }
     func cumulativeSteps(since startDate: Date) async throws -> Int { cumulativeStepsValue }
-    func writeWater(on date: Date) async throws {}
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
@@ -1167,7 +1165,7 @@ private struct StubNotificationsService: NotificationsService {
     func isAuthorized() async -> Bool { status == .authorized }
     func authorizationStatus() async -> NotificationAuthorization { status }
     func scheduleReminders(
-        _ reminders: [HydrationReminder],
+        _ reminders: [WaterReminder],
         title: String,
         body: String
     ) async throws {}

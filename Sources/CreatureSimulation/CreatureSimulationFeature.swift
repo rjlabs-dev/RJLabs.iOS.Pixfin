@@ -13,7 +13,7 @@ import Models
 ///
 /// Per-frame transforms (sine/cos position math, per-tick rotation) live in
 /// the `TankScene` SKScene subclass; this reducer owns *targets only*. Targets
-/// recompute when `Tank` updates its inputs via `mutating reduce(tank:waterSegment:
+/// recompute when `Tank` updates its inputs via `mutating reduce(tank:growthSegment:
 /// stepsSegment:journey:reduceMotion:)` — Tank's core reducer pushes after every
 /// action so the scene always renders the latest derived values.
 ///
@@ -41,14 +41,18 @@ public struct CreatureSimulationFeature {
         // MARK: Inputs (set by Tank via `reduce(...)`)
 
         public var currentTank: Tank?
-        public var waterSegment: Int
+        /// Growth segments walked - the steps bar's segments, one per stage
+        /// transition. The raw stage the creature has earned, before the floor.
+        public var growthSegment: Int
+        /// Journey segments walked - the resolution the scene's keyframes and
+        /// the creature's position advance at.
         public var stepsSegment: Int
         public var journey: Journey?
         public var reduceMotion: Bool
 
         /// Vertical offset (points, up-positive) applied to the creature's
         /// resting/swim center so it sits centered in the visible water band
-        /// between the top row and the progress card - not at the full-bleed
+        /// between the top row and the bottom chrome - not at the full-bleed
         /// scene's center.
         ///
         /// **Derived, never pushed**: `sceneMidY - bandCenterY`, and 0 while
@@ -71,14 +75,15 @@ public struct CreatureSimulationFeature {
         public var sceneMidY: CGFloat
 
         /// Global midY of the water band the creature should rest in - between the
-        /// bottom of the tank's top row and the top of the water FAB. `nil` on the
+        /// bottom of the tank's top row and the top of the bottom chrome (the morph
+        /// button where it is shown, else the steps bar's panel). `nil` on the
         /// completed screen, which wants the creature at scene centre.
         ///
-        /// The FAB's row bounds the band rather than floating inside it: the
-        /// creature is drawn at the band's centre at full size, so a band measured
-        /// down to the progress card instead (which is what shipped first) centres
-        /// it low enough to overlap the two 56pt buttons on that row - the one
-        /// collision this offset exists to prevent.
+        /// The morph button's row bounds the band rather than floating inside it:
+        /// the creature is drawn at the band's centre at full size, so a band
+        /// measured down to the bar instead centres it low enough to overlap the
+        /// 56pt button on that row - the one collision this offset exists to
+        /// prevent.
         public var bandCenterY: CGFloat?
 
         // MARK: Derived targets (recomputed in `recomputeTargets()`)
@@ -86,11 +91,6 @@ public struct CreatureSimulationFeature {
         /// Steps progress on `[0, 1]`. Drives keyframe interpolation + swim
         /// parameter interpolation.
         public var stepsFraction: Double
-
-        /// Water progress on `[0, 1]`. Provided for parity with steps; the
-        /// scene does not read it for sizing — the creature renders at a
-        /// fixed size for every stage (no size growth by design).
-        public var waterFraction: Double
 
         /// Discrete growth-stage index, clamped to `[0, species.stageCount-1]`.
         /// Identifies which named growth stage the creature has reached
@@ -145,9 +145,8 @@ public struct CreatureSimulationFeature {
         /// set, but its countdown has not started because the scene was not on
         /// screen when it was raised.
         ///
-        /// Water can be logged from the watch while the phone is in a pocket,
-        /// and a HealthKit step delivery can land the final segment with the app
-        /// backgrounded or not even running. Both raise a real stage advance.
+        /// A HealthKit step delivery can cross a stage with the app backgrounded
+        /// or not even running, and that is a real stage advance.
         /// Left to a plain timer, the whole window would elapse against a screen
         /// nobody is looking at, and the transformation would be gone before the
         /// user next opened the app - the creature would simply have changed,
@@ -167,7 +166,7 @@ public struct CreatureSimulationFeature {
 
         public init() {
             self.currentTank = nil
-            self.waterSegment = 0
+            self.growthSegment = 0
             self.stepsSegment = 0
             self.journey = nil
             self.reduceMotion = false
@@ -175,7 +174,6 @@ public struct CreatureSimulationFeature {
             self.sceneMidY = 0
             self.bandCenterY = nil
             self.stepsFraction = 0
-            self.waterFraction = 0
             self.stageIndex = 0
             self.activeKeyframe = nil
             self.motionArchetype = .fish
@@ -240,13 +238,13 @@ public struct CreatureSimulationFeature {
         /// worrying about over-pushing.
         public mutating func reduce(
             tank: Tank?,
-            waterSegment: Int,
+            growthSegment: Int,
             stepsSegment: Int,
             journey: Journey?,
             reduceMotion: Bool
         ) {
             self.currentTank = tank
-            self.waterSegment = waterSegment
+            self.growthSegment = growthSegment
             self.stepsSegment = stepsSegment
             self.journey = journey
             self.reduceMotion = reduceMotion
@@ -254,17 +252,17 @@ public struct CreatureSimulationFeature {
         }
 
         mutating func recomputeTargets() {
-            let waterTotal = max(1, currentTank?.waterSegmentsPerBar ?? 1)
             let stepsTotal = max(1, currentTank?.stepsSegmentsPerBar ?? 1)
 
-            self.waterFraction = max(0, min(1, Double(waterSegment) / Double(waterTotal)))
             self.stepsFraction = max(0, min(1, Double(stepsSegment) / Double(stepsTotal)))
 
             // Floored by the stage the tank has reached, which is why the scene reads
-            // `stageIndex` for the sprite rather than `waterSegment`: the two are the same
-            // going up and differ after a deletion, where the bar recedes and the creature
-            // must not.
-            self.stageIndex = currentTank?.displayedStageIndex(forWaterSegment: waterSegment) ?? 0
+            // `stageIndex` for the sprite rather than `growthSegment`: the two are the same
+            // once the steps have caught up, and differ while a tank holds a stage its
+            // steps have not reached (one that grew while water drove its stages, or a
+            // re-anchored step observer that has not delivered yet), where the creature
+            // must not shrink.
+            self.stageIndex = currentTank?.displayedStageIndex(forGrowthSegment: growthSegment) ?? 0
 
             self.activeKeyframe = journey?.keyframe(atProgress: stepsFraction)
 
@@ -323,7 +321,7 @@ public struct CreatureSimulationFeature {
         case reactionFinished
 
         /// Forwarded by the parent from `ProgressionFeature`'s authoritative
-        /// `creatureAdvanced` delegate when a water-bar segment crossing
+        /// `creatureAdvanced` delegate when a steps-bar segment crossing
         /// advances the creature one growth stage. Starts the stage-transition
         /// flourish. `stage` / `index` come straight from the progression
         /// payload (Models types — no cross-feature dependency).
@@ -343,14 +341,14 @@ public struct CreatureSimulationFeature {
         /// something, so the common case costs no action at all.
         case stageTransitionResumed
 
-        /// Forwarded by the parent when the tank completes (both bars at
-        /// their terminal segment). Replays the stage-transition glow +
-        /// bubble flourish at the creature's terminal stage. Needed for the
-        /// steps-bar-lands-second case (creature already mature, no fresh
-        /// stage advance fires at the completion instant); the
-        /// water-bar-lands-second case already played the final stage
-        /// transition, and the `activeStageTransition == nil` guard means
-        /// completion never double-fires the flourish.
+        /// Forwarded by the parent when the tank completes (the steps bar at
+        /// its terminal segment). Replays the stage-transition glow + bubble
+        /// flourish at the creature's terminal stage. The delivery that
+        /// completes a tank usually also advanced it to that stage, which
+        /// already started the transition, and the `activeStageTransition ==
+        /// nil` guard means completion never double-fires the flourish; this
+        /// covers a creature already held at its terminal stage by the floor
+        /// and a completion reconciled at launch.
         case completionBloom
 
         /// Internal — fired on a repeating cadence while the tank is
@@ -365,7 +363,7 @@ public struct CreatureSimulationFeature {
         case sceneMidYChanged(CGFloat)
 
         /// Pushed by the Tank view when the on-screen water band (the gap between
-        /// the bottom of the top row and the top of the progress card) changes, so
+        /// the bottom of the top row and the top of the bottom chrome) changes, so
         /// the creature rests centred in it rather than at the full-bleed scene's
         /// centre. Global midY of that band; `nil` means "sit at scene centre",
         /// which is what the completed screen wants.
@@ -397,9 +395,9 @@ public struct CreatureSimulationFeature {
     /// the scene is actually on screen to play the transformation.
     ///
     /// The window exists to be watched, so spending it against a screen nobody
-    /// is looking at throws the transformation away. A watch-logged glass of
-    /// water or a HealthKit step delivery can raise a real stage advance with
-    /// the app backgrounded, and the clock keeps running through that; by the
+    /// is looking at throws the transformation away. A HealthKit step delivery
+    /// can raise a real stage advance with the app backgrounded, and the clock
+    /// keeps running through that; by the
     /// time the user next opened the tank the flag would be long cleared and the
     /// creature would simply have changed, with no glow, no bubbles and no
     /// cross-fade. When that happens the advance is parked instead, and
@@ -475,7 +473,7 @@ public struct CreatureSimulationFeature {
             case let .stageAdvanced(stage, index):
                 // Drop a new advance while one is already animating. The
                 // scene swaps to the correct terminal texture from
-                // `waterSegment` regardless, so a multi-segment jump still
+                // `stageIndex` regardless, so a multi-segment jump still
                 // reads as one clean transformation rather than restarting
                 // mid-flight (mirrors the tap-reaction drop-while-active
                 // rule).
@@ -506,14 +504,14 @@ public struct CreatureSimulationFeature {
 
                 // One-shot bloom: reuse the stage-transition vocabulary at
                 // the terminal stage. Skipped if a transition is already in
-                // flight (the water bar landed its final segment second, so
-                // the mature cross-fade is still playing — that path already
-                // blooms). Otherwise (steps bar landed second; creature
-                // already mature) cross-fading to the already-current
-                // terminal sprite reads as a glow/bubble pulse.
+                // flight (the completing delivery advanced the creature to its
+                // terminal stage, so the mature cross-fade is still playing —
+                // that path already blooms). Otherwise (the creature was
+                // already mature) cross-fading to the already-current terminal
+                // sprite reads as a glow/bubble pulse.
                 if state.activeStageTransition == nil {
                     let terminalIndex = max(0, species.stageCount - 1)
-                    let stage = species.growthStage(forWaterSegment: terminalIndex)
+                    let stage = species.growthStage(at: terminalIndex)
                     state.activeStageTransition = StageTransition(
                         stage: stage,
                         index: terminalIndex
@@ -523,8 +521,8 @@ public struct CreatureSimulationFeature {
 
                 // Sustained periodic "joyful beat" so the creature keeps
                 // celebrating, not just at the completion instant. Started
-                // independently of the bloom guard above (the water-bar-
-                // second case still needs the beat). Suppressed under Reduce
+                // independently of the bloom guard above (a completion that
+                // skipped the bloom still needs the beat). Suppressed under Reduce
                 // Motion — the added reactions are motion the other
                 // completion cues don't need. `cancelInFlight` keeps a single
                 // loop across re-appearances; it self-cancels via
@@ -627,7 +625,7 @@ public struct CreatureSimulationFeature {
                 .tankId: .string(state.currentTank?.id.uuidString ?? ""),
                 .speciesId: .string(species?.id ?? ""),
                 .creatureStage: .string(
-                    species?.growthStage(forWaterSegment: state.stageIndex).id ?? ""
+                    species?.growthStage(at: state.stageIndex).id ?? ""
                 ),
                 .creatureStageIndex: .int(state.stageIndex),
             ]

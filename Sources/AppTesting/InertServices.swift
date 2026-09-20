@@ -20,17 +20,11 @@ public struct InertHealthKitService: HealthKitService {
     public func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus {
         await withCheckedContinuation { (_: CheckedContinuation<HealthAuthorizationRequestStatus, Never>) in }
     }
-    public func isWaterWriteAuthorized() async -> Bool {
-        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
-    }
     public func stepsReadAccess() async -> StepsReadAccess {
         await withCheckedContinuation { (_: CheckedContinuation<StepsReadAccess, Never>) in }
     }
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
         try await withCheckedThrowingContinuation { (_: CheckedContinuation<Int, Error>) in }
-    }
-    public func writeWater(on date: Date) async throws {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
     }
     public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         try await withCheckedThrowingContinuation { (_: CheckedContinuation<[DayCount], Error>) in }
@@ -74,7 +68,7 @@ public struct InertNotificationsService: NotificationsService {
         await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
     }
     public func scheduleReminders(
-        _ reminders: [HydrationReminder],
+        _ reminders: [WaterReminder],
         title: String,
         body: String
     ) async throws {
@@ -105,12 +99,6 @@ public struct InertHapticsService: HapticsService {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
     public func stageAdvanced() async {
-        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
-    }
-    public func waterLogged() async {
-        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
-    }
-    public func cooldownFinished() async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
 }
@@ -147,22 +135,6 @@ public struct InertSubscriptionService: SubscriptionService {
     }
     public func products() async throws -> [SubscriptionProductInfo] {
         try await withCheckedThrowingContinuation { (_: CheckedContinuation<[SubscriptionProductInfo], Error>) in }
-    }
-}
-
-public struct InertHydrationRepository: HydrationRepository {
-    public init() {}
-    public func entries(on date: Date) async throws -> [HydrationEntry] {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<[HydrationEntry], Error>) in }
-    }
-    public func add(on date: Date) async throws -> HydrationEntry {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<HydrationEntry, Error>) in }
-    }
-    public func delete(id: UUID) async throws {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
-    }
-    public func dailyCounts(from: Date, to: Date) async throws -> [DayCount] {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<[DayCount], Error>) in }
     }
 }
 
@@ -242,9 +214,6 @@ public struct InertWatchSyncService: WatchSyncService {
     }
     public func requestSprite(key: String) async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
-    }
-    public func sendLogWater() async -> WatchLogDelivery {
-        await withCheckedContinuation { (_: CheckedContinuation<WatchLogDelivery, Never>) in }
     }
     // Never-finishing stream: a consuming `for await` suspends forever, so no
     // inbound event can mutate state mid-render.

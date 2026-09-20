@@ -59,18 +59,17 @@ public struct Journey: Identifiable, Hashable, Codable, Sendable {
     /// a different count, so the renderer never crashes on bad data.
     public let keyframes: [Keyframe]
 
-    /// Number of segments the **steps bar** renders for tanks created on
-    /// this journey. Default `5` matches the original v1 bar density;
-    /// future complex journeys can declare more (a 10-segment "Titanic
-    /// descent" with finer scenery beats) or fewer. Snapshotted into
-    /// `Tank.stepsSegmentsPerBar` at tank creation, immutable for the
-    /// tank's life.
+    /// Number of segments the journey's scenery advances in as the user
+    /// walks. Default `5` matches the original v1 density; future complex
+    /// journeys can declare more (a 10-segment "Titanic descent" with finer
+    /// scenery beats) or fewer. Snapshotted into `Tank.stepsSegmentsPerBar`
+    /// at tank creation, immutable for the tank's life.
     ///
-    /// Tank completion fires when `stepsSegment == segmentsPerBar` (and
-    /// the water bar is also at its terminal segment). Total step budget
-    /// for the tank still comes from `tankOrdinal` — this field controls
-    /// the *granularity* of the bar (more segments = more frequent visual
-    /// ticks toward the same total), not the cumulative effort required.
+    /// It no longer sets the steps bar's segment count - that is the
+    /// creature's growth-stage transitions (`Tank.growthSegmentsPerBar`) - so
+    /// it governs the *granularity* of the scene's progression, not the
+    /// bar's and not the cumulative effort, which still comes from
+    /// `tankOrdinal`.
     public let segmentsPerBar: Int
 
     /// Premium gating for the journey. Independent of theme premium-ness:

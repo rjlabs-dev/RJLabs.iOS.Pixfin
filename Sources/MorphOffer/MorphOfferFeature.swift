@@ -131,9 +131,8 @@ public struct MorphOfferFeature {
 
         /// The paywall, presented **over** this sheet rather than in place of it.
         ///
-        /// Owned here for the same reason `WaterLogFeature` owns the reminders
-        /// sheet: each layer is a self-contained leaf, so stacking them is the
-        /// natural shape. It also keeps the morph in view behind the paywall -
+        /// Owned here because each layer is a self-contained leaf, so stacking
+        /// them is the natural shape. It also keeps the morph in view behind the paywall -
         /// the creature being sold is the reason to subscribe, and dismissing it
         /// to make the pitch threw that away.
         @Presents var paywall: PaywallFeature.State?
@@ -331,7 +330,7 @@ public struct MorphOfferFeature {
         /// the denominator the whole `morph_entry_point` comparison divides by - so
         /// re-emitting it would count one open as two for exactly the people who stopped to
         /// look at the paywall, biasing the measured conversion rate in step with the
-        /// outcome. `WaterLogFeature` takes the same shape for the same reason.
+        /// outcome.
         case screenReappeared
         // `Error`, not `any Error`: the explicit-existential spelling blocks
         // CasePaths from inferring `\.productResponse.success`, which is how
@@ -356,10 +355,7 @@ public struct MorphOfferFeature {
         /// code" against the whole test target with nothing under it. That took
         /// five assertions out of `MorphOfferFeatureTests` before it was traced
         /// here. A concrete success type makes the case path resolve normally.
-        ///
-        /// Same reason `WaterLogFeature.deleteComplete` is `Result<UUID, Error>`
-        /// and returns the id it deleted. Keep every `Result` in an `Action`
-        /// concrete on both sides.
+        /// Keep every `Result` in an `Action` concrete on both sides.
         case purchaseResponse(Result<String, Error>)
         case keepCanonicalTapped
         case subscribeTapped

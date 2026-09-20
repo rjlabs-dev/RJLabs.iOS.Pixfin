@@ -1,5 +1,5 @@
 //
-//  HydrationReminder.swift
+//  WaterReminder.swift
 //  Pixfin
 //
 //  Created by Rokas on 30/04/2026.
@@ -7,7 +7,12 @@
 
 import Foundation
 
-public struct HydrationReminder: Identifiable, Hashable, Codable, Sendable {
+/// One time of day the user has asked to be nudged to drink.
+///
+/// Persisted as a plain array by `WaterRemindersFeature`; the stored JSON is
+/// this type's property names, so the type may be renamed but its properties
+/// may not.
+public struct WaterReminder: Identifiable, Hashable, Codable, Sendable {
 
     public let id: UUID
     public var hour: Int

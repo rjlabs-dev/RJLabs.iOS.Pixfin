@@ -20,17 +20,16 @@ struct CreatureSimulationFeatureTests {
         var state = CreatureSimulationFeature.State()
         state.reduce(
             tank: nil,
-            waterSegment: 0,
+            growthSegment: 0,
             stepsSegment: 0,
             journey: nil,
             reduceMotion: false
         )
         #expect(state.currentTank == nil)
-        #expect(state.waterSegment == 0)
+        #expect(state.growthSegment == 0)
         #expect(state.stepsSegment == 0)
         #expect(state.journey == nil)
         #expect(state.reduceMotion == false)
-        #expect(state.waterFraction == 0)
         #expect(state.stepsFraction == 0)
         #expect(state.stageIndex == 0)
         #expect(state.activeKeyframe == nil)
@@ -50,20 +49,21 @@ struct CreatureSimulationFeatureTests {
         let journey = Self.freshwaterDrift
         state.reduce(
             tank: tank,
-            waterSegment: 2,
+            growthSegment: 2,
             stepsSegment: 3,
             journey: journey,
             reduceMotion: false
         )
         #expect(state.currentTank == tank)
-        #expect(state.waterSegment == 2)
+        #expect(state.growthSegment == 2)
         #expect(state.stepsSegment == 3)
         #expect(state.journey == journey)
         #expect(state.reduceMotion == false)
-        // 2 / 4 = 0.5 water (5-stage goldfish → 4 segments), 3 / 5 = 0.6 steps
-        #expect(state.waterFraction == 0.5)
+        // The two bars divide the same walk differently: the goldfish's 5 stages
+        // give 4 growth segments, the journey 5 scenery ones. Only the journey's
+        // fraction is kept as state - the growth one is consumed as a stage index.
         #expect(state.stepsFraction == 0.6)
-        // Goldfish has 5 stages; waterSegment 2 → stage index 2.
+        // Goldfish has 5 stages; growthSegment 2 → stage index 2.
         #expect(state.stageIndex == 2)
         // Active keyframe is the journey's segment at fraction 0.6.
         #expect(state.activeKeyframe == journey.keyframe(atProgress: 0.6))
@@ -77,21 +77,20 @@ struct CreatureSimulationFeatureTests {
         ))
     }
 
-    @Test("reduce(...) clamps stageIndex to species range when waterSegment overshoots")
+    @Test("reduce(...) clamps stageIndex to species range when growthSegment overshoots")
     func reduceClampsStageIndex() {
         var state = CreatureSimulationFeature.State()
         let tank = Self.activeTank(species: Self.goldfish)
-        // Pass waterSegment 100 — way beyond the 5-stage goldfish range.
+        // Pass growthSegment 100 — way beyond the 5-stage goldfish range.
         state.reduce(
             tank: tank,
-            waterSegment: 100,
+            growthSegment: 100,
             stepsSegment: 0,
             journey: Self.freshwaterDrift,
             reduceMotion: false
         )
-        // Clamp to stageCount - 1 = 4. Water fraction also clamps to 1.0.
+        // Clamp to stageCount - 1 = 4.
         #expect(state.stageIndex == 4)
-        #expect(state.waterFraction == 1.0)
     }
 
     @Test("swim params are a constant calm idle — independent of steps progress and reduce-motion")
@@ -100,21 +99,21 @@ struct CreatureSimulationFeatureTests {
         var early = CreatureSimulationFeature.State()
         early.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 0, stepsSegment: 0,
+            growthSegment: 0, stepsSegment: 0,
             journey: Self.freshwaterDrift, reduceMotion: false
         )
         // Late steps, motion on.
         var late = CreatureSimulationFeature.State()
         late.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 0, stepsSegment: 4,
+            growthSegment: 0, stepsSegment: 4,
             journey: Self.freshwaterDrift, reduceMotion: false
         )
         // Late steps, reduce-motion on.
         var reduced = CreatureSimulationFeature.State()
         reduced.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 0, stepsSegment: 4,
+            growthSegment: 0, stepsSegment: 4,
             journey: Self.freshwaterDrift, reduceMotion: true
         )
 
@@ -135,7 +134,7 @@ struct CreatureSimulationFeatureTests {
         var state = CreatureSimulationFeature.State()
         state.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 0, stepsSegment: 0,
+            growthSegment: 0, stepsSegment: 0,
             journey: Self.freshwaterDrift, reduceMotion: false
         )
         #expect(state.motionArchetype == .fish)
@@ -144,7 +143,7 @@ struct CreatureSimulationFeatureTests {
         state = CreatureSimulationFeature.State()
         state.reduce(
             tank: Self.activeTank(species: Self.octopus),
-            waterSegment: 0, stepsSegment: 0,
+            growthSegment: 0, stepsSegment: 0,
             journey: Self.freshwaterDrift, reduceMotion: false
         )
         #expect(state.motionArchetype == .octopus)
@@ -153,7 +152,7 @@ struct CreatureSimulationFeatureTests {
         state = CreatureSimulationFeature.State()
         state.reduce(
             tank: Self.activeTank(species: Self.jellyfish),
-            waterSegment: 0, stepsSegment: 0,
+            growthSegment: 0, stepsSegment: 0,
             journey: Self.freshwaterDrift, reduceMotion: false
         )
         #expect(state.motionArchetype == .jellyfish)
@@ -162,7 +161,7 @@ struct CreatureSimulationFeatureTests {
         state = CreatureSimulationFeature.State()
         state.reduce(
             tank: Self.activeTank(species: Self.seahorse),
-            waterSegment: 0, stepsSegment: 0,
+            growthSegment: 0, stepsSegment: 0,
             journey: Self.freshwaterDrift, reduceMotion: false
         )
         #expect(state.motionArchetype == .seahorse)
@@ -171,7 +170,7 @@ struct CreatureSimulationFeatureTests {
         state = CreatureSimulationFeature.State()
         state.reduce(
             tank: Self.activeTank(species: Self.giantSquid),
-            waterSegment: 0, stepsSegment: 0,
+            growthSegment: 0, stepsSegment: 0,
             journey: Self.freshwaterDrift, reduceMotion: false
         )
         #expect(state.motionArchetype == .squid)
@@ -186,7 +185,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 0,
+            growthSegment: 0,
             stepsSegment: 0,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -237,7 +236,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 0,
+            growthSegment: 0,
             stepsSegment: 0,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -286,7 +285,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 0,
+            growthSegment: 0,
             stepsSegment: 0,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -326,7 +325,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 0,
+            growthSegment: 0,
             stepsSegment: 0,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -364,7 +363,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 1,
+            growthSegment: 1,
             stepsSegment: 0,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -402,7 +401,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 1,
+            growthSegment: 1,
             stepsSegment: 0,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -437,7 +436,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 2,
+            growthSegment: 2,
             stepsSegment: 0,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -467,7 +466,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 4,
+            growthSegment: 4,
             stepsSegment: 5,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -496,13 +495,13 @@ struct CreatureSimulationFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("completionBloom while a transition is already active is a guarded no-op (water-bar-second case)")
+    @Test("completionBloom while a transition is already active is a guarded no-op (the final segment is both events at once)")
     func completionBloomNoOpWhileTransitioning() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 4,
+            growthSegment: 4,
             stepsSegment: 5,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -547,7 +546,7 @@ struct CreatureSimulationFeatureTests {
         var celebrating = CreatureSimulationFeature.State()
         celebrating.reduce(
             tank: Self.completedTank(species: Self.goldfish),
-            waterSegment: 4,
+            growthSegment: 4,
             stepsSegment: 5,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -557,7 +556,7 @@ struct CreatureSimulationFeatureTests {
         var reduceMotion = CreatureSimulationFeature.State()
         reduceMotion.reduce(
             tank: Self.completedTank(species: Self.goldfish),
-            waterSegment: 4,
+            growthSegment: 4,
             stepsSegment: 5,
             journey: Self.freshwaterDrift,
             reduceMotion: true
@@ -570,7 +569,7 @@ struct CreatureSimulationFeatureTests {
         var active = CreatureSimulationFeature.State()
         active.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 0,
+            growthSegment: 0,
             stepsSegment: 0,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -590,7 +589,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.completedTank(species: Self.goldfish),
-            waterSegment: 4,
+            growthSegment: 4,
             stepsSegment: 5,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -626,7 +625,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 0,
+            growthSegment: 0,
             stepsSegment: 0,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -653,7 +652,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.completedTank(species: Self.goldfish),
-            waterSegment: 4,
+            growthSegment: 4,
             stepsSegment: 5,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -680,7 +679,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: 1,
+            growthSegment: 1,
             stepsSegment: 0,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -722,7 +721,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: tank,
-            waterSegment: 0, stepsSegment: 0,
+            growthSegment: 0, stepsSegment: 0,
             journey: Self.freshwaterDrift, reduceMotion: false
         )
         let store = TestStore(initialState: initial) {
@@ -733,7 +732,7 @@ struct CreatureSimulationFeatureTests {
         }
 
         await store.send(.creatureLongPressed) {
-            // Test setup runs `reduce(waterSegment: 0)`, so `state.stageIndex`
+            // Test setup runs `reduce(growthSegment: 0)`, so `state.stageIndex`
             // is 0 at the moment of presentation — the reducer passes that
             // through to the sheet so the hero sprite matches the scene.
             $0.creatureDetail = CreatureDetailFeature.State(tank: tank, stageIndex: 0)
@@ -793,7 +792,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: tank,
-            waterSegment: 2, stepsSegment: 0,
+            growthSegment: 2, stepsSegment: 0,
             journey: Self.freshwaterDrift, reduceMotion: false
         )
         let store = TestStore(initialState: initial) {
@@ -860,7 +859,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: tank,
-            waterSegment: 0, stepsSegment: 0,
+            growthSegment: 0, stepsSegment: 0,
             journey: Self.freshwaterDrift, reduceMotion: false
         )
         initial.creatureDetail = CreatureDetailFeature.State(tank: tank, stageIndex: 0)
@@ -956,11 +955,11 @@ struct CreatureSimulationFeatureTests {
 
     /// State with a tank mounted and the scene off screen - the phone in a
     /// pocket, or the user on another tab.
-    private func offScreenState(waterSegment: Int = 1) -> CreatureSimulationFeature.State {
+    private func offScreenState(growthSegment: Int = 1) -> CreatureSimulationFeature.State {
         var state = CreatureSimulationFeature.State()
         state.reduce(
             tank: Self.activeTank(species: Self.goldfish),
-            waterSegment: waterSegment,
+            growthSegment: growthSegment,
             stepsSegment: 0,
             journey: Self.freshwaterDrift,
             reduceMotion: false
@@ -1090,7 +1089,7 @@ struct CreatureSimulationFeatureTests {
         var initial = CreatureSimulationFeature.State()
         initial.reduce(
             tank: Self.completedTank(species: Self.goldfish),
-            waterSegment: Self.goldfish.stageCount - 1,
+            growthSegment: Self.goldfish.stageCount - 1,
             stepsSegment: 5,
             journey: Self.freshwaterDrift,
             reduceMotion: true          // suppresses the celebration-beat loop
@@ -1219,7 +1218,7 @@ extension CreatureSimulationFeatureTests {
             companionSpecies: species,
             journeyID: "freshwater-drift",
             // n stages → n-1 water segments (mirrors TankFeature.beginNewTank).
-            waterSegmentsPerBar: max(1, species.stageCount - 1),
+            growthSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: 5,
             companionName: "Goldie",
             decorPlacements: [],

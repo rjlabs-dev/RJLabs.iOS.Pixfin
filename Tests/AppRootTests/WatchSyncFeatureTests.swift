@@ -21,21 +21,20 @@ struct WatchSyncFeatureTests {
     /// A store whose shared gameplay slices are seeded **explicitly**, including
     /// to `nil`.
     ///
-    /// `WatchSyncFeature.State` binds `currentTank` and `hydrationLog` from
-    /// file-backed `@Shared` keys, which live in one container for the whole
-    /// test bundle. Constructing the state without setting them makes a case
-    /// depend on whatever a previous test - or a previous run - happened to
-    /// leave there, and here that is not academic: whether a tank exists decides
-    /// whether `distribute` transfers a creature sprite at all.
+    /// `WatchSyncFeature.State` binds `currentTank` from a file-backed `@Shared`
+    /// key, which lives in one container for the whole test bundle.
+    /// Constructing the state without setting it makes a case depend on whatever
+    /// a previous test - or a previous run - happened to leave there, and here
+    /// that is not academic: whether a tank exists decides whether `distribute`
+    /// transfers a creature sprite at all.
     private static func makeStore(
         currentTank: Tank? = nil,
-        hydrationLog: [HydrationEntry] = [],
+        steps: Int = 0,
         now: Date = Date(timeIntervalSince1970: 1000),
         sync: RecordingWatchSyncService
     ) -> TestStoreOf<WatchSyncFeature> {
-        let state = WatchSyncFeature.State(currentLifetimeSteps: Shared(value: 0))
+        let state = WatchSyncFeature.State(currentLifetimeSteps: Shared(value: steps))
         state.$currentTank.withLock { $0 = currentTank }
-        state.$hydrationLog.withLock { $0 = hydrationLog }
         return TestStore(initialState: state) {
             WatchSyncFeature()
         } withDependencies: {
@@ -46,11 +45,11 @@ struct WatchSyncFeatureTests {
 
     private static let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
 
-    /// A goldfish tank with no water logged, so the creature sits at stage 0 and
-    /// the sprite the watch needs is `goldfish-hatchling`. Goldfish is one of the
-    /// species whose art has shipped, which matters: `pushSpriteIfChanged`
-    /// resolves the asset before transferring, so a species with no sprite would
-    /// silently send nothing.
+    /// A goldfish tank with no steps walked into it, so the creature sits at
+    /// stage 0 and the sprite the watch needs is `goldfish-hatchling`. Goldfish
+    /// is one of the species whose art has shipped, which matters:
+    /// `pushSpriteIfChanged` resolves the asset before transferring, so a
+    /// species with no sprite would silently send nothing.
     private static let activeTank = Tank(
         id: UUID(uuidString: "DDDD0000-0000-0000-0000-000000000001")!,
         startedAt: Date(timeIntervalSince1970: 0),
@@ -58,25 +57,8 @@ struct WatchSyncFeatureTests {
         tankOrdinal: 1,
         companionSpecies: goldfish,
         journeyID: "freshwater-drift",
-        waterSegmentsPerBar: 4,
+        growthSegmentsPerBar: 4,
         stepsSegmentsPerBar: 5,
-        companionName: "Goldie",
-        completedAt: nil
-    )
-
-    /// The same tank with the shipped daily water cap on it, for the credited /
-    /// raw split below. Same id and species, so the sprite transfer behaves
-    /// identically.
-    private static let cappedTank = Tank(
-        id: activeTank.id,
-        startedAt: activeTank.startedAt,
-        tankStartStepsSnapshot: 0,
-        tankOrdinal: 1,
-        companionSpecies: goldfish,
-        journeyID: "freshwater-drift",
-        waterSegmentsPerBar: 4,
-        stepsSegmentsPerBar: 5,
-        dailyWaterLogCap: 4,
         companionName: "Goldie",
         completedAt: nil
     )
@@ -115,20 +97,17 @@ struct WatchSyncFeatureTests {
     }
 
     /// The wrist's ring, the widget's bar and both surfaces' growth stage all
-    /// resolve from `tankWaterLogCount`, so it has to be the credited count the
-    /// phone's own bar renders. Pushing the raw one would leave the three
-    /// surfaces disagreeing about how grown the creature is.
-    @Test("the pushed snapshot carries the credited water count, not the raw one")
-    func snapshotCarriesCreditedWaterCount() async {
+    /// resolve from the tank's step delta, so the pushed snapshot has to carry
+    /// the same lifetime count the phone's own bar renders from. Pushing a stale
+    /// one would leave the three surfaces disagreeing about how grown the
+    /// creature is.
+    @Test("the pushed snapshot carries the lifetime step count the bar renders from")
+    func snapshotCarriesLifetimeSteps() async {
         let now = Date(timeIntervalSince1970: 1000)
         let sync = RecordingWatchSyncService()
-        // Twelve logs inside the tank's first hour: one day, so four count.
-        let log = (0..<12).map { i in
-            HydrationEntry(loggedAt: Self.activeTank.startedAt.addingTimeInterval(TimeInterval(i * 60)))
-        }
         let store = Self.makeStore(
-            currentTank: Self.cappedTank,
-            hydrationLog: log,
+            currentTank: Self.activeTank,
+            steps: 12_000,
             now: now,
             sync: sync
         )
@@ -136,32 +115,11 @@ struct WatchSyncFeatureTests {
         await store.send(.watchEvent(.reachabilityChanged(isReachable: true)))
         await store.finish()
 
-        #expect(Self.snapshotPushes(sync).first?.tankWaterLogCount == 4)
-        // Today's readout stays uncapped - it reports what the user logged, and
-        // the wrist's optimistic bump on a tap is correct against it.
-        #expect(Self.snapshotPushes(sync).first?.todayWaterCount == 12)
-    }
-
-    /// A tank persisted before the cap shipped keeps crediting every log, on the
-    /// wrist exactly as on the phone.
-    @Test("an uncapped tank's snapshot still carries every log")
-    func uncappedTankSnapshotIsUnchanged() async {
-        let now = Date(timeIntervalSince1970: 1000)
-        let sync = RecordingWatchSyncService()
-        let log = (0..<12).map { i in
-            HydrationEntry(loggedAt: Self.activeTank.startedAt.addingTimeInterval(TimeInterval(i * 60)))
-        }
-        let store = Self.makeStore(
-            currentTank: Self.activeTank,   // dailyWaterLogCap == nil
-            hydrationLog: log,
-            now: now,
-            sync: sync
-        )
-
-        await store.send(.watchEvent(.reachabilityChanged(isReachable: true)))
-        await store.finish()
-
-        #expect(Self.snapshotPushes(sync).first?.tankWaterLogCount == 12)
+        let pushed = Self.snapshotPushes(sync).first
+        #expect(pushed?.currentLifetimeSteps == 12_000)
+        // The tank's own start snapshot is 0, so the delta the glance draws is
+        // the whole count - and that delta is what resolves the growth stage.
+        #expect(pushed?.tankStepDelta == 12_000)
     }
 
     /// The phone sends snapshots but never consumes them, so an inbound snapshot
@@ -225,8 +183,8 @@ struct WatchSyncFeatureTests {
         #expect(sync.calls.contains(.pushSprite(key: Self.hatchlingKey)))
     }
 
-    /// `distribute` runs on every gameplay change - every water log, every step
-    /// delivery - while the creature's appearance changes only on a stage
+    /// `distribute` runs on every gameplay change - every step delivery -
+    /// while the creature's appearance changes only on a stage
     /// advance. Re-sending a 0.3-2MB file each time would be an absurd amount of
     /// radio for a picture that did not change, which is what the outbox marker
     /// exists to prevent.
@@ -279,16 +237,5 @@ struct WatchSyncFeatureTests {
         // Once the (simulated) launch window elapses, beginSync fires.
         await clock.advance(by: .seconds(2))
         await store.receive(\.beginSync)
-    }
-
-    /// An inbound watch "log water" request is forwarded as a delegate so
-    /// `AppFeature` can run Tank's canonical quick-add path.
-    @Test("logWaterRequested forwards as a delegate")
-    func logWaterRequestedForwardsDelegate() async {
-        let sync = RecordingWatchSyncService()
-        let store = Self.makeStore(sync: sync)
-
-        await store.send(.watchEvent(.logWaterRequested))
-        await store.receive(\.delegate.logWaterRequested)
     }
 }

@@ -206,26 +206,27 @@ enum ShareCardFixtures {
         var record: GalleryRecord {
             switch self {
             case .goldfishMature:
-                return ShareCardFixtures.record(species, name: "Goldie",  days: 5,  steps: 52_000,  water: 15)
+                return ShareCardFixtures.record(species, name: "Goldie",  days: 5,  steps: 52_000)
             case .goldfishJuvenile:
-                return ShareCardFixtures.record(species, name: "Goldie",  days: 5,  steps: 31_000,  water: 8)
+                return ShareCardFixtures.record(species, name: "Goldie",  days: 5,  steps: 31_000)
             case .octopusAdult:
-                return ShareCardFixtures.record(species, name: "Octavia", days: 11, steps: 118_500, water: 30)
+                return ShareCardFixtures.record(species, name: "Octavia", days: 11, steps: 118_500)
             case .gulperEelAdult:
-                return ShareCardFixtures.record(species, name: "Gulper",  days: 9,  steps: 102_700, water: 30)
+                return ShareCardFixtures.record(species, name: "Gulper",  days: 9,  steps: 102_700)
             }
         }
     }
 
     /// In-progress tank states worth locking: a fresh tank, a mid-tank report
-    /// (the day the card is most likely to be posted), a tank whose creature is
-    /// mature but whose steps bar still holds it open (the AND-gate's held-back
-    /// state), and a mid-tank report with no readable step data — plus two that
-    /// vary the *backdrop* rather than the tank (see `scene`).
+    /// (the day the card is most likely to be posted), a tank one walk from its
+    /// creature's last stage (the most grown a running tank gets - reaching the
+    /// last stage completes it), and a report from a tank with no readable step
+    /// data, where nothing has grown and the today line is left out — plus two
+    /// that vary the *backdrop* rather than the tank (see `scene`).
     enum Progress: String, CaseIterable, Sendable {
         case dayOne
         case midTank
-        case waterFullStepsPending
+        case nearlyGrown
         case noHealthSteps
         case stormBand
         case noScene
@@ -243,9 +244,10 @@ enum ShareCardFixtures {
         /// the flat theme gradient the cards drew before.
         ///
         /// The rest ramp `petal-raft` (Satoyama's rose water, clumped petals)
-        /// across the density curve, so day 1 and a nearly-finished tank land
-        /// visibly different amounts of water on the same palette — which is the
-        /// coverage ramp doing its job, and the thing a regression would flatten.
+        /// across the density curve, each at its own steps fraction, so day 1
+        /// and a nearly-finished tank land visibly different amounts of water on
+        /// the same palette — which is the coverage ramp doing its job, and the
+        /// thing a regression would flatten.
         var scene: JourneyScene? {
             switch self {
             case .noScene:
@@ -261,10 +263,10 @@ enum ShareCardFixtures {
                 return Self.petalRaft(progress: 0.06)
             case .midTank:
                 return Self.petalRaft(progress: 0.40)
-            case .waterFullStepsPending:
-                return Self.petalRaft(progress: 0.68)
+            case .nearlyGrown:
+                return Self.petalRaft(progress: 0.84)
             case .noHealthSteps:
-                return Self.petalRaft(progress: 0.40)
+                return Self.petalRaft(progress: 0)
             }
         }
 
@@ -282,25 +284,28 @@ enum ShareCardFixtures {
             case .dayOne:
                 return ShareCardFixtures.progress(
                     day: 1, stageIndex: 0,
-                    water: 1, steps: 2_400, todayWater: 1, todaySteps: 2_400,
+                    steps: 2_400, todaySteps: 2_400,
                     scene: scene
                 )
             case .midTank, .stormBand, .noScene:
+                // 16,052 of 40,000 steps is growth segment 1 of 4: a fry.
                 return ShareCardFixtures.progress(
                     day: 3, stageIndex: 1,
-                    water: 7, steps: 16_052, todayWater: 3, todaySteps: 5_888,
+                    steps: 16_052, todaySteps: 5_888,
                     scene: scene
                 )
-            case .waterFullStepsPending:
+            case .nearlyGrown:
+                // 33,500 of 40,000 steps is growth segment 3 of 4: a sub-adult.
                 return ShareCardFixtures.progress(
-                    day: 6, stageIndex: 4,
-                    water: 15, steps: 27_300, todayWater: 2, todaySteps: 4_100,
+                    day: 6, stageIndex: 3,
+                    steps: 33_500, todaySteps: 4_100,
                     scene: scene
                 )
             case .noHealthSteps:
+                // Unreadable steps grow nothing, and leave no today line to draw.
                 return ShareCardFixtures.progress(
-                    day: 3, stageIndex: 1,
-                    water: 7, steps: 0, todayWater: 3, todaySteps: nil,
+                    day: 3, stageIndex: 0,
+                    steps: 0, todaySteps: nil,
                     scene: scene
                 )
             }
@@ -318,18 +323,15 @@ enum ShareCardFixtures {
             switch self {
             case .activeWeek:
                 return ShareCardFixtures.statsData(
-                    stepCounts:  [4_200, 8_100, 6_500, 9_800, 7_300, 11_200, 5_400],
-                    waterCounts: [2, 3, 2, 4, 1, 3, 2]
+                    stepCounts: [4_200, 8_100, 6_500, 9_800, 7_300, 11_200, 5_400]
                 )
             case .sparseWeek:
                 return ShareCardFixtures.statsData(
-                    stepCounts:  [0, 5_600, 0, 0, 3_100, 0, 0],
-                    waterCounts: [0, 1, 0, 0, 2, 0, 0]
+                    stepCounts: [0, 5_600, 0, 0, 3_100, 0, 0]
                 )
             case .premiumWeek:
                 return ShareCardFixtures.statsData(
-                    stepCounts:  [4_200, 8_100, 6_500, 9_800, 7_300, 11_200, 5_400],
-                    waterCounts: [2, 3, 2, 4, 1, 3, 2],
+                    stepCounts: [4_200, 8_100, 6_500, 9_800, 7_300, 11_200, 5_400],
                     records: [
                         ShareStatRecord(label: "Best day", value: "18,432 steps"),
                         ShareStatRecord(label: "Fastest tank", value: "4 days"),
@@ -345,7 +347,7 @@ enum ShareCardFixtures {
     /// Fixed anchor (2026-05-01 00:00 UTC) so date-derived output is stable.
     static let anchor = Date(timeIntervalSince1970: 1_778_025_600)
 
-    static func record(_ species: Species, name: String, days: Int, steps: Int, water: Int) -> GalleryRecord {
+    static func record(_ species: Species, name: String, days: Int, steps: Int) -> GalleryRecord {
         GalleryRecord(
             id: UUID(uuidString: "FECA0000-0000-0000-0000-000000000001")!,
             tankID: UUID(uuidString: "FECA0000-0000-0000-0000-0000000000A1")!,
@@ -357,7 +359,6 @@ enum ShareCardFixtures {
             completedAt: anchor,
             daysToComplete: days,
             totalSteps: steps,
-            totalWaterLogs: water,
             seed: 0
         )
     }
@@ -398,15 +399,12 @@ enum ShareCardFixtures {
         }
     }
 
-    /// Tank #1 budgets (15 logs / 40,000 steps) with the 5-stage goldfish's
-    /// 5-segment water bar and a 5-segment journey — the shape the Home tab
-    /// renders for a first tank.
+    /// Tank #1's 40,000-step budget over the 5-stage goldfish's growth
+    /// segments — the shape the Home tab renders for a first tank.
     static func progress(
         day: Int,
         stageIndex: Int,
-        water: Int,
         steps: Int,
-        todayWater: Int,
         todaySteps: Int?,
         scene: JourneyScene? = nil
     ) -> TankProgressShareData {
@@ -416,14 +414,10 @@ enum ShareCardFixtures {
             theme: .freshwater,
             stageIndex: stageIndex,
             dayNumber: day,
-            waterLogCount: water,
-            waterBudget: 15,
-            // 5-stage goldfish → 4 water segments, one per stage transition.
-            waterSegmentsPerBar: 4,
             stepDelta: steps,
             stepBudget: 40_000,
-            stepsSegmentsPerBar: 5,
-            todayWaterLogs: todayWater,
+            // 5-stage goldfish → 4 growth segments, one per stage transition.
+            segmentsPerBar: 4,
             todaySteps: todaySteps,
             scene: scene
         )
@@ -431,7 +425,6 @@ enum ShareCardFixtures {
 
     static func statsData(
         stepCounts: [Int],
-        waterCounts: [Int],
         records: [ShareStatRecord] = []
     ) -> StatsShareData {
         func series(_ counts: [Int]) -> [DayCount] {
@@ -441,7 +434,6 @@ enum ShareCardFixtures {
         }
         return StatsShareData(
             steps: series(stepCounts),
-            water: series(waterCounts),
             windowStart: anchor,
             windowEnd: anchor.addingTimeInterval(7 * 86_400),
             records: records

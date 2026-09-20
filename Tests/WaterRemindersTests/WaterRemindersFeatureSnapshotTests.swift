@@ -11,7 +11,7 @@ import SwiftUI
 import Testing
 import UIKit
 
-@testable import WaterLog
+@testable import WaterReminders
 
 @MainActor
 @Suite(.serialized, .snapshots(record: .missing))
@@ -76,9 +76,9 @@ struct WaterRemindersFeatureSnapshotTests {
             case .authorizedWithReminders:
                 return WaterRemindersFeature.State(
                     reminders: Shared(value: [
-                        HydrationReminder(id: Self.id1, hour: 8, minute: 0, isEnabled: true),
-                        HydrationReminder(id: Self.id2, hour: 12, minute: 30, isEnabled: true),
-                        HydrationReminder(id: Self.id3, hour: 18, minute: 0, isEnabled: false),
+                        WaterReminder(id: Self.id1, hour: 8, minute: 0, isEnabled: true),
+                        WaterReminder(id: Self.id2, hour: 12, minute: 30, isEnabled: true),
+                        WaterReminder(id: Self.id3, hour: 18, minute: 0, isEnabled: false),
                     ]),
                     isAuthorized: true
                 )

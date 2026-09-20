@@ -188,49 +188,33 @@ public enum AccessibilityID {
         }
     }
 
-    /// `TankFeature` — the Home tab's active-tank layout (scene + bars + actions).
+    /// `TankFeature` — the Home tab's active-tank layout (scene + bar + actions).
     /// The empty-state CTA lives under `CreateTank.entry`; these cover the active tank.
     public enum Tank {
         /// Active-tank scroll container; assert visible to confirm a tank is shown.
         public static let root = "tank.active"
-        /// Primary "Log water" CTA (quick-add, count-based).
-        public static let quickAddWater = "tank.quick-add-water"
-        /// The water quick-stat pill (leftmost in the top row): a drop icon plus today's
-        /// log count, opening the WaterLog sheet. A combined a11y element, so query it
-        /// with `tapAny`, not `tapButton`.
-        public static let todaysHydration = "tank.todays-hydration"
-        /// The water / steps progress bars. Each is a combined element whose label
-        /// carries the "N / M" count, so a test reads `.label` to assert progress moved.
-        public static let waterBar = "tank.bar.water"
+        /// The steps progress bar. A combined element whose label carries the "N / M"
+        /// count, so a test reads `.label` to assert progress moved.
         public static let stepsBar = "tank.bar.steps"
         /// In-scene speaker toggle (ambient sound on/off).
         public static let soundToggle = "tank.sound-toggle"
-        /// The morph button on the active tank's bottom row, opposite the water
-        /// FAB - a clear-glass circle carrying the hero of the creature in the
-        /// tank: the morph it is wearing, or the species' own colouring. Opens the
-        /// same sheet the naming step's row does.
+        /// The morph button on the active tank's bottom row, above the steps bar -
+        /// a clear-glass circle carrying the hero of the creature in the tank: the
+        /// morph it is wearing, or the species' own colouring. Opens the same sheet
+        /// the naming step's row does.
         public static let morphButton = "tank.morph-button"
         /// The connect-Health prompt shown under the steps bar when steps are
         /// unreadable. Opens the Health app.
         public static let connectHealth = "tank.connect-health"
-        /// The "today's water is in" notice under the water bar, shown once the
-        /// day's progression cap is reached. Non-interactive - a test asserts
-        /// its existence, never taps it.
-        public static let dailyWaterCapNotice = "tank.daily-water-cap-notice"
-        /// The congratulation under the water bar, on screen for the ten seconds
-        /// after a log that counted. Shares its slot with the cap notice above
-        /// and never appears alongside it. Non-interactive.
-        public static let waterPraise = "tank.water-praise"
         /// The Stats quick-stat pill - a chart icon, no count - which opens the Stats
         /// sheet. Its name and value both still say "days" because it carried the
         /// days-active count until that number moved into the screen it opens; the id is
         /// a shipped test contract, and renaming it would buy nothing but churn.
         public static let daysPill = "tank.pill.days"
         /// The reminders quick-stat pill: a bell icon plus the count of enabled
-        /// reminders, opening the water-reminders sheet straight from
-        /// the tank. A combined a11y element, so query it with `tapAny`, not `tapButton`.
-        /// Distinct from `WaterLog.reminders`, the bell inside the water-log sheet, so a
-        /// test (and the analytics) can tell the two entry points apart.
+        /// reminders, opening the water-reminders sheet straight from the tank - its
+        /// only entry point now. A combined a11y element, so query it with `tapAny`,
+        /// not `tapButton`.
         public static let remindersPill = "tank.pill.reminders"
         /// The premium quick-stat pill - a crown circle, no count - which opens the
         /// guided paywall. Shown to free users only, so a test that asserts it is
@@ -247,8 +231,8 @@ public enum AccessibilityID {
         public static let creatureName = "tank.creature-name"
 
         /// The completed-tank celebration scene (root anchor), its "Start a new tank" CTA, and the
-        /// Share button (presents the system share sheet) — all shown once both bars fill and the
-        /// tank archives.
+        /// Share button (presents the system share sheet) — all shown once the steps bar fills and
+        /// the tank archives.
         public static let completedRoot = "tank.completed"
         public static let startNewTank = "tank.start-new-tank"
         public static let shareCompletion = "tank.share-completion"
@@ -258,24 +242,7 @@ public enum AccessibilityID {
         public static let shareProgress = "tank.share-progress"
     }
 
-    /// `WaterLogFeature` - the hydration sheet opened from the Tank's water quick-stat pill.
-    public enum WaterLog {
-        public static let root = "water-log"
-        /// Primary "Log water" button.
-        public static let logButton = "water-log.log"
-        /// Each hydration history row (a combined a11y element). The row id does NOT reach the
-        /// List cell, and the section header is itself a cell, so a test counts these instead of
-        /// `app.cells`.
-        public static let entryRow = "water-log.entry-row"
-        /// Swipe-to-delete button on a history row.
-        public static let deleteEntry = "water-log.delete-entry"
-        /// Toolbar bell button — opens the reminders sheet.
-        public static let reminders = "water-log.reminders"
-        /// Toolbar close button.
-        public static let close = "water-log.close"
-    }
-
-    /// `WaterRemindersFeature` — the reminders sheet opened from the WaterLog bell.
+    /// `WaterRemindersFeature` — the reminders sheet opened from the tank's Reminders pill.
     public enum WaterReminders {
         public static let root = "water-reminders"
         /// Toolbar add (+) button.
@@ -307,16 +274,12 @@ public enum AccessibilityID {
         public static let monthlyUnlock = "stats.monthly.unlock"
         /// The "Unlock" CTA on the locked Activity-calendar card (non-subscribers).
         public static let calendarUnlock = "stats.calendar.unlock"
-        /// The Steps/Water segmented toggle on the Activity-calendar card.
-        public static let calendarMetricToggle = "stats.calendar.metric"
         /// Previous-month chevron on the Activity-calendar card.
         public static let calendarPreviousMonth = "stats.calendar.previous-month"
         /// Next-month chevron on the Activity-calendar card (disabled on the current month).
         public static let calendarNextMonth = "stats.calendar.next-month"
         /// The "Unlock" CTA on the locked Personal-bests card (non-subscribers).
         public static let personalBestsUnlock = "stats.personal-bests.unlock"
-        /// The "Unlock" CTA on the locked Steps & water card (non-subscribers).
-        public static let stepsWaterUnlock = "stats.steps-water.unlock"
         /// The "Unlock" CTA on the locked Tank records card (non-subscribers).
         public static let tankRecordsUnlock = "stats.tank-records.unlock"
     }

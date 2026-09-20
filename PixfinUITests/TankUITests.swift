@@ -1,34 +1,26 @@
 import SharedUI
 import XCTest
 
-/// End-to-end tests for the Home tab's **active-tank** layout — the state once a tank exists
-/// (scene + progress bars + actions), distinct from the create flow in `CreateTankUITests`.
-/// Each test launches with `seedActiveTank` (a fresh freshwater betta, day 1, 0 logs) so it
+/// End-to-end tests for the Home tab's **active-tank** layout - the state once a tank exists
+/// (scene + steps bar + actions), distinct from the create flow in `CreateTankUITests`.
+/// Each test launches with `seedActiveTank` (a fresh freshwater betta, day 1, no steps) so it
 /// lands straight on the active tank without walking the create flow.
 ///
 /// The SpriteKit scene itself is opaque to XCUITest (custom-drawn, not in the a11y tree), so
-/// progress is asserted through the SwiftUI chrome overlaying it — the water/steps bars are
-/// combined a11y elements whose `.label` carries the "N / M" count.
+/// progress is asserted through the SwiftUI chrome overlaying it - the steps bar is a combined
+/// a11y element whose `.label` carries the "N / M" count. Steps are the tank's only progress now,
+/// and a step delivery that moves them is driven end to end in `TankCompletionUITests`.
 final class TankUITests: PixfinUITestCase {
 
-    /// The seeded active tank shows its controls — and not the empty-state CTA.
-    func testActiveTankShowsSceneAndControls() {
+    /// The seeded active tank shows its scene and its steps bar - and not the empty-state CTA.
+    func testActiveTankShowsSceneAndStepsBar() {
         launchActiveTank()
-        XCTAssertTrue(app.buttons[AccessibilityID.Tank.quickAddWater].waitForExistence(timeout: 5),
-                      "Quick-add water CTA missing on the active tank")
+        XCTAssertTrue(element(AccessibilityID.Tank.creatureScene).waitForExistence(timeout: 5),
+                      "Creature scene missing on the active tank")
+        XCTAssertTrue(element(AccessibilityID.Tank.stepsBar).waitForExistence(timeout: 5),
+                      "Steps bar missing on the active tank")
         XCTAssertFalse(app.buttons[AccessibilityID.CreateTank.entry].exists,
                        "Empty-state entry CTA should be gone once a tank exists")
-    }
-
-    /// Logging water advances the water bar (its count label moves, e.g. "0 / 15" → "1 / 15").
-    func testQuickAddWaterAdvancesWaterBar() {
-        launchActiveTank()
-        let waterBar = element(AccessibilityID.Tank.waterBar)
-        XCTAssertTrue(waterBar.waitForExistence(timeout: 5), "Water bar missing")
-        let before = waterBar.label
-
-        tapButton(AccessibilityID.Tank.quickAddWater)
-        assertLabelChanges(waterBar, from: before)
     }
 
     /// The active tank carries its own Share pill (the day-N progress card), distinct from the
@@ -62,8 +54,9 @@ final class TankUITests: PixfinUITestCase {
 
     /// The other half of the gate, and the half that is the whole feature: there is
     /// nothing to sell somebody who has already bought, so the crown is absent rather
-    /// than dimmed. The row goes back to its five pills, which the Share assertion
-    /// below stands in for — it is the pill the crown sits next to.
+    /// than dimmed. The row goes back to its four pills - Reminders, Stats, Sound and
+    /// Share - which the Share assertion below stands in for, since it is the pill the
+    /// crown sits next to.
     func testPremiumPillHiddenForSubscribers() {
         launch(onboardingSeen: true, premium: true, seedActiveTank: true)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
@@ -88,14 +81,6 @@ final class TankUITests: PixfinUITestCase {
         crown.tap()
         XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
                       "The premium pill did not open the paywall from the empty state")
-    }
-
-    /// The water quick-stat pill opens the WaterLog sheet.
-    func testTodaysHydrationOpensWaterLogSheet() {
-        launchActiveTank()
-        tapAny(AccessibilityID.Tank.todaysHydration)
-        XCTAssertTrue(element(AccessibilityID.WaterLog.root).waitForExistence(timeout: 5),
-                      "The water pill did not open the WaterLog sheet")
     }
 
     /// The in-scene speaker toggles ambient sound — its accessibility label flips

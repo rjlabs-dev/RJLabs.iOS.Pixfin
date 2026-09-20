@@ -22,10 +22,10 @@ import Testing
 /// analytics and the deep-link routing. These actions don't fan into the tab
 /// subtrees, so the store only needs the analytics + widget-info dependencies.
 ///
-/// Serialized because the gameplay slices these cases seed (`currentTank`,
-/// `hydrationLog`) are file-backed and therefore process-global, not per-store:
-/// one case nilling the tank while another asserts on the creature it seeded
-/// would fail intermittently rather than for a reason.
+/// Serialized because the gameplay slices these cases seed (`currentTank` above all)
+/// are file-backed and therefore process-global, not per-store: one case nilling the
+/// tank while another asserts on the creature it seeded would fail intermittently
+/// rather than for a reason.
 @MainActor
 @Suite(.serialized)
 struct AppFeatureTests {
@@ -52,14 +52,14 @@ struct AppFeatureTests {
                 AppFeature()
             } withDependencies: {
                 $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-                // `tank_viewed` reads the clock, for `water_cap_reached`. Every re-entry
-                // path in this suite now reports that event - a tab switch, a widget tap, a
-                // notification tap, a CloudKit restore - so without a date these all trip
+                // The tank reads the clock wherever it reports the connect prompt, for its
+                // `day_number`, and on every step delivery, to record the active day. Every
+                // re-entry path in this suite can report the prompt - a tab switch, a widget
+                // tap, a notification tap, a CloudKit restore - so without a date these trip
                 // the unimplemented-dependency guard rather than testing anything.
                 //
-                // Pinned an hour into the seeded tank's own day, so the daily-cap read is
-                // made against the water this suite actually seeds rather than against
-                // whatever day the test happens to run on.
+                // Pinned an hour into the seeded tank's own day, so the day number is the
+                // tank's first rather than whichever day the test happens to run on.
                 $0.date = .constant(tankStart.addingTimeInterval(3600))
                 // The widget query runs at the first activation of a fresh state, and
                 // nowhere else. The cases that activate one swap in a stub; anything
@@ -87,15 +87,6 @@ struct AppFeatureTests {
     private static let tankStart = Date(timeIntervalSinceReferenceDate: 0)
     private static let seededTankID = UUID(uuidString: "CCCC0000-0000-0000-0000-000000000001")!
 
-    /// Seeds a goldfish tank on `quiet-pond` plus 6 water logs. Against tank
-    /// #1's 15-log budget over the 5-segment default bar that is segment 2, so
-    /// the creature is a `juvenile` - deliberately mid-ladder, so a re-entry
-    /// event reporting a constant stage instead of the live one fails.
-    ///
-    /// Both slices are file-backed, so seeding them explicitly is what keeps
-    /// these cases hermetic; the tests that want the tankless payload nil the
-    /// tank for the same reason.
-    /// The tank CloudKit hands back, matching what `seedActiveTank` seats locally.
     /// The `*_viewed` id each tab re-reports when it becomes visible again. Payload content
     /// is each feature's own contract and is pinned in that feature's tests; here the point
     /// is only that the event fires, once, after the screen.
@@ -107,6 +98,7 @@ struct AppFeatureTests {
         }
     }
 
+    /// The tank CloudKit hands back, matching what `seedActiveTank` seats locally.
     private static func restoredTank() -> Tank {
         Tank(
             id: seededTankID,
@@ -119,6 +111,14 @@ struct AppFeatureTests {
         )
     }
 
+    /// Seeds a goldfish tank on `quiet-pond` walked 20,000 steps. Against tank
+    /// #1's 40,000-step budget over the 5-segment default bar that is segment 2,
+    /// so the creature is a `juvenile` - deliberately mid-ladder, so a re-entry
+    /// event reporting a constant stage instead of the live one fails.
+    ///
+    /// The tank is file-backed, so seeding it explicitly is what keeps these cases
+    /// hermetic; the tests that want the tankless payload nil the tank for the same
+    /// reason. The step count lives in this store's own `UserDefaults` suite.
     private static func seedActiveTank(_ state: inout AppFeature.State) {
         let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
         state.tank.tank.$currentTank.withLock {
@@ -132,11 +132,7 @@ struct AppFeatureTests {
                 companionName: "Goldie"
             )
         }
-        state.tank.tank.progression.$hydrationLog.withLock {
-            $0 = (0..<6).map { i in
-                HydrationEntry(loggedAt: tankStart.addingTimeInterval(TimeInterval(i + 1) * 60))
-            }
-        }
+        state.tank.tank.$lifetimeSteps.withLock { $0 = 20_000 }
     }
 
     /// The payload both re-entry events share, for the seeded tank above.
@@ -210,7 +206,7 @@ struct AppFeatureTests {
             state.tank.tank.$currentTank.withLock { $0 = nil }
         }, dependencies: {
             // Every activation after a background phase is a return, and re-probes.
-            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000, waterAuthorized: true)
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000)
             $0.notificationsService = StubNotificationsService(authorized: true)
             $0.widgetInfoService = widgets
         })
@@ -259,7 +255,7 @@ struct AppFeatureTests {
         }
         await store.finish()
 
-        // The widget draws the creature, its two bars and a "Day N · stage"
+        // The widget draws the creature, its steps bar and a "Day N · stage"
         // caption, so the family alone cannot answer the question this event
         // exists for - whether tap-through rises as the creature nears mature.
         // The payload is the same one `tank_viewed` reports, so the two join.
@@ -482,7 +478,7 @@ struct AppFeatureTests {
         await store.finish()
 
         // The kind is on the event rather than pooled: a milestone celebration
-        // and a hydration nudge are different asks, so "do pushes bring people
+        // and a water-reminder nudge are different asks, so "do pushes bring people
         // back" has a different answer for each. The creature context is the
         // same payload the widget tap and the tank view carry, so all three
         // re-entry paths are comparable.
@@ -628,12 +624,13 @@ struct AppFeatureTests {
         ])
     }
 
-    /// The connect prompt's payload for the seeded tank: 6 logs of tank #1's 15 is segment 2.
+    /// The connect prompt's payload for the seeded tank: tank #1, on its first day, because the
+    /// suite's clock is pinned an hour after the tank started.
     private static var seededPromptPayload: [AnalyticsParameterId: AnalyticsValue] {
         [
-            .tankId:       .string(seededTankID.uuidString),
-            .tankOrdinal:  .int(1),
-            .waterSegment: .int(2),
+            .tankId:      .string(seededTankID.uuidString),
+            .tankOrdinal: .int(1),
+            .dayNumber:   .int(1),
         ]
     }
 
@@ -706,7 +703,7 @@ struct AppFeatureTests {
             state.hasBeenActive = true
         }, dependencies: {
             // What the Health app answers once Steps is on.
-            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000, waterAuthorized: true)
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000)
             $0.notificationsService = StubNotificationsService(authorized: true)
         })
 
@@ -733,7 +730,6 @@ struct AppFeatureTests {
 
         #expect(store.state.tank.tank.canReadSteps == true)
         #expect(store.state.settings.stepsAccessible == true)
-        #expect(store.state.settings.waterWriteAuthorized == true)
         #expect(store.state.settings.notificationsAuthorized == true)
         // The probe reports through HealthSync's own delegate telemetry; neither
         // the return nor the Settings re-read adds an event of its own.
@@ -804,7 +800,7 @@ struct AppFeatureTests {
         let store = Self.makeStore(recorder: recorder, configure: { state in
             state.tank.tank.$currentTank.withLock { $0 = nil }
         }, dependencies: {
-            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000, waterAuthorized: true)
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000)
             $0.notificationsService = StubNotificationsService(authorized: true)
             $0.widgetInfoService = widgets
         })
@@ -841,7 +837,7 @@ struct AppFeatureTests {
             state.settings.reduce(stepsAccessible: false)
         }, dependencies: {
             // What Health answers once Steps was granted inside the tour.
-            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000, waterAuthorized: true)
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000)
             $0.notificationsService = StubNotificationsService(authorized: true)
         })
 
@@ -855,7 +851,6 @@ struct AppFeatureTests {
 
         #expect(store.state.tank.tank.canReadSteps == true)
         #expect(store.state.settings.stepsAccessible == true)
-        #expect(store.state.settings.waterWriteAuthorized == true)
         #expect(store.state.settings.notificationsAuthorized == true)
         #expect(await recorder.commands == [
             .track(.init(id: .healthSyncAuthorizationChanged, properties: [.granted: .bool(true)])),
@@ -869,13 +864,14 @@ struct AppFeatureTests {
     /// CloudKit seats `currentTank` asynchronously, well after the tab has loaded and sent
     /// its `tank_viewed`, so on the first launch after a reinstall or on a new device that
     /// event carries no species, no stage, no journey. Seen on a real device: a contextless
-    /// `tank_viewed`, then `progression_steps_bar_filled` moments later reporting a full
-    /// guppy tank that no `tank_created` had ever announced.
+    /// `tank_viewed`, then a progression event moments later reporting a full guppy tank
+    /// that no `tank_created` had ever announced.
     ///
     /// `tank_viewed` is the denominator every other tank-tab number divides by, so the cost
     /// is not a missing row - it is a returning user landing in the never-created-a-tank
-    /// cohort. The correction re-reports once the log has landed too, so the stage is right
-    /// rather than reading as newly hatched.
+    /// cohort. The correction waits for the re-anchored observer's first delivery, because
+    /// that is the first moment the creature's stage is knowable: the tank is seated before
+    /// HealthKit re-anchors, so re-reporting off the tank alone would describe a hatchling.
     @Test("a restored tank re-reports tank_viewed with the creature it now has")
     func restoredTankReReportsTankViewed() async {
         let recorder = RecordingAnalyticsProvider()
@@ -886,17 +882,21 @@ struct AppFeatureTests {
         }
 
         await store.send(.cloudSync(.restoredCurrentTank(Self.restoredTank()))) {
-            $0.restoredTankThisLaunch = true
             // CloudSync seats the slice itself; mirrored here so the re-report below has a
             // creature to describe. The assertion is that it describes it, not that it fires.
             $0.tank.tank.$currentTank.withLock { $0 = Self.restoredTank() }
         }
+        // Progression first, then the observer - the order is a later test's subject.
+        await store.receive(\.tank.tank.progression.restoredFromCloud)
+        await store.receive(\.tank.tank.progression.start)
         await store.receive(\.healthSync.reanchor)
 
-        await store.send(.cloudSync(.reconciledHydrationLog([]))) {
-            $0.restoredTankThisLaunch = false
-        }
+        // The re-anchored observer's first delivery settles the restore.
+        await store.send(.healthSync(.stepCountReceived(20_000)))
+        await store.receive(\.healthSync.delegate.stepsUpdated)
+        await store.receive(\.tank.tank.progression.stepsChanged)
         await store.receive(\.tank.tank.progression.start)
+        await store.receive(\.tank.tank.progression.delegate.restoreSyncCompleted)
         await store.receive(\.tank.tank.cloudRestoreCompleted)
         await store.finish()
 
@@ -911,47 +911,70 @@ struct AppFeatureTests {
         #expect(!recorded.contains(.screen(.tank)))
     }
 
-    /// The other half: a launch with nothing restored must not re-report. `.reconciledHydrationLog`
-    /// is a union that fires on *every* launch, so keying the correction off it alone would
-    /// double-report `tank_viewed` for every user on every open.
-    @Test("a launch that restored no tank forwards progression only, and reports nothing")
-    func nonRestoreLaunchDoesNotReReport() async {
+    /// The restored-tank path re-syncs progression BEFORE it re-anchors the step observer, and
+    /// it re-syncs as a *restore*: crossing memory was armed at launch against no tank at all,
+    /// and the step count is still this device's, so the re-anchored observer's first delivery
+    /// would otherwise replay every stage the restored creature had already reached as a fresh
+    /// advance - a flourish, a buzz and a `progression_creature_advanced` for growth the user
+    /// watched happen on their other device. `.restoredFromCloud` marks that delivery as the
+    /// restore catching up, so it re-arms instead of advancing.
+    @Test("a restored creature's stages are not replayed as fresh advances on the first step delivery")
+    func restoredTankStagesAreNotReplayed() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+        }, dependencies: {
+            // Fails on contact: the only buzz this path could produce is a replayed advance.
+            $0.hapticsService = UnimplementedHapticsService()
+        })
+        let restored = Self.restoredTank()
+
+        await store.send(.cloudSync(.restoredCurrentTank(restored)))
+        // Concatenated, not merged: the observer is re-anchored only once progression has
+        // re-armed against the tank that is actually there.
+        await store.receive(\.tank.tank.progression.restoredFromCloud)
+        await store.receive(\.tank.tank.progression.start)
+        await store.receive(\.healthSync.reanchor)
+
+        // The re-anchored observer's first delivery: the 20,000 steps this tank has been
+        // walked, which is a juvenile. It re-runs `.start` rather than diffing against the
+        // crossing memory armed at zero, so no advance is emitted for stages 1 and 2 - the
+        // `restoreSyncCompleted` delegate in its place is the re-report, not an advance.
+        await store.send(.healthSync(.stepCountReceived(20_000)))
+        await store.receive(\.healthSync.delegate.stepsUpdated)
+        await store.receive(\.tank.tank.progression.stepsChanged)
+        await store.receive(\.tank.tank.progression.start)
+        await store.receive(\.tank.tank.progression.delegate.restoreSyncCompleted)
+        await store.receive(\.tank.tank.cloudRestoreCompleted)
+        await store.finish()
+
+        // Not `== []`: the same delivery settles the restore, so the re-report rides it.
+        // What must be absent is any advance - `UnimplementedHapticsService` above covers
+        // the buzz, and this covers the analytics row the user would see as fake growth.
+        let recorded = await recorder.commands
+        #expect(!recorded.contains { command in
+            if case let .track(event) = command { return event.id == .progressionCreatureAdvanced }
+            return false
+        })
+    }
+
+    /// The other half: an ordinary launch must not re-report. Every launch delivers steps,
+    /// so if the restore flag were set by anything but a restore this would double-report
+    /// `tank_viewed` for every user on every open.
+    @Test("an ordinary launch's step delivery does not re-report")
+    func ordinaryStepDeliveryDoesNotReReport() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in
             Self.seedActiveTank(&state)
         }
 
-        await store.send(.cloudSync(.reconciledHydrationLog([])))
-        await store.receive(\.tank.tank.progression.start)
+        // 20,000 is the seeded tank's own step count, so no stage is crossed either.
+        await store.send(.healthSync(.stepCountReceived(20_000)))
+        await store.receive(\.healthSync.delegate.stepsUpdated)
+        await store.receive(\.tank.tank.progression.stepsChanged)
         await store.finish()
 
         #expect(await recorder.commands == [])
-    }
-
-    @Test("cloudSync reconciledHydrationLog re-runs progression.start so the restored creature stage re-derives")
-    func cloudSyncHydrationRestoreForwardsToProgressionStart() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(recorder: recorder) { state in
-            // No active tank → progression.start is a clean no-op, so this asserts
-            // only the forward edge without running the completion machinery.
-            //
-            // Regression: on delete + reinstall, CloudKit restores the hydration
-            // log (a collection fetch) AFTER the single-record currentTank, and
-            // seating @Shared(.hydrationLog) fires no TankFeature action — so the
-            // SpriteKit creature stayed frozen at its stage-1 hatchling sprite
-            // even though the live-derived water bar + mood caption read correctly.
-            // Forwarding progression.start re-derives the water segment + re-pushes
-            // the simulation so the sprite jumps to the restored stage.
-            state.tank.tank.$currentTank.withLock { $0 = nil }
-        }
-
-        // Payload content is irrelevant to the forward edge (AppFeature intercepts
-        // the action itself); an empty array keeps CloudSync's shared-log write out
-        // of the test. `.reconciledHydrationLog` is dispatched only from CloudSync's
-        // launch restore, so this forward never fires on a normal in-app water log.
-        await store.send(.cloudSync(.reconciledHydrationLog([])))
-        await store.receive(\.tank.tank.progression.start)
-        await store.finish()
     }
 
     // MARK: - Gallery to Tank ("raise this one next")
@@ -1033,7 +1056,6 @@ struct AppFeatureTests {
             completedAt: Self.tankStart.addingTimeInterval(5 * 86_400),
             daysToComplete: 5,
             totalSteps: 40_000,
-            totalWaterLogs: 15,
             seed: 0
         )
         let completed = Tank(
@@ -1114,9 +1136,9 @@ struct AppFeatureTests {
     }
 
     /// Every precondition is re-checked on this side: the entry's CTA is drawn
-    /// against a live read, but a wrist log or a background step delivery can
-    /// finish that tank between the render and the tap, and the trip through two
-    /// reducers is another window again.
+    /// against a live read, but a background step delivery can finish that tank
+    /// between the render and the tap, and the trip through two reducers is
+    /// another window again.
     @Test("wearMorphRequested still switches tabs when the tank can't take it, but opens nothing",
           arguments: [true, false])
     func wearMorphRequestedRefusesWhenTankCannotTakeIt(completed: Bool) async {
@@ -1326,7 +1348,7 @@ struct AppFeatureTests {
             state.tank.tank.$currentTank.withLock { $0 = nil }
         }, dependencies: {
             // The first open of a background launch is a return, so it re-probes permissions.
-            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000, waterAuthorized: true)
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000)
             $0.notificationsService = StubNotificationsService(authorized: true)
             $0.widgetInfoService = StubWidgetInfoService(families: [])
         })
@@ -1464,20 +1486,17 @@ struct AppFeatureTests {
 
 // MARK: - Stub services
 
-/// The Health app's answer once Steps is on: a recent step total (which is what
-/// `stepsReadAccess()` reads) plus water-write, and an observer that never yields.
+/// The Health app's answer once Steps is on: a recent step total, which is what
+/// `stepsReadAccess()` reads, and an observer that never yields.
 private struct StubHealthKitService: HealthKitService {
 
     let stepsInWindow: Int
-    let waterAuthorized: Bool
 
     func requestAuthorization() async throws -> Bool {
         Issue.record("AppFeature must not request HealthKit authorization")
         return false
     }
-    func isWaterWriteAuthorized() async -> Bool { waterAuthorized }
     func cumulativeSteps(since startDate: Date) async throws -> Int { stepsInWindow }
-    func writeWater(on date: Date) async throws {}
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
@@ -1502,7 +1521,7 @@ private struct StubNotificationsService: NotificationsService {
 
     func requestAuthorization() async throws -> Bool { authorized }
     func isAuthorized() async -> Bool { authorized }
-    func scheduleReminders(_ reminders: [HydrationReminder], title: String, body: String) async throws {}
+    func scheduleReminders(_ reminders: [WaterReminder], title: String, body: String) async throws {}
     func cancelAllReminders() async {}
     func scheduleMilestone(title: String, body: String, after delay: TimeInterval) async throws {}
 }

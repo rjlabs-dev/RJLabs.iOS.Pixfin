@@ -72,7 +72,6 @@ struct TankWidgetSnapshotTests {
     func longName(family: Family) {
         assertWidget(
             Self.snapshot(
-                logs: 0,
                 steps: 0,
                 day: 1,
                 completed: false,
@@ -178,9 +177,9 @@ struct TankWidgetSnapshotTests {
         var snapshot: WatchTankSnapshot {
             switch self {
             case .empty:     return .empty
-            case .early:     return TankWidgetSnapshotTests.snapshot(logs: 2,  steps: 12_000, day: 1, completed: false)
-            case .midGrowth: return TankWidgetSnapshotTests.snapshot(logs: 8,  steps: 28_000, day: 3, completed: false)
-            case .completed: return TankWidgetSnapshotTests.snapshot(logs: 15, steps: 40_000, day: 5, completed: true)
+            case .early:     return TankWidgetSnapshotTests.snapshot(steps: 12_000, day: 1, completed: false)
+            case .midGrowth: return TankWidgetSnapshotTests.snapshot(steps: 28_000, day: 3, completed: false)
+            case .completed: return TankWidgetSnapshotTests.snapshot(steps: 40_000, day: 5, completed: true)
             }
         }
     }
@@ -194,15 +193,14 @@ extension TankWidgetSnapshotTests {
         TankWidgetEntry(date: Date(timeIntervalSince1970: 1000), snapshot: snapshot)
     }
 
-    /// A tank #1 at a given water-log count + lifetime step total, built
-    /// directly so the derived bars/stage are deterministic. Defaults to a
-    /// goldfish (5-stage → 4 water segments / 5 steps segments) named "Goldie".
+    /// A tank #1 at a given lifetime step total, built directly so the derived
+    /// bar and stage are deterministic. Defaults to a goldfish (5-stage → 4
+    /// growth segments / 5 journey segments) named "Goldie".
     ///
     /// An empty `name` is not a degenerate fixture - it is the state a tank is
     /// actually in until the user renames the creature, and the view falls back
     /// to the localized species name there.
     nonisolated static func snapshot(
-        logs: Int,
         steps: Int,
         day: Int,
         completed: Bool,
@@ -217,7 +215,7 @@ extension TankWidgetSnapshotTests {
             tankOrdinal: 1,
             companionSpecies: species,
             journeyID: "freshwater-drift",
-            waterSegmentsPerBar: max(1, species.stageCount - 1),
+            growthSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: 5,
             companionName: name,
             completedAt: completed ? Date(timeIntervalSince1970: 500) : nil
@@ -225,8 +223,6 @@ extension TankWidgetSnapshotTests {
         return WatchTankSnapshot(
             tank: tank,
             currentLifetimeSteps: steps,
-            tankWaterLogCount: logs,
-            todayWaterCount: min(logs, 3),
             dayNumber: day,
             creaturesRaised: completed ? 1 : 0,
             daysActive: day,

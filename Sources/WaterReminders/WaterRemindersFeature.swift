@@ -14,7 +14,7 @@ public struct WaterRemindersFeature {
 
     @ObservableState
     public struct State: Equatable {
-        @Shared public var reminders: [HydrationReminder]
+        @Shared public var reminders: [WaterReminder]
         var isAuthorized: Bool
         var isCheckingAuth: Bool
         var isRequestingAuth: Bool
@@ -25,7 +25,7 @@ public struct WaterRemindersFeature {
         /// each `TestStore` gets isolated state and TCA's expected-state diff
         /// captures the initial value correctly.
         public init(
-            reminders: Shared<[HydrationReminder]> = Shared(
+            reminders: Shared<[WaterReminder]> = Shared(
                 wrappedValue: [],
                 .fileStorage(URL.waterReminders)
             ),
@@ -41,7 +41,6 @@ public struct WaterRemindersFeature {
         }
 
         var enabledCount: Int { reminders.lazy.filter(\.isEnabled).count }
-        var hasReminders: Bool { !reminders.isEmpty }
         var showsSoftCapWarning: Bool { reminders.count >= 30 }
     }
 
@@ -112,9 +111,9 @@ public struct WaterRemindersFeature {
     /// paths can never describe a visit differently. Both read it from pre-base state,
     /// where the sheet is still seated.
     ///
-    /// `public` because the swipe-down is absorbed by whichever `.ifLet` seats this
-    /// screen, and there are two of those in two different modules - the water-log
-    /// sheet's bell and the tank's Reminders pill both present it.
+    /// `public` because the swipe-down is absorbed by the `.ifLet` that seats this
+    /// screen, which lives in another module: the tank's Reminders pill presents it
+    /// from `TankFeature`, so that is where the swipe's event has to be emitted.
     public static func dismissedCommand(state: State) -> AnalyticsCommand {
         .track(.init(
             id: .waterRemindersDismissed,
@@ -173,7 +172,7 @@ public struct WaterRemindersFeature {
                 // Default a new reminder to the current time, not a fixed 09:00 — the user
                 // adjusts from "now" far more often. `now` is the testable date dependency.
                 let components = Calendar.current.dateComponents([.hour, .minute], from: now)
-                let next = HydrationReminder(
+                let next = WaterReminder(
                     id: uuid(),
                     hour: components.hour ?? 9,
                     minute: components.minute ?? 0,
@@ -349,7 +348,7 @@ public struct WaterRemindersFeature {
         }
     }
 
-    private func scheduleEffect(reminders: [HydrationReminder]) -> Effect<Action> {
+    private func scheduleEffect(reminders: [WaterReminder]) -> Effect<Action> {
         .run { [notificationsService] send in
             do {
                 try await notificationsService.scheduleReminders(
@@ -405,9 +404,9 @@ extension URL {
 
 // MARK: - View
 //
-// iOS-only — see the note in `WaterLogFeature`. The watch builds on
-// `WaterRemindersFeature` (the reducer above) rather than these iOS-chrome
-// views, which use toolbar placements and list styles absent on watchOS.
+// iOS-only. These SwiftUI views use iOS-only chrome (navigation-bar title
+// display mode, top-bar toolbar placements, inset-grouped list style) that
+// doesn't exist on watchOS.
 #if os(iOS)
 
 public struct WaterRemindersView: View {
@@ -428,7 +427,7 @@ public struct WaterRemindersView: View {
 
 /// Inner content view — separated so snapshot tests can render it against any
 /// pre-set State without `.onLoad` racing with the inert dependency
-/// stub. `internal` so `@testable import WaterLog` exposes it.
+/// stub. `internal` so `@testable import WaterReminders` exposes it.
 struct WaterRemindersContent: View {
 
     @Bindable var store: StoreOf<WaterRemindersFeature>
@@ -543,7 +542,7 @@ struct WaterRemindersContent: View {
             } label: {
                 // Keep the label present (hidden, not removed) while requesting, with the spinner
                 // overlaid — a conditional ProgressView/Text label goes nameless for VoiceOver
-                // mid-request. Mirrors the WaterLog Log button.
+                // mid-request.
                 Text("WaterReminders.AuthRequired.CTA", bundle: .module)
                     .font(.headline)
                     .frame(maxWidth: .infinity)
@@ -554,8 +553,7 @@ struct WaterRemindersContent: View {
                         }
                     }
             }
-            // Prominent Liquid Glass CTA (iOS 26) — matches the WaterLog + Tank
-            // "Log water" buttons.
+            // Prominent Liquid Glass CTA (iOS 26).
             .glassProminentButtonStyle()
             .controlSize(.large)
             .disabled(store.isRequestingAuth)
@@ -573,7 +571,7 @@ struct WaterRemindersContent: View {
 
 private struct ReminderRow: View {
 
-    let reminder: HydrationReminder
+    let reminder: WaterReminder
     let isEnabled: Bool
     let onTimeChange: (Int, Int) -> Void
     let onToggle: () -> Void

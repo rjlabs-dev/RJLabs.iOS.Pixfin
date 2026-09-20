@@ -9,12 +9,12 @@ import WidgetKit
 /// Background coordinator. No UI surface — mounted by the parent (eventually
 /// AppRoot) and runs invisibly for the lifetime of the app.
 ///
-/// Owns three responsibilities:
+/// Owns two responsibilities:
 ///  1. Probe HealthKit access on every launch and arm the step observer.
 ///     The permission *request* lives in onboarding (shown before the app is
 ///     reachable), so `.start` never presents the sheet — it reads the current
-///     steps-read / water-write status and picks up changes the user made in
-///     the Health app. `.refreshAccess` runs the same probe on every return to
+///     steps-read status and picks up changes the user made in the Health
+///     app. `.refreshAccess` runs the same probe on every return to
 ///     the foreground, which is the only way a grant made in the Health app
 ///     reaches a process that is already running. A probe that finds Health's
 ///     store locked answers nothing, so it changes nothing and is asked again
@@ -22,9 +22,8 @@ import WidgetKit
 ///  2. Subscribe to `HKObserverQuery` step updates → write the latest
 ///     cumulative count into `@Shared(.appStorage) currentLifetimeSteps` →
 ///     reload widget timelines so the home-screen widget reflects the walk.
-///  3. Mirror every `WaterLogFeature.delegate(.logged(entry))` to HealthKit
-///     via `writeWater(on:)`. The parent forwards the delegate
-///     action; HealthSync never imports WaterLog.
+///
+/// Nothing is ever written to Health: the request is steps read alone.
 @Reducer
 public struct HealthSyncFeature {
 
@@ -41,15 +40,9 @@ public struct HealthSyncFeature {
         /// Whether Pixfin can READ steps from Health, probed via
         /// `stepsReadAccess()` - Apple hides read-auth status for read-only
         /// types, so a successful read is the only positive signal. Gates the
-        /// step observer. Independent of water-write: denying water no longer
-        /// blocks steps (the bug this split fixes). The last *known* answer: a
-        /// probe that found the store locked leaves it where it was.
+        /// step observer. The last *known* answer: a probe that found the store
+        /// locked leaves it where it was.
         public var canReadSteps: Bool
-        /// Whether Pixfin can WRITE water to Health (`isWaterWriteAuthorized()`).
-        /// Gates the water mirror only - never the step observer. Updated even
-        /// when the steps probe finds the store locked: it is a status read rather
-        /// than a read of the store, and HealthKit accepts writes while locked.
-        public var canWriteWater: Bool
         public var isObserving: Bool
         /// Whether a KNOWN steps answer has landed at least once this process.
         /// Distinguishes "not probed yet" from "probed, and the answer is false",
@@ -64,14 +57,12 @@ public struct HealthSyncFeature {
             lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
             canReadSteps: Bool = false,
-            canWriteWater: Bool = false,
             isObserving: Bool = false,
             hasResolvedAccess: Bool = false
         ) {
             self._lifetimeSteps = lifetimeSteps
             self._currentTank = currentTank
             self.canReadSteps = canReadSteps
-            self.canWriteWater = canWriteWater
             self.isObserving = isObserving
             self.hasResolvedAccess = hasResolvedAccess
         }
@@ -97,12 +88,10 @@ public struct HealthSyncFeature {
         /// answer, so an unlock re-probes only while the answer is actually open.
         case protectedDataBecameAvailable
         case reanchor
-        case authorizationResult(stepsAccess: StepsReadAccess, canWriteWater: Bool)
+        case authorizationResult(stepsAccess: StepsReadAccess)
         case stepObservationStarted
         case stepCountReceived(Int)
         case observationFinished
-        case waterLogged(HydrationEntry)
-        case waterWriteFailed
         case delegate(Delegate)
     }
 
@@ -158,11 +147,9 @@ public struct HealthSyncFeature {
                 // decided by the time this runs. (Not always: the tour is a pager, and
                 // a swipe past the Health page leaves it unasked. The replay in
                 // Settings is where that gets asked, which is why its close re-runs
-                // this.) Resolve the two signals INDEPENDENTLY - steps-read via a
-                // probe read (Apple hides read-auth status) and water-write via its
-                // own status - so denying water never zeroes steps. A user who
-                // declined re-enables in the Health app (surfaced via Settings →
-                // Apple Health), not a launch re-prompt.
+                // this.) Steps-read is resolved via a probe read, because Apple hides
+                // read-auth status. A user who declined re-enables in the Health app
+                // (surfaced via Settings → Apple Health), not a launch re-prompt.
                 //
                 // `.refreshAccess` is what turns a grant made during that trip into
                 // a live change: the process is still running, so no launch will
@@ -174,8 +161,7 @@ public struct HealthSyncFeature {
                 // pocket - and a read made then cannot open Health's store at all.
                 return .run { [healthKitService] send in
                     let stepsAccess = await healthKitService.stepsReadAccess()
-                    let canWriteWater = await healthKitService.isWaterWriteAuthorized()
-                    await send(.authorizationResult(stepsAccess: stepsAccess, canWriteWater: canWriteWater))
+                    await send(.authorizationResult(stepsAccess: stepsAccess))
                 }
 
             case .reanchor:
@@ -190,12 +176,7 @@ public struct HealthSyncFeature {
                 state.isObserving = true
                 return observeEffect(since: state.observationStartDate)
 
-            case let .authorizationResult(stepsAccess, canWriteWater):
-                // A status read, not a read of the store, so it is right even when
-                // the steps probe below is not - and HealthKit takes writes while the
-                // device is locked, so a log from the wrist can still be mirrored.
-                state.canWriteWater = canWriteWater
-
+            case let .authorizationResult(stepsAccess):
                 let canReadSteps: Bool
                 switch stepsAccess {
                 case .readable:
@@ -244,10 +225,9 @@ public struct HealthSyncFeature {
                 // Arm the step observer only with steps-read access AND an active
                 // tank — its `startedAt` is the anchor; arming tankless queries
                 // from `.distantPast` and pulls the whole device-lifetime step
-                // total into `lifetimeSteps`. Water-write is deliberately NOT a
-                // condition here: it gates the water mirror (`.waterLogged`), not
-                // steps. The tank arriving later (user-created or CloudKit
-                // restore) drives `.reanchor`, which arms at the right anchor.
+                // total into `lifetimeSteps`. The tank arriving later
+                // (user-created or CloudKit restore) drives `.reanchor`, which
+                // arms at the right anchor.
                 guard canReadSteps, state.currentTank != nil, !state.isObserving else {
                     return .merge(stopAwaitingUnlock, accessDelegate)
                 }
@@ -273,23 +253,6 @@ public struct HealthSyncFeature {
                 state.isObserving = false
                 return .none
 
-            case .waterLogged(let entry):
-                guard state.canWriteWater else { return .none }
-                return .run { [healthKitService] send in
-                    do {
-                        try await healthKitService.writeWater(on: entry.loggedAt)
-                    } catch {
-                        await send(.waterWriteFailed)
-                    }
-                }
-
-            case .waterWriteFailed:
-                // Soft failure — HealthKit write isn't load-bearing for the
-                // app's own state (the user's hydration log lives in the
-                // HydrationRepository); we just don't mirror to Apple Health.
-                // Logging hook lands once `LoggerService` is wired.
-                return .none
-
             case .delegate:
                 return .none
             }
@@ -304,9 +267,6 @@ public struct HealthSyncFeature {
 
             case .stepObservationStarted:
                 return [.track(.init(id: .healthSyncObservationStarted))]
-
-            case .waterWriteFailed:
-                return [.track(.init(id: .healthSyncWaterWriteFailed))]
 
             default:
                 return []

@@ -64,8 +64,8 @@ struct TankFeatureSnapshotTests {
     }
 
     /// Active state — a first tank in progress: the full-bleed scene with the
-    /// floating quick-stat pills, mood line, glass water + steps bars, and the
-    /// Log-water CTA. The live SpriteKit scene is replaced by a static
+    /// floating quick-stat pills, the day-and-stage line and the glass steps
+    /// bar. The live SpriteKit scene is replaced by a static
     /// placeholder (Metal doesn't render through the snapshot path). The
     /// full-bleed layout has no intrinsic height, so it renders at a fixed
     /// device-sized canvas (iPhone 13 Pro / iPad Pro 12.9 portrait) with
@@ -157,9 +157,9 @@ struct TankFeatureSnapshotTests {
     ///
     /// A fixed 56pt circle now, so it cannot overflow the way the labelled
     /// capsule it replaced could - what the baseline pins is that it is there at
-    /// all, that two circles balance the bottom row against the water FAB, and
-    /// that the art differs between the two states, since the art is the only
-    /// thing left saying which morph this is.
+    /// all, that it sits leading-aligned on its own row above the bar, and that
+    /// the art differs between the two states, since the art is the only thing
+    /// left saying which morph this is.
     ///
     /// The canonical state keeps its `offered` name from when the button drew
     /// the first variety on offer there instead; its baselines show the plain
@@ -284,115 +284,6 @@ struct TankFeatureSnapshotTests {
         }
     }
 
-    /// Active state with the day's water allowance spent - the same screen plus
-    /// the "today's water is in" notice directly under the water bar.
-    ///
-    /// Rendered as the whole screen rather than the row alone for the reason the
-    /// steps notice is: the notice sits inside the bars' glass panel, so a locale
-    /// whose copy takes an extra line grows that panel upward into the log button
-    /// and the creature. This is the widest string the panel carries, and it
-    /// interpolates a creature name on top, so it is the case most likely to
-    /// overflow in the long locales.
-    ///
-    /// The bar behind it reads 4 / 15, not 12 / 15: the notice and the capped
-    /// count are the same mechanism seen from two places, so a baseline showing
-    /// the notice over an uncapped bar would mean the bar had stopped reading the
-    /// credited count.
-    @Test(arguments: SnapshotLanguage.allCases)
-    func snapshotActiveStateDailyWaterCapReached(language: SnapshotLanguage) {
-        for theme in language.themes {
-            for device in language.devices(for: theme) {
-                let height: CGFloat = device.width > 500 ? 1366 : 844
-                let tank = Self.activeTank(dailyWaterLogCap: 4)
-                // Eight logged today against a cap of four, so the allowance is
-                // spent and four of the eight credited.
-                let store = Self.store(currentTank: tank, waterLogCount: 0, waterLogsToday: 8)
-                let view = ActiveTankScreenContent(
-                    store: store,
-                    tank: tank,
-                    now: Self.fixedNow,
-                    minContentHeight: height
-                ) {
-                    ScenePlaceholder()
-                }
-                .frame(width: device.width)
-                .background(.background)
-                .snapshotLanguage(language)
-                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-                .environment(\.colorScheme, theme.colorScheme)
-
-                assertSnapshot(
-                    of: view,
-                    as: .image(
-                        layout: .fixed(width: device.width, height: height),
-                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                    ),
-                    named: "active-water-cap-\(theme.label)-\(device.label)",
-                    language: language
-                )
-            }
-        }
-    }
-
-    /// The ten seconds after a log: the quick-add button in its waiting state -
-    /// grey fill, countdown ring on its edge - with the congratulation in the
-    /// notice slot under the water bar.
-    ///
-    /// This state had no baseline at all through three rounds of device-found
-    /// visual defects (a ring dimmed to invisibility by `.disabled`, an edge
-    /// trace too thin to read, a fill that never reset), which is the argument
-    /// for having one.
-    ///
-    /// What it can and cannot catch is worth stating. It pins the fill, the
-    /// ring's presence and weight, the praise copy and the layout around them.
-    /// It cannot catch the failure that actually shipped twice - a state stuck
-    /// ON - because a still frame of a stuck button and a still frame of a
-    /// working one are the same image. That belongs to the reducer tests, which
-    /// assert the window closes.
-    ///
-    /// The praise takes the slot from the cap notice while it is up, so this
-    /// renders on an uncapped tank to keep the two cases apart: the cap-notice
-    /// baseline above is the standing state, this is the transient one.
-    @Test(arguments: SnapshotLanguage.allCases)
-    func snapshotActiveStateCoolingDown(language: SnapshotLanguage) {
-        for theme in language.themes {
-            for device in language.devices(for: theme) {
-                let height: CGFloat = device.width > 500 ? 1366 : 844
-                let tank = Self.activeTank()
-                // Position 3, so the copy is the variant that praises the habit
-                // and claims no tank progress - the one a burst tapper sees.
-                let store = Self.store(
-                    currentTank: tank,
-                    waterPraise: 3,
-                    isCoolingDown: true
-                )
-                let view = ActiveTankScreenContent(
-                    store: store,
-                    tank: tank,
-                    now: Self.fixedNow,
-                    minContentHeight: height
-                ) {
-                    ScenePlaceholder()
-                }
-                .frame(width: device.width)
-                .background(.background)
-                .snapshotLanguage(language)
-                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-                .environment(\.colorScheme, theme.colorScheme)
-
-                assertSnapshot(
-                    of: view,
-                    as: .image(
-                        layout: .fixed(width: device.width, height: height),
-                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                    ),
-                    named: "active-cooling-down-\(theme.label)-\(device.label)",
-                    language: language
-                )
-            }
-        }
-    }
-
     /// Completed state — matured creature, celebration header, glass stats grid,
     /// and the "Start a new tank" / share CTAs, full-bleed like the active
     /// screen. Rendered with `reduceMotion: true` so the header entrance is
@@ -480,7 +371,6 @@ extension TankFeatureSnapshotTests {
     ]
 
     static func activeTank(
-        dailyWaterLogCap: Int? = nil,
         completedAt: Date? = nil,
         variantID: String? = nil
     ) -> Tank {
@@ -490,7 +380,6 @@ extension TankFeatureSnapshotTests {
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
             companionSpecies: goldfish,
-            dailyWaterLogCap: dailyWaterLogCap,
             companionName: "Goldie",
             decorPlacements: [],
             completedAt: completedAt,
@@ -511,14 +400,12 @@ extension TankFeatureSnapshotTests {
             species: tank.companionSpecies,
             theme: tank.companionSpecies.theme,
             journeyID: tank.journeyID,
-            waterSegmentsPerBar: tank.waterSegmentsPerBar,
+            growthSegmentsPerBar: tank.growthSegmentsPerBar,
             stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
             startedAt: tank.startedAt,
             completedAt: tank.completedAt ?? fixedNow,
             daysToComplete: 5,
             totalSteps: 50_000,
-            // Frozen archival stat (the completed tank's lifetime water logs).
-            totalWaterLogs: 15,
             seed: 1
         )
     }
@@ -526,11 +413,6 @@ extension TankFeatureSnapshotTests {
     @MainActor
     static func store(
         currentTank: Tank?,
-        waterLogCount: Int = 7,
-        /// Extra logs dated on `fixedNow`'s own day, on top of `waterLogCount`
-        /// (which lands on the tank's start day). The daily-cap notice keys off
-        /// TODAY's logs, so it can't be produced by the default seed at all.
-        waterLogsToday: Int = 0,
         galleryRecords: [GalleryRecord] = [],
         reduceMotion: Bool = false,
         canReadSteps: Bool = true,
@@ -538,12 +420,6 @@ extension TankFeatureSnapshotTests {
         /// pre-existing baseline keeps the bottom row it was recorded with -
         /// the button has its own variant below.
         morphOffers: [CreatureVariant] = [],
-        /// Today's log position a congratulation is owed to, and whether the
-        /// quick-add button is inside its ten-second window. Both nil/false by
-        /// default, so every pre-existing baseline keeps the ready button and
-        /// the empty notice slot it was recorded with.
-        waterPraise: Int? = nil,
-        isCoolingDown: Bool = false,
         /// Drives the Premium crown pill, and it is the one parameter here whose
         /// default is NOT "keep the row the baselines were recorded with".
         ///
@@ -562,28 +438,9 @@ extension TankFeatureSnapshotTests {
         /// has on disk is not a baseline.
         entitlement: Entitlement = .notSubscribed
     ) -> StoreOf<TankFeature> {
-        // Water lives in the lifetime log; seed it so the water bar renders at
-        // `waterLogCount`/budget. Logs dated after the tank's start so they count
-        // toward this tank via `computedWaterLogCount`.
-        let start = currentTank?.startedAt ?? fixedNow
-        var logs = (0..<waterLogCount).map { i in
-            HydrationEntry(
-                id: UUID(uuidString: "AA000000-0000-0000-0000-\(String(format: "%012d", i))")!,
-                loggedAt: start.addingTimeInterval(TimeInterval(i + 1) * 60)
-            )
-        }
-        logs += (0..<waterLogsToday).map { i in
-            HydrationEntry(
-                id: UUID(uuidString: "AB000000-0000-0000-0000-\(String(format: "%012d", i))")!,
-                // Minutes before `fixedNow`, so they land on its calendar day
-                // whatever region records the baseline.
-                loggedAt: fixedNow.addingTimeInterval(TimeInterval(-(i + 1)) * 60)
-            )
-        }
         var state = TankFeature.State(
             currentTank: Shared(value: currentTank),
             lifetimeSteps: Shared(value: 40_000),
-            hydrationLog: Shared(value: logs),
             lifetimeTanksStarted: Shared(value: 1),
             galleryRecords: Shared(value: galleryRecords),
             daysActive: Shared(value: Set([
@@ -596,9 +453,9 @@ extension TankFeatureSnapshotTests {
             // pill drawn at its narrowest, which is the one width these images should
             // not be pinning.
             reminderSchedule: Shared(value: [
-                HydrationReminder(hour: 8, minute: 0, isEnabled: true),
-                HydrationReminder(hour: 12, minute: 30, isEnabled: true),
-                HydrationReminder(hour: 18, minute: 0, isEnabled: false),
+                WaterReminder(hour: 8, minute: 0, isEnabled: true),
+                WaterReminder(hour: 12, minute: 30, isEnabled: true),
+                WaterReminder(hour: 18, minute: 0, isEnabled: false),
             ]),
             soundEnabled: Shared(value: false),
             entitlement: Shared(value: entitlement)
@@ -607,18 +464,9 @@ extension TankFeatureSnapshotTests {
         // The returned effect is the prompt's impression; a snapshot has no store to run it.
         _ = state.reduce(canReadSteps: canReadSteps)
         state.morphOffers = morphOffers
-        state.waterPraise = waterPraise
-        // Deliberately in the PAST relative to the real clock a baseline is
-        // recorded on, so `CooldownSchedule` yields one static frame at zero
-        // progress: the ring renders as its bare track and the image is
-        // reproducible. The waiting *state* - the grey fill, the swapped
-        // accessibility label - reads off this being non-nil rather than off the
-        // clock, which is exactly the split that image is here to pin.
-        state.waterCooldownEndsAt = isCoolingDown ? fixedNow : nil
         return withDependencies {
             $0.date.now = fixedNow
             $0.continuousClock = ImmediateClock()
-            $0.hydrationRepository  = InertHydrationRepository()
             $0.notificationsService = InertNotificationsService()
             $0.reviewPromptService  = InertReviewPromptService()
             $0.hapticsService       = InertHapticsService()

@@ -103,7 +103,6 @@ struct GalleryListFeatureSnapshotTests {
                 // of both header pills, and days-active has to be 1 to be one of them.
                 state.stats = GalleryStats(
                     lifetimeSteps: 8_400,
-                    lifetimeWaterLogs: 3,
                     daysActiveCount: 1
                 )
             case .partialFree:
@@ -148,7 +147,6 @@ struct GalleryListFeatureSnapshotTests {
                 completedAt: Date(timeIntervalSince1970: TimeInterval(index + 1) * 86_400),
                 daysToComplete: seeded.daysToComplete,
                 totalSteps: seeded.totalSteps,
-                totalWaterLogs: seeded.totalWaterLogs,
                 seed: seeded.seed
             )
         }

@@ -7,14 +7,11 @@ import Models
 ///
 /// Numbers are chosen to be visually plausible for a daily-target user
 /// roughly 2–3 months into the app: ~487k steps contributed across tanks
-/// (≈10k/day for ~50 days), 142 water logs (≈3/day for the same window), and
-/// 38 active days. The header shows steps and water logs as their own explicit
-/// pills (no composite sum).
+/// (≈10k/day for ~50 days) and 38 active days.
 public struct MockGalleryStatsRepository: GalleryStatsRepository, Sendable {
 
     public static let stats = GalleryStats(
         lifetimeSteps: 487_000,
-        lifetimeWaterLogs: 142,
         daysActiveCount: 38
     )
 

@@ -5,7 +5,8 @@ import Models
 import Progression
 import SharedUI
 import Sharing
-import WaterLog
+// `WaterRemindersFeature`'s notification copy and `URL.waterReminders`.
+import WaterReminders
 import WhatsNew
 
 /// Launch-time bootstrap invoked once from the iOS `UIApplicationDelegate`.
@@ -81,7 +82,7 @@ public enum AppLaunch {
         // `applyUITestOverrides`, so anything left from a prior run is noise.
         guard !UITestLaunchArgument.uiTestRun.isEnabled else { return }
         #endif
-        let reminders = Shared<[HydrationReminder]>(
+        let reminders = Shared<[WaterReminder]>(
             wrappedValue: [],
             .fileStorage(URL.waterReminders)
         ).wrappedValue
@@ -194,7 +195,7 @@ public enum AppLaunch {
     /// so an e2e test must never depend on what a prior run left behind. The seed branches then
     /// layer deterministic positive state on top: `completeOnboarding` forces `hasSeenOnboarding`
     /// (a Bool the argument domain won't coerce *true* through `@Shared(.appStorage)`);
-    /// `seedActiveTank` seats a tank; `seedWaterLog` mocks the hydration log; `premiumEntitlement`
+    /// `seedActiveTank` seats a tank; `premiumEntitlement`
     /// seeds `.lifetime` immediately so there's no "not premium" frame before the StoreKit
     /// reconcile lands on the same value. Gated on `uiTestRun` (always set by `PixfinUITestCase`)
     /// so a normal dev launch is untouched.
@@ -219,28 +220,13 @@ public enum AppLaunch {
             Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
             Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = tank.tankOrdinal }
         }
-        // Seat a tank one water log short of completion (steps already terminal), so a single
-        // quick-add water trips the AND-gate — exercises the completion-payoff e2e.
-        if UITestLaunchArgument.seedNearCompleteTank.isEnabled, let seeded = seededNearCompleteTank() {
-            Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = seeded.tank }
-            // Water logs live in the lifetime hydration log now, not on the tank; the
-            // per-tank water bar derives from entries logged at/after the tank's startedAt.
-            Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog).withLock { $0 = seeded.logs }
-            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = seeded.tank.tankOrdinal }
-            // Steps at this tank's terminal (5/5). Set the shared counter AND the mock so
-            // HealthSync's observer re-derives the same value rather than overwriting it toward 0.
-            let steps = ProgressionBudgets.stepsBudget(forTankOrdinal: seeded.tank.tankOrdinal)
-            Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = steps }
-            MockHealthKitService.setSteps(steps)
-        }
-        // Mock the WaterLog history with 3 entries from moments ago (reminders already start empty
-        // from the reset above, so the Reminders list is deterministic). Floored at the start of
-        // the day, because the sheet lists today's entries and nothing else.
-        if UITestLaunchArgument.seedWaterLog.isEnabled {
-            let now = Date()
-            let loggedAt = seededLogDate(now: now, notBefore: Calendar.current.startOfDay(for: now))
-            let entries = (0..<3).map { _ in HydrationEntry(loggedAt: loggedAt) }
-            Shared(wrappedValue: [], .hydrationLog).withLock { $0 = entries }
+        // Seat a tank one step short of completion, and have the mock deliver the last step a few
+        // seconds in, so the tank completes on its own - exercises the completion-payoff e2e the
+        // way a real step delivery would.
+        if UITestLaunchArgument.seedNearCompleteTank.isEnabled, let tank = seededNearCompleteTank() {
+            Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
+            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = tank.tankOrdinal }
+            deliverFinalStepSoon(for: tank)
         }
         if UITestLaunchArgument.premiumEntitlement.isEnabled {
             Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }
@@ -259,7 +245,7 @@ public enum AppLaunch {
     /// Seed the polished, deterministic states the App Store screenshots capture
     /// (`ScreenshotUITests` + fastlane snapshot). Each `screenshot*` flag seats a full
     /// tank / gallery / stats state in the App-Group slices so the captured screen needs no
-    /// manual setup — mirroring a real experienced-user state (tank #3+ → 60k / 30 budgets, a
+    /// manual setup — mirroring a real experienced-user state (tank #3+ → the 60k budget, a
     /// 54-creature roster, 580 active days). Runs only under `uiTestRun`, after the clean-slate
     /// reset, so a normal dev launch is untouched.
     private static func seedScreenshotStateIfRequested() {
@@ -269,51 +255,6 @@ public enum AppLaunch {
         func daysActive(_ n: Int) -> Set<DayKey> {
             Set((0..<n).compactMap { cal.date(byAdding: .day, value: -$0, to: now).map { DayKey($0, calendar: cal) } })
         }
-        // `count` water logs spread evenly across [start, now] (all at/after the tank's
-        // startedAt, so the per-tank water bar derives the full count).
-        func logs(_ count: Int, since start: Date) -> [HydrationEntry] {
-            guard count > 0 else { return [] }
-            let span = now.timeIntervalSince(start)
-            return (0..<count).map { i in
-                HydrationEntry(loggedAt: start.addingTimeInterval(span * Double(i) / Double(max(1, count - 1))))
-            }
-        }
-        // A trailing-12-month daily water series off the single hydration log, so BOTH the
-        // weekly (last 7 days) and the premium monthly-average (12 months) water charts render
-        // as populated, gently-varied bars — the water analogue of the mocked steps series
-        // (water is log-derived, so it's seeded here rather than mocked at the source). Each
-        // month's daily-average comes from `monthAvg` (oldest → newest); a weekday jitter that
-        // sums to 0 over a week varies the weekly bars without shifting the monthly average.
-        func statsWaterSeries() -> [HydrationEntry] {
-            let monthAvg = [3, 2, 3, 4, 3, 2, 4, 3, 3, 4, 3, 3]   // logs/day per month, ~2–4
-            let weekdayJitter = [0, 1, 0, -1, 0, 1, -1]           // Σ = 0 over a week
-            let nowYM = cal.dateComponents([.year, .month], from: now)
-            let startOfThisMonth = cal.dateInterval(of: .month, for: now)?.start ?? now
-            // Start of the month 11 months back — matches the Stats monthly window exactly.
-            let start = cal.date(byAdding: .month, value: -11, to: startOfThisMonth) ?? startOfThisMonth
-            func monthIndex(_ date: Date) -> Int {
-                let ym = cal.dateComponents([.year, .month], from: date)
-                let monthsBack = ((nowYM.year ?? 0) - (ym.year ?? 0)) * 12 + ((nowYM.month ?? 0) - (ym.month ?? 0))
-                return max(0, min(11, 11 - monthsBack))           // 0 = oldest month, 11 = current
-            }
-            var entries: [HydrationEntry] = []
-            var cursor = cal.startOfDay(for: start)
-            while cursor < now {
-                let weekday = cal.component(.weekday, from: cursor) - 1   // 0 (Sun) … 6 (Sat)
-                let count = max(0, monthAvg[monthIndex(cursor)] + weekdayJitter[weekday])
-                for j in 0..<count {
-                    entries.append(HydrationEntry(loggedAt: cursor.addingTimeInterval(Double(j) * 3_600)))
-                }
-                guard let next = cal.date(byAdding: .day, value: 1, to: cursor) else { break }
-                cursor = next
-            }
-            return entries
-        }
-        /// Deliberately built with NO `dailyWaterLogCap` - a marketing seed is
-        /// a picture of an idealized tank, and it puts a whole tank's water on
-        /// one seeded day. A capped tank would render that as `4 / 30`, so the
-        /// screenshot and video seeds stay uncapped on purpose. Don't "fix" them
-        /// to match `beginNewTank`.
         func makeTank(_ speciesID: String, _ theme: SpeciesTheme, ordinal: Int, startedDaysAgo: Int,
                       completed: Bool, name: String) -> Tank? {
             guard let species = BundledSpeciesRepository().species(id: speciesID) else { return nil }
@@ -325,14 +266,13 @@ public enum AppLaunch {
                 tankOrdinal: ordinal,
                 companionSpecies: species,
                 journeyID: journey.id,
-                waterSegmentsPerBar: max(1, species.stageCount - 1),
+                growthSegmentsPerBar: max(1, species.stageCount - 1),
                 stepsSegmentsPerBar: journey.segmentsPerBar,
                 companionName: name,
                 completedAt: completed ? now : nil
             )
         }
         func setTank(_ t: Tank?) { Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = t } }
-        func setLogs(_ e: [HydrationEntry]) { Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog).withLock { $0 = e } }
         func setDays(_ s: Set<DayKey>) { Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = s } }
         func setOrdinal(_ n: Int) { Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = n } }
         // Set both the shared counter AND the mock so HealthSync's observer re-derives the same
@@ -346,10 +286,12 @@ public enum AppLaunch {
         // suppressed for UI-test runs (TankFeature.updateAmbientAudio), so capture stays silent.
         func setSound(_ on: Bool) { Shared(wrappedValue: false, .soundEnabled).withLock { $0 = on } }
 
-        // 01_Hero — the companion-first lead: mature tank-#3+ clownfish on the Tropical Reef,
-        // water 30/30, steps 4/5 of 60k, Day 10. Paired test-side with `screenshotPose`, which
-        // freezes the creature centered, and with `premiumEntitlement` so the premium theme keeps
-        // rendering through the StoreKit reconcile.
+        // 01_Hero — the companion-first lead: a tank-#3+ clownfish on the Tropical Reef, steps 4/5
+        // of 60k, Day 10. 48,000 steps is the third of the clownfish's four growth segments, so it
+        // is a sub-adult one walk from maturing - the most grown a running tank's creature can be,
+        // since it matures on the step that completes the tank. Paired test-side with
+        // `screenshotPose`, which freezes the creature centered, and with `premiumEntitlement` so
+        // the premium theme keeps rendering through the StoreKit reconcile.
         //
         // The clownfish is the most recognisable fish in the catalog and the reef's dedicated
         // turquoise palette is its most saturated water, which is what frame 1 needs — the
@@ -363,7 +305,6 @@ public enum AppLaunch {
         if UITestLaunchArgument.screenshotHome.isEnabled,
            let tank = makeTank("clownfish", .tropicalReef, ordinal: 15, startedDaysAgo: 9, completed: false, name: "Sunny") {
             setTank(tank); setOrdinal(15)
-            setLogs(logs(30, since: tank.startedAt))
             setSteps(48_000)
             setDays(daysActive(340))
             setSound(true)
@@ -385,29 +326,28 @@ public enum AppLaunch {
         // the descent scene comes from passing `.deepSea` rather than from anything named here.
         // Changing Deep Sea's default journey would silently re-water this frame.
         //
-        // The jellyfish is a 6-stage species, so its water bar carries 5 segments against the
-        // 4 a fish gets; the 30 logs below fill it either way, since the budget is per ordinal
-        // rather than per species. "Bubbles" matches the dev roster's jellyfish, the same
+        // The jellyfish is a 6-stage species, so its steps bar carries 5 segments against the
+        // 4 a fish gets; the 60,000 steps below fill it either way, since the budget is per
+        // ordinal rather than per species. "Bubbles" matches the dev roster's jellyfish, the same
         // fixture-bookkeeping rule that puts "Sunny" on the clownfish above.
         if UITestLaunchArgument.screenshotCompleted.isEnabled,
            let tank = makeTank("jellyfish", .deepSea, ordinal: 15, startedDaysAgo: 10, completed: true, name: "Bubbles") {
             setTank(tank); setOrdinal(15)
-            setLogs(logs(30, since: tank.startedAt))
             setSteps(60_000)
             setDays(daysActive(340))
             setSound(true)
             let bubbles = GalleryRecord(
                 tankID: tank.id, tankOrdinal: 15, creatureName: "Bubbles",
                 species: tank.companionSpecies, theme: .deepSea, journeyID: tank.journeyID,
-                waterSegmentsPerBar: tank.waterSegmentsPerBar, stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
+                growthSegmentsPerBar: tank.growthSegmentsPerBar, stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
                 startedAt: tank.startedAt, completedAt: now, daysToComplete: 10,
-                totalSteps: 60_000, totalWaterLogs: 30, seed: 1
+                totalSteps: 60_000, seed: 1
             )
             Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
                 .withLock { $0 = screenshotRoster() + [bubbles] }
         }
 
-        // 04_FloodedForest - Premium variety: a mature **angelfish in the Amazon**, swimming over
+        // 04_FloodedForest - Premium variety: an **angelfish in the Amazon**, swimming over
         // `flooded-forest`'s igapó green. The test pairs this with `premiumEntitlement` (the theme
         // stays unlocked through the StoreKit reconcile) and `screenshotPose` (the fish is frozen
         // centered for a clean hero frame).
@@ -427,7 +367,6 @@ public enum AppLaunch {
         if UITestLaunchArgument.screenshotFloodedForest.isEnabled,
            let tank = makeTank("angelfish", .amazon, ordinal: 15, startedDaysAgo: 9, completed: false, name: "Seraph") {
             setTank(tank); setOrdinal(15)
-            setLogs(logs(30, since: tank.startedAt))
             setSteps(48_000)
             setDays(daysActive(340))
             setSound(true)
@@ -435,10 +374,9 @@ public enum AppLaunch {
 
         // 05_Gallery — the collection header atop the FULL 32-species grid. The header's numbers
         // are chosen to agree with each other rather than picked independently: the seed's
-        // 54 records sum to 549 days-to-complete, 5,608,200 steps and 1,598 water logs, so the
-        // baseline is 580 days active (549 plus slack for gaps) and the hydration log is seeded
-        // with exactly those 1,598 logs. Steps needs no seeding here — the header sums it off the
-        // records. Note the two counts differ on purpose: 32 species collected, 54 creatures
+        // 54 records sum to 549 days-to-complete and 5,608,200 steps, so the baseline is 580 days
+        // active (549 plus slack for gaps). Steps needs no seeding here — the header sums it off
+        // the records. Note the two counts differ on purpose: 32 species collected, 54 creatures
         // raised, because ten species are in there more than once. At ~10 days a tank that is
         // precisely the §3.7.1 steady-state pace, so "54 creatures raised in 580 days" is a claim
         // the app's own ramp supports. Seeded explicitly rather than left to `seedGalleryIfEmpty`
@@ -450,17 +388,14 @@ public enum AppLaunch {
             Shared<[GalleryRecord]>(wrappedValue: [], .galleryRecords)
                 .withLock { $0 = screenshotRoster() }
             setDays(daysActive(580))
-            setLogs(logs(1_598, since: cal.date(byAdding: .day, value: -580, to: now) ?? now))
         }
 
-        // 06_Stats — a trailing-12-month water history + an active tank so the days pill opens the
-        // sheet. The water series populates both the weekly and the premium monthly-average water
-        // charts; the varied weekly + monthly step series come from `MockHealthKitService`'s
-        // `dailySteps` (reading the `screenshotStats` raw key) + `monthlyAverageSteps`.
+        // 06_Stats — an active tank so the Stats pill opens the sheet. The varied weekly and
+        // monthly step series come from `MockHealthKitService`'s `dailySteps` (reading the
+        // `screenshotStats` raw key) + `monthlyAverageSteps`.
         if UITestLaunchArgument.screenshotStats.isEnabled,
            let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 6, completed: false, name: "Goldie") {
             setTank(tank); setOrdinal(15)
-            setLogs(statsWaterSeries())
             setSteps(9_500)
             setDays(daysActive(340))
         }
@@ -544,13 +479,12 @@ public enum AppLaunch {
                 species: record.species,
                 theme: record.theme,
                 journeyID: record.journeyID,
-                waterSegmentsPerBar: record.waterSegmentsPerBar,
+                growthSegmentsPerBar: record.growthSegmentsPerBar,
                 stepsSegmentsPerBar: record.stepsSegmentsPerBar,
                 startedAt: record.startedAt.addingTimeInterval(delta),
                 completedAt: completedAt,
                 daysToComplete: record.daysToComplete,
                 totalSteps: record.totalSteps,
-                totalWaterLogs: record.totalWaterLogs,
                 decorPlacements: record.decorPlacements,
                 seed: record.seed,
                 dailyEffort: record.dailyEffort
@@ -560,15 +494,15 @@ public enum AppLaunch {
 
     /// Seed the deterministic states the marketing VIDEO takes capture (`VideoUITests` — recorded
     /// by hand on a real device; there is no lane). Unlike the screenshot seeds (frozen hero
-    /// poses), these seat a LIVE, swimming creature so a quick-add water tap triggers a visible
-    /// stage-up on camera.
+    /// poses), these seat a LIVE, swimming creature, and the DEBUG HealthKit mock then counts its
+    /// steps up on camera so the walk itself triggers what the take is about - a stage-up, or the
+    /// completion bloom. There is no tap in either: walking is the only thing that grows a creature.
     ///
     /// Parameterized by launch VALUES rather than a flag per shot: `videoShot` picks the setup,
-    /// `videoSpecies` picks the star, `videoWaterLogs` aims the tap at a specific crossing, and
-    /// `videoSteps` places the steps bar somewhere other than half full. The tank is always a
-    /// first tank - the budgets a new user starts on.
-    /// `Species.theme` resolves the biome and therefore the journey, so one species id drives the
-    /// whole scene. Runs only under `uiTestRun`, after the clean-slate reset.
+    /// `videoSpecies` picks the star, and `videoSteps` moves where the climb starts. The tank is
+    /// always a first tank - the budgets a new user starts on. `Species.theme` resolves the biome
+    /// and therefore the journey, so one species id drives the whole scene. Runs only under
+    /// `uiTestRun`, after the clean-slate reset.
     private static func seedVideoStateIfRequested() {
         guard let raw = UITestLaunchValue.videoShot.stringValue,
               let shot = VideoShot(rawValue: raw) else { return }
@@ -596,46 +530,48 @@ public enum AppLaunch {
         guard let species = BundledSpeciesRepository().species(id: speciesID) else { return }
         let journey = BundledJourneyRepository().defaultJourney(for: species.theme)
 
-        // A first tank, so the takes show the budgets a new user starts on. Hardcoded to match
-        // every other seed in this file rather than pulling `Progression` into `Root` for two DEBUG
-        // constants — keep in step with `ProgressionBudgets.waterLogsBudget(forTankOrdinal: 1)` and
-        // `stepsBudget(forTankOrdinal: 1)`.
+        // A first tank, so the takes show the budgets a new user starts on.
         let ordinal = 1
-        let waterBudget = 15
-        let stepsTerminal = 40_000
-        let stepsPartial = stepsTerminal / 2
+        let stepsBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: ordinal)
+        let segments = max(1, species.stageCount - 1)
+        // The first step count at which growth segment `k` is lit - the inverse of
+        // `ProgressionBudgets.stepsSegment`, which floors `delta * segments / budget`, so the
+        // threshold is the ceiling of `k * budget / segments`.
+        func boundary(_ k: Int) -> Int { (k * stepsBudget + segments - 1) / segments }
+        // The last crossing short of the terminal one. The terminal crossing completes the tank.
+        let lastMorph = max(1, segments - 1)
 
-        // Pre-seeded logs decide where in its ladder the creature starts, and the step count
-        // decides whether the AND-gate can trip. No shot starts with a full steps bar: the one take
-        // that completes gets there by climbing on camera, so water can be logged freely on every
-        // other shot without a completion screen cutting the take short.
-        let defaultLogs: Int
-        let defaultSteps: Int
+        // Where the climb starts and where it ends. `videoSteps` moves the start; the end always
+        // follows from the shot, so an override can never turn one shot into the other.
+        let requestedSteps = UITestLaunchValue.videoSteps.stringValue.flatMap(Int.init)
+        let seededSteps: Int
+        let climbTarget: Int
         switch shot {
-        case .waterMorph:       defaultLogs = waterBudget - 1; defaultSteps = stepsPartial  // one tap → terminal stage
-        case .stepsCompletion:  defaultLogs = waterBudget;     defaultSteps = stepsPartial  // the climb → AND-gate → bloom
+        case .stepsMorph:
+            // Clamped below the last morph's line, so a climb never has to reach the terminal line
+            // and complete the tank. By default a quarter of a segment short of it: long enough to
+            // watch the bar move before the creature changes, short enough not to cross a second
+            // line on the way.
+            let ceiling = boundary(lastMorph) - 1
+            let start = min(max(requestedSteps ?? (boundary(lastMorph) - stepsBudget / (segments * 4)), 0), ceiling)
+            // The next line above the start, which is the crossing the take shows.
+            let crossing = (1...lastMorph).first(where: { boundary($0) > start }) ?? lastMorph
+            seededSteps = start
+            climbTarget = boundary(crossing)
+        case .stepsCompletion:
+            // Halfway through the last segment by default, so the creature is one stage short of
+            // mature and the climb crosses exactly one line - the terminal one, which matures it
+            // and completes the tank in the same step. Clamped below the budget: a full bar at
+            // launch would complete the tank before the take has even started.
+            let lastSegmentStart = segments > 1 ? boundary(segments - 1) : 0
+            seededSteps = min(max(requestedSteps ?? (lastSegmentStart + stepsBudget) / 2, 0), stepsBudget - 1)
+            climbTarget = stepsBudget
         }
 
-        // `videoWaterLogs` aims the tap at a specific crossing when the shot's default one isn't
-        // the most legible transition for that species — see the jellyfish note on the flag.
-        // Clamped so a typo can't seed past the budget and complete the tank by accident.
-        let seededLogs = min(
-            max(UITestLaunchValue.videoWaterLogs.stringValue.flatMap(Int.init) ?? defaultLogs, 0),
-            waterBudget
-        )
-
-        // `videoSteps` overrides the shot's default so the beats do not all sit at a tidy half.
-        // Clamped below the target: a full steps bar next to `steps-completion`'s full water bar
-        // trips the completion AND-gate at launch, before the take has even started.
-        let seededSteps = min(
-            max(UITestLaunchValue.videoSteps.stringValue.flatMap(Int.init) ?? defaultSteps, 0),
-            stepsTerminal - 1
-        )
-
         // Back-dated so the day counter reads "Day 5" and, for `steps-completion`, the celebration
-        // archives a believable "5 days" — the spec's target pace for a first tank. `daysToComplete` is the
-        // day counter (calendar-day delta + 1) read at the moment of completion, so a tank started
-        // today archives as "1 day", which looks like a bug on camera.
+        // archives a believable "5 days" — the target pace for a first tank. `daysToComplete` is
+        // the day counter (calendar-day delta + 1) read at the moment of completion, so a tank
+        // started today archives as "1 day", which looks like a bug on camera.
         let startedAt = cal.date(byAdding: .day, value: -4, to: now) ?? now
         let tank = Tank(
             startedAt: startedAt,
@@ -643,7 +579,7 @@ public enum AppLaunch {
             tankOrdinal: ordinal,
             companionSpecies: species,
             journeyID: journey.id,
-            waterSegmentsPerBar: max(1, species.stageCount - 1),
+            growthSegmentsPerBar: segments,
             stepsSegmentsPerBar: journey.segmentsPerBar,
             // A pet name for the species the video actually stars, so the completion card reads
             // as somebody's creature rather than a label — "Sunny" beats "Clownfish" above the
@@ -661,52 +597,16 @@ public enum AppLaunch {
         // too, since you cannot be on your third tank having started two.
         Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = max(2, ordinal) }
 
-        // Spread across the tank's life (all at/after `startedAt`, so the per-tank bar counts
-        // every one) rather than stacked on the final day, which would skew the archived
-        // per-day effort breakdown the gallery entry shows.
-        //
-        // `videoTodayWater` splits that spread in two so the Water pill has something to show:
-        // the pill counts only logs made TODAY, and an even spread across a five-day tank puts
-        // almost none there, so every showcase beat rendered the same empty pill. The requested
-        // number is placed inside today and the remainder across the days before it, which leaves
-        // the per-tank TOTAL — and therefore the water bar the beat is aimed at — untouched.
-        let span = now.timeIntervalSince(startedAt)
-        let startOfToday = cal.startOfDay(for: now)
-        let todayLogs = UITestLaunchValue.videoTodayWater.stringValue
-            .flatMap(Int.init)
-            .map { min(max($0, 0), seededLogs) }
-        Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog).withLock {
-            guard let todayLogs else {
-                $0 = (0..<seededLogs).map {
-                    HydrationEntry(loggedAt: startedAt.addingTimeInterval(span * Double($0) / Double(max(1, seededLogs))))
-                }
-                return
-            }
-            let earlierLogs = seededLogs - todayLogs
-            let earlierSpan = max(0, startOfToday.timeIntervalSince(startedAt))
-            // Floored so a run early in the day still spreads its logs over a real interval
-            // rather than stacking them on the same instant.
-            let todaySpan = max(3_600, now.timeIntervalSince(startOfToday))
-            $0 = (0..<earlierLogs).map {
-                HydrationEntry(loggedAt: startedAt.addingTimeInterval(earlierSpan * Double($0) / Double(max(1, earlierLogs))))
-            } + (0..<todayLogs).map {
-                HydrationEntry(loggedAt: startOfToday.addingTimeInterval(todaySpan * Double($0) / Double(max(1, todayLogs))))
-            }
-        }
-
         // Set the shared counter AND the mock so HealthSync's observer re-derives the same value
         // rather than overwriting it toward 0 — otherwise the steps bar would render empty behind
         // the creature for the whole take.
         Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = seededSteps }
         MockHealthKitService.setSteps(seededSteps)
 
-        // `steps-completion` has no tap: the mock counts the steps up on camera and the last of them
-        // completes the tank. Eight seconds of stillness first - the time a take recorded by hand
-        // needs to start the screen recording once the tank is up - then a three-second climb, which
-        // is about how long the phone in the ride plate holds the screen before the bloom.
-        if shot == .stepsCompletion {
-            MockHealthKitService.rampSteps(to: stepsTerminal, after: .seconds(8), over: .seconds(3))
-        }
+        // Eight seconds of stillness first - the time a take recorded by hand needs to start the
+        // screen recording once the tank is up - then a three-second climb, which is about how
+        // long the phone in the ride plate holds the screen before the bloom.
+        MockHealthKitService.rampSteps(to: climbTarget, after: .seconds(8), over: .seconds(3))
 
         // Comfortably more than the tank's 5-day life, so the lifetime days-active count is a real
         // number rather than the 1 the launch reset leaves behind, and never fewer days than the
@@ -735,11 +635,10 @@ public enum AppLaunch {
         Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .notSubscribed }
         Shared(wrappedValue: false, .entitlementResolved).withLock { $0 = false }
         Shared<PendingMorph?>(wrappedValue: nil, .pendingMorph).withLock { $0 = nil }
-        Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog).withLock { $0 = [] }
         // Reminders aren't in `SharedKeys.swift` — the key is defined inline in
         // `WaterRemindersFeature` as `.fileStorage(URL.waterReminders)`. Keep this path in sync.
         let remindersURL = AppGroup.containerURL.appending(component: "water-reminders.json")
-        Shared<[HydrationReminder]>(wrappedValue: [], .fileStorage(remindersURL)).withLock { $0 = [] }
+        Shared<[WaterReminder]>(wrappedValue: [], .fileStorage(remindersURL)).withLock { $0 = [] }
     }
 
     /// Dev only: the gallery slice is in-memory in DEBUG (resets each launch),
@@ -794,16 +693,14 @@ public enum AppLaunch {
             tankOrdinal: 15,
             companionSpecies: clownfish,
             journeyID: journey.id,
-            waterSegmentsPerBar: max(1, clownfish.stageCount - 1),
+            growthSegmentsPerBar: max(1, clownfish.stageCount - 1),
             stepsSegmentsPerBar: journey.segmentsPerBar,
             companionName: "Sunny"
         )
-        // Hero state matching 01_Hero: water full (30 of the tank-#15 budget → mature), steps ~4/5
-        // of 60k, "Day 10". `WatchSyncFeature` derives the widget snapshot from these on launch.
+        // Hero state matching 01_Hero: steps ~4/5 of 60k (a sub-adult one walk from maturing),
+        // "Day 10". `WatchSyncFeature` derives the widget snapshot from these on launch.
         Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
         Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 15 }
-        Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog)
-            .withLock { $0 = (0..<30).map { _ in HydrationEntry(loggedAt: now) } }
         // Set the shared counter AND the mock so HealthSync's observer re-derives the same value
         // rather than overwriting it toward 0 (which would empty the widget's steps bar).
         Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 48_000 }
@@ -811,8 +708,8 @@ public enum AppLaunch {
     }
 
     /// A fresh, active (un-completed) tank for the `seedActiveTank` UI-test hook —
-    /// freshwater betta, day 1, no logs. Mirrors `TankFeature.beginNewTank`'s
-    /// construction (ordinal 1, water segments = stageCount − 1, steps segments =
+    /// freshwater betta, day 1, no steps. Mirrors `TankFeature.beginNewTank`'s
+    /// construction (ordinal 1, growth segments = stageCount − 1, steps segments =
     /// the journey's). Returns nil only if the betta species isn't in the bundled
     /// catalog (never in practice — defensive).
     private static func seededActiveTank() -> Tank? {
@@ -824,145 +721,73 @@ public enum AppLaunch {
             tankOrdinal: 1,
             companionSpecies: species,
             journeyID: journey.id,
-            waterSegmentsPerBar: max(1, species.stageCount - 1),
+            growthSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: journey.segmentsPerBar,
             companionName: "Goldie"
         )
     }
 
-    /// A freshwater betta one water log short of its ordinal's budget, with
-    /// terminal steps. Defaults to tank #1; tests can select later completions.
+    /// A freshwater betta, started a few days ago, for the `seedNearCompleteTank` UI-test hook.
+    /// Defaults to tank #1; tests can select later completions to exercise the paywall cadence.
     ///
-    /// Left uncapped (`dailyWaterLogCap` unset) on purpose: all seeded logs are
-    /// dated today, so a capped tank would credit four of them and the e2e
-    /// completion test could never reach the terminal segment in one tap.
-    private static func seededNearCompleteTank() -> (tank: Tank, logs: [HydrationEntry])? {
+    /// The tank alone - its steps are seeded by `deliverFinalStepSoon(for:)`, which also schedules
+    /// the step that completes it. Started in the past rather than now so the completion archives
+    /// a believable "days to complete" instead of "1 day".
+    private static func seededNearCompleteTank() -> Tank? {
         guard let species = BundledSpeciesRepository().species(id: "betta") else { return nil }
         let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)
         let now = Date()
         let ordinal = max(1, UITestLaunchValue.nearCompleteTankOrdinal.stringValue.flatMap(Int.init) ?? 1)
-        let waterBudget = ProgressionBudgets.waterLogsBudget(forTankOrdinal: ordinal)
-        // All but the final log are already logged. Water logs live in the lifetime
-        // hydration log; the per-tank bar derives from entries logged at/after the
-        // tank's startedAt, so the logs and the tank's start share one date - and
-        // that date is not `now`, see `seededLogDate`.
-        let loggedAt = seededLogDate(now: now)
-        let logs = (0..<(waterBudget - 1)).map { _ in HydrationEntry(loggedAt: loggedAt) }
-        let tank = Tank(
-            startedAt: loggedAt,
+        return Tank(
+            startedAt: Calendar.current.date(byAdding: .day, value: -3, to: now) ?? now,
             tankStartStepsSnapshot: 0,
             tankOrdinal: ordinal,
             companionSpecies: species,
             journeyID: journey.id,
-            waterSegmentsPerBar: max(1, species.stageCount - 1),
+            growthSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: journey.segmentsPerBar,
             companionName: "Goldie"
         )
-        return (tank, logs)
     }
 
-    /// The date a seed stamps on the water logs it writes: two `WaterLogCooldown` windows back
-    /// from `now`, or `floor` when that is later.
+    /// Puts `tank` one step short of its budget now and delivers that last step `delay` later, so
+    /// the tank completes on its own the way a real one does when a step delivery fills its bar.
     ///
-    /// Never `now` itself. The cooldown guard reads the hydration log's newest entry, and a seed
-    /// that writes logs does so for the tap that comes next - so logs stamped at launch refuse
-    /// that tap, silently, for the first ten seconds of the run. That is the whole of an
-    /// XCUITest's window, and it is how every `TankCompletionUITests` case came to fail: each
-    /// launched one log short of completion, tapped, and waited on a completion whose log was
-    /// never written. Two windows leaves margin however quickly a test reaches the button, and
-    /// follows the interval if it ever changes.
+    /// Sets the shared counter AND the mock: HealthSync's observer re-derives from the mock, and a
+    /// counter the mock disagreed with would be overwritten back toward 0 - which would also make
+    /// `stepsReadAccess()`, just "did a read return > 0", report the missing-steps notice under the
+    /// bar. The step count is absolute, so it is offset by the tank's own snapshot.
     ///
-    /// `floor` is for a seed whose logs must stay inside a boundary to be read at all - today's
-    /// history, or a tank's own span. It wins only when that boundary is less than two windows
-    /// old, where the two requirements cannot both hold.
-    private static func seededLogDate(now: Date, notBefore floor: Date = .distantPast) -> Date {
-        max(floor, now.addingTimeInterval(-2 * WaterLogCooldown.interval))
+    /// One step short rather than full, because a full bar is the completion condition: completing
+    /// during launch would swap the tank for the celebration screen before anything had rendered
+    /// it, and a test waiting on the transition would have nothing to see.
+    private static func deliverFinalStepSoon(for tank: Tank, after delay: Duration = .seconds(4)) {
+        let target = tank.tankStartStepsSnapshot + ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
+        Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = target - 1 }
+        MockHealthKitService.setSteps(target - 1)
+        MockHealthKitService.rampSteps(to: target, after: delay, over: .seconds(1))
     }
 
-    /// Tops the ACTIVE tank up to one water log short of completion, with its steps bar full.
+    /// Walks the ACTIVE tank to one step short of completion, then delivers the last step a few
+    /// seconds later so you watch it complete.
     ///
-    /// A fill, not a seed: it reads whatever `currentTank` already holds and moves only the two
-    /// bars, so the creature you have been raising stays that creature - species, theme, journey,
-    /// name, colour morph and ordinal all untouched. The budgets come from the tank's own
-    /// `tankOrdinal`, so a first tank lands on 40,000 steps / 14 of 15 logs and a third-or-later
-    /// one on 60,000 / 29 of 30.
-    ///
-    /// Water stops one short so the tank does not complete on launch: both bars full is the
-    /// AND-gate, and tripping it here would swap the tank for the celebration screen before you
-    /// had looked at it. The last tap is left for you.
+    /// A fill, not a seed: it reads whatever `currentTank` already holds and moves only its steps,
+    /// so the creature you have been raising stays that creature - species, theme, journey, name,
+    /// colour morph and ordinal all untouched. The budget comes from the tank's own `tankOrdinal`,
+    /// so a first tank lands on 39,999 of 40,000 steps and a third-or-later one on 59,999 of 60,000.
+    /// One step short is the creature's second-to-last stage; the delivered step takes it to its
+    /// last and completes the tank in the same moment.
     ///
     /// Runs OUTSIDE the `uiTestRun` gate - see the flag's own note - so it neither wipes state nor
-    /// needs onboarding re-cleared, and it is idempotent: it adds the difference between what the
-    /// tank already holds and the target, so relaunching with the row still on the scheme doesn't
-    /// pile logs up.
+    /// needs onboarding re-cleared. Idempotent: it sets the steps TO the target rather than adding
+    /// to them, so relaunching with the row still on the scheme lands on the same state.
     private static func fillCurrentTankIfRequested() {
-        guard UITestLaunchArgument.fillCurrentTank.isEnabled else { return }
-        let currentTank = Shared<Tank?>(wrappedValue: nil, .currentTank)
-        guard let tank = currentTank.wrappedValue, !tank.isCompleted else { return }
-
-        // Steps: this tank's terminal budget, offset by its own snapshot so the bar reads the
-        // full budget whatever baseline the tank captured. The mock is set alongside the shared
-        // counter so HealthSync's observer re-derives the same number rather than overwriting it
-        // back toward 0 - and so `stepsReadAccess()`, which is just "did a read return > 0",
-        // stops reporting the "Pixfin isn't getting your steps" notice under the bar.
-        let steps = tank.tankStartStepsSnapshot
-            + ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
-        Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = steps }
-        MockHealthKitService.setSteps(steps)
-
-        // Water: top up to budget - 1. Counted RAW rather than credited, because the credited
-        // count is clamped to the budget and so cannot tell 14 logs from 40 - which would make
-        // every relaunch add another 14 on top.
-        let target = max(0, ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal) - 1)
-        let hydrationLog = Shared<[HydrationEntry]>(wrappedValue: [], .hydrationLog)
-        let existing = hydrationLog.wrappedValue.filter { $0.loggedAt >= tank.startedAt }.count
-        if existing < target {
-            // Floored at the tank's start, which the count above filters on: a log dated before
-            // it would neither fill the bar nor be counted, so every relaunch would add another
-            // batch.
-            let loggedAt = seededLogDate(now: Date(), notBefore: tank.startedAt)
-            let added = (0..<(target - existing)).map { _ in HydrationEntry(loggedAt: loggedAt) }
-            hydrationLog.withLock { $0.append(contentsOf: added) }
-        }
-
-        // Every added log shares one date, so a capped tank would credit four of them and the bar
-        // would barely move. The daily cap paces a tank being lived through day by day, which is
-        // exactly what this flag skips, so it comes off - and only for this tank, since the cap is
-        // a per-tank snapshot and the next tank is created capped as usual.
-        if tank.dailyWaterLogCap != nil {
-            currentTank.withLock { $0 = uncapped(tank) }
-        }
-    }
-
-    /// `tank` with its daily water cap removed and every other field carried across.
-    ///
-    /// A copy rather than a field write because `dailyWaterLogCap` is `let` on purpose: it is a
-    /// per-tank snapshot precisely so nothing can move it mid-life, and that rule is worth more
-    /// than the convenience of a `var` for one DEBUG affordance. The `id` is carried too, so this
-    /// stays the same tank - the SpriteKit scene is keyed on it, and a fresh id would remount the
-    /// creature and lose its swim clock.
-    ///
-    /// It names every `Tank` field, so a field added later has to be added here as well and the
-    /// compiler will not say so. It is DEBUG-only and it fails visibly - a dropped field shows up
-    /// immediately as a creature that forgot its name or its colour morph.
-    private static func uncapped(_ tank: Tank) -> Tank {
-        Tank(
-            id: tank.id,
-            startedAt: tank.startedAt,
-            tankStartStepsSnapshot: tank.tankStartStepsSnapshot,
-            tankOrdinal: tank.tankOrdinal,
-            companionSpecies: tank.companionSpecies,
-            journeyID: tank.journeyID,
-            waterSegmentsPerBar: tank.waterSegmentsPerBar,
-            stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
-            dailyWaterLogCap: nil,
-            companionName: tank.companionName,
-            decorPlacements: tank.decorPlacements,
-            completedAt: tank.completedAt,
-            highestStageIndexReached: tank.highestStageIndexReached,
-            variantID: tank.variantID,
-            purchasedMorphs: tank.purchasedMorphs
-        )
+        guard UITestLaunchArgument.fillCurrentTank.isEnabled,
+              let tank = Shared<Tank?>(wrappedValue: nil, .currentTank).wrappedValue,
+              !tank.isCompleted else { return }
+        // Five seconds rather than the e2e seed's four: this one is run by hand, and the point of
+        // it is to look at the tank before it completes.
+        deliverFinalStepSoon(for: tank, after: .seconds(5))
     }
     #endif
 }

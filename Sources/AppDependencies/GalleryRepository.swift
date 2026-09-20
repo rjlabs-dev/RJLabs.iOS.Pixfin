@@ -56,8 +56,7 @@ extension DependencyValues {
 /// mammal and anuran) so every sprite path is covered. It uses descending
 /// `tankOrdinal` 32 → 1 - newest first, so Deep Sea's two late additions head
 /// the roster - with step totals scaled at roughly 10k/day over each tank's
-/// length (steps typically fill well before water paces completion) and the
-/// ordinal-based water budget (ordinal 1 = 15 logs, 2 = 23, 3+ = 30). Fixed
+/// length. Fixed
 /// `Date(timeIntervalSince1970:)` constants keep the rendered captions
 /// ("[species] · [N] days") and the newest-first sort deterministic across
 /// runs.
@@ -117,7 +116,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 1,
             daysToComplete: 10,
             totalSteps: 89_700,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0020
         ),
         record(
@@ -130,7 +128,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 2,
             daysToComplete: 11,
             totalSteps: 104_200,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_001F
         ),
         // Tropical Reef - displaced off the top of the dev gallery by Deep Sea,
@@ -148,7 +145,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 3,
             daysToComplete: 9,
             totalSteps: 83_500,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_001E
         ),
         record(
@@ -161,7 +157,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 4,
             daysToComplete: 12,
             totalSteps: 68_400,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_001D
         ),
         record(
@@ -174,7 +169,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 5,
             daysToComplete: 11,
             totalSteps: 114_700,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_001C
         ),
         record(
@@ -187,7 +181,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 12,
             daysToComplete: 13,
             totalSteps: 135_200,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_001B
         ),
         record(
@@ -200,7 +193,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 21,
             daysToComplete: 10,
             totalSteps: 103_900,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_001A
         ),
         record(
@@ -213,7 +205,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 30,
             daysToComplete: 9,
             totalSteps: 94_600,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0019
         ),
         record(
@@ -226,7 +217,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 39,
             daysToComplete: 7,
             totalSteps: 72_800,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0018
         ),
         record(
@@ -239,7 +229,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 47,
             daysToComplete: 12,
             totalSteps: 125_100,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0017
         ),
         record(
@@ -252,7 +241,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 54,
             daysToComplete: 8,
             totalSteps: 83_400,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0016
         ),
 
@@ -273,7 +261,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 63,
             daysToComplete: 12,
             totalSteps: 124_600,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0015
         ),
         record(
@@ -286,7 +273,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 73,
             daysToComplete: 9,
             totalSteps: 97_200,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0014
         ),
         record(
@@ -299,7 +285,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 82,
             daysToComplete: 11,
             totalSteps: 113_800,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0013
         ),
         record(
@@ -312,7 +297,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 92,
             daysToComplete: 14,
             totalSteps: 145_100,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0012
         ),
         record(
@@ -325,7 +309,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 101,
             daysToComplete: 7,
             totalSteps: 73_500,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0011
         ),
         record(
@@ -338,7 +321,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 109,
             daysToComplete: 8,
             totalSteps: 86_400,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0010
         ),
         record(
@@ -351,7 +333,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 116,
             daysToComplete: 10,
             totalSteps: 106_900,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_000F
         ),
         record(
@@ -364,7 +345,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 126,
             daysToComplete: 14,
             totalSteps: 142_300,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_000E
         ),
         record(
@@ -377,7 +357,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 134,
             daysToComplete: 11,
             totalSteps: 118_500,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_000D
         ),
         record(
@@ -390,7 +369,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 142,
             daysToComplete: 9,
             totalSteps: 102_700,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_000C
         ),
         record(
@@ -403,7 +381,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 151,
             daysToComplete: 8,
             totalSteps: 95_400,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_000B
         ),
         record(
@@ -416,7 +393,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 160,
             daysToComplete: 13,
             totalSteps: 138_900,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_000A
         ),
         record(
@@ -429,7 +405,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 169,
             daysToComplete: 14,
             totalSteps: 131_400,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0009
         ),
         record(
@@ -442,7 +417,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 178,
             daysToComplete: 9,
             totalSteps: 116_800,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0008
         ),
         record(
@@ -455,7 +429,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 187,
             daysToComplete: 10,
             totalSteps: 126_700,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0007
         ),
         record(
@@ -468,7 +441,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 197,
             daysToComplete: 7,
             totalSteps: 104_900,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0006,
             variantID: "japan-blue"
         ),
@@ -482,7 +454,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 208,
             daysToComplete: 10,
             totalSteps: 112_500,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0005
         ),
         record(
@@ -495,7 +466,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 220,
             daysToComplete: 12,
             totalSteps: 121_300,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0004
         ),
         record(
@@ -514,7 +484,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 233,
             daysToComplete: 8,
             totalSteps: 108_300,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0003
         ),
         record(
@@ -532,7 +501,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 247,
             daysToComplete: 6,
             totalSteps: 80_200,
-            totalWaterLogs: 23,
             seed: 0x0000_0000_0000_0002,
             variantID: "butterfly"
         ),
@@ -575,10 +543,8 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         //
         // **Their ordinals sit above the rest of the seed rather than in date
         // order.** Every ordinal from 1 to 32 is already spoken for, and
-        // renumbering 32 hand-authored records would also invalidate their
-        // per-ordinal water budgets (ordinal 1 = 15 logs, 2 = 23, 3+ = 30) for
-        // no visible gain: `tankOrdinal` is never rendered, only carried into
-        // analytics. Each of these is internally consistent at 30 logs.
+        // renumbering 32 hand-authored records would buy nothing visible:
+        // `tankOrdinal` is never rendered, only carried into analytics.
         record(
             id: "66666666-6666-6666-6666-666666666033",
             tankID: "76666666-6666-6666-6666-666666666033",
@@ -589,7 +555,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 35,
             daysToComplete: 12,
             totalSteps: 112_600,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0021,
             journeyID: "quiet-pond",
             variantID: "bubble-eye"
@@ -608,7 +573,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 25,
             daysToComplete: 10,
             totalSteps: 97_500,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0022,
             variantID: "tancho"
         ),
@@ -622,7 +586,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 16,
             daysToComplete: 11,
             totalSteps: 104_800,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0023,
             journeyID: "quiet-pond",
             variantID: "sarasa"
@@ -637,7 +600,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 8,
             daysToComplete: 9,
             totalSteps: 92_400,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0024,
             variantID: "shubunkin"
         ),
@@ -651,7 +613,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 6,
             daysToComplete: 9,
             totalSteps: 91_200,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0025,
             journeyID: "quiet-pond",
             // The newest betta, so this is the morph the grid cell draws.
@@ -667,7 +628,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 11,
             daysToComplete: 11,
             totalSteps: 105_400,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0026,
             journeyID: "sunset-reef"
         ),
@@ -681,7 +641,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 18,
             daysToComplete: 10,
             totalSteps: 98_100,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0027,
             journeyID: "moonlit-reef"
         ),
@@ -695,7 +654,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 27,
             daysToComplete: 12,
             totalSteps: 114_700,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0028,
             journeyID: "moonlit-reef"
         ),
@@ -709,7 +667,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 44,
             daysToComplete: 10,
             totalSteps: 96_800,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0029,
             journeyID: "marine-snow"
         ),
@@ -723,7 +680,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 58,
             daysToComplete: 11,
             totalSteps: 107_300,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_002A,
             journeyID: "petal-raft"
         ),
@@ -737,7 +693,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 78,
             daysToComplete: 12,
             totalSteps: 113_500,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_002B,
             journeyID: "maple-fall"
         ),
@@ -751,7 +706,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 96,
             daysToComplete: 10,
             totalSteps: 99_600,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_002C,
             journeyID: "blackwater-night"
         ),
@@ -776,7 +730,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 20,
             daysToComplete: 10,
             totalSteps: 96_800,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_002D,
             variantID: "mustard-gas"
         ),
@@ -805,7 +758,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 34,
             daysToComplete: 9,
             totalSteps: 97_400,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_002E,
             variantID: "red-koi"
         ),
@@ -822,7 +774,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 96,
             daysToComplete: 11,
             totalSteps: 112_600,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_002F,
             // Freshwater ships two journeys and the guppy now has three rows,
             // so one pair has to share. Putting the pond in the middle leaves
@@ -870,7 +821,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 28,
             daysToComplete: 11,
             totalSteps: 103_900,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0030,
             journeyID: "quiet-pond",
             variantID: "marble"
@@ -885,7 +835,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 62,
             daysToComplete: 10,
             totalSteps: 94_600,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0031,
             variantID: "cambodian"
         ),
@@ -899,7 +848,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 48,
             daysToComplete: 12,
             totalSteps: 108_300,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0032,
             journeyID: "quiet-pond",
             variantID: "tuxedo"
@@ -914,7 +862,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 66,
             daysToComplete: 9,
             totalSteps: 88_500,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0033,
             variantID: "albino"
         ),
@@ -948,7 +895,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 120,
             daysToComplete: 10,
             totalSteps: 98_200,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0034,
             journeyID: "quiet-pond"
         ),
@@ -962,7 +908,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 140,
             daysToComplete: 12,
             totalSteps: 111_400,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0035,
             journeyID: "quiet-pond"
         ),
@@ -976,7 +921,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 150,
             daysToComplete: 9,
             totalSteps: 89_600,
-            totalWaterLogs: 30,
             seed: 0x0000_0000_0000_0036,
             journeyID: "quiet-pond"
         ),
@@ -990,7 +934,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedDaysAgo: 263,
             daysToComplete: 5,
             totalSteps: 50_100,
-            totalWaterLogs: 15,
             seed: 0x0000_0000_0000_0001,
             variantID: "black-moor",
             // The only paid morph in the roster. Ordinal 1 is the first-ever
@@ -1024,7 +967,6 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         completedDaysAgo: Int,
         daysToComplete: Int,
         totalSteps: Int,
-        totalWaterLogs: Int,
         seed: UInt64,
         // Defaults to the theme's canonical journey rather than the model's own
         // `""`. An empty id resolves to no journey at all, which is invisible
@@ -1066,12 +1008,10 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             completedAt: completedAt,
             daysToComplete: daysToComplete,
             totalSteps: totalSteps,
-            totalWaterLogs: totalWaterLogs,
             seed: seed,
             dailyEffort: dailyEffort(
                 days: daysToComplete,
                 totalSteps: totalSteps,
-                totalWaterLogs: totalWaterLogs,
                 seed: seed
             ),
             variantID: variantID,
@@ -1081,12 +1021,11 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
 
     /// A deterministic per-day breakdown for a seed record so the dev gallery's
     /// per-tank breakdown looks realistic — varied (not flat) bars whose columns
-    /// sum to the record's totals. Production records instead get their
+    /// sum to the record's total. Production records instead get their
     /// `dailyEffort` from the archival HealthKit query at completion.
     private static func dailyEffort(
         days: Int,
         totalSteps: Int,
-        totalWaterLogs: Int,
         seed: UInt64
     ) -> [DayEffort] {
         guard days > 0 else { return [] }
@@ -1097,21 +1036,15 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         }
         let weightSum = weights.reduce(0, +)
         var stepsAssigned = 0
-        var waterAssigned = 0
         return (0..<days).map { day in
             // The last day absorbs the rounding remainder so the columns sum
-            // exactly to `totalSteps` / `totalWaterLogs`.
+            // exactly to `totalSteps`.
             if day == days - 1 {
-                return DayEffort(
-                    steps: max(0, totalSteps - stepsAssigned),
-                    waterLogs: max(0, totalWaterLogs - waterAssigned)
-                )
+                return DayEffort(steps: max(0, totalSteps - stepsAssigned))
             }
             let steps = Int((Double(totalSteps) * weights[day] / weightSum).rounded())
-            let water = Int((Double(totalWaterLogs) * weights[day] / weightSum).rounded())
             stepsAssigned += steps
-            waterAssigned += water
-            return DayEffort(steps: steps, waterLogs: water)
+            return DayEffort(steps: steps)
         }
     }
 

@@ -57,7 +57,6 @@ struct GalleryListNavigationStackFeatureTests {
             completedAt: Date(timeIntervalSince1970: TimeInterval(index + 1) * 86_400),
             daysToComplete: 5,
             totalSteps: 40_000,
-            totalWaterLogs: 15,
             seed: 0
         )
     }

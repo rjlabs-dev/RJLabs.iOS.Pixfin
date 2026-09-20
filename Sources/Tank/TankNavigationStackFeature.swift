@@ -14,7 +14,7 @@ import ThemePicker
 /// four separate pushed destinations — `ThemePickerFeature`,
 /// `JourneyPickerFeature`, `SpeciesPickerFeature`, `CreatureNamingFeature` —
 /// so the system back chevron handles step-to-step navigation between them
-/// naturally. Other Tank surfaces (water log management, creature detail,
+/// naturally. Other Tank surfaces (water reminders, stats, creature detail,
 /// paywall) stay as sheet presentations on the root `TankFeature`.
 @Reducer
 public struct TankNavigationStackFeature {
@@ -94,8 +94,8 @@ public struct TankNavigationStackFeature {
         /// than interrupt it. A free user who is dropped here meets the same guided
         /// flow again when their first tank completes.
         ///
-        /// The empty state carries no other sheet - water, reminders, stats and the
-        /// morph offer all need a tank or the flow - so the paywall slot is the only
+        /// The empty state carries no other sheet - reminders, stats and the morph
+        /// offer all need a tank or the flow - so the paywall slot is the only
         /// presentation left to check.
         public mutating func settleOnboardingPaywall(tankTabIsVisible: Bool) {
             guard onboardingPaywallPending else { return }
@@ -475,7 +475,7 @@ public struct TankNavigationStackFeature {
             // screen, which every other reveal in the app does - so `$screen_name` kept
             // reading `morph_offer`, or `paywall` if the user had visited the upsell, for
             // everything that followed. A device log recorded eight events that way in one
-            // session, `water_logged` among them.
+            // session.
             case .tank(.paywall(.presented(.delegate(.dismissed)))),
                  .tank(.paywall(.presented(.delegate(.subscribed)))),
                  .tank(.paywall(.dismiss)),

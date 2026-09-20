@@ -3,9 +3,9 @@ import Foundation
 /// A calendar day, stripped of time-of-day information.
 ///
 /// Used as the element type of the `daysActive` set persisted across the app:
-/// every calendar day on which the user produces a water log or a HealthKit
-/// step delta gets one `DayKey` inserted. The lifetime stats header counts
-/// these to surface a "Days active" number.
+/// every calendar day on which the active tank's steps move, or a tank is
+/// started, gets one `DayKey` inserted. The lifetime stats header counts these
+/// to surface a "Days active" number.
 ///
 /// Why not `Set<Date>`: midnight-stripped `Date`s round-trip through
 /// `TimeInterval` doubles when JSON-encoded, which can drift across reads

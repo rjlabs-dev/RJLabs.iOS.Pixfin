@@ -16,11 +16,11 @@ import SwiftUI
 /// Example:
 /// ```swift
 /// let host = UIHostingController(
-///     rootView: WaterLogContent(store: store)
+///     rootView: WaterRemindersContent(store: store)
 ///         .modifier(SnapshotAlertOverlay(
 ///             showing: variant == .errorAlert,
-///             title: WaterLogFeature.errorTitle,
-///             message: WaterLogFeature.logFailedMessage
+///             title: WaterRemindersFeature.errorTitle,
+///             message: WaterRemindersFeature.scheduleFailedMessage
 ///         ))
 ///         .preferredColorScheme(theme.colorScheme)
 /// )

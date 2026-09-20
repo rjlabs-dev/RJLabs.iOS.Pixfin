@@ -32,25 +32,23 @@ struct ProgressionFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("start mid-tank: syncs lastObserved* from current shared state, no delegates")
+    @Test("start mid-tank: syncs crossing memory from the steps already walked, no delegates")
     func startMidTankSyncsFromCurrentState() async {
         let recorder = RecordingAnalyticsProvider()
-        let tank = Self.tank1()
+        // 22,000 of a first tank's 40,000 on the goldfish's 4-segment bar: two
+        // segments walked, so the creature is at stage 2 (juvenile).
         let store = TestStore(
-            initialState: Self.makeState(
-                tank: tank,
-                waterLogCount: 4,
-                lifetimeSteps: 22_000
-            )
+            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 22_000)
         ) {
             ProgressionFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
+        // Arms crossing memory only. Launch must not mutate the persisted tank, and the
+        // exhaustive store would fail on the shared write if it did.
         await store.send(.start) {
-            $0.lastWaterSegment = 1
-            $0.lastStageIndex = 1
+            $0.lastStageIndex = 2
         }
 
         await store.finish()
@@ -58,12 +56,11 @@ struct ProgressionFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("start when both bars at terminal but tank not archived: reconciles via tankCompletedOnLaunch")
-    func startBothBarsCompletedReconciles() async {
+    @Test("start when the steps bar is full but the tank was never archived: reconciles via tankCompletedOnLaunch")
+    func startBarFullReconciles() async {
         let recorder = RecordingAnalyticsProvider()
-        let tank = Self.tank1()
         let store = TestStore(
-            initialState: Self.makeState(tank: tank, waterLogCount: 15, lifetimeSteps: 40_000)
+            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 40_000)
         ) {
             ProgressionFeature()
         } withDependencies: {
@@ -71,13 +68,12 @@ struct ProgressionFeatureTests {
         }
 
         await store.send(.start) {
-            $0.lastWaterSegment = 4
             $0.lastStageIndex = 4
             $0.hasFiredTankCompleted = true
-            $0.hasFiredStepsBarFilled = true
         }
-        // Both bars already terminal and the tank was never archived → launch
-        // reconcile so the parent archives it and shows the completed scene.
+        // The bar filled while the app was closed (or before this build existed), so
+        // the live completion check never saw it. Launch reconciles, and the parent
+        // archives the tank and shows the completed scene without a push.
         await store.receive(\.delegate.tankCompletedOnLaunch)
 
         await store.finish()
@@ -86,22 +82,23 @@ struct ProgressionFeatureTests {
             .track(.init(
                 id: .progressionTankCompleted,
                 properties: [
-                    .tankId:        .string(Self.tankId1.uuidString),
-                    .speciesId:     .string("goldfish"),
-                    .tankOrdinal:   .int(1),
-                    .waterLogCount: .int(15),
+                    .tankId:      .string(Self.tankId1.uuidString),
+                    .speciesId:   .string("goldfish"),
+                    .tankOrdinal: .int(1),
                 ]
             )),
         ])
     }
 
-    @Test("start when both bars terminal but tank already archived: no reconcile delegate")
-    func startBothBarsCompletedAlreadyArchivedNoDelegate() async {
+    @Test("start when the bar is full but the tank is already archived: no reconcile delegate")
+    func startBarFullAlreadyArchivedNoDelegate() async {
         let recorder = RecordingAnalyticsProvider()
-        var tank = Self.tank1()
-        tank.completedAt = Self.fixedNow   // already archived in a prior session
+        // Already archived in a prior session.
         let store = TestStore(
-            initialState: Self.makeState(tank: tank, waterLogCount: 15, lifetimeSteps: 40_000)
+            initialState: Self.makeState(
+                tank: Self.tank1(completedAt: Self.fixedNow),
+                lifetimeSteps: 40_000
+            )
         ) {
             ProgressionFeature()
         } withDependencies: {
@@ -109,25 +106,29 @@ struct ProgressionFeatureTests {
         }
 
         await store.send(.start) {
-            $0.lastWaterSegment = 4
             $0.lastStageIndex = 4
             $0.hasFiredTankCompleted = true
-            $0.hasFiredStepsBarFilled = true
         }
-        // No delegate — an already-archived tank must not re-fire on relaunch.
+        // No delegate - an already-archived tank must not re-fire on relaunch.
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [])
     }
 
-    @Test("start when only water bar at terminal segment: tankCompleted NOT marked as fired (waiting on steps)")
-    func startWaterOnlyAtFullDoesNotMarkTankCompleted() async {
+    /// Launch arms crossing memory at the stage the steps have earned, so the first delivery
+    /// afterwards advances from there rather than replaying every stage below it.
+    ///
+    /// The step count is persisted (`currentLifetimeSteps` is appStorage), so a relaunch
+    /// arms at the stage the user last saw. This is what replaced the stage floor when
+    /// growth became steps-only: nothing on the tank records the stage any more, so the
+    /// steps have to be the thing that survives.
+    @Test("start arms crossing memory at the stage the steps have earned")
+    func startArmsAtTheWalkedStage() async {
         let recorder = RecordingAnalyticsProvider()
-        let tank = Self.tank1()
-        // Steps default to 0 — only water bar is full.
+        // 30,000 of tank #1's 40,000 over four segments is segment 3.
         let store = TestStore(
-            initialState: Self.makeState(tank: tank, waterLogCount: 15)
+            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 30_000)
         ) {
             ProgressionFeature()
         } withDependencies: {
@@ -135,207 +136,121 @@ struct ProgressionFeatureTests {
         }
 
         await store.send(.start) {
-            $0.lastWaterSegment = 4
-            $0.lastStageIndex = 4
-            // Crucially: hasFiredTankCompleted stays false. The AND gate
-            // hasn't completed; when steps eventually hit their terminal
-            // segment, the `.stepsChanged` handler will fire the delegate.
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
-    }
-
-    // MARK: - .waterLogged
-
-    @Test("waterLogged below first threshold: no crossing, no delegates")
-    func waterLoggedBelowThreshold() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(
-            initialState: Self.makeState(tank: Self.tank1(), waterLogCount: 2)
-        ) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        // Count sits at 2 — below the first segment threshold (the 4th log) — so
-        // processing a water-log event crosses nothing and mutates no state.
-        await store.send(.waterLogged(Self.entry1))
-        await store.send(.waterLogged(Self.entry2))
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
-    }
-
-    @Test("waterLogged crosses first segment (4th log): fires creatureAdvanced(fry, index: 1)")
-    func waterLoggedCrossesFirstSegment() async {
-        let recorder = RecordingAnalyticsProvider()
-        // 4-segment goldfish bar, 15-log tank-1 budget → first threshold at
-        // the 4th log: 3 pre-existing logs + this one = 4 → segment 1.
-        let store = TestStore(
-            initialState: Self.makeState(tank: Self.tank1(), waterLogCount: 4)
-        ) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        // 4 logs in the lifetime log (the repo already appended the 4th) crosses
-        // the first segment threshold; crossing memory was still at 0.
-        await store.send(.waterLogged(Self.entry3)) {
-            $0.lastStageIndex = 1
-            $0.lastWaterSegment = 1
-            // Reaching a stage records it on the tank, so a later deletion cannot draw the
-            // creature back below it. Persisted, hence the shared write rather than a plain
-            // crossing-memory field.
-            $0.$tank.withLock { $0?.highestStageIndexReached = 1 }
-        }
-        await store.receive(
-            \.delegate.creatureAdvanced,
-            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[1], index: 1)
-        )
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .progressionCreatureAdvanced,
-                properties: [
-                    .tankId:             .string(Self.tankId1.uuidString),
-                    .speciesId:          .string("goldfish"),
-                    .creatureStage:      .string("fry"),
-                    .creatureStageIndex: .int(1),
-                    .tankOrdinal:        .int(1),
-                ]
-            )),
-        ])
-    }
-
-    @Test("waterLogged 15th log when steps already at terminal segment: matures the creature AND completes the tank")
-    func waterLoggedCompletesTankWhenStepsAlreadyFull() async {
-        let recorder = RecordingAnalyticsProvider()
-        // Pre-populate to mid-completion: 14 logs = segment 3 of the
-        // goldfish's 4-segment water bar (creature at sub-adult), steps
-        // already at their terminal segment. The 15th log crosses into the
-        // terminal segment — the final stage transition matures the creature
-        // AND, since steps are already full, completes the tank. The two
-        // delegates fire together because the bar now fills exactly when the
-        // creature matures (no dead final segment).
-        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 15, lifetimeSteps: 40_000)
-        state.lastWaterSegment = 3
-        state.lastStageIndex = 3
-        state.hasFiredStepsBarFilled = true
-
-        let store = TestStore(initialState: state) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.waterLogged(Self.entry15)) {
-            $0.lastStageIndex = 4
-            $0.hasFiredTankCompleted = true
-            $0.lastWaterSegment = 4
-            $0.$tank.withLock { $0?.highestStageIndexReached = 4 }
-        }
-        await store.receive(
-            \.delegate.creatureAdvanced,
-            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[4], index: 4)
-        )
-        await store.receive(\.delegate.tankCompleted)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .progressionCreatureAdvanced,
-                properties: [
-                    .tankId:             .string(Self.tankId1.uuidString),
-                    .speciesId:          .string("goldfish"),
-                    .creatureStage:      .string("mature"),
-                    .creatureStageIndex: .int(4),
-                    .tankOrdinal:        .int(1),
-                ]
-            )),
-            .track(.init(
-                id: .progressionTankCompleted,
-                properties: [
-                    .tankId:        .string(Self.tankId1.uuidString),
-                    .speciesId:     .string("goldfish"),
-                    .tankOrdinal:   .int(1),
-                    .waterLogCount: .int(15),
-                ]
-            )),
-        ])
-    }
-
-    @Test("waterLogged 15th log when steps NOT yet at terminal segment: matures the creature, tank waits on walking")
-    func waterLoggedAtMaturityWaitsOnSteps() async {
-        let recorder = RecordingAnalyticsProvider()
-        // 14 logs (segment 3, sub-adult) + 0 steps. The 15th log crosses
-        // into the terminal segment and matures the creature, but the tank
-        // must not archive yet because the steps bar is still empty.
-        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 15, lifetimeSteps: 0)
-        state.lastWaterSegment = 3
-        state.lastStageIndex = 3
-
-        let store = TestStore(initialState: state) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.waterLogged(Self.entry15)) {
-            $0.lastStageIndex = 4
-            $0.lastWaterSegment = 4
-            $0.$tank.withLock { $0?.highestStageIndexReached = 4 }
-            // hasFiredTankCompleted stays false — steps aren't at their
-            // terminal segment yet.
-        }
-        await store.receive(
-            \.delegate.creatureAdvanced,
-            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[4], index: 4)
-        )
-        // No `.tankCompleted` delegate — the AND gate still waits on steps.
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .progressionCreatureAdvanced,
-                properties: [
-                    .tankId:             .string(Self.tankId1.uuidString),
-                    .speciesId:          .string("goldfish"),
-                    .creatureStage:      .string("mature"),
-                    .creatureStageIndex: .int(4),
-                    .tankOrdinal:        .int(1),
-                ]
-            )),
-        ])
-    }
-
-    @Test("waterLogged 12th log: crosses into sub-adult (index 3), tank not yet complete")
-    func waterLoggedReachesSubAdultBeforeCompletion() async {
-        let recorder = RecordingAnalyticsProvider()
-        // 11 logs = segment 2 (juvenile); the 12th crosses into segment 3
-        // (sub-adult). Not the terminal segment, so no tankCompleted.
-        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 12)
-        state.lastWaterSegment = 2
-        state.lastStageIndex = 2
-
-        let store = TestStore(initialState: state) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.waterLogged(Self.entry12)) {
             $0.lastStageIndex = 3
-            $0.lastWaterSegment = 3
-            $0.$tank.withLock { $0?.highestStageIndexReached = 3 }
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// A tank whose steps have not filled the bar is not reconciled as complete, however far
+    /// along its creature is drawn - completion is the bar, and only the bar.
+    @Test("start with a part-walked bar: no launch completion")
+    func startPartWalkedBarWaitsOnSteps() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 12_000)
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.start) {
+            $0.lastStageIndex = 1
+            // hasFiredTankCompleted stays false: one segment of four is walked.
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    // MARK: - .restoredFromCloud
+
+    /// A CloudKit restore arms crossing memory exactly as a launch does, and additionally
+    /// marks the next delivery as the restore catching up.
+    @Test("restoredFromCloud arms the restore sync and forwards to start")
+    func restoredFromCloudArmsTheSync() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 0)
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.restoredFromCloud) {
+            $0.awaitingRestoreSync = true
+        }
+        // `.start` on a tank with no steps walked: crossing memory stays at zero.
+        await store.receive(\.start)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// The delivery this exists for. A restored tank is seated before HealthKit re-anchors,
+    /// so crossing memory armed at stage 0 while the creature is really a juvenile - and
+    /// diffing the re-anchored observer's first reading against that would emit a fresh
+    /// advance, a flourish and a haptic for each stage the user already watched happen on
+    /// their other device. It re-runs `.start` instead, which re-arms silently.
+    @Test("the first stepsChanged after a restore re-arms instead of replaying the stages")
+    func firstStepsChangedAfterRestoreDoesNotReplay() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: Self.tank1(),
+                // 20,000 of tank #1's 40,000 over four segments: a juvenile, two stages
+                // above the zero crossing memory was armed at.
+                lifetimeSteps: 20_000,
+                lastStageIndex: 0,
+                awaitingRestoreSync: true
+            )
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsChanged) {
+            $0.awaitingRestoreSync = false
+        }
+        // No `creatureAdvanced` in front of it: the re-arm, then the announcement that
+        // the restore has settled - which is what the parent re-reports `tank_viewed` on.
+        await store.receive(\.start) {
+            $0.lastStageIndex = 2
+        }
+        await store.receive(\.delegate.restoreSyncCompleted)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// Only the FIRST delivery is the restore's. The one after it is the user walking, and
+    /// must advance normally.
+    @Test("the second stepsChanged after a restore advances normally")
+    func secondStepsChangedAfterRestoreAdvances() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: Self.tank1(),
+                lifetimeSteps: 30_000,
+                lastStageIndex: 2,
+                awaitingRestoreSync: false
+            )
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsChanged) {
+            $0.lastStageIndex = 3
         }
         await store.receive(
             \.delegate.creatureAdvanced,
@@ -344,72 +259,21 @@ struct ProgressionFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .progressionCreatureAdvanced,
-                properties: [
-                    .tankId:             .string(Self.tankId1.uuidString),
-                    .speciesId:          .string("goldfish"),
-                    .creatureStage:      .string("sub-adult"),
-                    .creatureStageIndex: .int(3),
-                    .tankOrdinal:        .int(1),
-                ]
-            )),
-        ])
+        #expect(recorded == [Self.advanced("sub-adult", 3)])
     }
 
-    @Test("waterLogged past terminal segment: state unchanged, surplus discarded")
-    func waterLoggedSurplusDiscarded() async {
-        let recorder = RecordingAnalyticsProvider()
-        // Both bars at their terminal segment — tank already AND-gate-completed.
-        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 15, lifetimeSteps: 40_000)
-        state.lastWaterSegment = 4
-        state.lastStageIndex = 4
-        state.hasFiredTankCompleted = true
-        state.hasFiredStepsBarFilled = true
-
-        let store = TestStore(initialState: state) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.waterLogged(Self.entry16))
-        // No state mutation, no delegate.
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
-    }
-
-    @Test("waterLogged with nil tank: no-op")
-    func waterLoggedNilTankNoOp() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: Self.makeState()) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.waterLogged(Self.entry1))
-        // No state mutation, no delegate.
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
-    }
-
-    // MARK: - Daily water cap
-
-    /// The cap's happy path: a day's fourth log still advances the creature, so
-    /// the allowance sits comfortably above the ramp's implied three-a-day pace.
-    @Test("waterLogged: the day's fourth log still crosses a segment on a capped tank")
-    func cappedFourthLogStillAdvances() async {
+    /// A tank the user starts themselves supersedes a restore still waiting to sync - its
+    /// creature is a hatchling by definition, so there is nothing to catch up to.
+    @Test("tankStarted clears a pending restore sync")
+    func tankStartedClearsThePendingRestoreSync() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
             initialState: Self.makeState(
-                tank: Self.tank1(dailyWaterLogCap: 4),
-                waterLogsPerDay: [4]
+                tank: Self.tank1(completedAt: Self.fixedNow),
+                lifetimeSteps: 40_000,
+                lastStageIndex: 4,
+                hasFiredTankCompleted: true,
+                awaitingRestoreSync: true
             )
         ) {
             ProgressionFeature()
@@ -417,438 +281,13 @@ struct ProgressionFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        // 4 credited of a 15-log budget on a 4-segment bar → segment 1.
-        await store.send(.waterLogged(Self.entry3)) {
-            $0.lastStageIndex = 1
-            $0.lastWaterSegment = 1
-            // Reaching a stage records it on the tank, so a later deletion cannot draw the
-            // creature back below it. Persisted, hence the shared write rather than a plain
-            // crossing-memory field.
-            $0.$tank.withLock { $0?.highestStageIndexReached = 1 }
+        let next = Self.tank2()
+        await store.send(.tankStarted(next)) {
+            $0.$tank.withLock { $0 = next }
+            $0.lastStageIndex = 0
+            $0.hasFiredTankCompleted = false
+            $0.awaitingRestoreSync = false
         }
-        await store.receive(
-            \.delegate.creatureAdvanced,
-            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[1], index: 1)
-        )
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .progressionCreatureAdvanced,
-                properties: [
-                    .tankId:             .string(Self.tankId1.uuidString),
-                    .speciesId:          .string("goldfish"),
-                    .creatureStage:      .string("fry"),
-                    .creatureStageIndex: .int(1),
-                    .tankOrdinal:        .int(1),
-                ]
-            )),
-        ])
-    }
-
-    /// The fifth log of a day persists like any other - the repository has
-    /// already appended it before this action is dispatched - but it moves
-    /// neither the bar nor the creature, so the reducer has nothing to say.
-    @Test("waterLogged: the day's fifth log advances nothing on a capped tank")
-    func cappedFifthLogAdvancesNothing() async {
-        let recorder = RecordingAnalyticsProvider()
-        // The fourth log already fired its advance - and recorded the stage it reached, so
-        // the floor is seeded with it. Without that this log would still write one, and the
-        // test would be asserting a gap in its own seed rather than the fifth log's no-op.
-        var tank = Self.tank1(dailyWaterLogCap: 4)
-        tank.raiseStageFloor(to: 1)
-        var state = Self.makeState(
-            tank: tank,
-            waterLogsPerDay: [5]
-        )
-        state.lastWaterSegment = 1
-        state.lastStageIndex = 1
-
-        let store = TestStore(initialState: state) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.waterLogged(Self.entry15))
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
-    }
-
-    /// The steps half of the raw/credited split. The bar reads the credited
-    /// delta so it can't print past its denominator; the analytics beat reads
-    /// the raw one so it can still say how far the user actually walked.
-    @Test("stepDelta stays raw while creditedStepDelta is bounded by the budget")
-    func stepDeltaSplit() {
-        // A pure state derivation - no action is sent, so it needs no store.
-        let state = Self.makeState(tank: Self.tank1(), lifetimeSteps: 48_000)
-
-        #expect(state.stepDelta == 48_000)
-        #expect(state.creditedStepDelta == 40_000)
-        // And the clamp moves nothing: the segment is terminal either way.
-        #expect(state.computedStepsSegment == Self.tank1().stepsSegmentsPerBar)
-    }
-
-    /// `step_delta` reports behaviour, so a user who walked half again what the
-    /// tank asked for is reported as having done exactly that - the same rule
-    /// that keeps `water_log_count` raw.
-    @Test("progression_steps_bar_filled reports the RAW delta, not the bounded one")
-    func stepsBarFilledReportsRawDelta() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(
-            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 61_000)
-        ) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.stepsChanged) {
-            $0.hasFiredStepsBarFilled = true
-        }
-        await store.receive(\.delegate.stepsBarFilled)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .progressionStepsBarFilled,
-                properties: [
-                    .tankId:      .string(Self.tankId1.uuidString),
-                    .speciesId:   .string("goldfish"),
-                    .journeyId:   .string("freshwater-drift"),
-                    .tankOrdinal: .int(1),
-                    // No step count, and this is the case that shows why: the
-                    // delta here is 61,000 against a 40,000 budget, so the only
-                    // thing it ever added was the overshoot - and for a user who
-                    // filled the bar by importing HealthKit history, that
-                    // overshoot IS their lifetime step total.
-                ]
-            )),
-        ])
-    }
-
-    /// The behaviour the cap was written for. 22 logs in one sitting used to
-    /// spend a creature's entire growth arc in a single session and complete the
-    /// tank outright; credited at four a day it reaches segment 1 and stops.
-    @Test("waterLogged: a whole tank's water in one day can't complete a capped tank")
-    func cappedDayCannotCompleteTank() async {
-        let recorder = RecordingAnalyticsProvider()
-        // The creature is already at stage 1, so in production its floor is recorded too.
-        // Seeding it keeps this test about the cap rather than about a gap in its own seed.
-        var tank = Self.tank1(dailyWaterLogCap: 4)
-        tank.raiseStageFloor(to: 1)
-        var state = Self.makeState(
-            tank: tank,
-            waterLogsPerDay: [22],
-            lifetimeSteps: 40_000
-        )
-        // Steps are already at their terminal segment, so water is the only
-        // thing standing between this tank and archival.
-        state.lastWaterSegment = 1
-        state.lastStageIndex = 1
-        state.hasFiredStepsBarFilled = true
-
-        let store = TestStore(initialState: state) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.waterLogged(Self.entry16))
-
-        #expect(store.state.computedCreditedWaterLogCount == 4)
-        // The raw count still reports what the user did - it is only the
-        // credited one that the cap touches.
-        #expect(store.state.computedWaterLogCount == 22)
-        #expect(store.state.hasFiredTankCompleted == false)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
-    }
-
-    /// The guard against retroactive capping. An identical 22-log day on a tank
-    /// persisted before the cap shipped matures the creature and completes the
-    /// tank exactly as it always did - progress never goes backwards on update.
-    @Test("waterLogged: an uncapped tank is untouched by the cap")
-    func uncappedTankUnaffected() async {
-        let recorder = RecordingAnalyticsProvider()
-        var state = Self.makeState(
-            tank: Self.tank1(),              // dailyWaterLogCap == nil
-            waterLogsPerDay: [22],
-            lifetimeSteps: 40_000
-        )
-        state.lastWaterSegment = 3
-        state.lastStageIndex = 3
-        state.hasFiredStepsBarFilled = true
-
-        let store = TestStore(initialState: state) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.waterLogged(Self.entry16)) {
-            $0.lastStageIndex = 4
-            $0.lastWaterSegment = 4
-            $0.hasFiredTankCompleted = true
-            $0.$tank.withLock { $0?.highestStageIndexReached = 4 }
-        }
-        await store.receive(
-            \.delegate.creatureAdvanced,
-            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[4], index: 4)
-        )
-        await store.receive(\.delegate.tankCompleted)
-
-        // 15, not 22: the daily cap doesn't touch this tank, but the budget
-        // bound does - the bar cannot print a numerator past its own
-        // denominator. The delegates above are unaffected, because a count at
-        // or above the budget resolves to the terminal segment either way.
-        #expect(store.state.computedCreditedWaterLogCount == 15)
-        #expect(store.state.computedWaterLogCount == 22)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(
-                id: .progressionCreatureAdvanced,
-                properties: [
-                    .tankId:             .string(Self.tankId1.uuidString),
-                    .speciesId:          .string("goldfish"),
-                    .creatureStage:      .string("mature"),
-                    .creatureStageIndex: .int(4),
-                    .tankOrdinal:        .int(1),
-                ]
-            )),
-            .track(.init(
-                id: .progressionTankCompleted,
-                properties: [
-                    .tankId:        .string(Self.tankId1.uuidString),
-                    .speciesId:     .string("goldfish"),
-                    .tankOrdinal:   .int(1),
-                    // Raw: the completion beat reports the habit, not the bar.
-                    .waterLogCount: .int(22),
-                ]
-            )),
-        ])
-    }
-
-    /// A relaunch re-derives crossing memory from the shared state, so the cap
-    /// has to reach that path too - otherwise a capped tank would sync to the
-    /// uncapped segment and skip every stage between.
-    @Test("start: crossing memory syncs from the credited count, not the raw one")
-    func startSyncsFromCreditedCount() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(
-            initialState: Self.makeState(
-                tank: Self.tank1(dailyWaterLogCap: 4),
-                waterLogsPerDay: [22]
-            )
-        ) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        // 4 credited → segment 1, not the raw count's terminal segment 4.
-        await store.send(.start) {
-            $0.lastWaterSegment = 1
-            $0.lastStageIndex = 1
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
-    }
-
-    /// Days accumulate independently, so a capped tank still finishes - it just
-    /// takes the days the ramp was tuned for. Four, four, four and a third day's
-    /// three reach the 15-log budget's terminal segment.
-    @Test("waterLogged: a capped tank still matures once the days add up")
-    func cappedTankStillCompletesAcrossDays() async {
-        let recorder = RecordingAnalyticsProvider()
-        var state = Self.makeState(
-            tank: Self.tank1(dailyWaterLogCap: 4),
-            waterLogsPerDay: [4, 4, 4, 3],
-            lifetimeSteps: 40_000
-        )
-        state.lastWaterSegment = 3
-        state.lastStageIndex = 3
-        state.hasFiredStepsBarFilled = true
-
-        let store = TestStore(initialState: state) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        // 15 credited of a 15-log budget → the bar's terminal segment.
-        await store.send(.waterLogged(Self.entry16)) {
-            $0.lastStageIndex = 4
-            $0.lastWaterSegment = 4
-            $0.hasFiredTankCompleted = true
-            $0.$tank.withLock { $0?.highestStageIndexReached = 4 }
-        }
-        await store.receive(
-            \.delegate.creatureAdvanced,
-            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[4], index: 4)
-        )
-        await store.receive(\.delegate.tankCompleted)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded.count == 2)
-    }
-
-    // MARK: - .waterLogRemoved
-
-    /// The bar follows a deletion down and the creature does not, which is the whole point of
-    /// the split: water is derived from the lifetime log, so a correction has to move the bar
-    /// the user just edited, while taking a creature's growth back over a fixed typo is the
-    /// punishment this app is defined against.
-    ///
-    /// `lastStageIndex` staying at 1 is the half that stops the double-count. Baselined off
-    /// the raw segment it dropped to 0, so re-logging fired `creatureAdvanced` for a
-    /// transition the creature had already made - one device session emitted three advances to
-    /// `sub-adult` on a tank whose ladder allows four in total.
-    @Test("waterLogRemoved drops the bar but not the creature, and re-arms no advance")
-    func waterLogRemovedDropsTheBarNotTheCreature() async {
-        let recorder = RecordingAnalyticsProvider()
-        // 4 logs → water segment 1, creature at stage 1 (fry). The repo already removed one →
-        // 3 remain, back below the first threshold. The floor was recorded when the creature
-        // reached stage 1.
-        var tank = Self.tank1()
-        tank.raiseStageFloor(to: 1)
-        let store = TestStore(
-            initialState: Self.makeState(
-                tank: tank,
-                waterLogCount: 3,
-                lastWaterSegment: 1,
-                lastStageIndex: 1
-            )
-        ) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.waterLogRemoved(Self.entry1.id)) {
-            $0.lastWaterSegment = 0
-        }
-
-        // Asserted after the send rather than in its closure, because the point is what did
-        // NOT move: an unchanged property cannot be declared there.
-        #expect(store.state.lastStageIndex == 1)
-        #expect(store.state.computedWaterSegment == 0)
-        #expect(store.state.computedStageIndex == 1)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
-    }
-
-    /// The other half, and the one the floor exists for: re-logging past a threshold a
-    /// deletion uncrossed advances nothing, because the creature never left.
-    @Test("re-logging after a deletion fires no second advance for the same transition")
-    func reLoggingAfterDeletionDoesNotReAdvance() async {
-        let recorder = RecordingAnalyticsProvider()
-        var tank = Self.tank1()
-        tank.raiseStageFloor(to: 1)
-        let store = TestStore(
-            initialState: Self.makeState(
-                tank: tank,
-                waterLogCount: 4,
-                lastWaterSegment: 0,
-                lastStageIndex: 1
-            )
-        ) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.waterLogged(Self.entry1)) {
-            $0.lastWaterSegment = 1
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
-    }
-
-    @Test("waterLogRemoved with nil tank: no-op")
-    func waterLogRemovedNilTankNoOp() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: Self.makeState()) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.waterLogRemoved(Self.entry1.id))
-        // No tank → guard returns early. No state mutation, no delegate.
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
-    }
-
-    @Test("waterLogRemoved on a completed tank: no-op (completion is terminal/one-shot)")
-    func waterLogRemovedOnCompletedTankNoOp() async {
-        let recorder = RecordingAnalyticsProvider()
-        // Both bars at their terminal segment → tank AND-gate-completed.
-        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 15, lifetimeSteps: 40_000)
-        state.lastWaterSegment = 4
-        state.lastStageIndex = 4
-        state.hasFiredTankCompleted = true
-        state.hasFiredStepsBarFilled = true
-
-        let store = TestStore(initialState: state) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.waterLogRemoved(Self.entry1.id))
-        // `!hasFiredTankCompleted` guard fails → returns before touching
-        // logs/segments. A late delete can't un-complete an archived tank
-        // (tank completion is terminal and one-shot).
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
-    }
-
-    @Test("waterLogRemoved of an unknown id: logs unchanged, re-baseline is a no-op")
-    func waterLogRemovedUnknownIdNoChange() async {
-        let recorder = RecordingAnalyticsProvider()
-        // 5 logs → segment 1, stage 1. Seed crossing memory consistently so
-        // `syncFromCurrent()` recomputes identical values (no diff) - and the floor with it,
-        // since a creature at stage 1 has necessarily recorded reaching it. Left unseeded,
-        // the deletion's own floor write would be the only thing this test caught.
-        var tank = Self.tank1()
-        tank.raiseStageFloor(to: 1)
-        let store = TestStore(
-            initialState: Self.makeState(
-                tank: tank,
-                waterLogCount: 5,
-                lastWaterSegment: 1,
-                lastStageIndex: 1
-            )
-        ) {
-            ProgressionFeature()
-        } withDependencies: {
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        // The reducer no longer keys off the id (the repo owns log removal); with
-        // the count unchanged at 5, `syncFromCurrent()` re-derives the same
-        // segment/stage → no diff, no delegate.
-        await store.send(.waterLogRemoved(Self.entry16.id))
 
         await store.finish()
         let recorded = await recorder.commands
@@ -857,11 +296,12 @@ struct ProgressionFeatureTests {
 
     // MARK: - .stepsChanged
 
-    @Test("stepsChanged below terminal segment: no delegate")
-    func stepsChangedBelowFive() async {
+    @Test("stepsChanged below the first segment: no crossing, no delegates")
+    func stepsChangedBelowFirstSegment() async {
         let recorder = RecordingAnalyticsProvider()
+        // A first tank's goldfish advances every 10,000 steps (40,000 over 4 segments).
         let store = TestStore(
-            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 39_000)
+            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 9_999)
         ) {
             ProgressionFeature()
         } withDependencies: {
@@ -875,11 +315,11 @@ struct ProgressionFeatureTests {
         #expect(recorded == [])
     }
 
-    @Test("stepsChanged crosses terminal segment with water not yet full: only stepsBarFilled (tank waits on water)")
-    func stepsChangedCrossesFiveWaterIncomplete() async {
+    @Test("stepsChanged crosses the first segment: fires creatureAdvanced(fry, index: 1)")
+    func stepsChangedCrossesFirstSegment() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
-            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 40_000)
+            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 10_000)
         ) {
             ProgressionFeature()
         } withDependencies: {
@@ -887,82 +327,341 @@ struct ProgressionFeatureTests {
         }
 
         await store.send(.stepsChanged) {
-            $0.hasFiredStepsBarFilled = true
+            $0.lastStageIndex = 1
+            // Reaching a stage records it on the tank, so a later delivery that reads
+            // fewer steps cannot draw the creature back below it. Persisted, hence the
+            // shared write rather than a plain crossing-memory field.
         }
-        await store.receive(\.delegate.stepsBarFilled)
-        // No `.tankCompleted` — water is at 0, AND gate not satisfied.
+        await store.receive(
+            \.delegate.creatureAdvanced,
+            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[1], index: 1)
+        )
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(
-                id: .progressionStepsBarFilled,
+                id: .progressionCreatureAdvanced,
                 properties: [
-                    .tankId:      .string(Self.tankId1.uuidString),
-                    .speciesId:   .string("goldfish"),
-                    // The one progression beat carrying the journey: the steps
-                    // bar's segment count comes from it, and the scene shifting
-                    // as you walk is what filling this bar looks like.
-                    .journeyId:   .string("freshwater-drift"),
-                    .tankOrdinal: .int(1),
+                    .tankId:             .string(Self.tankId1.uuidString),
+                    .speciesId:          .string("goldfish"),
+                    .creatureStage:      .string("fry"),
+                    .creatureStageIndex: .int(1),
+                    .tankOrdinal:        .int(1),
                 ]
             )),
         ])
     }
 
-    @Test("stepsChanged crosses terminal segment when water already at terminal: fires stepsBarFilled AND tankCompleted")
-    func stepsChangedCompletesTankWhenWaterAlreadyFull() async {
+    /// A long walk between deliveries crosses more than one segment at once. Every stage
+    /// passed gets its own delegate, so analytics counts each stage the creature reached.
+    @Test("stepsChanged across several segments: one creatureAdvanced per stage passed, in order")
+    func stepsChangedCrossesSeveralSegments() async {
         let recorder = RecordingAnalyticsProvider()
-        // Tank with water already at its terminal segment, creature already
-        // mature, steps now landing.
-        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 15, lifetimeSteps: 40_000)
-        state.lastWaterSegment = 4
-        state.lastStageIndex = 4
-
-        let store = TestStore(initialState: state) {
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: Self.tank1(),
+                lifetimeSteps: 30_000,
+                lastStageIndex: 1
+            )
+        ) {
             ProgressionFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.stepsChanged) {
-            $0.hasFiredStepsBarFilled = true
+            $0.lastStageIndex = 3
+        }
+        await store.receive(
+            \.delegate.creatureAdvanced,
+            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[2], index: 2)
+        )
+        await store.receive(
+            \.delegate.creatureAdvanced,
+            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[3], index: 3)
+        )
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            Self.advanced("juvenile", 2),
+            Self.advanced("sub-adult", 3),
+        ])
+    }
+
+    /// The bar has one segment per stage transition, so its last segment IS the final
+    /// transition: the delivery that fills it matures the creature and completes the tank,
+    /// advance first so the bloom follows the transformation.
+    @Test("stepsChanged fills the bar: matures the creature AND completes the tank")
+    func stepsChangedFillsTheBarAndCompletes() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: Self.tank1(),
+                lifetimeSteps: 40_000,
+                lastStageIndex: 3
+            )
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsChanged) {
+            $0.lastStageIndex = 4
             $0.hasFiredTankCompleted = true
         }
-        await store.receive(\.delegate.stepsBarFilled)
+        await store.receive(
+            \.delegate.creatureAdvanced,
+            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[4], index: 4)
+        )
         await store.receive(\.delegate.tankCompleted)
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(
-                id: .progressionStepsBarFilled,
-                properties: [
-                    .tankId:      .string(Self.tankId1.uuidString),
-                    .speciesId:   .string("goldfish"),
-                    .journeyId:   .string("freshwater-drift"),
-                    .tankOrdinal: .int(1),
-                ]
-            )),
+            Self.advanced("mature", 4),
+            Self.completed(),
+        ])
+    }
+
+    /// A user who grants Health access mid-tank can hand the bar a whole history at once.
+    /// Every stage still gets its advance, and the completion beat still carries no step
+    /// count - this is the case that shows why: the delta here is 61,000 against a 40,000
+    /// budget, and for a user filling the bar by importing history that overshoot IS their
+    /// lifetime step total, which is HealthKit-derived data that must not reach a third party.
+    @Test("stepsChanged with an imported history: every stage advances, then the tank completes, with no step count")
+    func stepsChangedImportedHistoryCompletesFromZero() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(tank: Self.tank1(), lifetimeSteps: 61_000)
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsChanged) {
+            $0.lastStageIndex = 4
+            $0.hasFiredTankCompleted = true
+        }
+        for index in 1...4 {
+            await store.receive(
+                \.delegate.creatureAdvanced,
+                ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[index], index: index)
+            )
+        }
+        await store.receive(\.delegate.tankCompleted)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            Self.advanced("fry", 1),
+            Self.advanced("juvenile", 2),
+            Self.advanced("sub-adult", 3),
+            Self.advanced("mature", 4),
             .track(.init(
                 id: .progressionTankCompleted,
                 properties: [
-                    .tankId:        .string(Self.tankId1.uuidString),
-                    .speciesId:     .string("goldfish"),
-                    .tankOrdinal:   .int(1),
-                    .waterLogCount: .int(15),
+                    .tankId:      .string(Self.tankId1.uuidString),
+                    .speciesId:   .string("goldfish"),
+                    .tankOrdinal: .int(1),
                 ]
             )),
         ])
     }
 
-    @Test("stepsChanged when already fired: no duplicate delegate")
+    /// Bar density is per species: a 3-stage octopus walks a 2-segment bar, so the same
+    /// 40,000 steps are two big advances rather than four, and the bar still fills exactly
+    /// as the creature reaches its terminal stage.
+    @Test("stepsChanged on a 3-stage species: two advances over the whole bar, then completion")
+    func stepsChangedShortLadderCompletesOnTwoSegments() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(tank: Self.octopusTank(), lifetimeSteps: 40_000)
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsChanged) {
+            $0.lastStageIndex = 2
+            $0.hasFiredTankCompleted = true
+        }
+        await store.receive(
+            \.delegate.creatureAdvanced,
+            ProgressionFeature.CreatureStageAdvance(stage: Self.octopusStages[1], index: 1)
+        )
+        await store.receive(
+            \.delegate.creatureAdvanced,
+            ProgressionFeature.CreatureStageAdvance(stage: Self.octopusStages[2], index: 2)
+        )
+        await store.receive(\.delegate.tankCompleted)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            Self.advanced("juvenile", 1, tankID: Self.tankId3, speciesID: "octopus"),
+            Self.advanced("adult", 2, tankID: Self.tankId3, speciesID: "octopus"),
+            Self.completed(tankID: Self.tankId3, speciesID: "octopus"),
+        ])
+    }
+
+    // MARK: - Crossing memory
+
+    /// A delivery below the furthest stage already crossed re-fires nothing.
+    ///
+    /// There is no floor under the drawn stage any more, so the creature really is redrawn
+    /// lower - what crossing memory protects is the *event*, not the sprite: walking back up
+    /// the same stages emits no second advance and replays no flourish.
+    @Test("stepsChanged below the last stage crossed: redraws lower, re-fires nothing")
+    func stepsChangedBelowLastCrossedAdvancesNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        // 15,000 steps is one segment walked, so the creature is drawn at stage 1 even
+        // though crossing memory has it at 3.
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: Self.tank1(),
+                lifetimeSteps: 15_000,
+                lastStageIndex: 3
+            )
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsChanged)
+
+        #expect(store.state.computedGrowthSegment == 1)
+        #expect(store.state.computedStageIndex == 1, "drawn at the stage the steps earned")
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    @Test("stepsChanged past the last stage crossed: advances from it, never replaying below")
+    func stepsChangedPastLastCrossedAdvancesFromIt() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: Self.tank1(),
+                lifetimeSteps: 30_000,
+                lastStageIndex: 2
+            )
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsChanged) {
+            $0.lastStageIndex = 3
+        }
+        await store.receive(
+            \.delegate.creatureAdvanced,
+            ProgressionFeature.CreatureStageAdvance(stage: Self.goldfishStages[3], index: 3)
+        )
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [Self.advanced("sub-adult", 3)])
+    }
+
+    /// Completion is the steps bar and only the bar: one step short of full is not a
+    /// finished tank, whatever crossing memory already holds.
+    @Test("stepsChanged one step short of a full bar: no completion")
+    func oneStepShortDoesNotCompleteEarly() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: Self.tank1(),
+                lifetimeSteps: 39_999,
+                lastStageIndex: 4
+            )
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsChanged)
+
+        #expect(store.state.isStepsBarFull == false)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// The other half: when the walk does finish and the terminal stage was already
+    /// crossed, the tank completes with no advance in front of it. That bare completion is
+    /// what the in-scene bloom exists for.
+    @Test("stepsChanged fills the bar with the terminal stage already crossed: tankCompleted alone")
+    func fullBarWithTerminalStageCrossedCompletesAlone() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: Self.tank1(),
+                lifetimeSteps: 40_000,
+                lastStageIndex: 4
+            )
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsChanged) {
+            $0.hasFiredTankCompleted = true
+        }
+        await store.receive(\.delegate.tankCompleted)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [Self.completed()])
+    }
+
+    // MARK: - .stepsChanged guards
+
+    /// A delivery that lands after archival must not touch the archived tank.
+    @Test("stepsChanged on a completed tank: no-op")
+    func stepsChangedOnCompletedTankNoOp() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: Self.tank1(completedAt: Self.fixedNow),
+                lifetimeSteps: 40_000
+            )
+        ) {
+            ProgressionFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsChanged)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// Completion fired but the parent has not archived yet: a further delivery must not
+    /// fire it a second time.
+    @Test("stepsChanged after completion already fired: no duplicate delegate")
     func stepsChangedAlreadyFired() async {
         let recorder = RecordingAnalyticsProvider()
-        var state = Self.makeState(tank: Self.tank1(), lifetimeSteps: 40_000)
-        state.hasFiredStepsBarFilled = true
-
-        let store = TestStore(initialState: state) {
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: Self.tank1(),
+                lifetimeSteps: 48_000,
+                lastStageIndex: 4,
+                hasFiredTankCompleted: true
+            )
+        ) {
             ProgressionFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -993,18 +692,86 @@ struct ProgressionFeatureTests {
         #expect(recorded == [])
     }
 
+    // MARK: - Derived state
+
+    /// The raw delta and the credited one. The bar reads the credited delta so it can't
+    /// print a numerator past its own denominator; the segment math clamps its own output,
+    /// so the two resolve to the same segments either way.
+    @Test("stepDelta stays raw while creditedStepDelta is bounded by the budget")
+    func stepDeltaSplit() {
+        // A pure state derivation - no action is sent, so it needs no store.
+        let state = Self.makeState(tank: Self.tank1(), lifetimeSteps: 48_000)
+
+        #expect(state.stepDelta == 48_000)
+        #expect(state.creditedStepDelta == 40_000)
+        // And the clamp moves nothing: both scales are terminal either way.
+        #expect(state.computedGrowthSegment == Self.tank1().growthSegmentsPerBar)
+        #expect(state.computedStepsSegment == Self.tank1().stepsSegmentsPerBar)
+        #expect(state.isStepsBarFull)
+    }
+
+    /// The same walk read at two resolutions: the journey's scene advances in its own five
+    /// segments while the creature grows in one segment per stage transition. 8,000 steps
+    /// moves the scene and grows nothing.
+    @Test("the journey's scene pacing and the creature's growth are separate scales")
+    func journeyAndGrowthSegmentsAreSeparate() {
+        let state = Self.makeState(tank: Self.tank1(), lifetimeSteps: 8_000)
+
+        #expect(state.computedStepsSegment == 1)
+        #expect(state.computedGrowthSegment == 0)
+        #expect(state.computedStageIndex == 0)
+    }
+
+    /// The drawn stage IS the growth segment - there is nothing between them since the
+    /// stage floor was dropped. Pinned because the two were deliberately divergent before,
+    /// and a reader coming to this from the old behaviour would expect them still to be.
+    @Test("the drawn stage tracks the growth segment exactly")
+    func stageTracksTheGrowthSegment() {
+        let state = Self.makeState(tank: Self.tank1(), lifetimeSteps: 12_000)
+
+        #expect(state.computedGrowthSegment == 1)
+        #expect(state.computedStageIndex == 1)
+        #expect(state.isStepsBarFull == false)
+    }
+
+    @Test("stepDelta subtracts the tank's start snapshot and floors at zero")
+    func stepDeltaSubtractsTheStartSnapshot() {
+        // A second tank carrying a (legacy) non-zero snapshot of 40,000 on a 50,000 budget.
+        let walked = Self.makeState(tank: Self.tank2(), lifetimeSteps: 52_500)
+        #expect(walked.stepDelta == 12_500)
+        #expect(walked.computedGrowthSegment == 1)
+
+        // A snapshot ahead of the live counter can't go negative.
+        let behind = Self.makeState(tank: Self.tank2(), lifetimeSteps: 30_000)
+        #expect(behind.stepDelta == 0)
+        #expect(behind.computedGrowthSegment == 0)
+    }
+
+    @Test("with no tank every derivation is zero")
+    func noTankDerivesNothing() {
+        let state = Self.makeState(lifetimeSteps: 40_000)
+
+        #expect(state.stepDelta == 0)
+        #expect(state.creditedStepDelta == 0)
+        #expect(state.computedGrowthSegment == 0)
+        #expect(state.computedStepsSegment == 0)
+        #expect(state.computedStageIndex == 0)
+        #expect(state.isStepsBarFull == false)
+    }
+
     // MARK: - .tankStarted
 
     @Test("tankStarted from completed tank: replaces tank, resets crossing memory")
     func tankStartedResetsAllCrossingMemory() async {
         let recorder = RecordingAnalyticsProvider()
-        var state = Self.makeState(tank: Self.tank1(), waterLogCount: 15)
-        state.lastWaterSegment = 4
-        state.lastStageIndex = 4
-        state.hasFiredTankCompleted = true
-        state.hasFiredStepsBarFilled = true
-
-        let store = TestStore(initialState: state) {
+        let store = TestStore(
+            initialState: Self.makeState(
+                tank: Self.tank1(),
+                lifetimeSteps: 40_000,
+                lastStageIndex: 4,
+                hasFiredTankCompleted: true
+            )
+        ) {
             ProgressionFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -1013,10 +780,8 @@ struct ProgressionFeatureTests {
         let newTank = Self.tank2()
         await store.send(.tankStarted(newTank)) {
             $0.$tank.withLock { $0 = newTank }
-            $0.lastWaterSegment = 0
             $0.lastStageIndex = 0
             $0.hasFiredTankCompleted = false
-            $0.hasFiredStepsBarFilled = false
         }
 
         await store.finish()
@@ -1031,6 +796,7 @@ extension ProgressionFeatureTests {
 
     fileprivate static let tankId1 = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
     fileprivate static let tankId2 = UUID(uuidString: "00000000-0000-0000-0000-000000000002")!
+    fileprivate static let tankId3 = UUID(uuidString: "00000000-0000-0000-0000-000000000003")!
 
     fileprivate static let fixedNow: Date = {
         var c = DateComponents()
@@ -1056,25 +822,38 @@ extension ProgressionFeatureTests {
         symbolPlaceholder: "fish"
     )
 
-    /// `dailyWaterLogCap` defaults to `nil` - uncapped - so every existing
-    /// fixture behaves exactly as it did before the daily cap shipped, which is
-    /// also how a tank persisted by an older build behaves.
-    fileprivate static func tank1(dailyWaterLogCap: Int? = nil) -> Tank {
+    fileprivate static let octopusStages: [GrowthStage] = [
+        GrowthStage(id: "paralarva", nameKey: "GrowthStage.Paralarva"),
+        GrowthStage(id: "juvenile",  nameKey: "GrowthStage.Juvenile"),
+        GrowthStage(id: "adult",     nameKey: "GrowthStage.Adult"),
+    ]
+
+    fileprivate static let octopus = Species(
+        id: "octopus",
+        theme: .tropicalReef,
+        scientificName: "Octopus vulgaris",
+        conservationStatus: .leastConcern,
+        growthStages: octopusStages,
+        symbolPlaceholder: "circle.hexagongrid.fill"
+    )
+
+    /// A first tank's goldfish. The creature's stage is not seeded on the tank - it derives
+    /// from the step count alone, so `makeState(lifetimeSteps:)` is what puts the creature
+    /// at a given stage and `lastStageIndex` is what records having already been there.
+    fileprivate static func tank1(completedAt: Date? = nil) -> Tank {
         Tank(
             id: tankId1,
             startedAt: fixedNow,
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
             companionSpecies: goldfish,
-            // A real catalog journey rather than the model's `""` default, so
-            // the steps-bar event's journey assertion isn't vacuous. The two
-            // fixtures carry different scenes because a journey is per-tank.
+            // A real catalog journey rather than the model's `""` default; its five
+            // segments are the scene's resolution, separate from the growth bar's.
             journeyID: "freshwater-drift",
-            // n stages → n-1 water segments (one per stage transition):
-            // 5-stage goldfish → 4 segments. Mirrors what TankFeature.
-            // beginNewTank snapshots in production.
-            waterSegmentsPerBar: goldfish.stageCount - 1,
-            dailyWaterLogCap: dailyWaterLogCap
+            // n stages → n-1 growth segments (one per stage transition): 5-stage
+            // goldfish → 4 segments. Mirrors what TankFeature snapshots in production.
+            growthSegmentsPerBar: goldfish.stageCount - 1,
+            completedAt: completedAt
         )
     }
 
@@ -1086,87 +865,74 @@ extension ProgressionFeatureTests {
             tankOrdinal: 2,
             companionSpecies: goldfish,
             journeyID: "quiet-pond",
-            // n stages → n-1 water segments: 5-stage goldfish → 4 segments.
-            waterSegmentsPerBar: goldfish.stageCount - 1
+            // n stages → n-1 growth segments: 5-stage goldfish → 4 segments.
+            growthSegmentsPerBar: goldfish.stageCount - 1
         )
     }
 
-    fileprivate static let entry1 = HydrationEntry(
-        id: UUID(uuidString: "AA000000-0000-0000-0000-000000000001")!,
-        loggedAt: fixedNow
-    )
-    fileprivate static let entry2 = HydrationEntry(
-        id: UUID(uuidString: "AA000000-0000-0000-0000-000000000002")!,
-        loggedAt: fixedNow.addingTimeInterval(3600)
-    )
-    fileprivate static let entry3 = HydrationEntry(
-        id: UUID(uuidString: "AA000000-0000-0000-0000-000000000003")!,
-        loggedAt: fixedNow.addingTimeInterval(7200)
-    )
-    fileprivate static let entry12 = HydrationEntry(
-        id: UUID(uuidString: "AA000000-0000-0000-0000-000000000012")!,
-        loggedAt: fixedNow.addingTimeInterval(43_200)
-    )
-    fileprivate static let entry15 = HydrationEntry(
-        id: UUID(uuidString: "AA000000-0000-0000-0000-000000000015")!,
-        loggedAt: fixedNow.addingTimeInterval(54_000)
-    )
-    fileprivate static let entry16 = HydrationEntry(
-        id: UUID(uuidString: "AA000000-0000-0000-0000-000000000016")!,
-        loggedAt: fixedNow.addingTimeInterval(57_600)
-    )
+    /// A first tank's octopus: 3 stages, so a 2-segment growth bar.
+    fileprivate static func octopusTank() -> Tank {
+        Tank(
+            id: tankId3,
+            startedAt: fixedNow,
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: octopus,
+            journeyID: "tropical-reef-swim",
+            growthSegmentsPerBar: octopus.stageCount - 1
+        )
+    }
+
+    /// The `progression_creature_advanced` a first tank reports on reaching `stage`.
+    fileprivate static func advanced(
+        _ stage: String,
+        _ index: Int,
+        tankID: UUID = tankId1,
+        speciesID: String = "goldfish"
+    ) -> AnalyticsCommand {
+        .track(.init(
+            id: .progressionCreatureAdvanced,
+            properties: [
+                .tankId:             .string(tankID.uuidString),
+                .speciesId:          .string(speciesID),
+                .creatureStage:      .string(stage),
+                .creatureStageIndex: .int(index),
+                .tankOrdinal:        .int(1),
+            ]
+        ))
+    }
+
+    /// The `progression_tank_completed` a first tank reports, live or reconciled at launch.
+    fileprivate static func completed(
+        tankID: UUID = tankId1,
+        speciesID: String = "goldfish"
+    ) -> AnalyticsCommand {
+        .track(.init(
+            id: .progressionTankCompleted,
+            properties: [
+                .tankId:      .string(tankID.uuidString),
+                .speciesId:   .string(speciesID),
+                .tankOrdinal: .int(1),
+            ]
+        ))
+    }
 
     /// Builds a fresh State with in-memory `Shared` backings so each test sees
     /// isolated tank + lifetimeSteps state and TCA's expected-state diff
     /// matches the seeded values.
     fileprivate static func makeState(
         tank: Tank? = nil,
-        waterLogCount: Int = 0,
-        /// Logs per consecutive calendar day from the tank's start, for the
-        /// daily-cap tests. Overrides `waterLogCount`, which seeds everything
-        /// on one day (an hour apart) and so can't express a cap crossing.
-        waterLogsPerDay: [Int]? = nil,
         lifetimeSteps: Int = 0,
-        lastWaterSegment: Int = 0,
         lastStageIndex: Int = 0,
         hasFiredTankCompleted: Bool = false,
-        hasFiredStepsBarFilled: Bool = false
+        awaitingRestoreSync: Bool = false
     ) -> ProgressionFeature.State {
-        // Water lives in the lifetime hydration log now, not on the tank. Seed
-        // `waterLogCount` entries dated at/after the tank's start so
-        // `computedWaterLogCount` (which filters `>= startedAt`) returns exactly
-        // `waterLogCount` — the same count the old fixture put on `tank.waterLogs`.
-        let start = tank?.startedAt ?? fixedNow
-        var logs: [HydrationEntry] = []
-        if let waterLogsPerDay {
-            // A MINUTE apart, not an hour: the case the cap exists for is a
-            // couple of dozen logs in one sitting, and hourly spacing would
-            // spill those across midnight and silently make the test's "one
-            // day" two.
-            for (dayIndex, count) in waterLogsPerDay.enumerated() {
-                for i in 0..<count {
-                    logs.append(HydrationEntry(
-                        id: UUID(uuidString: "20000000-0000-0000-\(String(format: "%04d", dayIndex))-\(String(format: "%012d", i))")!,
-                        loggedAt: start.addingTimeInterval(TimeInterval(dayIndex * 86_400 + i * 60))
-                    ))
-                }
-            }
-        } else {
-            logs = (0..<waterLogCount).map { i in
-                HydrationEntry(
-                    id: UUID(uuidString: "10000000-0000-0000-0000-\(String(format: "%012d", i))")!,
-                    loggedAt: start.addingTimeInterval(TimeInterval(i * 3600))
-                )
-            }
-        }
-        return ProgressionFeature.State(
+        ProgressionFeature.State(
             tank: Shared(value: tank),
             lifetimeSteps: Shared(value: lifetimeSteps),
-            hydrationLog: Shared(value: logs),
-            lastWaterSegment: lastWaterSegment,
             lastStageIndex: lastStageIndex,
             hasFiredTankCompleted: hasFiredTankCompleted,
-            hasFiredStepsBarFilled: hasFiredStepsBarFilled
+            awaitingRestoreSync: awaitingRestoreSync
         )
     }
 }

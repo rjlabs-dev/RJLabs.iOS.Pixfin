@@ -136,12 +136,10 @@ public enum Changelog {
                 ChangelogEntry(id: "creature-name-button", kind: .improvement),
                 ChangelogEntry(id: "reminders-pill", kind: .improvement),
                 ChangelogEntry(id: "new-tank-flow", kind: .improvement),
-                ChangelogEntry(id: "water-cooldown", kind: .improvement),
                 ChangelogEntry(id: "haptics", kind: .improvement),
                 ChangelogEntry(id: "river-storm-weather", kind: .improvement),
                 ChangelogEntry(id: "settings-website", kind: .improvement),
                 ChangelogEntry(id: "health-access-refresh", kind: .fix),
-                ChangelogEntry(id: "stage-floor", kind: .fix),
                 ChangelogEntry(id: "completion-audio", kind: .fix),
                 ChangelogEntry(id: "creature-centered", kind: .fix),
                 ChangelogEntry(id: "picker-scroll-jump", kind: .fix),
@@ -156,7 +154,6 @@ public enum Changelog {
         ChangelogRelease(
             version: "2.1.0",
             entries: [
-                ChangelogEntry(id: "daily-water-cap", kind: .improvement),
                 ChangelogEntry(id: "steps-access-notice", kind: .improvement),
                 ChangelogEntry(id: "bars-bounded", kind: .fix),
                 ChangelogEntry(id: "restore-cancel", kind: .fix),

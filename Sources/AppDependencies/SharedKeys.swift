@@ -15,13 +15,13 @@ import Sharing
 //     never round-trip through a real iCloud account. One exception:
 //     `galleryRecords` is in-memory in DEBUG (seeded with a 54-creature dev
 //     roster, resets each launch) so the gallery always opens onto a full set.
-//   • RELEASE — the irreplaceable slices (`currentTank`, `hydrationLog`,
-//     `galleryRecords`, `daysActive`, `lifetimeTanksStarted`) mirror to the
-//     user's private CloudKit DB on top of local App Group persistence, so a
-//     delete + reinstall recovers them. The single-value slices (`currentTank`,
+//   • RELEASE — the irreplaceable slices (`currentTank`, `galleryRecords`,
+//     `daysActive`, `lifetimeTanksStarted`) mirror to the user's private
+//     CloudKit DB on top of local App Group persistence, so a delete +
+//     reinstall recovers them. The single-value slices (`currentTank`,
 //     `daysActive`, `lifetimeTanksStarted`) use `.cloudKitMirroredFileStorage`
-//     (one blob record, last-write-wins). The append-collections (`hydrationLog`,
-//     `galleryRecords`) use `.cloudKitElementMirroredFileStorage` (one record
+//     (one blob record, last-write-wins). The append-collection
+//     (`galleryRecords`) uses `.cloudKitElementMirroredFileStorage` (one record
 //     per element) so two devices appending between syncs union instead of one
 //     clobbering the other's entries. `currentLifetimeSteps` re-derives from
 //     HealthKit and `iapEntitlements` from StoreKit, so those stay local.
@@ -98,10 +98,9 @@ extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<Int>.Defa
 
     /// Lifetime count of tanks the user has started. Incremented at
     /// tank-creation time (not tank-completion) so abandoning the app
-    /// mid-tank-1 doesn't reset the ramp. Drives the ordinal-based budgets:
-    /// 1st tank = 40k steps / 15 water logs, 2nd = 50k / 23, 3rd-and-onward =
-    /// 60k / 30 — `ProgressionBudgets` owns those numbers and wins over this
-    /// restatement of them. ProgressionFeature does NOT read this directly — it reads
+    /// mid-tank-1 doesn't reset the ramp. Drives the ordinal-based steps budget:
+    /// 1st tank = 40k steps, 2nd = 50k, 3rd-and-onward = 60k — `ProgressionBudgets`
+    /// owns those numbers and wins over this restatement of them. ProgressionFeature does NOT read this directly — it reads
     /// `tank.tankOrdinal` (snapshot copy on the active Tank). Only the
     /// tank-creation flow writes this counter. File-backed locally and mirrored
     /// to the user's private CloudKit DB so the difficulty ramp survives a
@@ -165,12 +164,11 @@ extension SharedReaderKey where Self == CloudKitElementMirroredFileStorageKey<Ga
 
 extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<Set<DayKey>>.Default {
 
-    /// Set of calendar days on which the user produced any tracked activity
-    /// (a water log, or a HealthKit step delta). Drives the "Days active"
-    /// pill in the Gallery lifetime-stats header. Writers (HealthSync +
-    /// WaterLog) extend later — until then this stays empty in the live
-    /// path, and the gallery shows `0` for the days-active count. Synced to
-    /// the user's private CloudKit DB.
+    /// Set of calendar days on which the user produced any tracked activity:
+    /// a day the active tank's steps moved, or a day a tank was started (both
+    /// recorded by `TankFeature`). Drives the "Days active" count on the Stats
+    /// screen and the Gallery lifetime-stats header. Synced to the user's
+    /// private CloudKit DB.
     public static var daysActive: Self {
         Self[
             .cloudKitMirroredFileStorage(
@@ -301,41 +299,3 @@ extension SharedReaderKey where Self == FileStorageKey<Bool>.Default {
     }
 }
 
-#if DEBUG
-extension SharedReaderKey where Self == FileStorageKey<[HydrationEntry]>.Default {
-
-    /// DEBUG — local App Group persistence; never CloudKit. The sole
-    /// reader/writer is `HydrationRepositoryImpl`; callers go through the
-    /// repository, not this key directly.
-    public static var hydrationLog: Self {
-        Self[
-            .fileStorage(AppGroup.containerURL.appending(path: "hydration-log.json")),
-            default: []
-        ]
-    }
-}
-#else
-extension SharedReaderKey where Self == CloudKitElementMirroredFileStorageKey<HydrationEntry>.Default {
-
-    /// Lifetime hydration log — the union of every water log across all tanks,
-    /// and the single source of truth for water (the per-tank water bar derives
-    /// from the entries logged at/after each tank's `startedAt`). Written at log
-    /// time, never derived. `HydrationRepositoryImpl` is the sole reader/writer;
-    /// callers go through that repository, not this key directly.
-    ///
-    /// File-backed in the App Group container (so the widget can read it) and
-    /// mirrored to the user's private CloudKit DB **one record per log entry**
-    /// (`cloudKitElementMirroredFileStorage`), so two devices logging water
-    /// between syncs union their entries instead of one clobbering the other's.
-    /// Deletes (the manage-logs screen) propagate as per-element record deletes.
-    public static var hydrationLog: Self {
-        Self[
-            .cloudKitElementMirroredFileStorage(
-                AppGroup.containerURL.appending(path: "hydration-log.json"),
-                collection: "hydrationLog"
-            ),
-            default: []
-        ]
-    }
-}
-#endif

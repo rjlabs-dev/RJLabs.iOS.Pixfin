@@ -18,10 +18,6 @@ public protocol CloudSyncableElement: Codable, Sendable, Identifiable, Equatable
     var cloudRecordID: String { get }
 }
 
-extension HydrationEntry: CloudSyncableElement {
-    public var cloudRecordID: String { id.uuidString }
-}
-
 extension GalleryRecord: CloudSyncableElement {
     public var cloudRecordID: String { id.uuidString }
 }

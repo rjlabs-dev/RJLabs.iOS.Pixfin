@@ -2,11 +2,11 @@ import Models
 import SharedUI
 import SwiftUI
 
-/// The per-tank breakdown shown in a gallery entry: how the tank's effort was
-/// distributed across its days. Two per-day bar rows (steps, water) read
-/// left → right as the tank's timeline (day 1 → completion); each bar is
-/// labelled with its value above and its day number below, the peak day called
-/// out and its bar highlighted.
+/// The per-tank breakdown shown in a gallery entry: how the tank's walking was
+/// distributed across its days. One per-day bar row reads left → right as the
+/// tank's timeline (day 1 → completion); each bar is labelled with its value
+/// above and its day number below, the peak day called out and its bar
+/// highlighted.
 ///
 /// Pure view, driven entirely by the frozen `record.dailyEffort` — no HealthKit
 /// query or log filtering at render time. Renders through the shared
@@ -28,11 +28,6 @@ struct TankBreakdownView: View {
                 values: dailyEffort.map(\.steps),
                 // Steps are large — compact ("8.4K", "14K") so the label fits.
                 format: { $0.formatted(.number.notation(.compactName)) }
-            )
-            metricRow(
-                title: "Gallery.Entry.Breakdown.Water",
-                values: dailyEffort.map(\.waterLogs),
-                format: { $0.formatted() }
             )
         }
         .frame(maxWidth: .infinity, alignment: .leading)

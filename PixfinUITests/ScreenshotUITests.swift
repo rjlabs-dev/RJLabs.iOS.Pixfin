@@ -13,7 +13,7 @@ import XCTest
 /// `fastlane screenshots`, which drives these once per device per language — iPhone 18 Pro Max
 /// (6.9") + iPad Pro 13-inch (M5) (13"), across all nine shipped localizations per
 /// `fastlane/Snapfile`; `snapshot(_:)` is a harmless no-op outside fastlane. The tests are
-/// device- and locale-agnostic: they navigate by accessibility id and snapshot, so the same nine
+/// device- and locale-agnostic: they navigate by accessibility id and snapshot, so the same eight
 /// functions produce every device × language set with no branching. The lane files the flat,
 /// device-prefixed output it leaves behind into `<language>/{iPhone,iPad,watch}/`.
 ///
@@ -32,14 +32,13 @@ import XCTest
 ///   04_FloodedForest - angelfish · Amazon / Flooded Forest, premium creature variety (frozen via
 ///                  `screenshotPose`)
 ///   05_Gallery   — the full 32-species roster grid + lifetime-stats header
-///   06_Stats     — weekly steps + water charts (depth, demoted from the lead)
+///   06_Stats     - the weekly steps chart (depth, demoted from the lead)
 ///   07_WidgetAndWatch — guppy · Freshwater, on a home-screen widget above an Apple Watch, over
 ///                  the empty tank's water (the "widget + watch, both free" wedge)
 ///
-/// Plus the **watch deck** - its own App Store screenshot slot at its own pixel size, so these
-/// two are cropped out of the phone capture rather than filed beside it:
+/// Plus the **watch deck** - its own App Store screenshot slot at its own pixel size, so its one
+/// frame is cropped out of the phone capture rather than filed beside it:
 ///   08_WatchGlance - guppy · Freshwater, the wrist's tank glance
-///   09_WatchLogWater - the wrist's one-tap water logging
 ///
 /// **How the four creature frames were picked.** Every species in the catalog now ships art, so
 /// the old constraint — use whichever creatures had sprites — is gone and the choice is purely
@@ -73,16 +72,16 @@ import XCTest
 ///
 /// Neither glance surface is reachable by XCUITest in its own right — the widget is a separate
 /// extension process, the watch a separate watchOS target with no XCUITest/snapshot capture path.
-/// The last three frames get around that by rendering the real views INSIDE the app:
+/// The last two frames get around that by rendering the real views INSIDE the app:
 /// 07_WidgetAndWatch composites the real `TankWidgetView` and the real `TankGlancePage` over the
-/// empty tank's water, and the watch deck mounts one real watch page inside a real watch point
-/// canvas. That makes all three ordinary members of this suite - captured on every device ×
+/// empty tank's water, and the watch deck mounts the real watch page inside a real watch point
+/// canvas. That makes both ordinary members of this suite - captured on every device ×
 /// language pass, never re-added by hand.
 ///
 /// **The watch deck is cropped, not captured at size.** A watch screenshot has to be exactly
 /// 422 × 514 px (Apple Watch Ultra 3, 49 mm) and a phone can't produce that directly, so
-/// 08 / 09 capture the whole device screen with the watch canvas centred on black and the
-/// `screenshots` lane cuts them down. Geometry lives on `WatchShowcaseView`, mirrored in the Fastfile.
+/// 08 captures the whole device screen with the watch canvas centred on black and the
+/// `screenshots` lane cuts it down. Geometry lives on `WatchShowcaseView`, mirrored in the Fastfile.
 ///
 /// The two hand-captured frames all this supersedes are kept below, because each still captures
 /// something these can't - a real placed widget on a real home screen, and a real watch sim.
@@ -119,10 +118,12 @@ final class ScreenshotUITests: PixfinUITestCase {
         }
     }
 
-    /// 01_Hero — the companion-first lead: the mature tank-#3+ **clownfish on the Tropical Reef**,
-    /// both progress bars, the named pills. `screenshotPose` freezes the creature centered +
-    /// upright so the frame is a deterministic, flattering hero shot rather than a random point in
-    /// the perpetual swim. `premiumEntitlement` keeps the reef theme rendering through the async
+    /// 01_Hero - the companion-first lead: a tank-#3+ **clownfish on the Tropical Reef**, a sub-adult
+    /// one walk from maturing (a creature matures on the step that completes its tank, so this is
+    /// as grown as a running tank's creature gets), the steps bar, the named pills.
+    /// `screenshotPose` freezes the creature centered + upright so the frame is a deterministic,
+    /// flattering hero shot rather than a random point in the perpetual swim.
+    /// `premiumEntitlement` keeps the reef theme rendering through the async
     /// StoreKit reconcile — the tank is seeded rather than created, but entitlement still has to
     /// survive that pass.
     func testScreenshot01Hero() {
@@ -193,9 +194,6 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// together, because they were always arguments about a *celebration* rather than about a
     /// premium-variety shot.
     ///
-    /// The jellyfish is a 6-stage species, so its water bar carries five segments where a fish
-    /// gets four - a visibly denser bar on the frame that shows a full one.
-    ///
     /// **`premiumEntitlement` does two jobs here.** Deep Sea is a premium theme, and
     /// `TankFeature.presentsTankCompletedPaywall` fires the guided paywall for a free user at
     /// ordinal 1 and every third ordinal after - which the seeded ordinal 15 is. Only a *detected*
@@ -260,7 +258,7 @@ final class ScreenshotUITests: PixfinUITestCase {
         MainActor.assumeIsolated { snapshot("05_Gallery") }
     }
 
-    /// 06_Stats — weekly steps + water charts, opened from the Days-active pill (depth, demoted
+    /// 06_Stats - the weekly steps chart, opened from the Stats pill (depth, demoted
     /// from the lead). `premiumEntitlement` unlocks the advanced cards (otherwise they render
     /// locked "Unlock every graph with Pixfin Premium" placeholders instead of the charts).
     func testScreenshot06Stats() {
@@ -273,10 +271,10 @@ final class ScreenshotUITests: PixfinUITestCase {
         MainActor.assumeIsolated { snapshot("06_Stats") }
     }
 
-    /// 07_WidgetAndWatch — the two glance surfaces on one frame: a home-screen widget above an
-    /// Apple Watch, both starring the same **mature guppy on Freshwater**, over the empty tank's
-    /// Still Water scene. The widget takes the family the capture device actually offers — medium
-    /// on the 6.9" phone, extra-large on the 13" iPad.
+    /// 07_WidgetAndWatch - the two glance surfaces on one frame: a home-screen widget above an
+    /// Apple Watch, both starring the same **guppy on Freshwater**, a sub-adult one walk from
+    /// maturing, over the empty tank's Still Water scene. The widget takes the family the capture
+    /// device actually offers - medium on the 6.9" phone, extra-large on the 13" iPad.
     ///
     /// This is the deck's answer to the benchmark rival's loudest user complaint — it paywalls the
     /// widget and the watch app, which Pixfin ships free — so the frame's whole job is to put both
@@ -296,15 +294,13 @@ final class ScreenshotUITests: PixfinUITestCase {
 
     // MARK: - Watch deck
 
-    /// 08_WatchGlance - the watch deck's lead frame: the tank glance, starring the same **mature
-    /// guppy "Pip" on Freshwater** that 07_WidgetAndWatch's watch shows, so the two watch
-    /// surfaces in the listing agree.
+    /// 08_WatchGlance - the watch deck's only frame: the tank glance, starring the same **guppy
+    /// "Pip" on Freshwater** that 07_WidgetAndWatch's watch shows, so the two watch surfaces in
+    /// the listing agree.
     ///
-    /// Leads the watch deck because the creature is what the watch app is *for*; logging is how.
-    /// (In the app's own vertical `TabView` the order is the other way round - water on top - so
-    /// the drawn page dots put the filled dot second here.)
+    /// The glance is the whole watch app, which is also why the showcase draws no page dots.
     ///
-    /// No `premiumEntitlement`: Freshwater is the free theme and neither watch page gates on
+    /// No `premiumEntitlement`: Freshwater is the free theme and the watch page doesn't gate on
     /// entitlement, so the frame renders identically on either tier - which is the point, since
     /// the watch app being free is the wedge this deck exists to state.
     func testScreenshot08WatchGlance() {
@@ -314,30 +310,15 @@ final class ScreenshotUITests: PixfinUITestCase {
         MainActor.assumeIsolated { snapshot("08_WatchGlance") }
     }
 
-    /// 09_WatchLogWater - the watch deck's second frame: one-tap water logging from the wrist,
-    /// today's count above the button.
-    ///
-    /// The page falls back to its "start a tank on your iPhone" empty state unless the snapshot
-    /// carries an active, INCOMPLETE tank, so this frame depends on the shared fixture leaving
-    /// the steps bar short of its terminal segment. It does (water full, steps 4/5) - which is
-    /// also what makes 07_WidgetAndWatch's rings read as "creature grown, walk to finish" rather
-    /// than tripping the completion gate. One fixture, three surfaces, no drift.
-    func testScreenshot09WatchLogWater() {
-        launchScreenshot(value: (.screenshotWatchPage, WatchPage.water))
-        XCTAssertTrue(element(AccessibilityID.WatchShowcase.root).waitForExistence(timeout: 15),
-                      "watch water-log showcase never appeared")
-        MainActor.assumeIsolated { snapshot("09_WatchLogWater") }
-    }
-
     /// The `-uitest-screenshot-watch-page` vocabulary, spelled once.
     ///
     /// `WatchShowcaseView.Page` lives in `GlanceShowcase`, which this black-box target
-    /// deliberately doesn't link (it takes only `SharedUI` + `Models`), so the two raw values are
-    /// restated here rather than imported. Keep them in step with that enum - a typo would fall
-    /// through to the normal app and snapshot the tank screen instead of failing.
+    /// deliberately doesn't link (it takes only `SharedUI` + `Models`), so its one raw value is
+    /// restated here rather than imported. Keep it in step with that enum: a typo falls through
+    /// to the normal app, and it is the wait on the showcase root above that turns that into a
+    /// failure rather than a tank screen filed as the watch frame.
     private enum WatchPage {
         static let glance = "glance"
-        static let water = "water"
     }
 
     // MARK: - Launch

@@ -46,7 +46,6 @@ struct SpeciesCollectionTests {
             completedAt: Date(timeIntervalSince1970: TimeInterval(completedDaysAfterEpoch) * 86_400),
             daysToComplete: completedDaysAfterEpoch,
             totalSteps: 40_000,
-            totalWaterLogs: 15,
             seed: 1
         )
     }

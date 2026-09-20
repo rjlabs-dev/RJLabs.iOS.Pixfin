@@ -100,7 +100,7 @@ extension TankComplicationSnapshotTests {
             tankOrdinal: 1,
             companionSpecies: goldfish,
             journeyID: "freshwater-drift",
-            waterSegmentsPerBar: 4,
+            growthSegmentsPerBar: 4,
             stepsSegmentsPerBar: 5,
             companionName: "Goldie",
             completedAt: nil
@@ -108,8 +108,6 @@ extension TankComplicationSnapshotTests {
         return WatchTankSnapshot(
             tank: tank,
             currentLifetimeSteps: 20_000,
-            tankWaterLogCount: 6,
-            todayWaterCount: 3,
             dayNumber: 2,
             creaturesRaised: 1,
             daysActive: 2,

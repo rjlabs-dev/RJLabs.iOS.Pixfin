@@ -6,20 +6,25 @@ import XCTest
 /// pink river dolphin down a jungle river while her steps bar fills. Everything else in that video is
 /// generated footage; this one take is the only shot of the real app.
 ///
-/// | Shot               | Star                     | Before the climb                      | On camera                              |
-/// | ------------------ | ------------------------ | ------------------------------------- | -------------------------------------- |
-/// | `steps-completion` | river dolphin, "Pinky"   | water 15 / 15 · steps 20,000 / 40,000 | steps climb to 40,000 → tank complete |
+/// | Shot               | Star                   | Before the climb                  | On camera                                         |
+/// | ------------------ | ---------------------- | --------------------------------- | ------------------------------------------------- |
+/// | `steps-completion` | river dolphin, "Pinky" | steps 33,333 / 40,000 · sub-adult | steps climb to 40,000 → it matures, tank complete |
 ///
 /// **One take feeds two shots.** The marketing repo's `bin/phone-composite` places the first part -
 /// the steps bar filling and the bloom starting - on the black screen of the phone she holds as she
 /// rides, so the take has to be the whole screen at native resolution: no zoom, no crop, no caption
 /// burned in. The celebration card that follows runs full-frame and closes the video with the app's
-/// own numbers: 5 days · 40,000 steps · 15 water logs.
+/// own numbers: 5 days · 40,000 steps.
 ///
-/// **No tap.** Water is seeded full, so the steps bar is the one left to fill. The seed schedules the
-/// HealthKit mock to hold for 8 s after launch and then count from 20,000 to 40,000 over 3 s; the
-/// last step trips the completion AND-gate by itself. Nothing on screen gets touched - she is riding
-/// a dolphin, not walking.
+/// **No tap.** Steps are the one thing that grows a creature and completes a tank, so the take only
+/// has to wait. The seed puts the steps half-way through the dolphin's last growth segment - 33,333
+/// of 40,000, a sub-adult - and schedules the HealthKit mock to hold for 8 s after launch and then
+/// count up to 40,000 over 3 s. The last step matures the dolphin and completes the tank in the same
+/// moment. Nothing on screen gets touched - she is riding a dolphin, not walking.
+///
+/// The one other shot, `steps-morph`, climbs across the creature's last growth line short of the
+/// terminal one instead: a stage-up with no completion. It records from the same block with the
+/// shot row swapped.
 ///
 /// **The river dolphin on tank #1.** It lives in the Amazon tank, and the video's code (DOLPHIN, a
 /// month of Premium) is what lets a viewer get the same creature. Tank #1 carries the budgets a new
@@ -55,7 +60,7 @@ import XCTest
 /// it has to be stated.** Language and region are separate axes: the language picks the String
 /// Catalog, while every number reads `Locale.autoupdatingCurrent`, which follows the *region*. Omit
 /// the rows and the app inherits whatever the **device** is set to, so a phone on a European region
-/// renders `20 000` where the take needs `20,000` — the first device recording of an old promoter
+/// renders `33 333` where the take needs `33,333` - the first device recording of an old promoter
 /// reel shipped with Lithuanian number grouping for exactly this reason.
 ///
 /// To record another locale, swap those two rows for the pair `VideoLocale` gives it (Japanese is
@@ -81,34 +86,37 @@ final class VideoUITests: PixfinUITestCase {
     // MARK: - The steps bar fills on a dolphin
 
     /**
-     Water full, steps at half, and 8 seconds after launch the steps count up to 40,000 by
-     themselves: the last one trips the AND-gate, the bloom plays over the Amazon scene, and the
-     celebration card lands - "Tank complete!" for Pinky, with 5 days, 40,000 steps and 15 water
-     logs beneath it. Two of the logs are re-timed into today so the Water pill reads 2 rather than
-     an empty zero.
+     Steps half-way through the dolphin's last growth segment, and 8 seconds after launch they
+     count up to 40,000 by themselves: the last one matures the dolphin and completes the tank,
+     the bloom plays over the Amazon scene, and the celebration card lands - "Tank complete!" for
+     Pinky, with 5 days and 40,000 steps beneath it.
 
-     SCHEME ARGUMENTS — copy the block below:
+     SCHEME ARGUMENTS - copy the block below:
 
 -uitest-run YES
 -uitest-complete-onboarding YES
 -uitest-premium-entitlement YES
 -uitest-video-shot steps-completion
 -uitest-video-species river-dolphin
--uitest-video-today-water 2
 -AppleLanguages (en)
 -AppleLocale en_US
 
+     OPTIONAL: to start the climb somewhere else, add the row `-uitest-video-steps <count>` and
+     pass the same count as `steps:` to `launchVideo` below, so the two paths still agree. The
+     seed keeps it under 40,000, since a full bar at launch would complete the tank before the
+     take began.
+
      BY HAND: start the screen recording once the tank is up and touch nothing. Before the climb
-     the bars read 15 / 15 and 20,000 / 40,000 and the grown dolphin swims; then the steps count up
-     for 3 seconds, the bloom plays and the card lands. Hold ~5 s after the card so the edit has
-     room. If the steps never move, the shot row didn't land.
+     the bar reads 33,333 / 40,000 and the sub-adult dolphin swims; then the steps count up for
+     3 seconds, the dolphin matures, the bloom plays and the card lands. Hold ~5 s after the card
+     so the edit has room. If the steps never move, the shot row didn't land.
      */
     func testDolphinStepsCompletion() {
-        launchVideo(.stepsCompletion, species: "river-dolphin", todayWater: 2)
+        launchVideo(.stepsCompletion, species: "river-dolphin")
         waitForActiveTank()
-        // 8 s of stillness and a 3 s climb before the AND-gate can trip, with room to spare.
+        // 8 s of stillness and a 3 s climb before the last step lands, with room to spare.
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: 20),
-                      "tank never completed — check that the seed scheduled the steps climb")
+                      "tank never completed - check that the seed scheduled the steps climb")
         hold(5)                              // the bloom + the celebration card
     }
 
@@ -117,7 +125,7 @@ final class VideoUITests: PixfinUITestCase {
     /// Launches with the always-on clean-slate reset + `completeOnboarding`, premium, the take's
     /// shot and its overrides — the same list the take's doc block quotes, so the driven path and
     /// the by-hand path cannot disagree.
-    private func launchVideo(_ shot: VideoShot, species: String, todayWater: Int) {
+    private func launchVideo(_ shot: VideoShot, species: String, steps: Int? = nil) {
         var args = UITestLaunchArgument.uiTestRun.launchArguments
         args += UITestLaunchArgument.completeOnboarding.launchArguments
         // Premium, and the FLAG is what matters, not just seeding the value: it swaps in the
@@ -128,7 +136,10 @@ final class VideoUITests: PixfinUITestCase {
         args += UITestLaunchArgument.premiumEntitlement.launchArguments
         args += UITestLaunchValue.videoShot.launchArguments(shot.rawValue)
         args += UITestLaunchValue.videoSpecies.launchArguments(species)
-        args += UITestLaunchValue.videoTodayWater.launchArguments(String(todayWater))
+        // Only when a take moves where the climb starts; otherwise the shot's own default holds.
+        if let steps {
+            args += UITestLaunchValue.videoSteps.launchArguments(String(steps))
+        }
 
         // Language AND region. `-AppleLanguages` alone would give, say, Japanese copy over US
         // number grouping — every number reads `Locale.autoupdatingCurrent`, which follows the

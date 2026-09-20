@@ -43,7 +43,6 @@ struct TankNavigationStackFeatureTests {
         } withDependencies: {
             $0.date.now = Date(timeIntervalSinceReferenceDate: 0)
             $0.uuid = .incrementing
-            $0.hydrationRepository  = UnimplementedHydrationRepository()
             $0.notificationsService = InertNotificationsService()
             $0.reviewPromptService  = InertReviewPromptService()
             $0.hapticsService       = InertHapticsService()
@@ -690,7 +689,7 @@ struct TankNavigationStackFeatureTests {
     /// The morph sheet was the one sheet on Tank that announced *nothing* when it closed -
     /// neither a screen nor a view event - so `$screen_name` kept reading `morph_offer`, or
     /// `paywall` if the user had visited the upsell, for everything after it. A device log
-    /// recorded eight events that way in one session, `water_logged` among them.
+    /// recorded eight events that way in one session.
     ///
     /// It belongs to this feature rather than to Tank for the paywall's reason exactly: the
     /// sheet is seated on Tank but opened from two places, and only the stack can see

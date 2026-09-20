@@ -16,7 +16,7 @@ struct MoodLabelView: View {
 
     let dayNumber: Int            // 1-based — the tank's first day reads "Day 1"
     let species: Species
-    let stageIndex: Int           // the stage the creature is DRAWN at, not the water segment
+    let stageIndex: Int           // the stage the creature is DRAWN at, not the raw bar segment
 
     var body: some View {
         Text(
@@ -47,7 +47,7 @@ struct MoodLabelView: View {
     /// variable, which selects `init(_ value: String)` over the interpolation
     /// overload that would look up `GrowthStage.%@`.
     private var stageText: Text {
-        let stage = species.growthStage(forWaterSegment: stageIndex)
+        let stage = species.growthStage(at: stageIndex)
         return Text(LocalizedStringKey(stage.nameKey), bundle: .sharedUI)
     }
 

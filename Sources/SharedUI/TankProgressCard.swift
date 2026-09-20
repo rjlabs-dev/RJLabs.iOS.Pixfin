@@ -12,13 +12,12 @@ import SwiftUI
 /// event into a habit.
 ///
 /// Anatomy, top to bottom: the day counter as the headline number, the current
-/// growth stage as its subtitle, the creature at that stage, today's
-/// contribution, then the tank-cumulative totals over segmented bars for both
-/// water and steps.
+/// growth stage as its subtitle, the creature at that stage, today's steps,
+/// then the tank-cumulative steps over the segmented bar.
 ///
-/// Every number arrives pre-resolved in `TankProgressShareData` — budgets and
-/// segment counts come from the same progression rules and per-tank snapshots
-/// the Home tab's bars render from, so the card cannot drift from the live
+/// Every number arrives pre-resolved in `TankProgressShareData` — the budget and
+/// segment count come from the same progression rules and per-tank snapshot
+/// the Home tab's bar renders from, so the card cannot drift from the live
 /// screen. The card divides and formats; it derives no progression math.
 ///
 /// `internal`: only `SharingService` builds it, and `@testable import SharedUI`
@@ -59,27 +58,17 @@ struct TankProgressCard: View {
                 .padding(.horizontal, 20)
                 .padding(.vertical, 8)
 
-            todayLine
-                .padding(.bottom, 14)
-
-            VStack(spacing: 12) {
-                progressRow(
-                    systemImage: "drop.fill",
-                    value: data.waterLogCount,
-                    budget: data.waterBudget,
-                    segments: data.waterSegmentsPerBar,
-                    // Water logs are small counts — a plain number reads better
-                    // than compact notation ("7 / 15", never "7 / 15K").
-                    format: .plain
-                )
-                progressRow(
-                    systemImage: "figure.walk",
-                    value: data.stepDelta,
-                    budget: data.stepBudget,
-                    segments: data.stepsSegmentsPerBar,
-                    format: .grouped
-                )
+            if let todaySteps = data.todaySteps {
+                todayLine(steps: todaySteps)
+                    .padding(.bottom, 14)
             }
+
+            progressRow(
+                systemImage: "figure.walk",
+                value: data.stepDelta,
+                budget: data.stepBudget,
+                segments: data.segmentsPerBar
+            )
 
             Text(verbatim: "Pixfin")
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
@@ -118,10 +107,10 @@ struct TankProgressCard: View {
         .foregroundStyle(ink.tier())
     }
 
-    /// Today's contribution — steps and logs recorded today, above the
-    /// tank-cumulative bars. The steps half is dropped when Health steps aren't
-    /// readable, so the line never shows a misleading zero.
-    private var todayLine: some View {
+    /// Today's contribution — steps walked today, above the tank-cumulative bar.
+    /// Only drawn when Health steps are readable (the caller leaves it out
+    /// otherwise), so the line never shows a misleading zero.
+    private func todayLine(steps: Int) -> some View {
         HStack(spacing: 10) {
             Text("Share.Progress.Today", bundle: .module)
                 .font(.system(size: 13, weight: .semibold, design: .rounded))
@@ -129,10 +118,7 @@ struct TankProgressCard: View {
                 .tracking(1)
                 .foregroundStyle(ink.tier(0.7))
 
-            if let todaySteps = data.todaySteps {
-                todayValue(systemImage: "figure.walk", value: todaySteps.formatted(.number.locale(locale)))
-            }
-            todayValue(systemImage: "drop.fill", value: data.todayWaterLogs.formatted(.number.locale(locale)))
+            todayValue(systemImage: "figure.walk", value: steps.formatted(.number.locale(locale)))
 
             Spacer(minLength: 0)
         }
@@ -149,25 +135,21 @@ struct TankProgressCard: View {
         .foregroundStyle(ink.tier(0.95))
     }
 
-    // MARK: Cumulative rows
+    // MARK: Cumulative row
 
-    private enum NumberFormat { case plain, grouped }
-
-    /// One metric's tank-cumulative line: icon, `value / budget`, and the
-    /// segmented bar beneath. Both metrics render identically so the AND-gate
-    /// (both bars must fill) reads as symmetric at a glance.
+    /// The tank-cumulative line: icon, `value / budget`, and the segmented bar
+    /// beneath - one segment per growth stage the creature has left to reach.
     private func progressRow(
         systemImage: String,
         value: Int,
         budget: Int,
-        segments: Int,
-        format: NumberFormat
+        segments: Int
     ) -> some View {
         VStack(alignment: .leading, spacing: 7) {
             HStack(spacing: 8) {
                 Image(systemName: systemImage)
                     .font(.system(size: 14, weight: .semibold))
-                Text(verbatim: "\(formatted(value, as: format)) / \(formatted(budget, as: format))")
+                Text(verbatim: "\(value.formatted(.number.locale(locale))) / \(budget.formatted(.number.locale(locale)))")
                     .font(.system(size: 17, weight: .bold, design: .rounded))
                     .monospacedDigit()
                 Spacer(minLength: 0)
@@ -182,13 +164,6 @@ struct TankProgressCard: View {
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .fill(ink.panelFill(0.16))
-        }
-    }
-
-    private func formatted(_ value: Int, as format: NumberFormat) -> String {
-        switch format {
-        case .plain:   return value.formatted(.number.grouping(.never).locale(locale))
-        case .grouped: return value.formatted(.number.locale(locale))
         }
     }
 

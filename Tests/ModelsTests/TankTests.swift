@@ -67,69 +67,20 @@ struct TankTests {
         #expect(Tank.allowsNewTank(currentTank: completed))
     }
 
-    // MARK: - dailyWaterLogCap
+    // MARK: - Drawn stage
 
-    @Test("the daily water cap round-trips through Codable")
-    func dailyCapRoundTrips() throws {
+    /// The creature is drawn at exactly the stage its steps have earned - it follows the
+    /// segment up AND back down.
+    ///
+    /// There used to be a floor under this (`highestStageIndexReached`), so a segment that
+    /// came down left the creature where it was. That was dropped when growth became
+    /// steps-only: the creature is as grown as the walking behind it, and a step count that
+    /// falls - samples deleted in Health, a re-anchored observer's first zero - draws it
+    /// lower until the steps return. Crossing memory, not the drawn stage, is what stops
+    /// that round trip being counted as growth.
+    @Test("the drawn stage follows the segment in both directions")
+    func drawnStageFollowsTheSegment() {
         let tank = Tank(
-            startedAt: Date(timeIntervalSince1970: 0),
-            tankStartStepsSnapshot: 0,
-            tankOrdinal: 1,
-            companionSpecies: Self.species,
-            dailyWaterLogCap: 4,
-            companionName: "Goldie"
-        )
-
-        let decoded = try JSONDecoder().decode(Tank.self, from: JSONEncoder().encode(tank))
-
-        #expect(decoded.dailyWaterLogCap == 4)
-    }
-
-    /// The whole reason the cap is a snapshot rather than a live rule: a tank
-    /// persisted before it shipped must keep crediting every log it already
-    /// credited, or its creature walks backwards on the update that introduces
-    /// the cap.
-    ///
-    /// The legacy payload is built by encoding a current tank and deleting the
-    /// key, rather than by hand-writing JSON - a literal would also be asserting
-    /// the shape of `Species`, which is not what this test is about and would
-    /// break on an unrelated catalog change.
-    @Test("a tank persisted without a cap decodes uncapped")
-    func legacyTankDecodesUncapped() throws {
-        let capped = Tank(
-            startedAt: Date(timeIntervalSince1970: 0),
-            tankStartStepsSnapshot: 0,
-            tankOrdinal: 3,
-            companionSpecies: Self.species,
-            dailyWaterLogCap: 4,
-            companionName: "Goldie"
-        )
-        var json = try #require(
-            try JSONSerialization.jsonObject(with: JSONEncoder().encode(capped)) as? [String: Any]
-        )
-        #expect(json["dailyWaterLogCap"] != nil, "the field must be encoded, or this proves nothing")
-        json.removeValue(forKey: "dailyWaterLogCap")
-
-        let decoded = try JSONDecoder().decode(
-            Tank.self,
-            from: JSONSerialization.data(withJSONObject: json)
-        )
-
-        #expect(decoded.dailyWaterLogCap == nil)
-        // Everything else still decodes, so an absent cap is an additive
-        // default rather than a broken payload.
-        #expect(decoded.tankOrdinal == 3)
-        #expect(decoded.companionName == "Goldie")
-    }
-
-    /// The floor's whole job in one test: the drawn stage follows the segment up and refuses
-    /// to follow it back down.
-    ///
-    /// Segment 3 against a floor of 3 is the case that matters, because it is what a deletion
-    /// produces - the bar recedes to 1 and the creature stays where the user last saw it.
-    @Test("the drawn stage follows the segment up and never back down")
-    func drawnStageIsFlooredByTheFurthestReached() {
-        var tank = Tank(
             startedAt: Date(timeIntervalSince1970: 0),
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
@@ -138,74 +89,94 @@ struct TankTests {
         )
         let lastIndex = Self.ladderedSpecies.growthStages.count - 1
 
-        #expect(tank.displayedStageIndex(forWaterSegment: 0) == 0)
-        #expect(tank.displayedStageIndex(forWaterSegment: 2) == 2, "no floor yet, so it derives")
+        #expect(tank.displayedStageIndex(forGrowthSegment: 0) == 0)
+        #expect(tank.displayedStageIndex(forGrowthSegment: 2) == 2)
+        #expect(tank.displayedStageIndex(forGrowthSegment: 1) == 1, "and back down with it")
 
-        // Hoisted out of `#expect`, which expands its argument into a closure that captures
-        // `tank` immutably - a mutating call inside the macro does not compile.
-        let raised = tank.raiseStageFloor(to: 3)
-        #expect(raised)
-        #expect(tank.displayedStageIndex(forWaterSegment: 1) == 3, "a deletion must not un-grow it")
-        #expect(tank.displayedStageIndex(forWaterSegment: lastIndex) == lastIndex,
-                "and it still follows the segment further up")
-
-        let refused = tank.raiseStageFloor(to: 2)
-        #expect(refused == false, "the floor only ever rises")
-        #expect(tank.highestStageIndexReached == 3)
-
-        // Clamped to this species's own ladder, so a floor recorded against a longer one - a
-        // catalog revision, a corrupted payload - can never index past the end of it.
-        tank.raiseStageFloor(to: lastIndex + 5)
-        #expect(tank.displayedStageIndex(forWaterSegment: 0) == lastIndex)
+        // Clamped to this species's own ladder, so a segment count snapshotted against a
+        // longer one - a catalog revision, a corrupted payload - can never index past the end.
+        #expect(tank.displayedStageIndex(forGrowthSegment: lastIndex + 5) == lastIndex)
+        #expect(tank.displayedStageIndex(forGrowthSegment: -3) == 0)
     }
 
-    /// Mirrors the cap's decode test. An absent floor is "none recorded", which is the right
-    /// reading for a tank started before this shipped: it is unprotected until its next
-    /// advance or its next deletion records one, rather than being handed a wrong floor.
-    @Test("a tank persisted without a stage floor decodes with none")
-    func legacyTankDecodesWithNoStageFloor() throws {
-        var floored = Tank(
+    // MARK: - Retired keys
+
+    /// A tank written by a build that still had the retired fields must still decode.
+    ///
+    /// `dailyWaterLogCap` and `highestStageIndexReached` were removed from the model when
+    /// growth became steps-only, and every 2.2.x tank on disk and in iCloud carries both. The
+    /// decoder ignores keys it does not know, so they are dropped on the next save rather than
+    /// failing the read - which is the whole reason removing a key is safe where renaming one
+    /// is not.
+    @Test("a tank carrying the retired keys decodes, and drops them on re-encode")
+    func retiredKeysDecodeAndAreDropped() throws {
+        let tank = Tank(
             startedAt: Date(timeIntervalSince1970: 0),
             tankStartStepsSnapshot: 0,
             tankOrdinal: 3,
             companionSpecies: Self.ladderedSpecies,
             companionName: "Goldie"
         )
-        floored.raiseStageFloor(to: 2)
         var json = try #require(
-            try JSONSerialization.jsonObject(with: JSONEncoder().encode(floored)) as? [String: Any]
+            try JSONSerialization.jsonObject(with: JSONEncoder().encode(tank)) as? [String: Any]
         )
-        #expect(json["highestStageIndexReached"] != nil, "the field must be encoded, or this proves nothing")
-        json.removeValue(forKey: "highestStageIndexReached")
+        json["dailyWaterLogCap"] = 4
+        json["highestStageIndexReached"] = 3
 
         let decoded = try JSONDecoder().decode(
             Tank.self,
             from: JSONSerialization.data(withJSONObject: json)
         )
 
-        #expect(decoded.highestStageIndexReached == 0)
-        #expect(decoded.displayedStageIndex(forWaterSegment: 1) == 1, "so it derives, unfloored")
         #expect(decoded.tankOrdinal == 3)
         #expect(decoded.companionName == "Goldie")
+        // The retired floor is gone rather than honoured: segment 1 draws stage 1, not the 3
+        // the payload carried.
+        #expect(decoded.displayedStageIndex(forGrowthSegment: 1) == 1)
+
+        let reencoded = try #require(
+            try JSONSerialization.jsonObject(with: JSONEncoder().encode(decoded)) as? [String: Any]
+        )
+        #expect(reencoded["dailyWaterLogCap"] == nil)
+        #expect(reencoded["highestStageIndexReached"] == nil)
     }
 
-    /// `nil` is "uncapped"; a zero or negative cap would credit nothing and
-    /// freeze the creature forever, so it floors rather than being taken
-    /// literally. The two are deliberately different answers.
-    @Test(
-        "a non-positive cap floors at 1 while nil stays uncapped",
-        arguments: [(Int?.none, Int?.none), (0, 1), (-3, 1), (4, 4)] as [(Int?, Int?)]
-    )
-    func capFloors(input: Int?, expected: Int?) {
+    // MARK: - growthSegmentsPerBar
+
+    /// The growth segment count kept the stored key it had while water drove growth, because
+    /// the value it carried then is exactly this one. A renamed key would read every tank
+    /// already on disk and in iCloud as missing it, and quietly fall back to the default.
+    @Test("the growth segment count is stored under its legacy key, and read back from it")
+    func growthSegmentsUseTheLegacyKey() throws {
         let tank = Tank(
             startedAt: Date(timeIntervalSince1970: 0),
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
-            companionSpecies: Self.species,
-            dailyWaterLogCap: input
+            companionSpecies: Self.ladderedSpecies,
+            growthSegmentsPerBar: 6,
+            companionName: "Goldie"
         )
+        var json = try #require(
+            try JSONSerialization.jsonObject(with: JSONEncoder().encode(tank)) as? [String: Any]
+        )
+        #expect(json["waterSegmentsPerBar"] as? Int == 6)
+        #expect(json["growthSegmentsPerBar"] == nil)
 
-        #expect(tank.dailyWaterLogCap == expected)
+        // A tank written by an older build, carrying its bar's segment count.
+        json["waterSegmentsPerBar"] = 3
+        let legacy = try JSONDecoder().decode(
+            Tank.self,
+            from: JSONSerialization.data(withJSONObject: json)
+        )
+        #expect(legacy.growthSegmentsPerBar == 3)
+
+        // And one from before the field existed at all takes the v1 default.
+        json.removeValue(forKey: "waterSegmentsPerBar")
+        let older = try JSONDecoder().decode(
+            Tank.self,
+            from: JSONSerialization.data(withJSONObject: json)
+        )
+        #expect(older.growthSegmentsPerBar == 5)
     }
 
     // MARK: - sanitizedCompanionName

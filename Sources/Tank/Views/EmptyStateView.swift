@@ -22,7 +22,7 @@ struct EmptyStateView: View {
     /// the top-right corner where the tank screens keep their pill row.
     ///
     /// **Alone, because nothing else here has anything to act on.** There is no tank
-    /// to log water for, to set a reminder against or to share, and the Stats screen
+    /// to set a reminder against or to share, and the Stats screen
     /// is all zeros before a first tank exists. It still renders through the shared
     /// `QuickStatPillsView` rather than as a hand-drawn capsule, so the crown is the
     /// same glass at the same size in the same place on all three screens - a

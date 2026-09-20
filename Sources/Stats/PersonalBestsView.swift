@@ -14,8 +14,8 @@ public struct PersonalBest: Hashable, Sendable {
 }
 
 /// Longest-ever run of consecutive qualifying days, plus the run that's still
-/// going (0 once it's broken). "Qualifying" is per metric: a day that clears
-/// that metric's daily goal (steps count / water-log count).
+/// going (0 once it's broken). "Qualifying" is a day that clears the daily
+/// steps goal.
 public struct StreakRecord: Hashable, Sendable {
     public let longest: Int
     public let current: Int
@@ -62,21 +62,20 @@ public struct MetricBests: Hashable, Sendable {
     public static let empty = MetricBests(bestDay: nil, bestWeek: nil, bestMonth: nil, streak: .none)
 }
 
-/// The premium Personal-bests card body: stacked Steps then Water halves, each
-/// showing Best day · Best week · Longest streak (with the current streak beside
-/// it). Pure view — record values in, no store. The parent (`StatsFeature`'s
+/// The premium Personal-bests card body: the steps records - Best day · Best
+/// week · Best month · Longest streak (with the current streak beside it). Pure
+/// view — record values in, no store. The parent (`StatsFeature`'s
 /// `personalBestsCard`) wraps it in the shared `statCardSurface()` and supplies
-/// the loading overlay. When steps access is denied the steps half shows the
-/// same Connect-Apple-Health prompt as the weekly card instead of records.
+/// the loading overlay. When steps access is denied it shows the same
+/// Connect-Apple-Health prompt as the weekly card instead of records.
+///
 struct PersonalBestsView: View {
 
     let steps: MetricBests
-    let water: MetricBests
-    /// Daily-goal thresholds a day must clear to extend each streak — shown in
-    /// the footnote so users know what "longest streak" measures.
+    /// The daily steps a day must clear to extend the streak — shown in the
+    /// footnote so users know what "longest streak" measures.
     let stepsGoal: Int
-    let waterGoal: Int
-    /// Whether HealthKit step access is denied — the steps half then shows the
+    /// Whether HealthKit step access is denied — the card then shows the
     /// Connect prompt rather than (empty) records.
     let stepsDenied: Bool
     let onConnectHealth: () -> Void
@@ -84,18 +83,16 @@ struct PersonalBestsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             stepsHalf
-            Divider()
-            waterHalf
             footnote
         }
     }
 
     /// Explains what "longest streak" means right on the card — the streak rows
-    /// alone don't convey "consecutive days clearing a goal". States both bars
-    /// from `stepsGoal` / `waterGoal` so the copy can't drift from the rule.
+    /// alone don't convey "consecutive days clearing a goal". States the bar
+    /// from `stepsGoal` so the copy can't drift from the rule.
     private var footnote: some View {
         Text(
-            "Stats.PersonalBests.StreakFootnote \(stepsGoal.formatted()) \(waterGoal.formatted())",
+            "Stats.PersonalBests.StreakFootnote.Steps \(stepsGoal.formatted())",
             bundle: .module
         )
         .font(.caption)
@@ -113,13 +110,6 @@ struct PersonalBestsView: View {
             } else {
                 records(for: steps)
             }
-        }
-    }
-
-    private var waterHalf: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            metricTitle("Stats.Water.Title")
-            records(for: water)
         }
     }
 

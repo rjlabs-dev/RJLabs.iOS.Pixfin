@@ -10,11 +10,11 @@ import SwiftUI
 /// still belong here: creatures raised (which counts duplicates, where the grid
 /// counts species) and days active.
 ///
-/// Lifetime steps and water logs were dropped from this header in the
-/// collection rework. They are activity totals, the Stats screen is the surface
-/// that owns activity, and four activity pills under a completion frame read as
-/// two headers fighting. `GalleryStats` still carries them, so restoring one is
-/// a view change and nothing more.
+/// Lifetime steps were dropped from this header in the collection rework. It
+/// is an activity total, the Stats screen is the surface that owns activity,
+/// and activity pills under a completion frame read as two headers fighting.
+/// `GalleryStats` still carries it, so restoring it is a view change and
+/// nothing more.
 ///
 /// Numbers always render - even on day 1 with nothing collected the header
 /// shows a set to start on rather than PixelPot's harsh "Plants Grown: 0".

@@ -21,7 +21,7 @@ public protocol NotificationsService: Sendable {
     /// (must send the user to iOS Settings — `requestAuthorization()` would no-op).
     func authorizationStatus() async -> NotificationAuthorization
     func scheduleReminders(
-        _ reminders: [HydrationReminder],
+        _ reminders: [WaterReminder],
         title: String,
         body: String
     ) async throws
@@ -84,7 +84,7 @@ public struct NotificationsServiceImpl: NotificationsService {
     }
 
     public func scheduleReminders(
-        _ reminders: [HydrationReminder],
+        _ reminders: [WaterReminder],
         title: String,
         body: String
     ) async throws {
@@ -182,7 +182,7 @@ public struct MockNotificationsService: NotificationsService {
     }
 
     public func scheduleReminders(
-        _ reminders: [HydrationReminder],
+        _ reminders: [WaterReminder],
         title: String,
         body: String
     ) async throws {}

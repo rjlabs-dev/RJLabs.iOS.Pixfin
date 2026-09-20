@@ -7,18 +7,15 @@ import Paywall
 import SharedUI
 import SwiftUI
 
-/// Weekly stats — rolling-7-day daily steps + daily water-log counts shown
-/// as two stacked bar charts inside a single card, each with its own 7-day
-/// average. Presented as a sheet
-/// from the Home tab's Stats pill. Single entry point; the share
-/// button renders a weekly-summary card through `SharingService`.
+/// Weekly stats — rolling-7-day daily steps as a bar chart with its 7-day
+/// average, over the premium cards. Presented as a sheet from the Home tab's
+/// Stats pill. Single entry point; the share button renders a weekly-summary
+/// card through `SharingService`.
 ///
-/// Steps half: gated on readable steps. A probe that reads no steps, or a
-/// thrown read, falls back to a "Connect Apple Health" prompt that
-/// opens the Health app - except when the read could not open Health's
-/// store at all, which waits for the next return rather than prompting.
-/// Water half: always renders from `HydrationRepository.dailyCounts(from:to:)`
-/// regardless of HealthKit state.
+/// Every chart is steps, gated on readable steps. A probe that reads no steps,
+/// or a thrown read, falls back to a "Connect Apple Health" prompt that opens
+/// the Health app - except when the read could not open Health's store at all,
+/// which waits for the next return rather than prompting.
 @Reducer
 public struct StatsFeature {
 
@@ -30,13 +27,10 @@ public struct StatsFeature {
     public struct State: Equatable {
 
         var dailySteps: [DayCount]
-        var dailyWater: [DayCount]
         var isLoadingSteps: Bool
-        var isLoadingWater: Bool
         var stepsAccess: StepsAccess
         var windowStart: Date
         var windowEnd: Date
-        var errorAlert: ErrorAlert.State
         var reduceMotion: Bool
         /// App-wide premium entitlement — written only by `SubscriptionService`;
         /// Stats reads it to gate the premium cards (Monthly average, and the
@@ -52,35 +46,21 @@ public struct StatsFeature {
         /// facts wearing the same digit. In memory already, like the roster above,
         /// so the header needs no fetch.
         @Shared(.daysActive) var daysActive: Set<DayKey>
-        /// Premium "Monthly average" data — daily-average steps and water logs
-        /// per month for the trailing 12 months. Only fetched for subscribers;
-        /// empty otherwise.
+        /// Premium "Monthly average" data — daily-average steps per month for
+        /// the trailing 12 months. Only fetched for subscribers; empty otherwise.
         var monthlySteps: [MonthAverage]
-        var monthlyWater: [MonthAverage]
         var isLoadingMonthlySteps: Bool
-        var isLoadingMonthlyWater: Bool
-        /// Premium "Activity calendar" — a month heatmap. Both metrics for the
-        /// displayed month are fetched so the Steps/Water toggle is instant; the
-        /// toggle itself is a binding (no fetch). Only fetched for subscribers.
-        var calendarMetric: CalendarMetric
+        /// Premium "Activity calendar" — a month heatmap of daily steps. Only
+        /// fetched for subscribers.
         var calendarMonthStart: Date
         var calendarToday: DayKey
         var calendarSteps: [DayCount]
-        var calendarWater: [DayCount]
         var isLoadingCalendar: Bool
-        /// Premium "Personal bests" — all-time records per metric (best day,
-        /// best week, longest + current streak). Fetched only for subscribers.
-        var stepsBests: MetricBests
-        var waterBests: MetricBests
-        var isLoadingPersonalBestsSteps: Bool
-        var isLoadingPersonalBestsWater: Bool
-        /// One loading overlay covers the whole card until both metrics land.
-        var isLoadingPersonalBests: Bool { isLoadingPersonalBestsSteps || isLoadingPersonalBestsWater }
-        /// Premium "Steps & water" — average water logs on active days (hit the
-        /// step goal) vs quieter days, over the last 90 days. Fetched only for
+        /// Premium "Personal bests" — all-time steps records (best day, best
+        /// week, best month, longest + current streak). Fetched only for
         /// subscribers.
-        var stepsWaterComparison: StepsWaterComparison
-        var isLoadingStepsWater: Bool
+        var stepsBests: MetricBests
+        var isLoadingPersonalBests: Bool
         /// The subscription paywall, presented from a locked card's Unlock CTA.
         @Presents var paywall: PaywallFeature.State?
         /// Whether this presentation of the sheet has counted the connect prompt's impression.
@@ -107,38 +87,27 @@ public struct StatsFeature {
             self.windowEnd   = calendar.date(byAdding: .day, value: 1,  to: todayStart) ?? todayStart
             self.windowStart = calendar.date(byAdding: .day, value: -6, to: todayStart) ?? todayStart
             self.dailySteps     = []
-            self.dailyWater     = []
             self.isLoadingSteps = false
-            self.isLoadingWater = false
             self.stepsAccess    = .unknown
-            self.errorAlert     = ErrorAlert.State()
             self.reduceMotion   = false
             self.monthlySteps = []
-            self.monthlyWater = []
             self.isLoadingMonthlySteps = false
-            self.isLoadingMonthlyWater = false
-            self.calendarMetric = .steps
             self.calendarMonthStart = calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
             self.calendarToday = DayKey(todayStart, calendar: calendar)
             self.calendarSteps = []
-            self.calendarWater = []
             self.isLoadingCalendar = false
             self.stepsBests = .empty
-            self.waterBests = .empty
-            self.isLoadingPersonalBestsSteps = false
-            self.isLoadingPersonalBestsWater = false
-            self.stepsWaterComparison = .empty
-            self.isLoadingStepsWater = false
+            self.isLoadingPersonalBests = false
             self.connectPromptReported = false
         }
     }
 
-    /// HealthKit access state for the steps half. `granted` covers both
+    /// HealthKit access state for the steps charts. `granted` covers both
     /// "got samples" and "got an empty array while steps are readable" — an
     /// empty chart is not the Connect prompt. `denied` covers both
-    /// "the probe read no steps" (steps-read is off, regardless of water-write)
-    /// and "dailySteps threw" - no steps access looks like no data to the user,
-    /// and the Connect prompt is friendlier than an error alert.
+    /// "the probe read no steps" and "dailySteps threw" - no steps access looks
+    /// like no data to the user, and the Connect prompt is friendlier than an
+    /// error alert.
     public enum StepsAccess: Equatable, Sendable {
         /// Not probed yet: the load's own probe is still in flight.
         case unknown
@@ -178,7 +147,6 @@ public struct StatsFeature {
 
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
-        case errorAlert(ErrorAlert.Action)
 
         case onLoad
         /// Re-probe steps access after the app returns to the foreground: the sheet
@@ -196,14 +164,9 @@ public struct StatsFeature {
         case reload
         case stepsAuthChecked(StepsReadAccess)
         case loadStepsCompleted(Result<[DayCount], Error>)
-        case loadWaterCompleted(Result<[DayCount], Error>)
         case loadMonthlyStepsCompleted(Result<[MonthAverage], Error>)
-        case loadMonthlyWaterCompleted(Result<[DayCount], Error>)
         case loadCalendarStepsCompleted(Result<[DayCount], Error>)
-        case loadCalendarWaterCompleted(Result<[DayCount], Error>)
         case loadPersonalBestStepsCompleted(Result<[DayCount], Error>)
-        case loadPersonalBestWaterCompleted(Result<[DayCount], Error>)
-        case loadStepsWaterCompleted(Result<StepsWaterComparison, Error>)
 
         case closeTapped
         case shareTapped
@@ -215,7 +178,7 @@ public struct StatsFeature {
         case connectPromptAppeared
         /// Which premium card's Unlock CTA was tapped. It names the card on
         /// `stats_unlock_tapped` AND becomes the paywall's `lockedStatsCard`, so
-        /// the tap and the presentation it opens report the same five tokens out
+        /// the tap and the presentation it opens report the same four tokens out
         /// of one enum. `PaywallStatsCard` rather than a local type because
         /// `Paywall` is a leaf that imports no feature target and so cannot be
         /// handed this screen's own vocabulary.
@@ -244,13 +207,12 @@ public struct StatsFeature {
     // MARK: Dependencies
 
     @Dependency(\.healthKitService)    var healthKitService
-    @Dependency(\.hydrationRepository) var hydrationRepository
     @Dependency(\.sharingService)      var sharingService
     @Dependency(\.date.now)            var now
 
     // MARK: Body
 
-    /// Tier decides what this screen *is*: one free card over five locked ones, or six live
+    /// Tier decides what this screen *is*: one free card over four locked ones, or five live
     /// ones. Without it on the impression, `stats_unlock_tapped` is a count with no
     /// denominator that can distinguish the audience that could tap from the one that
     /// could not.
@@ -269,7 +231,7 @@ public struct StatsFeature {
     /// Called from every place the prompt can come into view: the steps check and a failed
     /// steps read, which put it up, and the reveal after a paywall closes, which is the first
     /// time a prompt that went up behind that paywall is in front of anyone. Every later reveal
-    /// finds it counted, which is what keeps a visit through five locked cards to one.
+    /// finds it counted, which is what keeps a visit through four locked cards to one.
     private static func connectPromptImpression(_ state: inout State) -> Effect<Action> {
         guard state.stepsAccess == .denied, state.paywall == nil, !state.connectPromptReported else {
             return .none
@@ -281,14 +243,13 @@ public struct StatsFeature {
     /// The prompt's tap and its impression share one payload, so the tap rate splits the way
     /// its denominator does. `is_premium` because the tier decides how many cards draw the
     /// prompt: a free user's premium cards are locked, so theirs is one card, where a
-    /// subscriber's is up to five.
+    /// subscriber's is up to four.
     static func connectHealthCommand(_ id: AnalyticsEventId, state: State) -> AnalyticsCommand {
         .track(.init(id: id, properties: [.isPremium: .bool(state.entitlement.isPremium)]))
     }
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
-        Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
 
         Reduce { state, action in
             switch action {
@@ -304,49 +265,30 @@ public struct StatsFeature {
                 state.windowStart   = windowStart
                 state.windowEnd     = windowEnd
                 state.isLoadingSteps = true
-                state.isLoadingWater = true
 
                 var effects: [Effect<Action>] = [
                     .run { [healthKitService] send in
                         await send(.stepsAuthChecked(healthKitService.stepsReadAccess()))
                     },
-                    .run { [hydrationRepository, windowStart, windowEnd] send in
-                        await send(.loadWaterCompleted(Result {
-                            try await hydrationRepository.dailyCounts(
-                                from: windowStart,
-                                to: windowEnd
-                            )
-                        }))
-                    },
                 ]
-                // Monthly average is a premium card — only the subscriber path
-                // fetches it; free users see a locked placeholder, so there's
-                // nothing to fetch. Steps + water are two parallel loads.
+                // The premium cards - only the subscriber path fetches them; free
+                // users see locked placeholders, so there's nothing to fetch.
                 if state.entitlement.isPremium {
                     state.isLoadingMonthlySteps = true
-                    state.isLoadingMonthlyWater = true
                     effects.append(loadMonthlyStepsEffect())
-                    effects.append(loadMonthlyWaterEffect())
 
-                    // Activity calendar — current month, both metrics (so the
-                    // Steps/Water toggle is instant). `calendarToday` rings today.
+                    // Activity calendar — the current month. `calendarToday` rings
+                    // today.
                     let monthStart = calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
                     state.calendarMonthStart = monthStart
                     state.calendarToday = DayKey(todayStart, calendar: calendar)
                     state.isLoadingCalendar = true
-                    effects.append(contentsOf: calendarEffects(monthStart: monthStart))
+                    effects.append(calendarEffect(monthStart: monthStart))
 
-                    // Personal bests — two all-time daily series (steps + water);
-                    // each completion derives best day / best week / streak.
-                    state.isLoadingPersonalBestsSteps = true
-                    state.isLoadingPersonalBestsWater = true
+                    // Personal bests — the all-time daily steps series; its
+                    // completion derives best day / week / month / streak.
+                    state.isLoadingPersonalBests = true
                     effects.append(loadPersonalBestStepsEffect())
-                    effects.append(loadPersonalBestWaterEffect())
-
-                    // Steps & water — pairs the last 90 days and buckets average
-                    // water by activity level (one effect: both series + compute).
-                    state.isLoadingStepsWater = true
-                    effects.append(loadStepsWaterEffect())
                 }
                 return .merge(effects)
 
@@ -377,11 +319,8 @@ public struct StatsFeature {
                 return .send(.reload)
 
             case let .stepsAuthChecked(stepsAccess):
-                // `stepsAccess` is `HealthKitService.stepsReadAccess()` - a
-                // real steps read, NOT the dietaryWater write proxy. The card
-                // must reflect steps access specifically: a user can grant
-                // water-write while denying steps-read (independent toggles in
-                // Health), so the write permission can't stand in for it.
+                // `stepsAccess` is `HealthKitService.stepsReadAccess()` - a real
+                // steps read, the only positive signal Apple gives a read-only type.
                 //
                 // What the answer draws comes from `StepsAccess(answer:)`, the mapping a failed
                 // steps read shares. An answer that puts the prompt up may owe this
@@ -418,22 +357,9 @@ public struct StatsFeature {
                 guard state.stepsAccess == .denied else { return .none }
                 // Silent fallback. A failed read looks like no access from
                 // the user's POV - the Connect prompt is the friendlier
-                // surface than an error alert. Water-side failures get the
-                // alert because there's no authorization layer to blame.
+                // surface than an error alert.
                 state.isLoadingSteps = false
                 return Self.connectPromptImpression(&state)
-
-            case .loadWaterCompleted(.success(let counts)):
-                state.isLoadingWater = false
-                state.dailyWater = counts
-                return .none
-
-            case .loadWaterCompleted(.failure):
-                state.isLoadingWater = false
-                return .send(.errorAlert(.show(
-                    title: StatsFeature.errorTitle,
-                    message: StatsFeature.waterLoadFailedMessage
-                )))
 
             case .loadMonthlyStepsCompleted(.success(let averages)):
                 state.isLoadingMonthlySteps = false
@@ -446,17 +372,6 @@ public struct StatsFeature {
                 state.isLoadingMonthlySteps = false
                 return .none
 
-            case .loadMonthlyWaterCompleted(.success(let daily)):
-                // Aggregate the 12-month daily counts into one daily-average per
-                // month (mirrors the steps side's HealthKit aggregation).
-                state.isLoadingMonthlyWater = false
-                state.monthlyWater = Self.monthlyWaterAverages(fromDaily: daily)
-                return .none
-
-            case .loadMonthlyWaterCompleted(.failure):
-                state.isLoadingMonthlyWater = false
-                return .none
-
             case .loadCalendarStepsCompleted(.success(let counts)):
                 state.calendarSteps = counts
                 state.isLoadingCalendar = false
@@ -466,17 +381,8 @@ public struct StatsFeature {
                 state.isLoadingCalendar = false
                 return .none
 
-            case .loadCalendarWaterCompleted(.success(let counts)):
-                state.calendarWater = counts
-                state.isLoadingCalendar = false
-                return .none
-
-            case .loadCalendarWaterCompleted(.failure):
-                state.isLoadingCalendar = false
-                return .none
-
             case .loadPersonalBestStepsCompleted(.success(let counts)):
-                state.isLoadingPersonalBestsSteps = false
+                state.isLoadingPersonalBests = false
                 state.stepsBests = Self.metricBests(
                     from: counts,
                     streakThreshold: Self.stepsStreakThreshold,
@@ -485,34 +391,10 @@ public struct StatsFeature {
                 return .none
 
             case .loadPersonalBestStepsCompleted(.failure):
-                // Denied / failed read — leave records empty; the steps half
-                // shows the Connect prompt (driven by the shared stepsAccess).
-                state.isLoadingPersonalBestsSteps = false
+                // Denied / failed read — leave records empty; the card shows
+                // the Connect prompt (driven by the shared stepsAccess).
+                state.isLoadingPersonalBests = false
                 state.stepsBests = .empty
-                return .none
-
-            case .loadPersonalBestWaterCompleted(.success(let counts)):
-                state.isLoadingPersonalBestsWater = false
-                state.waterBests = Self.metricBests(
-                    from: counts,
-                    streakThreshold: Self.waterStreakThreshold,
-                    now: now
-                )
-                return .none
-
-            case .loadPersonalBestWaterCompleted(.failure):
-                state.isLoadingPersonalBestsWater = false
-                return .none
-
-            case .loadStepsWaterCompleted(.success(let comparison)):
-                state.isLoadingStepsWater = false
-                state.stepsWaterComparison = comparison
-                return .none
-
-            case .loadStepsWaterCompleted(.failure):
-                // Usually a denied steps read (the buckets are step ranges) —
-                // the card shows the Connect prompt via the shared stepsAccess.
-                state.isLoadingStepsWater = false
                 return .none
 
             case .closeTapped:
@@ -526,10 +408,9 @@ public struct StatsFeature {
                 let records = state.entitlement.isPremium
                     ? Self.shareRecords(stepsBests: state.stepsBests, galleryRecords: state.galleryRecords)
                     : []
-                return .run { [steps = state.dailySteps, water = state.dailyWater, start = state.windowStart, end = state.windowEnd, records, sharingService] _ in
+                return .run { [steps = state.dailySteps, start = state.windowStart, end = state.windowEnd, records, sharingService] _ in
                     await sharingService.share(.statsSummary(StatsShareData(
                         steps: steps,
-                        water: water,
                         windowStart: start,
                         windowEnd: end,
                         records: records
@@ -550,7 +431,7 @@ public struct StatsFeature {
                 // exactly as a locked biome is on the theme-picker route, so every
                 // `paywall_*` event from here can be split by which card sent the
                 // user. Without it the impression is a count of paywall views from
-                // "the Stats screen" and which of the five locked cards converts is
+                // "the Stats screen" and which of the four locked cards converts is
                 // unanswerable - `stats_unlock_tapped` names the card a moment
                 // earlier on a different event, and nothing can stitch the two
                 // together, because analytics runs with person profiles off.
@@ -561,7 +442,7 @@ public struct StatsFeature {
                 let previous = Calendar.current.date(byAdding: .month, value: -1, to: state.calendarMonthStart) ?? state.calendarMonthStart
                 state.calendarMonthStart = previous
                 state.isLoadingCalendar = true
-                return .merge(calendarEffects(monthStart: previous))
+                return calendarEffect(monthStart: previous)
 
             case .calendarNextMonthTapped:
                 let next = Calendar.current.date(byAdding: .month, value: 1, to: state.calendarMonthStart) ?? state.calendarMonthStart
@@ -569,7 +450,7 @@ public struct StatsFeature {
                 guard next <= Self.startOfMonth(now) else { return .none }
                 state.calendarMonthStart = next
                 state.isLoadingCalendar = true
-                return .merge(calendarEffects(monthStart: next))
+                return calendarEffect(monthStart: next)
 
             case let .reduceMotionChanged(value):
                 state.reduceMotion = value
@@ -582,23 +463,16 @@ public struct StatsFeature {
                 // fetch the monthly data the user just unlocked.
                 state.paywall = nil
                 state.isLoadingMonthlySteps = true
-                state.isLoadingMonthlyWater = true
                 let monthStart = Self.startOfMonth(now)
                 state.calendarMonthStart = monthStart
                 state.calendarToday = DayKey(Calendar.current.startOfDay(for: now), calendar: .current)
                 state.isLoadingCalendar = true
-                state.isLoadingPersonalBestsSteps = true
-                state.isLoadingPersonalBestsWater = true
-                state.isLoadingStepsWater = true
+                state.isLoadingPersonalBests = true
                 return .merge(
-                    [
-                        loadMonthlyStepsEffect(),
-                        loadMonthlyWaterEffect(),
-                        loadPersonalBestStepsEffect(),
-                        loadPersonalBestWaterEffect(),
-                        loadStepsWaterEffect(),
-                        .send(.screenReappeared),
-                    ] + calendarEffects(monthStart: monthStart)
+                    loadMonthlyStepsEffect(),
+                    loadPersonalBestStepsEffect(),
+                    calendarEffect(monthStart: monthStart),
+                    .send(.screenReappeared)
                 )
 
             case .paywall(.presented(.delegate(.dismissed))):
@@ -617,9 +491,6 @@ public struct StatsFeature {
                 return Self.connectPromptImpression(&state)
 
             case .paywall:
-                return .none
-
-            case .errorAlert:
                 return .none
 
             case .delegate:
@@ -708,38 +579,6 @@ public struct StatsFeature {
         }
     }
 
-    /// Premium "Monthly average" water fetch for the trailing 12 months. The
-    /// repository has the raw log locally, so we reuse `dailyCounts` over the
-    /// window and aggregate per-month in `loadMonthlyWaterCompleted`.
-    private func loadMonthlyWaterEffect() -> Effect<Action> {
-        let (from, to) = Self.monthlyWindow(now: now)
-        return .run { [hydrationRepository] send in
-            await send(.loadMonthlyWaterCompleted(Result {
-                try await hydrationRepository.dailyCounts(from: from, to: to)
-            }))
-        }
-    }
-
-    /// Aggregates a window of daily water-log counts into one daily-average per
-    /// month: for each calendar month present, the month's total ÷ the number
-    /// of days present (full month for past months, days-so-far for the current
-    /// one — the window already excludes future days). Oldest month first.
-    static func monthlyWaterAverages(fromDaily daily: [DayCount]) -> [MonthAverage] {
-        var order: [DayKey] = []
-        var totals: [DayKey: Int] = [:]
-        var dayCounts: [DayKey: Int] = [:]
-        for entry in daily {
-            let monthKey = DayKey(year: entry.day.year, month: entry.day.month, day: 1)
-            if dayCounts[monthKey] == nil { order.append(monthKey) }
-            totals[monthKey, default: 0] += entry.count
-            dayCounts[monthKey, default: 0] += 1
-        }
-        return order.map { key in
-            let average = Int((Double(totals[key] ?? 0) / Double(max(1, dayCounts[key] ?? 1))).rounded())
-            return MonthAverage(month: key, value: average)
-        }
-    }
-
     /// The trailing-12-months window: from the start of the month 11 months
     /// before the current month, to the start of tomorrow — so the current
     /// partial month's average divides by days-so-far, matching the live
@@ -753,23 +592,15 @@ public struct StatsFeature {
         return (from, to)
     }
 
-    /// Activity-calendar fetch for `monthStart` — steps (HealthKit) + water
-    /// (HydrationRepository) over the month window. Two parallel loads so the
-    /// Steps/Water toggle has both metrics ready.
-    private func calendarEffects(monthStart: Date) -> [Effect<Action>] {
+    /// Activity-calendar fetch for `monthStart` — daily steps (HealthKit) over
+    /// the month window.
+    private func calendarEffect(monthStart: Date) -> Effect<Action> {
         let (from, to) = Self.calendarWindow(monthStart: monthStart, now: now)
-        return [
-            .run { [healthKitService] send in
-                await send(.loadCalendarStepsCompleted(Result {
-                    try await healthKitService.dailySteps(from: from, to: to)
-                }))
-            },
-            .run { [hydrationRepository] send in
-                await send(.loadCalendarWaterCompleted(Result {
-                    try await hydrationRepository.dailyCounts(from: from, to: to)
-                }))
-            },
-        ]
+        return .run { [healthKitService] send in
+            await send(.loadCalendarStepsCompleted(Result {
+                try await healthKitService.dailySteps(from: from, to: to)
+            }))
+        }
     }
 
     /// The displayed month's window, clamped so we never query future days:
@@ -794,10 +625,6 @@ public struct StatsFeature {
     /// Steps at/above which a day counts toward the steps streak — the daily
     /// target pace, so a streak reads as "days in a row you hit your goal".
     static let stepsStreakThreshold = 10_000
-    /// Water logs at/above which a day counts toward the water streak — set to
-    /// 1 so any day the user logged water at all extends the streak. Logging is
-    /// the habit, so simply showing up counts; a gentler bar than the steps goal.
-    static let waterStreakThreshold = 1
 
     /// All-time daily-steps fetch for the personal-bests card.
     private func loadPersonalBestStepsEffect() -> Effect<Action> {
@@ -809,20 +636,9 @@ public struct StatsFeature {
         }
     }
 
-    /// All-time daily-water fetch for the personal-bests card.
-    private func loadPersonalBestWaterEffect() -> Effect<Action> {
-        let (from, to) = Self.allTimeWindow(now: now)
-        return .run { [hydrationRepository] send in
-            await send(.loadPersonalBestWaterCompleted(Result {
-                try await hydrationRepository.dailyCounts(from: from, to: to)
-            }))
-        }
-    }
-
     /// "All-time", bounded by a generous 10-year lookback so the per-day query
     /// stays sane — it covers essentially all HealthKit step history that
-    /// matters, and the bucketed water counts walk it cheaply. `to` is the
-    /// start of tomorrow so today is included.
+    /// matters. `to` is the start of tomorrow so today is included.
     static func allTimeWindow(now: Date) -> (from: Date, to: Date) {
         let calendar = Calendar.current
         let todayStart = calendar.startOfDay(for: now)
@@ -933,66 +749,6 @@ public struct StatsFeature {
         )
     }
 
-    // MARK: Steps & water
-
-    /// Last-90-days fetch for the activity↔hydration card. Steps + water load
-    /// concurrently and are paired + bucketed in one go, so the card lands in a
-    /// single completion (it needs both series together, unlike the per-metric
-    /// cards).
-    private func loadStepsWaterEffect() -> Effect<Action> {
-        let (from, to) = Self.stepsWaterWindow(now: now)
-        return .run { [healthKitService, hydrationRepository] send in
-            await send(.loadStepsWaterCompleted(Result {
-                async let steps = healthKitService.dailySteps(from: from, to: to)
-                async let water = hydrationRepository.dailyCounts(from: from, to: to)
-                return Self.stepsWaterComparison(
-                    steps: try await steps,
-                    water: try await water,
-                    goal: Self.stepsStreakThreshold
-                )
-            }))
-        }
-    }
-
-    /// Rolling last 90 days: `[startOfDay(now) − 89, start of tomorrow)`.
-    static func stepsWaterWindow(now: Date) -> (from: Date, to: Date) {
-        let calendar = Calendar.current
-        let todayStart = calendar.startOfDay(for: now)
-        let to = calendar.date(byAdding: .day, value: 1, to: todayStart) ?? todayStart
-        let from = calendar.date(byAdding: .day, value: -89, to: todayStart) ?? todayStart
-        return (from, to)
-    }
-
-    /// Pairs each day's steps with its water count and splits days into "active"
-    /// (steps ≥ `goal`) vs "quieter", averaging water in each group. Fully-empty
-    /// days (0 steps AND 0 logs — pre-install / phone-off) are skipped so they
-    /// don't drag the quiet average down.
-    static func stepsWaterComparison(steps: [DayCount], water: [DayCount], goal: Int) -> StepsWaterComparison {
-        var waterByDay: [DayKey: Int] = [:]
-        for entry in water { waterByDay[entry.day] = entry.count }
-
-        var activeSum = 0, activeCount = 0
-        var quietSum = 0, quietCount = 0
-        for entry in steps {
-            let waterCount = waterByDay[entry.day] ?? 0
-            if entry.count == 0, waterCount == 0 { continue }
-            if entry.count >= goal {
-                activeSum += waterCount
-                activeCount += 1
-            } else {
-                quietSum += waterCount
-                quietCount += 1
-            }
-        }
-
-        return StepsWaterComparison(
-            activeAverage: activeCount > 0 ? Double(activeSum) / Double(activeCount) : 0,
-            quietAverage: quietCount > 0 ? Double(quietSum) / Double(quietCount) : 0,
-            activeDayCount: activeCount,
-            quietDayCount: quietCount
-        )
-    }
-
     // MARK: Tank records
 
     /// Derives the lifetime tank records from the archived roster: fastest tank
@@ -1069,14 +825,6 @@ public struct StatsFeature {
     }
 }
 
-// MARK: - Localized constants exposed for tests
-
-extension StatsFeature {
-
-    public static let errorTitle = TextState("Stats.Error.Title", bundle: .module)
-    public static let waterLoadFailedMessage = TextState("Stats.Error.WaterLoadFailed", bundle: .module)
-}
-
 // MARK: - View
 
 public struct StatsView: View {
@@ -1100,7 +848,7 @@ public struct StatsView: View {
 }
 
 /// The Stats sheet chrome — the NavigationStack, the scrolling container, and
-/// the toolbar / error alert / paywall sheet. The scrollable body itself lives
+/// the toolbar / paywall sheet. The scrollable body itself lives
 /// in `StatsScreenContent` so snapshot tests can render the full height directly
 /// (a `ScrollView` clips to the viewport, hiding the below-the-fold cards).
 /// No `.onLoad` / reduce-motion observer here (those live on `StatsView`), so it
@@ -1136,7 +884,6 @@ struct StatsContent: View {
                     .accessibilityIdentifier(AccessibilityID.Stats.share)
                 }
             }
-            .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
         }
         .sheet(item: $store.scope(\.paywall, action: \.paywall)) { childStore in
             PaywallView(store: childStore)
@@ -1161,7 +908,6 @@ struct StatsScreenContent: View {
             monthlySection
             calendarSection
             personalBestsSection
-            stepsWaterSection
             tankRecordsSection
         }
         .padding(16)
@@ -1216,9 +962,9 @@ struct StatsScreenContent: View {
         }
     }
 
-    /// The premium "Monthly average" section — daily-average steps and water
-    /// per month for the trailing 12 months. Locked behind a placeholder +
-    /// Unlock CTA for non-subscribers; the live charts for subscribers.
+    /// The premium "Monthly average" section — daily-average steps per month
+    /// for the trailing 12 months. Locked behind a placeholder + Unlock CTA for
+    /// non-subscribers; the live chart for subscribers.
     private var monthlySection: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle("Stats.Monthly.Title")
@@ -1226,14 +972,12 @@ struct StatsScreenContent: View {
         }
     }
 
-    /// The weekly card: the date-range header plus the steps and water charts
-    /// stacked inside one material panel, split by a hairline divider.
+    /// The weekly card: the date-range header over the steps chart, inside one
+    /// material panel.
     private var weeklyCard: some View {
         VStack(alignment: .leading, spacing: 16) {
             dateRangeHeader
             stepsHalf
-            Divider()
-            waterHalf
         }
         .statCardSurface()
     }
@@ -1260,17 +1004,6 @@ struct StatsScreenContent: View {
                         reduceMotion: store.reduceMotion
                     )
                 }
-                Divider()
-                StatChartSection(
-                    title: "Stats.Water.Title",
-                    summary: Self.monthlyAverageSummary(store.monthlyWater),
-                    bars: store.monthlyWater.map { StatBar(day: $0.month, value: $0.value) },
-                    axisFormat: .dateTime.month(.abbreviated),
-                    accessibilityFormat: .dateTime.month(.wide).year(),
-                    isLoading: store.isLoadingMonthlyWater,
-                    emptyMessage: "Stats.Monthly.Empty",
-                    reduceMotion: store.reduceMotion
-                )
             }
             .statCardSurface()
         } else {
@@ -1281,8 +1014,8 @@ struct StatsScreenContent: View {
         }
     }
 
-    /// The premium "Activity calendar" section — a month heatmap of the chosen
-    /// metric. Locked behind a placeholder + Unlock CTA for non-subscribers.
+    /// The premium "Activity calendar" section — a month heatmap of daily steps.
+    /// Locked behind a placeholder + Unlock CTA for non-subscribers.
     private var calendarSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle("Stats.Calendar.Title")
@@ -1294,14 +1027,12 @@ struct StatsScreenContent: View {
     private var calendarCard: some View {
         if store.entitlement.isPremium {
             ActivityCalendarView(
-                metric: $store.calendarMetric,
                 monthStart: store.calendarMonthStart,
                 today: store.calendarToday,
-                days: store.calendarMetric == .steps ? store.calendarSteps : store.calendarWater,
+                days: store.calendarSteps,
                 onPreviousMonth: { store.send(.calendarPreviousMonthTapped) },
                 onNextMonth: { store.send(.calendarNextMonthTapped) },
-                // Steps selected + denied → the heatmap is replaced by the
-                // Connect prompt (the toggle stays, so Water is still reachable).
+                // Denied → the heatmap is replaced by the Connect prompt.
                 stepsDenied: store.stepsAccess == .denied,
                 onConnectHealth: openAppleHealth
             )
@@ -1325,8 +1056,8 @@ struct StatsScreenContent: View {
         }
     }
 
-    /// The premium "Personal bests" section — all-time records (best day, best
-    /// week, longest + current streak) for steps and water. Locked behind a
+    /// The premium "Personal bests" section — all-time steps records (best day,
+    /// best week, best month, longest + current streak). Locked behind a
     /// placeholder + Unlock CTA for non-subscribers.
     private var personalBestsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -1340,15 +1071,13 @@ struct StatsScreenContent: View {
         if store.entitlement.isPremium {
             PersonalBestsView(
                 steps: store.stepsBests,
-                water: store.waterBests,
                 stepsGoal: StatsFeature.stepsStreakThreshold,
-                waterGoal: StatsFeature.waterStreakThreshold,
                 stepsDenied: store.stepsAccess == .denied,
                 onConnectHealth: openAppleHealth
             )
             // Same stable-height loading treatment as the calendar: dim + a
-            // spinner overlay while either metric's all-time series loads,
-            // rather than swapping the card for a fixed-height placeholder.
+            // spinner overlay while the all-time series loads, rather than
+            // swapping the card for a fixed-height placeholder.
             .opacity(store.isLoadingPersonalBests ? 0.4 : 1)
             .overlay {
                 if store.isLoadingPersonalBests {
@@ -1359,39 +1088,6 @@ struct StatsScreenContent: View {
         } else {
             LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.personalBestsUnlock) {
                 store.send(.unlockTapped(.personalBests))
-            }
-            .statCardSurface()
-        }
-    }
-
-    /// The premium "Steps & water" section — average water logs per activity
-    /// level over the last 90 days. Locked behind a placeholder + Unlock CTA for
-    /// non-subscribers.
-    private var stepsWaterSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Stats.StepsWater.Title")
-            stepsWaterCard
-        }
-    }
-
-    @ViewBuilder
-    private var stepsWaterCard: some View {
-        if store.entitlement.isPremium {
-            StepsWaterView(
-                comparison: store.stepsWaterComparison,
-                stepsDenied: store.stepsAccess == .denied,
-                onConnectHealth: openAppleHealth
-            )
-            .opacity(store.isLoadingStepsWater ? 0.4 : 1)
-            .overlay {
-                if store.isLoadingStepsWater {
-                    ProgressView()
-                }
-            }
-            .statCardSurface()
-        } else {
-            LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.stepsWaterUnlock) {
-                store.send(.unlockTapped(.stepsWater))
             }
             .statCardSurface()
         }
@@ -1420,12 +1116,12 @@ struct StatsScreenContent: View {
         }
     }
 
-    /// "Jul 2025 – Jun 2026" above the monthly charts — the shared period
-    /// header (mirrors the weekly `dateRangeHeader`), derived from whichever
-    /// monthly series has loaded. Hidden until data arrives.
+    /// "Jul 2025 – Jun 2026" above the monthly chart — the period header
+    /// (mirrors the weekly `dateRangeHeader`), derived from the loaded monthly
+    /// series. Hidden until data arrives.
     @ViewBuilder
     private var monthRangeHeader: some View {
-        let months = store.monthlySteps.isEmpty ? store.monthlyWater : store.monthlySteps
+        let months = store.monthlySteps
         if let first = months.first?.month, let last = months.last?.month {
             Text("Stats.DateRange \(Self.monthLabel(first)) \(Self.monthLabel(last))", bundle: .module)
                 .font(.subheadline)
@@ -1451,8 +1147,8 @@ struct StatsScreenContent: View {
         Calendar.current.date(byAdding: .day, value: -1, to: store.windowEnd) ?? store.windowEnd
     }
 
-    /// Opens the Health app (where the Steps/Water toggles live) and logs the
-    /// tap. Shared by every steps surface that can hit a denied read.
+    /// Opens the Health app (where the Steps toggle lives) and logs the tap.
+    /// Shared by every steps surface that can hit a denied read.
     private func openAppleHealth() {
         store.send(.connectAppleHealthTapped)
         if let url = URL(string: "x-apple-health://") {
@@ -1487,25 +1183,11 @@ struct StatsScreenContent: View {
         }
     }
 
-    private var waterHalf: some View {
-        StatChartSection(
-            title: "Stats.Water.Title",
-            summary: Self.weeklySummary(store.dailyWater),
-            bars: store.dailyWater.map { StatBar(day: $0.day, value: $0.count) },
-            axisFormat: .dateTime.weekday(.abbreviated),
-            accessibilityFormat: .dateTime.weekday(.wide).month(.wide).day(),
-            isLoading: store.isLoadingWater,
-            emptyMessage: nil,
-            reduceMotion: store.reduceMotion
-        )
-    }
-
     // MARK: Summary builders
 
     /// "Total 25,000 ÷ 7 days = Avg 3,571" for a weekly metric, or nil when
     /// there's no data yet (so the section hides the line rather than render a
-    /// degenerate "0 ÷ 0" formula). Round-to-nearest, not truncation: a single
-    /// 6-log water day in a 7-day window reads "Avg 1", not "Avg 0".
+    /// degenerate "0 ÷ 0" formula). Round-to-nearest, not truncation.
     private static func weeklySummary(_ data: [DayCount]) -> Text? {
         guard !data.isEmpty else { return nil }
         let total = data.reduce(0) { $0 + $1.count }
@@ -1558,8 +1240,8 @@ struct StatBar: Identifiable, Equatable {
     }
 }
 
-/// One metric's chart section — shared by the weekly card (steps + water) and
-/// the monthly card so both use the exact same layout: an optional title, a
+/// One metric's chart section — shared by the weekly card and the monthly
+/// card so both use the exact same layout: an optional title, a
 /// summary line, and the shared `BarChartView` (value annotation per bar +
 /// abbreviated period labels, scrollable, anchored to the latest bar). The same
 /// `BarChartView` backs the gallery's per-tank breakdown, so every bar chart in

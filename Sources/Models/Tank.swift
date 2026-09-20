@@ -16,9 +16,9 @@ import Foundation
 ///    Retained for schema stability.
 ///  - `tankOrdinal` is the user's lifetime tank number (1st-ever / 2nd-ever /
 ///    3rd-and-onward), captured from `lifetimeTanksStarted` at creation time.
-///    Drives the ordinal-based progression budgets — 40k/50k/60k steps and
-///    15/23/30 water logs, per `ProgressionBudgets`, which is the source of
-///    truth if these ever diverge again.
+///    Drives the ordinal-based steps budget - 40k / 50k / 60k, per
+///    `ProgressionBudgets`, which is the source of truth if these ever diverge
+///    again.
 ///  - `companionSpecies` is the species the user picked at tank creation;
 ///    locked for the tank's lifetime.
 ///  - `journeyID` is the id of the `Journey` the user is "swimming through"
@@ -30,44 +30,32 @@ import Foundation
 ///    and a journey's visual data can ship richer in later releases without
 ///    a Tank migration. Renderers fall back to
 ///    `JourneyRepository.defaultJourney(for: theme)` if the id is unknown.
-///  - `waterSegmentsPerBar` is the species's growth-stage count, snapshotted
-///    at tank creation. Drives the **water bar's** segment count: a 5-stage
-///    goldfish renders 5 segments, a 6-stage future jellyfish renders 6.
-///    Segment N of the water bar corresponds 1:1 to growth stage N — the
-///    bar IS the creature's growth bar. Snapshotted (rather than re-read
+///  - `growthSegmentsPerBar` is the number of growth-stage *transitions* the
+///    creature makes (`species.stageCount - 1`), snapshotted at tank creation.
+///    It is the steps bar's segment count: each segment the user walks
+///    through advances the creature one stage, and the bar fills exactly as
+///    it reaches its terminal stage - a 5-stage goldfish walks a 4-segment
+///    bar, a 7-stage moray a 6-segment one. Snapshotted (rather than re-read
 ///    from `companionSpecies.stageCount` at render time) so a future
-///    species-catalog update that rebalances stage counts doesn't change
-///    the visual contract of an in-flight tank or an archived gallery
-///    record.
+///    species-catalog update that rebalances stage counts doesn't change the
+///    visual contract of an in-flight tank or an archived gallery record.
+///    Persisted under the key `waterSegmentsPerBar`, the name it had while
+///    water drove growth: the value it carried then is exactly this one, so
+///    every tank already on disk and in iCloud decodes unchanged.
 ///  - `stepsSegmentsPerBar` is the journey's segment count, snapshotted at
-///    tank creation. Drives the **steps bar's** segment count: a default
-///    5-segment journey renders 5 segments, a future complex 10-segment
-///    Titanic descent renders 10. Snapshotted (rather than re-read from
-///    the bundled journey catalog) so an in-flight tank's bar density is
-///    locked even if the catalog ships a v1.x revision changing the count.
-///  - `dailyWaterLogCap` is how many water logs per calendar day count toward
-///    this tank's progression, snapshotted at creation. `nil` means uncapped.
-///    Snapshotted for the same reason the two segment counts are, but the
-///    consequence is sharper here: the credited count is *derived* from the
-///    lifetime hydration log, so a cap read live would recompute over water
-///    already logged and could drop an in-flight tank from 22 credited logs to
-///    4 - un-maturing a creature that had already grown. Tanks created before
-///    the cap shipped decode `nil` and stay uncapped for their whole life;
-///    progress never goes backwards.
+///    tank creation. It no longer draws the bar; it is the resolution the
+///    journey's scenery and the creature's position advance at as the user
+///    walks (`CreatureSimulationFeature`). Snapshotted so an in-flight tank's
+///    scene pacing is locked even if the catalog ships a revised count.
 ///
-/// Per-tank water is **not** stored on `Tank`. The water bar, creature stage,
-/// and `GalleryRecord.totalWaterLogs` derive from the lifetime hydration log
-/// (`@Shared(.hydrationLog)`, owned by `HydrationRepository`) filtered to
-/// entries logged at or after this tank's `startedAt` — the lifetime log is the
-/// single source of truth for water logs, so there's no per-tank duplicate to
-/// keep in sync. (Steps derive the same way, from `currentLifetimeSteps` since
-/// the tank's `startedAt`.)
+/// Steps are not stored on `Tank`: the bar and the creature's stage derive
+/// from `currentLifetimeSteps`, which HealthSync anchors at this tank's
+/// `startedAt`, so it already means "steps walked during this tank".
 ///
 /// Mutable fields:
-///  - `completedAt` — set when both bars reach their terminal segment and
-///    the creature matures. Stays `nil` for the tank's active life. Once
-///    non-nil the tank is archived to the gallery and surplus water logs
-///    are dropped.
+///  - `completedAt` — set when the steps bar reaches its terminal segment
+///    and the creature matures. Stays `nil` for the tank's active life. Once
+///    non-nil the tank is archived to the gallery.
 ///  - `companionName` — the user's chosen name for the central creature.
 ///    Set at tank creation, editable via the active-tank rename window
 ///    (name button or long-press → name edit) but frozen at archive time.
@@ -128,30 +116,11 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     public let tankOrdinal: Int
     public let companionSpecies: Species
     public let journeyID: String
-    public let waterSegmentsPerBar: Int
+    public let growthSegmentsPerBar: Int
     public let stepsSegmentsPerBar: Int
-    public let dailyWaterLogCap: Int?
     public var companionName: String
     public var decorPlacements: [DecorPlacement]
     public var completedAt: Date?
-    /// The furthest growth stage this tank's creature has ever reached, as a floor under the
-    /// stage it is drawn at. Never decreases for the life of the tank.
-    ///
-    /// The water bar is DERIVED from the lifetime hydration log, so deleting a log lowers it -
-    /// and without this the creature went backwards with it, from sub-adult to juvenile on a
-    /// 2026-09-05 device log. Deletion is the correction affordance for a mis-tap, and taking
-    /// a creature's growth back because someone fixed a typo is the self-inflicted progress
-    /// wipe this app rules out everywhere else: no reset controls, no mid-tank abandonment, a
-    /// collected species that never un-collects itself.
-    ///
-    /// It floors the STAGE and not the credited count, and that split is the decision rather
-    /// than an implementation detail. Flooring the count would leave an ordinary one-log
-    /// correction moving nothing on screen, which reads as a delete button that does not work
-    /// - by far the commoner event. So the bar and the printed count still answer to the edit
-    /// and only the creature holds. The cost is that the bar can sit a segment behind the
-    /// stage caption in that window, which contradicts the usual reading that a segment
-    /// crossing IS a stage transition; that reading holds going up and no longer going down.
-    public var highestStageIndexReached: Int
 
     /// The colour morph this tank's creature is being raised as, or `nil` for
     /// the canonical species art.
@@ -165,8 +134,8 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     /// at creation put the one sale surface behind a screen a user reaches
     /// about once a fortnight. Frozen at archival, like the name.
     ///
-    /// Snapshotted rather than looked up, for the reason `waterSegmentsPerBar`
-    /// and `dailyWaterLogCap` are: the bundled variant catalog can ship
+    /// Snapshotted rather than looked up, for the reason `growthSegmentsPerBar`
+    /// is: the bundled variant catalog can ship
     /// revisions, and an in-flight tank must keep rendering the creature its
     /// owner paid for whatever the catalog says later.
     public var variantID: String?
@@ -229,13 +198,11 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         tankOrdinal: Int,
         companionSpecies: Species,
         journeyID: String = "",
-        waterSegmentsPerBar: Int = 5,
+        growthSegmentsPerBar: Int = 5,
         stepsSegmentsPerBar: Int = 5,
-        dailyWaterLogCap: Int? = nil,
         companionName: String = "",
         decorPlacements: [DecorPlacement] = [],
         completedAt: Date? = nil,
-        highestStageIndexReached: Int = 0,
         variantID: String? = nil,
         purchasedMorphs: [String: UInt64] = [:]
     ) {
@@ -245,43 +212,37 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.tankOrdinal = tankOrdinal
         self.companionSpecies = companionSpecies
         self.journeyID = journeyID
-        self.waterSegmentsPerBar = max(1, waterSegmentsPerBar)
+        self.growthSegmentsPerBar = max(1, growthSegmentsPerBar)
         self.stepsSegmentsPerBar = max(1, stepsSegmentsPerBar)
-        // A zero or negative cap would credit nothing and freeze the creature
-        // forever, so it floors at 1 rather than being taken literally. `nil`
-        // stays `nil` - that is "uncapped", not "a cap of zero".
-        self.dailyWaterLogCap = dailyWaterLogCap.map { max(1, $0) }
         self.companionName = companionName
         self.decorPlacements = decorPlacements
         self.completedAt = completedAt
-        self.highestStageIndexReached = max(0, highestStageIndexReached)
         self.variantID = variantID
         self.purchasedMorphs = purchasedMorphs
     }
 
-    /// The stage index the creature is DRAWN at for a given water segment: the derived stage,
-    /// floored by `highestStageIndexReached` and clamped to the species's own ladder.
+    /// The stage index the creature is DRAWN at for a given growth segment (the steps-bar
+    /// segments walked so far), clamped to the species's own ladder.
     ///
-    /// Every surface that turns a water segment into a creature goes through here - the tank
-    /// scene, the day-counter caption, the widget, the wrist, and the stage carried on
-    /// analytics - so none of them can disagree about which stage is showing. Passing a raw
-    /// segment to `Species.growthStage(forWaterSegment:)` instead is what regressed.
-    public func displayedStageIndex(forWaterSegment segment: Int) -> Int {
+    /// The stage is derived from steps and nothing else - there is no floor under it, so a
+    /// step count that comes down (a re-anchored observer's first zero, samples deleted in
+    /// Health, a source revising its history) draws the creature at the lower stage. That is
+    /// the deliberate consequence of growth being steps-driven: the creature is exactly as
+    /// grown as the walking behind it.
+    ///
+    /// The clamp is what the snapshot is for: `growthSegmentsPerBar` is frozen at tank
+    /// creation, so a catalog revision that shortens the species' ladder must not index past
+    /// its end.
+    ///
+    /// Every surface that turns walking into a creature goes through here - the tank scene,
+    /// the day-counter caption, the widget, the wrist, and the stage carried on analytics - so
+    /// none of them can disagree about which stage is showing.
+    public func displayedStageIndex(forGrowthSegment segment: Int) -> Int {
         let lastIndex = max(0, companionSpecies.growthStages.count - 1)
-        let derived = max(0, min(lastIndex, segment))
-        return max(derived, min(lastIndex, highestStageIndexReached))
+        return max(0, min(lastIndex, segment))
     }
 
-    /// The stage this tank has reached, raised to `index` when that is further along. Returns
-    /// whether it moved, so callers can persist only on a real change.
-    @discardableResult
-    public mutating func raiseStageFloor(to index: Int) -> Bool {
-        guard index > highestStageIndexReached else { return false }
-        highestStageIndexReached = index
-        return true
-    }
-
-    /// Whether the tank has reached its terminal segment on both bars and
+    /// Whether the tank has walked its steps bar to the terminal segment and
     /// been archived. Derived from `completedAt` — call sites read this
     /// instead of tracking a separate phase enum, so persistence
     /// (`@Shared(.fileStorage) Tank?`) stays single-blob without a parallel
@@ -291,14 +252,25 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     // MARK: Codable
 
     /// Custom decoder so a persisted tank from a build that pre-dates any
-    /// of the additive fields (`journeyID`, `waterSegmentsPerBar`,
-    /// `stepsSegmentsPerBar`, `dailyWaterLogCap`) still decodes - each defaults
+    /// of the additive fields (`journeyID`, the growth segment count,
+    /// `stepsSegmentsPerBar`) still decodes - each defaults
     /// sensibly. Keep this decoder additive - any future field added below
     /// should use `decodeIfPresent` with a sensible default for the same
     /// reason. Pre-`journeyID` tanks fall back to the theme's default journey
     /// at render time; pre-segments tanks fall back to the v1 default count
-    /// of 5, matching the global constant they were created under; pre-cap
-    /// tanks stay uncapped, which is what keeps their creature where it is.
+    /// of 5, matching the global constant they were created under.
+    ///
+    /// **Never rename a key's raw value.** These strings are the JSON the
+    /// tank is stored as on disk and mirrored to iCloud, so a renamed raw
+    /// value reads every existing tank as missing that field. The growth
+    /// segment count is the live example: its Swift name changed when water
+    /// logging was removed and its key did not.
+    ///
+    /// **Removing one is safe, though, and is not the same thing.** An unknown
+    /// key is ignored on decode, so a stored tank carrying a field this type no
+    /// longer has still reads - it just loses that value on the next save.
+    /// `highestStageIndexReached` left this way when growth became steps-only,
+    /// and every tank written before then still decodes.
     private enum CodingKeys: String, CodingKey {
         case id
         case startedAt
@@ -306,13 +278,11 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         case tankOrdinal
         case companionSpecies
         case journeyID
-        case waterSegmentsPerBar
+        case growthSegmentsPerBar = "waterSegmentsPerBar"
         case stepsSegmentsPerBar
-        case dailyWaterLogCap
         case companionName
         case decorPlacements
         case completedAt
-        case highestStageIndexReached
         case variantID
         case purchasedMorphs
     }
@@ -325,20 +295,11 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.tankOrdinal = try c.decode(Int.self, forKey: .tankOrdinal)
         self.companionSpecies = try c.decode(Species.self, forKey: .companionSpecies)
         self.journeyID = try c.decodeIfPresent(String.self, forKey: .journeyID) ?? ""
-        self.waterSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .waterSegmentsPerBar) ?? 5)
+        self.growthSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .growthSegmentsPerBar) ?? 5)
         self.stepsSegmentsPerBar = max(1, try c.decodeIfPresent(Int.self, forKey: .stepsSegmentsPerBar) ?? 5)
-        // Absent means uncapped, and that default is load-bearing rather than
-        // merely tolerant: it is what leaves a tank started before the cap
-        // shipped counting every log it has already credited.
-        self.dailyWaterLogCap = (try c.decodeIfPresent(Int.self, forKey: .dailyWaterLogCap)).map { max(1, $0) }
         self.companionName = try c.decode(String.self, forKey: .companionName)
         self.decorPlacements = try c.decode([DecorPlacement].self, forKey: .decorPlacements)
         self.completedAt = try c.decodeIfPresent(Date.self, forKey: .completedAt)
-        // Absent means no floor recorded, which is the correct reading for a tank started
-        // before this shipped: it adopts its current stage as the floor the first time
-        // progression evaluates, so an in-flight creature is protected from the next launch on
-        // rather than needing a migration.
-        self.highestStageIndexReached = max(0, try c.decodeIfPresent(Int.self, forKey: .highestStageIndexReached) ?? 0)
         // Absent means the canonical creature, which is every tank started before
         // morphs shipped and every tank whose owner did not buy one.
         self.variantID = try c.decodeIfPresent(String.self, forKey: .variantID)

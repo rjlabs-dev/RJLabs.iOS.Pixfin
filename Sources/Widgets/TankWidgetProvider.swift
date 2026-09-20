@@ -37,17 +37,15 @@ public struct TankWidgetEntry: TimelineEntry, Sendable {
 /// can't drift).
 ///
 /// **Why a file and not the `@Shared` slices:** the snapshot is a fully-computed
-/// `WatchTankSnapshot` (bars, stage, day, today's count) shared verbatim with
-/// the watch, so the widget renders without re-deriving anything and the two
+/// `WatchTankSnapshot` (tank, step count, day) shared verbatim with the watch, so the widget renders without re-deriving anything and the two
 /// glance surfaces can't drift. The app writes it to the App Group container on
 /// every change; the widget process reads it.
 ///
 /// The timeline is two entries — now and the next local midnight — so the day
-/// counter and today's count roll over without a push; the app reloads on every
-/// change, so the common case is reload-driven with the midnight entry as the
-/// only scheduled fallback. Each entry recomputes `dayNumber` for its date and
-/// resets `todayWaterCount` to 0 once the date rolls past the snapshot's day; the
-/// per-tank cumulative `tankWaterLogCount` (the bar) is carried forward unchanged.
+/// counter rolls over without a push; the app reloads on every change, so the
+/// common case is reload-driven with the midnight entry as the only scheduled
+/// fallback. Each entry recomputes `dayNumber` for its date; the tank and its
+/// step count (the bar) are carried forward unchanged.
 public struct TankWidgetProvider: TimelineProvider {
 
     public init() {}
@@ -55,9 +53,8 @@ public struct TankWidgetProvider: TimelineProvider {
     /// The stored snapshot re-projected onto `date`.
     ///
     /// The tank and the lifetime counters are fixed across the timeline, so they
-    /// ride through; only the two day-scoped readings are recomputed, so a
-    /// future-dated entry advances the day counter at midnight and starts the new
-    /// day's count at 0.
+    /// ride through; only the day counter is recomputed, so a future-dated entry
+    /// advances it at midnight.
     ///
     /// One consequence worth knowing: `make` stamps `generatedAt` with the date
     /// it is given, so a re-projected snapshot's `generatedAt` is the *entry's*
@@ -79,17 +76,9 @@ public struct TankWidgetProvider: TimelineProvider {
         at date: Date,
         calendar: Calendar = .current
     ) -> WatchTankSnapshot {
-        // The per-tank cumulative count is fixed across the timeline (the user
-        // isn't logging while a future entry renders), so carry it forward;
-        // today's count resets to 0 once `date` rolls past the day the phone
-        // built the snapshot. The phone computes both from the lifetime log,
-        // which the widget process doesn't read.
-        let sameDay = calendar.isDate(date, inSameDayAs: stored.generatedAt)
-        return WatchTankSnapshot.make(
+        WatchTankSnapshot.make(
             tank: stored.tank,
             currentLifetimeSteps: stored.currentLifetimeSteps,
-            tankWaterLogCount: stored.tankWaterLogCount,
-            todayWaterCount: sameDay ? stored.todayWaterCount : 0,
             creaturesRaised: stored.creaturesRaised,
             daysActive: stored.daysActive,
             now: date,

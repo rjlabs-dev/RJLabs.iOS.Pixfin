@@ -24,7 +24,7 @@ let package = Package(
         .library(name: "Settings",            targets: ["Settings"]),
         .library(name: "Feedback",            targets: ["Feedback"]),
         .library(name: "WhatsNew",            targets: ["WhatsNew"]),
-        .library(name: "WaterLog",            targets: ["WaterLog"]),
+        .library(name: "WaterReminders",      targets: ["WaterReminders"]),
         .library(name: "Stats",               targets: ["Stats"]),
         .library(name: "HealthSync",          targets: ["HealthSync"]),
         .library(name: "Progression",         targets: ["Progression"]),
@@ -198,10 +198,10 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "Analytics",
-                // The upsell line presents the paywall over this sheet, the way
-                // WaterLog presents the reminders sheet over itself. `Paywall`
-                // is a leaf that depends on no feature target, so anything may
-                // present it.
+                // The upsell line presents the paywall over this sheet: each
+                // layer is a self-contained leaf, so stacking them is the natural
+                // shape. `Paywall` is a leaf that depends on no feature target,
+                // so anything may present it.
                 "Paywall",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
@@ -298,7 +298,7 @@ let package = Package(
         ),
 
         .target(
-            name: "WaterLog",
+            name: "WaterReminders",
             dependencies: [
                 "Models",
                 "SharedUI",
@@ -395,7 +395,7 @@ let package = Package(
                 "Analytics",
                 "Progression",
                 "ThemePicker",
-                "WaterLog",
+                "WaterReminders",
                 "Stats",
                 "Paywall",
                 // The morph offer is a sheet on Tank rather than on the naming
@@ -453,7 +453,7 @@ let package = Package(
                 "AppRoot",
                 "Paywall",
                 "Progression",
-                "WaterLog",
+                "WaterReminders",
                 // Named directly, not leaned on transitively through Settings:
                 // launch records the current changelog version, so it reads
                 // `Changelog.latestVersion`.
@@ -473,11 +473,11 @@ let package = Package(
         // Consumed only by the thin `Watch/` Xcode target (which mounts
         // `WatchAppView`), mirroring how the iOS app mounts `Root`.
         //
-        // It does **not** reuse the phone's WaterLog or HealthSync reducers,
+        // It does **not** reuse the phone's WaterReminders or HealthSync reducers,
         // though it listed both for a long time without importing either. The
-        // watch owns its own logging page, and every value it renders arrives
-        // in the synced snapshot, so beyond the shared layers all it needs is
-        // the pure progression rules it derives bars and stages from.
+        // watch is a glance: every value it renders arrives in the synced
+        // snapshot, so beyond the shared layers all it needs is the pure
+        // progression rules it derives the bar and the stage from.
         .target(
             name: "WatchUI",
             dependencies: [
@@ -723,9 +723,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "WaterLogTests",
+            name: "WaterRemindersTests",
             dependencies: [
-                "WaterLog",
+                "WaterReminders",
                 "Models",
                 "SharedUI",
                 "AppDependencies",
@@ -835,7 +835,7 @@ let package = Package(
                 "Analytics",
                 "Progression",
                 "ThemePicker",
-                "WaterLog",
+                "WaterReminders",
                 "Paywall",
                 "MorphOffer",
                 "Stats",

@@ -67,8 +67,8 @@ public struct MorphDetailFeature {
         /// The active tank, read **live** rather than snapshotted at push time,
         /// for the reason the species entry reads it live: a tank can complete
         /// while this screen is up and the Tank tab is not (a background step
-        /// delivery filling the steps bar, a water log from the wrist), and one
-        /// can be seated by a CloudKit restore. A flag captured at push would
+        /// delivery filling the steps bar), and one can be seated by a CloudKit
+        /// restore. A flag captured at push would
         /// leave the CTA stale in both directions until the user popped and
         /// came back.
         @Shared(.currentTank) var currentTank: Tank?

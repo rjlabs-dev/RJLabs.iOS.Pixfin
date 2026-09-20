@@ -39,7 +39,6 @@ struct SpeciesRosterFeatureTests {
             completedAt: Date(timeIntervalSince1970: TimeInterval(index + 1) * 86_400),
             daysToComplete: 5 + index,
             totalSteps: 40_000,
-            totalWaterLogs: 15,
             seed: 0
         )
     }

@@ -6,12 +6,10 @@ import Testing
 /// Covers `creditedStepDelta` - the bound that keeps the steps bar's printed
 /// ratio inside its own denominator.
 ///
-/// The steps counterpart of the water side's budget clamp, and the one that
-/// bites more often: at target pace the steps bar fills FIRST (40k over 4 days
-/// against water's 15 logs over 5), so a tank spends its last stretch
-/// walked-out and waiting on water. An imported HealthKit history overruns the
-/// budget on day one. Unbounded, that reads "48,000 / 40,000" over a bar that
-/// is already visibly full.
+/// The bar filling completes the tank, but the delta keeps counting: a long
+/// walk on the last day overshoots the budget, and an imported HealthKit
+/// history can overrun it on day one. Unbounded, that reads "48,000 / 40,000"
+/// over a bar that is already visibly full.
 struct CreditedStepDeltaTests {
 
     @Test("a delta inside the budget passes through untouched")
@@ -19,7 +17,7 @@ struct CreditedStepDeltaTests {
         #expect(ProgressionBudgets.creditedStepDelta(stepDelta: 18_400, tankOrdinal: 1) == 18_400)
     }
 
-    /// The state most tanks reach: steps done, water still going.
+    /// The walk that fills the bar rarely lands on the budget exactly.
     @Test("a delta past the budget is bounded by it")
     func aboveBudgetIsClamped() {
         let credited = ProgressionBudgets.creditedStepDelta(stepDelta: 48_000, tankOrdinal: 1)

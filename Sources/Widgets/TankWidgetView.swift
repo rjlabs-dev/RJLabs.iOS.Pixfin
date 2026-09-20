@@ -84,10 +84,7 @@ struct TankWidgetView: View {
                 }
                 sprite(metrics)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                VStack(spacing: 4) {
-                    miniBar(metrics.waterFraction, tint: .cyan)
-                    miniBar(metrics.stepsFraction, tint: .green)
-                }
+                miniBar(metrics.stepsFraction, tint: .green)
             }
             .foregroundStyle(.white)
         } else {
@@ -106,12 +103,6 @@ struct TankWidgetView: View {
                     caption(metrics)
                         .font(.caption)
                     Spacer(minLength: 0)
-                    labelledBar(
-                        icon: "drop.fill",
-                        value: metrics.waterFraction,
-                        trailing: metrics.waterTrailing,
-                        tint: .cyan
-                    )
                     labelledBar(
                         icon: "figure.walk",
                         value: metrics.stepsFraction,
@@ -138,20 +129,12 @@ struct TankWidgetView: View {
                 }
                 sprite(metrics)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                VStack(spacing: 8) {
-                    labelledBar(
-                        icon: "drop.fill",
-                        value: metrics.waterFraction,
-                        trailing: metrics.waterTrailing,
-                        tint: .cyan
-                    )
-                    labelledBar(
-                        icon: "figure.walk",
-                        value: metrics.stepsFraction,
-                        trailing: metrics.stepsTrailing,
-                        tint: .green
-                    )
-                }
+                labelledBar(
+                    icon: "figure.walk",
+                    value: metrics.stepsFraction,
+                    trailing: metrics.stepsTrailing,
+                    tint: .green
+                )
             }
             .foregroundStyle(.white)
         } else {
@@ -175,13 +158,6 @@ struct TankWidgetView: View {
                     caption(metrics)
                         .font(.title3)
                     Spacer(minLength: 0)
-                    labelledBar(
-                        icon: "drop.fill",
-                        value: metrics.waterFraction,
-                        trailing: metrics.waterTrailing,
-                        tint: .cyan,
-                        style: .expanded
-                    )
                     labelledBar(
                         icon: "figure.walk",
                         value: metrics.stepsFraction,
@@ -220,11 +196,11 @@ struct TankWidgetView: View {
     // MARK: - Accessory families (lock screen)
 
     private var circular: some View {
-        Gauge(value: metrics?.waterFraction ?? 0) {
-            Image(systemName: "drop.fill")
+        Gauge(value: metrics?.stepsFraction ?? 0) {
+            Image(systemName: "figure.walk")
         }
         .gaugeStyle(.accessoryCircularCapacity)
-        .tint(.cyan)
+        .tint(.green)
     }
 
     @ViewBuilder
@@ -233,11 +209,11 @@ struct TankWidgetView: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 4) {
                     // One line, unlike every system family: this canvas is a
-                    // fixed ~3 text rows tall and the two bars below already
-                    // take two of them, so a wrapped name would push the steps
-                    // bar off the complication rather than make the name
-                    // readable. It scales down instead, which still shows the
-                    // whole name - just smaller.
+                    // fixed ~3 text rows tall, and it was sized when two bars
+                    // took two of them. With one bar left a wrapped name would
+                    // fit, but the name shares its row with the day counter,
+                    // and scaling down still shows the whole name - just
+                    // smaller - without reflowing the row.
                     metrics.nameText
                         .font(.headline)
                         .lineLimit(1)
@@ -247,7 +223,6 @@ struct TankWidgetView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
-                accessoryBar(icon: "drop.fill", value: metrics.waterFraction, tint: .cyan)
                 accessoryBar(icon: "figure.walk", value: metrics.stepsFraction, tint: .green)
             }
         } else {
@@ -258,10 +233,12 @@ struct TankWidgetView: View {
     @ViewBuilder
     private var inline: some View {
         if let metrics {
+            // How far the tank has been walked, which is how far it is from
+            // completing.
             Label {
-                Text(verbatim: "\(metrics.todayWaterCount)")
+                Text(metrics.stepsFraction, format: .percent.precision(.fractionLength(0)))
             } icon: {
-                Image(systemName: "drop.fill")
+                Image(systemName: "figure.walk")
             }
         } else {
             emptyLabel
@@ -436,10 +413,7 @@ struct TankWidgetView: View {
         /// instead of the environment locale.
         let nameText: Text
         let dayNumber: Int
-        let todayWaterCount: Int
-        let waterFraction: Double
         let stepsFraction: Double
-        let waterTrailing: String
         let stepsTrailing: String
         let theme: SpeciesTheme
         let isCompleted: Bool
@@ -448,21 +422,15 @@ struct TankWidgetView: View {
 
     private var metrics: Metrics? {
         guard let tank = entry.snapshot.tank else { return nil }
-        let waterSegment = ProgressionBudgets.waterSegment(
-            logCount: entry.snapshot.tankWaterLogCount,
-            tankOrdinal: tank.tankOrdinal,
-            segmentsPerBar: tank.waterSegmentsPerBar
-        )
         // Credited: bounded to the tank's steps budget so the trailing label
         // can't read past its own denominator, exactly as the phone's bar does.
         let stepDelta = ProgressionBudgets.creditedStepDelta(
-            stepDelta: entry.snapshot.currentLifetimeSteps - tank.tankStartStepsSnapshot,
+            stepDelta: entry.snapshot.tankStepDelta,
             tankOrdinal: tank.tankOrdinal
         )
-        let stage = tank.companionSpecies.growthStage(
-            forWaterSegment: tank.displayedStageIndex(forWaterSegment: waterSegment)
-        )
-        let waterBudget = ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal)
+        // The stage the phone draws - steps walked on the growth segments,
+        // floored by the stage the tank has reached.
+        let stage = tank.companionSpecies.growthStage(at: entry.snapshot.stageIndex)
         let stepsBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
         return Metrics(
             species: tank.companionSpecies,
@@ -471,19 +439,13 @@ struct TankWidgetView: View {
                 ? tank.companionSpecies.displayNameText
                 : Text(verbatim: tank.companionName),
             dayNumber: entry.snapshot.dayNumber,
-            todayWaterCount: entry.snapshot.todayWaterCount,
-            // Continuous, not segment-quantized: the widget's bars are plain
-            // progress fills, so every log / step should move them. The segment
-            // values above still drive the growth stage.
-            waterFraction: ProgressionBudgets.waterFraction(
-                logCount: entry.snapshot.tankWaterLogCount,
-                tankOrdinal: tank.tankOrdinal
-            ),
+            // Continuous, not segment-quantized: the widget's bar is a plain
+            // progress fill, so every walk should move it. The segment
+            // crossings still drive the growth stage.
             stepsFraction: ProgressionBudgets.stepsFraction(
                 stepDelta: stepDelta,
                 tankOrdinal: tank.tankOrdinal
             ),
-            waterTrailing: "\(entry.snapshot.tankWaterLogCount)/\(waterBudget)",
             stepsTrailing: "\(stepDelta.formatted(.number.notation(.compactName)))/\(stepsBudget.formatted(.number.notation(.compactName)))",
             theme: tank.companionSpecies.theme,
             isCompleted: tank.isCompleted,

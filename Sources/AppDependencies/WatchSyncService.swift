@@ -15,8 +15,6 @@ import WatchConnectivity
 public enum WatchSyncEvent: Sendable, Equatable {
     /// Watch side: the phone pushed a fresh gameplay snapshot.
     case snapshotReceived(WatchTankSnapshot)
-    /// Phone side: the watch asked to log a glass of water.
-    case logWaterRequested
     /// Phone side: the watch has no cached sprite for `key` and is asking for
     /// it. Sent when the wrist finds the sprite its snapshot calls for missing -
     /// after a watch reinstall, a cleared container, or a transfer that never
@@ -31,16 +29,6 @@ public enum WatchSyncEvent: Sendable, Equatable {
     case reachabilityChanged(isReachable: Bool)
 }
 
-/// Outcome of a watch → phone log request.
-public enum WatchLogDelivery: Sendable, Equatable {
-    /// Sent live and acknowledged by the phone.
-    case delivered
-    /// Phone unreachable or the live send failed — handed to the guaranteed
-    /// `transferUserInfo` queue, so it still reaches the phone (and grows the
-    /// tank) once connectivity returns.
-    case queued
-}
-
 // MARK: - Service
 
 /// Two-way phone ⇄ watch bridge over `WCSession`.
@@ -48,12 +36,11 @@ public enum WatchLogDelivery: Sendable, Equatable {
 /// Lives in `AppDependencies` because both the iOS app and the watch app drive
 /// it. The phone is the source of truth: it `pushSnapshot`s the latest
 /// `WatchTankSnapshot` (latest-state-wins via `updateApplicationContext`, which
-/// the OS also delivers to a backgrounded watch + its complication), and the
-/// watch `sendLogWater`s back — awaiting the phone's acknowledgement when
-/// reachable, else queueing so an offline log still grows the tank later.
+/// the OS also delivers to a backgrounded watch + its complication). The only
+/// thing the watch sends back is a request for a sprite it is missing.
 ///
-/// Reducers drive `activate` / `pushSnapshot` / `sendLogWater` through effects
-/// and consume `events()`; tests swap in the `AppTesting` doubles. The live
+/// Reducers drive `activate` / `pushSnapshot` through effects and consume
+/// `events()`; tests swap in the `AppTesting` doubles. The live
 /// impl degrades to a no-op where `WCSession` is unsupported (e.g. an iPad with
 /// no paired watch, or the macOS host), so call sites never need to guard.
 public protocol WatchSyncService: Sendable {
@@ -72,10 +59,6 @@ public protocol WatchSyncService: Sendable {
     /// the local cache. Fire-and-forget - the phone answers with an ordinary
     /// `pushSprite`, so there is nothing to await.
     func requestSprite(key: String) async
-    /// Watch → phone: request a water log. Awaits the phone's acknowledgement
-    /// when reachable; otherwise (or on send failure) falls back to the
-    /// guaranteed queue. The returned value says which path it took.
-    func sendLogWater() async -> WatchLogDelivery
     /// A stream of inbound events from the counterpart device.
     func events() -> AsyncStream<WatchSyncEvent>
 }
@@ -116,7 +99,6 @@ public final class WatchSyncServiceImpl: NSObject, WatchSyncService, @unchecked 
     fileprivate static let snapshotKey = "snapshot"
     fileprivate static let spriteKeyMetadataKey = "spriteKey"
     fileprivate static let commandKey = "command"
-    fileprivate static let logWaterCommand = "logWater"
     fileprivate static let requestSpriteCommand = "requestSprite"
 
     public override init() {
@@ -189,42 +171,6 @@ public final class WatchSyncServiceImpl: NSObject, WatchSyncService, @unchecked 
         #endif
     }
 
-    public func sendLogWater() async -> WatchLogDelivery {
-        #if canImport(WatchConnectivity)
-        guard WCSession.isSupported() else { return .queued }
-        let session = WCSession.default
-        guard session.activationState == .activated else {
-            return .queued
-        }
-        let payload: [String: Any] = [Self.commandKey: Self.logWaterCommand]
-        guard session.isReachable else {
-            session.transferUserInfo(payload)
-            return .queued
-        }
-        // Bridge `sendMessage`'s reply/error callbacks into the async world so
-        // we can await the phone's ack. Resume with `Void` (the reply body is
-        // unused) to avoid ferrying a non-Sendable `[String: Any]` across the
-        // continuation.
-        do {
-            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-                session.sendMessage(
-                    payload,
-                    replyHandler: { _ in continuation.resume() },
-                    errorHandler: { continuation.resume(throwing: $0) }
-                )
-            }
-            return .delivered
-        } catch {
-            // Live send failed mid-flight — fall back to the guaranteed queue
-            // so the log is never dropped.
-            session.transferUserInfo(payload)
-            return .queued
-        }
-        #else
-        return .queued
-        #endif
-    }
-
     public func events() -> AsyncStream<WatchSyncEvent> {
         let id = UUID()
         let (stream, continuation) = AsyncStream<WatchSyncEvent>.makeStream()
@@ -269,10 +215,13 @@ public final class WatchSyncServiceImpl: NSObject, WatchSyncService, @unchecked 
         emit(.spriteReceived(key: key))
     }
 
+    /// Unknown commands are dropped, which is load-bearing rather than
+    /// defensive: a watch on an older build can keep sending a command this
+    /// build no longer knows. The `didReceiveMessage` overload that takes a
+    /// reply handler answers every message regardless, so that watch is never
+    /// left waiting.
     private func handleCommandPayload(_ payload: [String: Any]) {
         switch payload[Self.commandKey] as? String {
-        case Self.logWaterCommand:
-            emit(.logWaterRequested)
         case Self.requestSpriteCommand:
             guard let key = payload[Self.spriteKeyMetadataKey] as? String else { return }
             emit(.spriteRequested(key: key))
@@ -341,7 +290,7 @@ extension WatchSyncServiceImpl: WCSessionDelegate {
     /// hiccup: no watch paired, no watch app, no counterpart, no session support. They
     /// will answer the same way on the next attempt and on every attempt after it, which
     /// for most users is *every* attempt there will ever be - the watch app is an
-    /// optional companion, and nothing about logging water on the phone changes that.
+    /// optional companion, and nothing about playing on the phone changes that.
     ///
     /// Clearing the marker for them turns each later gameplay change into another full
     /// round of work for a transfer that cannot land: decode the stage sprite, downscale
@@ -385,7 +334,6 @@ struct NoopWatchSyncService: WatchSyncService {
     func pushSnapshot(_ snapshot: WatchTankSnapshot) async {}
     func pushSprite(_ pngData: Data, key: String) async -> Bool { false }
     func requestSprite(key: String) async {}
-    func sendLogWater() async -> WatchLogDelivery { .queued }
     func events() -> AsyncStream<WatchSyncEvent> { AsyncStream { $0.finish() } }
 }
 

@@ -29,7 +29,7 @@ struct CloudSyncFeatureTests {
     func skipsRestoreWhenNoAccount() async {
         let store = Self.makeStore(
             account: .noAccount,
-            elements: ["hydrationLog": [Self.element(Self.entry(id: Self.id1, loggedAt: Self.morning))]]
+            elements: ["galleryRecords": [Self.element(Self.record(id: Self.id1, completedAt: Self.morning))]]
         )
 
         await store.send(.start)
@@ -46,23 +46,6 @@ struct CloudSyncFeatureTests {
     }
 
     // MARK: Per-element union reconcile
-
-    @Test("start: cloud hydration entries union into the local log")
-    func reconcilesHydrationLogUnion() async {
-        let local = Self.entry(id: Self.id1, loggedAt: Self.morning)
-        let cloud = Self.entry(id: Self.id2, loggedAt: Self.evening)
-        let store = Self.makeStore(
-            local: { $0.hydrationLog = Shared(value: [local]) },
-            elements: ["hydrationLog": [Self.element(cloud)]]
-        )
-
-        await store.send(.start)
-        await store.receive(\.reconciledHydrationLog) {
-            // Union by id, sorted by loggedAt — local kept, cloud-only appended.
-            $0.$hydrationLog.withLock { $0 = [local, cloud] }
-        }
-        await store.finish()
-    }
 
     @Test("start: cloud gallery records union into the local roster")
     func reconcilesGalleryRecordsUnion() async {
@@ -82,17 +65,35 @@ struct CloudSyncFeatureTests {
 
     @Test("start: cloud set already a subset of local -> reconcile is a no-op write")
     func reconcileIsNoopWhenNothingNew() async {
-        let local = Self.entry(id: Self.id1, loggedAt: Self.morning)
+        let local = Self.record(id: Self.id1, completedAt: Self.morning)
         let store = Self.makeStore(
-            local: { $0.hydrationLog = Shared(value: [local]) },
-            // Cloud carries the same entry the device already has.
-            elements: ["hydrationLog": [Self.element(local)]]
+            local: { $0.galleryRecords = Shared(value: [local]) },
+            // Cloud carries the same record the device already has.
+            elements: ["galleryRecords": [Self.element(local)]]
         )
 
         await store.send(.start)
-        // Action still arrives, but the union adds nothing, so state is unchanged
-        // (the reducer guards the write on a count change).
-        await store.receive(\.reconciledHydrationLog)
+        // Action still arrives, but the union adds nothing, so state is unchanged:
+        // the reducer guards the write on a count change.
+        await store.receive(\.reconciledGalleryRecords)
+        await store.finish()
+    }
+
+    // MARK: Restore leaves the tank alone
+
+    /// A restored tank is seated exactly as the cloud held it. Nothing derives its creature's
+    /// stage at restore time - the stage comes from the step count, which HealthKit re-reads
+    /// on its own once the observer re-anchors.
+    @Test("start: a restored tank is seated exactly as it came")
+    func restoredTankIsSeatedUnchanged() async {
+        let store = Self.makeStore(
+            records: ["currentTank": try! JSONEncoder().encode(Self.tank())]
+        )
+
+        await store.send(.start)
+        await store.receive(\.restoredCurrentTank) {
+            $0.$currentTank.withLock { $0 = Self.tank() }
+        }
         await store.finish()
     }
 }
@@ -106,10 +107,6 @@ extension CloudSyncFeatureTests {
     fileprivate static let morning = Date(timeIntervalSince1970: 1_000)
     fileprivate static let evening = Date(timeIntervalSince1970: 2_000)
 
-    fileprivate static func entry(id: UUID, loggedAt: Date) -> HydrationEntry {
-        HydrationEntry(id: id, loggedAt: loggedAt)
-    }
-
     fileprivate static func record(id: UUID, completedAt: Date) -> GalleryRecord {
         let species = BundledSpeciesRepository().species(id: "betta")!
         return GalleryRecord(
@@ -120,14 +117,31 @@ extension CloudSyncFeatureTests {
             species: species,
             theme: .freshwater,
             journeyID: "freshwater-drift",
-            waterSegmentsPerBar: 4,
+            growthSegmentsPerBar: 4,
             stepsSegmentsPerBar: 5,
             startedAt: Date(timeIntervalSince1970: 0),
             completedAt: completedAt,
             daysToComplete: 5,
             totalSteps: 50_000,
-            totalWaterLogs: 15,
             seed: 1
+        )
+    }
+
+    fileprivate static let tankStart = Date(timeIntervalSince1970: 10_000)
+    fileprivate static let tankID = UUID(uuidString: "00000000-0000-0000-0000-0000000000AA")!
+
+    /// A goldfish on its owner's first tank: five stages, so four growth segments.
+    fileprivate static func tank() -> Tank {
+        Tank(
+            id: tankID,
+            startedAt: tankStart,
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: 1,
+            companionSpecies: BundledSpeciesRepository().species(id: "goldfish")!,
+            journeyID: "freshwater-drift",
+            growthSegmentsPerBar: 4,
+            stepsSegmentsPerBar: 5,
+            companionName: "Goldie"
         )
     }
 
@@ -149,7 +163,6 @@ extension CloudSyncFeatureTests {
         return TestStore(
             initialState: CloudSyncFeature.State(
                 currentTank: slices.currentTank,
-                hydrationLog: slices.hydrationLog,
                 galleryRecords: slices.galleryRecords,
                 daysActive: slices.daysActive,
                 lifetimeTanksStarted: slices.lifetimeTanksStarted
@@ -167,7 +180,6 @@ extension CloudSyncFeatureTests {
     /// building the store.
     fileprivate struct SharedSlices {
         var currentTank = Shared<Tank?>(value: nil)
-        var hydrationLog = Shared<[HydrationEntry]>(value: [])
         var galleryRecords = Shared<[GalleryRecord]>(value: [])
         var daysActive = Shared<Set<DayKey>>(value: [])
         var lifetimeTanksStarted = Shared<Int>(value: 0)

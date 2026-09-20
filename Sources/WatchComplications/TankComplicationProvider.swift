@@ -19,23 +19,20 @@ public struct TankComplicationEntry: TimelineEntry, Sendable {
 /// WCSession delivery).
 ///
 /// The timeline is two entries - now and the next local midnight - so the day
-/// counter and today's count roll over without a delivery; the watch app calls
+/// counter rolls over without a delivery; the watch app calls
 /// `WidgetCenter.reloadAllTimelines()` whenever fresh data lands, so the common
 /// case is delivery-driven with the midnight entry as the only scheduled
-/// fallback. Each entry recomputes `dayNumber` for its own date and resets
-/// `todayWaterCount` to 0 once the date rolls past the day the phone built the
-/// snapshot; the per-tank cumulative `tankWaterLogCount` (the bar) is carried
-/// forward unchanged. Same shape as the iOS home-screen widget's provider, which
-/// re-projects for the same reason.
+/// fallback. Each entry recomputes `dayNumber` for its own date; the tank and
+/// its step count (the bar) are carried forward unchanged. Same shape as the
+/// iOS home-screen widget's provider, which re-projects for the same reason.
 ///
 /// **Why the entries cannot render the stored snapshot verbatim:** `dayNumber`
-/// and `todayWaterCount` are baked in by the phone at push time, and the phone
-/// pushes on gameplay change - nothing changes at midnight. Handing the stored
-/// values straight through left the wrist on yesterday's day counter and
-/// yesterday's count until the next water log or step delivery, which can be
-/// most of a day. The previous hourly `.after` policy did not rescue that: it
-/// re-ran the provider, but the provider recomputed nothing, so an hourly wake
-/// spent refresh budget to render the identical stale entry.
+/// is baked in by the phone at push time, and the phone pushes on gameplay
+/// change - nothing changes at midnight. Handing the stored value straight
+/// through left the wrist on yesterday's day counter until the next step
+/// delivery, which can be most of a day. The previous hourly `.after` policy did
+/// not rescue that: it re-ran the provider, but the provider recomputed nothing,
+/// so an hourly wake spent refresh budget to render the identical stale entry.
 public struct TankComplicationProvider: TimelineProvider {
 
     public init() {}
@@ -43,11 +40,7 @@ public struct TankComplicationProvider: TimelineProvider {
     /// The stored snapshot re-projected onto `date`, as one timeline entry.
     ///
     /// The tank and the lifetime counters are fixed across the timeline, so they
-    /// ride through; only the two day-scoped readings are recomputed. Today's
-    /// count resets to 0 once `date` rolls past the day the phone generated the
-    /// snapshot - the watch cannot recount it, because the lifetime hydration
-    /// log lives on the phone and never crosses the device boundary, so 0 is the
-    /// honest answer for a day the phone has not reported on yet.
+    /// ride through; only the day counter is recomputed.
     ///
     /// One consequence worth knowing: `make` stamps `generatedAt` with the date
     /// it is given, so a re-projected snapshot's `generatedAt` is the *entry's*
@@ -66,12 +59,9 @@ public struct TankComplicationProvider: TimelineProvider {
         at date: Date,
         calendar: Calendar = .current
     ) -> TankComplicationEntry {
-        let sameDay = calendar.isDate(date, inSameDayAs: stored.generatedAt)
         let snapshot = WatchTankSnapshot.make(
             tank: stored.tank,
             currentLifetimeSteps: stored.currentLifetimeSteps,
-            tankWaterLogCount: stored.tankWaterLogCount,
-            todayWaterCount: sameDay ? stored.todayWaterCount : 0,
             creaturesRaised: stored.creaturesRaised,
             daysActive: stored.daysActive,
             now: date,
@@ -111,8 +101,8 @@ public struct TankComplicationProvider: TimelineProvider {
     ) {
         let now = Date()
         let nextMidnight = Self.nextLocalMidnight(after: now)
-        // Entry now + one at the next local midnight so "Day N" and today's
-        // count advance on the roll-over even with no intervening delivery.
+        // Entry now + one at the next local midnight so "Day N" advances on
+        // the roll-over even with no intervening delivery.
         completion(
             Timeline(
                 entries: [entry(at: now), entry(at: nextMidnight)],

@@ -25,7 +25,7 @@ public enum WatchLaunch {
     /// empty "start a tank on iPhone" state. Passing `-uitest-screenshot-watch` in the PixfinWatch
     /// scheme's Run arguments writes a curated active-tank snapshot to the App Group file the app
     /// reads on launch (`WatchSnapshotStore.load()` in `WatchAppFeature.onLoad`), so the glance
-    /// renders a real tank — a mature goldfish "Goldie", water ring full, steps ~4/5, "Day 10".
+    /// renders a real tank — a sub-adult clownfish "Sunny", steps ring ~4/5, "Day 10".
     ///
     /// Set by hand in the scheme rather than appended by an `XCUIApplication` as `-key YES`, so
     /// it is typed as the single-token `-uitest-screenshot-watch`; `isEnabled` accepts that
@@ -43,19 +43,18 @@ public enum WatchLaunch {
             tankOrdinal: 15,
             companionSpecies: clownfish,
             journeyID: "tropical-reef-swim",
-            waterSegmentsPerBar: max(1, clownfish.stageCount - 1),
+            growthSegmentsPerBar: max(1, clownfish.stageCount - 1),
             stepsSegmentsPerBar: 5,
             companionName: "Sunny"
         )
-        // Water full (30 of the tank-#15 budget → terminal segment → mature) + steps ~4/5 of 60k,
-        // matching the 01_Hero framing: a fully-grown clownfish, full water ring, near-full steps
-        // ring, "Day 10". `dayNumber` is authoritative on the snapshot (the glance reads it
-        // directly), so it doesn't derive from `startedAt`.
+        // Steps ~4/5 of 60k, matching the 01_Hero framing: 48,000 steps is the third of the
+        // clownfish's four growth segments, so a sub-adult one walk from maturing, near-full steps
+        // ring, "Day 10" - the most grown a running tank's creature can be, since it matures on
+        // the step that completes the tank. `dayNumber` is authoritative on the snapshot (the
+        // glance reads it directly), so it doesn't derive from `startedAt`.
         WatchSnapshotStore.save(WatchTankSnapshot(
             tank: tank,
             currentLifetimeSteps: 48_000,
-            tankWaterLogCount: 30,
-            todayWaterCount: 3,
             dayNumber: 10,
             creaturesRaised: 32,
             daysActive: 340,

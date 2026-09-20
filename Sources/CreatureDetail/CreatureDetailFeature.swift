@@ -12,7 +12,7 @@ import SwiftUI
 /// Renders the active tank's creature at its current growth stage, lets the
 /// user rename it in place (renames write through to `currentTank` and are
 /// allowed any time before tank archival; gallery records are name-frozen),
-/// shows the per-tank effort grid (days, steps, water logs), and the full
+/// shows the per-tank effort grid (days, steps), and the full
 /// species reference reused from the Encyclopedia.
 ///
 /// **Rename commits through `@Shared(.currentTank)`**, not via a delegate
@@ -42,10 +42,10 @@ public struct CreatureDetailFeature {
         /// at presentation time. Drives the hero sprite so the sheet shows
         /// the same stage the scene is showing — derived from
         /// `CreatureSimulationFeature.State.stageIndex`, which is the
-        /// canonical projection of `waterSegment → stage`. Computing it
-        /// here from the raw water-log count alone would be wrong because
-        /// the stage cadence depends on `tankOrdinal`'s water budget, not
-        /// raw log count.
+        /// canonical projection of the steps walked onto a stage, floored by
+        /// the stage the tank has reached. Recomputing it here from the step
+        /// count alone would miss that floor and could show a younger
+        /// creature than the one swimming behind the sheet.
         public let stageIndex: Int
 
         /// In-progress edit of `tank.companionName`. The TextField binds to
@@ -62,46 +62,23 @@ public struct CreatureDetailFeature {
         /// (`currentLifetimeSteps - tank.tankStartStepsSnapshot`).
         @Shared public var lifetimeSteps: Int
 
-        /// Lifetime hydration log — the single source of truth for water logs.
-        /// The per-tank water stat derives from the entries logged at or after
-        /// this tank's `startedAt`, mirroring how `lifetimeSteps` drives the
-        /// steps stat.
-        @Shared public var hydrationLog: [HydrationEntry]
-
         public init(
             tank: Tank,
             stageIndex: Int = 0,
             sharedTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
-            lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
-            hydrationLog: Shared<[HydrationEntry]> = Shared(wrappedValue: [], .hydrationLog)
+            lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps)
         ) {
             self.tank = tank
             self.stageIndex = stageIndex
             self.draftName = tank.companionName
             self._sharedTank = sharedTank
             self._lifetimeSteps = lifetimeSteps
-            self._hydrationLog = hydrationLog
         }
 
         /// Per-tank step delta, clamped to ≥ 0 — defensive against a stale
         /// snapshot whose snapshot exceeds the live counter (e.g., a HealthKit
         /// reset).
         public var stepsSoFar: Int { max(0, lifetimeSteps - tank.tankStartStepsSnapshot) }
-
-        /// Per-tank water-log count — entries in the lifetime hydration log
-        /// logged at or after this tank's `startedAt`.
-        ///
-        /// Uncapped on purpose, and deliberately not the credited count the
-        /// water bar renders. This is a stats readout beside "Days" and
-        /// "Steps" - a report of what the user did on this tank, the same
-        /// number the archived gallery record freezes - where the bar is a
-        /// progression surface. Don't "fix" the divergence by reaching for the
-        /// daily cap here; that would under-report the habit and would drag a
-        /// dependency on the progression rules into a leaf that has no other
-        /// use for them.
-        public var waterLogsSoFar: Int {
-            hydrationLog.filter { $0.loggedAt >= tank.startedAt }.count
-        }
 
         /// Calendar-days elapsed since the tank started, given `now`. Counts
         /// calendar transitions rather than 24-hour buckets, so a tank
@@ -226,7 +203,6 @@ public struct CreatureDetailView: View {
                     stageIndex: store.stageIndex,
                     draftName: $store.draftName,
                     stepsSoFar: store.stepsSoFar,
-                    waterLogsSoFar: store.waterLogsSoFar,
                     // `store.daysOnTank(now:)` would route through the
                     // `@ObservableState` macro's dynamic-member-lookup,
                     // which only resolves *properties* — methods with
@@ -273,7 +249,6 @@ struct CreatureDetailContent: View {
     let stageIndex: Int
     @Binding var draftName: String
     let stepsSoFar: Int
-    let waterLogsSoFar: Int
     /// Precomputed calendar-day count from `State.daysOnTank(now:)`. Passed
     /// in (rather than recomputed via `Date()` inside the View) so snapshot
     /// tests can pin it deterministically.
@@ -301,9 +276,9 @@ struct CreatureDetailContent: View {
     /// difference: that hero carries the creature's given name over the art,
     /// because there it is frozen and uneditable. Here it has to be a field.
     ///
-    /// The sprite is the **active** stage (whatever the water bar has the
-    /// creature at right now), not the mature stage — this is the live tank, not
-    /// an archived memory.
+    /// The sprite is the **active** stage (whatever the tank has the creature
+    /// at right now), not the mature stage — this is the live tank, not an
+    /// archived memory.
     private var hero: some View {
         ZStack {
             ThemeBackdrop(tank.companionSpecies.theme)
@@ -386,12 +361,12 @@ struct CreatureDetailContent: View {
     }
 
     /// The growth stage the creature is currently at. Reads the parent-pushed
-    /// `stageIndex` (the canonical projection of `waterSegment → stage` from
-    /// `CreatureSimulationFeature`) and looks up the matching `GrowthStage`,
-    /// clamping defensively against an out-of-range value from stale state.
+    /// `stageIndex` (the canonical stage from `CreatureSimulationFeature`)
+    /// and looks up the matching `GrowthStage`, clamping defensively against
+    /// an out-of-range value from stale state.
     private var currentStage: GrowthStage? {
         guard !tank.companionSpecies.growthStages.isEmpty else { return nil }
-        return tank.companionSpecies.growthStage(forWaterSegment: stageIndex)
+        return tank.companionSpecies.growthStage(at: stageIndex)
     }
 
     /// Inline rename affordance — the active-tank rename window. A plain
@@ -465,10 +440,6 @@ struct CreatureDetailContent: View {
             StatCell(
                 value: String(stepsSoFar),
                 labelKey: "CreatureDetail.Stats.Steps"
-            )
-            StatCell(
-                value: String(waterLogsSoFar),
-                labelKey: "CreatureDetail.Stats.WaterLogs"
             )
         }
     }

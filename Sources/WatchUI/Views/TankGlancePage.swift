@@ -6,45 +6,33 @@ import SharedUI
 import SwiftUI
 
 /// Read-only glance at the active tank — the creature at its current stage, the
-/// water + steps progress rings (derived from the snapshot via the same
+/// steps progress ring (derived from the snapshot via the same
 /// `ProgressionBudgets` rules the phone uses, so the two surfaces can't drift),
 /// and a "Day N · stage" caption.
+///
+/// The whole watch app, now that the log-water page beside it has gone.
 struct TankGlancePage: View {
 
     let store: StoreOf<WatchAppFeature>
 
     var body: some View {
         if let tank = store.snapshot.tank {
-            glance(
-                tank: tank,
-                lifetimeSteps: store.snapshot.currentLifetimeSteps,
-                waterLogCount: store.snapshot.tankWaterLogCount,
-                dayNumber: store.snapshot.dayNumber
-            )
+            glance(tank: tank, snapshot: store.snapshot)
         } else {
             emptyState
         }
     }
 
-    private func glance(tank: Tank, lifetimeSteps: Int, waterLogCount: Int, dayNumber: Int) -> some View {
+    private func glance(tank: Tank, snapshot: WatchTankSnapshot) -> some View {
         let species = tank.companionSpecies
-        let waterSegment = ProgressionBudgets.waterSegment(
-            logCount: waterLogCount,
-            tankOrdinal: tank.tankOrdinal,
-            segmentsPerBar: tank.waterSegmentsPerBar
-        )
-        let stage = species.growthStage(
-            forWaterSegment: tank.displayedStageIndex(forWaterSegment: waterSegment)
-        )
-        // Rings fill continuously rather than in whole-segment jumps, so a
-        // single log or a short walk still moves them. The segment value above
-        // remains the milestone (it picks the growth stage).
-        let waterFraction = ProgressionBudgets.waterFraction(
-            logCount: waterLogCount,
-            tankOrdinal: tank.tankOrdinal
-        )
+        // The stage the phone draws: steps walked on the growth segments,
+        // floored by the stage the tank has reached.
+        let stage = species.growthStage(at: snapshot.stageIndex)
+        // The ring fills continuously rather than in whole-segment jumps, so a
+        // short walk still moves it. The segment crossings remain the
+        // milestones (they pick the growth stage).
         let stepsFraction = ProgressionBudgets.stepsFraction(
-            stepDelta: lifetimeSteps - tank.tankStartStepsSnapshot,
+            stepDelta: snapshot.tankStepDelta,
             tankOrdinal: tank.tankOrdinal
         )
 
@@ -63,12 +51,9 @@ struct TankGlancePage: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
 
-            HStack(spacing: 16) {
-                ring(value: waterFraction, icon: "drop.fill", tint: .cyan)
-                ring(value: stepsFraction, icon: "figure.walk", tint: .green)
-            }
+            ring(value: stepsFraction, icon: "figure.walk", tint: .green)
 
-            caption(stage: stage, dayNumber: dayNumber)
+            caption(stage: stage, dayNumber: snapshot.dayNumber)
         }
         .padding(.horizontal, 8)
     }

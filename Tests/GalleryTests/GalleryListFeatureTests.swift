@@ -17,7 +17,6 @@ struct GalleryListFeatureTests {
 
     private static let stubStats = GalleryStats(
         lifetimeSteps: 250_000,
-        lifetimeWaterLogs: 100,
         daysActiveCount: 25
     )
 
@@ -812,7 +811,6 @@ struct GalleryListFeatureTests {
             completedAt: Date(timeIntervalSince1970: TimeInterval(index + 1) * 86_400),
             daysToComplete: 5,
             totalSteps: 40_000,
-            totalWaterLogs: 15,
             seed: 0
         )
     }
@@ -829,13 +827,12 @@ struct GalleryListFeatureTests {
             species: record.species,
             theme: record.theme,
             journeyID: record.journeyID,
-            waterSegmentsPerBar: record.waterSegmentsPerBar,
+            growthSegmentsPerBar: record.growthSegmentsPerBar,
             stepsSegmentsPerBar: record.stepsSegmentsPerBar,
             startedAt: record.startedAt,
             completedAt: record.completedAt,
             daysToComplete: record.daysToComplete,
             totalSteps: record.totalSteps,
-            totalWaterLogs: record.totalWaterLogs,
             decorPlacements: record.decorPlacements,
             seed: record.seed,
             dailyEffort: record.dailyEffort,

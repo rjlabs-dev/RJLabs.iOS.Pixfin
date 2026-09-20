@@ -9,8 +9,8 @@ import SharedUI
 /// ```swift
 /// await store.receive(\.errorAlert.show) {
 ///     $0.errorAlert.alert = expectedErrorAlert(
-///         title: WaterLogFeature.errorTitle,
-///         message: WaterLogFeature.loadFailedMessage
+///         title: WaterRemindersFeature.errorTitle,
+///         message: WaterRemindersFeature.scheduleFailedMessage
 ///     )
 /// }
 /// ```

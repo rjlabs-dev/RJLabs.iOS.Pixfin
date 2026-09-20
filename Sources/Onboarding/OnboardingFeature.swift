@@ -300,14 +300,12 @@ public struct OnboardingFeature {
                 return .run { [healthKitService] send in
                     await send(.healthAuthResponse(Result {
                         // Present/refresh the system sheet (may throw), then report
-                        // "connected" from whether STEPS are actually readable —
-                        // the core-mechanic permission. Water-write is an
-                        // independent toggle and is NOT the connection signal: a
-                        // user can grant Steps, deny Water, and Health is still
-                        // usable. This mirrors how HealthSyncFeature arms the step
-                        // observer and how SettingsFeature resolves the Health row —
-                        // each permission resolved separately, never water as a
-                        // proxy for steps.
+                        // "connected" from whether steps are actually readable - the
+                        // one thing Pixfin asks Health for. The request's own return
+                        // value is not that answer: Apple reports a sheet that was
+                        // shown, not what was allowed in it. This mirrors how
+                        // HealthSyncFeature arms the step observer and how
+                        // SettingsFeature resolves the Health row.
                         _ = try await healthKitService.requestAuthorization()
                         return await healthKitService.hasReadableSteps()
                     }))

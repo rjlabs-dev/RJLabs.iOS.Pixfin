@@ -8,7 +8,7 @@ import SharedUI
 import Sharing
 import Testing
 
-@testable import WaterLog
+@testable import WaterReminders
 
 @MainActor
 struct WaterRemindersFeatureTests {
@@ -82,7 +82,7 @@ struct WaterRemindersFeatureTests {
     /// The ORDER is asserted as much as the payload. PostHog stamps `$screen_name` from the
     /// most recent screen onto everything after it, so an impression emitted ahead of its
     /// own screen is filed under whichever screen the user came from - which here is
-    /// `water_log`, the sheet this one opens over.
+    /// `tank`, the screen whose Reminders pill opens this sheet.
     @Test("onLoad reports the schedule the user arrived with, after the screen")
     func onLoadReportsArrivalSchedule() async {
         let recorder = RecordingAnalyticsProvider()
@@ -247,7 +247,7 @@ struct WaterRemindersFeatureTests {
 
         await store.send(.addReminderTapped) {
             $0.$reminders.withLock {
-                $0 = [HydrationReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
+                $0 = [WaterReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
             }
         }
         await store.receive(\.scheduleSucceeded)
@@ -292,7 +292,7 @@ struct WaterRemindersFeatureTests {
 
         await store.send(.timeChanged(id: Fixtures.id1, hour: 14, minute: 30)) {
             $0.$reminders.withLock {
-                $0 = [HydrationReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
+                $0 = [WaterReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
             }
         }
         await store.receive(\.scheduleSucceeded)
@@ -331,7 +331,7 @@ struct WaterRemindersFeatureTests {
         await store.send(.toggleTapped(id: Fixtures.id1)) {
             $0.$reminders.withLock {
                 $0 = [
-                    HydrationReminder(id: Fixtures.id1, hour: 9, minute: 0, isEnabled: false),
+                    WaterReminder(id: Fixtures.id1, hour: 9, minute: 0, isEnabled: false),
                     Fixtures.reminder2,
                     Fixtures.reminder3,
                 ]
@@ -405,7 +405,7 @@ struct WaterRemindersFeatureTests {
                 $0 = [
                     Fixtures.reminder1,
                     Fixtures.reminder2,
-                    HydrationReminder(id: Fixtures.id3, hour: 21, minute: 0, isEnabled: true),
+                    WaterReminder(id: Fixtures.id3, hour: 21, minute: 0, isEnabled: true),
                 ]
             }
         }
@@ -498,7 +498,7 @@ struct WaterRemindersFeatureTests {
 
         await store.send(.addReminderTapped) {
             $0.$reminders.withLock {
-                $0 = [HydrationReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
+                $0 = [WaterReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
             }
         }
         await store.receive(\.scheduleFailed)
@@ -555,17 +555,17 @@ private enum Fixtures {
         from: DateComponents(year: 2026, month: 6, day: 15, hour: 14, minute: 30)
     )!
 
-    static let reminder1 = HydrationReminder(
+    static let reminder1 = WaterReminder(
         id: id1, hour: 9, minute: 0, isEnabled: true
     )
-    static let reminder2 = HydrationReminder(
+    static let reminder2 = WaterReminder(
         id: id2, hour: 18, minute: 0, isEnabled: true
     )
     /// Switched OFF, so a schedule built from all three has a `reminder_count` and an
     /// `enabled_count` that differ. The toggle test needs that: with one enabled reminder
     /// the two properties read the same number and could both be wired to one source
     /// without any assertion noticing.
-    static let reminder3 = HydrationReminder(
+    static let reminder3 = WaterReminder(
         id: id3, hour: 21, minute: 0, isEnabled: false
     )
 }
@@ -576,7 +576,7 @@ extension WaterRemindersFeatureTests {
     /// isolated reminders list and TCA's expected-state diff matches the
     /// `reminders:` argument.
     fileprivate func makeState(
-        reminders: [HydrationReminder] = [],
+        reminders: [WaterReminder] = [],
         isAuthorized: Bool = false,
         isRequestingAuth: Bool = false
     ) -> WaterRemindersFeature.State {
@@ -616,7 +616,7 @@ private struct StubNotificationsService: NotificationsService {
     func isAuthorized() async -> Bool { isAuthorized_ }
 
     func scheduleReminders(
-        _ reminders: [HydrationReminder],
+        _ reminders: [WaterReminder],
         title: String,
         body: String
     ) async throws {
@@ -639,7 +639,7 @@ private actor CapturingNotificationsService: NotificationsService {
     func isAuthorized() async -> Bool { true }
 
     func scheduleReminders(
-        _ reminders: [HydrationReminder],
+        _ reminders: [WaterReminder],
         title: String,
         body: String
     ) async throws {

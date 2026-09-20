@@ -32,7 +32,7 @@ struct SettingsFeatureTests {
             // onLoad must NOT read the subscription service — the entitlement
             // row reads the @Shared slice the service maintains elsewhere.
             $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.healthKitService = StubHealthKitService(authorized: false)
+            $0.healthKitService = StubHealthKitService()
             $0.notificationsService = StubNotificationsService(authorized: false)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -63,7 +63,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.healthKitService = StubHealthKitService(authorized: true, lifetimeSteps: 10_000)
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 10_000)
             $0.notificationsService = StubNotificationsService(authorized: true)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -71,7 +71,6 @@ struct SettingsFeatureTests {
         await store.send(.onLoad)
         await store.receive(\.statusResolved) {
             $0.stepsAccessible = true
-            $0.waterWriteAuthorized = true
             $0.notificationsAuthorized = true
         }
 
@@ -88,16 +87,18 @@ struct SettingsFeatureTests {
         ])
     }
 
-    @Test("onLoad → steps readable, water-write off: Steps allowed, Water not allowed (resolved independently)")
-    func onLoadStepsReadableWaterWriteOff() async {
+    /// Steps are the only thing Pixfin asks Health for, so readable steps are the whole
+    /// "Connected" answer - there is no second Health permission left to hold the row back.
+    /// The notifications row resolves on its own and stays off.
+    @Test("onLoad → steps readable, notifications off: the Health row connects on steps alone")
+    func onLoadStepsReadableNotificationsOff() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: SettingsFeature.State()) {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
-            // Steps readable (granted + has data) but water-write denied — the
-            // two permissions resolve independently.
-            $0.healthKitService = StubHealthKitService(authorized: false, lifetimeSteps: 5_000)
+            // Steps readable (granted + has data), notifications denied.
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 5_000)
             $0.notificationsService = StubNotificationsService(authorized: false)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -118,18 +119,18 @@ struct SettingsFeatureTests {
         ])
     }
 
-    /// The rows send the user out of the app - Health for the Steps / Water toggles,
-    /// iOS Settings for notifications - and `.onLoad` fired long before that trip, so
-    /// without this they come back to the pre-trip answer.
-    @Test("refreshStatus re-reads all three permission rows on return; tracks nothing")
-    func refreshStatusReReadsAllThreeRows() async {
+    /// The rows send the user out of the app - Health for the Steps toggle, iOS Settings
+    /// for notifications - and `.onLoad` fired long before that trip, so without this they
+    /// come back to the pre-trip answer.
+    @Test("refreshStatus re-reads both permission rows on return; tracks nothing")
+    func refreshStatusReReadsBothRows() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: SettingsFeature.State()) {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
-            // Everything granted during the trip; the three rows start pessimistic.
-            $0.healthKitService = StubHealthKitService(authorized: true, lifetimeSteps: 5_000)
+            // Both granted during the trip; the rows start unknown and off.
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 5_000)
             $0.notificationsService = StubNotificationsService(authorized: true)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -137,7 +138,6 @@ struct SettingsFeatureTests {
         await store.send(.refreshStatus)
         await store.receive(\.statusResolved) {
             $0.stepsAccessible = true
-            $0.waterWriteAuthorized = true
             $0.notificationsAuthorized = true
         }
 
@@ -150,10 +150,10 @@ struct SettingsFeatureTests {
     // MARK: - Locked device
 
     /// A read that could not open Health's store says nothing about the permission, so the
-    /// Steps line keeps the answer it already had - here, the one HealthSync pushed in -
-    /// rather than turning a locked device into "Not connected". The other two rows are status
-    /// reads, so they still update.
-    @Test("refreshStatus on a locked device keeps the Steps answer it had and updates the other rows")
+    /// Health row keeps the answer it already had - here, the one HealthSync pushed in -
+    /// rather than turning a locked device into "Not connected". The notifications row is a
+    /// status read, so it still updates.
+    @Test("refreshStatus on a locked device keeps the Health answer it had and updates the notifications row")
     func refreshStatusWithHealthLockedKeepsStepsAnswer() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = SettingsFeature.State()
@@ -162,7 +162,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.healthKitService = StubHealthKitService(authorized: true, lifetimeSteps: 5_000, healthLocked: true)
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 5_000, healthLocked: true)
             $0.notificationsService = StubNotificationsService(authorized: true)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -170,7 +170,6 @@ struct SettingsFeatureTests {
         await store.send(.refreshStatus)
         await store.receive(\.statusResolved) {
             // No `stepsAccessible` change: the exhaustive store fails if it moved.
-            $0.waterWriteAuthorized = true
             $0.notificationsAuthorized = true
         }
 
@@ -180,22 +179,22 @@ struct SettingsFeatureTests {
 
     /// A row that has never had an answer stays without one, which the view draws as
     /// "Checking…" - not the "Not connected" a `false` would draw.
-    @Test("onLoad on a locked device with no known answer leaves Steps unknown")
+    @Test("onLoad on a locked device with no known answer leaves the Health row unknown")
     func onLoadWithHealthLockedLeavesStepsUnknown() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: SettingsFeature.State()) {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.healthKitService = StubHealthKitService(authorized: true, lifetimeSteps: 5_000, healthLocked: true)
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 5_000, healthLocked: true)
             $0.notificationsService = StubNotificationsService(authorized: false)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.onLoad)
-        await store.receive(\.statusResolved) {
-            $0.waterWriteAuthorized = true
-        }
+        // No state change at all: notifications were already off, and the steps answer stays
+        // unknown. The exhaustive store fails if either moved.
+        await store.receive(\.statusResolved)
 
         await store.finish()
         #expect(store.state.stepsAccessible == nil)
@@ -206,6 +205,53 @@ struct SettingsFeatureTests {
                 properties: [.isPremium: .bool(false)]
             )),
         ])
+    }
+
+    // MARK: - Health row states
+
+    /// The Apple Health row has three states - Connected, Not connected and Checking… - and
+    /// they are `stepsAccessible` true, false and nil, with the guidance footnote only under
+    /// false. Every answer from every prior state: a real answer replaces whatever the row
+    /// showed, while a locked store's `.unknown` leaves it exactly as it was, so "Checking…"
+    /// lasts only until something actually answers and never overwrites a real answer.
+    @Test(
+        "statusResolved sets the Health row from the steps answer alone; a locked store leaves it as it was",
+        arguments: [nil, true, false] as [Bool?], [StepsReadAccess.readable, .notReadable, .unknown]
+    )
+    func statusResolvedDrivesTheHealthRow(prior: Bool?, answer: StepsReadAccess) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = SettingsFeature.State()
+        initial.stepsAccessible = prior
+        let store = TestStore(initialState: initial) {
+            SettingsFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        let expected: Bool?
+        switch answer {
+        case .readable:    expected = true
+        case .notReadable: expected = false
+        case .unknown:     expected = prior
+        }
+
+        // A trailing closure only where state changes: TestStore fails a closure that changes
+        // nothing. Notifications arrive as the off they already were, so only the Health row
+        // can move.
+        if expected == prior {
+            await store.send(.statusResolved(stepsAccess: answer, notifications: false))
+        } else {
+            await store.send(.statusResolved(stepsAccess: answer, notifications: false)) {
+                $0.stepsAccessible = expected
+            }
+        }
+
+        await store.finish()
+        // A status read is not a screen: nothing is tracked.
+        #expect(await recorder.commands == [])
     }
 
     /// `granted` is the funnel's denominator split, and a tap made while the row read
@@ -338,7 +384,7 @@ struct SettingsFeatureTests {
             SettingsFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
-            $0.healthKitService = StubHealthKitService(authorized: true)
+            $0.healthKitService = StubHealthKitService()
             $0.notificationsService = StubNotificationsService(authorized: true)
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
@@ -1604,19 +1650,21 @@ private struct ThrowingRestoreSubscriptionService: SubscriptionService {
 
 private struct StubHealthKitService: HealthKitService {
 
-    var authorized: Bool
+    /// What the steps probe reads: any steps prove access, none reads as no access.
     var lifetimeSteps: Int = 0
     /// Every steps read fails the way it does on a locked device, where Health's store can't
-    /// be opened. Water-write is a status read, so it still answers.
+    /// be opened.
     var healthLocked = false
 
-    func requestAuthorization() async throws -> Bool { authorized }
-    func isWaterWriteAuthorized() async -> Bool { authorized }
+    func requestAuthorization() async throws -> Bool {
+        Issue.record("HealthKitService.requestAuthorization should not be called in Settings tests")
+        return false
+    }
+    // `stepsReadAccess()` (the protocol's default) reads this.
     func cumulativeSteps(since startDate: Date) async throws -> Int {
         if healthLocked { throw HKError(.errorDatabaseInaccessible) }
         return lifetimeSteps
     }
-    func writeWater(on date: Date) async throws {}
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
@@ -1628,7 +1676,7 @@ private struct StubNotificationsService: NotificationsService {
 
     func requestAuthorization() async throws -> Bool { authorized }
     func isAuthorized() async -> Bool { authorized }
-    func scheduleReminders(_ reminders: [HydrationReminder], title: String, body: String) async throws {}
+    func scheduleReminders(_ reminders: [WaterReminder], title: String, body: String) async throws {}
     func cancelAllReminders() async {}
     func scheduleMilestone(title: String, body: String, after delay: TimeInterval) async throws {}
 }

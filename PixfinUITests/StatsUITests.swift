@@ -99,11 +99,10 @@ final class StatsUITests: PixfinUITestCase {
         AccessibilityID.Stats.monthlyUnlock,
         AccessibilityID.Stats.calendarUnlock,
         AccessibilityID.Stats.personalBestsUnlock,
-        AccessibilityID.Stats.stepsWaterUnlock,
         AccessibilityID.Stats.tankRecordsUnlock,
     ]
 
-    /// Seeds an active tank, taps the "days active" pill, and asserts the Stats sheet appeared.
+    /// Seeds an active tank, taps the Stats pill, and asserts the Stats sheet appeared.
     /// Returns the Stats root element so callers can assert its dismissal. Pass
     /// `freeTierSubscription` to wire the in-process purchase mock (for the refresh-after-purchase
     /// flow).

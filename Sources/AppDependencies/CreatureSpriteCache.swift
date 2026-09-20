@@ -126,7 +126,7 @@ public enum CreatureSpriteCache {
 /// The phone's record of which sprite it has already sent to the watch.
 ///
 /// A snapshot is pushed on every change to any synced `@Shared` slice, which is
-/// often - every water log, every step delivery. A sprite is 0.3 MB to 2 MB, so
+/// often - every step delivery, every rename. A sprite is 0.3 MB to 2 MB, so
 /// attaching one to each push would be an absurd amount of radio for a picture
 /// that only changes on a stage advance. This records the last key actually
 /// transferred so `WatchSyncFeature` can send one only when the creature's
@@ -146,7 +146,7 @@ public enum CreatureSpriteOutbox {
     /// awaits the encode and the queueing, and only then records the key.
     /// `WatchSyncFeature.distribute` returns one effect per shared-state change and
     /// several run at once around launch - the launch push, the reachability re-push, a
-    /// CloudKit restore and the hydration reconcile all land within a moment of each
+    /// CloudKit restore and the launch reconcile all land within a moment of each
     /// other - so every one of them read `nil` and every one queued the same sprite. A
     /// device log showed one creature's first stage transferred three times, its next
     /// once, and the one after twice, tracking how many distributions happened to

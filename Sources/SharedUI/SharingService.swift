@@ -30,8 +30,7 @@ public enum ShareContent: Equatable, Sendable {
     /// creatures to draw plus the true lifetime `total` — those differ when the
     /// roster overflows the card's grid, and the headline states the total.
     case creatureRoster(creatures: [RosterShareCreature], total: Int)
-    /// The rolling-7-day steps + water summary, shared from the weekly stats
-    /// sheet.
+    /// The rolling-7-day steps summary, shared from the weekly stats sheet.
     case statsSummary(StatsShareData)
 }
 
@@ -78,11 +77,11 @@ public enum ShareCardFormat: String, CaseIterable, Sendable {
 }
 
 /// Everything the in-progress progress card draws, packed by `TankFeature`
-/// from the same values it already renders the Home tab's bars with — so the
-/// card and the home screen can't disagree. Budgets and segment counts arrive
-/// pre-resolved (the caller reads them from the progression rules and the
-/// tank's snapshotted per-tank segment counts); the card only divides and
-/// formats, and never re-derives progression math of its own.
+/// from the same values it already renders the Home tab's bar with — so the
+/// card and the home screen can't disagree. The budget and segment count
+/// arrive pre-resolved (the caller reads them from the progression rules and
+/// the tank's snapshotted segment count); the card only divides and formats,
+/// and never re-derives progression math of its own.
 public struct TankProgressShareData: Equatable, Sendable {
 
     public let creatureName: String
@@ -100,19 +99,16 @@ public struct TankProgressShareData: Equatable, Sendable {
     /// 1-based tank day — the card's headline number.
     public let dayNumber: Int
 
-    public let waterLogCount: Int
-    public let waterBudget: Int
-    public let waterSegmentsPerBar: Int
-
     public let stepDelta: Int
     public let stepBudget: Int
-    public let stepsSegmentsPerBar: Int
+    /// The segments the bar is drawn with - the tank's growth segments, one per
+    /// stage transition, exactly as the Home tab's bar draws them.
+    public let segmentsPerBar: Int
 
     /// Today's contribution — the "you did this today" line above the
-    /// tank-cumulative totals. `todaySteps` is `nil` when Health steps aren't
-    /// readable (denied access reads as no data), and the card then shows the
-    /// water half alone rather than a misleading zero.
-    public let todayWaterLogs: Int
+    /// tank-cumulative total. `nil` when Health steps aren't readable (denied
+    /// access reads as no data), and the card then leaves the line out rather
+    /// than printing a misleading zero.
     public let todaySteps: Int?
 
     /// The tank's colour morph, or `nil` for canonical art. Threaded through
@@ -126,13 +122,9 @@ public struct TankProgressShareData: Equatable, Sendable {
         theme: SpeciesTheme,
         stageIndex: Int,
         dayNumber: Int,
-        waterLogCount: Int,
-        waterBudget: Int,
-        waterSegmentsPerBar: Int,
         stepDelta: Int,
         stepBudget: Int,
-        stepsSegmentsPerBar: Int,
-        todayWaterLogs: Int,
+        segmentsPerBar: Int,
         todaySteps: Int?,
         scene: JourneyScene? = nil,
         variantID: String? = nil
@@ -143,13 +135,9 @@ public struct TankProgressShareData: Equatable, Sendable {
         self.scene = scene
         self.stageIndex = stageIndex
         self.dayNumber = dayNumber
-        self.waterLogCount = waterLogCount
-        self.waterBudget = waterBudget
-        self.waterSegmentsPerBar = waterSegmentsPerBar
         self.stepDelta = stepDelta
         self.stepBudget = stepBudget
-        self.stepsSegmentsPerBar = stepsSegmentsPerBar
-        self.todayWaterLogs = todayWaterLogs
+        self.segmentsPerBar = segmentsPerBar
         self.todaySteps = todaySteps
         self.variantID = variantID
     }
@@ -170,14 +158,13 @@ public struct ShareStatRecord: Equatable, Sendable, Identifiable {
     }
 }
 
-/// Data for the stats share card — the rolling-7-day step and water-log series
+/// Data for the stats share card — the rolling-7-day step series
 /// plus the window bounds, and an optional all-time records section. The Stats
 /// feature packs this from its `State`; the card formats the date range and
 /// totals itself. `records` is empty for free users (weekly-only card) and
 /// carries the subscriber's brag lines otherwise.
 public struct StatsShareData: Equatable, Sendable {
     public let steps: [DayCount]
-    public let water: [DayCount]
     public let windowStart: Date
     /// Exclusive end — start-of-day after the last day in the window.
     public let windowEnd: Date
@@ -186,13 +173,11 @@ public struct StatsShareData: Equatable, Sendable {
 
     public init(
         steps: [DayCount],
-        water: [DayCount],
         windowStart: Date,
         windowEnd: Date,
         records: [ShareStatRecord] = []
     ) {
         self.steps = steps
-        self.water = water
         self.windowStart = windowStart
         self.windowEnd = windowEnd
         self.records = records

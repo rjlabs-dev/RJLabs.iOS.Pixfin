@@ -2,35 +2,27 @@ import Models
 import SharedUI
 import SwiftUI
 
-/// Which metric the activity calendar is showing.
-public enum CalendarMetric: Hashable, Sendable {
-    case steps
-    case water
-}
-
-/// The premium activity-calendar card body: a Steps/Water toggle + month nav,
-/// then a month heatmap grid (each past/today day shaded by its value, future
-/// days blank) and a Less→More legend.
+/// The premium activity-calendar card body: month nav, then a month heatmap of
+/// daily steps (each past/today day shaded by its value, future days blank) and
+/// a Less→More legend.
 ///
-/// Pure view — a binding + values + nav closures in, no store. The parent
+/// Pure view — values + nav closures in, no store. The parent
 /// (`StatsFeature`'s `calendarCard`) wraps it in the shared `statCardSurface()`.
 /// "Future" is data-driven (a day with no `DayCount` hasn't happened in the
 /// window yet) and `today` is passed in, so snapshots are deterministic.
 struct ActivityCalendarView: View {
 
-    @Binding var metric: CalendarMetric
     /// First day of the displayed month.
     let monthStart: Date
     /// Today, for the ring — only rings a cell when today falls in this month.
     let today: DayKey
-    /// The active metric's per-day values for the month (one `DayCount` per day
-    /// that has happened; missing days render as future/blank).
+    /// Per-day steps for the month (one `DayCount` per day that has happened;
+    /// missing days render as future/blank).
     let days: [DayCount]
     let onPreviousMonth: () -> Void
     let onNextMonth: () -> Void
-    /// When true and the Steps metric is selected, the heatmap is replaced by
-    /// the Connect-Apple-Health prompt — the toggle stays so Water (always
-    /// readable from the local log) is still reachable.
+    /// When true the heatmap is replaced by the Connect-Apple-Health prompt:
+    /// with steps unreadable there is nothing on this card to draw.
     var stepsDenied: Bool = false
     var onConnectHealth: () -> Void = {}
 
@@ -40,8 +32,7 @@ struct ActivityCalendarView: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            if metric == .steps && stepsDenied {
-                metricPicker
+            if stepsDenied {
                 ConnectAppleHealthPrompt(onConnect: onConnectHealth)
             } else {
                 controls
@@ -62,39 +53,26 @@ struct ActivityCalendarView: View {
 
     // MARK: Controls
 
-    private var metricPicker: some View {
-        Picker("", selection: $metric) {
-            Text("Stats.Steps.Title", bundle: .module).tag(CalendarMetric.steps)
-            Text("Stats.Water.Title", bundle: .module).tag(CalendarMetric.water)
-        }
-        .pickerStyle(.segmented)
-        .accessibilityIdentifier(AccessibilityID.Stats.calendarMetricToggle)
-    }
-
     private var controls: some View {
-        VStack(spacing: 12) {
-            metricPicker
-
-            HStack {
-                Button(action: onPreviousMonth) {
-                    Image(systemName: "chevron.left")
-                }
-                .accessibilityLabel(Text("Stats.Calendar.PreviousMonth", bundle: .module))
-                .accessibilityIdentifier(AccessibilityID.Stats.calendarPreviousMonth)
-
-                Spacer()
-                Text(monthStart, format: .dateTime.month(.wide).year())
-                    .font(.subheadline.weight(.medium))
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-
-                Button(action: onNextMonth) {
-                    Image(systemName: "chevron.right")
-                }
-                .disabled(!canGoToNextMonth)
-                .accessibilityLabel(Text("Stats.Calendar.NextMonth", bundle: .module))
-                .accessibilityIdentifier(AccessibilityID.Stats.calendarNextMonth)
+        HStack {
+            Button(action: onPreviousMonth) {
+                Image(systemName: "chevron.left")
             }
+            .accessibilityLabel(Text("Stats.Calendar.PreviousMonth", bundle: .module))
+            .accessibilityIdentifier(AccessibilityID.Stats.calendarPreviousMonth)
+
+            Spacer()
+            Text(monthStart, format: .dateTime.month(.wide).year())
+                .font(.subheadline.weight(.medium))
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+
+            Button(action: onNextMonth) {
+                Image(systemName: "chevron.right")
+            }
+            .disabled(!canGoToNextMonth)
+            .accessibilityLabel(Text("Stats.Calendar.NextMonth", bundle: .module))
+            .accessibilityIdentifier(AccessibilityID.Stats.calendarNextMonth)
         }
     }
 
@@ -241,21 +219,13 @@ struct ActivityCalendarView: View {
 
     // MARK: Value → appearance
 
-    /// 1…4 intensity tier. Fixed thresholds per metric so a given shade means
-    /// the same activity level across months (steps in thousands; water in logs).
+    /// 1…4 intensity tier. Fixed thresholds so a given shade means the same
+    /// number of steps in every month.
     private func tier(_ value: Int) -> Int {
-        switch metric {
-        case .steps:
-            if value < 7_000 { return 1 }
-            if value < 11_000 { return 2 }
-            if value < 15_000 { return 3 }
-            return 4
-        case .water:
-            if value <= 1 { return 1 }
-            if value <= 3 { return 2 }
-            if value <= 5 { return 3 }
-            return 4
-        }
+        if value < 7_000 { return 1 }
+        if value < 11_000 { return 2 }
+        if value < 15_000 { return 3 }
+        return 4
     }
 
     private static func opacity(_ tier: Int) -> Double {
@@ -309,8 +279,7 @@ struct ActivityCalendarView: View {
         return colorScheme == .dark ? Color.black.opacity(0.85) : .primary
     }
 
-    /// Compact for steps ("8.2K"), plain for water ("5"); both via the locale's
-    /// compact-number notation.
+    /// Compact ("8.2K"), via the locale's compact-number notation.
     private func label(_ value: Int) -> String {
         value.formatted(.number.notation(.compactName))
     }
@@ -328,9 +297,7 @@ struct ActivityCalendarView: View {
             parts.append(String(localized: "Stats.Calendar.Today", bundle: .module))
         }
         if let value {
-            let metricName = metric == .steps
-                ? String(localized: "Stats.Steps.Title", bundle: .module)
-                : String(localized: "Stats.Water.Title", bundle: .module)
+            let metricName = String(localized: "Stats.Steps.Title", bundle: .module)
             parts.append("\(metricName) \(value.formatted())")
         }
         return Text(verbatim: parts.joined(separator: ", "))

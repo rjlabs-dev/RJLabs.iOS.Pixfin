@@ -13,7 +13,8 @@ import SharedUI
 import Sharing
 import Stats
 import Testing
-import WaterLog
+// For the water-reminders sheet the Reminders pill opens.
+import WaterReminders
 
 @testable import Tank
 
@@ -622,7 +623,6 @@ struct TankFeatureTests {
                 purchasedMorphs: ["shubunkin": 42]
             ),
             lifetimeTanksStarted: 2,
-            hydrationRepository: MockHydrationRepository(),
             notificationsService: PassthroughNotificationsService(),
             continuousClock: clock
         )
@@ -681,18 +681,12 @@ struct TankFeatureTests {
                 companionSpecies: Self.goldfish,
                 journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift,
                 // Snapshotted from the species's stage count − 1 (5 goldfish
-                // stages → 4 water segments, one per stage transition) and
+                // stages → 4 growth segments, one per stage transition) and
                 // the journey's segment count (5 for the v1 default
                 // freshwater drift). Locks the per-tank bar density even if
                 // the bundled catalog rebalances either count later.
-                waterSegmentsPerBar: 4,
+                growthSegmentsPerBar: 4,
                 stepsSegmentsPerBar: 5,
-                // Snapshotted at creation for the same reason the two segment
-                // counts are, and one sharper one: the credited water count is
-                // derived from the lifetime log, so a cap read live would
-                // recompute over water already banked and could walk an
-                // in-flight creature backwards.
-                dailyWaterLogCap: ProgressionBudgets.defaultDailyWaterLogCap,
                 companionName: "Goldie",
                 decorPlacements: [],
                 completedAt: nil
@@ -819,7 +813,6 @@ struct TankFeatureTests {
     func premiumPillVisibility(entitlement: Entitlement, completed: Bool, expected: Bool) {
         let state = Self.state(
             tank: Self.activeTank(completedAt: completed ? Self.fixedNow : nil),
-            hydrationLog: [],
             entitlement: entitlement
         )
         #expect(state.showsPremiumPill == expected)
@@ -835,7 +828,7 @@ struct TankFeatureTests {
         arguments: [(Entitlement.notSubscribed, true), (.lifetime, false)] as [(Entitlement, Bool)]
     )
     func premiumPillOnEmptyState(entitlement: Entitlement, expected: Bool) {
-        let state = Self.state(tank: nil, hydrationLog: [], entitlement: entitlement)
+        let state = Self.state(tank: nil, entitlement: entitlement)
         #expect(state.showsPremiumPill == expected)
     }
 
@@ -965,7 +958,6 @@ struct TankFeatureTests {
             currentTank: Self.activeTank(ordinal: ordinal),
             lifetimeTanksStarted: ordinal,
             daysActive: Set((0..<3).map { DayKey(Self.fixedNow.addingTimeInterval(Double(-86400 * $0))) }),
-            hydrationRepository: MockHydrationRepository(),
             reviewPromptService: UnimplementedReviewPromptService(),
             hapticsService: SpyHapticsService(),
             continuousClock: clock,
@@ -992,7 +984,6 @@ struct TankFeatureTests {
             .theme: .string(SpeciesTheme.freshwater.analyticsName),
             .speciesId: .string("goldfish"),
             .journeyId: .string(""),
-            .waterLogCount: .int(0),
             .daysToComplete: .int(2),
         ]))))
     }
@@ -1007,7 +998,6 @@ struct TankFeatureTests {
         let store = Self.makeStore(
             currentTank: Self.activeTank(ordinal: ordinal),
             lifetimeTanksStarted: ordinal,
-            hydrationRepository: MockHydrationRepository(),
             hapticsService: SpyHapticsService(),
             continuousClock: clock
         ) {
@@ -1029,7 +1019,6 @@ struct TankFeatureTests {
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            hydrationRepository: MockHydrationRepository(),
             hapticsService: SpyHapticsService(),
             continuousClock: clock
         ) { $0.reduceMotion = true }
@@ -1073,15 +1062,23 @@ struct TankFeatureTests {
 
     @Test("onLoad names the creature, its stage and its scene, so tank-tab engagement splits by all three")
     func onLoadTracksViewWithCreatureContext() async {
-        let active = Self.activeTank(journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift)
-        // 6 logs against tank #1's 15-log budget over the 5-segment default bar
-        // is segment 2 - deliberately NOT the segment a fresh tank sits at, so a
-        // stage wired to a constant instead of to the water bar fails here.
-        let log = Shared<[HydrationEntry]>(value: Self.waterEntries(6, after: active.startedAt))
+        // 24,000 steps against tank #1's 40,000 budget lights 2 of the growth
+        // bar's 4 segments, so both `creature_stage_index` and `steps_segment`
+        // report 2 - they read the same bar now that the drawn stage has no
+        // floor under it, and the pair is carried because neither half reads
+        // alone across species.
+        //
+        // The fixture keeps them honest about WHICH bar, though. The journey
+        // paces its scenery over 5 segments rather than 4, so the same walk is
+        // segment 3 there - a `steps_segment` of 3 would mean this event had
+        // read the journey's bar instead of the growth bar it names.
+        let active = Self.activeTank(
+            journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift
+        )
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: active,
-            hydrationLog: log,
+            lifetimeSteps: 24_000,
             recorder: recorder
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -1105,20 +1102,22 @@ struct TankFeatureTests {
                     .creatureStageIndex: .int(2),
                     .soundEnabled:       .bool(false),
                     .isPremium:          .bool(false),
-                    .waterSegment:       .int(2),
-                    .stepsSegment:       .int(0),
+                    .stepsSegment:       .int(2),
                 ]
             )),
         ])
     }
 
-    /// Nothing anywhere else reports steps progress: `progression_steps_bar_filled`
-    /// fires only at a full bar and `tank_archived_to_gallery` only on completion,
-    /// so a tank whose owner has access but isn't walking - unfinishable, because
-    /// completion is AND-gated - emitted no signal at all.
+    /// Nothing anywhere else reports steps progress: `tank_archived_to_gallery`
+    /// fires only on completion, so a tank whose owner has access but isn't
+    /// walking - and so can never finish - emitted no signal at all.
+    ///
+    /// The segments counted are the ones the bar draws - the goldfish's 4 growth
+    /// segments, not the journey's 5 scenery beats. The two full-bar rows are
+    /// what separate them: off the journey both would report 5.
     @Test(
         "onLoad reports how far the steps bar has filled, as a segment index",
-        arguments: [(0, 0), (8_000, 1), (20_000, 2), (40_000, 5), (61_000, 5)]
+        arguments: [(0, 0), (10_000, 1), (20_000, 2), (40_000, 4), (61_000, 4)]
     )
     func onLoadTracksStepsSegment(lifetimeSteps: Int, expected: Int) async {
         let recorder = RecordingAnalyticsProvider()
@@ -1137,7 +1136,7 @@ struct TankFeatureTests {
             return
         }
         // A segment index, never the delta: 61,000 steps against a 40,000 budget
-        // reports 5, the same as 40,000 does. The overshoot is exactly the part
+        // reports 4, the same as 40,000 does. The overshoot is exactly the part
         // that would be a HealthKit-derived measurement of the user rather than
         // a fact about which segments the bar is drawing.
         #expect(event.properties[.stepsSegment] == .int(expected))
@@ -1160,47 +1159,11 @@ struct TankFeatureTests {
             Issue.record("expected a tracked view event")
             return
         }
-        // Completion is AND-gated, so a completed tank's steps bar is full by
-        // construction. Emitting the 5 would put it in the same column as a tank
-        // stuck at 5 waiting on water, which is the opposite state.
+        // A completed tank's steps bar is full by construction. Emitting the 4
+        // would put it in the same column as a tank still walking toward one,
+        // which is the opposite state.
         #expect(event.properties[.stepsSegment] == nil)
-        // Same rule, same reason: a completed tank's water bar is terminal too.
-        #expect(event.properties[.waterSegment] == nil)
         #expect(event.properties[.creatureStageIndex] != nil)
-    }
-
-    /// The reason `water_segment` is carried at all rather than read off
-    /// `creature_stage_index`. The two were the same number until the creature's stage became
-    /// monotonic, and a deletion is where they part: the bar follows the log down and the
-    /// creature holds.
-    ///
-    /// Asserted as a pair with different values, because equal ones would pass whichever of
-    /// the two the payload was actually reading. A device log on 2026-09-05 is the case this
-    /// pins: eight deletions took the water bar to zero and `tank_viewed` still reported stage
-    /// index 1, which without this reads as four credited logs.
-    @Test("after a deletion the reported water bar and creature stage differ")
-    func waterSegmentAndStageDivergeAfterADeletion() async {
-        var tank = Self.activeTank()
-        tank.raiseStageFloor(to: 2)
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: tank,
-            // One log left of the six that got the creature to stage 2, so the bar is back at
-            // segment 0 while the floor holds the creature where the user last saw it.
-            hydrationLog: Shared(value: Self.waterEntries(1, after: tank.startedAt)),
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.onLoad)
-        await store.finish()
-
-        guard let event = await Self.tankViewedEvent(recorder) else {
-            Issue.record("expected a tracked view event")
-            return
-        }
-        #expect(event.properties[.waterSegment] == .int(0))
-        #expect(event.properties[.creatureStageIndex] == .int(2))
     }
 
     @Test("onLoad reports the standing sound preference, which the toggle events can't - they count flips")
@@ -1373,7 +1336,6 @@ struct TankFeatureTests {
                     .creatureStageIndex: .int(0),
                     .soundEnabled:       .bool(false),
                     .isPremium:          .bool(false),
-                    .waterSegment:       .int(0),
                     .stepsSegment:       .int(0),
                 ]
             )),
@@ -1475,7 +1437,6 @@ struct TankFeatureTests {
         let store = Self.makeStore(
             currentTank: Self.activeTank(ordinal: 1),
             lifetimeTanksStarted: 1,
-            hydrationRepository: MockHydrationRepository(),
             continuousClock: clock,
             recorder: recorder
         ) { $0.reduceMotion = true }
@@ -1505,37 +1466,6 @@ struct TankFeatureTests {
         #expect(reports.views.isEmpty, "the reveal reports the tank when the sheet closes, so no activation may")
     }
 
-    /// The gap `counted_toward_tank` leaves. That property fires only on logs
-    /// that fall PAST the allowance, so a user who logs exactly four - the
-    /// intended case, and the one the notice is written for - emits nothing and
-    /// is invisible. This is the standing state, so it is both the reach rate
-    /// and the notice's impression count.
-    @Test(
-        "onLoad reports whether the day's water allowance is already spent",
-        arguments: [(3, false), (4, true), (11, true)]
-    )
-    func onLoadTracksWaterCapReached(loggedToday: Int, expected: Bool) async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(dailyWaterLogCap: 4),
-            hydrationLog: Shared(
-                value: Self.waterEntries(loggedToday, after: Self.fixedNow.addingTimeInterval(-3600))
-            ),
-            now: Self.fixedNow,
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.onLoad)
-        await store.finish()
-
-        guard let event = await Self.tankViewedEvent(recorder) else {
-            Issue.record("expected a tracked view event")
-            return
-        }
-        #expect(event.properties[.waterCapReached] == .bool(expected))
-    }
-
     /// The `tank_viewed` beat, found by id rather than by position: `onLoad`
     /// dispatches effects that can emit further events behind it.
     private static func tankViewedEvent(
@@ -1563,1125 +1493,20 @@ struct TankFeatureTests {
         return (commands.filter { $0 == .screen(.tank) }.count, views)
     }
 
-    /// `true` and "the notice is on screen" are meant to be the same statement,
-    /// so the property doubles as the impression count. Asserted against the
-    /// view-layer predicate rather than restated, since a drift between the two
-    /// would silently turn the impression number into something else.
-    @Test("the reported state and the notice's visibility are one statement")
-    func capReachedMatchesNoticeVisibility() {
-        for loggedToday in [0, 3, 4, 9] {
-            let state = Self.state(
-                tank: Self.activeTank(dailyWaterLogCap: 4),
-                hydrationLog: Self.waterEntries(
-                    loggedToday,
-                    after: Self.fixedNow.addingTimeInterval(-3600)
-                )
-            )
-            #expect(
-                (state.dailyWaterCapReached(now: Self.fixedNow) == true)
-                == state.showsDailyWaterCapNotice(now: Self.fixedNow)
-            )
-        }
-    }
-
-    /// Absent, not `false`, wherever there is no allowance - otherwise opens
-    /// that never had a cap land in the denominator of a rate they were never
-    /// part of, and pre-cap tanks drag it down for as long as they run.
-    @Test("no allowance means the property is absent, not false")
-    func capReachedAbsentWithoutAnAllowance() async {
-        let cases: [(String, Tank?)] = [
-            ("no tank", nil),
-            ("pre-cap tank", Self.activeTank()),
-            ("completed tank", Self.activeTank(dailyWaterLogCap: 4, completedAt: Self.fixedNow)),
-        ]
-        for (label, tank) in cases {
-            let recorder = RecordingAnalyticsProvider()
-            let store = Self.makeStore(
-                currentTank: tank,
-                hydrationLog: Shared(
-                    value: Self.waterEntries(9, after: Self.fixedNow.addingTimeInterval(-3600))
-                ),
-                now: Self.fixedNow,
-                recorder: recorder
-            )
-            store.exhaustivity = .off(showSkippedAssertions: false)
-
-            await store.send(.onLoad)
-            await store.finish()
-
-            guard let event = await Self.tankViewedEvent(recorder) else {
-                Issue.record("expected a tracked view event for \(label)")
-                return
-            }
-            #expect(event.properties[.waterCapReached] == nil, "\(label) should carry no cap state")
-        }
-    }
-
-    // MARK: - Quick add water
-
-    @Test("quickAddWaterTapped on completed tank is a no-op")
-    func quickAddOnCompletedTankNoOp() async {
-        let completed = Self.activeTank(completedAt: Self.fixedNow)
-        let store = Self.makeStore(currentTank: completed)
-        // pushSimulationInputs mutates `state.simulation` from defaults to
-        // populated on the first action — covered in CreatureSimulationFeatureTests.
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        // No effect (no .receive), no Tank-owned state mutation expected.
-    }
-
-    @Test("quickAddWaterTapped logs via repository, dispatches progression, and emits delegate")
-    func quickAddDispatchesEverywhere() async {
-        let active = Self.activeTank()
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "BB000000-0000-0000-0000-000000000001")!,
-            loggedAt: Self.fixedNow
-        )
-
-        let store = Self.makeStore(
-            currentTank: active,
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry))
-        )
-        // The action travels through Tank → Progression's `Scope`, and the
-        // inner reducer mutates Progression-scoped fields (lastWaterSegment,
-        // lastCreatureStage) plus the shared tank backing in addition to the
-        // top-level mutations Tank itself applies. Asserting every nested
-        // mutation in TestStore's exhaustive diff is brittle for composed
-        // reducers — same pragmatic concession the Gallery / Settings test
-        // suites make. The action *order* and the dispatched delegates are
-        // still verified below, which is the contract that matters.
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.receive(\.waterLogResult.success)
-        await store.receive(\.progression.waterLogged)
-        await store.receive(\.delegate.waterLogged)
-    }
-
-    // MARK: - Water log cooldown
-
-    /// A log made `age` seconds before `fixedNow`, for seeding the cooldown.
-    private static func recentEntry(age: TimeInterval) -> HydrationEntry {
-        HydrationEntry(
-            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000001")!,
-            loggedAt: fixedNow.addingTimeInterval(-age)
-        )
-    }
-
-    @Test("a tap inside the ten-second cooldown records nothing")
-    func quickAddInsideCooldownIsNoOp() async {
-        let log = Shared<[HydrationEntry]>(value: [Self.recentEntry(age: 2)])
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            hydrationLog: log,
-            now: Self.fixedNow,
-            // Unimplemented: reaching the repository at all is the failure this
-            // test is looking for.
-            hydrationRepository: UnimplementedHydrationRepository()
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.finish()
-
-        // No effect ran, so nothing was persisted and no praise was raised —
-        // a refused tap pays out in no currency at all.
-        #expect(log.wrappedValue.count == 1)
-        #expect(store.state.waterPraise == nil)
-        // And it does not open or extend a window of its own: the ring belongs
-        // to the log that landed, so a refused tap cannot keep resetting it.
-        #expect(store.state.waterCooldownEndsAt == nil)
-    }
-
-    @Test(
-        "a refused tap emits water_log_throttled with its tank and source, and no water_logged",
-        arguments: [WaterLogSource.tankFab, .watch]
-    )
-    func quickAddInsideCooldownTracksThrottled(_ source: WaterLogSource) async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            hydrationLog: Shared(value: [Self.recentEntry(age: 2)]),
-            now: Self.fixedNow,
-            hydrationRepository: UnimplementedHydrationRepository(),
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(source))
-        await store.finish()
-
-        #expect(await recorder.commands == [.track(.init(
-            id: .waterLogThrottled,
-            properties: [
-                .source:      .string(source.rawValue),
-                .tankId:      .string(Self.tankID.uuidString),
-                .tankOrdinal: .int(1),
-                .speciesId:   .string("goldfish"),
-                .dayNumber:   .int(2),
-                // The seeded log only — this tap persisted nothing.
-                .todayCount:  .int(1),
-            ]
-        ))])
-    }
-
-    @Test("a tap once the cooldown has elapsed logs normally")
-    func quickAddAfterCooldownLogs() async {
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000002")!,
-            loggedAt: Self.fixedNow
-        )
-        let log = Shared<[HydrationEntry]>(value: [Self.recentEntry(age: 10)])
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            hydrationLog: log,
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log)
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.receive(\.waterLogResult.success)
-        await store.finish()
-
-        #expect(log.wrappedValue.count == 2)
-    }
-
-    /// The cooldown is a rule about the person, not the tank, so a tap on a
-    /// tankless or completed home screen must still fall out as a plain no-op
-    /// rather than reporting itself as throttled.
-    @Test("a tap on a completed tank is a no-op and emits nothing, not even a throttle")
-    func quickAddOnCompletedTankTracksNothing() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(completedAt: Self.fixedNow),
-            hydrationLog: Shared(value: [Self.recentEntry(age: 2)]),
-            now: Self.fixedNow,
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.finish()
-
-        #expect(await recorder.commands == [])
-    }
-
-    // MARK: - Water log haptic
-
-    @Test("a FAB log fires the confirmation tap once")
-    func fabLogFiresTheConfirmationTap() async {
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "DD000000-0000-0000-0000-000000000001")!,
-            loggedAt: Self.fixedNow
-        )
-        let spy = SpyHapticsService()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry)),
-            hapticsService: spy
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.receive(\.waterLogResult.success)
-        await store.finish()
-
-        #expect(await spy.waterLoggedCount == 1)
-        // The tank is nowhere near both bars full, so the payoff buzz must not
-        // have fired - the two are different events at different intensities.
-        #expect(await spy.celebrateCount == 0)
-    }
-
-    /// The sheet is the FAB's other door onto the same event, and it reaches the
-    /// haptic through a different action - so covering only the FAB would let
-    /// the sheet lose its tap silently.
-    @Test("a sheet log fires the confirmation tap too")
-    func sheetLogFiresTheConfirmationTap() async {
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "DD000000-0000-0000-0000-000000000002")!,
-            loggedAt: Self.fixedNow
-        )
-        let spy = SpyHapticsService()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            hydrationLog: Shared(value: [entry]),
-            now: Self.fixedNow,
-            hapticsService: spy
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        // Through the real presentation path, so the delegate lands on a mounted
-        // sheet rather than tripping TCA's nil-child runtime warning.
-        await store.send(.viewWaterLogsTapped)
-        await store.send(.waterLog(.presented(.delegate(.logged(entry)))))
-        await store.finish()
-
-        #expect(await spy.waterLoggedCount == 1)
-    }
-
-    /// The no-payout rule. A tap inside the ten-second window records nothing,
-    /// and a haptic is a payout like any other - it is what would keep a burst
-    /// tapper's thumb moving after the count has stopped.
-    @Test("a tap refused by the cooldown fires no haptic")
-    func throttledTapFiresNoHaptic() async {
-        let spy = SpyHapticsService()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            hydrationLog: Shared(value: [Self.recentEntry(age: 2)]),
-            now: Self.fixedNow,
-            hapticsService: spy
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.finish()
-
-        #expect(await spy.waterLoggedCount == 0)
-    }
-
-    /// A wrist log routes through the phone's own `quickAddWaterTapped`, so the
-    /// source is the only thing standing between it and a phone buzzing in a
-    /// pocket for a tap made on another device.
-    @Test("a watch log does not buzz the phone")
-    func watchLogDoesNotBuzzThePhone() async {
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "DD000000-0000-0000-0000-000000000003")!,
-            loggedAt: Self.fixedNow
-        )
-        let spy = SpyHapticsService()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry)),
-            hapticsService: spy
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.watch))
-        await store.receive(\.waterLogResult.success)
-        await store.finish()
-
-        #expect(await spy.waterLoggedCount == 0)
-    }
-
-    /// The one cue that reports a state change the user did not just cause, so
-    /// unlike every other haptic in the app it has a visibility gate: the ring
-    /// it closes lives on the tank screen, and a buzz owed to a button nobody
-    /// is looking at is just a buzz.
-    @Test("the cooldown closing buzzes while the tank screen is up")
-    func cooldownFinishedBuzzesWhenSceneVisible() async {
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "DD000000-0000-0000-0000-000000000004")!,
-            loggedAt: Self.fixedNow
-        )
-        let spy = SpyHapticsService()
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry)),
-            hapticsService: spy,
-            continuousClock: clock
-        ) { $0.isSceneVisible = true }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.receive(\.waterLogResult.success)
-
-        // Nine seconds in the button is still inert, so nothing is owed yet.
-        await clock.advance(by: .seconds(9))
-        #expect(await spy.cooldownFinishedCount == 0)
-
-        await clock.advance(by: .seconds(1))
-        await store.receive(\.waterCooldownFinished)
-        await store.finish()
-
-        #expect(await spy.cooldownFinishedCount == 1)
-        // The log's own tap is a separate cue and fired at its own moment.
-        #expect(await spy.waterLoggedCount == 1)
-    }
-
-    /// The gate, from the other side. A tank whose scene is off screen - the
-    /// Gallery tab is up, or the app is in a pocket ten seconds after a wrist
-    /// log - still clears its window, and must do it silently.
-    @Test("the cooldown closing off screen clears the window without buzzing")
-    func cooldownFinishedIsSilentWhenSceneHidden() async {
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "DD000000-0000-0000-0000-000000000005")!,
-            loggedAt: Self.fixedNow
-        )
-        let spy = SpyHapticsService()
-        let clock = TestClock()
-        // `isSceneVisible` is false out of `State.init` - the view turns it on
-        // in `onAppear` - so this is the default rather than a contrivance.
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry)),
-            hapticsService: spy,
-            continuousClock: clock
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.receive(\.waterLogResult.success)
-        await clock.advance(by: .seconds(WaterLogCooldown.interval))
-        await store.receive(\.waterCooldownFinished)
-        await store.finish()
-
-        // The state change still happened - only the announcement is withheld.
-        #expect(store.state.waterCooldownEndsAt == nil)
-        #expect(store.state.waterPraise == nil)
-        #expect(await spy.cooldownFinishedCount == 0)
-    }
-
-    // MARK: - Water praise
-
-    @Test("a counted log opens the cooldown window and raises the praise; the clock closes both")
-    func waterCooldownAndPraiseClearTogether() async {
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000003")!,
-            loggedAt: Self.fixedNow
-        )
-        let log = Shared<[HydrationEntry]>(value: [])
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            hydrationLog: log,
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
-            continuousClock: clock
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.receive(\.waterLogResult.success)
-        #expect(store.state.waterPraise == 1)
-        // The button's ring reads off this, so it has to be a real end date
-        // rather than a bool - the ring is a countdown, not an indicator.
-        #expect(store.state.waterCooldownEndsAt
-            == Self.fixedNow.addingTimeInterval(WaterLogCooldown.interval))
-
-        await clock.advance(by: .seconds(WaterLogCooldown.interval))
-        await store.receive(\.waterCooldownFinished)
-        #expect(store.state.waterPraise == nil)
-        #expect(store.state.waterCooldownEndsAt == nil)
-    }
-
-    /// A sheet log opens the same window and raises the same congratulation as a
-    /// FAB log. Both branches call `beginWaterCooldown`, and only the FAB one was
-    /// covered - so the sheet path could have lost it silently.
-    @Test("a log made in the sheet opens the window and raises the praise too")
-    func sheetLogOpensTheWindow() async {
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000007")!,
-            loggedAt: Self.fixedNow
-        )
-        let log = Shared<[HydrationEntry]>(value: [entry])
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            hydrationLog: log,
-            now: Self.fixedNow,
-            continuousClock: clock
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        // Present through the real path so the delegate lands on a mounted
-        // sheet rather than tripping TCA's nil-child runtime warning.
-        await store.send(.viewWaterLogsTapped)
-        await store.send(.waterLog(.presented(.delegate(.logged(entry)))))
-        #expect(store.state.waterPraise == 1)
-        #expect(store.state.waterCooldownEndsAt
-            == Self.fixedNow.addingTimeInterval(WaterLogCooldown.interval))
-
-        await clock.advance(by: .seconds(WaterLogCooldown.interval))
-        await store.receive(\.waterCooldownFinished)
-        #expect(store.state.waterCooldownEndsAt == nil)
-    }
-
-    /// A sheet log closes quick-add for its ten seconds too, from the FAB and from
-    /// the wrist.
-    ///
-    /// The sheet stamps its entry with the moment it opened, so after a sheet that
-    /// sat open for a minute the newest entry reads a minute old, and a guard that
-    /// read entry timestamps alone let the next tap straight through. The throttle
-    /// event is asserted as well because it mirrors the guard: a mirror left on
-    /// the old rule would drop exactly these taps from `water_log_throttled`.
-    @Test(
-        "a tap inside a sheet log's window is refused, though the sheet stamped its entry earlier",
-        arguments: [WaterLogSource.tankFab, .watch]
-    )
-    func quickAddInsideSheetLogWindowIsRefused(_ source: WaterLogSource) async {
-        let recorder = RecordingAnalyticsProvider()
-        let sheetOpened = Self.fixedNow.addingTimeInterval(-60)
-        let sheetEntry = HydrationEntry(
-            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000008")!,
-            loggedAt: sheetOpened
-        )
-        // The sheet persists its entry before it reports the log, so it is already here.
-        let log = Shared<[HydrationEntry]>(value: [sheetEntry])
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            hydrationLog: log,
-            now: sheetOpened,
-            // Unimplemented: reaching the repository at all is the failure this
-            // test is looking for.
-            hydrationRepository: UnimplementedHydrationRepository(),
-            continuousClock: clock,
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.viewWaterLogsTapped)
-        store.dependencies.date.now = Self.fixedNow
-        await store.send(.waterLog(.presented(.delegate(.logged(sheetEntry)))))
-        await store.send(.waterLog(.presented(.delegate(.dismissed))))
-
-        await clock.advance(by: .seconds(7))
-        store.dependencies.date.now = Self.fixedNow.addingTimeInterval(7)
-        await store.send(.quickAddWaterTapped(source))
-
-        #expect(log.wrappedValue.count == 1)
-        // A refused tap opens no window of its own, so the ring is still the sheet log's.
-        #expect(store.state.waterCooldownEndsAt
-            == Self.fixedNow.addingTimeInterval(WaterLogCooldown.interval))
-
-        // Let the sheet log's window close, so nothing is left in flight.
-        await clock.advance(by: .seconds(3))
-        await store.receive(\.waterCooldownFinished)
-        await store.finish()
-
-        let throttled = await recorder.commands.filter { command in
-            if case let .track(event) = command { return event.id == .waterLogThrottled }
-            return false
-        }
-        #expect(throttled == [.track(.init(
-            id: .waterLogThrottled,
-            properties: [
-                .source:      .string(source.rawValue),
-                .tankId:      .string(Self.tankID.uuidString),
-                .tankOrdinal: .int(1),
-                .speciesId:   .string("goldfish"),
-                .dayNumber:   .int(2),
-                // The sheet's entry only - this tap persisted nothing.
-                .todayCount:  .int(1),
-            ]
-        ))])
-    }
-
-    /// A wrist log while the sheet is open closes the sheet's button for that log's
-    /// window.
-    ///
-    /// The sheet's guard knows the logs it made and the ones it loaded, and nothing
-    /// else, so until the tank passed the wrist log in, a sheet tap straight after
-    /// it logged again inside that log's window.
-    @Test("a wrist log while the sheet is open refuses the sheet's next tap")
-    func watchLogWhileSheetOpenRefusesTheSheetTap() async {
-        let watchEntry = HydrationEntry(
-            id: UUID(uuidString: "CC000000-0000-0000-0000-00000000000A")!,
-            loggedAt: Self.fixedNow
-        )
-        let log = Shared<[HydrationEntry]>(value: [])
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            hydrationLog: log,
-            now: Self.fixedNow,
-            // Returns the wrist's entry for any add, so a sheet tap that got through
-            // would persist a second copy of it.
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(watchEntry), log: log),
-            continuousClock: clock
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.viewWaterLogsTapped)
-        await store.send(.quickAddWaterTapped(.watch))
-        await store.receive(\.waterLogResult.success)
-        await store.receive(\.waterLog.presented.loggedElsewhere, Self.fixedNow)
-
-        store.dependencies.date.now = Self.fixedNow.addingTimeInterval(3)
-        await store.send(.waterLog(.presented(.logTapped)))
-
-        // Let both windows close, so nothing is left in flight.
-        await clock.advance(by: .seconds(WaterLogCooldown.interval))
-        await store.finish()
-
-        #expect(log.wrappedValue == [watchEntry])
-    }
-
-    /// A sheet reopened straight after a log in the sheet closes its button for that
-    /// log's window.
-    ///
-    /// A reopened sheet seeds its guard from today's entries, and a sheet entry
-    /// carries the moment its own sheet opened - so it read the log it had just made
-    /// as long past and let the next tap through. The tank now hands it the last
-    /// log it accepted.
-    @Test("a sheet reopened inside its last log's window refuses its next tap")
-    func sheetReopenedInsideItsLogWindowRefusesTheTap() async {
-        let sheetOpened = Self.fixedNow.addingTimeInterval(-60)
-        let sheetEntry = HydrationEntry(
-            id: UUID(uuidString: "CC000000-0000-0000-0000-00000000000B")!,
-            loggedAt: sheetOpened
-        )
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            // The first sheet persisted its entry before it reported the log.
-            hydrationLog: Shared(value: [sheetEntry]),
-            now: sheetOpened,
-            // Unimplemented: a tap in the reopened sheet that reached the repository
-            // is the failure this test is looking for.
-            hydrationRepository: UnimplementedHydrationRepository(),
-            continuousClock: clock
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.viewWaterLogsTapped)
-        store.dependencies.date.now = Self.fixedNow
-        await store.send(.waterLog(.presented(.delegate(.logged(sheetEntry)))))
-        await store.send(.waterLog(.presented(.delegate(.dismissed))))
-
-        store.dependencies.date.now = Self.fixedNow.addingTimeInterval(3)
-        await store.send(.viewWaterLogsTapped)
-        await store.send(.waterLog(.presented(.logTapped)))
-
-        // Let the first sheet log's window close, so nothing is left in flight.
-        await clock.advance(by: .seconds(WaterLogCooldown.interval))
-        await store.finish()
-    }
-
-    /// `cancelInFlight` on the window's timer. The guard reads the wall clock and
-    /// the timer runs on the monotonic one, so a log can land inside a running
-    /// window when the wall clock jumps ahead - a time sync, or the user setting
-    /// the clock. When it does, the new window has to run its full ten seconds:
-    /// without `cancelInFlight` the first log's timer closes it three seconds in,
-    /// so the ring clears while the reducer's guard is still refusing.
-    ///
-    /// Two FAB taps seven seconds apart on both clocks, which is what this used to
-    /// send, never reach the timer, and neither does a sheet log followed by a FAB
-    /// tap: the guard refuses both, see `quickAddInsideSheetLogWindowIsRefused`.
-    @Test("a second log restarts the window rather than inheriting the first one's timer")
-    func secondLogRestartsTheWindow() async {
-        let first = HydrationEntry(
-            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000008")!,
-            loggedAt: Self.fixedNow
-        )
-        let later = Self.fixedNow.addingTimeInterval(WaterLogCooldown.interval)
-        let second = HydrationEntry(
-            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000009")!,
-            loggedAt: later
-        )
-        let log = Shared<[HydrationEntry]>(value: [])
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            hydrationLog: log,
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(first), log: log),
-            continuousClock: clock
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.receive(\.waterLogResult.success)
-        #expect(store.state.waterCooldownEndsAt
-            == Self.fixedNow.addingTimeInterval(WaterLogCooldown.interval))
-
-        // Seven seconds on the timer's clock, ten on the wall clock: the guard
-        // allows the second log while the first window's timer is still running.
-        await clock.advance(by: .seconds(7))
-        store.dependencies.date.now = later
-        store.dependencies.hydrationRepository =
-            StubHydrationRepository(addOutcome: .success(second), log: log)
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.receive(\.waterLogResult.success)
-        #expect(store.state.waterCooldownEndsAt
-            == later.addingTimeInterval(WaterLogCooldown.interval))
-
-        // The first log's timer would have fired here. It was cancelled, so the
-        // window is still open. Skipped first, so a `waterCooldownFinished` that
-        // did arrive would show in `store.state` instead of hiding behind the last
-        // action the store seated.
-        await clock.advance(by: .seconds(3))
-        await store.skipReceivedActions(strict: false)
-        #expect(store.state.waterCooldownEndsAt
-            == later.addingTimeInterval(WaterLogCooldown.interval))
-
-        await clock.advance(by: .seconds(7))
-        await store.receive(\.waterCooldownFinished)
-        #expect(store.state.waterCooldownEndsAt == nil)
-    }
-
-    /// The praise position is today's raw count - the same number the "Today"
-    /// pill shows - so the line agrees with what the user is looking at.
-    @Test("the praise counts the day's logs")
-    func waterPraiseCountsTodaysLogs() async {
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000004")!,
-            loggedAt: Self.fixedNow
-        )
-        // Two earlier logs today, the newest well outside the cooldown, so this
-        // tap lands as the day's third.
-        let log = Shared<[HydrationEntry]>(value: [
-            Self.recentEntry(age: 600),
-            HydrationEntry(
-                id: UUID(uuidString: "CC000000-0000-0000-0000-000000000005")!,
-                loggedAt: Self.fixedNow.addingTimeInterval(-300)
-            ),
-        ])
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(dailyWaterLogCap: 4),
-            hydrationLog: log,
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
-            continuousClock: clock
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.receive(\.waterLogResult.success)
-        #expect(store.state.waterPraise == 3)
-
-        await clock.advance(by: .seconds(WaterLogCooldown.interval))
-    }
-
-    /// Praise is raised for EVERY persisted log, including one past the daily
-    /// allowance. It was gated below the cap at first, which meant a tank that
-    /// had already met its allowance never showed a congratulation at all — and
-    /// it was the wrong rule besides: the cap is about the tank, so a log past it
-    /// grew no creature but was still a glass of water the person drank.
-    ///
-    /// The copy is what keeps it honest — past the cap the position lands on the
-    /// variant that praises the habit and claims no progress — and the praise
-    /// takes the shared slot for its ten seconds before the standing cap notice
-    /// returns.
-    @Test("a log past the daily allowance still raises praise, and takes the slot from the cap notice")
-    func waterPraiseIsRaisedPastTheCap() async {
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000006")!,
-            loggedAt: Self.fixedNow
-        )
-        let log = Shared<[HydrationEntry]>(value: (1...3).map { i in
-            HydrationEntry(
-                id: UUID(uuidString: "CC000000-0000-0000-0000-00000000001\(i)")!,
-                loggedAt: Self.fixedNow.addingTimeInterval(-TimeInterval(i) * 300)
-            )
-        })
-        // A TestClock, not the makeStore default: an `ImmediateClock` closes the
-        // window in the same breath it opens, so both fields would read back nil
-        // and the test would pass for the wrong reason.
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(dailyWaterLogCap: 4),
-            hydrationLog: log,
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
-            continuousClock: clock
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.receive(\.waterLogResult.success)
-
-        // Four logs today, so the `More` copy — which claims no tank progress.
-        #expect(store.state.waterPraise == 4)
-        // The cap notice is still the standing state underneath; the view gives
-        // the slot to the praise only while it is up.
-        #expect(store.state.showsDailyWaterCapNotice(now: Self.fixedNow))
-        // And the ring runs here too. Past the allowance is exactly when someone
-        // is hammering the button, so it is the one state the countdown is most
-        // needed in - a ring that went quiet here would go quiet when it matters
-        // most.
-        #expect(store.state.waterCooldownEndsAt
-            == Self.fixedNow.addingTimeInterval(WaterLogCooldown.interval))
-
-        // Drain the window so no effect is left in flight, and confirm the cap
-        // notice is what the slot falls back to.
-        await clock.advance(by: .seconds(WaterLogCooldown.interval))
-        await store.receive(\.waterCooldownFinished)
-        #expect(store.state.waterPraise == nil)
-        #expect(store.state.showsDailyWaterCapNotice(now: Self.fixedNow))
-    }
-
-    /// The canonical `water_logged` payload for a log made on `activeTank()` —
-    /// tank #1, a goldfish, started a day before `fixedNow` (so Day 2), with
-    /// exactly one log recorded today.
-    private static func expectedWaterLogged(source: WaterLogSource) -> AnalyticsCommand {
-        .track(.init(
-            id: .waterLogged,
-            properties: [
-                .source:      .string(source.rawValue),
-                .tankId:      .string(tankID.uuidString),
-                .tankOrdinal: .int(1),
-                .speciesId:   .string("goldfish"),
-                .dayNumber:   .int(2),
-                .todayCount:  .int(1),
-                // `activeTank()` is uncapped, so every log it takes counts.
-                .countedTowardTank: .bool(true),
-            ]
-        ))
-    }
-
-    @Test(
-        "quick-add logs the canonical water_logged with tank context, attributed to its source",
-        arguments: [WaterLogSource.tankFab, .watch]
-    )
-    func quickAddTracksCanonicalWaterLogged(_ source: WaterLogSource) async {
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "BB000000-0000-0000-0000-000000000002")!,
-            loggedAt: Self.fixedNow
-        )
-        let recorder = RecordingAnalyticsProvider()
-        // Shared with the stub so `add` writes through the way the live
-        // repository does — `today_count` reads the hydration slice, so a stub
-        // that only returns an entry without persisting it would report 0.
-        let log = Shared<[HydrationEntry]>(value: [])
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            hydrationLog: log,
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
-            recorder: recorder
-        )
-        // One log on a fresh tank #1 stays below the first water-segment
-        // threshold, so this is the only tracked event — no stage / completion
-        // analytics to crowd the assertion.
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(source))
-        await store.finish()
-
-        // Tracked on the RESULT, not the tap: a tap that fails to persist is
-        // not a log. See `quickAddFailureIsNotALoggedWater` below.
-        #expect(await recorder.commands == [Self.expectedWaterLogged(source: source)])
-    }
-
-    @Test("a sheet log emits the same canonical water_logged, tagged as the sheet")
-    func sheetLogTracksCanonicalWaterLogged() async {
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "BB000000-0000-0000-0000-000000000003")!,
-            loggedAt: Self.fixedNow
-        )
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            // The sheet's own repository call already persisted the entry by the
-            // time it delegates up, so the slice is seeded rather than written
-            // through — which is also why Tank's repository is never touched here.
-            hydrationLog: Shared(value: [entry]),
-            now: Self.fixedNow,
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        // Present through the real path so the delegate lands on a mounted sheet.
-        await store.send(.viewWaterLogsTapped)
-        await store.send(.waterLog(.presented(.delegate(.logged(entry)))))
-        await store.finish()
-
-        // Identical shape to the quick-add case — one act, one event, one
-        // payload, differing only in which surface it names.
-        #expect(await recorder.commands == [
-            // The number the Water pill was showing: one entry is seeded, and
-            // opening the sheet changes no count. It is the denominator
-            // `water_log_dismissed` is read against.
-            .track(.init(id: .tankViewLogsTapped, properties: [.todayCount: .int(1)])),
-            Self.expectedWaterLogged(source: .sheet),
-        ])
-    }
-
-    /// The ledger's other side. `water_logged` counts additions with the tank they belong
-    /// to, and before this a removal produced nothing the tank could be read from, so a
-    /// tank's credited count could not be reconstructed from the stream at all.
-    ///
-    /// The hydration slice is seeded with the SURVIVORS rather than written through, because
-    /// that is what the live path presents: the sheet's repository removes the entry before
-    /// it delegates up, so `today_count` here is already post-delete. Seeding the pre-delete
-    /// state instead would still produce a passing-looking number that is off by one.
-    ///
-    /// The three asserted numbers are deliberately all different - ordinal 1, day 2, count 3
-    /// - so none of them can be reading another's source.
-    @Test("deleting a log emits the canonical water_log_deleted with the tank it belonged to")
-    func sheetDeleteTracksCanonicalWaterLogDeleted() async {
-        let removed = UUID(uuidString: "BB000000-0000-0000-0000-000000000004")!
-        let survivors = (5...7).map { suffix in
-            HydrationEntry(
-                id: UUID(uuidString: "BB000000-0000-0000-0000-00000000000\(suffix)")!,
-                loggedAt: Self.fixedNow
-            )
-        }
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            hydrationLog: Shared(value: survivors),
-            now: Self.fixedNow,
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.viewWaterLogsTapped)
-        await store.send(.waterLog(.presented(.delegate(.deletedEntry(removed)))))
-        await store.finish()
-
-        #expect(await recorder.commands == [
-            // Matches the delete's own count here only because the slice is seeded
-            // post-delete (see the note above). On the live path the tap comes first
-            // and would report 4; nothing about that is being asserted here.
-            .track(.init(id: .tankViewLogsTapped, properties: [.todayCount: .int(3)])),
-            .track(.init(
-                id: .waterLogDeleted,
-                properties: [
-                    .tankId:      .string(Self.tankID.uuidString),
-                    .tankOrdinal: .int(1),
-                    .speciesId:   .string("goldfish"),
-                    .dayNumber:   .int(2),
-                    .todayCount:  .int(3),
-                ]
-            )),
-        ])
-    }
-
-    /// The guard, and the reason it is not theoretical: the deletion payload is built from
-    /// `currentTank`, so without it a removal made with no tank would report a creature and
-    /// a day that do not exist. Mirrors `waterLoggedCommands`, which guards the same way.
-    @Test("a deletion with no active tank reports nothing")
-    func deleteWithoutTankIsNotTracked() async {
-        let recorder = RecordingAnalyticsProvider()
-        // The sheet is seated directly rather than through `viewWaterLogsTapped`, so the
-        // presented action lands on a mounted child while `currentTank` stays nil.
-        let store = Self.makeStore(
-            now: Self.fixedNow,
-            recorder: recorder,
-            configureState: { $0.waterLog = WaterLogFeature.State(entryDate: Self.fixedNow) }
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.waterLog(.presented(.delegate(.deletedEntry(Self.tankID)))))
-        await store.finish()
-
-        #expect(await recorder.commands == [])
-    }
-
-    @Test("a quick-add that fails to persist is not counted as a water log")
-    func quickAddFailureIsNotALoggedWater() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .failure(.boom)),
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.finish()
-
-        #expect(await recorder.commands == [])
-    }
-
-    // MARK: - Daily water cap
-
-    /// The cap is invisible in the data without this property: nothing else in
-    /// the payload says how often it binds. The log still fires `water_logged`
-    /// - it persisted, it rippled, it reached HealthKit - it just reports that
-    /// it went nowhere.
-    @Test("a log past the day's cap still tracks water_logged, marked as not counted")
-    func overCapLogTracksAsNotCounted() async {
-        let capped = Self.activeTank(dailyWaterLogCap: 4)
-        // Four already logged today, so the tap under test is the fifth.
-        let log = Shared<[HydrationEntry]>(
-            value: Self.waterEntries(4, after: Self.fixedNow.addingTimeInterval(-3600))
-        )
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "BB000000-0000-0000-0000-000000000005")!,
-            loggedAt: Self.fixedNow
-        )
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: capped,
-            hydrationLog: log,
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.finish()
-
-        // Filtered rather than compared whole: the fourth log of the day
-        // crossed a segment, so a `progression_creature_advanced` rides along
-        // and is not what this test is about.
-        #expect(await Self.waterLoggedEvents(recorder) == [
-            .init(
-                id: .waterLogged,
-                properties: [
-                    .source:      .string(WaterLogSource.tankFab.rawValue),
-                    .tankId:      .string(Self.tankID.uuidString),
-                    .tankOrdinal: .int(1),
-                    .speciesId:   .string("goldfish"),
-                    .dayNumber:   .int(2),
-                    // The raw today count, which the cap never touches: the
-                    // pill reports what the user did.
-                    .todayCount:  .int(5),
-                    .countedTowardTank: .bool(false),
-                ]
-            ),
-        ])
-    }
-
-    @Test("the log that reaches the day's cap still counts")
-    func capReachingLogCounts() async {
-        let capped = Self.activeTank(dailyWaterLogCap: 4)
-        let log = Shared<[HydrationEntry]>(
-            value: Self.waterEntries(3, after: Self.fixedNow.addingTimeInterval(-3600))
-        )
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "BB000000-0000-0000-0000-000000000004")!,
-            loggedAt: Self.fixedNow
-        )
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: capped,
-            hydrationLog: log,
-            now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.finish()
-
-        #expect(await Self.waterLoggedEvents(recorder) == [
-            .init(
-                id: .waterLogged,
-                properties: [
-                    .source:      .string(WaterLogSource.tankFab.rawValue),
-                    .tankId:      .string(Self.tankID.uuidString),
-                    .tankOrdinal: .int(1),
-                    .speciesId:   .string("goldfish"),
-                    .dayNumber:   .int(2),
-                    .todayCount:  .int(4),
-                    .countedTowardTank: .bool(true),
-                ]
-            ),
-        ])
-    }
-
-    /// Every `water_logged` the recorder saw, in order. The cap tests seed a
-    /// day's worth of logs, so a segment crossing often fires alongside the
-    /// event under test - filtering keeps the assertion about the one payload
-    /// that matters instead of restating the whole progression cascade.
-    private static func waterLoggedEvents(
-        _ recorder: RecordingAnalyticsProvider
-    ) async -> [AnalyticsEvent] {
-        let commands = await recorder.commands
-        return commands.compactMap { command in
-            guard case let .track(event) = command, event.id == .waterLogged else { return nil }
-            return event
-        }
-    }
-
-    /// The bar renders the credited count while the archived record and the
-    /// analytics report the raw one. Two numbers, deliberately, and the split
-    /// is what stops the cap under-reporting a habit the app is measuring.
-    @Test("the water bar's count is capped while the reported one is not")
-    func creditedAndRawCountsDiverge() {
-        let capped = Self.activeTank(dailyWaterLogCap: 4)
-        let state = Self.state(
-            tank: capped,
-            hydrationLog: Self.waterEntries(22, after: capped.startedAt)
-        )
-
-        #expect(state.progression.computedCreditedWaterLogCount == 4)
-        #expect(state.progression.computedWaterLogCount == 22)
-    }
-
-    // MARK: - Daily water cap notice
-
-    /// Appears at the log that *reaches* the cap and stays until midnight, so
-    /// the user knows where they stand before tapping a fifth time rather than
-    /// after. Because it only ever exists once the allowance is met, it can
-    /// never read as an unmet daily target.
-    @Test(
-        "the notice appears from the fourth log of the day, not before",
-        arguments: [(0, false), (1, false), (3, false), (4, true), (9, true)]
-    )
-    func noticeAppearsAtTheCap(loggedToday: Int, expected: Bool) {
-        let state = Self.state(
-            tank: Self.activeTank(dailyWaterLogCap: 4),
-            hydrationLog: Self.waterEntries(
-                loggedToday,
-                after: Self.fixedNow.addingTimeInterval(-3600)
-            )
-        )
-
-        #expect(state.showsDailyWaterCapNotice(now: Self.fixedNow) == expected)
-    }
-
-    @Test("an uncapped tank never shows the notice, however much is logged")
-    func uncappedTankNeverShowsNotice() {
-        let state = Self.state(
-            tank: Self.activeTank(),
-            hydrationLog: Self.waterEntries(22, after: Self.fixedNow.addingTimeInterval(-3600))
-        )
-
-        #expect(state.showsDailyWaterCapNotice(now: Self.fixedNow) == false)
-    }
-
-    /// A finished tank has no logging left to explain, and no tank at all has
-    /// no creature to name in the sentence.
-    @Test("the notice is suppressed on a completed tank and with no tank at all")
-    func noticeSuppressedOffTheActiveTank() {
-        let completed = Self.state(
-            tank: Self.activeTank(dailyWaterLogCap: 4, completedAt: Self.fixedNow),
-            hydrationLog: Self.waterEntries(9, after: Self.fixedNow.addingTimeInterval(-3600))
-        )
-        #expect(completed.showsDailyWaterCapNotice(now: Self.fixedNow) == false)
-
-        let empty = Self.state(tank: nil, hydrationLog: [])
-        #expect(empty.showsDailyWaterCapNotice(now: Self.fixedNow) == false)
-    }
-
-    /// Yesterday's spent allowance does not follow the user into today - the cap
-    /// is a per-day rule, so the notice clears at midnight.
-    @Test("the notice clears once the calendar day rolls over")
-    func noticeClearsNextDay() {
-        let capped = Self.activeTank(dailyWaterLogCap: 4)
-        let state = Self.state(
-            tank: capped,
-            hydrationLog: Self.waterEntries(6, after: Self.fixedNow.addingTimeInterval(-86_400))
-        )
-
-        #expect(state.showsDailyWaterCapNotice(now: Self.fixedNow) == false)
-    }
-
-    /// The test above proves the *derivation* clears at midnight. These three are about
-    /// the clock that derivation is handed, which is a different thing and is where the
-    /// bug was: nothing told the tank the day had rolled over, so a screen held open
-    /// across midnight kept rendering yesterday's answer.
+    // MARK: - The chrome's day clock
+
+    /// The day counter is the one thing on the tank that is day-scoped, so it is the one
+    /// thing a screen held open across midnight can get wrong. Nothing told the tank the
+    /// day had rolled over, so it kept rendering yesterday's answer.
     ///
     /// **The device recording this was written from**, at 01:05 and 01:06 on the 18th:
-    /// the Water pill read 4 and the notice read "Today's water is in - keep sipping,
-    /// Electric eel grows again tomorrow" while, between the two frames, a log landed and
-    /// the water bar moved 21/30 -> 22/30. The bar was right and the two day-scoped
-    /// readings were a day stale, which is exactly the split to expect: the reducer reads
-    /// `@Dependency(\.date.now)` fresh on every action, so the log was credited against
-    /// today, while `ActiveTankContent` had read the clock once and SwiftUI never asked
-    /// it again. A water log mutates `hydrationLog`; neither `TankView.body` nor
-    /// `ActiveTankContent.body` observes that slice, so only the bar's own subtree was
-    /// invalidated and the frozen `now` it had been handed rode along unchanged. (It also
-    /// explains why the day counter still said "Day 14", and why the staleness cleared
-    /// itself on a stage advance - that writes `currentTank`, which `TankView` does
-    /// observe, so the whole subtree was rebuilt and the clock re-read.)
+    /// the day counter still said "Day 14" while, between the two frames, a step delivery
+    /// moved the bar. The bar was right and the day-scoped reading was a day stale, which
+    /// is exactly the split to expect: the reducer reads `@Dependency(\.date.now)` fresh
+    /// on every action, while `ActiveTankContent` had read the clock once and SwiftUI
+    /// never asked it again. (It also explains why the staleness cleared itself on a
+    /// stage advance - that writes `currentTank`, which `TankView` does observe, so the
+    /// whole subtree was rebuilt and the clock re-read.)
     ///
     /// So the assertion that matters is the **arrival**: a refresh has to reach this
     /// reducer when the local day rolls over, the way reduce-motion, foreground and scene
@@ -2696,8 +1521,7 @@ struct TankFeatureTests {
     func dayRollingOverRefreshesTheChromeClock() async {
         let calendar = Calendar.current
         let dayStart = calendar.startOfDay(for: Self.fixedNow)
-        // 23:30 on the tank's second day: four logs already in, so the notice is up, and
-        // half an hour of the day left to run.
+        // 23:30 on the tank's second day, with half an hour of it left to run.
         let lateEvening = dayStart.addingTimeInterval(23.5 * 3600)
         // `startOfDay` over the added day rather than +86,400, matching how the reducer
         // finds the boundary: a DST day is 23 or 25 hours as its zone says, and a zone
@@ -2707,20 +1531,15 @@ struct TankFeatureTests {
         )
         let afterMidnight = nextMidnight.addingTimeInterval(6 * 60)
 
-        // Dated 08:01-08:04 the same day - after `activeTank()`'s `startedAt`, so they
-        // all count toward the tank, and on the same calendar day as `lateEvening`.
-        let log = Self.waterEntries(4, after: dayStart.addingTimeInterval(8 * 3600))
-
         // The clock the app reads, moved by hand alongside the `TestClock`. The refresh
         // reports a boundary only when the day it wakes on differs from the day it armed
         // against, so a frozen date would (correctly) report nothing at all.
         let wallClock = LockIsolated(lateEvening)
         let clock = TestClock()
+        let tank = Self.activeTank(startedAt: dayStart)
         let store = Self.makeStore(
-            currentTank: Self.activeTank(dailyWaterLogCap: 4),
-            hydrationLog: Shared(value: log),
+            currentTank: tank,
             date: DateGenerator { wallClock.value },
-            hydrationRepository: MockHydrationRepository(),
             continuousClock: clock
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -2729,12 +1548,17 @@ struct TankFeatureTests {
         // Arming the refresh is what putting the tank in front of someone means.
         await store.send(.sceneVisibilityChanged(true))
 
-        // The day's allowance is spent, so the notice is on screen. This half is the
+        // Day 1 of the tank, half an hour before it becomes day 2. This half is the
         // derivation, and it was always correct - it is the premise, not the assertion.
-        #expect(store.state.showsDailyWaterCapNotice(now: store.state.chromeNow ?? lateEvening))
+        #expect(
+            TankDayCounter.dayNumber(
+                startedAt: tank.startedAt,
+                now: store.state.chromeNow ?? lateEvening
+            ) == 1
+        )
 
-        // Cross into the next day. Nothing about the hydration log changes - the user is
-        // asleep - which is the whole point: the only thing that moves is the clock.
+        // Cross into the next day. Nothing about the tank changes - the user is asleep -
+        // which is the whole point: the only thing that moves is the clock.
         wallClock.setValue(afterMidnight)
         await clock.advance(by: .seconds(nextMidnight.timeIntervalSince(lateEvening) + 1))
 
@@ -2742,11 +1566,10 @@ struct TankFeatureTests {
         // the day changed, and keeps drawing yesterday's notice over today's bar.
         await store.receive(\.dayChanged)
 
-        // And what the chrome now renders from says the allowance is unspent again.
+        // And what the chrome now renders from says the tank is a day older.
         let chromeNow = store.state.chromeNow
         #expect(chromeNow == afterMidnight)
-        #expect(store.state.showsDailyWaterCapNotice(now: chromeNow!) == false)
-        #expect(store.state.todayWaterLogCount(now: chromeNow!) == 0)
+        #expect(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: chromeNow!) == 2)
 
         // A second night in the same session - which is what the re-arm buys, and the
         // thing that would break silently if anyone made this a one-shot: the effect
@@ -2781,16 +1604,11 @@ struct TankFeatureTests {
     /// the same instant back proves nothing.
     @Test("chromeNow starts nil, and both refresh paths overwrite a stale one")
     func chromeNowCarriesTheReducersClockRead() async {
-        // A box per store rather than one shared between them. Nothing here writes to it,
-        // so sharing would work - but a `Shared` reference handed to two TestStores is the
-        // shape that bites, and only the value matters to this test.
-        let entries = Self.waterEntries(4, after: Self.fixedNow.addingTimeInterval(-3600))
         let stale = Self.fixedNow.addingTimeInterval(-86_400)
 
         // Path one: the boundary itself.
         let rollover = Self.makeStore(
-            currentTank: Self.activeTank(dailyWaterLogCap: 4),
-            hydrationLog: Shared(value: entries),
+            currentTank: Self.activeTank(),
             now: Self.fixedNow
         ) { $0.chromeNow = stale }
         rollover.exhaustivity = .off(showSkippedAssertions: false)
@@ -2804,8 +1622,7 @@ struct TankFeatureTests {
         // re-runs `TankView.body` and so re-reads the clock by itself, but a tab return
         // does not necessarily, and this screen must not depend on which one happened.
         let returning = Self.makeStore(
-            currentTank: Self.activeTank(dailyWaterLogCap: 4),
-            hydrationLog: Shared(value: entries),
+            currentTank: Self.activeTank(),
             now: Self.fixedNow
         ) { $0.chromeNow = stale }
         returning.exhaustivity = .off(showSkippedAssertions: false)
@@ -2825,7 +1642,7 @@ struct TankFeatureTests {
     /// nothing about clocks.
     @Test("chromeNow defaults to nil so the render site falls back to the view's own read")
     func chromeNowDefaultsToNil() {
-        #expect(Self.state(tank: Self.activeTank(), hydrationLog: []).chromeNow == nil)
+        #expect(Self.state(tank: Self.activeTank()).chromeNow == nil)
     }
 
     /// Nothing sleeps for a screen nobody is looking at. iOS suspends a backgrounded
@@ -2838,15 +1655,13 @@ struct TankFeatureTests {
     func refreshCancelledWhenTheTankLeavesTheScreen(exit: DayClockExit) async {
         let clock = TestClock()
         let store = Self.makeStore(
-            currentTank: Self.activeTank(dailyWaterLogCap: 4),
-            hydrationLog: Shared(value: Self.waterEntries(4, after: Self.fixedNow.addingTimeInterval(-3600))),
+            currentTank: Self.activeTank(),
             lifetimeTanksStarted: 2,   // not the first tank, so no review-prompt effect
             // No `date:` - the default `now: fixedNow` already installs a constant
             // generator, which is all this test wants. (It is also the only form available
             // here: `fixedNow` is main-actor-isolated by the suite's `@MainActor`, so a
             // `DateGenerator` closure cannot reference it. The rollover test above needs
             // the closure form and reads a local `LockIsolated` box instead.)
-            hydrationRepository: MockHydrationRepository(),
             notificationsService: PassthroughNotificationsService(),
             continuousClock: clock
         )
@@ -2862,8 +1677,8 @@ struct TankFeatureTests {
             await store.send(.sceneVisibilityChanged(false))
         case .completion:
             // The one exit a child causes rather than the view, which is why the gate is
-            // attached after the `ifLet`s: a water log from the sheet finishing the tank
-            // has to close it as surely as backgrounding does.
+            // attached after the `ifLet`s: a step delivery finishing the tank has to close
+            // it as surely as backgrounding does.
             await store.send(.progression(.delegate(.tankCompleted)))
             await store.send(.reduceMotionChanged(true))   // stops the celebration beat
             await clock.advance(by: .seconds(CreatureSimulationFeature.celebrationBeatInterval))
@@ -2888,69 +1703,30 @@ struct TankFeatureTests {
 
     // MARK: - Sheet presentations
 
-    @Test("viewWaterLogsTapped presents the WaterLog sheet")
-    func viewLogsPresentsSheet() async {
-        let active = Self.activeTank()
-        let store = Self.makeStore(currentTank: active)
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.viewWaterLogsTapped) {
-            $0.waterLog = .init(entryDate: Self.fixedNow)
-        }
-    }
-
-    @Test("waterLog deletedEntry delegate forwards to progression.waterLogRemoved")
-    func waterLogDeleteForwardsToProgression() async {
-        let active = Self.activeTank()
-        let removeID = UUID(uuidString: "AA000000-0000-0000-0000-000000000000")!
-        let store = Self.makeStore(currentTank: active, now: Self.fixedNow)
-        // Composed Tank → Progression scope mutates nested + shared fields;
-        // the exhaustive diff is brittle here (same concession as the
-        // quickAdd test). The behavior under test: the WaterLog sheet's
-        // `.deletedEntry` delegate is forwarded to
-        // `progression.waterLogRemoved` so the water bar / creature stage
-        // re-derive after a swipe-delete.
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.viewWaterLogsTapped) {
-            $0.waterLog = .init(entryDate: Self.fixedNow)
-        }
-        await store.send(.waterLog(.presented(.delegate(.deletedEntry(removeID)))))
-        await store.receive(\.progression.waterLogRemoved)
-    }
-
-    @Test("crossing a water segment forwards progression.creatureAdvanced into simulation.stageAdvanced; flag survives pushSimulationInputs and clears after the timer")
+    @Test("crossing a growth segment forwards progression.creatureAdvanced into simulation.stageAdvanced; flag survives pushSimulationInputs and clears after the timer")
     func creatureAdvancedForwardsToSimulationStageTransition() async {
-        // activeTank uses the Tank.init default 5-segment water bar; on
-        // tank #1's 15-log budget the first segment threshold is the 3rd
-        // log, so 2 pre-existing logs + this quick-add (= 3) crosses one
-        // segment and ProgressionFeature emits `creatureAdvanced`.
+        // The goldfish's 5 stages give a 4-segment growth bar, so on tank #1's
+        // 40,000-step budget the first threshold is 10,000 steps. Seeded just
+        // under it, the delivery below crosses one segment and
+        // ProgressionFeature emits `creatureAdvanced`.
         let active = Self.activeTank()
-        let entry = HydrationEntry(
-            id: UUID(uuidString: "CC000000-0000-0000-0000-000000000001")!,
-            loggedAt: Self.fixedNow
-        )
-        // 2 pre-existing logs in the shared lifetime log; the stub's add appends
-        // the 3rd, which crosses the first segment of the 5-segment default bar.
-        let log = Shared<[HydrationEntry]>(value: Self.waterEntries(2, after: active.startedAt))
+        let steps = Shared<Int>(value: 9_000)
         let clock = TestClock()
         let spy = SpyHapticsService()
         let store = Self.makeStore(
             currentTank: active,
-            hydrationLog: log,
+            lifetimeStepsShared: steps,
             now: Self.fixedNow,
-            hydrationRepository: StubHydrationRepository(addOutcome: .success(entry), log: log),
             hapticsService: spy,
             continuousClock: clock
         )
         // Composed Tank → Progression → Simulation scopes mutate many
         // nested fields; assert the forwarding contract + the flag, not the
-        // exhaustive diff (same concession as quickAddDispatchesEverywhere).
+        // exhaustive diff.
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.quickAddWaterTapped(.tankFab))
-        await store.receive(\.waterLogResult.success)
-        await store.receive(\.progression.waterLogged)
+        steps.withLock { $0 = 10_000 }
+        await store.send(.progression(.stepsChanged))
         await store.receive(\.progression.delegate.creatureAdvanced)
         await store.receive(\.simulation.stageAdvanced)
 
@@ -2965,22 +1741,55 @@ struct TankFeatureTests {
         await store.receive(\.simulation.stageTransitionFinished)
         #expect(store.state.simulation.activeStageTransition == nil)
 
-        // The counted log also raised the water praise, whose clear rides the
-        // same injected clock. Advance past its window so no effect is left in
-        // flight; the expiry itself is asserted in `waterPraiseClearsAfterCooldown`.
-        await clock.advance(by: .seconds(WaterLogCooldown.interval))
-
         await store.finish()
-        // The crossing log is two events, and both are felt: the tap that
-        // confirms the log, then the firmer hit for the growth it bought. This
-        // tank is nowhere near both bars full, so the payoff buzz stays out of
-        // it - that third one is what makes completion distinct.
-        #expect(await spy.waterLoggedCount == 1)
+        // The growth the walk bought is felt once. This tank is nowhere near a
+        // full bar, so the payoff buzz stays out of it - that second one is what
+        // makes completion distinct.
         #expect(await spy.stageAdvancedCount == 1)
         #expect(await spy.celebrateCount == 0)
     }
 
-    /// The buzz rides the *authoritative* advance rather than the water log
+    /// Days active counts days a tank grew on, and a completed tank grows on none.
+    ///
+    /// The step delivery is what marks the day, and a completed tank is exactly where
+    /// that can go wrong: it stays seated until the user starts the next one, and the step
+    /// observer keeps delivering against its old anchor the whole time - so a guard of
+    /// merely "a tank exists" hands someone who left a finished tank for three weeks
+    /// three weeks of active days in which nothing happened. The day the tank *finished* on still counts, which is why the
+    /// guard is a same-day test rather than a plain `!isCompleted`: progression's `Scope`
+    /// runs first, so the completing delivery finds `completedAt` already set.
+    @Test(
+        "a step delivery marks the day active only while the tank can still grow",
+        arguments: [
+            (completedAt: Date?.none, expected: true),
+            (completedAt: Date?.some(TankFeatureTests.fixedNow), expected: true),
+            (
+                completedAt: Date?.some(TankFeatureTests.fixedNow.addingTimeInterval(-86_400 * 21)),
+                expected: false
+            ),
+        ]
+    )
+    func stepDeliveryMarksTheDayActiveOnlyWhileTheTankCanGrow(
+        completedAt: Date?,
+        expected: Bool
+    ) async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(
+                startedAt: Self.fixedNow.addingTimeInterval(-86_400 * 22),
+                completedAt: completedAt
+            ),
+            lifetimeSteps: 9_000,
+            now: Self.fixedNow
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.stepsChanged))
+        await store.finish()
+
+        #expect(store.state.daysActive.contains(DayKey(Self.fixedNow)) == expected)
+    }
+
+    /// The buzz rides the *authoritative* advance rather than the step delivery
     /// that usually causes one, so it is owed even when the delegate arrives by
     /// another route - and it must not wait on a mounted scene to draw the
     /// flourish it accompanies.
@@ -3007,8 +1816,8 @@ struct TankFeatureTests {
         await store.finish()
 
         #expect(await spy.stageAdvancedCount == 1)
-        // No log was made, so nothing owes the confirmation tap.
-        #expect(await spy.waterLoggedCount == 0)
+        // Nowhere near a full bar, so the payoff buzz stays out of it.
+        #expect(await spy.celebrateCount == 0)
     }
 
     // MARK: - Pill taps
@@ -3041,12 +1850,9 @@ struct TankFeatureTests {
         ])
     }
 
-    /// The pill exists because the reminders screen was unreachable in practice: its only
-    /// door was a bell inside the water-log sheet, and across the whole install base
-    /// `water_log_reminders_opened` had never fired. So the two things asserted here are the
-    /// two the fix is made of - the tank presents the screen directly, and the new door is
-    /// counted under an id of its own so the visits it produces can be told from the buried
-    /// route's, which keeps its bell.
+    /// The pill is the reminders screen's only door, so the two things asserted here are
+    /// the two that matter - the tank presents the screen directly, and the tap is counted
+    /// under an id of its own.
     @Test("remindersPillTapped presents the water-reminders sheet; tracks tankPillRemindersTapped")
     func remindersPillPresentsReminders() async {
         let recorder = RecordingAnalyticsProvider()
@@ -3078,7 +1884,7 @@ struct TankFeatureTests {
     /// reporting "3" to them would be worse than no pill at all.
     @Test("the reminders pill counts enabled reminders, not the whole schedule")
     func reminderPillCountsOnlyEnabled() {
-        func count(_ schedule: [HydrationReminder]) -> Int {
+        func count(_ schedule: [WaterReminder]) -> Int {
             TankFeature.State(
                 currentTank: Shared(value: Self.activeTank()),
                 lifetimeSteps: Shared(value: 0),
@@ -3090,9 +1896,9 @@ struct TankFeatureTests {
         }
 
         let three = [
-            HydrationReminder(hour: 8, minute: 0, isEnabled: true),
-            HydrationReminder(hour: 12, minute: 30, isEnabled: true),
-            HydrationReminder(hour: 18, minute: 0, isEnabled: false),
+            WaterReminder(hour: 8, minute: 0, isEnabled: true),
+            WaterReminder(hour: 12, minute: 30, isEnabled: true),
+            WaterReminder(hour: 18, minute: 0, isEnabled: false),
         ]
         #expect(count(three) == 2)
         // Three on the list, none of them firing: the user gets no reminders, so the
@@ -3188,19 +1994,19 @@ struct TankFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         // The same payload the impression carries, so the tap rate splits the way its
-        // denominator does. No water logged on this tank, so segment 0.
+        // denominator does.
         #expect(recorded == [
             .track(.init(id: .tankConnectHealthTapped, properties: Self.stepsConnectPromptPayload)),
         ])
     }
 
-    /// The payload the connect prompt's impression and tap share, for `activeTank()` with no
-    /// water logged.
+    /// The payload the connect prompt's impression and tap share, for `activeTank()` -
+    /// started a day before `fixedNow`, so Day 2.
     private static var stepsConnectPromptPayload: [AnalyticsParameterId: AnalyticsValue] {
         [
-            .tankId:       .string(tankID.uuidString),
-            .tankOrdinal:  .int(1),
-            .waterSegment: .int(0),
+            .tankId:      .string(tankID.uuidString),
+            .tankOrdinal: .int(1),
+            .dayNumber:   .int(2),
         ]
     }
 
@@ -3536,7 +2342,6 @@ struct TankFeatureTests {
             currentTank: Self.activeTank(),
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             now: Self.fixedNow,
-            hydrationRepository: MockHydrationRepository(),
             notificationsService: PassthroughNotificationsService(),
             continuousClock: clock,
             recorder: recorder
@@ -3573,7 +2378,6 @@ struct TankFeatureTests {
                 .theme:          .string(SpeciesTheme.freshwater.analyticsName),
                 .speciesId:      .string("goldfish"),
                 .journeyId:      .string(Self.activeTank().journeyID),
-                .waterLogCount:  .int(0),
                 .daysToComplete: .int(2),
             ]
         ))))
@@ -3646,9 +2450,8 @@ struct TankFeatureTests {
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
-            // Archival's daily-effort effect reads per-day water; the in-memory
+            // Archival's daily-effort effect reads per-day steps; the in-memory
             // mock returns [] rather than Issue.record-ing.
-            hydrationRepository: MockHydrationRepository(),
             notificationsService: PassthroughNotificationsService(),
             hapticsService: spy,
             continuousClock: clock
@@ -3685,8 +2488,8 @@ struct TankFeatureTests {
         #expect(store.state.galleryRecords.first?.dailyEffort.isEmpty == false)
     }
 
-    @Test("assembleDailyEffort pairs per-day steps + water by DayKey (day order, missing water = 0)")
-    func assembleDailyEffortPairsByDay() {
+    @Test("assembleDailyEffort maps per-day steps in day order")
+    func assembleDailyEffortMapsSteps() {
         let d1 = DayKey(year: 2026, month: 6, day: 1)
         let d2 = DayKey(year: 2026, month: 6, day: 2)
         let d3 = DayKey(year: 2026, month: 6, day: 3)
@@ -3695,16 +2498,11 @@ struct TankFeatureTests {
             DayCount(day: d2, count: 12_000),
             DayCount(day: d3, count: 8_000),
         ]
-        // Water out of order, and no entry for d3 → joined by DayKey, missing = 0.
-        let water = [
-            DayCount(day: d2, count: 4),
-            DayCount(day: d1, count: 2),
-        ]
 
-        #expect(TankFeature.assembleDailyEffort(steps: steps, water: water) == [
-            DayEffort(steps: 5_000, waterLogs: 2),
-            DayEffort(steps: 12_000, waterLogs: 4),
-            DayEffort(steps: 8_000, waterLogs: 0),
+        #expect(TankFeature.assembleDailyEffort(steps: steps) == [
+            DayEffort(steps: 5_000),
+            DayEffort(steps: 12_000),
+            DayEffort(steps: 8_000),
         ])
     }
 
@@ -3717,7 +2515,6 @@ struct TankFeatureTests {
             currentTank: active,
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             soundEnabled: true,
-            hydrationRepository: MockHydrationRepository(),
             notificationsService: PassthroughNotificationsService(),
             hapticsService: SpyHapticsService(),
             ambientAudioService: audio,
@@ -3778,14 +2575,12 @@ struct TankFeatureTests {
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: active,
-            // Both bars terminal on the first frame - 40,000 of the tank-#1 step budget, and 15
-            // of its 15-log water budget - on a tank that was never archived. The state a user
-            // opens the app into when the last bar filled while it was closed.
+            // The bar terminal on the first frame - 40,000 of the tank-#1 step budget - on a
+            // tank that was never archived. The state a user opens the app into when the bar
+            // filled while it was closed.
             lifetimeSteps: 40_000,
-            hydrationLog: Shared(value: (0..<15).map { _ in HydrationEntry(loggedAt: Self.fixedNow) }),
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             soundEnabled: true,
-            hydrationRepository: MockHydrationRepository(),
             notificationsService: PassthroughNotificationsService(),
             hapticsService: SpyHapticsService(),
             ambientAudioService: audio,
@@ -3843,7 +2638,6 @@ struct TankFeatureTests {
             currentTank: active,
             lifetimeTanksStarted: 2,
             soundEnabled: true,
-            hydrationRepository: MockHydrationRepository(),
             notificationsService: PassthroughNotificationsService(),
             hapticsService: SpyHapticsService(),
             ambientAudioService: audio,
@@ -3896,7 +2690,6 @@ struct TankFeatureTests {
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
-            hydrationRepository: MockHydrationRepository(),
             notificationsService: notifications,
             applicationStateService: StubApplicationStateService(background: true),
             hapticsService: SpyHapticsService(),
@@ -3924,7 +2717,6 @@ struct TankFeatureTests {
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             lifetimeTanksStarted: 2,
-            hydrationRepository: MockHydrationRepository(),
             // Unimplemented: if the foreground gate let a push through,
             // `scheduleMilestone` would fire and fail the test.
             notificationsService: UnimplementedNotificationsService(),
@@ -3952,7 +2744,6 @@ struct TankFeatureTests {
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             lifetimeTanksStarted: 2,
-            hydrationRepository: MockHydrationRepository(),
             // The reconcile path never touches either — flag loudly if it does.
             notificationsService: UnimplementedNotificationsService(),
             applicationStateService: UnimplementedApplicationStateService(),
@@ -4266,7 +3057,6 @@ struct TankFeatureTests {
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             soundEnabled: true,
             now: Self.stormNow(elapsed: 0),
-            hydrationRepository: MockHydrationRepository(),
             notificationsService: PassthroughNotificationsService(),
             ambientAudioService: RecordingAmbientAudioService(),
             soundEffectService: sfx,
@@ -4455,22 +3245,14 @@ struct TankFeatureTests {
     func shareProgressSharesDayNCard() async {
         // Started 1 day before `fixedNow` → Day 2.
         let active = Self.activeTank(journeyID: BundledJourneyRepository.JourneyID.freshwaterDrift)
-        // 6 logs after the tank started, 2 of them today, so the card's
-        // tank-cumulative count and its "Today" line differ — the whole point
-        // of showing both.
-        let earlier = Self.waterEntries(4, after: active.startedAt)
-        let today = (0..<2).map { i in
-            HydrationEntry(
-                id: UUID(uuidString: "BB000000-0000-0000-0000-\(String(format: "%012d", i))")!,
-                loggedAt: Self.fixedNow.addingTimeInterval(TimeInterval(i + 1) * 60)
-            )
-        }
         let sharer = RecordingSharingService()
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: active,
+            // 16,052 of tank #1's 40,000 - a tank-cumulative total that differs
+            // from today's own 5,888 below, which is the whole point of showing
+            // both on the card.
             lifetimeSteps: 16_052,
-            hydrationLog: Shared(value: earlier + today),
             lifetimeTanksStarted: 1,
             healthKitService: StubTodayStepsHealthKitService(todaySteps: 5_888),
             sharingService: sharer,
@@ -4491,21 +3273,16 @@ struct TankFeatureTests {
         #expect(data.species == active.companionSpecies)
         #expect(data.theme == active.companionSpecies.theme)
         #expect(data.dayNumber == 2)
-        #expect(data.waterLogCount == 6)
-        // Tank #1 budgets, and the per-tank segment counts snapshotted on the
-        // tank — the exact values the Home tab's bars use.
-        #expect(data.waterBudget == ProgressionBudgets.waterLogsBudget(forTankOrdinal: 1))
+        // Tank #1's budget, and the growth-segment count snapshotted on the
+        // tank — the exact values the Home tab's bar uses.
         #expect(data.stepBudget == ProgressionBudgets.stepsBudget(forTankOrdinal: 1))
-        #expect(data.waterSegmentsPerBar == active.waterSegmentsPerBar)
-        #expect(data.stepsSegmentsPerBar == active.stepsSegmentsPerBar)
+        #expect(data.segmentsPerBar == active.growthSegmentsPerBar)
         #expect(data.stepDelta == 16_052)
-        #expect(data.todayWaterLogs == 2)
         #expect(data.todaySteps == 5_888)
-        // 6 of 15 logs → segment 2 of the 5-segment bar → the juvenile sprite.
-        #expect(data.stageIndex == ProgressionBudgets.growthStageIndex(
-            forWaterSegment: 2,
-            species: active.companionSpecies
-        ))
+        // 16,052 of 40,000 over a 4-segment growth bar → segment 1 → the fry
+        // sprite. The card draws the stage, so this is what says which creature
+        // the image actually shows.
+        #expect(data.stageIndex == 1)
         // The water the card is drawn on: this tank's journey, at the fraction
         // its own steps bar is showing. Not the terminal keyframe — an active
         // card depicts the scene mid-journey, which is what makes it differ
@@ -4521,7 +3298,7 @@ struct TankFeatureTests {
         )
 
         // Stage + journey say what the card DREW, and the stage here is the
-        // same segment-2 `juvenile` asserted on the card payload above - so the
+        // same segment-1 `fry` asserted on the card payload above - so the
         // event and the image can be checked against each other.
         #expect(await recorder.commands == [
             .track(.init(
@@ -4533,9 +3310,8 @@ struct TankFeatureTests {
                     .tankOrdinal:        .int(active.tankOrdinal),
                     .journeyId:          .string(BundledJourneyRepository.JourneyID.freshwaterDrift),
                     .dayNumber:          .int(2),
-                    .waterLogCount:      .int(6),
-                    .creatureStage:      .string("juvenile"),
-                    .creatureStageIndex: .int(2),
+                    .creatureStage:      .string("fry"),
+                    .creatureStageIndex: .int(1),
                 ]
             )),
         ])
@@ -4598,26 +3374,6 @@ struct TankFeatureTests {
         #expect(await sharer.shared.isEmpty)
     }
 
-    @Test("todayWaterLogCount counts only entries on the same calendar day as `now`")
-    func todayWaterLogCountFiltersToToday() {
-        let active = Self.activeTank()
-        let state = TankFeature.State(
-            currentTank: Shared(value: active),
-            lifetimeSteps: Shared(value: 0),
-            hydrationLog: Shared(value: [
-                HydrationEntry(id: UUID(uuidString: "CC000000-0000-0000-0000-000000000001")!,
-                               loggedAt: Self.fixedNow.addingTimeInterval(-86_400)),   // yesterday
-                HydrationEntry(id: UUID(uuidString: "CC000000-0000-0000-0000-000000000002")!,
-                               loggedAt: Self.fixedNow),                               // today
-                HydrationEntry(id: UUID(uuidString: "CC000000-0000-0000-0000-000000000003")!,
-                               loggedAt: Self.fixedNow.addingTimeInterval(3_600)),     // today
-            ]),
-            lifetimeTanksStarted: Shared(value: 1),
-            galleryRecords: Shared(value: []),
-            daysActive: Shared(value: [])
-        )
-        #expect(state.todayWaterLogCount(now: Self.fixedNow) == 2)
-    }
 }
 
 // MARK: - Fixtures
@@ -4671,25 +3427,33 @@ extension TankFeatureTests {
     /// decodes to (render paths fall back to the theme default) - the tests
     /// that only need *a* tank keep it, and the ones that assert on the journey
     /// pass a real catalog id.
-    /// `dailyWaterLogCap` defaults to `nil` - uncapped - so every existing
-    /// fixture keeps crediting each log, which is also how a tank persisted
-    /// before the cap shipped behaves.
+    /// `startedAt` defaults to a day before `fixedNow`, so the day counter reads
+    /// Day 2 - overridable for the one test that moves the clock across a local
+    /// midnight and asserts the counter follows.
     fileprivate static func activeTank(
         ordinal: Int = 1,
         journeyID: String = "",
-        dailyWaterLogCap: Int? = nil,
+        startedAt: Date? = nil,
         completedAt: Date? = nil,
         variantID: String? = nil,
         purchasedMorphs: [String: UInt64] = [:]
     ) -> Tank {
         Tank(
             id: tankID,
-            startedAt: fixedNow.addingTimeInterval(-86400),
+            startedAt: startedAt ?? fixedNow.addingTimeInterval(-86400),
             tankStartStepsSnapshot: 0,
             tankOrdinal: ordinal,
             companionSpecies: goldfish,
             journeyID: journeyID,
-            dailyWaterLogCap: dailyWaterLogCap,
+            // The two counts tank creation really snapshots for this species:
+            // the goldfish's 5 stages give a 4-segment growth bar - one segment
+            // per stage transition - while the v1 journeys all pace their
+            // scenery over 5. Spelled out rather than left to the initializer's
+            // defaults, and deliberately DIFFERENT: a fixture where the two
+            // matched would pass whichever of them a bar-shaped value was
+            // actually reading, which is the whole thing these tests check.
+            growthSegmentsPerBar: 4,
+            stepsSegmentsPerBar: 5,
             companionName: "Goldie",
             decorPlacements: [],
             completedAt: completedAt,
@@ -4702,7 +3466,6 @@ extension TankFeatureTests {
     /// dependencies, because nothing here sends an action.
     fileprivate static func state(
         tank: Tank?,
-        hydrationLog: [HydrationEntry],
         // Value-backed rather than left to `State.init`'s `.iapEntitlements`
         // default, which resolves the real persisted key and so reads whatever
         // the machine has on disk. `showsPremiumPill` derives from it.
@@ -4711,24 +3474,11 @@ extension TankFeatureTests {
         TankFeature.State(
             currentTank: Shared(value: tank),
             lifetimeSteps: Shared(value: 0),
-            hydrationLog: Shared(value: hydrationLog),
             lifetimeTanksStarted: Shared(value: 1),
             galleryRecords: Shared(value: []),
             daysActive: Shared(value: []),
             entitlement: Shared(value: entitlement)
         )
-    }
-
-    /// `count` water-log entries dated after `start` (so they all fall at/after
-    /// a tank's `startedAt`). Water lives in the lifetime hydration log now; the
-    /// per-tank count derives from these via `computedWaterLogCount`.
-    fileprivate static func waterEntries(_ count: Int, after start: Date) -> [HydrationEntry] {
-        (0..<count).map { i in
-            HydrationEntry(
-                id: UUID(uuidString: "AA000000-0000-0000-0000-\(String(format: "%012d", i))")!,
-                loggedAt: start.addingTimeInterval(TimeInterval(i + 1) * 60)
-            )
-        }
     }
 
     /// Builds the archived record the completion handler would have written
@@ -4748,13 +3498,12 @@ extension TankFeatureTests {
             species: tank.companionSpecies,
             theme: tank.companionSpecies.theme,
             journeyID: tank.journeyID,
-            waterSegmentsPerBar: tank.waterSegmentsPerBar,
+            growthSegmentsPerBar: tank.growthSegmentsPerBar,
             stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
             startedAt: tank.startedAt,
             completedAt: tank.completedAt ?? fixedNow,
             daysToComplete: daysToComplete,
             totalSteps: 50_000,
-            totalWaterLogs: 0,
             seed: 1
         )
     }
@@ -4771,11 +3520,11 @@ extension TankFeatureTests {
     /// Observed in production on the Settings → paywall pair during the App Review session on
     /// 2026-08-30, where three `settings_*` events arrived carrying `screen: paywall` minutes
     /// after the paywall had gone. This is the same defect, and Tank is where it costs most:
-    /// it is the Home tab and every water log opens a sheet, so in ordinary use the majority
-    /// of Tank events are recorded after a sheet has closed over them.
+    /// it is the Home tab, so in ordinary use a good share of Tank events are recorded
+    /// after a sheet has closed over them.
     ///
-    /// All three of Tank's own sheets are covered - water log, water reminders, stats - and
-    /// both routes each closes by: they arrive as different actions, and a fix that handles
+    /// Both of Tank's own sheets are covered - water reminders and stats - and both routes
+    /// each closes by: they arrive as different actions, and a fix that handles
     /// only some leaves the bug in place. A close button reaches the parent as a child
     /// delegate, while an interactive swipe-down nils the presentation without the child
     /// emitting anything at all - the commoner gesture, and the easier one to miss.
@@ -4830,7 +3579,7 @@ extension TankFeatureTests {
         // owes an event records exactly it, and a route that owes none records none of
         // them - which is what stops a close button double-counting alongside its child,
         // and what keeps the stats sheet (which has no dismissal event at all) honest.
-        let dismissalEventIDs: Set<AnalyticsEventId> = [.waterLogDismissed, .waterRemindersDismissed]
+        let dismissalEventIDs: Set<AnalyticsEventId> = [.waterRemindersDismissed]
         let recordedDismissals: [AnalyticsCommand] = recorded.filter { command in
             if case let .track(event) = command { return dismissalEventIDs.contains(event.id) }
             return false
@@ -4881,7 +3630,11 @@ extension TankFeatureTests {
     fileprivate static func makeStore(
         currentTank: Tank? = nil,
         lifetimeSteps: Int = 0,
-        hydrationLog: Shared<[HydrationEntry]>? = nil,
+        // A box the test keeps a handle on, for the one thing a plain Int cannot
+        // express: a step count that MOVES. A delivery is `.stepsChanged` with no
+        // payload - the reducer re-reads the shared slice - so a test of a segment
+        // crossing has to write the new total into the same box the store reads.
+        lifetimeStepsShared: Shared<Int>? = nil,
         lifetimeTanksStarted: Int = 0,
         galleryRecords: [GalleryRecord] = [],
         daysActive: Set<DayKey> = [],
@@ -4889,10 +3642,10 @@ extension TankFeatureTests {
         // default, so every store gets its own schedule. Three reminders with two of them
         // enabled: the pill's count and the schedule's length are DIFFERENT numbers, so a
         // test asserting on either can't pass by reading the other.
-        reminderSchedule: [HydrationReminder] = [
-            HydrationReminder(hour: 8, minute: 0, isEnabled: true),
-            HydrationReminder(hour: 12, minute: 30, isEnabled: true),
-            HydrationReminder(hour: 18, minute: 0, isEnabled: false),
+        reminderSchedule: [WaterReminder] = [
+            WaterReminder(hour: 8, minute: 0, isEnabled: true),
+            WaterReminder(hour: 12, minute: 30, isEnabled: true),
+            WaterReminder(hour: 18, minute: 0, isEnabled: false),
         ],
         soundEnabled: Bool = false,
         // Value-backed rather than left to `State.init`'s `.iapEntitlements`
@@ -4910,7 +3663,6 @@ extension TankFeatureTests {
         // that has to advance the date alongside the `TestClock`.
         date: DateGenerator? = nil,
         uuid: UUIDGenerator = .incrementing,
-        hydrationRepository: any HydrationRepository = UnimplementedHydrationRepository(),
         // Only the archival breakdown effect queries HealthKit (per-day steps);
         // the in-memory mock returns a clean per-day series so completion tests
         // don't hang (Inert) or fail (Unimplemented) on it.
@@ -4919,9 +3671,9 @@ extension TankFeatureTests {
         notificationsService: any NotificationsService = InertNotificationsService(),
         applicationStateService: any ApplicationStateService & Sendable = StubApplicationStateService(background: false),
         // Completing default (not Inert), same reason as the sound service
-        // below: every persisted water log now fires the confirmation tap, so a
-        // suspend-forever stub would hang `store.finish()` in most of this
-        // suite. Tests that assert which haptic fired pass their own spy.
+        // below: a stage advance fires the milestone buzz, so a suspend-forever
+        // stub would hang `store.finish()` across much of this suite. Tests that
+        // assert which haptic fired pass their own spy.
         hapticsService: any HapticsService = RecordingHapticsService(),
         sharingService: any SharingService & Sendable = InertSharingService(),
         ambientAudioService: any AmbientAudioService & Sendable = InertAmbientAudioService(),
@@ -4946,8 +3698,7 @@ extension TankFeatureTests {
     ) -> TestStoreOf<TankFeature> {
         var initialState = TankFeature.State(
             currentTank: Shared(value: currentTank),
-            lifetimeSteps: Shared(value: lifetimeSteps),
-            hydrationLog: hydrationLog ?? Shared(value: []),
+            lifetimeSteps: lifetimeStepsShared ?? Shared(value: lifetimeSteps),
             lifetimeTanksStarted: Shared(value: lifetimeTanksStarted),
             galleryRecords: Shared(value: galleryRecords),
             daysActive: Shared(value: daysActive),
@@ -4962,7 +3713,6 @@ extension TankFeatureTests {
         } withDependencies: {
             if let date { $0.date = date } else { $0.date.now = now }
             $0.uuid = uuid
-            $0.hydrationRepository  = hydrationRepository
             $0.healthKitService     = healthKitService
             $0.notificationsService = notificationsService
             $0.applicationStateService = applicationStateService
@@ -5035,37 +3785,6 @@ private struct RecordingMorphPurchaseService: MorphPurchaseService {
     func reconcileUnfinished() async {}
 }
 
-// MARK: - Hydration repository stub
-
-private struct StubHydrationRepository: HydrationRepository {
-
-    enum Outcome {
-        case success(HydrationEntry)
-        case failure(StubError)
-    }
-
-    let addOutcome: Outcome
-    /// When set, `add`/`delete` mutate this shared log (mirroring the live repo)
-    /// so a Tank test sharing the same `hydrationLog` instance with the reducer
-    /// sees the per-tank count change — needed for the crossing test.
-    var log: Shared<[HydrationEntry]>? = nil
-
-    func entries(on date: Date) async throws -> [HydrationEntry] { [] }
-
-    func add(on date: Date) async throws -> HydrationEntry {
-        switch addOutcome {
-        case .success(let entry):
-            log?.withLock { $0.append(entry) }
-            return entry
-        case .failure(let error): throw error
-        }
-    }
-
-    func delete(id: UUID) async throws { log?.withLock { $0.removeAll { $0.id == id } } }
-
-    func dailyCounts(from: Date, to: Date) async throws -> [DayCount] { [] }
-}
-
 // MARK: - Completion-handler stubs
 
 /// Passthrough so `pushEffect`'s `scheduleMilestone` completes immediately
@@ -5077,7 +3796,7 @@ private struct PassthroughNotificationsService: NotificationsService {
     func requestAuthorization() async throws -> Bool { true }
     func isAuthorized() async -> Bool { true }
     func scheduleReminders(
-        _ reminders: [HydrationReminder],
+        _ reminders: [WaterReminder],
         title: String,
         body: String
     ) async throws {}
@@ -5126,7 +3845,7 @@ private actor RecordingNotificationsService: NotificationsService {
     func requestAuthorization() async throws -> Bool { true }
     func isAuthorized() async -> Bool { true }
     func scheduleReminders(
-        _ reminders: [HydrationReminder],
+        _ reminders: [WaterReminder],
         title: String,
         body: String
     ) async throws {}
@@ -5186,31 +3905,25 @@ private actor QueuedAmbientAudioService: AmbientAudioService {
     }
 }
 
-/// Records how many times each buzz fired, so the completion test can assert
-/// the celebration happens exactly once at the completion moment and the
-/// water-log tests can assert the confirmation tap fires once per landed log.
+/// Records how many times each buzz fired, so the completion test can assert the
+/// celebration happens exactly once at the completion moment and the crossing
+/// tests can assert the stage buzz fires once per segment walked.
 private actor SpyHapticsService: HapticsService {
     private(set) var celebrateCount = 0
     private(set) var stageAdvancedCount = 0
-    private(set) var waterLoggedCount = 0
-    private(set) var cooldownFinishedCount = 0
     func celebrate() async { celebrateCount += 1 }
     func stageAdvanced() async { stageAdvancedCount += 1 }
-    func waterLogged() async { waterLoggedCount += 1 }
-    func cooldownFinished() async { cooldownFinishedCount += 1 }
 }
 
 /// Every way a sheet presented over the Tank can close, as the actions they reach the parent
-/// as. Tank presents three, and all three leave the same gap.
+/// as. Tank presents two, and both leave the same gap.
 ///
 /// Internal rather than `private` because it is a parameter of an `@Test` method, and Swift
 /// requires the method to be no more visible than its parameter types.
 enum TankSheetDismissal: CaseIterable, Sendable {
-    case waterLogCloseButton
+    case remindersCloseButton
     /// An interactive swipe-down. `ifLet` nils the presentation and the child never emits a
     /// delegate, so a fix hung off the delegate alone would silently miss this route.
-    case waterLogSwipeDown
-    case remindersCloseButton
     case remindersSwipeDown
     case statsCloseButton
     case statsSwipeDown
@@ -5225,8 +3938,6 @@ enum TankSheetDismissal: CaseIterable, Sendable {
 
     var action: TankFeature.Action {
         switch self {
-        case .waterLogCloseButton:  return .waterLog(.presented(.delegate(.dismissed)))
-        case .waterLogSwipeDown:    return .waterLog(.dismiss)
         case .remindersCloseButton: return .waterReminders(.presented(.delegate(.dismissed)))
         case .remindersSwipeDown:   return .waterReminders(.dismiss)
         case .statsCloseButton:     return .stats(.presented(.delegate(.dismissed)))
@@ -5242,22 +3953,18 @@ enum TankSheetDismissal: CaseIterable, Sendable {
     /// counted. The stats sheet owes nothing on either route - it has no dismissal event,
     /// only the `stats_viewed` impression that `screenReappeared` re-reports.
     ///
-    /// Both payloads read empty, for different reasons: `WaterLogFeature.State`'s entries
-    /// are internal to that target and cannot be seeded from here at all, while the
-    /// reminders schedule is seeded deliberately empty by `present(on:)`. Neither number is
-    /// the point - what those counts MEAN is pinned where they are produced, in
-    /// `WaterLogFeatureTests` / `WaterRemindersFeatureTests`. What this owns is that the
+    /// The payload reads empty because the reminders schedule is seeded deliberately empty
+    /// by `present(on:)`. The number is not the point - what those counts MEAN is pinned
+    /// where they are produced, in `WaterRemindersFeatureTests`. What this owns is that the
     /// event fires on this route at all, carrying its payload rather than nothing.
     var expectedDismissalEvent: AnalyticsCommand? {
         switch self {
-        case .waterLogSwipeDown:
-            return .track(.init(id: .waterLogDismissed, properties: [.todayCount: .int(0)]))
         case .remindersSwipeDown:
             return .track(.init(
                 id: .waterRemindersDismissed,
                 properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
             ))
-        case .waterLogCloseButton, .remindersCloseButton, .statsCloseButton, .statsSwipeDown:
+        case .remindersCloseButton, .statsCloseButton, .statsSwipeDown:
             return nil
         }
     }
@@ -5266,8 +3973,6 @@ enum TankSheetDismissal: CaseIterable, Sendable {
     /// is meant to leave.
     func present(on state: inout TankFeature.State) {
         switch self {
-        case .waterLogCloseButton, .waterLogSwipeDown:
-            state.waterLog = WaterLogFeature.State()
         case .remindersCloseButton, .remindersSwipeDown:
             // In-memory rather than the production fileStorage default, so this suite
             // gets an isolated schedule instead of sharing one across cases.
@@ -5279,7 +3984,6 @@ enum TankSheetDismissal: CaseIterable, Sendable {
 
     func clear(on state: inout TankFeature.State) {
         switch self {
-        case .waterLogCloseButton, .waterLogSwipeDown:   state.waterLog = nil
         case .remindersCloseButton, .remindersSwipeDown: state.waterReminders = nil
         case .statsCloseButton, .statsSwipeDown:         state.stats = nil
         }

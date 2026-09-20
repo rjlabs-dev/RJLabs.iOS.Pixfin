@@ -2,97 +2,97 @@
   "sourceLanguage" : "en",
   "strings" : {
     "Changelog.bars-bounded.Description" : {
-      "comment" : "Changelog entry description: the steps and water bars no longer print a count above their target",
+      "comment" : "Changelog entry description: the steps bar no longer prints a count above its target",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Becken mit vielen Schritten, das noch auf Wasser wartete, zeigte früher 48.000 von 40.000. Jetzt stoppen beide Balken bei ihrem Zielwert."
+            "value" : "Ein Becken, das du über sein Ziel hinaus gelaufen hattest, zeigte früher 48.000 von 40.000. Jetzt stoppt der Balken bei deinem Zielwert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A tank with plenty of steps but still waiting on water used to read 48,000 of 40,000. Both bars now stop at the number you were aiming for."
+            "value" : "A tank you had walked past its budget used to read 48,000 of 40,000. The bar now stops at the number you were aiming for."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un acuario con muchos pasos, pero aún a la espera de agua, marcaba 48.000 de 40.000. Ahora ambas barras se detienen en la cifra a la que apuntabas."
+            "value" : "Un acuario que habías superado caminando marcaba 48.000 de 40.000. Ahora la barra se detiene en la cifra a la que apuntabas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un aquarium où vous aviez beaucoup marché, mais qui attendait encore de l’eau, affichait 48 000 sur 40 000. Les deux barres s’arrêtent désormais au chiffre visé."
+            "value" : "Un aquarium que vous aviez dépassé en marchant affichait 48 000 sur 40 000. La barre s’arrête désormais au chiffre visé."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un acquario con molti passi, ma ancora in attesa d’acqua, segnava 48.000 su 40.000. Ora entrambe le barre si fermano al numero da raggiungere."
+            "value" : "Un acquario che avevi superato camminando segnava 48.000 su 40.000. Ora la barra si ferma al numero da raggiungere."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水分待ちの水槽で、歩数が「48,000 / 40,000」と表示されることがありました。今はどちらのバーも目標の数値で止まります。"
+            "value" : "目標を超えて歩いた水槽で、歩数が「48,000 / 40,000」と表示されることがありました。今はバーが目標の数値で止まります。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um aquário com muitos passos, mas ainda esperando água, mostrava 48.000 de 40.000. Agora as duas barras param no número que era a sua meta."
+            "value" : "Um aquário que você já tinha ultrapassado caminhando mostrava 48.000 de 40.000. Agora a barra para no número que era a sua meta."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "步数已经走过头、只等饮水的鱼缸，以前会显示「48,000 / 40,000」。现在两条进度条都会停在你的目标数值上。"
+            "value" : "已经走过目标的鱼缸，以前会显示「48,000 / 40,000」。现在进度条会停在你的目标数值上。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "步數已經走過頭、只等飲水的魚缸，以前會顯示「48,000 / 40,000」。現在兩條進度條都會停在你的目標數值上。"
+            "value" : "已經走過目標的魚缸，以前會顯示「48,000 / 40,000」。現在進度條會停在你的目標數值上。"
           }
         }
       }
     },
     "Changelog.bars-bounded.Title" : {
-      "comment" : "Changelog entry title: the steps and water bars no longer print a count above their target",
+      "comment" : "Changelog entry title: the steps bar no longer prints a count above its target",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balken stoppen am Ziel"
+            "value" : "Der Balken stoppt am Ziel"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bars stop at their target"
+            "value" : "The bar stops at its target"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las barras se detienen en su meta"
+            "value" : "La barra se detiene en su meta"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les barres s’arrêtent à leur objectif"
+            "value" : "La barre s’arrête à son objectif"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le barre si fermano all’obiettivo"
+            "value" : "La barra si ferma all’obiettivo"
           }
         },
         "ja" : {
@@ -104,7 +104,7 @@
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As barras param na meta"
+            "value" : "A barra para na meta"
           }
         },
         "zh-Hans" : {
@@ -721,126 +721,6 @@
         }
       }
     },
-    "Changelog.daily-water-cap.Description" : {
-      "comment" : "Changelog entry description: at most four water logs a day count toward the tank",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bis zu vier Einträge pro Tag lassen dein Tier wachsen – so hält ein Becken sein ganzes Leben lang und ist nicht an einem Nachmittag durchgetippt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Up to four logs a day grow your creature, so a tank lasts its whole life instead of one afternoon of tapping."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hasta cuatro vasos al día hacen crecer a tu criatura, así un acuario dura toda su vida en lugar de una sola tarde tocando la pantalla."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jusqu’à quatre verres par jour font grandir votre créature : un aquarium dure ainsi toute sa vie plutôt qu’un après-midi."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fino a quattro bicchieri al giorno fanno crescere la tua creatura, così un acquario dura tutto il tempo previsto invece di finire in un pomeriggio di tocchi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1日に最大4回の記録が生き物の成長に反映されます。水槽の成長が一日で終わらず、最後まで続くようになりました。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Até quatro registros por dia fazem a sua criatura crescer, então um aquário dura a vida inteira, em vez de uma tarde de toques."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每天最多四次记录会让伙伴成长，鱼缸因此能陪你走完整个周期，而不是一个下午就点完。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每天最多四次記錄會讓夥伴成長，魚缸因此能陪你走完整個週期，而不是一個下午就點完。"
-          }
-        }
-      }
-    },
-    "Changelog.daily-water-cap.Title" : {
-      "comment" : "Changelog entry title: at most four water logs a day count toward the tank",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wasser über den Tag verteilt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water spread across the day"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El agua repartida durante el día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’eau répartie sur la journée"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’acqua distribuita nella giornata"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水分を一日かけて記録"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Água distribuída ao longo do dia"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "把饮水分散到一整天"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "把飲水分散到一整天"
-          }
-        }
-      }
-    },
     "Changelog.every-species-illustrated.Description" : {
       "comment" : "Changelog entry description: all 32 species gained hand-drawn art at every growth stage",
       "extractionState" : "manual",
@@ -968,55 +848,55 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die erste Version. Geh spazieren, trinke Wasser und sieh zu, wie in deinem eigenen Becken ein Tier heranwächst."
+            "value" : "Die erste Version. Geh spazieren und sieh zu, wie in deinem eigenen Becken ein Tier heranwächst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The first release. Walk, drink water, and watch a creature grow up in an aquarium of your own."
+            "value" : "The first release. Walk, and watch a creature grow up in an aquarium of your own."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La primera versión. Camina, bebe agua y mira crecer a una criatura en tu propio acuario."
+            "value" : "La primera versión. Camina y mira crecer a una criatura en tu propio acuario."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La première version. Marchez, buvez de l’eau et regardez une créature grandir dans votre propre aquarium."
+            "value" : "La première version. Marchez et regardez une créature grandir dans votre propre aquarium."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La prima versione. Cammina, bevi acqua e guarda una creatura crescere nel tuo acquario."
+            "value" : "La prima versione. Cammina e guarda una creatura crescere nel tuo acquario."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最初のバージョンです。歩いて、水を飲んで、自分だけの水槽で生き物が育つのを見守りましょう。"
+            "value" : "最初のバージョンです。歩いて、自分だけの水槽で生き物が育つのを見守りましょう。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A primeira versão. Caminhe, beba água e veja uma criatura crescer no seu próprio aquário."
+            "value" : "A primeira versão. Caminhe e veja uma criatura crescer no seu próprio aquário."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第一个版本。走一走，喝点水，看着一只伙伴在你自己的鱼缸里长大。"
+            "value" : "第一个版本。走一走，看着一只伙伴在你自己的鱼缸里长大。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "第一個版本。走一走，喝點水，看著一隻夥伴在你自己的魚缸裡長大。"
+            "value" : "第一個版本。走一走，看著一隻夥伴在你自己的魚缸裡長大。"
           }
         }
       }
@@ -1322,121 +1202,121 @@
       }
     },
     "Changelog.haptics.Description" : {
-      "comment" : "Changelog entry description: water logs and milestones gained haptic feedback, on iPhone and Apple Watch",
+      "comment" : "Changelog entry description: growth milestones gained haptic feedback, on iPhone and Apple Watch",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeder Wassereintrag antwortet jetzt mit einem kurzen Impuls. Eine neue Wachstumsphase fällt kräftiger aus, ein fertiges Becken noch kräftiger – und auf deiner Apple Watch spürst du alles genauso."
+            "value" : "Eine neue Wachstumsphase antwortet jetzt mit einem Impuls, ein fertiges Becken noch kräftiger – und auf deiner Apple Watch spürst du beides genauso."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Logging water now answers with a tap. A growth stage lands heavier, a finished tank heavier still, and your Apple Watch feels them too."
+            "value" : "A growth stage now lands with a tap, a finished tank heavier still, and your Apple Watch feels them too."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrar agua ahora responde con un toque. Una nueva etapa de crecimiento se siente más fuerte, un acuario terminado aún más, y tu Apple Watch también los siente."
+            "value" : "Una nueva etapa de crecimiento ahora responde con un toque, un acuario terminado aún más fuerte, y tu Apple Watch también los siente."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enregistrer un verre répond désormais par une petite vibration. Un nouveau stade de croissance se fait sentir plus fort, un aquarium terminé plus encore, et votre Apple Watch les ressent aussi."
+            "value" : "Un nouveau stade de croissance répond désormais par une vibration, un aquarium terminé plus fort encore, et votre Apple Watch les ressent aussi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrare l’acqua ora risponde con un tocco. Una nuova fase di crescita si sente più decisa, un acquario completato ancora di più, e anche il tuo Apple Watch li percepisce."
+            "value" : "Una nuova fase di crescita ora risponde con un tocco, un acquario completato ancora più deciso, e anche il tuo Apple Watch li percepisce."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水分を記録すると、軽い振動が返るようになりました。成長ステージが進むともう少し強く、水槽が完成するとさらに強く響きます。Apple Watch でも同じように伝わります。"
+            "value" : "成長ステージが進むと軽い振動が返るようになりました。水槽が完成するとさらに強く響き、Apple Watch でも同じように伝わります。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registrar água agora responde com um toque. Uma nova fase de crescimento vem mais forte, um aquário concluído ainda mais, e o seu Apple Watch também sente tudo."
+            "value" : "Uma nova fase de crescimento agora responde com um toque, um aquário concluído ainda mais forte, e o seu Apple Watch também sente tudo."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "记录饮水时会有一下轻震，伙伴进入新的成长阶段时更重一些，鱼缸完成时还要更重。Apple Watch 上同样能感受到。"
+            "value" : "伙伴进入新的成长阶段时会有一下轻震，鱼缸完成时还要更重。Apple Watch 上同样能感受到。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記錄飲水時會有一下輕震，夥伴進入新的成長階段時更重一些，魚缸完成時還要更重。Apple Watch 上同樣能感受到。"
+            "value" : "夥伴進入新的成長階段時會有一下輕震，魚缸完成時還要更重。Apple Watch 上同樣能感受到。"
           }
         }
       }
     },
     "Changelog.haptics.Title" : {
-      "comment" : "Changelog entry title: water logs and milestones gained haptic feedback, on iPhone and Apple Watch",
+      "comment" : "Changelog entry title: growth milestones gained haptic feedback, on iPhone and Apple Watch",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jetzt spürst du jedes Glas"
+            "value" : "Jeden Meilenstein spüren"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Every glass gets a tap"
+            "value" : "Every milestone you can feel"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ahora sientes cada vaso"
+            "value" : "Cada hito se siente"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chaque verre se fait sentir"
+            "value" : "Chaque étape se fait sentir"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ogni bicchiere si fa sentire"
+            "value" : "Ogni traguardo si fa sentire"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一杯ごとに、手ごたえ"
+            "value" : "節目ごとに、手ごたえ"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Agora você sente cada copo"
+            "value" : "Cada marco você sente"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每一杯都有回应"
+            "value" : "每个里程碑都有回应"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每一杯都有回應"
+            "value" : "每個里程碑都有回應"
           }
         }
       }
@@ -3121,126 +3001,6 @@
         }
       }
     },
-    "Changelog.stage-floor.Description" : {
-      "comment" : "Changelog entry description: deleting a water log no longer moves the creature back a growth stage",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn du ein versehentlich erfasstes Glas entfernst, sinkt der Balken – dein Tier fällt aber nie in eine frühere Phase zurück."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Removing a glass you logged by mistake lowers the bar, but never takes your creature back to an earlier stage."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si quitas un vaso que registraste por error, la barra baja, pero tu criatura nunca vuelve a una etapa anterior."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si vous retirez un verre enregistré par erreur, la barre redescend, mais votre créature ne revient jamais à un stade antérieur."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se togli un bicchiere registrato per sbaglio la barra scende, ma la tua creatura non torna mai a una fase precedente."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "誤って記録した1杯を削除するとバーは下がりますが、生き物が前の成長段階に戻ることはありません。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se você remover um copo registrado por engano, a barra desce, mas a sua criatura nunca volta para um estágio anterior."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "误记的一杯水删掉后进度条会下降，但伙伴不会退回到之前的成长阶段。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "誤記的一杯水刪掉後進度條會下降，但夥伴不會退回到之前的成長階段。"
-          }
-        }
-      }
-    },
-    "Changelog.stage-floor.Title" : {
-      "comment" : "Changelog entry title: deleting a water log no longer moves the creature back a growth stage",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einen Eintrag zu löschen ist sicher"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deleting a water log is safe"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminar un vaso es seguro"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Supprimer un verre sans risque"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eliminare un bicchiere è sicuro"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記録を削除しても安心"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apagar um registro de água é seguro"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "删除饮水记录很安全"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "刪除飲水記錄很安全"
-          }
-        }
-      }
-    },
     "Changelog.steps-access-notice.Description" : {
       "comment" : "Changelog entry description: a notice under the steps bar explains missing Health access",
       "extractionState" : "manual",
@@ -3357,126 +3117,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "魚缸會說明步數情況"
-          }
-        }
-      }
-    },
-    "Changelog.water-cooldown.Description" : {
-      "comment" : "Changelog entry description: a ten-second wait between water logs, counted down on the button",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zwischen zwei Gläsern liegen jetzt zehn Sekunden. Die Taste zählt sie herunter, damit du die Wartezeit siehst, und für das gerade eingetragene Glas gibt es ein kurzes Lob."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten seconds now separate one glass from the next, counted down on the button so the wait is visible, and the glass you just logged gets a word of encouragement."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ahora pasan diez segundos entre un vaso y el siguiente, con una cuenta atrás en el botón para que veas la espera, y unas palabras de ánimo por el que acabas de registrar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dix secondes séparent désormais deux verres : le bouton les décompte pour que l’attente se voie, et le verre que vous venez d’enregistrer reçoit un mot d’encouragement."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ora passano dieci secondi tra un bicchiere e il successivo: il pulsante li conta alla rovescia, così l’attesa si vede, e per quello appena registrato arriva un piccolo complimento."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水分の記録は一杯ごとに10秒あきます。ボタンにカウントダウンが出るので待ち時間が分かり、いま記録した一杯には、ひと言が添えられます。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agora passam dez segundos entre um copo e o próximo, com uma contagem regressiva no botão para você ver a espera, e uma palavra de incentivo pelo que acabou de registrar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "记录饮水时，两杯之间会间隔十秒，按钮上有倒计时，让这段等待看得见；刚记下的那一杯也会收到一句鼓励。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "記錄飲水時，兩杯之間會間隔十秒，按鈕上有倒數計時，讓這段等待看得見；剛記下的那一杯也會收到一句鼓勵。"
-          }
-        }
-      }
-    },
-    "Changelog.water-cooldown.Title" : {
-      "comment" : "Changelog entry title: a ten-second wait between water logs, counted down on the button",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Moment zwischen zwei Gläsern"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A moment between glasses"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un momento entre vasos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un instant entre deux verres"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un attimo tra un bicchiere e l’altro"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一杯ごとに、ひと呼吸"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um instante entre os copos"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "两杯之间，稍等片刻"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "兩杯之間，稍等片刻"
           }
         }
       }

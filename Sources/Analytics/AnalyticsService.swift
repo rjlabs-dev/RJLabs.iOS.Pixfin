@@ -153,10 +153,10 @@ public struct AnalyticsServiceImpl: AnalyticsService {
     ///
     /// Default-deny: while `applicationState` reports background, a command is
     /// dropped unless its event is on the `isDeliverableInBackground` allowlist -
-    /// which carries the three things that genuinely happen out of sight (a tank
-    /// completing off a step delivery, a wrist water log, and the two push events
-    /// that fire *only* in the background). See that property for why an allowlist
-    /// and not a blanket drop.
+    /// which carries the things that genuinely happen out of sight (a creature
+    /// growing or a tank completing off a step delivery, the two push events that
+    /// fire *only* in the background, and an offer code redeemed while the app was
+    /// closed). See that property for why an allowlist and not a blanket drop.
     ///
     /// `flush` is the complete choke point on purpose: nothing in the app calls
     /// `track` / `screen` / `send` directly, so every command in the product reaches

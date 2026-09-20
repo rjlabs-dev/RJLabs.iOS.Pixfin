@@ -132,7 +132,6 @@ struct SpeciesRosterSnapshotTests {
                 completedAt: Date(timeIntervalSince1970: TimeInterval(index + 1) * 864_000),
                 daysToComplete: 5 + index * 2,
                 totalSteps: 40_000,
-                totalWaterLogs: 15,
                 seed: UInt64(index),
                 variantID: variantID
             )

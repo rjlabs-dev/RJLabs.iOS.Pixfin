@@ -242,61 +242,61 @@
       }
     },
     "Onboarding.Concept.Subtitle" : {
-      "comment" : "Onboarding screen 1 - subhead, under one betta floating as a hatchling and as an adult. \"It\" is the headline's fish. Where the verb of \"It thrives\" could read as a command to the user (it looks like the imperative after \"Drink\" and \"walk\"), give that sentence an explicit subject.",
+      "comment" : "Onboarding screen 1 - subhead, under one betta floating as a hatchling and as an adult. \"It\" is the headline's fish. Walking is the only thing that grows it: steps fill the tank's bar, and every segment of the bar is a growth stage. Where the verb of \"It thrives\" could read as a command to the user (it looks like the imperative after \"Walk\"), give that sentence an explicit subject.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trinke Wasser, und dein Tier wächst heran; geh spazieren, und es erkundet die Welt. Es gedeiht, wenn du gut auf dich achtest."
+            "value" : "Geh spazieren, und dein Tier wächst heran und erkundet die Welt. Es gedeiht, wenn du gut auf dich achtest."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drink water and it grows; walk and it explores. It thrives when you take care of yourself."
+            "value" : "Walk, and it grows and explores somewhere new. It thrives when you take care of yourself."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bebe agua y crecerá; camina y explorará. Tu pez prospera cuando te cuidas."
+            "value" : "Camina y crecerá mientras explora lugares nuevos. Tu pez prospera cuando te cuidas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Buvez de l’eau et il grandit ; marchez et il explore. Il s’épanouit quand vous prenez soin de vous."
+            "value" : "Marchez et il grandit, en explorant de nouveaux lieux. Il s’épanouit quand vous prenez soin de vous."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bevi acqua e crescerà; cammina ed esplorerà. Il tuo pesce prospera quando ti prendi cura di te."
+            "value" : "Cammina e crescerà, esplorando posti nuovi. Il tuo pesce prospera quando ti prendi cura di te."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水を飲むと育ち、歩くと冒険に出かけます。あなたが自分を大切にするほど、この子も元気になります。"
+            "value" : "歩くと育って、新しい場所へ冒険に出かけます。あなたが自分を大切にするほど、この子も元気になります。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ele cresce quando você bebe água, explora quando você caminha e prospera quando você se cuida."
+            "value" : "Ele cresce e explora quando você caminha, e prospera quando você se cuida."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "喝水，它就会长大；走路，它就会去探索。你照顾好自己，它就会茁壮成长。"
+            "value" : "走路，它就会长大，还会去新的地方探索。你照顾好自己，它就会茁壮成长。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "喝水，牠就會長大；走路，牠就會去探索。你照顧好自己，牠就會茁壯成長。"
+            "value" : "走路，牠就會長大，還會去新的地方探索。你照顧好自己，牠就會茁壯成長。"
           }
         }
       }
@@ -902,61 +902,61 @@
       }
     },
     "Onboarding.HealthKit.Subtitle" : {
-      "comment" : "Onboarding screen 4 - subhead. Word \"save your water intake to Apple Health\" as NSHealthUpdateUsageDescription (InfoPlist.xcstrings) does, never as a literal \"write back\". Steps are read from Apple Health too; the English names it once because the \"Connect Health\" headline already says so. Each water log is stored in Apple Health as one fixed 250 mL entry, whatever the glass actually held (Pixfin only counts glasses; HealthKit's `dietaryWater` needs a quantity). \"(about one cup)\" is for readers who don't think in milliliters; metric locales can drop it.",
+      "comment" : "Onboarding screen 4 - subhead. Pixfin only reads steps from Apple Health and saves nothing to it, so promise nothing else. The \"Connect Health\" headline already names Apple Health; use each locale's own name for the Health app, as the other Health strings do.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir lesen deine Schritte aus Apple Health und speichern dort deine Wasseraufnahme – pro Eintrag 250 ml (etwa ein Glas). Wir geben diese Daten niemals weiter."
+            "value" : "Wir lesen deine Schritte aus Apple Health, damit dein Tier wächst. Wir geben diese Daten niemals weiter."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We'll read your steps and save your water intake to Apple Health. Each glass you log adds 250 mL (about one cup). We never share this data."
+            "value" : "We'll read your steps from Apple Health to grow your creature. We never share this data."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leeremos tus pasos desde la app Salud y guardaremos ahí tu consumo de agua. Cada vaso que registres cuenta como 250 ml. Nunca compartimos estos datos."
+            "value" : "Leeremos tus pasos desde la app Salud para que tu criatura crezca. Nunca compartimos estos datos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous lirons vos pas dans Apple Santé et y enregistrerons votre consommation d’eau. Chaque verre correspond à 250 ml. Ces données ne sont jamais partagées."
+            "value" : "Nous lirons vos pas dans Apple Santé pour faire grandir votre créature. Ces données ne sont jamais partagées."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leggeremo i tuoi passi dall’app Salute, dove salveremo anche il tuo consumo d’acqua. Ogni bicchiere che registri vale 250 ml. Non condividiamo mai questi dati."
+            "value" : "Leggeremo i tuoi passi dall’app Salute per far crescere la tua creatura. Non condividiamo mai questi dati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "歩数はヘルスケアから読み取り、水分摂取量はヘルスケアに保存します。1回の記録につき250mL（コップ約1杯）です。このデータを共有することはありません。"
+            "value" : "生き物を育てるために、ヘルスケアから歩数を読み取ります。このデータを共有することはありません。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vamos ler seus passos do Apple Saúde e salvar nele o seu consumo de água. Cada registro adiciona 250 ml (cerca de um copo). Nunca compartilhamos esses dados."
+            "value" : "Vamos ler seus passos do Apple Saúde para fazer sua criatura crescer. Nunca compartilhamos esses dados."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我们会从 Apple 健康读取你的步数，并把你的饮水记录保存到 Apple 健康。每次记录写入 250 毫升（约一杯）。我们绝不会分享这些数据。"
+            "value" : "我们会从 Apple 健康读取你的步数，让你的伙伴成长。我们绝不会分享这些数据。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我們會從 Apple 健康讀取你的步數，並把你的飲水記錄儲存到 Apple 健康。每次記錄寫入 250 毫升（約一杯）。我們絕不會分享這些資料。"
+            "value" : "我們會從 Apple 健康讀取你的步數，讓你的夥伴成長。我們絕不會分享這些資料。"
           }
         }
       }

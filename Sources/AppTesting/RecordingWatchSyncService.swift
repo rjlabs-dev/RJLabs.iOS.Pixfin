@@ -5,18 +5,19 @@ import Synchronization
 
 // MARK: - Recording watch-sync service
 //
-// Captures every `activate` / `pushSnapshot` / `sendLogWater` call, in arrival
-// order, so a reducer test asserts exactly what a feature sent over the WCSession
-// bridge — without a live `WCSession`. `emit(_:)` lets the test simulate inbound
-// events from the counterpart device (a phone snapshot, a watch log request):
+// Captures every `activate` / `pushSnapshot` / `pushSprite` / `requestSprite`
+// call, in arrival order, so a reducer test asserts exactly what a feature sent
+// over the WCSession bridge — without a live `WCSession`. `emit(_:)` lets the
+// test simulate inbound events from the counterpart device (a phone snapshot, a
+// watch's sprite request):
 //
 //     let sync = RecordingWatchSyncService()
 //     let store = TestStore(...) { WatchAppFeature() } withDependencies: {
 //         $0.watchSyncService = sync
 //     }
-//     await store.send(.logTapped)
+//     await store.send(.onLoad)
 //     await store.finish()
-//     #expect(sync.calls == [.sendLogWater])
+//     #expect(sync.calls.first == .activate)
 //
 // A `final class` (not an `actor`) because `WatchSyncService`'s methods are
 // synchronous protocol requirements an actor can't satisfy in-isolation; the
@@ -31,7 +32,6 @@ public final class RecordingWatchSyncService: WatchSyncService, @unchecked Senda
         // sprite was sent and how often, never the pixels.
         case pushSprite(key: String)
         case requestSprite(key: String)
-        case sendLogWater
     }
 
     private struct Storage {
@@ -61,11 +61,6 @@ public final class RecordingWatchSyncService: WatchSyncService, @unchecked Senda
 
     public func requestSprite(key: String) async {
         storage.withLock { $0.calls.append(.requestSprite(key: key)) }
-    }
-
-    public func sendLogWater() async -> WatchLogDelivery {
-        storage.withLock { $0.calls.append(.sendLogWater) }
-        return .delivered
     }
 
     public func events() -> AsyncStream<WatchSyncEvent> {

@@ -142,8 +142,9 @@ final class TankScene: SKScene {
     ///
     /// The layout moves that target a long way at completion. The active screen
     /// centres the creature in its water band and the completed screen on the
-    /// scene, about 80 points lower on a phone, and it moves a little on every
-    /// counted water log, whose praise line under the water bar lifts the band.
+    /// scene, about 80 points lower on a phone, and it moves a little whenever
+    /// the chrome around the band changes height (the steps-access notice
+    /// appearing under the bar, say).
     /// Both tend to land during a stage transition. This used to be absorbed by
     /// `swimResidual`, which could only act once the transition handed control
     /// back - so the creature sat at the old height for the whole flourish, off
@@ -248,7 +249,7 @@ final class TankScene: SKScene {
     /// produces a multi-hundred-point image whose intrinsic size the sprite
     /// would otherwise adopt — the creature rendered as a half-screen blob).
     /// The creature renders at this fixed size for every growth stage; it
-    /// does not scale with the water bar (no size growth by design).
+    /// does not scale with the growth bar (no size growth by design).
     private static let creatureSpriteSize = CGSize(width: 200, height: 160)
 
     /// Render the SF Symbol texture larger than the sprite size so the
@@ -260,7 +261,7 @@ final class TankScene: SKScene {
     /// sprite's own aspect ratio is preserved within this box so square
     /// (1024²) PNGs aren't squashed into the SF-Symbol-tuned 200×160.
     /// Fixed for every growth stage — the creature does not scale with the
-    /// water bar (no size growth by design).
+    /// growth bar (no size growth by design).
     private static let creatureSpriteMaxDimension: CGFloat = 220
 
     /// Scene short-side (points) the base sprite dimension is tuned against —
@@ -281,7 +282,7 @@ final class TankScene: SKScene {
     /// The tank-size scale for the creature: 1 on a compact iPhone tank,
     /// rising (sub-linearly, capped at `creatureMaxScale`) as the tank grows
     /// to fill a larger canvas. Depends ONLY on the scene size, never the
-    /// water bar — so the creature's on-screen size is still constant across
+    /// growth bar — so the creature's on-screen size is still constant across
     /// every growth stage (the no-size-growth-per-stage rule). Uses the
     /// scene's short side so a wide-but-short tank can't over-scale it.
     static func creatureSceneScale(for sceneSize: CGSize) -> CGFloat {
@@ -462,11 +463,11 @@ final class TankScene: SKScene {
         creatureNode.isHidden = false
         let variantID = state.currentTank?.variantID
 
-        // Texture is keyed by species AND growth stage - a water-segment
+        // Texture is keyed by species AND growth stage - a steps-segment
         // crossing advances the stage and swaps to the new sprite. When the
         // reducer has a matching active stage transition the swap is animated
         // (3-beat glow + cross-fade); otherwise it is instant.
-        let stage = species.growthStage(forWaterSegment: state.stageIndex)
+        let stage = species.growthStage(at: state.stageIndex)
         // Guarded on `lastStageId` rather than compared against a double
         // optional: before the first render both `lastSpeciesId` and
         // `lastStageId` are nil, so the initial appearance is already covered
@@ -501,8 +502,8 @@ final class TankScene: SKScene {
             runStageTransition(texture: texture, baseSize: baseSize, theme: species.theme)
         } else if spriteChanged {
             // Instant swap - the initial appearance, a species change, or a
-            // stage change with no matching transition (a removed water log
-            // re-deriving the bar downward, or state restored mid-tank).
+            // stage change with no matching transition (state restored
+            // mid-tank, or an advance that landed while one was animating).
             //
             // Re-pin the sprite size: assigning `.texture` makes the sprite
             // re-adopt the new texture's intrinsic dimensions (several hundred
@@ -570,7 +571,7 @@ final class TankScene: SKScene {
         self.restPoint = restPoint
 
         // Creatures render at a constant size for the whole tank — they do
-        // NOT grow with the water bar. Stage progression is conveyed only by
+        // NOT grow with the growth bar. Stage progression is conveyed only by
         // the per-stage sprite swap above (biological detail), never by a
         // size change. The pose's `scale` is per-frame motion oscillation
         // (jellyfish bell-pulse, etc.), not stage growth, so it still applies.
@@ -1149,14 +1150,14 @@ final class TankScene: SKScene {
     }
 
     /// The vent for whatever the tank is currently rendering, resolved from the
-    /// same species and water segment `applyCreature` draws its sprite from, so
+    /// same species and growth stage `applyCreature` draws its sprite from, so
     /// the plume can never disagree with the drawing it comes out of. `.rear`
     /// when there is no tank — nothing is on screen to vent from anyway.
     private func currentFartVent(_ state: CreatureSimulationFeature.State) -> FartVent {
         guard let species = state.currentTank?.companionSpecies else { return .rear }
         return Self.fartVent(
             species: species,
-            stage: species.growthStage(forWaterSegment: state.stageIndex)
+            stage: species.growthStage(at: state.stageIndex)
         )
     }
 

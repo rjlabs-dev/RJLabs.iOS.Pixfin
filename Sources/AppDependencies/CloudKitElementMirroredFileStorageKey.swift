@@ -19,7 +19,7 @@ extension SharedReaderKey {
     /// cloud set back into local via `CloudSyncService.fetchElements`.
     ///
     /// `collection` is the stable namespace for this slice's element records
-    /// (e.g. `"hydrationLog"`). Like a `recordName` it must never change once
+    /// (e.g. `"galleryRecords"`). Like a `recordName` it must never change once
     /// shipped, or existing devices stop finding their records.
     public static func cloudKitElementMirroredFileStorage<Element: CloudSyncableElement>(
         _ url: URL,

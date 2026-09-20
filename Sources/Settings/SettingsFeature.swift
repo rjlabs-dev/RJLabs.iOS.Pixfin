@@ -32,9 +32,10 @@ public struct SettingsFeature {
         /// neutral "Checking…" rather than asserting "Free" — a fresh-install
         /// lifetime owner shouldn't be labelled Free during StoreKit's sync lag.
         @Shared(.entitlementResolved) var entitlementResolved: Bool
-        /// Whether Pixfin can read steps from Health (the core input) — resolved
-        /// via `stepsReadAccess()`, since Apple hides read-auth status for a
-        /// read-only type. Drives the "Steps: Allowed / Not allowed" status line.
+        /// Whether Pixfin can read steps from Health — the one thing it asks Health
+        /// for — resolved via `stepsReadAccess()`, since Apple hides read-auth status
+        /// for a read-only type. Drives the row's "Connected / Not connected".
+        /// Steps read is the whole answer: nothing is written to Health.
         ///
         /// `nil` until an answer is known, and a probe that found Health's store
         /// locked leaves it where it was. The row reads "Checking…" while it is
@@ -44,10 +45,6 @@ public struct SettingsFeature {
         /// `nil` is what a locked device leaves behind, not a loading state anyone
         /// normally sees.
         var stepsAccessible: Bool?
-        /// Whether dietaryWater *write* is authorized (the secondary mirror;
-        /// water logs work locally regardless) — resolved via `isWaterWriteAuthorized()`.
-        /// Drives the "Water: Allowed / Not allowed" status line.
-        var waterWriteAuthorized: Bool
         var notificationsAuthorized: Bool
         /// Whether the ambient soundscape plays. Mirrors the in-scene tank
         /// speaker toggle through the shared `.soundEnabled` key — flipping it
@@ -130,7 +127,6 @@ public struct SettingsFeature {
             self._soundEnabled = soundEnabled
             self._appearanceMode = appearanceMode
             self.stepsAccessible = nil
-            self.waterWriteAuthorized = false
             self.notificationsAuthorized = false
             self.isRestoring = false
             self.restoreMessage = nil
@@ -154,10 +150,9 @@ public struct SettingsFeature {
         /// Public entry point for the parent to push steps-read access down from
         /// `HealthSyncFeature`.
         ///
-        /// Settings still resolves both permissions itself on load - that is what
-        /// populates the row on a cold open, and it covers water-write, which
-        /// HealthSync's signal says nothing about. This keeps the Steps line
-        /// honest *between* those loads: HealthSync re-probes every launch and on
+        /// Settings still resolves steps access itself on load - that is what
+        /// populates the row on a cold open. This keeps the row honest *between*
+        /// those loads: HealthSync re-probes every launch and on
         /// a return from the Health app, so a user who fixes the permission and
         /// comes back sees the row change without having to leave Settings and
         /// re-enter it.
@@ -196,7 +191,7 @@ public struct SettingsFeature {
         /// launches, because `.onLoad` is `@State`-backed and a tab view is never destroyed.
         /// Two denominators for one tab is a trap; this makes them the same number.
         case tabReappeared
-        /// Re-read the three permission rows. Sent by the parent on every return to
+        /// Re-read the two permission rows. Sent by the parent on every return to
         /// the foreground: the Health row sends the user to the Health app and the
         /// Notifications row to iOS Settings, and both bring them straight back to
         /// rows whose `.onLoad` fired long before the trip and would otherwise keep
@@ -204,7 +199,7 @@ public struct SettingsFeature {
         /// can grant both permissions without the app ever leaving the foreground -
         /// see `Delegate.onboardingReplayClosed`. Untracked - nothing new is on screen.
         case refreshStatus
-        case statusResolved(stepsAccess: StepsReadAccess, waterWriteAuthorized: Bool, notifications: Bool)
+        case statusResolved(stepsAccess: StepsReadAccess, notifications: Bool)
 
         case subscriptionRowTapped
         case manageSubscriptionsDismissed
@@ -318,39 +313,28 @@ public struct SettingsFeature {
                     // place. Permission rows re-read alongside.
                     _ = await subscriptionService.currentEntitlement()
                     async let steps = healthKitService.stepsReadAccess()
-                    async let water = healthKitService.isWaterWriteAuthorized()
                     async let notifications = notificationsService.isAuthorized()
-                    await send(.statusResolved(
-                        stepsAccess: steps,
-                        waterWriteAuthorized: water,
-                        notifications: notifications
-                    ))
+                    await send(.statusResolved(stepsAccess: steps, notifications: notifications))
                 }
 
             case .onLoad, .refreshStatus:
                 return .run { [healthKitService, notificationsService] send in
                     async let steps = healthKitService.stepsReadAccess()
-                    async let water = healthKitService.isWaterWriteAuthorized()
                     async let notifications = notificationsService.isAuthorized()
-                    await send(.statusResolved(
-                        stepsAccess: steps,
-                        waterWriteAuthorized: water,
-                        notifications: notifications
-                    ))
+                    await send(.statusResolved(stepsAccess: steps, notifications: notifications))
                 }
 
-            case let .statusResolved(stepsAccess, waterWriteAuthorized, notifications):
+            case let .statusResolved(stepsAccess, notifications):
                 switch stepsAccess {
                 case .readable:    state.stepsAccessible = true
                 case .notReadable: state.stepsAccessible = false
                 // Health's store was locked, so the read said nothing about the
-                // permission. The Steps line keeps what it last knew - "Checking…"
+                // permission. The Health row keeps what it last knew - "Checking…"
                 // if that is nothing - rather than turning a locked device into "Not
-                // connected". The other two rows are status reads, not reads of the
-                // store, so they are right either way and still update.
+                // connected". The notifications row is a status read, not a read of
+                // the store, so it is right either way and still updates.
                 case .unknown:     break
                 }
-                state.waterWriteAuthorized = waterWriteAuthorized
                 state.notificationsAuthorized = notifications
                 return .none
 
@@ -671,9 +655,8 @@ public struct SettingsFeature {
                 return [.track(.init(id: .settingsRedeemCodeTapped))]
 
             case .healthKitRowTapped:
-                // `granted` reports steps access — the core Health input. Water
-                // write is the secondary mirror and isn't what this funnel
-                // tracks. Absent rather than `false` while the answer is unknown:
+                // `granted` reports steps access - the one thing Pixfin asks Health
+                // for. Absent rather than `false` while the answer is unknown:
                 // the row said "Checking…", and reporting a denial nobody saw would
                 // count a tap made over an open question as a tap to fix access.
                 var properties: [AnalyticsParameterId: AnalyticsValue] = [:]
@@ -1159,36 +1142,14 @@ struct SettingsScreenContent: View {
                 onTap: { store.send(.healthKitRowTapped) }
             ) {
                 if let stepsAccessible = store.stepsAccessible {
-                    if stepsAccessible && store.waterWriteAuthorized {
-                        // Both granted - collapse to a single status.
+                    if stepsAccessible {
                         Text("Settings.Permissions.HealthKit.Connected", bundle: .module)
                             .font(.subheadline)
                             .foregroundStyle(.green)
-                    } else if !stepsAccessible && !store.waterWriteAuthorized {
-                        // Neither granted - collapse to a single status.
+                    } else {
                         Text("Settings.Permissions.HealthKit.NotConnected", bundle: .module)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                    } else {
-                        // Mixed - break it down so the user sees which is off.
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text(
-                                stepsAccessible
-                                    ? "Settings.Permissions.Steps.Allowed"
-                                    : "Settings.Permissions.Steps.NotAllowed",
-                                bundle: .module
-                            )
-                            .foregroundStyle(stepsAccessible ? .green : .secondary)
-                            Text(
-                                store.waterWriteAuthorized
-                                    ? "Settings.Permissions.Water.Allowed"
-                                    : "Settings.Permissions.Water.NotAllowed",
-                                bundle: .module
-                            )
-                            .foregroundStyle(store.waterWriteAuthorized ? .green : .secondary)
-                        }
-                        .font(.caption)
-                        .multilineTextAlignment(.trailing)
                     }
                 } else {
                     // Steps access isn't known - Health's data couldn't be read when
@@ -1201,12 +1162,11 @@ struct SettingsScreenContent: View {
             }
             .accessibilityIdentifier(AccessibilityID.Settings.healthKitRow)
 
-            // Multi-step path guidance, hidden once both are allowed (the row
+            // Multi-step path guidance, hidden once steps are allowed (the row
             // shows "Connected"), and while steps access is still unknown: it
             // tells the user to allow access, which is only advice once we know
             // something is off. iOS exposes no deep link to the Health pane.
-            if let stepsAccessible = store.stepsAccessible,
-               !(stepsAccessible && store.waterWriteAuthorized) {
+            if store.stepsAccessible == false {
                 Text("Settings.Permissions.HealthKit.Guidance", bundle: .module)
                     .font(.footnote)
                     .foregroundStyle(.secondary)

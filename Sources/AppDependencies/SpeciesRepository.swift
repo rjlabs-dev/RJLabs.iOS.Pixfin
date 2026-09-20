@@ -46,8 +46,8 @@ extension BundledSpeciesRepository {
     // "5 stages" convention. Common-knowledge fish ship at 5 stages
     // (hatchling → mature); livebearers and species with simpler observable
     // lifecycles ship at fewer; species with genuinely complex life cycles
-    // (jellyfish) ship at more. The water bar's segment count is per-tank
-    // (`Tank.waterSegmentsPerBar` snapshots `species.stageCount - 1` at
+    // (jellyfish) ship at more. The steps bar's segment count is per-tank
+    // (`Tank.growthSegmentsPerBar` snapshots `species.stageCount - 1` at
     // creation — one segment per stage transition), so a 3-stage gulper eel
     // and a 6-stage jellyfish both render through identical view code — the
     // bar density just varies.
@@ -458,8 +458,8 @@ extension BundledSpeciesRepository {
     /// and a pup emerges as a fully-formed miniature of the adult disc.
     ///
     /// The short ladder is a pacing choice as much as a biological one: at two
-    /// water segments it gives the roster its "two big punches" rhythm (~7.5
-    /// logs per advance on a first tank) against the arapaima's and the frog's
+    /// growth segments it gives the roster its "two big punches" rhythm (20,000
+    /// steps per advance on a first tank) against the arapaima's and the frog's
     /// five.
     private static let stingrayStages: [GrowthStage] = [
         GrowthStage(id: "pup",      nameKey: "GrowthStage.Pup"),

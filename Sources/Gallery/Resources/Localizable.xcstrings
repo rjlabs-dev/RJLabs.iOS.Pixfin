@@ -422,61 +422,61 @@
       }
     },
     "Gallery.EmptyState.Subtitle" : {
-      "comment" : "Empty-state body - encourages action with the v1.0 metric set (steps + water)",
+      "comment" : "Empty-state body - encourages the one habit that grows a creature (walking)",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bleib in Bewegung und trinke genug – dein erstes Tier wächst schon heran."
+            "value" : "Bleib in Bewegung – dein erstes Tier wächst schon heran."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keep walking and hydrating - your first creature is growing."
+            "value" : "Keep walking - your first creature is growing."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sigue caminando e hidratándote: tu primera criatura ya está creciendo."
+            "value" : "Sigue caminando: tu primera criatura ya está creciendo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continuez à marcher et à vous hydrater - votre première créature grandit."
+            "value" : "Continuez à marcher - votre première créature grandit."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continua a camminare e a bere acqua: la tua prima creatura sta già crescendo."
+            "value" : "Continua a camminare: la tua prima creatura sta già crescendo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "歩いて、水分をとりましょう。最初の生き物が育っています。"
+            "value" : "歩き続けましょう。最初の生き物が育っています。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Continue caminhando e se hidratando - sua primeira criatura está crescendo."
+            "value" : "Continue caminhando - sua primeira criatura está crescendo."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "继续走路、继续喝水——你的第一位伙伴正在成长。"
+            "value" : "继续走路——你的第一位伙伴正在成长。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "繼續走路、繼續喝水——你的第一位夥伴正在成長。"
+            "value" : "繼續走路——你的第一位夥伴正在成長。"
           }
         }
       }
@@ -717,66 +717,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "魚缸詳情"
-          }
-        }
-      }
-    },
-    "Gallery.Entry.Breakdown.Water" : {
-      "comment" : "Per-tank breakdown: heading above the daily-water bar row",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wasser"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Agua"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eau"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acqua"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水分"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Água"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "饮水"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "飲水"
           }
         }
       }
@@ -1077,66 +1017,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "步數"
-          }
-        }
-      }
-    },
-    "Gallery.Entry.Stats.WaterLogs" : {
-      "comment" : "Stat label under the total-water-logs value on the gallery-entry detail view",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wassereinträge"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Water logs"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vasos de agua"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verres d’eau"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bicchieri d’acqua"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "水分記録"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copos de água"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "饮水次数"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "飲水次數"
           }
         }
       }

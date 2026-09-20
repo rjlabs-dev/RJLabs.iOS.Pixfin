@@ -497,7 +497,7 @@ struct PaywallFeatureTests {
     /// `stats_unlock_tapped` names the same card milliseconds earlier, on a
     /// different event nothing can stitch to this presentation - analytics runs
     /// with person profiles off - so without the card here the paywall's Stats
-    /// traffic is one undifferentiated count and which of the five locked cards
+    /// traffic is one undifferentiated count and which of the four locked cards
     /// actually sells the subscription cannot be asked at all.
     ///
     /// Driven the length of the funnel rather than to the impression, because

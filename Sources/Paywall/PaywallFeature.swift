@@ -127,15 +127,16 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
 /// does: `Paywall` is a leaf that imports no feature target, so a gate it
 /// reports has to be spelled in vocabulary it owns. One consequence is worth
 /// having on purpose - the raw values ARE the analytics tokens, so
-/// `stats_unlock_tapped` and every `paywall_*` event read the same five strings
-/// out of the same enum and cannot drift apart in spelling. Joining the two is
-/// the whole point of putting the card on the funnel, and a second hand-written
-/// list of these tokens is exactly what would break it.
+/// `stats_unlock_tapped` and every `paywall_*` event read the same four strings
+/// out of the same enum and cannot drift apart in spelling.
+///
+/// A retired fifth token is never reused, so older rows keep meaning what they
+/// meant. Joining the two is the whole point of putting the card on the funnel,
+/// and a second hand-written list of these tokens is exactly what would break it.
 public enum PaywallStatsCard: String, Sendable, Hashable, CaseIterable {
     case monthlyAverage   = "monthly_average"
     case activityCalendar = "activity_calendar"
     case personalBests    = "personal_bests"
-    case stepsWater       = "steps_water"
     case tankRecords      = "tank_records"
 }
 
@@ -228,7 +229,7 @@ public struct PaywallFeature {
     /// mean instead.
     ///
     /// No growth stage either. Deriving one needs `ProgressionBudgets` and the
-    /// hydration log, and `Paywall` links no feature target - which is the
+    /// tank's step count, and `Paywall` links no feature target - which is the
     /// thing that lets every surface in the app present it. `tank_id` reaches
     /// the stage through `tank_viewed` instead.
     ///

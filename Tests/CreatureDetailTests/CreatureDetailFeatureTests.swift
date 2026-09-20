@@ -247,35 +247,6 @@ struct CreatureDetailFeatureTests {
         #expect(state.stepsSoFar == 0)
     }
 
-    @Test("waterLogsSoFar = lifetime logs at/after the tank's startedAt")
-    func waterLogsSoFarCountsEntries() {
-        let tank = Tank(
-            startedAt: Date(timeIntervalSince1970: 0),
-            tankStartStepsSnapshot: 0,
-            tankOrdinal: 1,
-            companionSpecies: Self.species,
-            companionName: "Goldie"
-        )
-        // 7 lifetime logs, all dated after the tank's start.
-        let logs = (0..<7).map { i in
-            HydrationEntry(loggedAt: Date(timeIntervalSince1970: TimeInterval(i + 1) * 3_600))
-        }
-        let state = CreatureDetailFeature.State(
-            tank: tank,
-            hydrationLog: Shared(value: logs)
-        )
-        #expect(state.waterLogsSoFar == 7)
-    }
-
-    @Test("waterLogsSoFar is 0 for a fresh tank")
-    func waterLogsSoFarStartsAtZero() {
-        let state = CreatureDetailFeature.State(
-            tank: Self.makeTank(),
-            hydrationLog: Shared(value: [])
-        )
-        #expect(state.waterLogsSoFar == 0)
-    }
-
     @Test("daysOnTank counts calendar-day transitions, starting at Day 1")
     func daysOnTankAcrossCalendarBoundaries() {
         let cal = Calendar.current

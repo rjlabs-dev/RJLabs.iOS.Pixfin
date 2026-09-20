@@ -14,10 +14,10 @@ import Testing
 /// change that stopped the day counter advancing at midnight would have shipped
 /// with every test green.
 ///
-/// `dayNumber` and `todayWaterCount` are baked into the cached snapshot by the
-/// phone at push time, and the phone pushes on gameplay change rather than at
-/// midnight. So each entry recomputes both for its own date, while the per-tank
-/// cumulative `tankWaterLogCount` (the bar) rides through unchanged.
+/// `dayNumber` is baked into the cached snapshot by the app at write time, and
+/// the app writes on gameplay change rather than at midnight. So each entry
+/// recomputes it for its own date, while the per-tank step count (the bar) rides
+/// through unchanged.
 ///
 /// The provider reads `WidgetSnapshotStore` and `CreatureSpriteCache`, both
 /// files in a shared App Group container that no dependency override can reach,
@@ -58,14 +58,12 @@ struct TankWidgetProviderTests {
     /// 00:00 UTC on day 4 - the entry the timeline schedules at the boundary.
     private static let afterMidnight = Date(timeIntervalSince1970: 4 * 86_400)
 
-    /// What the app cached at `beforeMidnight`: day 4 of the tank, three logs
-    /// today, six credited toward the bar.
+    /// What the app cached at `beforeMidnight`: day 4 of the tank, 20,000 steps
+    /// walked into it.
     private static var stored: WatchTankSnapshot {
         WatchTankSnapshot.make(
             tank: tank,
             currentLifetimeSteps: 20_000,
-            tankWaterLogCount: 6,
-            todayWaterCount: 3,
             creaturesRaised: 1,
             daysActive: 4,
             now: beforeMidnight,
@@ -75,12 +73,11 @@ struct TankWidgetProviderTests {
 
     // MARK: - Re-projection
 
-    @Test("past midnight: the day counter advances, today's count resets, the bar carries forward")
-    func dayRollAdvancesDayAndResetsTodayCount() {
+    @Test("past midnight: the day counter advances, the steps bar carries forward")
+    func dayRollAdvancesDay() {
         let stored = Self.stored
         // What the app baked in, an hour before the roll.
         #expect(stored.dayNumber == 4)
-        #expect(stored.todayWaterCount == 3)
 
         let snapshot = TankWidgetProvider.snapshot(
             from: stored,
@@ -89,10 +86,9 @@ struct TankWidgetProviderTests {
         )
 
         #expect(snapshot.dayNumber == 5)
-        #expect(snapshot.todayWaterCount == 0)
         // The bar is per-tank cumulative rather than day-scoped, so it must not
         // reset with the day - that would walk the creature's stage backwards.
-        #expect(snapshot.tankWaterLogCount == 6)
+        #expect(snapshot.tankStepDelta == 20_000)
         // The tank and the bar are the only inputs to the creature the widget
         // draws, so holding both proves the midnight entry shows the same
         // creature as the one before it - which is also what makes it safe to
@@ -104,7 +100,7 @@ struct TankWidgetProviderTests {
         #expect(snapshot.daysActive == 4)
     }
 
-    @Test("a snapshot on its own day leaves both day-scoped readings alone")
+    @Test("a snapshot on its own day leaves the day counter alone")
     func sameDaySnapshotIsUnchanged() {
         let snapshot = TankWidgetProvider.snapshot(
             from: Self.stored,
@@ -112,8 +108,7 @@ struct TankWidgetProviderTests {
             calendar: Self.utc
         )
         #expect(snapshot.dayNumber == 4)
-        #expect(snapshot.todayWaterCount == 3)
-        #expect(snapshot.tankWaterLogCount == 6)
+        #expect(snapshot.tankStepDelta == 20_000)
     }
 
     @Test("a snapshot several days stale lands on the right day, not one day on")
@@ -127,7 +122,6 @@ struct TankWidgetProviderTests {
             calendar: Self.utc
         )
         #expect(snapshot.dayNumber == 7)
-        #expect(snapshot.todayWaterCount == 0)
     }
 
     @Test("no tank: the day counter stays 0 rather than being invented")
@@ -139,7 +133,6 @@ struct TankWidgetProviderTests {
         )
         #expect(snapshot.tank == nil)
         #expect(snapshot.dayNumber == 0)
-        #expect(snapshot.todayWaterCount == 0)
     }
 
     // MARK: - The scheduled boundary

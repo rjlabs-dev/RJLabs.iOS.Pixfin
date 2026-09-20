@@ -22,7 +22,6 @@ struct StatsFeatureSnapshotTests {
             for device in language.devices(for: theme) {
                 let store = withDependencies {
                     $0.healthKitService = InertHealthKitService()
-                    $0.hydrationRepository = InertHydrationRepository()
                     $0.analyticsService = InertAnalyticsService()
                 } operation: {
                     Store(
@@ -37,11 +36,6 @@ struct StatsFeatureSnapshotTests {
                 let view = StatsScreenContent(store: store)
                     .frame(width: device.width)
                     .background(.background)
-                    .modifier(SnapshotAlertOverlay(
-                        showing: variant == .errorAlert,
-                        title: StatsFeature.errorTitle,
-                        message: StatsFeature.waterLoadFailedMessage
-                    ))
                     .snapshotLanguage(language)
                     .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
                     .environment(\.colorScheme, theme.colorScheme)
@@ -60,13 +54,10 @@ struct StatsFeatureSnapshotTests {
     }
 
     enum Variant: String, CaseIterable, Sendable {
-        case bothLoaded
-        case stepsAllZeroWaterLoaded
-        case stepsLoadedWaterAllZero
-        case bothZero
+        case stepsLoaded
+        case stepsAllZero
         case connectPrompt
         case loading
-        case errorAlert
         case reduceMotionOn
         case monthlyUnlocked
 
@@ -80,23 +71,14 @@ struct StatsFeatureSnapshotTests {
             // Seeded on every variant, including the ones this axis isn't about: the
             // days-active figure heads the screen, so an unseeded 0 would be the first
             // thing every baseline pins - and a single digit is the one width that
-            // cannot catch the header growing. `bothZero` overrides to ONE day below,
+            // cannot catch the header growing. `stepsAllZero` overrides to ONE day below,
             // which is what pins the singular half of the plural rule.
             state.$daysActive.withLock { $0 = Self.sampleDaysActive }
             switch self {
-            case .bothLoaded:
+            case .stepsLoaded:
                 state.stepsAccess = .granted
                 state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
-                state.dailyWater = Self.sampleCounts(values: [2, 3, 1, 4, 3, 5, 2])
-            case .stepsAllZeroWaterLoaded:
-                state.stepsAccess = .granted
-                state.dailySteps = Self.sampleCounts(values: [0, 0, 0, 0, 0, 0, 0])
-                state.dailyWater = Self.sampleCounts(values: [2, 3, 1, 4, 3, 5, 2])
-            case .stepsLoadedWaterAllZero:
-                state.stepsAccess = .granted
-                state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
-                state.dailyWater = Self.sampleCounts(values: [0, 0, 0, 0, 0, 0, 0])
-            case .bothZero:
+            case .stepsAllZero:
                 // The singular of the days-active header, carried by the variant that
                 // already depicts a barely-used install rather than by a variant of its
                 // own: a dedicated case would cost a full language x theme x device set
@@ -106,32 +88,15 @@ struct StatsFeatureSnapshotTests {
                 state.$daysActive.withLock { $0 = [DayKey(year: 2026, month: 5, day: 19)] }
                 state.stepsAccess = .granted
                 state.dailySteps = Self.sampleCounts(values: [0, 0, 0, 0, 0, 0, 0])
-                state.dailyWater = Self.sampleCounts(values: [0, 0, 0, 0, 0, 0, 0])
             case .connectPrompt:
                 state.stepsAccess = .denied
                 state.dailySteps = []
-                state.dailyWater = Self.sampleCounts(values: [2, 3, 1, 4, 3, 5, 2])
             case .loading:
                 state.stepsAccess = .unknown
                 state.isLoadingSteps = true
-                state.isLoadingWater = true
-            case .errorAlert:
-                state.stepsAccess = .granted
-                state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
-                state.dailyWater = []
-                state.errorAlert.alert = AlertState {
-                    StatsFeature.errorTitle
-                } actions: {
-                    ButtonState(role: .cancel, action: .ok) {
-                        ErrorAlert.okTitle
-                    }
-                } message: {
-                    StatsFeature.waterLoadFailedMessage
-                }
             case .reduceMotionOn:
                 state.stepsAccess = .granted
                 state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
-                state.dailyWater = Self.sampleCounts(values: [2, 3, 1, 4, 3, 5, 2])
                 state.reduceMotion = true
             case .monthlyUnlocked:
                 // Premium: the Monthly average card renders its live chart
@@ -139,9 +104,7 @@ struct StatsFeatureSnapshotTests {
                 state.$entitlement.withLock { $0 = .lifetime }
                 state.stepsAccess = .granted
                 state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
-                state.dailyWater = Self.sampleCounts(values: [2, 3, 1, 4, 3, 5, 2])
                 state.monthlySteps = Self.sampleMonths(values: [8_200, 9_100, 7_600, 10_400, 9_800, 8_700, 11_200, 10_600, 9_300, 12_100, 11_500, 10_900])
-                state.monthlyWater = Self.sampleMonths(values: [3, 4, 2, 5, 4, 3, 5, 4, 3, 5, 4, 4])
                 // Anchor the activity calendar to the same window (May 2026,
                 // today = the 19th) so the heatmap renders deterministically —
                 // the live State.init seeds it from Date(), which would drift
@@ -151,9 +114,6 @@ struct StatsFeatureSnapshotTests {
                 state.calendarSteps = Self.sampleCalendarCounts(values: [
                     5_200, 8_400, 11_200, 6_800, 9_300, 14_100, 3_600, 7_700, 10_500, 16_200,
                     8_900, 12_400, 4_300, 9_800, 13_600, 7_100, 15_400, 6_200, 10_100,
-                ])
-                state.calendarWater = Self.sampleCalendarCounts(values: [
-                    2, 4, 1, 5, 3, 6, 2, 4, 3, 7, 1, 5, 2, 4, 6, 3, 5, 2, 4,
                 ])
                 // Personal bests — fixed all-time records so the (mostly
                 // below-the-fold) card renders deterministically.
@@ -166,21 +126,6 @@ struct StatsFeatureSnapshotTests {
                         longestStart: DayKey(year: 2026, month: 3, day: 1),
                         longestEnd: DayKey(year: 2026, month: 3, day: 23)
                     )
-                )
-                state.waterBests = MetricBests(
-                    bestDay: PersonalBest(value: 9, day: DayKey(year: 2026, month: 4, day: 12)),
-                    bestWeek: PersonalBest(value: 41, day: DayKey(year: 2026, month: 4, day: 7)),
-                    bestMonth: PersonalBest(value: 96, day: DayKey(year: 2026, month: 3, day: 1)),
-                    streak: StreakRecord(
-                        longest: 18, current: 5,
-                        longestStart: DayKey(year: 2025, month: 12, day: 28),
-                        longestEnd: DayKey(year: 2026, month: 1, day: 14)
-                    )
-                )
-                // Steps & water — fixed comparison so the (below-the-fold) card
-                // renders deterministically; more water on active days.
-                state.stepsWaterComparison = StepsWaterComparison(
-                    activeAverage: 3.4, quietAverage: 1.9, activeDayCount: 31, quietDayCount: 45
                 )
                 // Tank records — a fixed archived roster so the card renders
                 // deterministic records (fastest + biggest = Speedy, busiest
@@ -278,7 +223,7 @@ struct StatsFeatureSnapshotTests {
                 return GalleryRecord(
                     tankID: UUID(), tankOrdinal: 1, creatureName: name, species: species,
                     theme: species.theme, startedAt: date, completedAt: date, daysToComplete: days,
-                    totalSteps: steps, totalWaterLogs: 15, seed: 1
+                    totalSteps: steps, seed: 1
                 )
             }
             return [
@@ -289,8 +234,8 @@ struct StatsFeatureSnapshotTests {
         }()
 
         /// 12 months of per-month values (Jul 2025 – Jun 2026) for the premium
-        /// `monthlyUnlocked` variant — `values` are the daily-averages (steps
-        /// or water logs) in order.
+        /// `monthlyUnlocked` variant — `values` are the daily step averages in
+        /// order.
         static func sampleMonths(values: [Int]) -> [MonthAverage] {
             var months: [MonthAverage] = []
             var year = 2025

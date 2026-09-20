@@ -2,40 +2,32 @@ import SharedUI
 import SwiftUI
 
 /// Quick-stat pills in the top-right of the tank screens: a row of glass capsules,
-/// each an icon and - on the two that report a number - a count beside it.
+/// each an icon and - on the Reminders pill - a count beside it.
 ///
 /// **There are no captions.** Every pill carried a word beneath it until the row
 /// grew to five, at which point the labels stopped fitting: a caption's width
 /// budget is its capsule plus one gap, which is 54 pt under a circle, and
 /// "Reminders" measures 55.5 pt in English, 62.7 in Japanese, 69.8 in German and
-/// 73.2 in Spanish (11 pt `.caption2`, measured). Widening the gap does not rescue
-/// it - the widest gap a 375 pt iPhone can absorb leaves the row at 334 pt of 335
-/// available and buys 62 pt, enough for English and for none of the other three;
-/// Portuguese "Compartilhar" (68.0) was already wrapping under Share. **No spacing
-/// fits every locale**, so the captions went instead of being fought for.
-///
-/// What that costs is smaller than it looks, because the two captions doing real
-/// work are gone for a different reason. `Today` and `Days active` labelled their
-/// *numbers* rather than their icons - which number of water, which count of days
-/// - and both numbers have since been resolved at the source: the water pill's
-/// count is the only bare number in the top row (the tank-cumulative one lives on
-/// the bar below, under its own "Water" label), and the days count was dropped
-/// from the Stats pill entirely, since the screen it opens leads with that figure.
-/// The remaining three icons - bell, speaker, share - never needed a word.
+/// 73.2 in Spanish (11 pt `.caption2`, measured), while Portuguese "Compartilhar"
+/// (68.0) was already wrapping under Share. **No spacing fits every locale**, so
+/// the captions went instead of being fought for, and they stayed gone when the
+/// row shrank again: the words that did real work labelled *numbers* (which count
+/// of days, which count of water) and both numbers are gone from the row - the
+/// days count moved into the Stats screen, and the water count went with water
+/// logging. The icons - bell, chart, speaker, share - never needed a word.
 ///
 /// **Every pill therefore carries an explicit accessibility label**, since there is
 /// no visible text for VoiceOver to fall back on.
 ///
 /// **A pill's width is exactly its capsule's width**, pinned rather than derived,
 /// so the row is a plain `HStack` and the gap between two pills is the gap between
-/// two capsules. Two shapes: a count-bearing capsule (Water, Reminders) is a wide
-/// pill; a count-less one (Stats, Sound, Share, Premium) is a circle - a `Capsule`
-/// at equal width and height.
+/// two capsules. Two shapes: a count-bearing capsule (Reminders) is a wide pill; a
+/// count-less one (Stats, Sound, Share, Premium) is a circle - a `Capsule` at equal
+/// width and height.
 ///
-/// **The row is five pills for a subscriber and six for everybody else**, the sixth
-/// being the Premium crown. It costs 48 pt in the single-row arrangement and nothing
-/// at all in the grid, where the break is chosen by width and lands in the same place
-/// either way - see `Layout` and `splitIndex`.
+/// **The active row is four pills for a subscriber and five for everybody else**,
+/// the fifth being the Premium crown. See `Layout` and `splitIndex` for what each
+/// costs.
 ///
 /// **The row is no longer alone on its line.** The active tank puts the creature's
 /// name beside it, which is why `pillWidth` and `pillSpacing` are tighter than the
@@ -43,8 +35,8 @@ import SwiftUI
 /// arithmetic. The pills still report one fixed width whatever they are offered;
 /// what changed is the width, not the rule.
 ///
-/// Letting a capsule size itself was a real defect once: the two-digit day count
-/// made one capsule wider than the rest, and once each is centred in an equal slot
+/// Letting a capsule size itself was a real defect once: a two-digit count made
+/// one capsule wider than the rest, and once each is centred in an equal slot
 /// that difference reappears as slack in the gaps - one side of some, both sides of
 /// others. **A count still widens its capsule**, which is safe now only because the
 /// row is a plain `HStack` rather than the equal-slot custom `Layout` it used to be,
@@ -55,27 +47,24 @@ struct QuickStatPillsView: View {
     /// `ViewThatFits`: one row while the block fits inside half the row, two when it
     /// does not - see `HalvedPillRow`, which is what states that half.
     ///
-    /// Two rows is not a smaller version of one row - it is a taller, narrower block
-    /// (162 pt wide and 84 tall, against 258 and 38 for five pills, 306 for six),
-    /// which is the whole point. On the narrowest phone that hands the text column
-    /// 163 pt instead of 67, and the height it costs is height the text column then
-    /// gets for free: a day-counter line that wraps still fits inside the 84 pt the
-    /// pills already occupy.
+    /// Two rows is not a smaller version of one row - it is a taller, narrower block,
+    /// which is the whole point: it hands the text column the width the pills give
+    /// up, and the height it costs is height the text column then gets for free, since
+    /// a day-counter line that wraps still fits inside the 84 pt the pills occupy.
     ///
-    /// **The grid is 162 pt wide whether or not the Premium crown is there**, because
-    /// the break is chosen by width and lands at three either way - Water, Reminders
-    /// and Stats on top, the remaining circles beneath. The crown lengthens the bottom
-    /// row from 86 pt to 134 and changes nothing else, so subscribing moves no text at
-    /// all in this arrangement. The single row is where the sixth pill costs its 48 pt,
-    /// taking the block from 258 to 306 - which changes nothing about where the step
-    /// lands, since neither figure fits half of any phone's row.
+    /// **What it resolves to on the active tank.** The single row is 196 pt for a
+    /// subscriber (Reminders' 52 plus three 38 pt circles and three gaps) and 244 with
+    /// the Premium crown. The grid breaks where the top row first covers the bottom:
+    /// after two pills for a subscriber (Reminders and Stats over Sound and Share,
+    /// 100 pt wide) and after three with the crown (148 pt wide, the crown joining the
+    /// bottom row). On the narrowest phone still in the field (375 pt, a 335 pt row)
+    /// that leaves the text column 225 pt and 177 pt respectively.
     ///
-    /// **163 pt is about 17 characters of `.headline`**, so the long species defaults
-    /// (`Peacock mantis shrimp`, `Japanese giant salamander`) truncate here and always
-    /// have. What is new is that the English day line, at ~182 pt, now wraps on the
-    /// narrowest phone where it used to fit - which is what this arrangement's spare
-    /// height is for, and free until the 7 pt above that line pushes the pair to
-    /// 85 pt against the grid's 84.
+    /// **So subscribing now does move text in the grid**, which it did not while the
+    /// Water pill was here: the old five- and six-pill rows happened to break at the
+    /// same pill and share one width. That coincidence went with the Water pill. It is
+    /// accepted rather than engineered back - the wider column is the better one, and
+    /// the free tier is the one with the extra control to fit.
     enum Layout {
         case singleRow
         case twoRows
@@ -96,24 +85,16 @@ struct QuickStatPillsView: View {
     /// should not also offer a trip to an empty chart.
     var onStatsTap: (() -> Void)? = nil
 
-    /// Today's water-log count for the optional leading Water pill; tapping it opens
-    /// the water-log sheet. `nil` on the completed screen (no hydration logging
-    /// there), which is the gate that keeps both water pills off it.
-    var hydrationCount: Int? = nil
-    var onHydrationTap: (() -> Void)? = nil
-
-    /// Number of *enabled* water reminders, on the optional Reminders pill; tapping
-    /// it opens the reminders schedule. Enabled rather than total, because a
+    /// Number of *enabled* water reminders, on the optional leading Reminders pill;
+    /// tapping it opens the reminders schedule. Enabled rather than total, because a
     /// switched-off reminder does not remind you - and zero is shown rather than
     /// hidden, since "you have none" is the state this pill most needs to report.
     ///
-    /// It sits beside Water, which is both semantically right (the bell belongs to
-    /// the drop, not to the speaker) and now free: carrying a count makes it a wide
-    /// capsule, so the row keeps its two-wide-then-circles rhythm instead of
-    /// trading it for the adjacency.
+    /// It leads the row because it is the one pill that carries a count, so the row
+    /// reads count-then-actions. It is also the only door to the reminders schedule.
     ///
-    /// Active screen only, on the same gate as Water - a completed tank takes no
-    /// more logs, so nothing on it is worth a reminder.
+    /// Active screen only - a completed tank is a trophy, and nothing on it is worth
+    /// a reminder.
     var reminderCount: Int? = nil
     var onRemindersTap: (() -> Void)? = nil
 
@@ -144,7 +125,7 @@ struct QuickStatPillsView: View {
     var shareAccessibilityID: String = AccessibilityID.Tank.shareCompletion
 
     // Pins the capsules to one content height. The icons render at different
-    // intrinsic heights at the same font ("chart.bar.fill" against "drop.fill"), so
+    // intrinsic heights at the same font ("chart.bar.fill" against "bell.fill"), so
     // without this the capsules come out unequal - and an unequal capsule is not
     // just untidy here, it is a circle that isn't round: a count-less pill takes
     // this height as its width too. `.frame(height:)` never clips, so a glyph taller
@@ -168,28 +149,20 @@ struct QuickStatPillsView: View {
     // the Stats, Sound and Share pills are.
     private var pillHeight: CGFloat { pillContentHeight + 2 * pillVerticalPadding }
 
-    // BASE width of a capsule that carries a count (Water, Reminders) - a floor, not
-    // a cap. Anything longer widens the capsule rather than shrinking to fit, because
-    // these counts are open-ended and "132" rendered as "1…" is worse than a wider pill.
+    // BASE width of a capsule that carries a count (Reminders) - a floor, not a cap.
+    // Anything longer widens the capsule rather than shrinking to fit, because counts
+    // are open-ended and "132" rendered as "1…" is worse than a wider pill.
     //
     // It was 62 - a two-digit count - until the creature's name joined this row, and
-    // that extra digit of headroom was the cheapest 20 pt on the screen. The pills are
-    // a fixed block, so every point they hold is a point the name cannot have: on the
-    // 375 pt reference iPhone the row has 335 pt after the chrome's insets, and at 62
-    // with a 16 pt gap the five pills took 302 of them, leaving the name 21 pt - about
-    // two characters. At 52 with a 10 pt gap they take 258 and the name gets ~67 pt,
-    // which is a readable name plus its disclosure chevron.
-    //
-    // The cost is that the Water pill now visibly widens by 10 pt when today's count
-    // crosses from 9 to 10, where before it did not move until 100. That is a rare,
-    // one-off jump on a number most users never reach (the day's progression cap is 4),
-    // and it buys the row's new primary element a usable width. `max(...)` below still
-    // does the widening, so nothing truncates.
+    // that extra digit of headroom was the cheapest 20 pt on the screen: the pills are
+    // a fixed block, so every point they hold is a point the name cannot have. The
+    // cost is that the pill widens by 10 pt at ten reminders, which almost nobody
+    // schedules. `max(...)` below does the widening, so nothing truncates.
     @ScaledMetric(relativeTo: .subheadline) private var pillWidth: CGFloat = 52
 
     // Pinned width for the capsule's icon, so the count's share of the capsule
     // doesn't depend on which symbol sits beside it. Without it the pill's geometry
-    // leaked from the symbol - `calendar` measures 20pt against `drop.fill`'s 14pt at
+    // leaked from the symbol - `calendar` measured 20pt against `drop.fill`'s 14pt at
     // this size, so one pill silently gave its count 6pt less than the other and
     // truncated first. 20pt is the widest icon the row uses; `.frame` centres rather
     // than clips, so a wider glyph on some future pill just draws into the padding.
@@ -261,15 +234,11 @@ struct QuickStatPillsView: View {
     /// sits on the *inside* where the eye is, so the top row looks indented from
     /// nothing.
     ///
-    /// **This supersedes an explicit two-counts-then-the-circles split**, which had
-    /// two arguments behind it and has lost both. It turned the flat row's own
-    /// grouping into the layout, which was tidy - and it was the narrowest split
-    /// available, 114 over 134 against a 3/2 arrangement's 162. But it was already
-    /// the wrong shape by its own rule (114 *under* 134), and the Premium crown
-    /// took it to 114 over 182, at which point the block was both ragged at the top
-    /// and wider than it had to be. Splitting at 3 makes it 162 over 134 with the
-    /// crown and 162 over 86 without: a shape in both cases, and *narrower* than
-    /// today's free-tier block.
+    /// **This supersedes an explicit counts-then-the-circles split**, which turned
+    /// the flat row's own grouping into the layout. That was tidy, and it put a short
+    /// row over a long one as soon as the Premium crown arrived - ragged at the top
+    /// and wider than it had to be. The width rule gives a block with its wide edge
+    /// on top for every pill set the tank shows.
     ///
     /// **Taking the first satisfying split rather than any of them is what keeps it
     /// narrow.** Moving the break later only grows the top row and shrinks the
@@ -279,7 +248,7 @@ struct QuickStatPillsView: View {
     /// Computed from the same `capsuleWidth` the pills render at rather than from a
     /// count, because the two shapes are 52 pt and 38 pt and a count-based split
     /// would only happen to be right. It also means a count growing a capsule - the
-    /// Water pill at ten logs - can move the break, which is correct: the widths are
+    /// Reminders pill at ten - can move the break, which is correct: the widths are
     /// what the rule is about.
     private func splitIndex(_ specs: [PillSpec]) -> Int {
         // A closure literal rather than `map(capsuleWidth(for:))`: a bare method
@@ -329,18 +298,8 @@ struct QuickStatPillsView: View {
     private var pills: [PillSpec] {
         var specs: [PillSpec] = []
 
-        // The two count-bearing pills - Water and Reminders. Active screen only;
-        // both are absent on the completed screen.
-        if let hydrationCount, let onHydrationTap {
-            specs.append(PillSpec(
-                id: AccessibilityID.Tank.todaysHydration,
-                count: hydrationCount.formatted(),
-                accessibilityLabelKey: "Tank.Pill.WaterAccessibility",
-                icon: "drop.fill",
-                tint: .blue,
-                onTap: onHydrationTap
-            ))
-        }
+        // The one count-bearing pill. Active screen only; absent on the completed
+        // screen.
         if let reminderCount, let onRemindersTap {
             specs.append(PillSpec(
                 id: AccessibilityID.Tank.remindersPill,
@@ -396,7 +355,7 @@ struct QuickStatPillsView: View {
             //
             // Yellow rather than the accent, and it is the only pill here that is
             // not a semantic tint: every other glyph takes the colour of what it
-            // reports (water blue, reminders teal, stats orange), and a crown
+            // reports (reminders teal, stats orange), and a crown
             // reports nothing - it has to be *found*. Accent-blue would sit it
             // beside Share in the one place the row cannot afford two identical
             // circles, since these two are now neighbours.
@@ -466,8 +425,8 @@ struct QuickStatPillsView: View {
             // difference comes back as slack in the gaps.
             .frame(width: capsuleWidth(for: spec))
             // Clear Liquid Glass capsule (iOS 26) - high transparency so the tank
-            // water reads through it, matching the water FAB; the top scrim keeps the
-            // count legible. `.interactive()` gives each pill the press-reactive glass
+            // water reads through it, matching the morph button; the top scrim keeps
+            // the count legible. `.interactive()` gives each pill the press-reactive glass
             // response since it's a Button.
             .glassSurface(in: Capsule(), interactive: true, clear: true)
             // The glass capsule provides no hit region, so without this only the
@@ -507,13 +466,14 @@ struct QuickStatPillsView: View {
 /// it technically fit.
 ///
 /// **What the rule resolves to, which is the part worth knowing before editing it.**
-/// Five pills are 258 pt and six are 306; half a phone's row is 168 pt at 375 and 200
-/// at 440. No phone holds the active tank's block in half its width at any type size,
-/// so that screen is the grid on every phone and the single row on an iPad. The
-/// completed screen's three circles are 134 pt - inside half of even the narrowest row
-/// - so it keeps its single row everywhere. Neither is special-cased; both fall out of
-/// the same comparison, which is why the rule is stated over widths rather than as a
-/// size-class check that would have had to carve the completed screen back out.
+/// The active tank's pills are 196 pt for a subscriber and 244 with the Premium crown;
+/// half a phone's row is 168 pt at 375 and 200 at 440. So the free tier gets the grid
+/// on every phone and the single row on an iPad, and a subscriber gets the grid on
+/// every phone but the 440 pt Pro Max, where 196 clears the half by 4 pt at the
+/// default type size. The completed screen's three circles are 134 pt - inside half
+/// of even the narrowest row - so it keeps its single row everywhere.
+/// None of this is special-cased; it all falls out of the same comparison, which is
+/// why the rule is stated over widths rather than as a size-class check.
 ///
 /// **The name can still force the step down**, which is the second term of
 /// `idealWidth`. It never binds today - wherever the pills clear the half there are

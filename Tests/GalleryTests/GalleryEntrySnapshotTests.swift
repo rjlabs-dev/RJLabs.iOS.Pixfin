@@ -17,7 +17,7 @@ struct GalleryEntrySnapshotTests {
     /// Octavia / octopus — exercises the non-fish symbol path
     /// (`circle.hexagongrid.fill`) and the tropicalReef gradient. The seed
     /// record carries a per-day series, so this also covers the per-tank
-    /// breakdown (peak callouts + the steps/water bar rows).
+    /// breakdown (peak callout + the steps bar row).
     private static let record = MockGalleryRepository.seedRecord(speciesID: "octopus")
 
     /// A record with no per-day series, covering the breakdown-hidden layout

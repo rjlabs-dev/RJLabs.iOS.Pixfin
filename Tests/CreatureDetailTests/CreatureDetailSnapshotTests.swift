@@ -15,20 +15,21 @@ import UIKit
 struct CreatureDetailSnapshotTests {
 
     /// Fixture: a mid-progress goldfish tank — "Goldie," ~Day 3 worth of
-    /// effort, juvenile stage (water segment 2 of 4 for a 5-stage goldfish).
-    /// Pulled from the bundled species catalog by id so the sprite resolver
-    /// finds a real asset rather than falling through to the SF Symbol.
+    /// effort, juvenile stage (growth segment 2 of 4 for a 5-stage goldfish:
+    /// 26,400 of a first tank's 40,000 steps). Pulled from the bundled species
+    /// catalog by id so the sprite resolver finds a real asset rather than
+    /// falling through to the SF Symbol.
     private static let tank: Tank = {
         let species = BundledSpeciesRepository().species(id: "goldfish")!
-        // The snapshot view takes `waterLogsSoFar` directly (see below), so the
-        // tank needs no water logs — water lives in the lifetime log now.
+        // The snapshot view takes `stepsSoFar` and the stage directly (see
+        // below), so the tank carries no progress of its own.
         return Tank(
             id: UUID(uuidString: "11111111-1111-1111-1111-111111111111")!,
             startedAt: Date(timeIntervalSince1970: 0),
             tankStartStepsSnapshot: 12_500,
             tankOrdinal: 1,
             companionSpecies: species,
-            waterSegmentsPerBar: max(1, species.stageCount - 1),
+            growthSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: 5,
             companionName: "Goldie"
         )
@@ -69,7 +70,6 @@ struct CreatureDetailSnapshotTests {
                     stageIndex: 2,
                     draftName: .constant(variant.draftName),
                     stepsSoFar: 26_400,
-                    waterLogsSoFar: 6,
                     daysOnTank: 3
                 )
                     .padding(.horizontal, 20)

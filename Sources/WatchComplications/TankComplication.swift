@@ -1,8 +1,8 @@
 import SwiftUI
 import WidgetKit
 
-/// The watch-face tank complication — water-progress ring (circular), creature +
-/// water/steps bars + day (rectangular), and today's water count (inline). The
+/// The watch-face tank complication — steps-progress ring (circular), creature +
+/// steps bar + day (rectangular), and how far the tank has been walked (inline). The
 /// thin watch widget-extension target mounts this in its `@main WidgetBundle`.
 public struct TankComplication: Widget {
 

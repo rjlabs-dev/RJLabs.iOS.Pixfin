@@ -13,54 +13,29 @@ import Sharing
 import Stats
 import SwiftUI
 import TankBackground
-import WaterLog
-
-/// Which surface a water log came from. Every path persists through this
-/// feature, so this rides along purely so the one canonical `water_logged`
-/// event can say where the log originated: `tankFab` is the in-app quick-add
-/// button, `watch` a wrist log forwarded by `AppFeature` from
-/// `WatchSyncFeature`, and `sheet` the water-log sheet's own Log button
-/// (which reaches here as `WaterLogFeature`'s `logged` delegate).
-public enum WaterLogSource: String, Sendable {
-    case tankFab = "tank_fab"
-    case sheet
-    case watch
-}
-
-/// A persisted water log plus the surface it came from. The source is known at
-/// the tap but the log only becomes real when the repository write returns, so
-/// it travels with the result rather than being stashed on `State` — a
-/// transient field read one action later is the kind of thing a second
-/// in-flight log quietly corrupts.
-public struct WaterLogOutcome: Equatable, Sendable {
-    public let entry: HydrationEntry
-    public let source: WaterLogSource
-
-    public init(entry: HydrationEntry, source: WaterLogSource) {
-        self.entry = entry
-        self.source = source
-    }
-}
+// For the water-reminders schedule the Reminders pill opens.
+import WaterReminders
 
 /// The Home tab's root feature — the thick aggregator that owns every
 /// home-tab presentation surface and composes the progression math reducer.
 ///
 /// Owns the @Shared persistence slices that drive the home tab and composes
-/// `ProgressionFeature` for the metric → segment math plus
+/// `ProgressionFeature` for the steps → growth math plus
 /// `CreatureSimulationFeature` for the SpriteKit scene's per-frame state.
 /// The new-tank flow (`ThemePickerFeature` → `SpeciesPickerFeature` →
 /// `CreatureNamingFeature`) is pushed onto the parent
 /// `TankNavigationStackFeature`'s path as three separate destinations; this
 /// feature emits `.delegate(.openNewTankFlow)` to request the first push and
 /// exposes `confirmNewTank(theme:journey:species:name:)` so the parent can
-/// commit the result of the final step. `WaterLogFeature` and `PaywallFeature`
-/// are presented as sheets on this feature; the long-press
+/// commit the result of the final step. `WaterRemindersFeature`,
+/// `PaywallFeature`, `MorphOfferFeature` and `StatsFeature` are presented as
+/// sheets on this feature; the long-press
 /// `CreatureDetailFeature` sheet is owned by the simulation feature so the
 /// scene's interaction lifecycle stays self-contained.
 ///
 /// View phases are derived from `currentTank`:
 ///  - `nil` → empty state, primary CTA opens the new-tank flow
-///  - non-nil and `completedAt == nil` → active tank, scene + bars + actions
+///  - non-nil and `completedAt == nil` → active tank, scene + steps bar
 ///  - non-nil and `completedAt != nil` → completion celebration, "start new"
 @Reducer
 public struct TankFeature {
@@ -87,7 +62,7 @@ public struct TankFeature {
         /// underlying store, so an edit made in the sheet lands on the pill without a
         /// delegate to carry it, and the count is still right when the sheet has never
         /// been opened at all.
-        @Shared public var reminderSchedule: [HydrationReminder]
+        @Shared public var reminderSchedule: [WaterReminder]
 
         /// Whether the in-scene ambient soundscape plays. Off by default; the
         /// speaker toggle on the tank scene flips it. Gates `updateAmbientAudio`
@@ -101,7 +76,6 @@ public struct TankFeature {
         /// launch reconcile / renewal updates); Tank just reads it and owns
         /// the paywall sheet's presentation slot.
         @Shared public var entitlement: Entitlement
-        public var errorAlert: ErrorAlert.State
 
         /// Latest reduce-motion env value observed by the view. Pushed down
         /// into the simulation reducer's swim-param math so the SpriteKit
@@ -129,17 +103,13 @@ public struct TankFeature {
         /// Backgrounding stops the ambient loops; returning resumes them.
         public var isForeground: Bool
 
-        /// The clock the tank's **day-scoped** chrome renders from - the Water pill's
-        /// count, the "today's water is in" notice, and the day counter.
+        /// The clock the tank's **day-scoped** chrome renders from - the day counter.
         ///
         /// The fourth external input, threaded through `State` like reduce-motion,
         /// foreground and scene visibility, and for the same reason: a view that reads
         /// the world directly cannot be told when the world moved. `ActiveTankContent`
-        /// read `@Dependency(\.date.now)` in its `body` and nothing ever re-ran it - a
-        /// water log mutates `hydrationLog`, which neither that body nor `TankView`'s
-        /// observes, so the bar's own subtree re-rendered around a frozen clock. Held
-        /// open across midnight the screen kept yesterday's notice and yesterday's count
-        /// over a bar that was crediting today's logs.
+        /// read `@Dependency(\.date.now)` in its `body` and nothing ever re-ran it at
+        /// midnight, so a screen held open across it kept yesterday's day number.
         ///
         /// Written from `.dayChanged` and whenever the tank comes back in front of
         /// someone (`isDayClockRunning`). `nil` before either, where the view's own read
@@ -148,9 +118,7 @@ public struct TankFeature {
         ///
         /// **Day resolution only.** It is deliberately pinned at the boundary rather than
         /// tracking real time, so it is correct for anything asking *which day* and wrong
-        /// for anything asking *what time*. Nothing sub-day may read it; the cooldown
-        /// ring, the one thing on this screen that needs sub-second accuracy, keeps its
-        /// own `waterCooldownEndsAt`.
+        /// for anything asking *what time*. Nothing sub-day may read it.
         public var chromeNow: Date?
 
         /// The tab loaded while the app was out of the foreground, so its launch report -
@@ -166,43 +134,6 @@ public struct TankFeature {
         /// a covered load reporting.
         var launchReportOwed: Bool
 
-        /// The day's log position a congratulation is currently owed to, or
-        /// `nil` when none is showing.
-        ///
-        /// Raised by a log that COUNTED and cleared a `WaterLogCooldown.interval`
-        /// later, so the line is on screen for exactly as long as the button is
-        /// inert. That pairing is the whole design: the user who taps again
-        /// inside the cooldown lands on a message explaining why nothing
-        /// happened, and the refused tap itself pays out nothing - it neither
-        /// raises this nor extends it.
-        ///
-        /// Purely cosmetic. The cooldown's guard reads log timestamps rather
-        /// than this, so a lost or cancelled clear effect costs a lingering line
-        /// and never a wrong guard.
-        public var waterPraise: Int?
-
-        /// When the ten-second `WaterLogCooldown` raised by the last log runs
-        /// out, or `nil` when a log may be made now. Drives the quick-add
-        /// button's countdown ring and its disabled state.
-        ///
-        /// Display state, not the rule. The guard itself reads timestamps -
-        /// see `waterLogCooldownRemaining(now:)` - so it is right across a
-        /// relaunch and a restore, which this field would not have seen, and
-        /// cannot get stuck on a lost clear effect. Raised on every log that
-        /// PERSISTED, including one past the daily allowance, because the button
-        /// is inert either way and must say so either way; `waterPraise` above
-        /// is the half that defers to the cap notice.
-        public var waterCooldownEndsAt: Date?
-
-        /// When this tank last accepted a water log, from any surface - the FAB,
-        /// the wrist or the sheet - for the ten-second `WaterLogCooldown`.
-        ///
-        /// Half of the quick-add guard, and what the sheet is seeded with when it
-        /// opens. A sheet log is persisted at `entryDate`, the moment the sheet
-        /// *opened*, so the hydration log's own timestamps cannot say when it was
-        /// made - for the FAB's guard or for a sheet reopened straight after it.
-        var lastWaterLoggedAt: Date?
-
         /// Whether the tank scene is actually on screen and drawing. Both halves
         /// are needed and neither implies the other: backgrounding the app does
         /// not fire the view's `onDisappear`, so `isSceneVisible` stays true with
@@ -217,9 +148,9 @@ public struct TankFeature {
         /// Both halves are load-bearing. `canAnimateScene` because a midnight timer is
         /// pointless in the background - iOS suspends the process, and the return to the
         /// foreground re-reads the clock anyway - and pointless on another tab, where
-        /// nothing day-scoped is drawn. `phase == .active` because the notice, the pill
-        /// and the day counter only exist on a running tank; a completed one renders its
-        /// frozen archived stats and an empty one renders none of it.
+        /// nothing day-scoped is drawn. `phase == .active` because the day counter only
+        /// exists on a running tank; a completed one renders its frozen archived stats
+        /// and an empty one renders none of it.
         var isDayClockRunning: Bool { canAnimateScene && phase == .active }
 
         /// Whether this scene's lightning should be sounding thunder.
@@ -285,15 +216,8 @@ public struct TankFeature {
         /// that changes nothing does not burn a number.
         public var ambientAudioSequence: Int
 
-        @Presents public var waterLog: WaterLogFeature.State?
         /// The water-reminders schedule, presented straight from the tank's
-        /// Reminders pill.
-        ///
-        /// Seated here rather than reached through the water-log sheet, even though
-        /// that sheet keeps its own bell: this is a second, independent entry point
-        /// to the same screen, and routing it through the sheet would make it a
-        /// sheet-over-sheet with a water-log screen the user never asked for
-        /// underneath it.
+        /// Reminders pill - the schedule's only entry point.
         @Presents public var waterReminders: WaterRemindersFeature.State?
         @Presents public var paywall: PaywallFeature.State?
 
@@ -323,14 +247,13 @@ public struct TankFeature {
         public init(
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
             lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
-            hydrationLog: Shared<[HydrationEntry]> = Shared(wrappedValue: [], .hydrationLog),
             lifetimeTanksStarted: Shared<Int> = Shared(wrappedValue: 0, .lifetimeTanksStarted),
             galleryRecords: Shared<[GalleryRecord]> = Shared(wrappedValue: [], .galleryRecords),
             daysActive: Shared<Set<DayKey>> = Shared(wrappedValue: [], .daysActive),
             // Not a named key in `SharedKeys.swift` like its neighbours - the schedule's
             // storage is declared where it is written, as `URL.waterReminders`, and this
             // is the second reader of it. Injectable so tests get an isolated schedule.
-            reminderSchedule: Shared<[HydrationReminder]> = Shared(
+            reminderSchedule: Shared<[WaterReminder]> = Shared(
                 wrappedValue: [],
                 .fileStorage(URL.waterReminders)
             ),
@@ -348,27 +271,20 @@ public struct TankFeature {
             self._reminderSchedule = reminderSchedule
             self._soundEnabled = soundEnabled
             self._pendingMorph = pendingMorph
-            // `hydrationLog` is the single source of truth for water logs; thread
-            // it into Progression so the water bar / creature stage derive the
-            // per-tank count from it. TankFeature reads that count back via
-            // `progression.computedWaterLogCount`, so it needn't store the slice.
+            // Progression shares the same two slices, so the bar and the creature's
+            // stage derive from exactly what this feature reads.
             self.progression = ProgressionFeature.State(
                 tank: currentTank,
-                lifetimeSteps: lifetimeSteps,
-                hydrationLog: hydrationLog
+                lifetimeSteps: lifetimeSteps
             )
             self.simulation = CreatureSimulationFeature.State()
             self._entitlement = entitlement
-            self.errorAlert = ErrorAlert.State()
             self.reduceMotion = false
             self.canReadSteps = true
             self.isSceneVisible = false
             self.isForeground = true
             self.chromeNow = nil
             self.launchReportOwed = false
-            self.waterPraise = nil
-            self.waterCooldownEndsAt = nil
-            self.lastWaterLoggedAt = nil
             self.audioJourneyID = nil
             self.ambientAudioSequence = 0
             self.morphOffers = []
@@ -434,12 +350,10 @@ public struct TankFeature {
         /// Whether to show the "steps aren't reaching Pixfin" prompt under the
         /// steps bar.
         ///
-        /// Shown for the whole life of a running tank rather than only once the
-        /// water bar fills, because the tank is unfinishable from the moment it
-        /// starts: completion is AND-gated on both bars, and with no step access
-        /// the steps bar is pinned at 0. Waiting for the stuck state would tell
-        /// the user only after they had spent a tank's worth of water logs on it.
-        /// Suppressed on a completed tank, which has nothing left to gate.
+        /// Shown for the whole life of a running tank, because without step access
+        /// the tank cannot move at all: the steps bar is pinned at 0, and steps are
+        /// the only thing that grows the creature or completes the tank. Suppressed
+        /// on a completed tank, which has nothing left to gate.
         public var showsStepsConnectPrompt: Bool {
             phase == .active && !canReadSteps
         }
@@ -450,7 +364,7 @@ public struct TankFeature {
         /// Every clause that declines has a later report of the tank that counts the prompt
         /// instead, which is what keeps it to one impression per appearance: the app in the
         /// foreground with no launch report owed (else the first activation's owed report),
-        /// the tank tab on screen (else the switch back to it), and none of the five sheets
+        /// the tank tab on screen (else the switch back to it), and none of the four sheets
         /// this feature presents over the tank (else that sheet's close). The creature-detail
         /// sheet belongs to the simulation and its close re-reports nothing, so it does not
         /// hold the count back.
@@ -465,52 +379,16 @@ public struct TankFeature {
                 && isForeground
                 && isSceneVisible
                 && !launchReportOwed
-                && waterLog == nil
                 && waterReminders == nil
                 && paywall == nil
                 && morphOffer == nil
                 && stats == nil
         }
 
-        /// Whether the day's water allowance is spent, for a tank that has one.
-        ///
-        /// Three-valued on purpose. `nil` is "there is no allowance to speak
-        /// of" - no tank, a completed one, or a tank started before the cap
-        /// shipped - and is what keeps the analytics denominator honest: a
-        /// `false` there would count opens that never had a cap toward the share
-        /// of opens where it went unspent, and pre-cap tanks would drag that
-        /// share down for as long as they stay in flight.
-        ///
-        /// `true` from the log that *reaches* the cap until midnight, so the
-        /// notice lands as an achievement rather than as a correction after a
-        /// log that went nowhere: the user is told where they stand before they
-        /// tap a fifth time, not after. Because it only ever turns true once the
-        /// cap is met, no unmet daily target is ever put on screen.
-        public func dailyWaterCapReached(
-            now: Date,
-            calendar: Calendar = .current
-        ) -> Bool? {
-            guard phase == .active else { return nil }
-            return progression.todayWaterCapState(now: now, calendar: calendar)?.isReached
-        }
-
-        /// Whether to show the "today's water is in" notice under the water bar.
-        ///
-        /// Reads the one derivation above rather than repeating its guards, so
-        /// `dailyWaterCapReached == true` and "the notice is on screen" are the
-        /// same statement by construction - which is what lets the analytics
-        /// property double as the notice's impression count.
-        public func showsDailyWaterCapNotice(
-            now: Date,
-            calendar: Calendar = .current
-        ) -> Bool {
-            dailyWaterCapReached(now: now, calendar: calendar) == true
-        }
-
         /// The creature's current growth stage paired with its index in the
         /// species's ladder - `nil` when no tank is mounted.
         ///
-        /// Both halves are derived from ONE water segment, so a caller cannot
+        /// Both halves are derived from ONE stage index, so a caller cannot
         /// report a stage id and an index that describe different stages. That
         /// invariant is the reason this is a single property returning a pair
         /// rather than two.
@@ -524,10 +402,10 @@ public struct TankFeature {
             guard let species = currentTank?.companionSpecies else { return nil }
             // The floored stage, not the raw segment: this is what every event carrying a
             // creature reports, and it has to be the stage on screen rather than the one the
-            // bar would imply after a deletion.
+            // bar alone would imply.
             let index = progression.computedStageIndex
             return (
-                ProgressionBudgets.growthStage(forWaterSegment: index, species: species),
+                ProgressionBudgets.growthStage(at: index, species: species),
                 index
             )
         }
@@ -552,49 +430,6 @@ public struct TankFeature {
         /// (and its Share pill) are still on screen. The derived record is
         /// render-only, never persisted: `id`/`seed` key off the tank id and
         /// `dailyEffort` stays empty (the portrait card doesn't use it).
-        /// Water logs recorded today (same calendar day as `now`) — the number
-        /// on the water quick-stat pill and the "Today" line of the
-        /// in-progress share card. Derived from the lifetime hydration log
-        /// threaded through Progression; `now` is passed in so both callers
-        /// stay deterministic under test and snapshot.
-        public func todayWaterLogCount(now: Date, calendar: Calendar = .current) -> Int {
-            progression.hydrationLog
-                .filter { calendar.isDate($0.loggedAt, inSameDayAs: now) }
-                .count
-        }
-
-        /// Seconds before quick-add may log again, or `nil` when it may log now.
-        ///
-        /// The later of two windows, because neither timestamp is right on its
-        /// own. The hydration log's newest entry is right across a relaunch and a
-        /// restore, but a sheet log is stamped with the moment the sheet opened:
-        /// after a sheet that sat open for a minute the newest entry reads a
-        /// minute old, and reading it alone let a FAB or wrist tap through inside
-        /// the sheet log's window. `lastWaterLoggedAt` covers that, but it cannot
-        /// see a log from before a relaunch, which is what the first half is for.
-        ///
-        /// Both halves err open the way `WaterLogCooldown` does, so a clock that
-        /// went backwards cannot lock the button out.
-        func waterLogCooldownRemaining(now: Date) -> TimeInterval? {
-            [
-                WaterLogCooldown.remaining(in: progression.hydrationLog, now: now),
-                WaterLogCooldown.remaining(after: lastWaterLoggedAt, now: now),
-            ]
-            .compactMap { $0 }
-            .max()
-        }
-
-        /// Water reminders that will actually fire - the number on the Reminders pill.
-        ///
-        /// Enabled rather than total, because a switched-off reminder does not remind
-        /// you, and a pill reporting three while none of them fires is worse than no
-        /// pill. Zero is a real answer here rather than an empty state: "you have none"
-        /// is the thing this pill most needs to say, on a screen where the feature it
-        /// opens went unfound for the whole of v1.
-        public var enabledReminderCount: Int {
-            reminderSchedule.lazy.filter(\.isEnabled).count
-        }
-
         public var shareableRecord: GalleryRecord? {
             if let completedRecord { return completedRecord }
             guard let tank = currentTank, tank.isCompleted else { return nil }
@@ -607,21 +442,28 @@ public struct TankFeature {
                 species: tank.companionSpecies,
                 theme: tank.companionSpecies.theme,
                 journeyID: tank.journeyID,
-                waterSegmentsPerBar: tank.waterSegmentsPerBar,
+                growthSegmentsPerBar: tank.growthSegmentsPerBar,
                 stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
                 startedAt: tank.startedAt,
                 completedAt: completedAt,
                 daysToComplete: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: completedAt),
                 totalSteps: max(0, lifetimeSteps),
-                // Raw, matching the archived record this stands in for: a
-                // gallery record reports what the user did, not what the tank
-                // credited.
-                totalWaterLogs: progression.computedWaterLogCount,
                 decorPlacements: tank.decorPlacements,
                 seed: UInt64(truncatingIfNeeded: tank.id.uuidString.hashValue),
                 variantID: tank.variantID,
                 purchasedMorphs: tank.purchasedMorphs
             )
+        }
+
+        /// Water reminders that will actually fire - the number on the Reminders pill.
+        ///
+        /// Enabled rather than total, because a switched-off reminder does not remind
+        /// you, and a pill reporting three while none of them fires is worse than no
+        /// pill. Zero is a real answer here rather than an empty state: "you have none"
+        /// is the thing this pill most needs to say, on a screen where the feature it
+        /// opens went unfound for the whole of v1.
+        public var enabledReminderCount: Int {
+            reminderSchedule.lazy.filter(\.isEnabled).count
         }
     }
 
@@ -650,7 +492,6 @@ public struct TankFeature {
         // User-initiated
         case createFirstTankTapped
         case startNewTankTapped
-        case quickAddWaterTapped(WaterLogSource)
         /// The screen behind a sheet is showing again, so it announces itself.
         ///
         /// Deferred to its own action rather than emitted on the dismissal directly. The
@@ -670,18 +511,14 @@ public struct TankFeature {
         /// launches, because `.onLoad` is `@State`-backed and a tab view is never destroyed.
         /// Two denominators for one tab is a trap; this makes them the same number.
         case tabReappeared
-        case viewWaterLogsTapped
         /// The Stats pill was tapped - presents the Stats sheet.
         ///
         /// Named for what the pill is rather than for the days-active count it
         /// used to carry; the shipped analytics id and accessibility id both
         /// still say "days" because those are wire contracts and this is not.
         case statsPillTapped
-        /// The Reminders pill was tapped - presents the water-reminders schedule.
-        ///
-        /// The bell inside the water-log sheet stays where it is; this is an
-        /// additional door to the same screen, added because across the whole
-        /// install base the buried one was opened zero times.
+        /// The Reminders pill was tapped - presents the water-reminders schedule,
+        /// which this pill is the only door to.
         case remindersPillTapped
         /// The Premium crown pill was tapped - opens the standard paywall sheet.
         ///
@@ -690,9 +527,9 @@ public struct TankFeature {
         /// `empty_tank_pill`.
         ///
         /// No analytics of its own: `paywall_viewed` fires on the sheet that this
-        /// action seats, so a tap event would be 1:1 with it. The two count-pill
-        /// taps carry events because they open something the paywall funnel
-        /// cannot see.
+        /// action seats, so a tap event would be 1:1 with it. The Reminders and
+        /// Stats taps carry events because they open something the paywall
+        /// funnel cannot see.
         case premiumPillTapped
         /// The connect prompt under the steps bar was tapped. The reducer only
         /// records the event; opening the Health app is the view's job via
@@ -726,9 +563,8 @@ public struct TankFeature {
         ///
         /// Sent by the midnight effect `isDayClockRunning` arms, and the only thing that
         /// can tell this screen the day moved: nothing else arrives at midnight, and the
-        /// signals that do arrive - a water log, a step delivery, a watch snapshot - all
-        /// mutate slices no view in the chain observes, so they re-render the bar around
-        /// a clock nobody re-read.
+        /// signals that do arrive - a step delivery, a watch snapshot - re-render the
+        /// chrome around a clock nobody re-read.
         ///
         /// Refreshes `chromeNow` and re-arms for the following day. Re-arming from here
         /// rather than looping inside the effect keeps one gate on the whole thing: the
@@ -748,10 +584,6 @@ public struct TankFeature {
         case morphButtonTapped
 
         // Effect results
-        case waterLogResult(Result<WaterLogOutcome, Error>)
-        /// The ten-second window a log opened has closed: the button is live
-        /// again and the congratulation, if there was one, is owed no longer.
-        case waterCooldownFinished
         case milestoneScheduleResult(Result<Void, Error>)
         /// Per-day breakdown for a just-archived tank, computed off the main
         /// thread (per-day steps need a HealthKit query). Patches the matching
@@ -771,22 +603,16 @@ public struct TankFeature {
         // Child reducers / presentations
         case progression(ProgressionFeature.Action)
         case simulation(CreatureSimulationFeature.Action)
-        case waterLog(PresentationAction<WaterLogFeature.Action>)
         case waterReminders(PresentationAction<WaterRemindersFeature.Action>)
         case paywall(PresentationAction<PaywallFeature.Action>)
         case morphOffer(PresentationAction<MorphOfferFeature.Action>)
         case stats(PresentationAction<StatsFeature.Action>)
-        case errorAlert(ErrorAlert.Action)
 
         case delegate(Delegate)
     }
 
     @CasePathable
     public enum Delegate: Equatable, Sendable {
-        /// Forwarded by AppRoot to HealthSync's `.waterLogged(entry)` action so
-        /// the entry mirrors to Apple Health (count-based — the HealthKit
-        /// boundary writes a hidden canonical sample volume).
-        case waterLogged(HydrationEntry)
         /// Tank-completion broadcast. AppRoot may invalidate other tabs (e.g.
         /// the gallery already auto-mirrors via @Shared but its on-screen
         /// list might want a refresh).
@@ -813,12 +639,9 @@ public struct TankFeature {
         localized: "Tank.Completion.Push.Body",
         bundle: .module
     )
-    public static let saveErrorTitle = TextState("Tank.Error.SaveFailed.Title", bundle: .module)
-    public static let saveErrorBody = TextState("Tank.Error.SaveFailed.Body", bundle: .module)
 
     // MARK: Dependencies
 
-    @Dependency(\.hydrationRepository)   var hydrationRepository
     @Dependency(\.healthKitService)      var healthKitService
     @Dependency(\.notificationsService)  var notificationsService
     @Dependency(\.applicationStateService) var applicationStateService
@@ -877,8 +700,6 @@ public struct TankFeature {
                     }
                 }
             }
-        Scope(\.errorAlert,  action: \.errorAlert)  { ErrorAlert() }
-
         Reduce { state, action in
             // Run the action-specific handler first, then re-push the
             // simulation's rendering inputs so the SpriteKit scene reads the
@@ -889,7 +710,6 @@ public struct TankFeature {
             self.pushSimulationInputs(state: &state)
             return effect
         }
-        .ifLet(\.$waterLog,       action: \.waterLog)       { WaterLogFeature() }
         .ifLet(\.$waterReminders, action: \.waterReminders) { WaterRemindersFeature() }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
         .ifLet(\.$morphOffer,     action: \.morphOffer)     { MorphOfferFeature() }
@@ -908,9 +728,9 @@ public struct TankFeature {
         // at target. With the thunder out, the rain ships at spec and is 2.9 dB
         // louder than it was.
         //
-        // Attached out here, after the `ifLet`s, so it also sees state a
-        // presented child moved - a water log from the sheet completing the tank
-        // has to stop the thunder just as surely as backgrounding does.
+        // Attached out here, after the `ifLet`s, so it sees every state change
+        // this body makes, a presented child's included - whatever completes the
+        // tank has to stop the thunder just as surely as backgrounding does.
         .onChange(of: \.isThunderAudible) { _, audible in
             Reduce { _, _ in
                 guard audible else { return .cancel(id: CancelID.thunder) }
@@ -941,11 +761,11 @@ public struct TankFeature {
                 .cancellable(id: CancelID.thunder, cancelInFlight: true)
             }
         }
-        // The midnight refresh for the day-scoped chrome: the Water pill's count, the
-        // "today's water is in" notice and the day counter. Nothing else reaches this
-        // screen at a day boundary, so without it a tank left open across midnight
-        // renders yesterday's answers indefinitely - the state to be in at 1am, since
-        // the only thing that clears it is a view lifecycle event the user has to cause.
+        // The midnight refresh for the day-scoped chrome, which is the day counter.
+        // Nothing else reaches this screen at a day boundary, so without it a tank left
+        // open across midnight renders yesterday's day number indefinitely - the state
+        // to be in at 1am, since the only thing that clears it is a view lifecycle event
+        // the user has to cause.
         //
         // Declarative rather than armed by hand from `.onLoad` / `foregroundChanged` /
         // `sceneVisibilityChanged`: one predicate covers every way this screen arrives
@@ -955,8 +775,8 @@ public struct TankFeature {
         // false edge cancels, so a sleeping tick never outlives the screen.
         //
         // Attached out here, after the `ifLet`s, for the same reason the thunder
-        // scheduler is: a water log from the sheet completing the tank has to stop the
-        // tick just as surely as backgrounding does.
+        // scheduler is: whatever completes the tank has to stop the tick just as surely
+        // as backgrounding does.
         .onChange(of: \.isDayClockRunning) { _, running in
             Reduce { state, _ in
                 guard running else { return .cancel(id: CancelID.dayTick) }
@@ -1007,8 +827,8 @@ extension TankFeature {
 
         case .morphButtonTapped:
             // Re-read the guard rather than trusting the view: a step delivery
-            // or a watch log can complete the tank between the render that drew
-            // the button and the tap that reaches here.
+            // can complete the tank between the render that drew the button and
+            // the tap that reaches here.
             guard
                 let tank = state.currentTank,
                 !tank.isCompleted,
@@ -1050,12 +870,12 @@ extension TankFeature {
                 species: species,
                 name: name,
                 journeyID: journey.id,
-                // n growth stages → n-1 water segments. The creature starts
-                // at stage 0 and each segment crossing is one of the n-1
+                // n growth stages → n-1 steps-bar segments. The creature starts
+                // at stage 0 and each segment walked is one of the n-1
                 // transitions to the terminal stage, so the bar fills exactly
                 // when the creature matures (no dead final segment). `max(1,)`
                 // floors a hypothetical 1-stage species at a usable bar.
-                waterSegmentsPerBar: max(1, species.stageCount - 1),
+                growthSegmentsPerBar: max(1, species.stageCount - 1),
                 stepsSegmentsPerBar: journey.segmentsPerBar,
                 now: now,
                 tankID: uuid(),
@@ -1099,131 +919,14 @@ extension TankFeature {
             }
             return .none
 
-        // MARK: Quick-add water
-
-        case let .quickAddWaterTapped(source):
-            guard
-                let tank = state.currentTank,
-                !tank.isCompleted
-            else { return .none }
-            // Two drinks cannot be ten seconds apart, so this tap records
-            // nothing. Deliberately silent: no log, no haptic, no number moving,
-            // no message. A rejected tap that still paid out in some other
-            // currency would be the same slot machine with a different token,
-            // and the payout is what trained the burst tapping in the first
-            // place. The praise line raised by the log that *did* count is
-            // already on screen for exactly this window, so the user is not left
-            // with an unexplained dead button.
-            guard state.waterLogCooldownRemaining(now: now) == nil else {
-                return .none
-            }
-            return .run { [hydrationRepository, now] send in
-                await send(.waterLogResult(
-                    Result { WaterLogOutcome(
-                        entry: try await hydrationRepository.add(on: now),
-                        source: source
-                    ) }
-                ))
-            }
-
-        case let .waterLogResult(.success(outcome)):
-            state.recordActivityToday(now: now)
-            // A wrist log can land while the sheet is open, and the sheet's guard
-            // knows only the logs it made or loaded - so pass this one in, or a
-            // sheet tap straight after it logs again inside its window. Guarded on
-            // presence, because a presented action sent to a nil child is a runtime
-            // warning, and read before the merge below takes `&state`.
-            let sheetCooldown: Effect<Action> = state.waterLog != nil
-                ? .send(.waterLog(.presented(.loggedElsewhere(at: now))))
-                : .none
-            return .merge(
-                .send(.progression(.waterLogged(outcome.entry))),
-                .send(.delegate(.waterLogged(outcome.entry))),
-                waterLogHaptic(source: outcome.source),
-                beginWaterCooldown(&state),
-                sheetCooldown
-            )
-
-        case .waterCooldownFinished:
-            state.waterPraise = nil
-            state.waterCooldownEndsAt = nil
-            // "You can log again." The only cue in the app that reports a state
-            // change the user did not just cause, which is exactly why it is
-            // gated: the ring it closes is on the tank screen, so a buzz owed
-            // to it is only meaningful while that screen is actually in front
-            // of someone. `canAnimateScene` is the composite that already means
-            // that (visible tab + foregrounded app), and reusing it keeps the
-            // answer in one place. Ungated this fires in a pocket ten seconds
-            // after a wrist log, or on the Gallery tab, for a button nobody is
-            // looking at.
-            //
-            // A sheet covering the tank does NOT fire the presenter's
-            // `onDisappear`, so the flag stays true with the water-log sheet up
-            // - correct, since that sheet's own CTA is waiting on this same
-            // window.
-            guard state.canAnimateScene else { return .none }
-            return .run { [hapticsService] _ in await hapticsService.cooldownFinished() }
-
-        case .waterLogResult(.failure):
-            return .send(.errorAlert(.show(
-                title: TankFeature.saveErrorTitle,
-                message: TankFeature.saveErrorBody
-            )))
-
-        // MARK: WaterLog sheet
-
-        case .viewWaterLogsTapped:
-            // Pass the dependency-controlled `now` rather than letting
-            // `WaterLogFeature.State.init`'s default `Date()` fire — the
-            // default reads the real wall clock, which makes test diffs
-            // flake by milliseconds (the test's expected closure and the
-            // reducer call `Date()` at slightly different moments).
-            //
-            // Seeded with the last log this tank accepted, because the sheet's own
-            // entries cannot tell it: a sheet log carries the moment its sheet
-            // opened, so a sheet reopened straight after logging would otherwise
-            // read that log as long past and let the next tap through.
-            state.waterLog = WaterLogFeature.State(
-                entryDate: now,
-                lastLoggedAt: state.lastWaterLoggedAt
-            )
-            return .none
-
-        case let .waterLog(.presented(.delegate(.logged(entry)))):
-            state.recordActivityToday(now: now)
-            return .merge(
-                .send(.progression(.waterLogged(entry))),
-                .send(.delegate(.waterLogged(entry))),
-                // The sheet's Log button gets the same tap the FAB does. Unlike
-                // the praise line below, this one is actually felt at the moment
-                // it is earned - a haptic belongs to the device, not to whichever
-                // view happens to be covering the tank.
-                waterLogHaptic(source: .sheet),
-                // Raised for a sheet log too. The line renders under the water
-                // bar, which the sheet covers, so it is not seen until the sheet
-                // is dismissed - by which time it may already have expired. That
-                // is the right way round: the praise belongs to the tank screen,
-                // and re-raising it on dismissal would congratulate a log made
-                // minutes ago.
-                beginWaterCooldown(&state)
-            )
-
-        case .waterLog(.presented(.delegate(.dismissed))):
-            state.waterLog = nil
-            return .send(.screenReappeared)
+        // MARK: Sheet reveals
 
         // The interactive swipe: `ifLet` has already nil'd the presentation, so there is
         // nothing to clear - only the announcement is owed.
-        case .waterLog(.dismiss), .waterReminders(.dismiss), .stats(.dismiss):
+        case .waterReminders(.dismiss), .stats(.dismiss):
             return .send(.screenReappeared)
 
         case .screenReappeared, .cloudRestoreCompleted, .tabReappeared:
-            return .none
-
-        case let .waterLog(.presented(.delegate(.deletedEntry(id)))):
-            return .send(.progression(.waterLogRemoved(id)))
-
-        case .waterLog:
             return .none
 
         // MARK: WaterReminders sheet
@@ -1389,19 +1092,15 @@ extension TankFeature {
             // is the point: a trophy fires once per finished tank, a progress
             // report fires whenever the user feels like it.
             //
-            // The payload is packed from the same values the Home tab's bars
-            // render from (the progression counts and the tank's snapshotted
-            // per-tank segment counts), so the card can't disagree with the
-            // screen the user is looking at.
+            // The payload is packed from the same values the Home tab's bar
+            // renders from (the progression count and the tank's snapshotted
+            // segment count), so the card can't disagree with the screen the
+            // user is looking at.
             guard let tank = state.currentTank, !tank.isCompleted else { return .none }
-            // Credited, because the card reports the bar and the bar is capped.
-            // A raw count here would post a number the user cannot find on
-            // their own screen.
-            let waterLogCount = state.progression.computedCreditedWaterLogCount
-            // Credited on both metrics, for the same reason: the card reports
-            // the two bars, and neither bar can read past full.
+            // Credited, because the card reports the bar and the bar cannot read
+            // past full. A raw delta here would post a number the user cannot
+            // find on their own screen.
             let stepDelta = state.progression.creditedStepDelta
-            let todayWaterLogs = state.todayWaterLogCount(now: now)
             let dayNumber = TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)
             let stageIndex = state.progression.computedStageIndex
             // The water the card is drawn on: this tank's journey at the steps
@@ -1418,7 +1117,8 @@ extension TankFeature {
                 // Today's steps is the one value the reducer doesn't already
                 // hold (the tank tracks steps since it started, not since
                 // midnight). A denied or failing read yields nil, and the card
-                // then shows the water half alone rather than a false zero.
+                // then leaves the "today" line out rather than printing a false
+                // zero.
                 let startOfToday = Calendar.current.startOfDay(for: now)
                 let todaySteps = try? await healthKitService.cumulativeSteps(since: startOfToday)
                 await sharingService.share(.tankProgress(TankProgressShareData(
@@ -1427,13 +1127,11 @@ extension TankFeature {
                     theme: tank.companionSpecies.theme,
                     stageIndex: stageIndex,
                     dayNumber: dayNumber,
-                    waterLogCount: waterLogCount,
-                    waterBudget: ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal),
-                    waterSegmentsPerBar: tank.waterSegmentsPerBar,
                     stepDelta: stepDelta,
                     stepBudget: stepBudget,
-                    stepsSegmentsPerBar: tank.stepsSegmentsPerBar,
-                    todayWaterLogs: todayWaterLogs,
+                    // The segments the Home bar is drawn with - one per growth
+                    // stage - so the card's bar lights the same segments.
+                    segmentsPerBar: tank.growthSegmentsPerBar,
                     todaySteps: todaySteps,
                     scene: scene,
                     variantID: tank.variantID
@@ -1535,16 +1233,22 @@ extension TankFeature {
         // MARK: Progression delegates
 
         case .progression(.delegate(.tankCompleted)):
-            // Live completion — a water log or a (foreground or background)
-            // step delivery just landed the second bar. Archive and, when the
-            // app isn't on-screen, fire the milestone push.
+            // Live completion — a (foreground or background) step delivery just
+            // walked the bar to its terminal segment. Archive and, when the app
+            // isn't on-screen, fire the milestone push.
             return archiveCompletedTank(state: &state, notify: true)
 
         case .progression(.delegate(.tankCompletedOnLaunch)):
-            // Reconciled at launch: the tank was already both-bars-full but had
-            // never been archived. Archive + show the completed scene, but never
-            // push — the user is opening the app to it, not being notified.
+            // Reconciled at launch: the tank's steps bar was already full but it
+            // had never been archived. Archive + show the completed scene, but
+            // never push — the user is opening the app to it, not being notified.
             return archiveCompletedTank(state: &state, notify: false)
+
+        case .progression(.delegate(.restoreSyncCompleted)):
+            // The restore is settled - the tank is seated and the re-anchored observer has
+            // delivered the steps behind its creature. Re-report the tab, whose launch row
+            // described a creature that did not exist yet.
+            return .send(.cloudRestoreCompleted)
 
         case let .progression(.delegate(.creatureAdvanced(advance))):
             // Forward the authoritative stage-advance into the simulation
@@ -1571,7 +1275,25 @@ extension TankFeature {
                 .run { [hapticsService] _ in await hapticsService.stageAdvanced() }
             )
 
-        case .progression(.delegate(.stepsBarFilled)):
+        case .progression(.stepsChanged):
+            // Walking during a running tank is what makes a day active; a tank's
+            // first day is recorded when it starts.
+            //
+            // The same-day test is what keeps "running" honest, and a plain
+            // `!isCompleted` would not do it in either direction. Progression's
+            // `Scope` runs first, so by the time this case is reached the delivery
+            // that completed the tank has already set `completedAt` - dropping
+            // every completed tank would lose the day a tank finished on. And a
+            // completed tank stays seated until the user starts the next one,
+            // while the step observer keeps delivering against its old anchor the
+            // whole time, so admitting every completed tank would hand someone who
+            // left a finished tank for three weeks three weeks of active days in
+            // which nothing grew.
+            guard let tank = state.currentTank else { return .none }
+            if let completedAt = tank.completedAt, DayKey(completedAt) != DayKey(now) {
+                return .none
+            }
+            state.recordActivityToday(now: now)
             return .none
 
         case .progression:
@@ -1600,11 +1322,6 @@ extension TankFeature {
             // this tank. Totals are unaffected.
             return .none
 
-        // MARK: Error alert
-
-        case .errorAlert:
-            return .none
-
         // MARK: Delegate (no internal handling)
 
         case .delegate:
@@ -1626,11 +1343,17 @@ extension TankFeature {
     /// have changed. A background relaunch usually builds the tank view anyway,
     /// and that view delivers its visibility and its (inactive) phase like any
     /// other, so an advance raised then is parked and played on the first
-    /// activation. The one path this does not cover is a relaunch that connects
-    /// no scene, where no view lifecycle runs at all - but stage advances are
-    /// water-driven, a HealthKit relaunch is step-driven, and a completion
-    /// arriving that way still replays its bloom through `completedSceneAppeared`
-    /// when the user opens the tank.
+    /// activation.
+    ///
+    /// The one path this does not cover is a relaunch that connects no scene,
+    /// where no view lifecycle runs at all and the simulation keeps its default
+    /// of "visible". A step delivery there can advance a stage - steps drive
+    /// the stages now - and its window then runs out with nobody watching, so
+    /// the user next opens the tank to a creature that has simply changed. That
+    /// is accepted rather than fixed: a background relaunch almost always
+    /// builds the view (so the ordinary path above parks the advance), and a
+    /// completion arriving that way still replays its bloom through
+    /// `completedSceneAppeared` when the user opens the tank.
     ///
     /// Returns `.none` in the ordinary case. Foreground and tab changes are
     /// frequent and almost never have a parked advance waiting, so the action is
@@ -1657,7 +1380,7 @@ extension TankFeature {
         }
         state.simulation.reduce(
             tank: state.currentTank,
-            waterSegment: state.progression.computedWaterSegment,
+            growthSegment: state.progression.computedGrowthSegment,
             stepsSegment: state.progression.computedStepsSegment,
             journey: resolvedJourney,
             reduceMotion: state.reduceMotion
@@ -1733,18 +1456,14 @@ extension TankFeature {
             species: archived.companionSpecies,
             theme: archived.companionSpecies.theme,
             journeyID: archived.journeyID,
-            waterSegmentsPerBar: archived.waterSegmentsPerBar,
+            growthSegmentsPerBar: archived.growthSegmentsPerBar,
             stepsSegmentsPerBar: archived.stepsSegmentsPerBar,
             startedAt: archived.startedAt,
             completedAt: completionDate,
             daysToComplete: daysToComplete,
+            // Raw, not the credited delta the bar rendered. The frozen record is
+            // a report of what the user actually walked over the tank's life.
             totalSteps: max(0, state.lifetimeSteps),
-            // Raw, not the credited count the bar rendered. The frozen record
-            // is a report of the user's own behaviour over the tank's life, and
-            // capping it there would under-report a habit the app is trying to
-            // measure. The two numbers disagree for anyone who ever logged a
-            // fifth glass in a day, and that is intended.
-            totalWaterLogs: state.progression.computedWaterLogCount,
             decorPlacements: archived.decorPlacements,
             seed: UInt64(truncatingIfNeeded: archived.id.uuidString.hashValue),
             // Frozen from the tank, like everything else here. This is also
@@ -1812,13 +1531,12 @@ extension TankFeature {
         // `tankID` when it lands. A failure leaves `dailyEffort` empty and the
         // breakdown simply hidden.
         let dailyEffortEffect: Effect<Action> = .run {
-            [healthKitService, hydrationRepository,
-             start = archived.startedAt, end = completionDate, tankID = archived.id] send in
+            [healthKitService, start = archived.startedAt, end = completionDate, tankID = archived.id] send in
             await send(.dailyEffortComputed(tankID: tankID, Result {
                 let (from, to) = Self.dailyEffortWindow(start: start, end: end)
-                async let steps = healthKitService.dailySteps(from: from, to: to)
-                async let water = hydrationRepository.dailyCounts(from: from, to: to)
-                return Self.assembleDailyEffort(steps: try await steps, water: try await water)
+                return Self.assembleDailyEffort(
+                    steps: try await healthKitService.dailySteps(from: from, to: to)
+                )
             }))
         }
 
@@ -1828,10 +1546,11 @@ extension TankFeature {
             hapticEffect,
             audioEffect,
             dailyEffortEffect,
-            // In-scene bloom. Covers the steps-bar-lands-second case (creature
-            // already mature, no fresh stage advance fires here); the
-            // water-bar-lands-second case already played the final stage
-            // transition and the simulation guards against double-firing.
+            // In-scene bloom. The delivery that completes a tank usually also
+            // advanced the creature to its terminal stage, which already started
+            // that transition, and the simulation guards against double-firing.
+            // This covers the rest: a creature already held at its terminal stage
+            // by the floor, and a completion reconciled at launch.
             .send(.simulation(.completionBloom)),
             .send(.delegate(.tankCompleted(completedTank)))
         )
@@ -1840,8 +1559,7 @@ extension TankFeature {
     /// Day-bucketed query window for a tank's lifecycle: from the start of the
     /// start day through the end of the completion day (exclusive `to` at the
     /// following midnight), so every active day — including the completion day —
-    /// is covered. `dailySteps` / `dailyCounts` walk days from a
-    /// `startOfDay`-aligned `from`.
+    /// is covered. `dailySteps` walks days from a `startOfDay`-aligned `from`.
     static func dailyEffortWindow(start: Date, end: Date, calendar: Calendar = .current) -> (from: Date, to: Date) {
         let from = calendar.startOfDay(for: start)
         let endDay = calendar.startOfDay(for: end)
@@ -1849,15 +1567,10 @@ extension TankFeature {
         return (from, to)
     }
 
-    /// Pairs the per-day steps + water series (both zero-filled over the same
-    /// window, so the same days) into one `[DayEffort]`, day 1 → day N. Joined
-    /// by `DayKey`, not by index, so a length mismatch can't misalign them.
-    static func assembleDailyEffort(steps: [DayCount], water: [DayCount]) -> [DayEffort] {
-        let waterByDay = Dictionary(
-            water.map { ($0.day, $0.count) },
-            uniquingKeysWith: { first, _ in first }
-        )
-        return steps.map { DayEffort(steps: $0.count, waterLogs: waterByDay[$0.day] ?? 0) }
+    /// Turns the per-day steps series (zero-filled over the tank's window) into
+    /// the record's `[DayEffort]`, day 1 → day N.
+    static func assembleDailyEffort(steps: [DayCount]) -> [DayEffort] {
+        steps.map { DayEffort(steps: $0.count) }
     }
 }
 
@@ -1876,8 +1589,8 @@ extension TankFeature.State {
     /// The stage is reported as both the id and the index, matching
     /// `progression_creature_advanced` so the stage columns join. Neither half
     /// reads alone - ladders run 3-7 stages, so `adult` is index 2 for an
-    /// octopus and index 4 for a goldfish - and both come from the same water
-    /// segment via `creatureStage`, so they cannot disagree.
+    /// octopus and index 4 for a goldfish - and both come from the same stage
+    /// index via `creatureStage`, so they cannot disagree.
     ///
     /// Empty (not blank strings) when no tank is mounted: the empty state
     /// genuinely has no creature, no stage and no scene, and a blank id would
@@ -1957,16 +1670,17 @@ extension TankFeature {
     /// `tank_viewed`'s payload, shared by the launch report and the post-restore one so the
     /// two can never describe the same screen differently.
     static func tankViewedProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
-        @Dependency(\.date.now) var now
         var properties = state.creatureContext
         properties[.soundEnabled] = .bool(state.soundEnabled)
         properties[.isPremium] = .bool(state.entitlement.isPremium)
         if state.phase == .active {
-            properties[.waterSegment] = .int(state.progression.computedWaterSegment)
-            properties[.stepsSegment] = .int(state.progression.computedStepsSegment)
-        }
-        if let capReached = state.dailyWaterCapReached(now: now) {
-            properties[.waterCapReached] = .bool(capReached)
+            // The GROWTH bar, which is the one the tank draws and the one the
+            // creature's stage is derived from - not the journey's scenery
+            // resolution, whatever the wire name says. The two parted company
+            // when the steps bar became the growth bar, and this property is
+            // read against `creature_stage_index`, so it has to sit on that
+            // denominator or the comparison means nothing.
+            properties[.stepsSegment] = .int(state.progression.computedGrowthSegment)
         }
         return properties
     }
@@ -1995,15 +1709,17 @@ extension TankFeature {
     }
 
     /// The connect prompt's payload, shared by its impression and its tap so the two split
-    /// the same way. `water_segment` because the prompt stays up for a tank's whole life, and
-    /// the question worth asking is whether a tap gets likelier as the water bar fills: a full
-    /// water bar beside a steps bar pinned at 0 is a tank that can never finish.
+    /// the same way. `day_number` because the prompt stays up for a tank's whole life, and
+    /// the question worth asking is how long a tank sits stuck before its owner acts: without
+    /// step access nothing on the tank moves at all. It replaced `water_segment`, which asked
+    /// the same question of the water bar while water still grew the creature.
     static func stepsConnectPromptProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
         guard let tank = state.currentTank else { return [:] }
+        @Dependency(\.date.now) var now
         return [
-            .tankId:       .string(tank.id.uuidString),
-            .tankOrdinal:  .int(tank.tankOrdinal),
-            .waterSegment: .int(state.progression.computedWaterSegment),
+            .tankId:      .string(tank.id.uuidString),
+            .tankOrdinal: .int(tank.tankOrdinal),
+            .dayNumber:   .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)),
         ]
     }
 
@@ -2064,9 +1780,9 @@ extension TankFeature {
             // is, or by which scene it is swimming through - and those are the
             // three things that change what the tab looks like between one open
             // and the next. Reading the stage here is safe despite the closure
-            // running ahead of the reducer: it derives from the shared tank +
-            // hydration log, and `.onLoad` only arms progression's crossing
-            // memory, which moves neither.
+            // running ahead of the reducer: it derives from the shared tank and
+            // step count, and `.onLoad` only arms progression's crossing memory,
+            // which moves neither.
             //
             // Sound rides along for a reason the toggle events cannot cover:
             // the soundscape is opt-in and off by default, so
@@ -2077,46 +1793,25 @@ extension TankFeature {
             // always has a value, and a property that is sometimes absent is
             // harder to aggregate than one that is always there.
             //
-            // The cap rides along for the same reason and answers the same
-            // shape of question: `counted_toward_tank` counts logs that fell
-            // PAST the allowance, so a user who logs exactly four - the intended
-            // case, and the one the notice is written for - emits nothing at all
-            // and is invisible. This counts the standing state, which is both
-            // the reach rate and the notice's impression count (the two are the
-            // same statement, per `dailyWaterCapReached`).
+            // The steps segment rides along because nothing else reports where
+            // a tank sits between its start and its completion:
+            // `progression_creature_advanced` fires only at a stage crossing and
+            // `tank_archived_to_gallery` only at the end, so a tank whose owner
+            // has step access but isn't walking emits nothing at all and looks
+            // identical to a healthy one.
             //
-            // Unlike sound it is absent rather than `false` when there is no
-            // allowance: a preference always has a value, an allowance does not,
-            // and a `false` from a tankless or pre-cap open would land in the
-            // denominator of a rate it was never part of.
-            //
-            // Both bar segments ride along because nothing else on any event
-            // reports either bar's position, and their absence made one whole
-            // failure mode invisible: completion is AND-gated, so a tank whose
-            // owner has step access but isn't walking is unfinishable and looks
-            // identical to a healthy one. `progression_steps_bar_filled` reports
-            // only success and `tank_archived_to_gallery` only completion, so
-            // being stuck emitted nothing. Together they locate the tank on both
-            // bars, so "water full, steps partial" is a query rather than an
-            // inference.
-            //
-            // `water_segment` is carried explicitly rather than read off
-            // `creature_stage_index`, which is what an earlier version of this
-            // did. The two were 1:1 until the creature's stage became monotonic;
-            // now a deletion moves the bar and leaves the creature, so the stage
-            // index answers where the CREATURE is and nothing else answered
-            // where the bar is. A device log on 2026-09-05 has the gap: eight
-            // deletions took the water bar to zero and `tank_viewed` still read
-            // stage index 1, which anyone would take as four credited logs.
+            // It stays on the journey's five-segment scale rather than the bar's
+            // own growth segments, so the column means one thing across every
+            // build it has been recorded by; where the creature stands is
+            // `creature_stage_index`.
             //
             // A segment index rather than a delta or a fraction, deliberately: a
             // count of the user's steps is HealthKit-derived data and must not
-            // reach a third party, while which of five segments the bar is
-            // drawing is a fact about the screen.
+            // reach a third party, while which of five segments the scene is at
+            // is a fact about the screen.
             //
-            // Active-only, like `water_cap_reached` and for the same reason: a
-            // completed tank's steps bar is full by the AND-gate, so a terminal
-            // 5 would be indistinguishable from a stuck one in the same column.
+            // Active-only: a completed tank's steps bar is full by definition, so
+            // a terminal 5 there would say nothing.
             //
             // `is_premium` rides along because this is the one event that can
             // give the Premium crown pill a denominator. Every other paywall
@@ -2130,8 +1825,8 @@ extension TankFeature {
             // empty state included.
             //
             // It is carried on every tank view rather than only the active ones,
-            // like `sound_enabled` and unlike the two bar segments: an
-            // entitlement always has a value, and having it everywhere also
+            // like `sound_enabled` and unlike the steps segment: an entitlement
+            // always has a value, and having it everywhere also
             // splits every other tank-tab number by tier, which person profiles
             // being off would otherwise make impossible.
             //
@@ -2173,7 +1868,7 @@ extension TankFeature {
         case .cloudRestoreCompleted, .tabReappeared:
             // A CloudKit restore seated a tank that did not exist when the tab loaded, so
             // the launch `tank_viewed` reported no creature at all. Re-report it now that
-            // the tank and its hydration log are both in place.
+            // the tank is in place.
             //
             // The track without the screen: the tab never changed, only what is on it, and
             // `screen(.tank)` was already emitted at launch. Same reasoning as the
@@ -2222,61 +1917,6 @@ extension TankFeature {
                 properties: [.isPremium: .bool(state.entitlement.isPremium)]
             ))]
 
-        // The two branches below are the only places a water log becomes real,
-        // and they emit the same event so the habit has ONE number. The tap
-        // that requested it isn't tracked: a tap that fails to persist is not
-        // a log, and the quick-add path can fail.
-        case let .waterLogResult(.success(outcome)):
-            return waterLoggedCommands(state: state, source: outcome.source)
-
-        // The tap the cooldown refused. It reads the same predicate the
-        // reducer's own guard does, against the same state: this closure runs
-        // ahead of the base reducer, so the log and the last-log time it sees are
-        // the ones the guard saw, and the two can only ever agree.
-        case let .quickAddWaterTapped(source):
-            return waterLogThrottledCommands(state: state, source: source)
-
-        case .waterLog(.presented(.delegate(.logged))):
-            return waterLoggedCommands(state: state, source: .sheet)
-
-        // The other half of the ledger, and it belongs here for the same reason the two
-        // above do: this is the only place that knows which tank the entry came from. The
-        // sheet can only report the swipe and its failures, so before this a tank showing
-        // fifteen `water_logged` rows might have been sitting at fifteen credited logs or at
-        // nine, and the budgets those rows are used to tune were read from additions alone.
-        //
-        // The counts line up by construction: the repository removes the entry before this
-        // delegate is dispatched, so the pre-base read in the helper is post-delete, exactly
-        // as the logged event's is post-persist.
-        case .waterLog(.presented(.delegate(.deletedEntry))):
-            return waterLogDeletedCommands(state: state)
-
-        // The count the Water pill was showing when it was tapped, on the same
-        // rule as the Reminders pill beside it: without it the event says a door
-        // was opened and nothing about who opened it.
-        //
-        // It is also the denominator `water_log_dismissed` is meant to be read
-        // against. That sheet re-announces its own `$screen` every time the
-        // reminders sheet closes back onto it, so its screen counts appearances
-        // rather than visits and this tap is the only event firing once per
-        // visit - which left the pair with an exit count and no entry count to
-        // subtract from, exactly the gap `water_reminders_viewed` was added to
-        // close on the sibling screen.
-        //
-        // Pre-base, like every other read here, and that is the right one: it is
-        // the number on the pill at the moment of the tap, and opening a sheet
-        // changes no count.
-        case .viewWaterLogsTapped:
-            // `mapAnalytics` is static, so it can't see the reducer's instance
-            // `@Dependency(\.date.now)`. Resolving it locally reads the same
-            // overridden clock a test installs via `withDependencies`, so the
-            // count stays deterministic.
-            @Dependency(\.date.now) var now
-            return [.track(.init(
-                id: .tankViewLogsTapped,
-                properties: [.todayCount: .int(state.todayWaterLogCount(now: now))]
-            ))]
-
         // A sheet closing reveals this screen again, so announce it again.
         //
         // PostHog derives `$screen_name` from the most recent `$screen` event and stamps
@@ -2290,18 +1930,14 @@ extension TankFeature {
         // Keep the two lists in step: a route that closes a sheet without appearing here
         // silently resumes the bug, which is why each is covered by a test case.
         case .screenReappeared:
-            // Three absences here are deliberate.
+            // Two absences here are deliberate.
             //
-            // `.waterLog(...(.logged))` leaves the sheet open, so the screen has not
-            // changed and announcing one would report a transition that never happened.
-            //
-            // The paywall's SCREEN is missing for a different reason: it is not this
-            // feature's to announce. Both of its presentation sites live in the navigation stack and
+            // The paywall's SCREEN is not this feature's to announce. Both of its presentation sites live in the navigation stack and
             // neither pops first, so it is only ever shown *over a pushed picker* -
             // dismissing it reveals that picker, not the tank. Only the stack can see
-            // which, so it owns that case. The three sheets above - water log, water
-            // reminders, stats - are reachable only from the tank screen itself, which
-            // exists only when nothing is pushed, so `.tank` is unambiguous for them.
+            // which, so it owns that case. The two sheets above - water reminders and
+            // stats - are reachable only from the tank screen itself, which exists only
+            // when nothing is pushed, so `.tank` is unambiguous for them.
             //
             // The MORPH SHEET is absent on the paywall's reasoning exactly, and it is the
             // one this comment's own keep-the-lists-in-step rule failed to catch. It is
@@ -2335,19 +1971,6 @@ extension TankFeature {
             guard let paywall = state.paywall else { return [] }
             return [PaywallFeature.dismissedCommand(state: paywall)]
 
-        // The water-log sheet's outcome on the gesture path, for the same reason and by
-        // the same route as the paywall above: `WaterLogFeature.closeTapped` covers its
-        // close button, but a swipe-down is absorbed by the `.ifLet` in this body and
-        // never reaches that child's reducer, so this is the only place it can be counted.
-        // `.analytics` is the outermost element here, so the sheet is still seated in
-        // pre-base state and its count reads as the one the user left on.
-        //
-        // The stats sheet's twin is deliberately absent: it has no dismissal event, only
-        // the `stats_viewed` impression that `screenReappeared` re-reports.
-        case .waterLog(.dismiss):
-            guard let waterLog = state.waterLog else { return [] }
-            return [WaterLogFeature.dismissedCommand(state: waterLog)]
-
         // The tier, because this tap is the Stats screen's visit count: `stats_viewed` fires
         // again every time a locked card's paywall closes back over that screen, so it counts
         // appearances rather than visits. A bare tap left the visit count merged across tiers
@@ -2373,11 +1996,14 @@ extension TankFeature {
             ))]
 
         // The reminders sheet's outcome on the gesture path, for the same reason and by
-        // the same route as the two above: the child's `.closeTapped` covers its close
+        // the same route as the paywall above: the child's `.closeTapped` covers its close
         // button, but a swipe-down is absorbed by the `.ifLet` in this body and never
-        // reaches that reducer, so this is the only place that route is counted. The
-        // sheet is still seated in pre-base state, so the schedule reads as the one the
-        // user left on.
+        // reaches that reducer, so this is the only place that route is counted.
+        // `.analytics` is the outermost element here, so the sheet is still seated in
+        // pre-base state and the schedule reads as the one the user left on.
+        //
+        // The stats sheet's twin is deliberately absent: it has no dismissal event, only
+        // the `stats_viewed` impression that `screenReappeared` re-reports.
         case .waterReminders(.dismiss):
             guard let reminders = state.waterReminders else { return [] }
             return [WaterRemindersFeature.dismissedCommand(state: reminders)]
@@ -2599,10 +2225,6 @@ extension TankFeature {
                 .theme:          .string(tank.companionSpecies.theme.analyticsName),
                 .speciesId:      .string(tank.companionSpecies.id),
                 .journeyId:      .string(tank.journeyID),
-                // Raw for the same reason the archived record is: this
-                // says what the user did over the tank, not what the water
-                // bar credited them for.
-                .waterLogCount:  .int(state.progression.computedWaterLogCount),
                 // Recomputed rather than read off the archived record: this
                 // closure runs BEFORE the reducer stamps `completedAt` and
                 // appends the record, so there is nothing to read yet. Same
@@ -2652,8 +2274,8 @@ extension TankFeature {
             // overridden clock a test installs via `withDependencies`, so the
             // day number stays deterministic.
             @Dependency(\.date.now) var now
-            // Day number + water count ride along so the share loop can be read
-            // as a curve: which day of a tank people actually post from.
+            // Day number rides along so the share loop can be read as a curve:
+            // which day of a tank people actually post from.
             //
             // The rest is `creatureContext` - the same creature, stage and
             // scene the card DRAWS, reported the same way the tank view event
@@ -2663,136 +2285,11 @@ extension TankFeature {
             properties[.theme] = .string(tank.companionSpecies.theme.analyticsName)
             properties[.tankOrdinal] = .int(tank.tankOrdinal)
             properties[.dayNumber] = .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now))
-            // Raw everywhere `water_log_count` appears, so the property means
-            // one thing across every event. The card itself draws the credited
-            // count; this reports the behaviour behind it.
-            properties[.waterLogCount] = .int(state.progression.computedWaterLogCount)
             return [.track(.init(id: .tankProgressShareTapped, properties: properties))]
 
         default:
             return []
         }
-    }
-
-    /// The canonical `water_logged` payload, shared by the quick-add and sheet
-    /// branches so the two can't drift into describing the same act
-    /// differently. Carries the tank the log belongs to and the day of that
-    /// tank it landed on — without those a log is just a timestamp, and the
-    /// shape of the habit inside a tank (front-loaded? steady? tapering?) is
-    /// exactly what the difficulty ramp is tuned against.
-    ///
-    /// Returns nothing when no tank is active: the reducer guards quick-add on
-    /// an active, incomplete tank, so a log with no tank isn't a real log.
-    private static func waterLoggedCommands(
-        state: State,
-        source: WaterLogSource
-    ) -> [AnalyticsCommand] {
-        guard let tank = state.currentTank else { return [] }
-        @Dependency(\.date.now) var now
-        return [.track(.init(
-            id: .waterLogged,
-            properties: [
-                .source:      .string(source.rawValue),
-                .tankId:      .string(tank.id.uuidString),
-                .tankOrdinal: .int(tank.tankOrdinal),
-                .speciesId:   .string(tank.companionSpecies.id),
-                .dayNumber:   .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)),
-                // Already includes this log: the repository persisted it into
-                // the shared hydration slice before dispatching the result this
-                // closure is observing.
-                .todayCount:  .int(state.todayWaterLogCount(now: now)),
-                // Whether this log moved the water bar, or landed past the
-                // day's cap. Reads off the same persisted slice as the count
-                // above, so it describes this log rather than the one before
-                // it. An uncapped tank credits everything, so it reports true.
-                .countedTowardTank: .bool(
-                    state.progression.todayWaterCapState(now: now)?.countedTowardTank ?? true
-                ),
-            ]
-        ))]
-    }
-
-    /// The light tap that confirms a water log landed.
-    ///
-    /// **On the landed log, never the tap.** A tap refused by the ten-second
-    /// cooldown pays out in no currency at all - no log, no number moving, and
-    /// no haptic - because a payout is exactly what trained the burst tapping
-    /// the cooldown exists to stop. Hanging this off the persisted result makes
-    /// that true by construction rather than by a second guard: a refused FAB
-    /// tap returns before this is reached, and a refused *sheet* tap is stopped
-    /// by `WaterLogFeature`'s own guard and so never emits the delegate.
-    ///
-    /// **Both surfaces are fired from here**, one file, for the same reason the
-    /// cooldown window is: the FAB and the sheet are two doors onto one event,
-    /// and a rule stated twice is a rule free to drift. It is deliberately not
-    /// in `WaterLogFeature`, whose log is already routed through this reducer.
-    ///
-    /// **A log that completes the tank buzzes twice**, and that is accepted
-    /// rather than suppressed. The completion cascade is synchronous, so
-    /// `celebrate()` lands milliseconds behind this tap and is perceived as a
-    /// slightly stronger first beat of the success pattern rather than as two
-    /// events. Suppressing it would mean predicting the AND-gate here, before
-    /// `ProgressionFeature` has run - a second copy of the completion rule, in
-    /// the reducer least able to keep it honest.
-    ///
-    /// **The wrist is excluded**, and the source is taken rather than assumed so
-    /// that exclusion sits in one place. A watch log routes through this
-    /// reducer's own `quickAddWaterTapped`, but the device being touched is the
-    /// wrist and the phone is in a pocket - a buzz there answers an interaction
-    /// that did not happen on it. (The watch's own feedback is milestone-driven,
-    /// off the synced snapshot, in `WatchAppFeature`.)
-    private func waterLogHaptic(source: WaterLogSource) -> Effect<Action> {
-        guard source != .watch else { return .none }
-        return .run { [hapticsService] _ in await hapticsService.waterLogged() }
-    }
-
-    /// Opens the ten-second window a persisted log raises, and returns the
-    /// effect that closes it.
-    ///
-    /// Two things happen here and they are gated differently, which is the whole
-    /// point of doing them together.
-    ///
-    /// **The cooldown is unconditional.** Any log that persisted makes the
-    /// button inert for ten seconds, so the button must say so for ten seconds -
-    /// including a log past the daily allowance, which is exactly when a burst
-    /// tapper is hammering it. A ring that appeared only below the cap would go
-    /// silent in the one state it is most needed.
-    ///
-    /// **So is the congratulation**, and that took a correction. It was raised
-    /// only below the daily allowance at first, so that the standing cap notice
-    /// - which shares its slot - kept the sentence past four. On a device that
-    /// meant a tester who had already met the allowance never saw a
-    /// congratulation at all, and it is the wrong rule besides: the cap is about
-    /// the **tank**, so a log past it still grew no creature but was still a
-    /// glass of water the person drank. This app never tells anyone how much to
-    /// drink, so it does not withhold the acknowledgement either.
-    ///
-    /// The two share one slot and the praise takes it for its ten seconds, after
-    /// which the cap notice comes back. The copy is what keeps that honest: past
-    /// the allowance the position lands on the variant that praises the habit
-    /// and claims no tank progress, so nothing on screen ever suggests a log
-    /// grew a creature it did not grow.
-    ///
-    /// Position is today's raw count, which is also what the "Today" pill shows,
-    /// so the line agrees with the number the user is looking at. Below the
-    /// allowance raw and credited are the same number anyway.
-    ///
-    /// `cancelInFlight` so a log landing inside a running window restarts it
-    /// rather than letting the earlier log's timer cut the new one short. The
-    /// guard reads the wall clock and this timer the monotonic one, so that only
-    /// happens when the wall clock jumps ahead.
-    private func beginWaterCooldown(_ state: inout State) -> Effect<Action> {
-        state.lastWaterLoggedAt = now
-        state.waterCooldownEndsAt = now.addingTimeInterval(WaterLogCooldown.interval)
-        // Floored at 1: the count is read after the repository persisted, so it
-        // is never really 0 - but a stub that returns an entry without writing
-        // it through would hand the view a "0th glass".
-        state.waterPraise = max(1, state.todayWaterLogCount(now: now))
-        return .run { [clock] send in
-            try await clock.sleep(for: .seconds(WaterLogCooldown.interval))
-            await send(.waterCooldownFinished)
-        }
-        .cancellable(id: CancelID.waterCooldown, cancelInFlight: true)
     }
 
     /// Sleeps to the next local midnight and reports it, or cancels when there is
@@ -2847,7 +2344,6 @@ extension TankFeature {
     }
 
     private enum CancelID: Hashable {
-        case waterCooldown
         /// The long-running thunder scheduler. Cancelled the moment
         /// `State.isThunderAudible` goes false - backgrounding, a tab switch,
         /// the sound toggle, Reduce Motion, or the tank completing - so a
@@ -2858,74 +2354,6 @@ extension TankFeature {
         /// tank completing - so no sleeping effect outlives the screen it was watching.
         case dayTick
     }
-
-    /// The tap that recorded nothing because it landed inside the ten-second
-    /// cooldown - a burst tap rather than a drink.
-    ///
-    /// It carries the same tank identity as `waterLoggedCommands` so the refused
-    /// taps sit alongside the real logs for the same tank, and `source` so a
-    /// masher moving between the FAB, the sheet and the wrist is visible as a
-    /// move rather than as the problem disappearing.
-    ///
-    /// Both guards below mirror the reducer's, in order, so this can never
-    /// report a throttle for a tap that was actually dropped for another reason:
-    /// a tap with no tank, or on a completed one, is a plain no-op and emits
-    /// nothing at all.
-    private static func waterLogThrottledCommands(
-        state: State,
-        source: WaterLogSource
-    ) -> [AnalyticsCommand] {
-        @Dependency(\.date.now) var now
-        guard
-            let tank = state.currentTank,
-            !tank.isCompleted,
-            state.waterLogCooldownRemaining(now: now) != nil
-        else { return [] }
-        return [.track(.init(
-            id: .waterLogThrottled,
-            properties: [
-                .source:      .string(source.rawValue),
-                .tankId:      .string(tank.id.uuidString),
-                .tankOrdinal: .int(tank.tankOrdinal),
-                .speciesId:   .string(tank.companionSpecies.id),
-                .dayNumber:   .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)),
-                // Excludes this tap, because nothing was persisted - which is
-                // the point. Read beside `water_logged`'s own `today_count` it
-                // says how far into the day the burst landed.
-                .todayCount:  .int(state.todayWaterLogCount(now: now)),
-            ]
-        ))]
-    }
-
-    /// The deletion counterpart to `waterLoggedCommands`, carrying the same identity so the
-    /// two sides of a tank's water ledger join on `tank_id` and subtract.
-    ///
-    /// Two omissions, both deliberate. There is no `source`: deletion is reachable only from
-    /// the log sheet, since the quick-add FAB and the wrist both only add, so a constant
-    /// would say nothing. And there is no `counted_toward_tank`: on a log that reports
-    /// whether the entry advanced the bar, which is a fact about the entry, while the
-    /// analogue here is whether removing it retracted the bar - a question about a row that
-    /// no longer exists and one that needs the day's cap to answer.
-    ///
-    /// The sharper question deletions raise is not on this event either: whether the creature
-    /// went BACKWARDS is a stage transition rather than a property of one entry, so it wants
-    /// its own event beside `progression_creature_advanced` rather than a boolean here. That
-    /// is a separate decision and deliberately not made by adding this one.
-    private static func waterLogDeletedCommands(state: State) -> [AnalyticsCommand] {
-        guard let tank = state.currentTank else { return [] }
-        @Dependency(\.date.now) var now
-        return [.track(.init(
-            id: .waterLogDeleted,
-            properties: [
-                .tankId:      .string(tank.id.uuidString),
-                .tankOrdinal: .int(tank.tankOrdinal),
-                .speciesId:   .string(tank.companionSpecies.id),
-                .dayNumber:   .int(TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now)),
-                // Already excludes the removed entry, for the reason the call site records.
-                .todayCount:  .int(state.todayWaterLogCount(now: now)),
-            ]
-        ))]
-    }
 }
 
 // MARK: - State helpers
@@ -2933,10 +2361,17 @@ extension TankFeature {
 extension TankFeature.State {
 
     /// Inserts today's `DayKey` into `@Shared(.daysActive)` if not already
-    /// present. Called on every water log so the days-active counter
-    /// reflects user activity.
+    /// present. Called when a tank starts and on every step delivery to a
+    /// tank, so the days-active counter counts the days somebody was walking
+    /// toward a creature.
+    ///
+    /// Returns early rather than inserting into a set that already holds the
+    /// day: step deliveries arrive many times a day, and every write to this
+    /// slice is a save - and in a release build a CloudKit upload - that would
+    /// change nothing.
     mutating func recordActivityToday(now: Date, calendar: Calendar = .current) {
         let key = DayKey(now, calendar: calendar)
+        guard !daysActive.contains(key) else { return }
         $daysActive.withLock { _ = $0.insert(key) }
     }
 
@@ -3024,10 +2459,10 @@ extension TankFeature.State {
 
     /// Builds and seats a fresh `Tank` into `@Shared(.currentTank)`.
     /// Increments `lifetimeTanksStarted` so the next tank's ordinal is
-    /// correct, then snapshots the current lifetime steps so the per-tank
-    /// steps bar reads 0 on day 1. Records today's DayKey so a tank-creation
-    /// counts as an active day even if the user doesn't log water on it.
-    /// `journeyID`, `waterSegmentsPerBar` (= species's stage count − 1, one
+    /// correct, then resets the per-tank step count so the steps bar reads 0
+    /// on day 1. Records today's DayKey so a tank-creation counts as an active
+    /// day even before its first step delivery lands.
+    /// `journeyID`, `growthSegmentsPerBar` (= species's stage count − 1, one
     /// segment per stage transition), and `stepsSegmentsPerBar` (= journey's
     /// segment count) are captured immutably for the tank's life — see `Tank`
     /// field doc for the rationale on each.
@@ -3035,7 +2470,7 @@ extension TankFeature.State {
         species: Species,
         name: String,
         journeyID: String,
-        waterSegmentsPerBar: Int,
+        growthSegmentsPerBar: Int,
         stepsSegmentsPerBar: Int,
         now: Date,
         tankID: UUID,
@@ -3055,15 +2490,8 @@ extension TankFeature.State {
             tankOrdinal: nextOrdinal,
             companionSpecies: species,
             journeyID: journeyID,
-            waterSegmentsPerBar: waterSegmentsPerBar,
+            growthSegmentsPerBar: growthSegmentsPerBar,
             stepsSegmentsPerBar: stepsSegmentsPerBar,
-            // Snapshotted, never read live. The credited count derives from the
-            // lifetime hydration log, so a cap applied at render time would
-            // recompute over water already banked and could walk an in-flight
-            // tank's creature backwards - the one thing the app promises never
-            // happens. Tanks started before the cap shipped carry `nil` and
-            // stay uncapped for the rest of their lives.
-            dailyWaterLogCap: ProgressionBudgets.defaultDailyWaterLogCap,
             companionName: name,
             decorPlacements: [],
             completedAt: nil,
@@ -3108,8 +2536,8 @@ public struct TankView: View {
             // it along with it - both the creature scene and the ambient
             // particle field, each of which holds its own `@State` scene object.
             //
-            // That teardown lands in the same frame the final water log sets the
-            // stage transition, because the whole progression cascade is one
+            // That teardown lands in the same frame the final step delivery sets
+            // the stage transition, because the whole progression cascade is one
             // synchronous store turn: the tank is archived and the transition
             // flag is set before SwiftUI renders even once. So the old scene
             // never got a frame in which to draw the bloom, and its replacement
@@ -3163,10 +2591,6 @@ public struct TankView: View {
         // own Still Water scene anyway.
         .background(.background)
         .navigationBarTitleDisplayMode(.inline)
-        .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
-        .sheet(item: $store.scope(\.waterLog, action: \.waterLog)) { childStore in
-            WaterLogView(store: childStore)
-        }
         .sheet(item: $store.scope(\.waterReminders, action: \.waterReminders)) { childStore in
             WaterRemindersView(store: childStore)
         }
@@ -3202,9 +2626,9 @@ public struct TankView: View {
     }
 
     /// The empty state's Premium crown, or `nil` for a subscriber. The crown and
-    /// nothing else: there is no tank to log water for, to remind about or to
-    /// share, and the Stats screen is all zeros before a first tank exists, so the
-    /// pill row here carries the one control that has something to do.
+    /// nothing else: there is no tank to remind about or to share, and the Stats
+    /// screen is all zeros before a first tank exists, so the pill row here
+    /// carries the one control that has something to do.
     ///
     /// Hoisted rather than written as a ternary at the call site, on the same rule
     /// `ActiveTankScreenContent` records: a bare closure literal in one branch of a
@@ -3315,25 +2739,22 @@ struct ActiveTankContent: View {
 
     var body: some View {
         // The tank scene is now the screen's full-bleed background; the chrome
-        // (pills, mood line, progress bars, CTA) floats over it on Liquid Glass.
+        // (pills, day line, steps bar) floats over it on Liquid Glass.
         // No ScrollView / GeometryReader — the layout is one fixed screen with
         // the water filling everything behind the floating controls.
         // `store.chromeNow` is read for two reasons at once. It is the observed
         // property that re-runs this body - and so re-reads the clock below - when the
-        // reducer reports the day rolled over, which is the whole fix: a water log
-        // mutates `hydrationLog`, which neither this body nor `TankView`'s observes, so
-        // nothing else would. And it is the value rendered, so the notice and
-        // `tank_viewed`'s `water_cap_reached` read ONE clock rather than two that agree
-        // only until the app is left open past midnight.
+        // reducer reports the day rolled over, which is the whole fix: nothing else
+        // this body observes changes at midnight. And it is the value rendered, so the
+        // day counter reads the reducer's clock rather than one of its own.
         //
         // The fallback is this view's own read, which is right before the first refresh:
         // SwiftUI built this body moments ago, so its clock is the fresher of the two.
         ActiveTankScreenContent(store: store, tank: tank, now: store.chromeNow ?? now) {
             // The real water and creature layer is mounted by `TankView`, below
             // this content, so it keeps one identity across the completion flip.
-            // What the slot still has to do is measure: the chrome centers the
-            // creature between the pills and the bars from this view's global
-            // midY.
+            // What the slot still has to do is stand in for the scene: greedy so
+            // the chrome keeps its layout, and inert to touch.
             TankSceneSlot()
         }
     }
@@ -3341,8 +2762,8 @@ struct ActiveTankContent: View {
 
 /// The active tank as a full-bleed scene with floating Liquid Glass chrome: the
 /// scene is the background layer (edge to edge, under the status bar and behind
-/// the floating tab bar); the pills, mood line, progress bars, and CTA float
-/// over it on glass, kept legible by soft top/bottom scrims.
+/// the floating tab bar); the pills, the day line and the steps bar float over
+/// it on glass, kept legible by soft top/bottom scrims.
 ///
 /// Extracted from `ActiveTankContent` so snapshot tests can render it at a fixed
 /// device-sized canvas — the full-bleed ZStack has no intrinsic height, so
@@ -3374,11 +2795,12 @@ struct ActiveTankScreenContent<Scene: View>: View {
     @Environment(\.openURL) private var openURL
 
     // The water band's two edges, in global points: the bottom of the top row and
-    // the top of the water FAB. `pushCreatureBand()` reports their midpoint to
-    // the simulation, which subtracts it from the scene's own midY - measured by
-    // the scene itself, not from here.
+    // the top of the bottom chrome (the morph button where it is shown, else the
+    // steps bar's panel). `pushCreatureBand()` reports their midpoint to the
+    // simulation, which subtracts it from the scene's own midY - measured by the
+    // scene itself, not from here.
     @State private var pillsBottomY: CGFloat = 0
-    @State private var fabTopY: CGFloat = 0
+    @State private var bottomChromeTopY: CGFloat = 0
 
     init(
         store: StoreOf<TankFeature>,
@@ -3417,20 +2839,16 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// Reports the visible water band so the creature can rest centred in it.
     ///
     /// The band runs from the bottom of the top row (name, day counter, pills) to
-    /// the top of the water FAB - the last edge of chrome above the bottom
-    /// cluster, not the top of the progress card below it. The band is above
-    /// screen centre because that cluster is taller than the top row, which is
-    /// the whole reason an offset exists.
+    /// the top of the bottom chrome - the morph button where the species offers
+    /// morphs, else the steps bar's panel. The band sits above screen centre
+    /// because that cluster is taller than the top row, which is the whole reason
+    /// an offset exists.
     ///
-    /// **The FAB's row used to be counted as water rather than as an edge**, on
-    /// the reasoning that a small floating circle sits *over* the water instead
-    /// of bounding it. Half true and the wrong half: the circle leaves the water
-    /// either side of it readable, but the creature is drawn at the band's centre
-    /// at full size, so a band measured past the FAB's row centres it low enough
-    /// to collide with the two 56pt buttons - which is the one thing the centring
-    /// exists to avoid. The bottom edge is therefore the topmost chrome below the
-    /// water, and the morph button shares the FAB's row and its height, so
-    /// measuring the FAB measures both.
+    /// **The morph button bounds the band rather than floating inside it.** A
+    /// small circle leaves the water either side of it readable, but the creature
+    /// is drawn at the band's centre at full size, so a band measured past the
+    /// button's row centres it low enough to collide with the 56pt button - the
+    /// one thing the centring exists to avoid.
     ///
     /// This view reports the BAND only. It used to also report the scene's centre,
     /// measured off the invisible slot standing where the scene would be, and
@@ -3442,8 +2860,8 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// Guarded so a partial or inverted measurement is ignored; `onGeometryChange`
     /// re-fires and corrects as each edge settles.
     private func pushCreatureBand() {
-        guard pillsBottomY > 0, fabTopY > pillsBottomY else { return }
-        store.send(.simulation(.bandCenterChanged((pillsBottomY + fabTopY) / 2)))
+        guard pillsBottomY > 0, bottomChromeTopY > pillsBottomY else { return }
+        store.send(.simulation(.bandCenterChanged((pillsBottomY + bottomChromeTopY) / 2)))
     }
 
     /// The floating chrome respects the safe area so nothing collides with the
@@ -3458,16 +2876,12 @@ struct ActiveTankScreenContent<Scene: View>: View {
                     $0.frame(in: .global).maxY
                 } action: { pillsBottomY = $0; pushCreatureBand() }
             Spacer(minLength: 8)
-            // Primary Log-water action: a circular drop FAB floating
-            // bottom-right in the water above the bars. A small floating circle
-            // rather than a full-width CTA, so it doesn't stack as a second
-            // heavy slab over the glass tab bar — the full-width bars stay the
-            // one calm element above the tab bar. (The sound toggle now lives
-            // as the rightmost pill in the top row.)
-            // The morph button balances the FAB on the row that already
-            // exists rather than floating beside the creature, and its leading
-            // alignment is what keeps the water between them readable.
-            HStack {
+            // The morph button sits on its own row above the steps bar,
+            // leading-aligned, rather than floating beside the creature. It used
+            // to balance the water FAB on the far side of this row; with the FAB
+            // gone the row holds it alone, and a species with no morph on offer
+            // has no row at all, so the band runs straight down to the bar.
+            VStack(alignment: .leading, spacing: 24) {
                 if store.showsMorphButton {
                     // The creature in the tank, morph and all - the same
                     // `variantID` the scene draws its sprite from.
@@ -3478,50 +2892,29 @@ struct ActiveTankScreenContent<Scene: View>: View {
                         store.send(.morphButtonTapped)
                     }
                 }
-                Spacer()
-                QuickAddWaterButton(cooldownEndsAt: store.waterCooldownEndsAt) {
-                    store.send(.quickAddWaterTapped(.tankFab))
-                }
-                .accessibilityIdentifier(AccessibilityID.Tank.quickAddWater)
-                // FAB's top edge (global) = the bottom of the creature's band.
-                // Measured on the button rather than on the row that holds it,
-                // even though the two agree today: the morph button beside it is
-                // the same 56pt circle, so the row's top IS the FAB's top - but
-                // that is a coincidence of the current contents, and a taller
-                // sibling arriving on this row would move the band with no
-                // symptom except a creature sitting slightly high. Measuring the
-                // control the band is named after removes the assumption.
-                .onGeometryChange(for: CGFloat.self) {
-                    $0.frame(in: .global).minY
-                } action: { fabTopY = $0; pushCreatureBand() }
+                bars
             }
-            .padding(.bottom, 12)
-            bars
+            // The cluster's top edge (global) = the bottom of the creature's
+            // band: the morph button's top where it is shown, the bar panel's
+            // otherwise. Measured on the cluster so the band follows whichever
+            // is topmost without this view having to know which.
+            .onGeometryChange(for: CGFloat.self) {
+                $0.frame(in: .global).minY
+            } action: { bottomChromeTopY = $0; pushCreatureBand() }
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 30)
     }
 
-    /// Water logs recorded today - the number on the leftmost water pill; tapping
-    /// the pill opens the water-log sheet. Computed on `State` so the pill and the
-    /// share card's "Today" line read the same value. Deterministic under snapshot
-    /// because `now` is injected.
-    private var todayWaterCount: Int {
-        // `.state` explicitly: the Store's dynamic member lookup forwards
-        // properties, not methods, so this can't be called through the store
-        // directly.
-        store.state.todayWaterLogCount(now: now)
-    }
-
     // The creature's name, the day counter, and the quick-stat pills, in whichever
     // of two arrangements the width can hold:
     //
-    //   A   Guppy >                 [W][R][S][*][^]      one pill row
+    //   A   Guppy >                    [R][S][*][^]      one pill row
     //       Day 3 - Sub-adult
     //
-    //   B   Clownfish >     [W][R]                       two-row pill grid
-    //       Day 3 - Sub-adult   [S][*][^]
+    //   B   Clownfish >                    [R][S]        two-row pill grid
+    //       Day 3 - Sub-adult              [*][^]
     //
     // **A survives only while the pills fit inside half the row.** `HalvedPillRow`
     // reports twice the block's own width when `ViewThatFits` measures it, so the
@@ -3529,19 +2922,22 @@ struct ActiveTankScreenContent<Scene: View>: View {
     // carries the mechanism, and the argument for why the grid is the better-looking
     // arrangement rather than merely the fallback.
     //
-    // **What it resolves to:** five pills are 258 pt and six are 306, against a
-    // half-row of 168 pt on a 375 pt phone and 200 on a 440. No phone holds this
-    // screen's block in half its width at any type size, so the active tank is B on
-    // every phone and A on an iPad. The completed screen's three circles are 134 pt,
-    // inside half of even the narrowest row - though that screen is a plain `HStack`
-    // and never comes through here at all.
+    // **What it resolves to:** four pills are 196 pt for a subscriber and five are
+    // 244 with the Premium crown, against a half-row of 168 pt on a 375 pt phone and
+    // 200 on a 440. So a free user gets B on every phone and A on an iPad, and a
+    // subscriber gets B on every phone but the 440 pt Pro Max, where 196 clears the
+    // half by 4 pt at the default type size - one size up and it is B there too.
+    // (While the Water pill was in the row the blocks were 258 and 306, which no
+    // phone held, so both tiers got B everywhere.) The completed screen's three
+    // circles are 134 pt, inside half of even the narrowest row - though that screen
+    // is a plain `HStack` and never comes through here at all.
     //
     // **This replaced a rule that was the name's.** A survived while the name still
-    // fit beside a fixed 258 pt block, which left it 67 pt on a 375 pt phone and 29
-    // with the Premium crown: the creature's name at the pills' size, on the pills'
-    // baseline, in a sliver. The name can still force the step down - it is the second
-    // term of `HalvedPillRow.idealWidth` - but it never binds now, since wherever the
-    // pills clear the half there are hundreds of points left for the text.
+    // fit beside a fixed block of pills, which on a 375 pt phone once left it 67 pt:
+    // the creature's name at the pills' size, on the pills' baseline, in a sliver.
+    // The name can still force the step down - it is the second term of
+    // `HalvedPillRow.idealWidth` - but it never binds now, since wherever the pills
+    // clear the half there are well over a hundred points left for the text.
     //
     // **The name is naturally sized rather than greedy**, which an even earlier version
     // got wrong: `maxWidth: .infinity` beside a fixed pill row meant it truncated
@@ -3551,22 +2947,26 @@ struct ActiveTankScreenContent<Scene: View>: View {
     // **B is the floor**, which is what bounds the text block at about half the screen
     // without anyone hardcoding a half. `ViewThatFits` renders its last branch even
     // when that branch does not fit, so a 32-character name does not escape into a
-    // full-width line - it lands in B and truncates against the grid, which leaves it
-    // 163 pt of the row's 335 on a 375 pt phone. (There WAS a third branch that stacked
-    // the pills under a full-width name. It is gone: a 32-character name spanning the
-    // screen above a floating row of pills looked exactly as bad as it sounds.)
+    // full-width line - it lands in B and truncates against the grid, which on a
+    // 375 pt phone leaves it 177 pt of the row's 335 for a free user and 225 for a
+    // subscriber. (There WAS a third branch that stacked the pills under a full-width
+    // name. It is gone: a 32-character name spanning the screen above a floating row
+    // of pills looked exactly as bad as it sounds.)
     //
     // **B earns its place on height, not width.** Wrapping the pills makes the block
-    // narrower (162 pt against 258, or 306 with the crown) and taller (84 against 38),
-    // and the height is not a cost because the day counter moves up beside the grid and
-    // wraps inside space the pills had already claimed. Measured, the longest localized
-    // day line is Italian at ~203 pt, so it does wrap at 163; two lines is 40 pt against
-    // the 46 the grid leaves under a 38 pt name. Free. Put the day counter back on its
-    // own line below and B is 104 pt tall for no gain.
+    // narrower (148 pt against 244 with the crown, 100 against 196 without) and taller
+    // (84 against 38), and the height is not a cost because the day counter moves up
+    // beside the grid and wraps inside space the pills had already claimed. Measured,
+    // the longest localized day line is Italian at ~203 pt, so it wraps in the free
+    // tier's 177 pt column; two lines is 40 pt against the 46 the grid leaves under a
+    // 38 pt name. Free. Put the day counter back on its own line below and B is 104 pt
+    // tall for no gain.
     //
-    // **B is 162 pt for both tiers**, because the grid breaks where the top row first
-    // covers the bottom one and that lands at three pills either way - the crown only
-    // lengthens the second row. So subscribing moves no text in B at all.
+    // **B is not the same width for both tiers any more.** The grid breaks where the
+    // top row first covers the bottom one, which is after three pills with the crown
+    // and after two without it, so subscribing widens the text column from 177 pt to
+    // 225. The five- and six-pill rows of the Water pill's time happened to break at
+    // the same pill and share one width; that coincidence went with it.
     private var topRow: some View {
         ViewThatFits(in: .horizontal) {
             VStack(alignment: .leading, spacing: 0) {
@@ -3622,20 +3022,19 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// scene beneath is an `.isImage` element with no custom action, so until
     /// this button existed the sheet was unreachable with VoiceOver on.
     ///
-    /// A sixth quick-stat pill was the other candidate and was rejected twice
+    /// A further quick-stat pill was the other candidate and was rejected twice
     /// over. It points away from where the intent demonstrably is - those 70
-    /// taps landed on the creature, not in the corner - and the row cannot
-    /// carry both: on the narrowest phone still in the field (375 pt) it has
-    /// 335 pt, the five pills take 258, and a sixth circle plus its gap would
-    /// take 48 of the 77 left, leaving the name and its chevron 29. This
-    /// arrangement can hold five pills and a name, or six pills and no name.
+    /// taps landed on the creature, not in the corner - and the row could not
+    /// carry both: on the narrowest phone still in the field (375 pt) it had
+    /// 335 pt, the five pills of the time took 258, and a sixth circle plus its
+    /// gap would have taken 48 of the 77 left, leaving the name and its chevron
+    /// 29.
     ///
-    /// A sixth pill has since shipped anyway - the Premium crown - and the
-    /// arithmetic above is why it could not have been this one. It costs the
-    /// single row nothing in practice, because that arrangement is now gated on
-    /// the pills fitting inside half the row (`HalvedPillRow`) and neither 258 pt
-    /// nor 306 does on any phone: both tiers get the grid, which breaks at three
-    /// pills either way and leaves the name 163 pt. `QuickStatPillsView.splitIndex`
+    /// A pill for the Premium crown has since shipped anyway, and the arithmetic
+    /// above is why the creature's door could not have been one too. The row is
+    /// gated on the pills fitting inside half of it (`HalvedPillRow`), so on a
+    /// phone it is almost always the grid, which leaves the name 177 pt for a
+    /// free user and 225 for a subscriber. `QuickStatPillsView.splitIndex`
     /// carries that half of it.
     private var creatureNameButton: some View {
         Button {
@@ -3650,12 +3049,13 @@ struct ActiveTankScreenContent<Scene: View>: View {
                     // Truncates rather than wraps or shrinks the row, and only ever
                     // in the grid arrangement - which is the floor, so anything
                     // shorter gets a wider column or the single-row layout first.
-                    // The budget there is ~191 pt on the narrowest phone still in
+                    // The budget there is ~177 pt on the narrowest phone still in
                     // the field (375 pt - three people on a 12 mini, an SE 2 and an
-                    // 11 Pro), about 21 characters, so only the longest species
-                    // defaults ("Japanese giant salamander") are cut. Acceptable
-                    // here in a way it is not one line below, because the user chose
-                    // this string and the sheet this button opens shows it whole.
+                    // 11 Pro) for a free user and ~225 for a subscriber, about 20
+                    // and 26 characters, so only the longest species defaults
+                    // ("Japanese giant salamander") are ever cut. Acceptable here in
+                    // a way it is not one line below, because the user chose this
+                    // string and the sheet this button opens shows it whole.
                     .lineLimit(1)
                     .truncationMode(.tail)
                     // A gentle backstop before the ellipsis, mirroring the pill
@@ -3668,12 +3068,12 @@ struct ActiveTankScreenContent<Scene: View>: View {
                 // surface. Bold text over water reads as a heading, not a
                 // control - which is the same failure as the long-press, one
                 // step less severe. The obvious fix is the row's own vocabulary,
-                // a glass capsule matching the five pills beside it, and it does
-                // not fit: a capsule adds 16 pt of padding to a column that is
-                // 67 pt on a 375 pt iPhone, leaving ~5 characters. A trailing
-                // chevron is the standard iOS "there is more behind this", costs
-                // ~12 pt, and is already the affordance on this screen's own
-                // steps-access row.
+                // a glass capsule matching the pills beside it, and it did not
+                // fit when this was decided: a capsule adds 16 pt of padding to a
+                // column that was then 67 pt on a 375 pt iPhone, leaving ~5
+                // characters. A trailing chevron is the standard iOS "there is
+                // more behind this", costs ~12 pt, and is already the affordance
+                // on this screen's own steps-access row.
                 //
                 // Dimmer than the label, as a disclosure chevron always is - it
                 // has to be noticed, not compete with the name.
@@ -3693,8 +3093,8 @@ struct ActiveTankScreenContent<Scene: View>: View {
             //
             // It still truncates in the LAST arrangement, and that is deliberate: a
             // pathological name has to stop somewhere, and stopping it against the
-            // pill grid at ~191 pt beats the full-width line it used to reach. See
-            // the note on `topRow`.
+            // pill grid beats the full-width line it used to reach. See the note on
+            // `topRow`.
             //
             // Pads the tap target out vertically to the pills' own height: 22 pt of
             // `.headline` plus 2x8 is the same 38 pt a capsule is, so the row's
@@ -3723,7 +3123,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
             dayNumber: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now),
             species: tank.companionSpecies,
             // The drawn stage, so the caption and the creature beneath it never disagree -
-            // this line shares a row with the bar that CAN recede past it.
+            // the stage is floored, and the bar below it can sit behind the floor.
             stageIndex: store.progression.computedStageIndex
         )
         // Wraps rather than truncates - a stage name chopped mid-word ("Ma-/duro")
@@ -3762,7 +3162,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
         .padding(.top, 7)
         // The mood label doubles as the active screen's XCUITest root anchor:
         // it's a single Text leaf, so the id lands on it alone and can't leak
-        // onto the pills / bars / CTA the way an id on the enclosing container
+        // onto the pills / bar / buttons the way an id on the enclosing container
         // would. Replaces the old ScrollView anchor, gone now that the full-bleed
         // layout has no scroll container. `ViewThatFits` builds all three branches
         // to measure them but renders only one, so the id stays unique in the tree
@@ -3778,8 +3178,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
         QuickStatPillsView(
             layout: layout,
             onStatsTap:     { store.send(.statsPillTapped) },
-            hydrationCount: todayWaterCount,
-            onHydrationTap: { store.send(.viewWaterLogsTapped) },
             reminderCount:  store.enabledReminderCount,
             onRemindersTap: { store.send(.remindersPillTapped) },
             soundEnabled: store.soundEnabled,
@@ -3799,7 +3197,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
     }
 
     /// The Premium crown's tap, or `nil` for a subscriber - which is how the row
-    /// loses the sixth pill rather than dimming it. There is nothing to sell
+    /// loses the crown rather than dimming it. There is nothing to sell
     /// somebody who has already bought, so the control is absent, not disabled.
     ///
     /// Hoisted out of the call site rather than written as a ternary there: a bare
@@ -3811,53 +3209,23 @@ struct ActiveTankScreenContent<Scene: View>: View {
     }
 
     private var bars: some View {
-        // The bars are bottom chrome (white text over the always-dark bottom),
-        // but the empty-segment TRACK needs the scene classification so it goes
-        // light over the dark scenes / Dark mode and dark over a bright scene in
-        // Light mode — the bars aren't under the scene backdrop env (that would
-        // wrongly darken their text), so the flag is passed explicitly.
+        // The bar is bottom chrome (white text over the always-dark bottom), but
+        // the empty-segment TRACK needs the scene classification so it goes light
+        // over the dark scenes / Dark mode and dark over a bright scene in Light
+        // mode — the bar isn't under the scene backdrop env (that would wrongly
+        // darken its text), so the flag is passed explicitly.
         let backdropIsBright = SceneOverlay.isBrightInLightMode(journeyID: tank.journeyID)
         return VStack(spacing: 14) {
-            WaterBarView(
-                // Credited, not raw: the bar is a progression surface, so a
-                // day's fifth log leaves it exactly where it was. The notice
-                // below is what explains that.
-                logCount: store.progression.computedCreditedWaterLogCount,
-                logBudget: ProgressionBudgets.waterLogsBudget(forTankOrdinal: tank.tankOrdinal),
-                segmentsPerBar: tank.waterSegmentsPerBar,
-                backdropIsBright: backdropIsBright
-            )
-            // Directly under the bar it explains, on the steps notice's
-            // precedent below. One slot, two states, never both.
-            //
-            // The praise is the transient one - up for the ten seconds the
-            // quick-add button is inert - and it takes the slot while it is
-            // there, because it belongs to the tap that just happened. The cap
-            // notice is the standing sentence underneath it: only ever on screen
-            // once the day's allowance is met, so the bar never carries an unmet
-            // target, and back the moment the praise clears.
-            if let position = store.waterPraise {
-                // The over-water treatment is applied here rather than inside
-                // the shared view, because the same line is also drawn on the
-                // water-log sheet's material card and on the watch, where the
-                // ambient `.primary` is already right. Only this surface sits on
-                // the tank's glass over dark water, where `.primary` renders
-                // black against the very panel its two neighbours - the cap
-                // notice below and both bar labels - draw white text on. The
-                // drop icon sets its own tint, so it stays blue.
-                WaterPraiseLine(position: position)
-                    .sceneOverlayForegroundStyle()
-            } else if store.state.showsDailyWaterCapNotice(now: now) {
-                DailyWaterCapNoticeView(creatureName: tank.companionName)
-            }
             StepsBarView(
-                // Credited, matching the water bar above: at target pace the
-                // steps bar fills FIRST and the tank then waits on water, so
-                // without this the last stretch of most tanks reads
-                // "48,000 / 40,000" over a bar that is already full.
+                // Credited: a long walk on the last day, or an imported Health
+                // history, overruns the budget, and without this the readout
+                // would print "48,000 / 40,000" over a bar that is already full.
                 stepDelta: store.progression.creditedStepDelta,
                 stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal),
-                segmentsPerBar: tank.stepsSegmentsPerBar,
+                // The creature's growth segments - one per stage transition - so
+                // every segment walked is a stage the creature visibly reaches.
+                // The journey's own count still paces the scene behind it.
+                segmentsPerBar: tank.growthSegmentsPerBar,
                 backdropIsBright: backdropIsBright
             )
             // Directly under the bar it explains, inside the same glass panel -
@@ -3875,7 +3243,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
         .padding(16)
         // Clear Liquid Glass panel (iOS 26, high transparency) — a translucent
         // backing that still lets the water + bubbles read through it, matching
-        // the pills / FAB glass. Non-interactive (display only), so no
+        // the pills' glass. Non-interactive (display only), so no
         // `.contentShape`; falls back to an opaque fill under Reduce
         // Transparency / in snapshots via the SharedUI helper.
         .glassSurface(in: RoundedRectangle(cornerRadius: 20, style: .continuous), clear: true)
@@ -4050,10 +3418,10 @@ struct CompletedTankScreenContent<Scene: View>: View {
         HStack {
             Spacer()
             // Stats · Sound · Share, grouped and right-aligned - three count-less
-            // circles, the active row minus its two water pills (a finished tank
-            // takes no more logs, so neither today's count nor a reminder to add to
-            // it has anything to act on). All render through QuickStatPillsView so
-            // the two screens' pills are the same object, not a matched pair.
+            // circles, the active row minus its Reminders pill (a finished tank is
+            // a trophy, and nothing on it is worth a reminder). All render through
+            // QuickStatPillsView so the two screens' pills are the same object,
+            // not a matched pair.
             QuickStatPillsView(
                 onStatsTap: { store.send(.statsPillTapped) },
                 soundEnabled: store.soundEnabled,
@@ -4110,9 +3478,9 @@ struct CompletedTankScreenContent<Scene: View>: View {
     /// (precomputed + frozen at the completion instant); falls back to
     /// deriving from the tank if the record can't be resolved (defensive —
     /// archiving is automatic and persisted, so this should always hit).
-    private var stats: (days: Int, steps: Int, waterLogs: Int) {
+    private var stats: (days: Int, steps: Int) {
         if let record = store.completedRecord {
-            return (record.daysToComplete, record.totalSteps, record.totalWaterLogs)
+            return (record.daysToComplete, record.totalSteps)
         }
         let days = tank.completedAt.map {
             TankDayCounter.dayNumber(startedAt: tank.startedAt, now: $0)
@@ -4123,13 +3491,11 @@ struct CompletedTankScreenContent<Scene: View>: View {
             // anchors the observer at the tank's startedAt), so read it directly
             // — no snapshot subtraction (the snapshot is vestigial / may carry a
             // stale baseline from an older build).
-            max(0, store.lifetimeSteps),
-            // Raw, so the fallback reports the same number the archived record
-            // would have: the completion stats are a report, not a bar.
-            store.progression.computedWaterLogCount
+            max(0, store.lifetimeSteps)
         )
     }
 
+    /// Days and steps.
     private var statsGrid: some View {
         let s = stats
         return HStack(spacing: 12) {
@@ -4140,10 +3506,6 @@ struct CompletedTankScreenContent<Scene: View>: View {
             CompletionStatCell(
                 value: s.steps.formatted(),
                 labelKey: "Tank.Completion.Stat.Steps"
-            )
-            CompletionStatCell(
-                value: s.waterLogs.formatted(),
-                labelKey: "Tank.Completion.Stat.WaterLogs"
             )
         }
     }
@@ -4168,7 +3530,7 @@ struct CompletedTankScreenContent<Scene: View>: View {
     }
 }
 
-/// One cell of the completed-scene stats grid (days / steps / water logs).
+/// One cell of the completed-scene stats grid (days / steps).
 /// Mirrors the gallery detail's stat cell so the completion screen and the
 /// later gallery entry read consistently.
 private struct CompletionStatCell: View {

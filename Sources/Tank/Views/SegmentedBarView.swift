@@ -4,22 +4,20 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Variable-width segmented progress bar shared by both the water and steps
-/// bars.
+/// Variable-width segmented progress bar, drawn by the steps bar.
 ///
 /// Renders `totalSegments` rounded-rectangle segments side-by-side, each
-/// filling proportionally so a 5-segment bar and a 10-segment bar both
-/// span the same horizontal width — the user-facing visual is "more
-/// segments = denser bar," not "more segments = wider bar." `totalSegments`
-/// is per-tank now (water = species's growth-stage count, steps = journey's
-/// segment count), no longer a global constant.
+/// filling proportionally so a 2-segment bar and a 6-segment bar both span
+/// the same horizontal width — the user-facing visual is "more segments =
+/// denser bar," not "more segments = wider bar." `totalSegments` is per-tank:
+/// one segment per growth-stage transition of the tank's species.
 ///
 /// Fills **continuously**, not in whole-segment jumps: the segment the user is
-/// currently inside is partially filled by the leftover fraction, so every log
-/// / step moves the bar. A tank at 2 of 30 logs shows a sliver of the first
-/// segment instead of an untouched bar. Whole-segment crossings remain the
-/// milestone events (they advance the creature's stage) — this only makes the
-/// travel between them visible.
+/// currently inside is partially filled by the leftover fraction, so every
+/// walk moves the bar. A tank a few hundred steps in shows a sliver of the
+/// first segment instead of an untouched bar. Whole-segment crossings remain
+/// the milestone events (they advance the creature's stage) — this only makes
+/// the travel between them visible.
 ///
 /// No animation — segment fills update with the underlying state, snap-style.
 struct SegmentedBarView: View {
@@ -29,9 +27,8 @@ struct SegmentedBarView: View {
     /// value renders the remainder.
     let progress: Double
 
-    /// Total segments to render. Per-tank value: a 5-stage species → 5
-    /// water-bar segments; a 10-segment Titanic descent journey → 10
-    /// steps-bar segments.
+    /// Total segments to render. Per-tank value: a 5-stage goldfish → 4
+    /// segments, a 7-stage moray → 6.
     let totalSegments: Int
 
     let tint: Color
@@ -84,8 +81,9 @@ struct SegmentedBarView: View {
                     shape
                         .fill(tint)
                         // A barely-started segment still needs to read as
-                        // *something* — floor the sliver at 4pt so the first
-                        // log of a 30-log tank is visible rather than sub-pixel.
+                        // *something* — floor the sliver at 4pt so a tank's
+                        // first few hundred steps are visible rather than
+                        // sub-pixel.
                         .frame(width: max(4, geo.size.width * fill))
                 }
             }
@@ -97,114 +95,13 @@ struct SegmentedBarView: View {
     }
 }
 
-/// Labelled water bar — icon, count, segmented bar.
+/// Labelled steps bar — icon, delta, segmented bar. The tank's one bar, and
+/// the creature's growth bar: every segment walked is a stage advance, and
+/// the bar fills as the creature reaches its terminal stage.
 ///
-/// `segmentsPerBar` comes from the active tank's `waterSegmentsPerBar`
-/// (= species's growth-stage count). The user always sees N evenly-sized
-/// segments; the species's biology dictates how many.
-struct WaterBarView: View {
-
-    let logCount: Int
-    let logBudget: Int
-    let segmentsPerBar: Int
-    let backdropIsBright: Bool
-
-    var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "drop.fill")
-                .font(.title3)
-                .foregroundStyle(Color.blue)
-                .symbolRenderingMode(.hierarchical)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    Text("Tank.Bar.Water.Label", bundle: .module)
-                        .font(.subheadline.weight(.bold))
-                        // White over the live glass/water, adaptive over the
-                        // opaque fallback (Reduce Transparency / snapshots) —
-                        // matches the quick-stat pills so the label reads over
-                        // the tank water instead of staying dark.
-                        .sceneOverlayForegroundStyle()
-                    Spacer()
-                    Text(verbatim: "\(logCount.formatted()) / \(logBudget.formatted())")
-                        .font(.subheadline.weight(.semibold).monospacedDigit())
-                        .sceneOverlayForegroundStyle(secondary: true)
-                }
-                SegmentedBarView(
-                    progress: logBudget > 0 ? Double(logCount) / Double(logBudget) : 0,
-                    totalSegments: segmentsPerBar,
-                    tint: .blue,
-                    backdropIsBright: backdropIsBright
-                )
-            }
-        }
-        // One VoiceOver element — "Water, 7 / 15" — with the icon hidden above.
-        // The combined label also carries the count, so e2e reads `.label` to
-        // confirm a log advanced the bar.
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(AccessibilityID.Tank.waterBar)
-    }
-}
-
-/// Shown under the water bar once the day's four logs have landed.
-///
-/// The bar alone can't say this either: past the cap it simply stops moving,
-/// which is indistinguishable from a bug. The notice appears at the log that
-/// *reaches* the cap rather than after one that overshot it, so the user knows
-/// where they stand before tapping again and the message reads as "today's
-/// water is done" rather than as a refusal.
-///
-/// Two things it must never do. It must not tell the user to stop drinking -
-/// this is a hydration app, and the cap is about the tank, so the copy keeps
-/// the "keep sipping" clause in every locale. And it must not imply a daily
-/// goal: it exists only in the state where the allowance is already met, so
-/// there is never an unmet target on screen.
-///
-/// Non-interactive, unlike its steps-side neighbour below - there is nothing
-/// here to fix, only something to know.
-struct DailyWaterCapNoticeView: View {
-
-    /// The creature's name, so the sentence is about *this* tank's animal
-    /// rather than a generic one. User-chosen, so it carries no grammatical
-    /// gender for the translations to agree with.
-    let creatureName: String
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color.blue)
-                .accessibilityHidden(true)
-            Text("Tank.Water.DailyCapReached \(creatureName)", bundle: .module)
-                .font(.footnote)
-                .multilineTextAlignment(.leading)
-                // Two lines in most locales, so it needs its natural multi-line
-                // height rather than one truncated one.
-                .fixedSize(horizontal: false, vertical: true)
-                // But not unbounded: `creatureName` is user input interpolated
-                // mid-sentence, and this notice sits inside the bars card above
-                // the tab bar, so a long name grows the card upward into the
-                // water. Three lines covers every locale's own wrapping (the
-                // longest is two) plus a name at the 32-Character limit; past
-                // that it truncates rather than eating the scene.
-                .lineLimit(3)
-            Spacer(minLength: 4)
-        }
-        // Same adaptive treatment as the bar labels above it: white over the
-        // live glass, `.primary` over the opaque Reduce-Transparency and
-        // snapshot fallback.
-        .sceneOverlayForegroundStyle()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier(AccessibilityID.Tank.dailyWaterCapNotice)
-    }
-}
-
-/// Labelled steps bar — icon, delta, segmented bar.
-///
-/// `segmentsPerBar` comes from the active tank's `stepsSegmentsPerBar`
-/// (= journey's segment count). A 5-segment "Quiet Pond" journey reads
-/// "3/5"; a 10-segment "Titanic Descent" reads "3/10".
+/// `segmentsPerBar` comes from the active tank's `growthSegmentsPerBar`
+/// (= the species's growth-stage count minus one), so a 5-stage goldfish
+/// walks a 4-segment bar and a 7-stage moray a 6-segment one.
 struct StepsBarView: View {
 
     let stepDelta: Int
@@ -224,7 +121,7 @@ struct StepsBarView: View {
                     Text("Tank.Bar.Steps.Label", bundle: .module)
                         .font(.subheadline.weight(.bold))
                         // Adaptive over the tank water (white on glass, .primary
-                        // on the opaque fallback), matching WaterBarView + the pills.
+                        // on the opaque fallback), matching the pills.
                         .sceneOverlayForegroundStyle()
                     Spacer()
                     Text(verbatim: "\(stepDelta.formatted()) / \(stepBudget.formatted())")
@@ -249,10 +146,10 @@ struct StepsBarView: View {
 /// The bar alone can't say this. A pinned `0 / 40,000` looks identical to a
 /// tank whose owner simply hasn't walked yet, so without a word here the one
 /// state the user must act on is the one that looks most like normal progress -
-/// and tank completion is AND-gated on that bar, so the tank silently can never
-/// finish. Deliberately calm and non-blocking: it explains and offers the fix
-/// rather than scolding or interrupting - a missed permission is not a failure
-/// the user should be told off for.
+/// and steps are the only thing that grows the creature or completes the tank,
+/// so the tank silently never moves. Deliberately calm and non-blocking: it
+/// explains and offers the fix rather than scolding or interrupting - a missed
+/// permission is not a failure the user should be told off for.
 struct StepsAccessNoticeView: View {
 
     /// Forces a copy variant in snapshots. `nil` reads the real device, which is

@@ -64,7 +64,10 @@ struct SettingsFeatureSnapshotTests {
         /// the premium card title.
         case subscribed
         case checking
-        case freeHealthMixed
+        /// Steps access not known yet - the probe found Health's store locked - so the
+        /// Apple Health row reads "Checking…" and carries no guidance footnote: that
+        /// advice only makes sense once something is known to be off.
+        case freeHealthChecking
 
         var state: SettingsFeature.State {
             var state = SettingsFeature.State()
@@ -75,22 +78,18 @@ struct SettingsFeatureSnapshotTests {
             case .freeNoPermissions:
                 state.$entitlement.withLock { $0 = .notSubscribed }
                 state.stepsAccessible = false
-                state.waterWriteAuthorized = false
                 state.notificationsAuthorized = false
             case .freeAllPermissions:
                 state.$entitlement.withLock { $0 = .notSubscribed }
                 state.stepsAccessible = true
-                state.waterWriteAuthorized = true
                 state.notificationsAuthorized = true
             case .lifetimeAllPermissions:
                 state.$entitlement.withLock { $0 = .lifetime }
                 state.stepsAccessible = true
-                state.waterWriteAuthorized = true
                 state.notificationsAuthorized = true
             case .trialActive:
                 state.$entitlement.withLock { $0 = Entitlement(status: .trialActive(until: Date(timeIntervalSince1970: 0))) }
                 state.stepsAccessible = true
-                state.waterWriteAuthorized = true
                 state.notificationsAuthorized = true
             case .subscribed:
                 // Fixed renewal date, like `.trialActive` above: the card renders
@@ -98,21 +97,16 @@ struct SettingsFeatureSnapshotTests {
                 // still make the state non-deterministic.
                 state.$entitlement.withLock { $0 = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 0))) }
                 state.stepsAccessible = true
-                state.waterWriteAuthorized = true
                 state.notificationsAuthorized = true
             case .checking:
                 // Fresh install, StoreKit hasn't synced yet — unresolved + not premium.
                 state.$entitlement.withLock { $0 = .notSubscribed }
                 state.$entitlementResolved.withLock { $0 = false }
                 state.stepsAccessible = true
-                state.waterWriteAuthorized = true
                 state.notificationsAuthorized = true
-            case .freeHealthMixed:
-                // Steps read off, water write on — the Apple Health row shows the
-                // per-permission breakdown rather than a single status word.
+            case .freeHealthChecking:
                 state.$entitlement.withLock { $0 = .notSubscribed }
-                state.stepsAccessible = false
-                state.waterWriteAuthorized = true
+                state.stepsAccessible = nil
                 state.notificationsAuthorized = true
             }
             return state

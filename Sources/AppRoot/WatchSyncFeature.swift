@@ -3,6 +3,7 @@ import Combine
 import ComposableArchitecture
 import Foundation
 import Models
+// `WatchTankSnapshot.creature`, the stage both glance surfaces draw.
 import Progression
 // `Species.uiImage(.stage(_:))` for the sprite the watch cannot bundle, and
 // `UIImage.pngData()` to put it on the wire.
@@ -16,8 +17,7 @@ import WidgetKit
 /// The phone is the source of truth, so this feature:
 ///  1. Activates the `WCSession` on launch.
 ///  2. Builds a `WatchTankSnapshot` whenever **any** synced slice changes —
-///     `currentTank` (stage advances, renames, new tanks), the lifetime
-///     hydration log (water logs now live there, not on the tank), the gallery
+///     `currentTank` (stage advances, renames, new tanks), the gallery
 ///     roster, days-active, and lifetime steps — by observing each
 ///     `@Shared` value's publisher, and fans it to both glance surfaces: the
 ///     watch (over WCSession) and the iOS home-screen widget (App Group file +
@@ -29,10 +29,6 @@ import WidgetKit
 ///     reconnects (`reachabilityChanged`) — the launch push in (2) can race
 ///     `WCSession` activation and be dropped, so this is what guarantees a
 ///     freshly launched phone resyncs the wrist (e.g. clears a stale tank).
-///  4. Forwards an inbound "log water" request up as a delegate; `AppFeature`
-///     routes it into Tank's canonical `quickAddWaterTapped` path so a watch
-///     log behaves exactly like a phone log (persist → progression → stage /
-///     completion → HealthKit mirror → analytics).
 @Reducer
 public struct WatchSyncFeature {
 
@@ -41,7 +37,6 @@ public struct WatchSyncFeature {
     @ObservableState
     public struct State: Equatable {
         @Shared(.currentTank) var currentTank: Tank?
-        @Shared(.hydrationLog) var hydrationLog: [HydrationEntry]
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
         @Shared(.daysActive) var daysActive: Set<DayKey>
         @Shared var currentLifetimeSteps: Int
@@ -61,14 +56,6 @@ public struct WatchSyncFeature {
         case beginSync
         case sharedStateChanged
         case watchEvent(WatchSyncEvent)
-        case delegate(Delegate)
-    }
-
-    @CasePathable
-    public enum Delegate: Equatable, Sendable {
-        /// The watch asked to log water; `AppFeature` runs the canonical
-        /// quick-add path in response.
-        case logWaterRequested
     }
 
     @Dependency(\.watchSyncService) var watchSyncService
@@ -154,10 +141,10 @@ public struct WatchSyncFeature {
     /// The watch does not link the art catalog - one compiled copy is 93 MB
     /// against a 75 MB ceiling for a watchOS variant - so this transfer is the
     /// only route by which the real creature reaches the wrist. It is
-    /// deliberately not part of the snapshot: `distribute` runs on every water
-    /// log and every step delivery, while the sprite changes only on a stage
-    /// advance or a new tank, and a sprite is several thousand times the size
-    /// of the snapshot JSON.
+    /// deliberately not part of the snapshot: `distribute` runs on every step
+    /// delivery, while the sprite changes only on a stage advance or a new
+    /// tank, and a sprite is several thousand times the size of the snapshot
+    /// JSON.
     ///
     /// The key is recorded only once the queue accepts the transfer, and
     /// `WatchSyncServiceImpl` clears it again if the transfer later fails *for a reason
@@ -236,14 +223,12 @@ public struct WatchSyncFeature {
                     .cancellable(id: CancelID.events, cancelInFlight: true),
                     .publisher { [
                         tank = state.$currentTank,
-                        hydration = state.$hydrationLog,
                         gallery = state.$galleryRecords,
                         days = state.$daysActive,
                         steps = state.$currentLifetimeSteps
                     ] in
                         Publishers.MergeMany([
                             tank.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
-                            hydration.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
                             gallery.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
                             days.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
                             steps.publisher.map { _ in Action.sharedStateChanged }.eraseToAnyPublisher(),
@@ -254,9 +239,6 @@ public struct WatchSyncFeature {
 
             case .sharedStateChanged:
                 return distribute(state.makeSnapshot(now: now))
-
-            case .watchEvent(.logWaterRequested):
-                return .send(.delegate(.logWaterRequested))
 
             case .watchEvent(.reachabilityChanged):
                 // Activation (or a watch reconnect) just completed — re-push
@@ -285,9 +267,6 @@ public struct WatchSyncFeature {
             case .watchEvent(.snapshotReceived), .watchEvent(.spriteReceived):
                 // The phone sends both; it never consumes either.
                 return .none
-
-            case .delegate:
-                return .none
             }
         }
     }
@@ -295,36 +274,15 @@ public struct WatchSyncFeature {
 
 extension WatchSyncFeature.State {
 
-    /// Build the watch projection from the current synced slices. Today's
-    /// water count and the day counter are derived by the shared
-    /// `WatchTankSnapshot.make` factory (also used by the iOS widget) so the
-    /// two surfaces never drift.
+    /// Build the watch projection from the current synced slices. The day
+    /// counter is derived by the shared `WatchTankSnapshot.make` factory (also
+    /// used by the iOS widget) so the two surfaces never drift, and both derive
+    /// the steps bar and the creature's stage from the embedded tank and step
+    /// count through the same rules the phone uses.
     func makeSnapshot(now: Date) -> WatchTankSnapshot {
-        let calendar = Calendar.current
-        // Per-tank cumulative count: lifetime logs at/after this tank's start,
-        // CREDITED - at most the tank's `dailyWaterLogCap` per calendar day.
-        // The watch's ring, the widget's bar and both surfaces' growth stage all
-        // derive from this one number, so it has to be the same one the phone's
-        // bar renders or the three disagree about how grown the creature is.
-        let tankWaterLogCount = currentTank.map { tank in
-            ProgressionBudgets.creditedWaterLogCount(
-                hydrationLog: hydrationLog,
-                since: tank.startedAt,
-                dailyCap: tank.dailyWaterLogCap,
-                tankOrdinal: tank.tankOrdinal,
-                calendar: calendar
-            )
-        } ?? 0
-        // Today's logs all belong to the active tank (logging is gated on one),
-        // so today's lifetime entries == this tank's today logs; 0 with no tank.
-        let todayWaterCount = currentTank == nil ? 0 : hydrationLog.filter {
-            calendar.isDate($0.loggedAt, inSameDayAs: now)
-        }.count
-        return WatchTankSnapshot.make(
+        WatchTankSnapshot.make(
             tank: currentTank,
             currentLifetimeSteps: currentLifetimeSteps,
-            tankWaterLogCount: tankWaterLogCount,
-            todayWaterCount: todayWaterCount,
             creaturesRaised: galleryRecords.count,
             daysActive: daysActive.count,
             now: now

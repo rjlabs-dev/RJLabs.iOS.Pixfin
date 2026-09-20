@@ -2,19 +2,30 @@ import Models
 import SharedUI
 import XCTest
 
-/// End-to-end tests for the tank-completion payoff — the core loop's reward moment, which had no
-/// e2e coverage. The tank is seeded one water log short of completion with steps already at the
-/// tank-#1 terminal (5/5), so a single quick-add water trips the AND-gate, archives the tank, and
-/// presents the guided modal at completions 1, 3, 6, 9... for free users. Dismissing it reveals
-/// the completed-tank celebration; its "Start a new tank" CTA opens the next-tank
-/// flow, and a Share button offers the matured creature.
+/// End-to-end tests for the tank-completion payoff - the core loop's reward moment. The tank is
+/// seeded one step short of its budget (a freshwater betta, tank #1 unless a test asks for another
+/// ordinal), and the DEBUG HealthKit mock delivers that last step about four seconds after launch,
+/// the way a real step delivery fills the bar. So nothing is tapped: each test launches, waits for
+/// the completion, and asserts what it put on screen. For free users the completion presents the
+/// guided modal at completions 1, 3, 6, 9...; dismissing it reveals the completed-tank celebration,
+/// whose "Start a new tank" CTA opens the next-tank flow and whose Share pill offers the matured
+/// creature.
 ///
-/// The completion *logic* (the AND-gate, the archived `GalleryRecord`) is exercised in
-/// ProgressionFeature / TankFeature reducer tests — these drive the real on-screen payoff.
+/// There is deliberately no check on the screen before the step lands. The step is scheduled
+/// against the clock from launch, while `launch()` returns whenever the app settles, so how much of
+/// that window a test gets to see is not the test's to decide - an assertion pinned inside it would
+/// be an assertion about how fast the simulator is.
+///
+/// The completion *logic* (the full steps bar, the archived `GalleryRecord`) is exercised in
+/// ProgressionFeature / TankFeature reducer tests - these drive the real on-screen payoff.
 final class TankCompletionUITests: PixfinUITestCase {
 
-    /// Logging the final water completes the tank and shows the completion screen + its CTA.
-    func testQuickAddCompletesTankAndShowsCompletionScreen() {
+    /// How long a test waits for the completion to land. The step arrives about four seconds after
+    /// launch, and a cold simulator can spend most of that just launching, so this covers both.
+    private static let completionTimeout: TimeInterval = 15
+
+    /// The step that fills the bar completes the tank and shows the completion screen + its CTA.
+    func testStepDeliveryCompletesTankAndShowsCompletionScreen() {
         completeTank()
         XCTAssertTrue(app.buttons[AccessibilityID.Tank.startNewTank].waitForExistence(timeout: 5),
                       "Completion screen is missing the Start a new tank CTA")
@@ -30,7 +41,7 @@ final class TankCompletionUITests: PixfinUITestCase {
 
     /// The completion screen's Share pill is reachable. It presents the system share sheet,
     /// which is fragile to assert/dismiss across iOS versions (its presentation is a reducer-test
-    /// concern), so the e2e only confirms the pill is present and hittable — mirroring the Stats
+    /// concern), so the e2e only confirms the pill is present and hittable - mirroring the Stats
     /// share check. Queried via `element` (type-agnostic): the Share pill is a combined
     /// accessibility element, so it doesn't surface under `app.buttons`.
     func testCompletionShareButtonIsReachable() {
@@ -64,8 +75,7 @@ final class TankCompletionUITests: PixfinUITestCase {
 
     func testInterveningCompletionsDoNotPresentPaywall() {
         for ordinal in [2, 4, 5, 7, 8, 10] {
-            triggerCompletion(ordinal: ordinal)
-            XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: 5))
+            awaitCompletion(ordinal: ordinal)
             XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
                            "Completion \(ordinal) must not present a paywall")
         }
@@ -73,8 +83,7 @@ final class TankCompletionUITests: PixfinUITestCase {
 
     func testPremiumCompletionsDoNotPresentPaywall() {
         for ordinal in [1, 3, 6, 9] {
-            triggerCompletion(ordinal: ordinal, premium: true)
-            XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: 5))
+            awaitCompletion(ordinal: ordinal, premium: true)
             XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
                            "A premium user must not receive a paywall after completion \(ordinal)")
         }
@@ -82,21 +91,27 @@ final class TankCompletionUITests: PixfinUITestCase {
 
     // MARK: - Helpers
 
-    private func triggerCompletion(ordinal: Int, premium: Bool = false,
-                                   file: StaticString = #filePath, line: UInt = #line) {
+    /// Launches onto a tank one step short of completion. The seeded step delivery completes it.
+    private func launchNearCompleteTank(ordinal: Int, premium: Bool = false) {
         launch(onboardingSeen: true, premium: premium,
                seedNearCompleteTank: true, nearCompleteTankOrdinal: ordinal)
-        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5), file: file, line: line)
-        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
-                       "The paywall must wait until the tank is completed", file: file, line: line)
-        tapButton(AccessibilityID.Tank.quickAddWater, file: file, line: line)
+    }
+
+    /// Launches onto a near-complete tank and waits for the delivered step to complete it - for
+    /// the ordinals and tiers where no paywall covers the celebration.
+    private func awaitCompletion(ordinal: Int, premium: Bool = false,
+                                 file: StaticString = #filePath, line: UInt = #line) {
+        launchNearCompleteTank(ordinal: ordinal, premium: premium)
+        XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.completionTimeout),
+                      "Completion \(ordinal) never landed - check that the seed scheduled the final step",
+                      file: file, line: line)
     }
 
     private func assertCompletionPresentsGuidedPaywall(ordinal: Int, walkPages: Bool = false,
                                                       file: StaticString = #filePath, line: UInt = #line) {
-        triggerCompletion(ordinal: ordinal, file: file, line: line)
+        launchNearCompleteTank(ordinal: ordinal)
         let guided = element(AccessibilityID.Paywall.guided)
-        XCTAssertTrue(guided.waitForExistence(timeout: 5),
+        XCTAssertTrue(guided.waitForExistence(timeout: Self.completionTimeout),
                       "Completion \(ordinal) must present the guided paywall", file: file, line: line)
         XCTAssertTrue(app.buttons[AccessibilityID.Paywall.guidedValueNext].waitForExistence(timeout: 5),
                       "The modal must start on the value page", file: file, line: line)

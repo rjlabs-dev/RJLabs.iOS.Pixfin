@@ -2,8 +2,8 @@ import Models
 import SharedUI
 import SwiftUI
 
-/// The colour-morph control on the active tank's bottom row, opposite the water
-/// FAB and matching it exactly: a 56pt clear-glass circle.
+/// The colour-morph control on the active tank's bottom row, just above the
+/// steps bar: a 56pt clear-glass circle.
 ///
 /// It is the app's only morph surface a user meets more than once a fortnight.
 /// The naming step's row is the other one, and it opens exactly once per tank
@@ -12,10 +12,10 @@ import SwiftUI
 ///
 /// **On the bottom row rather than beside the creature**, which was the first
 /// placement drawn: a control floating mid-water has nothing anchoring it and
-/// competes with the creature for the same space, where this balances the FAB
-/// on a row that already exists. And not a quick-stat pill: that row has since
-/// taken a sixth circle for the Premium crown, so "it is full" was never quite
-/// the argument - the real one is that a morph has no honest glyph while it does
+/// competes with the creature for the same space, where this sits on the row
+/// above the bar, which it holds alone. And not a quick-stat pill: that row has
+/// since taken a circle for the Premium crown, so "it is full" was never quite the
+/// argument - the real one is that a morph has no honest glyph while it does
 /// have a picture, and a 28pt pill can carry a glyph and not a picture.
 ///
 /// **It was a labelled capsule first, and the word is gone deliberately.** The
@@ -24,7 +24,7 @@ import SwiftUI
 /// reminders bell, the Encyclopedia's browse row), and this control exists
 /// because the naming step was a fourth. The argument that won is that the
 /// screen around it is not silent - the creature's name, the day-and-stage line
-/// and both bar labels are all within a thumb's reach of it - and that a morph's
+/// and the bar's label are all within a thumb's reach of it - and that a morph's
 /// whole pitch is a picture, which a 28pt sprite beside a word could not carry
 /// and a 56pt circle can. If the tank surface's share of `morph_entry_point`
 /// comes back at nothing, the label is the first thing to put back.
@@ -49,9 +49,9 @@ struct MorphButton: View {
         Button(action: onTap) {
             art
                 .frame(width: 56, height: 56)
-                // The same clear glass the water FAB uses, so the two circles
-                // read as one row of controls rather than as a pair of
-                // unrelated things that happen to be round.
+                // The same clear glass the quick-stat pills use, so the button
+                // reads as one of the tank's controls rather than as a thing
+                // that happens to be round.
                 .glassSurface(in: Circle(), interactive: true, clear: true)
                 // Inside the label, and the placement matters: `.buttonStyle(.plain)`
                 // hit-tests the label's drawn content, and a glass fill draws no

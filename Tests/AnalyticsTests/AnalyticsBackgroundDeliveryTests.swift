@@ -35,17 +35,13 @@ struct AnalyticsBackgroundDeliveryTests {
     /// The exact membership, pinned. The property's `default` is `false`, so
     /// widening the set is a decision someone makes rather than one they fall into
     /// - this is what makes that decision visible in a diff.
-    @Test("exactly nine events are deliverable in the background")
+    @Test("exactly six events are deliverable in the background")
     func allowlistMembershipIsExact() {
         let permitted: Set<AnalyticsEventId> = [
-            // A tank completing off a step delivery.
-            .progressionStepsBarFilled,
+            // Growth off a step delivery, and the completion it can land.
             .progressionCreatureAdvanced,
             .progressionTankCompleted,
             .tankArchivedToGallery,
-            // A wrist water log, and the same tap refused.
-            .waterLogged,
-            .waterLogThrottled,
             // Background-only by construction.
             .tankCompletionPushScheduled,
             .tankCompletionPushFailed,
@@ -109,7 +105,7 @@ struct AnalyticsBackgroundDeliveryTests {
         service.enqueue([
             .track(.init(id: .healthSyncAuthorizationChanged, properties: [.granted: .bool(true)])),
             .track(.init(id: .healthSyncObservationStarted)),
-            .track(.init(id: .progressionStepsBarFilled)),
+            .track(.init(id: .progressionCreatureAdvanced)),
             .track(.init(id: .tankArchivedToGallery)),
             .track(.init(id: .tankCompletionPushScheduled)),
         ])
@@ -117,29 +113,9 @@ struct AnalyticsBackgroundDeliveryTests {
 
         let recorded = await provider.commands
         #expect(recorded == [
-            .track(.init(id: .progressionStepsBarFilled)),
+            .track(.init(id: .progressionCreatureAdvanced)),
             .track(.init(id: .tankArchivedToGallery)),
             .track(.init(id: .tankCompletionPushScheduled)),
-        ])
-    }
-
-    /// A wrist tap with the phone in a pocket is a real log, so it has to reach
-    /// PostHog or `water_logged` drifts out of step with the hydration log it counts.
-    @Test("a wrist water log survives the gate")
-    func wristWaterLogSurvives() async {
-        let provider = RecordingAnalyticsProvider()
-        let service = makeService(provider, background: true)
-
-        service.enqueue([
-            .track(.init(id: .waterLogged, properties: [.source: .string("watch")])),
-            .track(.init(id: .progressionCreatureAdvanced)),
-        ])
-        await service.flush()
-
-        let recorded = await provider.commands
-        #expect(recorded == [
-            .track(.init(id: .waterLogged, properties: [.source: .string("watch")])),
-            .track(.init(id: .progressionCreatureAdvanced)),
         ])
     }
 

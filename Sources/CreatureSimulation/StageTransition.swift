@@ -2,7 +2,7 @@ import Foundation
 import Models
 
 /// The visible per-stage transformation that plays when the creature
-/// advances one growth stage (a water-bar segment crossing).
+/// advances one growth stage (a steps-bar segment crossing).
 ///
 /// Lifecycle is reducer-canonical, mirroring `Reaction`: `TankFeature`
 /// forwards `ProgressionFeature`'s authoritative `creatureAdvanced`

@@ -13,328 +13,10 @@ struct WatchAppFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
 
-    @Test("logTapped: bumps today count optimistically, sends one log, tracks delivery")
-    func logTappedBumpsAndSends() async {
-        let sync = RecordingWatchSyncService()
-        let recorder = RecordingAnalyticsProvider()
-        let haptics = RecordingHapticsService()
-        let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 2, at: 100))
-        ) {
-            WatchAppFeature()
-        } withDependencies: {
-            $0.watchSyncService = sync
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-            $0.hapticsService = haptics
-            $0.date.now = Self.now
-            // Immediate, so the cooldown window opens and closes inside this
-            // test rather than leaving a ten-second effect in flight.
-            $0.continuousClock = ImmediateClock()
-        }
-
-        await store.send(.logTapped) {
-            $0.lastLogSentAt = Self.now
-            $0.cooldownEndsAt = Self.now.addingTimeInterval(WaterLogCooldown.interval)
-            $0.pendingLogs = 1
-        }
-        await store.receive(\.logDelivered, .delivered) {
-            $0.lastDelivery = .delivered
-        }
-        // Cleared by a reducer effect, never by the view's animation clock -
-        // that distinction is the whole fix for a button that stayed inert.
-        await store.receive(\.cooldownFinished) {
-            $0.cooldownEndsAt = nil
-        }
-
-        await store.finish()
-        #expect(sync.calls == [.sendLogWater])
-        // Optimistic display: the phone's count (2) plus the un-reconciled tap.
-        #expect(store.state.todayWaterCount == 3)
-        // The watch-side delivery is tracked with its transport outcome.
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .watchLogDelivered, properties: [.outcome: .string("delivered")]))
-        ])
-        // The tap's own confirmation buzz, then the window closing behind it -
-        // not a milestone one. The snapshot that would raise those comes back
-        // from the phone, and none arrived.
-        //
-        // Counted rather than order-asserted: the haptic and the cooldown timer
-        // are siblings in one `.merge`, so their interleaving is an artifact of
-        // the scheduler rather than a contract. `cooldownBuzzesWhenTheWindowCloses`
-        // pins the ordering that does matter, on a clock this test doesn't use.
-        let calls = await haptics.calls
-        #expect(calls.filter { $0 == .waterLogged }.count == 1)
-        #expect(calls.filter { $0 == .cooldownFinished }.count == 1)
-        #expect(calls.contains(.celebrate) == false)
-        #expect(calls.contains(.stageAdvanced) == false)
-    }
-
-    @Test("logDelivered queued: tracks the queued transport outcome")
-    func queuedDeliveryTracksQueued() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 0, at: 100))
-        ) {
-            WatchAppFeature()
-        } withDependencies: {
-            $0.watchSyncService = QueuingWatchSyncService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-            $0.hapticsService = RecordingHapticsService()
-            $0.date.now = Self.now
-            // Immediate, so the cooldown window opens and closes inside this
-            // test rather than leaving a ten-second effect in flight.
-            $0.continuousClock = ImmediateClock()
-        }
-
-        await store.send(.logTapped) {
-            $0.lastLogSentAt = Self.now
-            $0.cooldownEndsAt = Self.now.addingTimeInterval(WaterLogCooldown.interval)
-            $0.pendingLogs = 1
-        }
-        await store.receive(\.logDelivered, .queued) {
-            $0.lastDelivery = .queued
-        }
-        // Cleared by a reducer effect, never by the view's animation clock -
-        // that distinction is the whole fix for a button that stayed inert.
-        await store.receive(\.cooldownFinished) {
-            $0.cooldownEndsAt = nil
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .watchLogDelivered, properties: [.outcome: .string("queued")]))
-        ])
-    }
-
-    /// The wrist used to let every tap through and stack the optimistic count,
-    /// which is what the cooldown removes. It matters most here: the watch's
-    /// bump is its payout, and a refused tap that still moved it would leave a
-    /// phantom nothing could correct - the phone declines the log, so no
-    /// snapshot is pushed and no reconciliation ever arrives. It also spared the
-    /// transport, since every tap fires its own `sendLogWater` and a wrist out
-    /// of range queues each one.
-    @Test("a second tap inside the cooldown sends nothing and does not bump the wrist count")
-    func rapidSecondTapIsRefused() async {
-        let sync = RecordingWatchSyncService()
-        let recorder = RecordingAnalyticsProvider()
-        let haptics = RecordingHapticsService()
-        let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 0, at: 100))
-        ) {
-            WatchAppFeature()
-        } withDependencies: {
-            $0.watchSyncService = sync
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-            $0.hapticsService = haptics
-            $0.date.now = Self.now
-            $0.continuousClock = ImmediateClock()
-        }
-        store.exhaustivity = .off
-
-        await store.send(.logTapped)
-        await store.send(.logTapped)
-        await store.finish()
-
-        #expect(sync.calls == [.sendLogWater])
-        #expect(store.state.todayWaterCount == 1)
-        #expect(await recorder.commands == [
-            .track(.init(id: .watchLogDelivered, properties: [.outcome: .string("delivered")])),
-        ])
-        // One buzz for two taps. A haptic is a payout like the optimistic bump
-        // beside it, and the refused tap must pay out in neither - on the wrist
-        // that is the whole point, since a buzz there answers a log the phone
-        // never received and no snapshot will ever come back to correct.
-        //
-        // One window closes too, not two: the refused tap opened none.
-        let calls = await haptics.calls
-        #expect(calls.filter { $0 == .waterLogged }.count == 1)
-        #expect(calls.filter { $0 == .cooldownFinished }.count == 1)
-    }
-
-    /// The one cue on the wrist that reports something the user did not just
-    /// do. On a `TestClock` the ordering is unambiguous - nothing can buzz for
-    /// a window that has not been advanced through.
-    @Test("the closing of the cooldown window buzzes, and only once it has closed")
-    func cooldownBuzzesWhenTheWindowCloses() async {
-        let haptics = RecordingHapticsService()
-        let clock = TestClock()
-        let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 0, at: 100))
-        ) {
-            WatchAppFeature()
-        } withDependencies: {
-            $0.watchSyncService = RecordingWatchSyncService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [])
-            $0.hapticsService = haptics
-            $0.date.now = Self.now
-            $0.continuousClock = clock
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.logTapped)
-        // Nine seconds in the button is still inert, so nothing is owed yet.
-        await clock.advance(by: .seconds(9))
-        #expect(await haptics.calls == [.waterLogged])
-
-        await clock.advance(by: .seconds(1))
-        // Received rather than read off `store.state`: a non-exhaustive store leaves an
-        // action its effects delivered out of `state` until it is received or skipped,
-        // so the read would still see the open window.
-        await store.receive(\.cooldownFinished) { $0.cooldownEndsAt = nil }
-        #expect(await haptics.calls == [.waterLogged, .cooldownFinished])
-    }
-
-    /// `cancelInFlight` on the window's timer. The guard reads the wall clock and
-    /// the timer runs on the monotonic one, so a tap can only land inside a
-    /// running window when the wall clock jumps ahead - a time sync, or the user
-    /// setting the clock. When it does, the new window has to run its full ten
-    /// seconds: without `cancelInFlight` the first tap's timer closes it early,
-    /// so the ring clears while the reducer's guard is still refusing.
-    ///
-    /// Two taps seven seconds apart on both clocks, which is what this used to
-    /// send, never reach the timer: the guard refuses the second.
-    @Test("a second log restarts the window rather than inheriting the first one's timer")
-    func secondLogRestartsTheWindow() async {
-        let clock = TestClock()
-        let haptics = RecordingHapticsService()
-        let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 0, at: 100))
-        ) {
-            WatchAppFeature()
-        } withDependencies: {
-            $0.watchSyncService = RecordingWatchSyncService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [])
-            $0.hapticsService = haptics
-            $0.date.now = Self.now
-            $0.continuousClock = clock
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.logTapped)
-        #expect(store.state.cooldownEndsAt == Self.now.addingTimeInterval(10))
-
-        // Seven seconds on the timer's clock, ten on the wall clock: the guard
-        // allows the second tap while the first window's timer is still running.
-        await clock.advance(by: .seconds(7))
-        store.dependencies.date.now = Self.now.addingTimeInterval(10)
-        await store.send(.logTapped)
-        #expect(store.state.cooldownEndsAt == Self.now.addingTimeInterval(20))
-
-        // The first tap's timer would have fired here. It was cancelled, so the
-        // window is still open. Skipped first, so a `cooldownFinished` that did
-        // arrive would show in `store.state` instead of hiding behind the last
-        // action the store seated.
-        await clock.advance(by: .seconds(3))
-        await store.skipReceivedActions(strict: false)
-        #expect(store.state.cooldownEndsAt == Self.now.addingTimeInterval(20))
-
-        await clock.advance(by: .seconds(7))
-        await store.receive(\.cooldownFinished) { $0.cooldownEndsAt = nil }
-        await store.finish()
-
-        // The cancelled first timer must not buzz either - two windows opened,
-        // and one closed. Without `cancelInFlight` there would be a stray buzz
-        // three seconds into the new window, announcing a button that the
-        // reducer's own guard was still refusing.
-        let calls = await haptics.calls
-        #expect(calls.filter { $0 == .cooldownFinished }.count == 1)
-    }
-
-    @Test("a tap once the cooldown has elapsed sends again")
-    func tapAfterCooldownSends() async {
-        let sync = RecordingWatchSyncService()
-        let haptics = RecordingHapticsService()
-        let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 0, at: 100))
-        ) {
-            WatchAppFeature()
-        } withDependencies: {
-            $0.watchSyncService = sync
-            $0.analyticsService = AnalyticsServiceImpl(providers: [])
-            $0.hapticsService = haptics
-            $0.date.now = Self.now
-            $0.continuousClock = ImmediateClock()
-        }
-        store.exhaustivity = .off
-
-        await store.send(.logTapped)
-        // The first window closes before the second tap, as it would have ten
-        // seconds later on a real wrist. Without waiting for it, the second tap's
-        // `cancelInFlight` can cancel an immediate timer that has not run yet, and
-        // one window reads as closing instead of two.
-        await store.receive(\.cooldownFinished)
-        // The wrist's clock is a dependency, so a later tap is a later `now`
-        // rather than a wait.
-        store.dependencies.date.now = Self.now.addingTimeInterval(WaterLogCooldown.interval)
-        await store.send(.logTapped)
-        await store.finish()
-
-        #expect(sync.calls == [.sendLogWater, .sendLogWater])
-        #expect(store.state.todayWaterCount == 2)
-        // Both taps landed, so both are acknowledged - the window closing is
-        // what restores the payout, not a one-per-session allowance. Two
-        // windows opened, so two closed.
-        let calls = await haptics.calls
-        #expect(calls.filter { $0 == .waterLogged }.count == 2)
-        #expect(calls.filter { $0 == .cooldownFinished }.count == 2)
-    }
-
-    @Test("logTapped with no tank: no-op — nothing sent, no optimistic bump")
-    func logTappedWithoutTankIsNoOp() async {
-        let sync = RecordingWatchSyncService()
-        let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.snapshot(today: 0, at: 100))
-        ) {
-            WatchAppFeature()
-        } withDependencies: {
-            $0.watchSyncService = sync
-            $0.hapticsService = UnimplementedHapticsService()
-        }
-
-        // The phone drops a tankless log, so the wrist must neither send nor
-        // optimistically count it: no state change, no call. `Unimplemented`
-        // rather than a recorder for the haptics, because the assertion is that
-        // the buzz is never reached at all - it fails the test on contact.
-        await store.send(.logTapped)
-        await store.finish()
-
-        #expect(sync.calls.isEmpty)
-        #expect(store.state.todayWaterCount == 0)
-    }
-
-    @Test("logTapped with a completed tank: no-op — the phone would drop it")
-    func logTappedWithCompletedTankIsNoOp() async {
-        let sync = RecordingWatchSyncService()
-        let store = TestStore(
-            initialState: WatchAppFeature.State(
-                snapshot: Self.tankSnapshot(logs: 4, completed: true, at: 100)
-            )
-        ) {
-            WatchAppFeature()
-        } withDependencies: {
-            $0.watchSyncService = sync
-            // Fails the test on contact: a completed tank takes no log, so it
-            // owes no acknowledgement either.
-            $0.hapticsService = UnimplementedHapticsService()
-        }
-
-        // hasActiveTank is true here, but canLogWater is false — a completed
-        // tank can't take a log, matching the phone's quick-add guard.
-        await store.send(.logTapped)
-        await store.finish()
-
-        #expect(sync.calls.isEmpty)
-    }
-
-    @Test("snapshotReceived (newer): adopts it and clears the optimistic delta")
+    @Test("snapshotReceived (newer): adopted, and it is what the wrist draws")
     func newerSnapshotAdopted() async {
         let store = TestStore(
-            initialState: WatchAppFeature.State(
-                snapshot: Self.snapshot(today: 2, at: 100),
-                pendingLogs: 1
-            )
+            initialState: WatchAppFeature.State(snapshot: Self.snapshot(at: 100))
         ) {
             WatchAppFeature()
         } withDependencies: {
@@ -344,29 +26,26 @@ struct WatchAppFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
-        let fresher = Self.snapshot(today: 3, at: 200)
+        let fresher = Self.snapshot(at: 200)
         await store.send(.watchEvent(.snapshotReceived(fresher))) {
             $0.snapshot = fresher
-            $0.pendingLogs = 0
             $0.hasReportedGlance = true
         }
         // The first adopted snapshot is what the wrist actually draws, so it is
         // also where the glance gets reported.
         await store.receive(\.glanceRendered)
-        // 3 from the phone, optimistic delta cleared.
-        #expect(store.state.todayWaterCount == 3)
     }
 
     @Test("snapshotReceived (stale): ignored, no state change")
     func staleSnapshotIgnored() async {
         let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.snapshot(today: 5, at: 200))
+            initialState: WatchAppFeature.State(snapshot: Self.snapshot(at: 200))
         ) {
             WatchAppFeature()
         }
 
         // Older `generatedAt` than the current snapshot → guarded out, no change.
-        await store.send(.watchEvent(.snapshotReceived(Self.snapshot(today: 1, at: 100))))
+        await store.send(.watchEvent(.snapshotReceived(Self.snapshot(at: 100))))
     }
 
     // MARK: - Milestone haptics
@@ -375,7 +54,7 @@ struct WatchAppFeatureTests {
     func stageAdvanceBuzzesStageHaptic() async {
         let haptics = RecordingHapticsService()
         let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 0, at: 100))
+            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(steps: 0, at: 100))
         ) {
             WatchAppFeature()
         } withDependencies: {
@@ -384,7 +63,7 @@ struct WatchAppFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
-        let advanced = Self.tankSnapshot(logs: 4, at: 200)   // stage 0 → 1
+        let advanced = Self.tankSnapshot(steps: 10_000, at: 200)   // stage 0 → 1
         await store.send(.watchEvent(.snapshotReceived(advanced))) {
             $0.snapshot = advanced
             $0.hasReportedGlance = true
@@ -401,7 +80,7 @@ struct WatchAppFeatureTests {
     func completionBuzzesCelebrate() async {
         let haptics = RecordingHapticsService()
         let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 4, at: 100))
+            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(steps: 10_000, at: 100))
         ) {
             WatchAppFeature()
         } withDependencies: {
@@ -410,7 +89,7 @@ struct WatchAppFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
-        let completed = Self.tankSnapshot(logs: 4, completed: true, at: 200)
+        let completed = Self.tankSnapshot(steps: 10_000, completed: true, at: 200)
         await store.send(.watchEvent(.snapshotReceived(completed))) {
             $0.snapshot = completed
             $0.hasReportedGlance = true
@@ -425,7 +104,7 @@ struct WatchAppFeatureTests {
     func noStageChangeNoHaptic() async {
         let haptics = RecordingHapticsService()
         let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 4, at: 100))
+            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(steps: 10_000, at: 100))
         ) {
             WatchAppFeature()
         } withDependencies: {
@@ -434,7 +113,7 @@ struct WatchAppFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
-        let same = Self.tankSnapshot(logs: 4, at: 200)
+        let same = Self.tankSnapshot(steps: 10_000, at: 200)
         await store.send(.watchEvent(.snapshotReceived(same))) {
             $0.snapshot = same
             $0.hasReportedGlance = true
@@ -458,7 +137,7 @@ struct WatchAppFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
-        let first = Self.tankSnapshot(logs: 4, at: 200)
+        let first = Self.tankSnapshot(steps: 10_000, at: 200)
         await store.send(.watchEvent(.snapshotReceived(first))) {
             $0.snapshot = first
             $0.hasReportedGlance = true
@@ -528,7 +207,7 @@ struct WatchAppFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [])
         }
 
-        let snapshot = Self.tankSnapshot(logs: 4, at: 200)
+        let snapshot = Self.tankSnapshot(steps: 10_000, at: 200)
         await store.send(.watchEvent(.snapshotReceived(snapshot))) {
             $0.snapshot = snapshot
             $0.hasReportedGlance = true
@@ -554,10 +233,10 @@ struct WatchAppFeatureTests {
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        // Snapshots land on every water log and step delivery; re-asking on each
-        // would pile up queued transfers for a sprite already in flight.
+        // Snapshots land on every step delivery; re-asking on each would pile
+        // up queued transfers for a sprite already in flight.
         for seconds in [200.0, 300.0, 400.0] {
-            await store.send(.watchEvent(.snapshotReceived(Self.tankSnapshot(logs: 4, at: seconds))))
+            await store.send(.watchEvent(.snapshotReceived(Self.tankSnapshot(steps: 10_000, at: seconds))))
         }
         await store.finish()
 
@@ -584,7 +263,7 @@ struct WatchAppFeatureTests {
         let sync = RecordingWatchSyncService()
         let store = TestStore(
             initialState: WatchAppFeature.State(
-                snapshot: Self.tankSnapshot(logs: 4, at: 200),
+                snapshot: Self.tankSnapshot(steps: 10_000, at: 200),
                 requestedSpriteKey: "goldfish-fry"
             )
         ) {
@@ -620,7 +299,7 @@ struct WatchAppFeatureTests {
         // 4 logs against tank #1's 15-log budget over this fixture's 4-segment
         // bar is segment 1 - mid-ladder, so a payload reporting a constant stage
         // rather than the snapshot's own fails here.
-        let snapshot = Self.tankSnapshot(logs: 4, at: 200)
+        let snapshot = Self.tankSnapshot(steps: 10_000, at: 200)
         await store.send(.watchEvent(.snapshotReceived(snapshot))) {
             $0.snapshot = snapshot
             $0.hasReportedGlance = true
@@ -661,7 +340,7 @@ struct WatchAppFeatureTests {
         // worn through a day of walking adopts dozens - one glance each would
         // make the event a step-delivery counter rather than a view count.
         for seconds in [200.0, 300.0, 400.0] {
-            await store.send(.watchEvent(.snapshotReceived(Self.tankSnapshot(logs: 4, at: seconds))))
+            await store.send(.watchEvent(.snapshotReceived(Self.tankSnapshot(steps: 10_000, at: seconds))))
         }
         await store.finish()
 
@@ -677,14 +356,14 @@ struct WatchAppFeatureTests {
     func staleSnapshotReportsNoGlance() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
-            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(logs: 4, at: 200))
+            initialState: WatchAppFeature.State(snapshot: Self.tankSnapshot(steps: 10_000, at: 200))
         ) {
             WatchAppFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.watchEvent(.snapshotReceived(Self.tankSnapshot(logs: 0, at: 100)))) {
+        await store.send(.watchEvent(.snapshotReceived(Self.tankSnapshot(steps: 0, at: 100)))) {
             // The stale snapshot is rejected, so the wrist still shows the
             // logs-4 creature - and it is that one whose sprite gets asked for,
             // not the stale one's.
@@ -704,7 +383,7 @@ struct WatchAppFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        let tankless = Self.snapshot(today: 0, at: 200)
+        let tankless = Self.snapshot(at: 200)
         await store.send(.snapshotLoaded(tankless)) {
             $0.snapshot = tankless
             $0.hasReportedGlance = true
@@ -722,12 +401,12 @@ struct WatchAppFeatureTests {
 
 extension WatchAppFeatureTests {
 
-    fileprivate static func snapshot(today: Int, at seconds: TimeInterval) -> WatchTankSnapshot {
+    /// A tankless snapshot — the wrist before a first tank exists. `seconds` is
+    /// the phone's `generatedAt`, which is all the freshness guard reads.
+    fileprivate static func snapshot(at seconds: TimeInterval) -> WatchTankSnapshot {
         WatchTankSnapshot(
             tank: nil,
             currentLifetimeSteps: 0,
-            tankWaterLogCount: 0,
-            todayWaterCount: today,
             dayNumber: 0,
             creaturesRaised: 0,
             daysActive: 0,
@@ -741,18 +420,13 @@ extension WatchAppFeatureTests {
     /// App Group container cannot satisfy another test's cache lookup.
     fileprivate static let seededSpriteKey = "watch-app-feature-tests-seeded-key"
 
-    /// A goldfish tank at a stage controlled by `logs` — the water bar IS the
-    /// growth bar, and at tank-ordinal 1 the budget is 15 logs over 4 segments,
-    /// so 0 logs → stage 0 and 4 logs → stage 1. `completed` sets `completedAt`.
-    /// The `id` is constant across calls so the milestone check sees one
-    /// continuous tank rather than a switch.
-    /// Fixed wrist clock for the ten-second `WaterLogCooldown`. Unrelated to
-    /// the `at:` seconds a snapshot is stamped with — that is the phone's
-    /// `generatedAt`, used for snapshot freshness, not for logging.
-    fileprivate static let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
-
+    /// A goldfish tank at a stage controlled by `steps` — the steps bar IS the
+    /// growth bar, and at tank-ordinal 1 the budget is 40,000 steps over 4
+    /// segments, so 0 steps → stage 0 and 10,000 → stage 1. `completed` sets
+    /// `completedAt`. The `id` is constant across calls so the milestone check
+    /// sees one continuous tank rather than a switch.
     fileprivate static func tankSnapshot(
-        logs: Int,
+        steps: Int,
         completed: Bool = false,
         at seconds: TimeInterval
     ) -> WatchTankSnapshot {
@@ -763,16 +437,14 @@ extension WatchAppFeatureTests {
             tankOrdinal: 1,
             companionSpecies: goldfish,
             journeyID: "freshwater-drift",
-            waterSegmentsPerBar: 4,
+            growthSegmentsPerBar: 4,
             stepsSegmentsPerBar: 5,
             companionName: "Goldie",
             completedAt: completed ? Date(timeIntervalSince1970: 500) : nil
         )
         return WatchTankSnapshot(
             tank: tank,
-            currentLifetimeSteps: 0,
-            tankWaterLogCount: logs,
-            todayWaterCount: logs,
+            currentLifetimeSteps: steps,
             dayNumber: 1,
             creaturesRaised: 0,
             daysActive: 1,
@@ -781,13 +453,12 @@ extension WatchAppFeatureTests {
     }
 }
 
-// A watch sync stub whose send always queues, to exercise the queued analytics
-// outcome. `.logTapped` only invokes `sendLogWater()`; the rest are inert.
+// A watch sync stub whose every call is inert, so the launch subscription
+// finishes immediately rather than outliving the test.
 private struct QueuingWatchSyncService: WatchSyncService {
     func activate() async {}
     func pushSnapshot(_ snapshot: WatchTankSnapshot) async {}
     func pushSprite(_ pngData: Data, key: String) async -> Bool { false }
     func requestSprite(key: String) async {}
-    func sendLogWater() async -> WatchLogDelivery { .queued }
     func events() -> AsyncStream<WatchSyncEvent> { AsyncStream { $0.finish() } }
 }

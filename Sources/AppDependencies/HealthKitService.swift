@@ -2,7 +2,7 @@
 // `ParticleEmitterFactory` records for SpriteKit, and for the same reason.
 // HealthKit *is* available on watchOS, so a capability check compiles this file
 // into the watch app, and App Store validation rejects the upload with
-// ITMS-90683: the two `NSHealth*UsageDescription` strings are demanded on any
+// ITMS-90683: the `NSHealth*UsageDescription` strings are demanded on any
 // bundle whose binary *references* the API, whether or not it ever calls it.
 //
 // The watch never does. The phone is the source of truth and the wrist renders
@@ -12,7 +12,7 @@
 // `WatchComplications` names `healthKitService`, so compiling the file out
 // costs the watch nothing and removes the reference the validator trips on.
 //
-// The alternative - restoring the two usage strings to the watch target - would
+// The alternative - restoring the usage strings to the watch target - would
 // ship a permission prompt for a sheet that cannot exist, which is what moving
 // them onto the app target set out to remove. Matches the existing
 // `SharingService` / `ParticleEmitterFactory` guards.
@@ -86,10 +86,13 @@ public enum StepsReadAccess: Sendable, Hashable {
 
 public protocol HealthKitService: Sendable {
 
-    /// Requests authorization for the v1.0 read/write set (steps read, water
-    /// write). Idempotent — iOS won't re-show the system sheet for already-
-    /// decided types, so HealthSync calls this on every app launch (silent
-    /// retry, per the v1.0 plan: tanks can't complete without steps).
+    /// Requests read access to steps - the only HealthKit type Pixfin uses.
+    /// Idempotent — iOS won't re-show the system sheet for an already-decided
+    /// type. Returns `true` once the request has completed; Apple hides the
+    /// answer for a read-only type, so whether steps are actually readable is
+    /// `stepsReadAccess()`'s question, not this one's.
+    ///
+    /// Nothing is requested for writing: Pixfin saves nothing to Health.
     func requestAuthorization() async throws -> Bool
 
     /// Whether requesting authorization would actually present the system sheet. Because
@@ -98,11 +101,6 @@ public protocol HealthKitService: Sendable {
     /// onboarding Connect screen uses it to route an already-decided-but-not-readable user
     /// to the Health app instead of a silently-failing prompt.
     func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus
-
-    /// Whether the user has granted *write* access to dietaryWater. (Steps-read
-    /// authorization isn't surfaced — Apple hides readable status for read-only
-    /// types; `stepsReadAccess()` is the functional steps signal instead.)
-    func isWaterWriteAuthorized() async -> Bool
 
     /// Whether steps can be read right now, told apart from "Health's store could not be
     /// opened". A requirement with a default below, so the live service and most stubs derive
@@ -137,14 +135,6 @@ public protocol HealthKitService: Sendable {
     /// average" stats card — only fetched for subscribed users.
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage]
 
-    /// Writes a water sample to HealthKit. Pixfin tracks water by count,
-    /// not volume — but Apple's `dietaryWater` API requires an
-    /// `HKQuantitySample` with units, so the live impl writes a fixed
-    /// canonical sample (~1 cup) on every log. The onboarding screen
-    /// tells the user we'll mirror their water intake to Apple Health,
-    /// so this write must actually happen.
-    func writeWater(on date: Date) async throws
-
     /// Streams cumulative-step updates whenever HealthKit notifies of new step
     /// data. Each yielded Int is the latest cumulative count since `startDate`.
     /// Termination of the stream stops the underlying `HKObserverQuery`.
@@ -162,11 +152,9 @@ public extension HealthKitService {
     }
 
     /// Whether Pixfin can actually *read* steps from Health - the signal HealthSync, the
-    /// Settings "Steps" status line and the Stats steps cards gate on. Apple doesn't expose
+    /// Settings Apple Health row and the Stats steps cards gate on. Apple doesn't expose
     /// read-authorization status for a read-only type (privacy), so the only positive signal
-    /// is a successful read: any steps in a recent window prove access. dietaryWater *write*
-    /// permission is deliberately NOT consulted - it's an independent toggle that says nothing
-    /// about steps-read (a user can grant water-write while denying steps-read, and vice versa).
+    /// is a successful read: any steps in a recent window prove access.
     ///
     /// A read that could not open the store is `.unknown` rather than `.notReadable`; see
     /// `StepsReadAccess(readFailure:)` for why only that one failure is.
@@ -200,38 +188,27 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
     public init() {}
 
     private var stepsType: HKQuantityType { HKQuantityType(.stepCount) }
-    private var waterType: HKQuantityType { HKQuantityType(.dietaryWater) }
-
-    /// Volume written for every water log sample. Pixfin's domain model is
-    /// count-based; this constant only exists because HealthKit's
-    /// `dietaryWater` requires a quantity. ~250 mL ≈ one cup / standard glass.
-    private static let canonicalWaterSampleML: Double = 250
 
     public func requestAuthorization() async throws -> Bool {
         guard HKHealthStore.isHealthDataAvailable() else { return false }
-        // Steps is the only read type. Pixfin reads water from its own local
-        // hydration log, never from HealthKit, so requesting dietaryWater read
-        // would surface a "Water" toggle under "Allow to read" that the app
-        // never uses. Water stays in `toShare` only — we mirror logs *out* to
-        // Health, we don't read them back.
+        // Steps is the only type, and it is read-only. Nothing is shared, so
+        // the sheet a new user sees asks for exactly one thing.
         try await store.requestAuthorization(
-            toShare: [waterType],
+            toShare: [],
             read: [stepsType]
         )
-        // Read perms aren't readable (Apple privacy); trust the write perm
-        // as the functional-access signal — if water write is authorized,
-        // the user went through the sheet, so steps read is also decided.
-        return store.authorizationStatus(for: waterType) == .sharingAuthorized
+        // Read perms aren't readable (Apple privacy), so the only thing this
+        // can report is that the request itself completed.
+        return true
     }
 
     public func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus {
         guard HKHealthStore.isHealthDataAvailable() else { return .unknown }
         let store = self.store
-        let waterType = self.waterType
         let stepsType = self.stepsType
         return await withCheckedContinuation { continuation in
             store.getRequestStatusForAuthorization(
-                toShare: [waterType],
+                toShare: [],
                 read: [stepsType]
             ) { status, _ in
                 switch status {
@@ -242,11 +219,6 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
                 }
             }
         }
-    }
-
-    public func isWaterWriteAuthorized() async -> Bool {
-        guard HKHealthStore.isHealthDataAvailable() else { return false }
-        return store.authorizationStatus(for: waterType) == .sharingAuthorized
     }
 
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
@@ -271,21 +243,6 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
         }
     }
 
-    public func writeWater(on date: Date) async throws {
-        guard HKHealthStore.isHealthDataAvailable() else { return }
-        let quantity = HKQuantity(
-            unit: .literUnit(with: .milli),
-            doubleValue: Self.canonicalWaterSampleML
-        )
-        let sample = HKQuantitySample(
-            type: waterType,
-            quantity: quantity,
-            start: date,
-            end: date
-        )
-        try await store.save(sample)
-    }
-
     public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         guard HKHealthStore.isHealthDataAvailable() else { return [] }
         let calendar = Calendar.current
@@ -297,7 +254,7 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
         // per calendar day, zero-summed where no samples landed. The `guard`
         // in the enumeration below drops the bucket anchored at `to`, so the
         // result is the half-open [from, to) window — one DayCount per day in
-        // range, matching HydrationRepository's water counts.
+        // range.
         return try await withCheckedThrowingContinuation { continuation in
             let query = HKStatisticsCollectionQuery(
                 quantityType: stepsType,
@@ -438,7 +395,6 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     // singleton.
     private static let steps = Mutex<Int>(0)
     private static let stepsRamp = Mutex<StepsRamp?>(nil)
-    private static let waterWriteCount = Mutex<Int>(0)
 
     /// A climb of the step count on a fixed schedule, armed by a marketing-video seed so the steps
     /// bar fills on camera. Scheduled against the clock rather than started by a stream, so an
@@ -476,12 +432,6 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         }
     }
 
-    /// Count of `writeWater(on:)` calls — lets tests assert the
-    /// water-mirror path without touching HealthKit.
-    public static var writtenWaterSamples: Int {
-        waterWriteCount.withLock { $0 }
-    }
-
     /// Throws when the UI-test `healthRequestFails` flag is set, reproducing the failure App
     /// Review hit twice on 2.1.0: Apple's Health sheet is hosted out of process, and this domain
     /// is that host session dying rather than HealthKit reporting anything of its own. The sheet
@@ -504,24 +454,15 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         UserDefaults.standard.bool(forKey: "uitest-deny-permissions") ? .unnecessary : .shouldRequest
     }
 
-    /// `true` unless the UI-test `denyPermissions` flag is set, which flips this to `false` so the
-    /// denied-permission UI becomes reachable (Stats' "Connect Apple Health" prompt, the Settings
-    /// "Not connected" row). The raw key mirrors `UITestLaunchArgument.denyPermissions` — this
-    /// target can't import `SharedUI`, so keep the string in sync.
-    public func isWaterWriteAuthorized() async -> Bool {
-        !UserDefaults.standard.bool(forKey: "uitest-deny-permissions")
-    }
-
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
-        // Respect the UI-test deny flag for steps too, so `stepsReadAccess()`
-        // reads `.notReadable` and the denied-steps UI surfaces - mirrors the
-        // dietaryWater write side in `isWaterWriteAuthorized()`.
+        // The UI-test `denyPermissions` flag makes steps unreadable, so
+        // `stepsReadAccess()` reads `.notReadable` and the denied-steps UI
+        // becomes reachable (Stats' "Connect Apple Health" prompt, the Settings
+        // "Not connected" row). The raw key mirrors
+        // `UITestLaunchArgument.denyPermissions` — this target can't import
+        // `SharedUI`, so keep the string in sync.
         guard !UserDefaults.standard.bool(forKey: "uitest-deny-permissions") else { return 0 }
         return Self.steps.withLock { $0 }
-    }
-
-    public func writeWater(on date: Date) async throws {
-        Self.waterWriteCount.withLock { $0 += 1 }
     }
 
     /// Mock semantics: the in-memory store carries a single cumulative
@@ -623,8 +564,8 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// window, so every record became a tie between hundreds of identical days — and `max(by:)`
     /// keeps the first match, which put "best day" in 2016 and "best month" in 2019. The
     /// template's ≥10k days also sat at indices 1/3/6, never adjacent, so the longest streak was
-    /// mathematically always 1 day. Next to the water card's real 345-day streak it read as broken
-    /// software on the App Store stats screenshot.
+    /// mathematically always 1 day, which read as broken software on the App Store stats
+    /// screenshot.
     ///
     /// So the series is now shaped deliberately:
     /// - the trailing week is pinned to the original template, so the weekly chart and the
@@ -689,7 +630,6 @@ public struct SampleStatsHealthKitService: HealthKitService, Sendable {
     public init() {}
 
     public func requestAuthorization() async throws -> Bool { true }
-    public func isWaterWriteAuthorized() async -> Bool { true }
 
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
         Self.cumulativeSampleSteps(since: startDate)
@@ -720,8 +660,6 @@ public struct SampleStatsHealthKitService: HealthKitService, Sendable {
         }
         return averages
     }
-
-    public func writeWater(on date: Date) async throws {}
 
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         let total = Self.cumulativeSampleSteps(since: startDate)

@@ -3668,55 +3668,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lass einen Fisch heranwachsen, während du spazieren gehst und Wasser trinkst – und sammle jedes Tier, das du großziehst."
+            "value": "Lass einen Fisch heranwachsen, während du spazieren gehst – und sammle jedes Tier, das du großziehst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grow a fish as you walk and hydrate - then collect every creature you raise."
+            "value": "Grow a fish as you walk - then collect every creature you raise."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cría un pez mientras caminas y te hidratas, y colecciona cada criatura que críes."
+            "value": "Cría un pez mientras caminas y colecciona cada criatura que críes."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faites grandir un poisson en marchant et en vous hydratant, puis collectionnez chaque créature que vous élevez."
+            "value": "Faites grandir un poisson en marchant, puis collectionnez chaque créature que vous élevez."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fai crescere un pesce camminando e bevendo acqua, poi colleziona ogni creatura che allevi."
+            "value": "Fai crescere un pesce camminando, poi colleziona ogni creatura che allevi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "歩いて、水を飲んで、魚を育てる。育てた生き物はすべてコレクションに。"
+            "value": "歩いて、魚を育てる。育てた生き物はすべてコレクションに。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crie um peixe enquanto caminha e se hidrata - e colecione cada criatura que criar."
+            "value": "Crie um peixe enquanto caminha - e colecione cada criatura que criar."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "走走路、喝喝水，养大一条鱼，然后收集你养育的每一位伙伴。"
+            "value": "走走路，养大一条鱼，然后收集你养育的每一位伙伴。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "走走路、喝喝水，養大一條魚，然後收集你養育的每一位夥伴。"
+            "value": "走走路，養大一條魚，然後收集你養育的每一位夥伴。"
           }
         }
       }

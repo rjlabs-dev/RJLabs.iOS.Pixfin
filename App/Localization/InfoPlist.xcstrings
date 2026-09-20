@@ -182,61 +182,61 @@
       }
     },
     "NSHealthUpdateUsageDescription" : {
-      "comment" : "Permission prompt shown when Pixfin requests write access to dietary water in Apple Health.",
+      "comment" : "Purpose string for write access to Apple Health. Pixfin requests no write access, so iOS never shows it; the key stays because App Store validation asks an app that links HealthKit for both Health purpose strings. It must say plainly that nothing is saved.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin speichert deine Wasseraufnahme in Apple Health."
+            "value" : "Pixfin liest nur deine Schritte aus Apple Health und speichert dort nichts."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin saves your water intake to Apple Health."
+            "value" : "Pixfin only reads your steps from Apple Health and doesn't save anything to it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin guarda tu consumo de agua en la app Salud."
+            "value" : "Pixfin solo lee tus pasos de la app Salud y no guarda nada en ella."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin enregistre votre consommation d’eau dans Apple Santé."
+            "value" : "Pixfin lit uniquement vos pas dans Apple Santé et n’y enregistre rien."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin salva il tuo consumo d’acqua nell’app Salute."
+            "value" : "Pixfin legge solo i tuoi passi dall’app Salute e non vi salva nulla."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin は水分摂取量をヘルスケアに保存します。"
+            "value" : "Pixfin はヘルスケアから歩数を読み取るだけで、ヘルスケアには何も保存しません。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Pixfin salva seu consumo de água no Apple Saúde."
+            "value" : "O Pixfin apenas lê seus passos do Apple Saúde e não salva nada nele."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin 会将你的饮水记录保存到 Apple 健康。"
+            "value" : "Pixfin 只会从 Apple 健康读取你的步数，不会向其中保存任何数据。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin 會將你的飲水記錄儲存到 Apple 健康。"
+            "value" : "Pixfin 只會從 Apple 健康讀取你的步數，不會向其中儲存任何資料。"
           }
         }
       }

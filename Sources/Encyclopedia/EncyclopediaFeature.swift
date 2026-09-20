@@ -511,9 +511,8 @@ public struct SpeciesDetailFeature {
         /// snapshotted by the parent at push time.
         ///
         /// A tank can complete while this screen is on screen and the Tank tab
-        /// is not - a HealthKit background step delivery filling the steps bar,
-        /// a water log from the wrist - and a tank can be seated by a CloudKit
-        /// restore. A flag captured at push would therefore leave the CTA
+        /// is not - a HealthKit background step delivery filling the steps bar -
+        /// and a tank can be seated by a CloudKit restore. A flag captured at push would therefore leave the CTA
         /// stale in both directions (dead after the tank finished, or live into
         /// a jump the Tank side then refuses) until the user popped and
         /// re-pushed. Reading the slices also means the two push sites need no
