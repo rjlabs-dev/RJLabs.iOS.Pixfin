@@ -101,9 +101,14 @@ marketing/screenshots/**
 !marketing/screenshots/src/**
 marketing/screenshots/src/**/.DS_Store
 
-# Journey ambient-audio working files (masters, previews, bake scratch).
+# Journey ambient-audio working files (masters, auditions, bake scratch).
 # The shipped asset is the baked .m4a under Sources/AudioServices/Resources/Audio/.
-/audio/
+# The bake and analysis tooling IS tracked - it is referenced by name in the README's
+# audio section and existed nowhere else. Same trailing-`**` trick as marketing/clips
+# above: git cannot re-include a path whose parent directory is itself excluded, so
+# ignoring `/audio/` outright would make the negation below impossible.
+/audio/**
+!/audio/*.py
 
 # Snapshot-test baselines. Reference images are re-recorded locally in Xcode and are
 # not pushed: they are already-compressed PNGs, so git cannot delta them, and every
