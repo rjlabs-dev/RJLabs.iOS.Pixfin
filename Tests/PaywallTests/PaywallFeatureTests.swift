@@ -1936,10 +1936,14 @@ extension PaywallFeatureTests {
     /// share this.
     private static let standard = AnalyticsValue.string("standard")
 
-    /// The one conversion-shaped moment the live funnel has produced so far ended exactly
-    /// here: a tap on Subscribe, Apple's sheet, a cancel, and "Purchase canceled." with
-    /// nothing to do next. From the yearly plan that cancel now earns one offer of the
-    /// monthly plan, tracked beside the cancel rather than instead of it.
+    /// From the yearly plan a cancel earns one offer of the monthly plan, tracked beside
+    /// the cancel rather than instead of it.
+    ///
+    /// This used to open by calling that cancel "the one conversion-shaped moment the live
+    /// funnel has produced so far". It was not one: a timing audit found every App Store
+    /// cancel arriving within 685 ms of the tap, faster than Apple's sheet can appear, and
+    /// that is now `.storeKitCancelled` with its own test below. What this test pins is the
+    /// genuine result-side cancel, which is the only thing that should reach this branch.
     @Test("cancelling the yearly plan at Apple's sheet offers monthly once, instead of a dead end")
     func yearlyCancelOffersRecovery() async {
         let recorder = RecordingAnalyticsProvider()
@@ -1964,6 +1968,55 @@ extension PaywallFeatureTests {
             .track(.init(id: .paywallSubscribeTapped,    properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
             .track(.init(id: .paywallPurchaseCancelled,  properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
             .track(.init(id: .paywallRecoveryShown,      properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+        ])
+    }
+
+    /// The counterpart to the test above, and the whole reason the two error cases
+    /// are separate. Same plan, same tap, and StoreKit reports a cancellation
+    /// again - but thrown rather than returned, which means no sheet was ever put
+    /// on screen. So it must not read as a cancel: no recovery offer, because there
+    /// is no price the buyer declined; the generic failure message rather than
+    /// "Purchase canceled", which would be a lie; and a `paywall_purchase_failed`
+    /// carrying a code that names it. Before the split this arrived as an ordinary
+    /// user cancel and took the recovery branch, which is how a defect affecting
+    /// every App Store purchase attempt read as healthy funnel drop-off.
+    @Test("a StoreKit-side cancel is a failure: no recovery offer, no cancellation copy")
+    func storeKitCancelIsNotAUserCancel() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(
+                purchase: .failure(SubscriptionError.storeKitCancelled)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.subscribeTapped) { $0.isLoading = true }
+        await store.receive(\.purchaseComplete.failure) {
+            $0.isLoading = false
+            // Exhaustive matching is the assertion that matters here: `showsRecovery`
+            // and `hasOfferedRecovery` both stay false, where a real cancel from
+            // yearly sets both.
+            $0.errorMessage = .purchaseFailed
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallSubscribeTapped, properties: [.plan: .string("yearly"), .entryPoint: Self.entryPoint, .presentation: Self.standard])),
+            .track(.init(
+                id: .paywallPurchaseFailed,
+                properties: [
+                    .plan:         .string("yearly"),
+                    .entryPoint:   Self.entryPoint,
+                    .presentation: Self.standard,
+                    // Pinned literally, not derived from the enum: this string ships
+                    // into event payloads, so a rename has to fail here rather than
+                    // silently split the metric's history in two.
+                    .errorCode:    .string("storekit_cancelled"),
+                ]
+            )),
         ])
     }
 

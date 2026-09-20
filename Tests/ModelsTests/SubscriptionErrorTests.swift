@@ -10,7 +10,7 @@ import Testing
 struct SubscriptionErrorTests {
 
     private static let allCases: [SubscriptionError] = [
-        .productNotFound, .cancelled, .pending, .unknown,
+        .productNotFound, .cancelled, .storeKitCancelled, .pending, .unknown,
     ]
 
     @Test("every case has a non-empty errorDescription")
@@ -35,6 +35,7 @@ struct SubscriptionErrorTests {
         // computed them from the case names would happily follow such a rename.
         #expect(SubscriptionError.productNotFound.analyticsCode == "product_not_found")
         #expect(SubscriptionError.cancelled.analyticsCode == "cancelled")
+        #expect(SubscriptionError.storeKitCancelled.analyticsCode == "storekit_cancelled")
         #expect(SubscriptionError.pending.analyticsCode == "pending")
         #expect(SubscriptionError.unknown.analyticsCode == "unknown")
 

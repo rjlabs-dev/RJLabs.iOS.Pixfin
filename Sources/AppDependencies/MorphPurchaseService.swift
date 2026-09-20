@@ -107,9 +107,13 @@ public struct MorphPurchaseServiceImpl: MorphPurchaseService {
         // `reconcileUnfinished()` instead.
         let result: Product.PurchaseResult
         do {
-            result = try await product.purchase()
+            result = try await product.purchaseConfirmingInActiveScene()
         } catch StoreKitError.userCancelled {
-            throw SubscriptionError.cancelled
+            // Same split as the subscription path: thrown means StoreKit refused
+            // the request, the `.userCancelled` result below means the buyer said
+            // no. This path has never run in production - nobody has reached Buy -
+            // so it is instrumented before it ever has to be diagnosed.
+            throw SubscriptionError.storeKitCancelled
         }
 
         switch result {

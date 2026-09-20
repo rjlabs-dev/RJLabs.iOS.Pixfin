@@ -460,6 +460,51 @@ struct MorphOfferFeatureTests {
         ))))
     }
 
+    /// The same StoreKit answer arriving as a throw rather than a result means the
+    /// sheet never opened, so unlike the test above this is a failure: it alerts,
+    /// and it reports a code naming it instead of passing silently as a buyer who
+    /// changed their mind. This path has never run in production - nobody has
+    /// reached Buy - so it is instrumented before it has to be diagnosed.
+    @Test("a StoreKit-side cancel alerts and reports its own code, not a user cancel")
+    func storeKitCancelIsNotAUserCancel() async {
+        let recorder = RecordingAnalyticsProvider()
+        let (store, _) = Self.makeStore(
+            service: StubMorphPurchase(purchaseError: SubscriptionError.storeKitCancelled),
+            recorder: recorder
+        )
+
+        await store.send(.onLoad) { $0.didLoad = true }
+        await store.receive(\.productResponse.success) { $0.productInfo = Self.price }
+        await store.send(.buyTapped) { $0.isPurchasing = true }
+        await store.receive(\.purchaseResponse.failure) { $0.isPurchasing = false }
+        await store.receive(\.errorAlert.show) {
+            $0.errorAlert.alert = expectedErrorAlert(
+                title: MorphOfferFeature.errorTitle,
+                message: MorphOfferFeature.errorMessage
+            )
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.contains(.track(.init(
+            id: .morphPurchaseFailed,
+            properties: [
+                .speciesId: .string("goldfish"),
+                .variantId: .string("shubunkin"),
+                .morphEntryPoint: .string("creature_naming"),
+                // Pinned literally: the string ships into event payloads, so a
+                // rename must fail here rather than split the metric's history.
+                .errorCode: .string("storekit_cancelled"),
+            ]
+        ))))
+        // And emphatically not the silent cancel it used to be recorded as.
+        let trackedIDs = recorded.compactMap { command -> AnalyticsEventId? in
+            if case let .track(event) = command { return event.id }
+            return nil
+        }
+        #expect(!trackedIDs.contains(.morphPurchaseCancelled))
+    }
+
     /// Ask to Buy. The sheet must not treat this as a failure and must not
     /// block the flow: a morph that arrives after a tank has started is
     /// unusable for that tank's whole life, because mid-tank abandonment is

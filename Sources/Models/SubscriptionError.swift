@@ -9,7 +9,30 @@ import Foundation
 
 public enum SubscriptionError: Error, Hashable, Sendable {
     case productNotFound
+
+    /// The buyer tapped Cancel on a payment sheet they actually saw -
+    /// `Product.PurchaseResult.userCancelled`, and for a restore the dismissal of
+    /// the App Store sign-in sheet.
     case cancelled
+
+    /// StoreKit refused the purchase request and reported it as a cancellation -
+    /// a *thrown* `StoreKitError.userCancelled` rather than a result.
+    ///
+    /// Split out from `cancelled` because collapsing the two hid a live defect for
+    /// three weeks: every purchase attempt on an App Store build came back
+    /// "cancelled" between 51 and 685 ms after the tap, which is less time than
+    /// Apple's sheet takes to animate in, while the identical code against sandbox
+    /// took 3 to 14 s and completed. A funnel that cannot tell "the buyer said no"
+    /// from "the sheet never opened" reads the second as the first and reports
+    /// healthy user behaviour over a bug.
+    ///
+    /// It is deliberately *not* treated as a cancellation downstream: it earns the
+    /// generic failure message rather than "Purchase canceled" (which would be a
+    /// lie - nothing was cancelled), carries an `error_code` into analytics, and
+    /// never earns the transaction-abandonment offer, since offering a cheaper
+    /// plan to someone who was never shown a price is meaningless.
+    case storeKitCancelled
+
     case pending
     case unknown
 }
@@ -25,6 +48,8 @@ extension SubscriptionError: LocalizedError {
         switch self {
         case .productNotFound: return "This subscription isn't available right now."
         case .cancelled:       return "The purchase was cancelled."
+        case .storeKitCancelled:
+            return "The App Store couldn't open the purchase sheet."
         case .pending:         return "Your purchase is awaiting approval."
         case .unknown:         return "Something went wrong. Please try again."
         }
@@ -46,6 +71,7 @@ extension SubscriptionError {
         switch self {
         case .productNotFound: return "product_not_found"
         case .cancelled:       return "cancelled"
+        case .storeKitCancelled: return "storekit_cancelled"
         case .pending:         return "pending"
         case .unknown:         return "unknown"
         }

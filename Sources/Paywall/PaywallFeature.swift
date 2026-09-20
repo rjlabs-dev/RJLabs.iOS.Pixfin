@@ -941,11 +941,20 @@ public struct PaywallFeature {
                 if (error as? SubscriptionError) == .pending {
                     return .send(.delegate(.dismissed))
                 }
-                // A cancel at Apple's sheet is the one conversion-shaped moment
-                // this funnel has actually produced, and it used to end on
-                // "Purchase canceled." with nothing to do next. From the yearly
-                // plan it now gets one offer of the other recurring plan; every
-                // other cancel keeps the plain message.
+                // A cancel at Apple's sheet used to end on "Purchase canceled."
+                // with nothing to do next. From the yearly plan it now gets one
+                // offer of the other recurring plan; every other cancel keeps the
+                // plain message.
+                //
+                // `offersRecovery` keys off `.cancelled` specifically, so a
+                // `.storeKitCancelled` falls straight through to the message
+                // below - and must. That case means the sheet never opened, so
+                // there is no price the buyer declined to fall back from. It is
+                // also why this comment no longer calls a cancel "the one
+                // conversion-shaped moment this funnel has produced": a timing
+                // audit found every App Store cancel arriving faster than the
+                // sheet can appear, so the moment it described was the defect
+                // that split the two cases, not a buyer changing their mind.
                 if Self.offersRecovery(after: error, state: state) {
                     state.hasOfferedRecovery = true
                     state.showsRecovery = true

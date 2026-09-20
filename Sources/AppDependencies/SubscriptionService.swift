@@ -218,9 +218,15 @@ public final class SubscriptionServiceImpl: SubscriptionService {
 
         let result: Product.PurchaseResult
         do {
-            result = try await product.purchase()
+            result = try await product.purchaseConfirmingInActiveScene()
         } catch StoreKitError.userCancelled {
-            throw SubscriptionError.cancelled
+            // NOT `.cancelled`. A *thrown* `userCancelled` is StoreKit refusing the
+            // request, where the `.userCancelled` *result* below is the buyer
+            // tapping Cancel on a sheet they actually saw. Collapsing the two hid a
+            // live defect for three weeks: every App Store attempt reported a
+            // "cancel" arriving 51 to 685 ms after the tap, faster than the sheet
+            // can appear, and nothing in the funnel could say so.
+            throw SubscriptionError.storeKitCancelled
         }
 
         switch result {
@@ -265,6 +271,11 @@ public final class SubscriptionServiceImpl: SubscriptionService {
         do {
             try await AppStore.sync()
         } catch StoreKitError.userCancelled {
+            // Stays `.cancelled`, unlike the purchase path above, and the asymmetry
+            // is deliberate: `AppStore.sync()` has no result type, so a thrown
+            // `userCancelled` is the only signal it ever gives for the buyer
+            // dismissing the App Store sign-in sheet. There is nothing here to
+            // split it against, so splitting it would only lose the meaning.
             throw SubscriptionError.cancelled
         } catch {
             // AppStore.sync() is flaky in sandbox/TestFlight (e.g. "Unable to
