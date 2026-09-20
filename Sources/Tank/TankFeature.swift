@@ -2795,12 +2795,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
     @Environment(\.openURL) private var openURL
 
     // The water band's two edges, in global points: the bottom of the top row and
-    // the top of the bottom chrome (the morph button where it is shown, else the
-    // steps bar's panel). `pushCreatureBand()` reports their midpoint to the
-    // simulation, which subtracts it from the scene's own midY - measured by the
-    // scene itself, not from here.
+    // the top of the steps bar's panel. `pushCreatureBand()` reports their
+    // midpoint to the simulation, which subtracts it from the scene's own midY -
+    // measured by the scene itself, not from here.
     @State private var pillsBottomY: CGFloat = 0
-    @State private var bottomChromeTopY: CGFloat = 0
+    @State private var barsTopY: CGFloat = 0
 
     init(
         store: StoreOf<TankFeature>,
@@ -2839,16 +2838,27 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// Reports the visible water band so the creature can rest centred in it.
     ///
     /// The band runs from the bottom of the top row (name, day counter, pills) to
-    /// the top of the bottom chrome - the morph button where the species offers
-    /// morphs, else the steps bar's panel. The band sits above screen centre
-    /// because that cluster is taller than the top row, which is the whole reason
-    /// an offset exists.
+    /// the top of the steps bar's panel. It sits above screen centre because the
+    /// bottom cluster is taller than the top row, which is the whole reason an
+    /// offset exists at all.
     ///
-    /// **The morph button bounds the band rather than floating inside it.** A
-    /// small circle leaves the water either side of it readable, but the creature
-    /// is drawn at the band's centre at full size, so a band measured past the
-    /// button's row centres it low enough to collide with the 56pt button - the
-    /// one thing the centring exists to avoid.
+    /// **The morph button floats inside the band rather than bounding it, and that
+    /// reverses the rule this measurement shipped with.** The button used to BE the
+    /// band's bottom edge wherever it was shown, on the argument that the creature
+    /// is drawn at the band's centre at full size, so a band measured past that row
+    /// would centre it low enough to meet the 56pt circle. What it cost is that the
+    /// creature rested in a different place depending on whether its species
+    /// happens to offer morphs - half the button's row higher, ~40pt, on the three
+    /// free-tier fish than on the other twenty-nine - which is a difference with no
+    /// visible cause. The band is now the water between the two blocks of chrome
+    /// that actually span the screen, so every creature rests in the same place on
+    /// every tank.
+    ///
+    /// **What that accepts:** the button is a 56pt circle pinned to the leading
+    /// edge with open water either side of it, so the creature can now pass behind
+    /// it - a tall one at rest, or any of them on a dart, which travels 80pt. If
+    /// that reads badly on device, the fix is to shrink the band by the button's
+    /// row again rather than to move the button, which is where it belongs.
     ///
     /// This view reports the BAND only. It used to also report the scene's centre,
     /// measured off the invisible slot standing where the scene would be, and
@@ -2860,8 +2870,8 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// Guarded so a partial or inverted measurement is ignored; `onGeometryChange`
     /// re-fires and corrects as each edge settles.
     private func pushCreatureBand() {
-        guard pillsBottomY > 0, bottomChromeTopY > pillsBottomY else { return }
-        store.send(.simulation(.bandCenterChanged((pillsBottomY + bottomChromeTopY) / 2)))
+        guard pillsBottomY > 0, barsTopY > pillsBottomY else { return }
+        store.send(.simulation(.bandCenterChanged((pillsBottomY + barsTopY) / 2)))
     }
 
     /// The floating chrome respects the safe area so nothing collides with the
@@ -2880,7 +2890,7 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // leading-aligned, rather than floating beside the creature. It used
             // to balance the water FAB on the far side of this row; with the FAB
             // gone the row holds it alone, and a species with no morph on offer
-            // has no row at all, so the band runs straight down to the bar.
+            // has no row at all.
             VStack(alignment: .leading, spacing: 24) {
                 if store.showsMorphButton {
                     // The creature in the tank, morph and all - the same
@@ -2892,15 +2902,16 @@ struct ActiveTankScreenContent<Scene: View>: View {
                         store.send(.morphButtonTapped)
                     }
                 }
+                // The bar panel's top edge (global) = the bottom of the creature's
+                // band. Measured on the BAR rather than on the cluster around it,
+                // which is what lets the morph button float inside the band instead
+                // of raising its floor by a row on the species that offer morphs -
+                // `pushCreatureBand()` carries the argument and what it accepts.
                 bars
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.frame(in: .global).minY
+                    } action: { barsTopY = $0; pushCreatureBand() }
             }
-            // The cluster's top edge (global) = the bottom of the creature's
-            // band: the morph button's top where it is shown, the bar panel's
-            // otherwise. Measured on the cluster so the band follows whichever
-            // is topmost without this view having to know which.
-            .onGeometryChange(for: CGFloat.self) {
-                $0.frame(in: .global).minY
-            } action: { bottomChromeTopY = $0; pushCreatureBand() }
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
