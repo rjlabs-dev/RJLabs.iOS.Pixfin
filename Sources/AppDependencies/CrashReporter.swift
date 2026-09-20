@@ -32,6 +32,16 @@ public enum CrashReporter {
             // symbolicated event off watchOS, where automatic crash capture is
             // unreliable (Apple restricts the crash-handler hooks).
             options.attachStacktrace = true
+            #if os(iOS)
+            // Forward iOS's own MetricKit hang reports, which carry call stacks
+            // sampled across the whole hang. Sentry's hang tracker takes a single
+            // snapshot when it detects one, and in a hang that stutters rather than
+            // freezes, that snapshot can land after the main thread has recovered
+            // and show it idle. The integration also forwards MetricKit's CPU and
+            // disk-write exception reports. Off by default before Sentry 10, and
+            // absent on watchOS, which has no MetricKit.
+            options.enableMetricKit = true
+            #endif
         }
         #endif
     }
