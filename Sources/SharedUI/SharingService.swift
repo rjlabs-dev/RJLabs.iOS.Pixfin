@@ -3,6 +3,14 @@ import Models
 import SwiftUI
 import UIKit
 #if os(iOS)
+// UIKit forward-declares `@class INPerson` for `UIActivityItemSource`'s
+// optional `activityViewControllerShareRecipients:` and never imports Intents,
+// so which module owns that class depends on what else the compile has loaded.
+// Without this import `ShareCardItemSource`'s conformance below serializes the
+// reference as `UIKit.INPerson`, and any consumer that can see the real
+// declaration then fails to resolve it and warns. Importing Intents here pins
+// the reference to the module that actually declares the class.
+import Intents
 import LinkPresentation
 #endif
 
