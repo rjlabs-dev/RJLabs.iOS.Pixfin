@@ -4,8 +4,8 @@ import XCTest
 /// End-to-end tests for the **Stats** sheet - the stats screen reached from the Home tab's
 /// Stats pill. Each test seeds an active tank (so the pill exists) and taps through to the
 /// sheet. The chart internals + SpriteKit scene are opaque to XCUITest, so assertions ride the
-/// SwiftUI chrome: the Stats root anchor, the share/close toolbar buttons, the locked premium
-/// cards' Unlock CTAs, and the Connect-Apple-Health prompt.
+/// SwiftUI chrome: the Stats root anchor, the share/close toolbar buttons, the premium cards
+/// and the Connect-Apple-Health prompt.
 final class StatsUITests: PixfinUITestCase {
 
     /// The Stats pill opens the Stats sheet; its Share button is reachable and
@@ -48,54 +48,31 @@ final class StatsUITests: PixfinUITestCase {
                       "Stats did not show the Connect Apple Health prompt with HealthKit denied")
     }
 
-    /// Every premium card is locked on the free tier, and each one's Unlock CTA presents the paywall
-    /// (a sheet over the Stats sheet); Close returns to Stats. One launch, each card top → bottom —
-    /// `tapButton` scrolls the below-the-fold cards into view, and each iteration waits for the
-    /// paywall to dismiss before tapping the next.
-    func testEachLockedCardPresentsPaywall() {
-        openStats()  // free tier → all premium cards locked
+    /// Every premium card is live, and that is the hard paywall's doing: anyone who
+    /// can reach this screen at all either pays or is inside their grace, so
+    /// `PremiumGate` unlocks the lot. The two cases this replaces drove each card's
+    /// Unlock CTA into the paywall and bought from one of them; there is no Unlock
+    /// CTA any more, and no paywall inside the app to open.
+    ///
+    /// Asserted as an absence, because the cards themselves are charts and
+    /// heatmaps that XCUITest cannot see: what is checkable is that the locked
+    /// placeholder is not what is drawn.
+    func testPremiumCardsAreNotLocked() {
+        openStats()
 
-        for unlock in Self.lockedCardUnlocks {
-            tapButton(unlock)
-            let paywall = element(AccessibilityID.Paywall.root)
-            XCTAssertTrue(paywall.waitForExistence(timeout: 5),
-                          "\(unlock) did not present the paywall")
-
-            tapButton(AccessibilityID.Paywall.close)
-            XCTAssertTrue(paywall.waitForNonExistence(timeout: 5),
-                          "Paywall did not dismiss after \(unlock)")
+        for unlock in Self.retiredCardUnlocks {
+            XCTAssertFalse(app.buttons[unlock].exists,
+                           "\(unlock) is still drawing a locked placeholder with an Unlock CTA")
         }
-    }
-
-    /// Purchasing from a locked card refreshes Stats in place: after the in-process purchase the
-    /// paywall dismisses and the card flips from its Unlock CTA to the live premium content (so the
-    /// CTA disappears). Uses the `freeTierSubscription` mock so the purchase completes without a
-    /// StoreKit sheet.
-    func testStatsRefreshesAfterPurchase() {
-        openStats(freeTierSubscription: true)
-
-        // Free state: the Monthly average card is locked.
-        let unlock = app.buttons[AccessibilityID.Stats.monthlyUnlock]
-        XCTAssertTrue(unlock.waitForExistence(timeout: 5),
-                      "Monthly average card should be locked on the free tier")
-
-        // Unlock → paywall → complete the purchase.
-        tapButton(AccessibilityID.Stats.monthlyUnlock)
-        let paywall = element(AccessibilityID.Paywall.root)
-        XCTAssertTrue(paywall.waitForExistence(timeout: 5), "Unlock did not present the paywall")
-
-        tapButton(AccessibilityID.Paywall.subscribe)
-        XCTAssertTrue(paywall.waitForNonExistence(timeout: 10), "Paywall did not dismiss after purchase")
-
-        // Stats refreshed in place: the locked card's Unlock CTA is gone (now premium content).
-        XCTAssertTrue(unlock.waitForNonExistence(timeout: 5),
-                      "Stats did not refresh after purchase — the card is still locked")
     }
 
     // MARK: - Helpers
 
-    /// The Unlock CTA on each premium Stats card, in on-screen (top → bottom) order.
-    private static let lockedCardUnlocks = [
+    /// The Unlock CTA each premium Stats card used to carry, in on-screen
+    /// (top → bottom) order. Kept as the negative assertion above: the ids are
+    /// still declared, so a card that started drawing its locked placeholder
+    /// again would otherwise be silent.
+    private static let retiredCardUnlocks = [
         AccessibilityID.Stats.monthlyUnlock,
         AccessibilityID.Stats.calendarUnlock,
         AccessibilityID.Stats.personalBestsUnlock,
@@ -103,14 +80,11 @@ final class StatsUITests: PixfinUITestCase {
     ]
 
     /// Seeds an active tank, taps the Stats pill, and asserts the Stats sheet appeared.
-    /// Returns the Stats root element so callers can assert its dismissal. Pass
-    /// `freeTierSubscription` to wire the in-process purchase mock (for the refresh-after-purchase
-    /// flow).
+    /// Returns the Stats root element so callers can assert its dismissal.
     @discardableResult
-    private func openStats(denyPermissions: Bool = false, freeTierSubscription: Bool = false,
+    private func openStats(denyPermissions: Bool = false,
                            file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        launch(onboardingSeen: true, freeTierSubscription: freeTierSubscription,
-               seedActiveTank: true, denyPermissions: denyPermissions)
+        launch(onboardingSeen: true, seedActiveTank: true, denyPermissions: denyPermissions)
         let tank = element(AccessibilityID.Tank.root)
         XCTAssertTrue(tank.waitForExistence(timeout: 5), "Active tank did not appear", file: file, line: line)
 

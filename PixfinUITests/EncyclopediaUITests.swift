@@ -4,8 +4,9 @@ import XCTest
 
 /// End-to-end tests for the **Encyclopedia** — the browsable species reference reached from the
 /// Gallery tab's "Browse all species" row (it has no tab of its own). The catalog groups species
-/// by theme; premium sections (Tropical Reef, Deep Sea) are locked on the free tier and route to
-/// the paywall, while every species row pushes a detail screen onto the navigation stack.
+/// by theme, and every species row pushes a detail screen onto the navigation stack. Nothing is
+/// locked for anybody who can reach the screen - see `PremiumGate` - so these all run as a
+/// subscriber's, which is `launch`'s default.
 ///
 /// Each test launches with `emptyGallery: true` so the "Browse all species" row sits near the top
 /// of the Gallery scroll (it is a toolbar button now, not a row under the grid); the encyclopedia catalog is
@@ -34,59 +35,17 @@ final class EncyclopediaUITests: PixfinUITestCase {
         XCTAssertTrue(encyclopedia.waitForExistence(timeout: 5), "Back did not return to the encyclopedia")
     }
 
-    /// Free tier: a premium section shows a locked cell that opens the paywall (its species aren't
-    /// browsable until subscribed), while the free Freshwater section stays browsable. Closing the
-    /// paywall returns to the catalog.
-    func testFreeTierLockedSectionOpensPaywall() {
-        let encyclopedia = openEncyclopedia()   // free tier
-
-        XCTAssertTrue(
-            app.buttons[AccessibilityID.Encyclopedia.speciesCell(Fixtures.freshwaterSpecies)].waitForExistence(timeout: 5),
-            "Free-tier Freshwater section should still be browsable"
-        )
-        tapButton(AccessibilityID.Encyclopedia.lockedSection(.tropicalReef))
-
-        let paywall = element(AccessibilityID.Paywall.root)
-        XCTAssertTrue(paywall.waitForExistence(timeout: 5), "Locked section did not open the paywall")
-
-        tapButton(AccessibilityID.Paywall.close)
-        XCTAssertTrue(paywall.waitForNonExistence(timeout: 5), "Closing did not dismiss the paywall")
-        XCTAssertTrue(encyclopedia.waitForExistence(timeout: 5),
-                      "Did not return to the encyclopedia after closing the paywall")
-    }
-
-    /// Buying from a locked section unlocks it on the screen the user is still
-    /// on. `testPremiumUnlocksPremiumSections` below *launches* premium, which
-    /// proves the gate reads right but never exercises an entitlement arriving
-    /// mid-session - the only way this screen can go stale.
-    func testPurchasingFromALockedSectionUnlocksItInPlace() {
-        let encyclopedia = openEncyclopedia()   // free tier
-
-        let locked = app.buttons[AccessibilityID.Encyclopedia.lockedSection(.tropicalReef)]
-        XCTAssertTrue(locked.waitForExistence(timeout: 5), "Free tier should have a locked reef section")
-        tapButton(AccessibilityID.Encyclopedia.lockedSection(.tropicalReef))
-        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
-                      "Locked section did not open the paywall")
-
-        tapButton(AccessibilityID.Paywall.subscribe)
-
-        // The free-tier mock sleeps a second inside `purchase` before publishing
-        // the entitlement, so these wait well past the default.
-        XCTAssertTrue(encyclopedia.waitForExistence(timeout: 10),
-                      "A successful purchase did not dismiss back onto the encyclopedia")
-        XCTAssertTrue(locked.waitForNonExistence(timeout: 10),
-                      "The section that opened the paywall is still locked after buying")
-        XCTAssertTrue(
-            app.buttons[AccessibilityID.Encyclopedia.speciesCell(Fixtures.tropicalReefSpecies)]
-                .waitForExistence(timeout: 10),
-            "A reef species should be browsable once the purchase lands"
-        )
-    }
+    // The two free-tier cases are gone with the hard paywall: a locked section
+    // opening the paywall, and buying from one. Neither is reachable - a free
+    // user with no running tank never gets past the gate to browse, and one
+    // inside their grace reads every section (`PremiumGate`). The locked cell is
+    // still drawn, because it is what the seconds on a fresh install before
+    // StoreKit answers look like; it is simply no longer a button.
 
     /// Premium unlocks every section: no locked cells, and a premium-theme species row opens its
     /// detail just like a free one.
     func testPremiumUnlocksPremiumSections() {
-        openEncyclopedia(premium: true)
+        openEncyclopedia()
 
         // Assert the catalog loaded before asserting "no locked cells", so the absence isn't just
         // an un-rendered screen.
@@ -184,11 +143,11 @@ final class EncyclopediaUITests: PixfinUITestCase {
     /// encyclopedia appeared. `emptyGallery` keeps the browse row reachable without scrolling past
     /// the seeded roster.
     @discardableResult
-    private func openEncyclopedia(premium: Bool = false,
-                                  seedActiveTank: Bool = false,
+    private func openEncyclopedia(seedActiveTank: Bool = false,
                                   file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        launch(onboardingSeen: true, premium: premium,
-               seedActiveTank: seedActiveTank, emptyGallery: true)
+        // No `premium` parameter: `launch` defaults to a subscription, because the
+        // app is premium-only and browsing has to get past the gate first.
+        launch(onboardingSeen: true, seedActiveTank: seedActiveTank, emptyGallery: true)
         openTab(AccessibilityID.Tab.gallery, label: "Gallery", file: file, line: line)
         tapButton(AccessibilityID.Gallery.browseAllSpecies, file: file, line: line)
         let encyclopedia = element(AccessibilityID.Encyclopedia.root)

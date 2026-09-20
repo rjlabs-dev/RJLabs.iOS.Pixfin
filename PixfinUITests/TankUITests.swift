@@ -36,52 +36,11 @@ final class TankUITests: PixfinUITestCase {
                        "Completion Share pill should not appear on an in-progress tank")
     }
 
-    /// The premium crown pill opens the *standard* paywall — straight to the prices,
-    /// not the three-page pager. `root` sits on the standard branch's scroll view and
-    /// nowhere else, so it already distinguishes the two; the negative on `guided` is
-    /// belt-and-braces against that id ever being lifted onto the shared content, and
-    /// it says which presentation this test is about without reading the source.
-    func testPremiumPillOpensStandardPaywall() {
-        launchActiveTank()
-        let crown = element(AccessibilityID.Tank.premiumPill)
-        XCTAssertTrue(crown.waitForExistence(timeout: 5), "Premium pill missing for a free user")
-        crown.tap()
-        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
-                      "The premium pill did not open the paywall")
-        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
-                       "The premium pill opened the guided pager; it should go straight to the prices")
-    }
-
-    /// The other half of the gate, and the half that is the whole feature: there is
-    /// nothing to sell somebody who has already bought, so the crown is absent rather
-    /// than dimmed. The row goes back to its four pills - Reminders, Stats, Sound and
-    /// Share - which the Share assertion below stands in for, since it is the pill the
-    /// crown sits next to.
-    func testPremiumPillHiddenForSubscribers() {
-        launch(onboardingSeen: true, premium: true, seedActiveTank: true)
-        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
-                      "Active tank did not appear")
-        XCTAssertTrue(element(AccessibilityID.Tank.shareProgress).waitForExistence(timeout: 5),
-                      "Share pill missing, so the row never rendered")
-        XCTAssertFalse(element(AccessibilityID.Tank.premiumPill).exists,
-                       "A subscriber must not be shown the premium pill")
-    }
-
-    /// The crown is on the empty state too - the screen the app opens on for anyone
-    /// without a tank, which is exactly the case this pill exists for. It is the only
-    /// pill there: nothing else on that screen has anything to act on.
-    func testPremiumPillOnEmptyState() {
-        launch(onboardingSeen: true)
-        XCTAssertTrue(element(AccessibilityID.CreateTank.entry).waitForExistence(timeout: 5),
-                      "Empty state did not appear")
-        let crown = element(AccessibilityID.Tank.premiumPill)
-        XCTAssertTrue(crown.waitForExistence(timeout: 5), "Premium pill missing on the empty state")
-        XCTAssertFalse(element(AccessibilityID.Tank.daysPill).exists,
-                       "The empty state's row should carry the crown alone")
-        crown.tap()
-        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
-                      "The premium pill did not open the paywall from the empty state")
-    }
+    // The three premium-crown cases are gone with the crown. It was the standing
+    // upsell on the screen the app opens on, and the hard paywall removed every
+    // entry point inside the app - onboarding is the only one now, and the gate
+    // itself is what the user meets otherwise. The pill row is back to its four:
+    // Reminders, Stats, Sound and Share.
 
     /// The in-scene speaker toggles ambient sound — its accessibility label flips
     /// ("Play ambient sound" → "Mute ambient sound").

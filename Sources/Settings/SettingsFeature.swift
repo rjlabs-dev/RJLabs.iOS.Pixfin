@@ -5,7 +5,6 @@ import Feedback
 import Foundation
 import Models
 import Onboarding
-import Paywall
 import SharedUI
 import StoreKit
 import SwiftUI
@@ -57,7 +56,6 @@ public struct SettingsFeature {
         @Shared var appearanceMode: AppearanceMode
         var isRestoring: Bool
         var restoreMessage: RestoreMessage?
-        @Presents var paywall: PaywallFeature.State?
         @Presents var onboarding: OnboardingFeature.State?
         /// The feedback sheet (bug report / idea → support email), or `nil`.
         @Presents var feedback: FeedbackFeature.State?
@@ -130,7 +128,6 @@ public struct SettingsFeature {
             self.notificationsAuthorized = false
             self.isRestoring = false
             self.restoreMessage = nil
-            self.paywall = nil
             self.onboarding = nil
             self.feedback = nil
             self.widgetGuidePresented = false
@@ -237,7 +234,6 @@ public struct SettingsFeature {
         case appearanceModeSelected(AppearanceMode)
         case languageRowTapped
 
-        case paywall(PresentationAction<PaywallFeature.Action>)
         case onboarding(PresentationAction<OnboardingFeature.Action>)
         case feedback(PresentationAction<FeedbackFeature.Action>)
 
@@ -340,26 +336,29 @@ public struct SettingsFeature {
 
             case .subscriptionRowTapped:
                 // Tap routing by entitlement:
-                //   - `.lifetime`:   no-op (non-consumable; nothing to manage
-                //     or upgrade — the view layer also blocks the tap, this
-                //     branch is defense-in-depth).
-                //   - `.subscribed` / `.trialActive`: Apple's system sheet
-                //     to cancel/renew/switch plans. The HIG-canonical flow;
-                //     keeps subscription management at the StoreKit layer
-                //     instead of duplicating it in-app.
-                //   - `.notSubscribed`: the paywall (the only path that
-                //     actually leads to a purchase).
+                //   - `.subscribed` / `.trialActive`: Apple's system sheet to
+                //     cancel/renew/switch plans. The HIG-canonical flow; keeps
+                //     subscription management at the StoreKit layer instead of
+                //     duplicating it in-app.
+                //   - `.lifetime`: nothing to manage or upgrade.
+                //   - `.notSubscribed`: **nothing**, and that is the change the
+                //     hard paywall makes here. This row used to be the one
+                //     deliberate, user-initiated route to the paywall; onboarding
+                //     is now the only entry, so for a free user the card is a
+                //     statement of which plan they are on and not a door. The
+                //     view layer draws it non-interactive in all three of these
+                //     states; the branches are defence in depth.
+                //
+                // The consequence is worth stating plainly: a user inside their
+                // grace period has no in-app route to subscribe. Restore
+                // Purchases and Redeem a code are still here, and the gate puts
+                // the paywall in front of them the moment the grace ends - at
+                // their next launch, or when they ask for another tank.
                 switch state.entitlement.status {
-                case .lifetime:
+                case .lifetime, .notSubscribed:
                     return .none
                 case .subscribed, .trialActive:
                     state.isPresentingManageSubscriptions = true
-                    return .none
-                case .notSubscribed:
-                    state.paywall = PaywallFeature.State(
-                        entryPoint: .settingsSubscription,
-                        presentation: .guided
-                    )
                     return .none
                 }
 
@@ -528,19 +527,9 @@ public struct SettingsFeature {
                 state.$appearanceMode.withLock { $0 = mode }
                 return .none
 
-            case .paywall(.presented(.delegate(.subscribed))):
-                // Entitlement already published to the shared slice by the
-                // service — just dismiss the sheet.
-                state.paywall = nil
-                return .send(.screenReappeared)
-
-            case .paywall(.presented(.delegate(.dismissed))):
-                state.paywall = nil
-                return .send(.screenReappeared)
-
             // The interactive swipe: `ifLet` has already nil'd the presentation, so there is
             // nothing to clear - only the announcement is owed.
-            case .paywall(.dismiss), .feedback(.dismiss):
+            case .feedback(.dismiss):
                 return .send(.screenReappeared)
 
             // The replay's own swipe owes the announcement too, and the parent its close as
@@ -549,9 +538,6 @@ public struct SettingsFeature {
                 return Self.onboardingReplayClosed()
 
             case .screenReappeared, .tabReappeared:
-                return .none
-
-            case .paywall:
                 return .none
 
             case .onboarding(.presented(.delegate(.completed))),
@@ -575,7 +561,6 @@ public struct SettingsFeature {
                 return .none
             }
         }
-        .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
         .ifLet(\.$onboarding, action: \.onboarding) { OnboardingFeature() }
         .ifLet(\.$feedback, action: \.feedback) { FeedbackFeature() }
         .analytics { state, action in
@@ -601,17 +586,20 @@ public struct SettingsFeature {
                 ))]
 
             case .subscriptionRowTapped:
-                // Mirror the reducer's lifetime guard - the row is
-                // non-interactive in that state, so the tap shouldn't
-                // exist in analytics either. Keeps the `subscription_tapped`
-                // funnel honest (taps that don't lead anywhere don't count).
-                if case .lifetime = state.entitlement.status { return [] }
-                // `is_premium` because this one row is two doors. A free user's tap opens
-                // the paywall; a subscriber's or trialist's opens Apple's manage sheet,
-                // which records nothing of its own. That second half is the only
-                // cancel-intent signal the app has, and a bare event could not separate it
-                // from the paywall traffic. With lifetime excluded above, the Bool maps onto
-                // the two destinations exactly: `isPremium` is true for a trial as well.
+                // Mirror the reducer's guards - the row is non-interactive in
+                // every state that leads nowhere, so those taps shouldn't exist
+                // in analytics either. What is left is the manage-subscriptions
+                // route, which is the app's only cancel-intent signal.
+                //
+                // `is_premium` used to split this row's two doors; now only one
+                // door is left, so it is constant true. Kept anyway: the series
+                // runs back through the freemium builds, and dropping the
+                // property would silently change what an old row means when
+                // compared to a new one.
+                switch state.entitlement.status {
+                case .lifetime, .notSubscribed: return []
+                case .subscribed, .trialActive: break
+                }
                 return [.track(.init(
                     id: .settingsSubscriptionTapped,
                     properties: [.isPremium: .bool(state.entitlement.isPremium)]
@@ -671,14 +659,6 @@ public struct SettingsFeature {
                     properties: [.granted: .bool(state.notificationsAuthorized)]
                 ))]
 
-            // The gesture path for the paywall. `.closeTapped` covers the ✕; a swipe-down
-            // never reaches the paywall at all, so without this every swipe was an
-            // impression with no dismissal. Read from pre-base state, where the sheet is
-            // still present, and emitted on this action rather than on the follow-up so it
-            // lands while `$screen_name` still reads `paywall`.
-            case .paywall(.dismiss):
-                guard let paywall = state.paywall else { return [] }
-                return [PaywallFeature.dismissedCommand(state: paywall)]
 
             // The feedback sheet's outcome on the gesture path, for the same reason. The
             // third sheet this body presents, the onboarding replay, needs no twin: it has
@@ -907,9 +887,6 @@ public struct SettingsView: View {
             }
         }
         .onLoad { store.send(.onLoad) }
-        .sheet(item: $store.scope(\.paywall, action: \.paywall)) { childStore in
-            PaywallView(store: childStore)
-        }
         .sheet(item: $store.scope(\.onboarding, action: \.onboarding)) { childStore in
             OnboardingView(store: childStore)
         }
@@ -1030,17 +1007,20 @@ struct SettingsScreenContent: View {
     @ViewBuilder
     private var subscriptionCard: some View {
         Group {
-            // These states are informational, so keep their full contrast and
-            // expose static content instead of a disabled purchase button.
-            if isLifetime || isChecking {
-                subscriptionCardContent
-            } else {
+            // Informational in every state but an active subscription, so keep
+            // full contrast and expose static content rather than a disabled
+            // button. A free user's card is informational too now - the hard
+            // paywall makes onboarding the only entry, so this row states the
+            // plan and opens nothing.
+            if isManageable {
                 Button {
                     store.send(.subscriptionRowTapped)
                 } label: {
                     subscriptionCardContent
                 }
                 .buttonStyle(.plain)
+            } else {
+                subscriptionCardContent
             }
         }
         .accessibilityElement(children: .combine)
@@ -1074,7 +1054,7 @@ struct SettingsScreenContent: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            if !isLifetime && !isChecking {
+            if isManageable {
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
@@ -1123,13 +1103,19 @@ struct SettingsScreenContent: View {
         !store.entitlementResolved && !store.entitlement.isPremium
     }
 
-    /// True when the user owns the Lifetime non-consumable. Drives the
-    /// subscription row's read-only treatment — Lifetime has no
-    /// subscribe / upgrade / renew surface, so opening the paywall over
-    /// it would be a dead end.
-    private var isLifetime: Bool {
-        if case .lifetime = store.entitlement.status { return true }
-        return false
+    /// Whether the subscription card leads anywhere - i.e. whether Apple has a
+    /// management sheet to show for this entitlement.
+    ///
+    /// True for an active subscription or trial and nothing else. Lifetime is a
+    /// non-consumable with nothing to cancel, renew or switch; a free user's
+    /// card used to open the paywall and no longer does (onboarding is the only
+    /// entry); and "Checking…" has no answer to act on yet.
+    private var isManageable: Bool {
+        guard !isChecking else { return false }
+        switch store.entitlement.status {
+        case .subscribed, .trialActive: return true
+        case .lifetime, .notSubscribed: return false
+        }
     }
 
     // MARK: Permissions

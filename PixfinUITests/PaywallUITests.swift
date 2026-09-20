@@ -2,9 +2,18 @@ import Models
 import SharedUI
 import XCTest
 
-/// Runs each scenario against the regular paywall from a locked theme and the
-/// guided paywall from Settings. Every presentation gets a fresh app launch and
-/// an in-process subscription mock; no scenario depends on StoreKit dialogs.
+/// Runs each scenario against the **hard gate** - the one paywall presentation
+/// left. It is not reached by tapping anything: the gate covers the app at launch
+/// for anybody without a subscription and without a tank still running
+/// (`PremiumGate`), so a free launch *is* the entry point. Every scenario gets a
+/// fresh app launch and an in-process subscription mock; none depends on StoreKit
+/// dialogs.
+///
+/// The two routes this suite used to drive - a locked theme opening the standard
+/// sheet, and Settings' premium card opening the guided one - are both gone. Only
+/// `.guided` survives as a shape, which is what the gate seats; the standard
+/// sheet is still drawn by `PaywallView` and covered by the reducer suite, but no
+/// entry point constructs it.
 ///
 /// **The sheet's layout is load-bearing for several of these.** Prices sit at the
 /// top, restore directly under them, the benefit list below that, and the purchase
@@ -14,13 +23,20 @@ import XCTest
 /// presentations draw the same thing; the guided one just reaches it on page three.
 final class PaywallUITests: PixfinUITestCase {
 
-    func testCloseDismissesPaywallAndFreeAccessStaysGated() {
+    /// **The "hard" in hard paywall.** A full-screen cover has no dismissal gesture
+    /// and the sheet draws no close button, so there is nothing to tap here: the
+    /// assertion is that the gate is up and the app is not reachable behind it.
+    ///
+    /// The ✕ was drawn and inert for one release, and this test tapped it. What
+    /// stops it coming back is that `AccessibilityID.Paywall.close` went with it -
+    /// re-adding the button means re-adding the identifier, which is a diff rather
+    /// than a silent regression.
+    func testTheGateHasNoWayOutButAPurchase() {
         forEachPresentation { presentation in
             let paywall = reachPaywall(presentation)
-            tapButton(AccessibilityID.Paywall.close)
-            XCTAssertTrue(paywall.waitForNonExistence(timeout: 5))
-            // Both entry points must still offer premium after closing without buying.
-            presentPaywall(presentation)
+            XCTAssertTrue(paywall.exists, "The gate is the only thing on screen")
+            XCTAssertFalse(element(AccessibilityID.CreateTank.entry).isHittable,
+                           "The app must not be reachable behind the gate")
         }
     }
 
@@ -112,16 +128,10 @@ final class PaywallUITests: PixfinUITestCase {
         }
     }
 
-    func testRecoveryOfferCanBeClosedWithoutUnlockingPremium() {
-        forEachPresentation { presentation in
-            let paywall = reachPaywall(presentation, scenario: .cancelledPurchase)
-            assertYearlyCancellationShowsRecovery(paywall)
-            tapButton(AccessibilityID.Paywall.close)
-            XCTAssertTrue(paywall.waitForNonExistence(timeout: 5),
-                          "Close must remain available while the recovery offer is shown")
-            presentPaywall(presentation)
-        }
-    }
+    // Gone with the ✕: a case asserting the sheet could still be closed while the
+    // recovery offer was up. Nothing closes a hard gate but a purchase, so there is
+    // no "can it still be closed" left to ask. What the offer does and does not do
+    // is covered by the three cases around this one.
 
     func testSelectingAnotherPlanDismissesRecoveryOffer() {
         forEachPresentation { presentation in
@@ -199,10 +209,8 @@ final class PaywallUITests: PixfinUITestCase {
     /// is shown it, so the link is on the first page as well as under Restore.
     func testGuidedFirstPageOffersRedeemCode() {
         launch(onboardingSeen: true, freeTierSubscription: true)
-        openTab(AccessibilityID.Tab.settings, label: "Settings", fallbackIndex: 2)
-        tapButton(AccessibilityID.Settings.subscriptionRow)
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
-                      "Guided paywall did not open")
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
+                      "The gate did not shut")
 
         let redeem = app.buttons[AccessibilityID.Paywall.guidedRedeemCode]
         XCTAssertTrue(redeem.waitForExistence(timeout: 5), "First page has no redeem link")
@@ -310,10 +318,8 @@ final class PaywallUITests: PixfinUITestCase {
 
     private func assertPremiumThemeUnlocked(_ presentation: Presentation,
                                             file: StaticString = #filePath, line: UInt = #line) {
-        if presentation == .guided {
-            openTab(AccessibilityID.Tab.tank, label: "Tank", fallbackIndex: 0, file: file, line: line)
-            tapButton(AccessibilityID.CreateTank.entry, file: file, line: line)
-        }
+        // The gate is down, so the app is reachable and the new-tank flow opens.
+        tapButton(AccessibilityID.CreateTank.entry, file: file, line: line)
         tapButton(AccessibilityID.CreateTank.theme(.tropicalReef), file: file, line: line)
         tapButton(AccessibilityID.CreateTank.themeContinue, file: file, line: line)
         XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.journeyContinue].waitForExistence(timeout: 5),
@@ -333,12 +339,13 @@ final class PaywallUITests: PixfinUITestCase {
 
     // MARK: - Navigation
 
+    /// One case, deliberately kept as an enum rather than inlined: the suite's
+    /// scenarios are written against it, and a second presentation returning has
+    /// somewhere obvious to go.
     private enum Presentation: String, CaseIterable {
-        case regular, guided
+        case guided
 
-        var rootID: String {
-            self == .guided ? AccessibilityID.Paywall.guided : AccessibilityID.Paywall.root
-        }
+        var rootID: String { AccessibilityID.Paywall.guided }
     }
 
     private enum SubscriptionScenario {
@@ -358,6 +365,7 @@ final class PaywallUITests: PixfinUITestCase {
     @discardableResult
     private func reachPaywall(_ presentation: Presentation, scenario: SubscriptionScenario = .free,
                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+        // No tap: a free launch with no tank *is* the entry point now.
         launch(onboardingSeen: true,
                freeTierSubscription: scenario == .free,
                restorePremium: scenario == .restorePremium,
@@ -365,11 +373,6 @@ final class PaywallUITests: PixfinUITestCase {
                cancelledPurchase: scenario == .cancelledPurchase,
                recoveryPurchase: scenario == .recoveryPurchase,
                failingProductLoad: scenario == .failingProductLoad)
-        if presentation == .regular {
-            tapButton(AccessibilityID.CreateTank.entry, file: file, line: line)
-        } else {
-            openTab(AccessibilityID.Tab.settings, label: "Settings", fallbackIndex: 2, file: file, line: line)
-        }
         return presentPaywall(presentation, file: file, line: line)
     }
 
@@ -378,19 +381,15 @@ final class PaywallUITests: PixfinUITestCase {
     @discardableResult
     private func presentPaywall(_ presentation: Presentation,
                                 file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        if presentation == .regular {
-            tapButton(AccessibilityID.CreateTank.theme(.tropicalReef), file: file, line: line)
-        } else {
-            tapButton(AccessibilityID.Settings.subscriptionRow, file: file, line: line)
-        }
         let paywall = element(presentation.rootID)
-        XCTAssertTrue(paywall.waitForExistence(timeout: 5), "Paywall did not open", file: file, line: line)
-        if presentation == .guided {
-            tapButton(AccessibilityID.Paywall.guidedValueNext, file: file, line: line)
-            // These mocks all offer the yearly trial (including the optimistic
-            // price-failure state), so skipping this page would be a regression.
-            tapButton(AccessibilityID.Paywall.guidedTrialNext, file: file, line: line)
-        }
+        // Ten seconds rather than five: the gate is held until the launch
+        // reconcile answers, which is the whole reason a subscriber is never
+        // shown it by mistake.
+        XCTAssertTrue(paywall.waitForExistence(timeout: 10), "The gate did not shut", file: file, line: line)
+        tapButton(AccessibilityID.Paywall.guidedValueNext, file: file, line: line)
+        // These mocks all offer the yearly trial (including the optimistic
+        // price-failure state), so skipping this page would be a regression.
+        tapButton(AccessibilityID.Paywall.guidedTrialNext, file: file, line: line)
         XCTAssertTrue(app.buttons[AccessibilityID.Paywall.subscribe].waitForExistence(timeout: 5),
                       "Paywall did not reach the plans", file: file, line: line)
         return paywall

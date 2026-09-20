@@ -99,11 +99,12 @@ public struct AppFeature {
 
         public init() {}
 
-        /// Offers the guided paywall that follows the onboarding tour. Held, rather
-        /// than made, while the launch entitlement reconcile has not answered; see
-        /// `TankNavigationStackFeature.State.offerOnboardingPaywall()`.
-        public mutating func offerOnboardingPaywall() {
-            tank.offerOnboardingPaywall()
+        /// Decides whether the hard paywall covers the app, and grants or
+        /// revokes grace with it. The policy lives in `PremiumGate` and is
+        /// applied in exactly one place - see
+        /// `TankNavigationStackFeature.State.evaluateHardGate(_:)`.
+        public mutating func evaluateHardGate(_ reason: PaywallEntryPoint) {
+            tank.evaluateHardGate(reason)
         }
     }
 
@@ -275,6 +276,9 @@ public struct AppFeature {
                 // opened reported it all the same - it moved to the first activation.
                 guard !state.didRunLaunch else { return .none }
                 state.didRunLaunch = true
+                // The gate, before anything else this launch does. Held until
+                // StoreKit answers if it has to be, and settled below.
+                state.evaluateHardGate(.launchGate)
                 return .merge(
                     .send(.healthSync(.start)),
                     .send(.watchSync(.start)),
@@ -423,12 +427,13 @@ public struct AppFeature {
             case .widgetConfigsLoaded:
                 return .none
 
-            // StoreKit has answered, so an onboarding offer held for the answer can be
-            // made or dropped. The tab is read here because it is this reducer's to
-            // know: an offer seated on a tab the user has left would land on top of
-            // wherever they went.
+            // StoreKit has answered, so a gate evaluation held for the answer can
+            // be decided. Unlike the offer this replaced, it is never *dropped*
+            // for having waited: the old one bowed out if the user had moved on,
+            // because an offer that interrupts is worse than one not made, and a
+            // door has the opposite rule.
             case .entitlementReconciled:
-                state.tank.settleOnboardingPaywall(tankTabIsVisible: state.selectedTab == .tank)
+                state.tank.settleHardGate()
                 return .none
 
             // Widget tap-through: a `.widgetURL` deep link opened the app. Parse
@@ -470,7 +475,10 @@ public struct AppFeature {
             // The helper is a no-op while a tank is in flight (mid-tank
             // abandonment is forbidden), so the tab still switches and the user
             // lands on the tank they already have - which is the honest answer
-            // to "raise this next" in that state.
+            // to "raise this next" in that state. It also puts the hard paywall
+            // up instead of the flow for a non-subscriber, which is the same
+            // rule the two Tank CTAs meet and the reason it lives in the helper
+            // rather than beside them.
             case let .gallery(.delegate(.raiseSpeciesRequested(species))):
                 let switched = state.selectedTab != .tank
                 let depthBefore = state.tank.path.count
@@ -548,6 +556,13 @@ public struct AppFeature {
             // and a haptic for growth the user watched happen on their other device.
             // `.restoredFromCloud` marks that delivery as the restore catching up.
             case .cloudSync(.restoredCurrentTank):
+                // The gate is re-decided against the restored tank. The launch
+                // evaluation ran before this landed, so a reinstalling user whose
+                // tank is still running was behind the paywall until now -
+                // `evaluateHardGate` grants grace and takes it back down. Ordered
+                // ahead of the progression re-sync only because it is state-only
+                // and cannot be interleaved with the effects below.
+                state.evaluateHardGate(.launchGate)
                 return .concatenate(
                     .send(.tank(.tank(.progression(.restoredFromCloud)))),
                     .send(.healthSync(.reanchor))

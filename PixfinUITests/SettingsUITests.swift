@@ -11,7 +11,10 @@ final class SettingsUITests: PixfinUITestCase {
     /// still exist in the tree).
     func testSettingsShowsKeyRows() {
         openSettings()
-        XCTAssertTrue(app.buttons[AccessibilityID.Settings.subscriptionRow].waitForExistence(timeout: 5),
+        // Type-agnostic: the premium card is only a Button while there is an Apple
+        // subscription to manage. A Lifetime owner's - and, since the hard paywall,
+        // a free user's - is an informational card.
+        XCTAssertTrue(element(AccessibilityID.Settings.subscriptionRow).waitForExistence(timeout: 5),
                       "Subscription row missing")
         // The sound row embeds a Toggle, so it surfaces as a switch (not a plain button) — match
         // it type-agnostically.
@@ -25,60 +28,16 @@ final class SettingsUITests: PixfinUITestCase {
     }
 
     /// Free tier: the premium card walks the guided pages; closing returns to Settings.
-    func testSubscriptionCardOpensGuidedPaywallOnFreeTier() {
-        let settings = openSettings()   // free tier — no entitlement seeded
-        let settingsScreenshot = XCTAttachment(screenshot: app.screenshot())
-        settingsScreenshot.name = "Settings premium card"
-        settingsScreenshot.lifetime = .keepAlways
-        add(settingsScreenshot)
 
-        tapButton(AccessibilityID.Settings.subscriptionRow)
-        let paywall = element(AccessibilityID.Paywall.guided)
-        XCTAssertTrue(paywall.waitForExistence(timeout: 5), "Premium card did not open the guided paywall")
-        let paywallScreenshot = XCTAttachment(screenshot: app.screenshot())
-        paywallScreenshot.name = "Settings guided paywall"
-        paywallScreenshot.lifetime = .keepAlways
-        add(paywallScreenshot)
-        tapButton(AccessibilityID.Paywall.guidedValueNext)
-        tapButton(AccessibilityID.Paywall.guidedTrialNext)
-        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.subscribe].waitForExistence(timeout: 5),
-                      "Guided paywall did not reach the plans page")
-
-        tapButton(AccessibilityID.Paywall.close)
-        XCTAssertTrue(paywall.waitForNonExistence(timeout: 5), "Closing did not dismiss the paywall")
-        XCTAssertTrue(settings.waitForExistence(timeout: 5), "Did not return to Settings")
-    }
-
-    /// Buying from the premium card updates the card itself, on the screen the
-    /// user comes back to. Settings reads the shared entitlement live, so this is
-    /// a regression guard rather than a fix - and the card is the one surface
-    /// where a stale gate would be unmissable, since it is what the user just
-    /// paid through.
-    ///
-    /// Asserts the row's *label changes* rather than matching copy: the free and
-    /// subscribed states are localized strings this suite has no business
-    /// pinning, and "it stopped saying what it said" is the whole claim.
-    func testPurchasingFromTheSubscriptionCardUpdatesItInPlace() {
-        let settings = openSettings()   // free tier - no entitlement seeded
-
-        let card = element(AccessibilityID.Settings.subscriptionRow)
-        XCTAssertTrue(card.waitForExistence(timeout: 5), "Premium card missing")
-        let freeTierLabel = card.label
-
-        tapButton(AccessibilityID.Settings.subscriptionRow)
-        let paywall = element(AccessibilityID.Paywall.guided)
-        XCTAssertTrue(paywall.waitForExistence(timeout: 5), "Premium card did not open the guided paywall")
-        tapButton(AccessibilityID.Paywall.guidedValueNext)
-        tapButton(AccessibilityID.Paywall.guidedTrialNext)
-        tapButton(AccessibilityID.Paywall.subscribe)
-
-        // The free-tier mock sleeps a second inside `purchase` before publishing
-        // the entitlement, so these wait well past the default.
-        XCTAssertTrue(paywall.waitForNonExistence(timeout: 10),
-                      "A successful purchase must dismiss the guided paywall")
-        XCTAssertTrue(settings.waitForExistence(timeout: 10), "Did not return to Settings")
-        assertLabelChanges(card, from: freeTierLabel)
-    }
+    // The two premium-card cases are gone with Settings' paywall. The row used to
+    // be the app's one deliberate, user-initiated route to it; the hard paywall
+    // makes onboarding the only entry, so for a free user the card is now a
+    // statement of which plan they are on and opens nothing.
+    //
+    // The consequence is worth knowing when reading this suite: a user inside
+    // their grace has no in-app route to subscribe. Restore Purchases and Redeem
+    // a code are still here, and the gate puts the paywall in front of them at
+    // their next launch.
 
     /// The ambient-sound row turns the soundscape on — its switch flips off → on (it starts off
     /// after the launch reset). The whole row is the tap target; the switch is a read-only mirror.
@@ -261,8 +220,13 @@ final class SettingsUITests: PixfinUITestCase {
 
     /// "Redeem a code" sits under Restore for a free user. Presence only - tapping opens
     /// Apple's redemption sheet, which can't be driven deterministically on the simulator.
+    ///
+    /// A free user needs a running tank to reach this screen at all: the hard gate
+    /// covers the app otherwise, and grace is what lets an existing user see their
+    /// tank out. That is also the cohort this row most matters to - they have no
+    /// other in-app route to premium.
     func testRedeemCodeRowIsOffered() {
-        openSettings()
+        openSettings(premium: false, seedActiveTank: true)
         let redeem = app.buttons[AccessibilityID.Settings.redeemCodeRow]
         XCTAssertTrue(redeem.waitForExistence(timeout: 5), "Settings has no redeem row")
         XCTAssertTrue(redeem.isEnabled)
@@ -342,9 +306,15 @@ final class SettingsUITests: PixfinUITestCase {
     /// `restorePremium` swaps in the mock whose "Restore Purchases" recovers a premium entitlement;
     /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized.
     @discardableResult
-    private func openSettings(restorePremium: Bool = false, denyPermissions: Bool = false,
+    private func openSettings(premium: Bool? = nil, restorePremium: Bool = false,
+                              seedActiveTank: Bool = false, denyPermissions: Bool = false,
                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        launch(onboardingSeen: true, restorePremium: restorePremium, denyPermissions: denyPermissions)
+        // `premium` defaults through to `launch`, which is a subscription unless a
+        // purchase mock is named: the app is premium-only, so a test about Settings
+        // has to get past the gate to reach it. `premium: false` forces the free
+        // tier, and then a running tank is what opens the door (`PremiumGate`).
+        launch(onboardingSeen: true, premium: premium, restorePremium: restorePremium,
+               seedActiveTank: seedActiveTank, denyPermissions: denyPermissions)
         openTab(AccessibilityID.Tab.settings, label: "Settings", file: file, line: line)
         let settings = element(AccessibilityID.Settings.root)
         XCTAssertTrue(settings.waitForExistence(timeout: 5), "Settings tab did not appear", file: file, line: line)

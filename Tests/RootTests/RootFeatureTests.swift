@@ -47,21 +47,36 @@ struct RootFeatureTests {
         }
     }
 
+    /// A fresh install's empty tank slice. The gate reads it - an unfinished tank
+    /// is what grants grace - and these suites share a process, so a tank another
+    /// test left behind would silently open the door.
+    private static func clearCurrentTank() {
+        @Shared(.currentTank) var currentTank: Tank?
+        $currentTank.withLock { $0 = nil }
+    }
+
     // MARK: - Onboarding completion
 
-    @Test("first-run onboarding opens the guided paywall for a free user regardless of permission choices",
+    /// The tour hands over and the hard paywall goes straight up: a fresh install
+    /// has no tank, so nothing opens the door but a purchase (`PremiumGate`).
+    @Test("first-run onboarding shuts the hard gate for a free user regardless of permission choices",
           arguments: [true, false], [true, false])
-    func onboardingCompletionPresentsGuidedPaywall(healthKitGranted: Bool, notificationsGranted: Bool) async {
+    func onboardingCompletionShutsTheHardGate(healthKitGranted: Bool, notificationsGranted: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         await withDependencies {
             $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         } operation: {
             // StoreKit has already answered that this user doesn't pay - the launch reconcile
-            // runs during the tour and usually finishes first - so the offer is made at the
+            // runs during the tour and usually finishes first - so the gate decides at the
             // handover. The same value in every case, so sharing the slice across them is safe.
             @Shared(.entitlementResolved) var entitlementResolved: Bool
             $entitlementResolved.withLock { $0 = true }
+            // A fresh install has no tank, which is what shuts the door: an
+            // unfinished one would grant grace instead. Pinned rather than left
+            // to whatever the ambient container holds, because that is now an
+            // input to the decision under test.
+            Self.clearCurrentTank()
             let store = TestStore(initialState: RootFeature.State()) {
                 RootFeature()
             }
@@ -98,12 +113,12 @@ struct RootFeatureTests {
         ]))])
     }
 
-    @Test("onboarding completion skips the offer for an existing premium entitlement", arguments: [
+    @Test("onboarding completion leaves the gate open for an existing premium entitlement", arguments: [
         Entitlement.lifetime,
         Entitlement(status: .subscribed(renewsOn: nil)),
         Entitlement(status: .trialActive(until: .distantFuture)),
     ])
-    func premiumOnboardingCompletionSkipsPaywall(entitlement: Entitlement) async {
+    func premiumOnboardingCompletionSkipsTheGate(entitlement: Entitlement) async {
         let recorder = RecordingAnalyticsProvider()
         await withDependencies {
             $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
@@ -111,6 +126,7 @@ struct RootFeatureTests {
         } operation: {
             @Shared(.iapEntitlements) var currentEntitlement: Entitlement
             $currentEntitlement.withLock { $0 = entitlement }
+            Self.clearCurrentTank()
             let store = TestStore(initialState: RootFeature.State()) {
                 RootFeature()
             }
@@ -147,8 +163,8 @@ struct RootFeatureTests {
     /// ends, which is an install an earlier launch already reconciled. And the first assertion is
     /// on the handover itself: a sheet that comes up and is taken down again once StoreKit answers
     /// is still the sheet the subscriber saw.
-    @Test("a subscriber who reinstalls is not shown the guided paywall after onboarding")
-    func reinstalledSubscriberSkipsGuidedPaywall() async {
+    @Test("a subscriber who reinstalls is not shown the hard paywall after onboarding")
+    func reinstalledSubscriberSkipsTheHardGate() async {
         let recorder = RecordingAnalyticsProvider()
         let subscription = Entitlement(status: .subscribed(renewsOn: .distantFuture))
         let (syncLanded, sync) = AsyncStream.makeStream(of: Void.self)
@@ -166,6 +182,7 @@ struct RootFeatureTests {
             @Shared(.entitlementResolved) var entitlementResolved: Bool
             $cachedEntitlement.withLock { $0 = .notSubscribed }
             $entitlementResolved.withLock { $0 = false }
+            Self.clearCurrentTank()
 
             let store = TestStore(initialState: RootFeature.State()) {
                 RootFeature()
@@ -183,7 +200,7 @@ struct RootFeatureTests {
             #expect(store.state.screen.is(\.app), "completing onboarding hands over to the app")
             #expect(
                 store.state.screen.app?.tank.tank.paywall == nil,
-                "the offer was decided before StoreKit had answered, so a reinstalled subscriber saw the guided paywall"
+                "the gate was decided before StoreKit had answered, so a reinstalled subscriber met the hard paywall"
             )
 
             // StoreKit catches up and the reconcile publishes what the account owns.
@@ -205,7 +222,7 @@ struct RootFeatureTests {
             )
             #expect(
                 store.state.screen.app?.tank.tank.paywall == nil,
-                "an answer of subscribed drops the held offer rather than making it"
+                "an answer of subscribed leaves the door open rather than shutting it"
             )
         }
         let recorded = await recorder.commands
@@ -219,8 +236,8 @@ struct RootFeatureTests {
     /// The same timeline for a free user, and the thing holding the offer must not cost: once
     /// StoreKit has answered that they don't pay, the offer is made - on the empty Tank tab the
     /// tour handed over to, which is where they still are.
-    @Test("a free user whose entitlement StoreKit answers after the tour still gets the offer")
-    func freeUserOfferIsMadeOnceStoreKitAnswers() async {
+    @Test("a free user whose entitlement StoreKit answers after the tour still meets the gate")
+    func freeUserGateShutsOnceStoreKitAnswers() async {
         let recorder = RecordingAnalyticsProvider()
         let (syncLanded, sync) = AsyncStream.makeStream(of: Void.self)
         await withDependencies {
@@ -235,6 +252,7 @@ struct RootFeatureTests {
             @Shared(.entitlementResolved) var entitlementResolved: Bool
             $cachedEntitlement.withLock { $0 = .notSubscribed }
             $entitlementResolved.withLock { $0 = false }
+            Self.clearCurrentTank()
 
             let store = TestStore(initialState: RootFeature.State()) {
                 RootFeature()
@@ -247,7 +265,7 @@ struct RootFeatureTests {
             )))))
             #expect(
                 store.state.screen.app?.tank.tank.paywall == nil,
-                "not even a free user is offered anything before StoreKit has said they are free"
+                "not even a free user is blocked before StoreKit has said they are free"
             )
 
             // The forwarded answer is received too, for the reason given in the subscriber test
@@ -260,7 +278,7 @@ struct RootFeatureTests {
             #expect(
                 store.state.screen.app?.tank.tank.paywall
                     == PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided),
-                "the held offer is made once the answer is free"
+                "the held gate shuts once the answer is free"
             )
         }
         let recorded = await recorder.commands

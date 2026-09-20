@@ -45,9 +45,17 @@ class PixfinUITestCase: XCTestCase {
     /// denied-permission UI (Stats' "Connect Apple Health" prompt, Settings' "Not connected" rows).
     /// All via the DEBUG launch hooks. The subscription-mock flags are mutually exclusive — pass at
     /// most one.
+    ///
+    /// **`premium` defaults to a subscription, and that is the hard paywall's doing.**
+    /// The app is premium-only: the gate covers it at launch for anybody without
+    /// one and without a tank still running (`PremiumGate`), so a test about
+    /// anything else has to be a subscriber's to reach the screen it is about.
+    /// Naming another subscription mock opts out - those tests are about the
+    /// purchase itself - and `premium: false` forces the free tier for a test
+    /// that is about the gate.
     @discardableResult
     func launch(onboardingSeen: Bool? = nil,
-                premium: Bool = false, freeTierSubscription: Bool = false,
+                premium: Bool? = nil, freeTierSubscription: Bool = false,
                 restorePremium: Bool = false, failingPurchase: Bool = false,
                 cancelledPurchase: Bool = false, recoveryPurchase: Bool = false,
                 failingProductLoad: Bool = false,
@@ -70,7 +78,11 @@ class PixfinUITestCase: XCTestCase {
         if onboardingSeen == true {
             arguments += UITestLaunchArgument.completeOnboarding.launchArguments
         }
-        if premium {
+        // Another subscription mock means the test drives a purchase, so it must
+        // start free whatever the default would say.
+        let namesAnotherMock = freeTierSubscription || restorePremium || failingPurchase
+            || cancelledPurchase || recoveryPurchase || failingProductLoad
+        if premium ?? !namesAnotherMock {
             arguments += UITestLaunchArgument.premiumEntitlement.launchArguments
         }
         if freeTierSubscription {

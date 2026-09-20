@@ -65,10 +65,30 @@ public enum AnalyticsEventId: String, Sendable {
     case onboardingNotificationsSettingsOpened = "onboarding_notifications_settings_opened"
     case onboardingCompleted               = "onboarding_completed"
 
+    // Six ids retired with the hard paywall (2.4.0), and never to be reused -
+    // older rows keep meaning what they meant:
+    //
+    //   encyclopedia_locked_section_tapped
+    //   gallery_cap_banner_tapped
+    //   gallery_free_cap_overlay_tapped
+    //   stats_unlock_tapped
+    //   morph_upsell_tapped
+    //   tank_pill_premium_tapped   (never shipped; the crown had no tap event)
+    //
+    // Each named a freemium gate opening the paywall. There are no freemium
+    // gates any more: `PremiumGate` makes the app all-or-nothing, so nothing
+    // inside it is locked and nothing inside it sells. What replaced them is
+    // three `paywall_viewed` entry points - `onboarding_completed`,
+    // `launch_gate`, `new_tank_gate` - which name the moment the door shut
+    // rather than the thing that was behind it.
+    //
+    // The `card` parameter went with `stats_unlock_tapped`; `theme`,
+    // `species_id`, `variant_id` and `morph_entry_point` stay, because events
+    // outside the paywall funnel still carry them.
+
     // MARK: Encyclopedia
     case encyclopediaCatalogViewed         = "encyclopedia_catalog_viewed"
     case encyclopediaSpeciesTapped         = "encyclopedia_species_tapped"
-    case encyclopediaLockedSectionTapped   = "encyclopedia_locked_section_tapped"
 
     // MARK: HealthSync
     case healthSyncAuthorizationChanged    = "health_sync_authorization_changed"
@@ -295,10 +315,6 @@ public enum AnalyticsEventId: String, Sendable {
     case morphPurchasePending              = "morph_purchase_pending"
     case morphPurchaseFailed               = "morph_purchase_failed"
     case morphDeclined                     = "morph_declined"
-    /// The "free with Premium" line on the offer sheet. Its paywall lands with
-    /// entry point `morph_offer` - the only one that opens from a sale rather
-    /// than from something locked.
-    case morphUpsellTapped                 = "morph_upsell_tapped"
     /// A tank actually carries a morph. Fires at creation when one was picked
     /// in the new-tank flow, and again on a mid-tank apply, so its
     /// `morph_entry_point` is what separates the surfaces' conversion. Not
@@ -435,7 +451,6 @@ public enum AnalyticsEventId: String, Sendable {
     case galleryRecordTapped               = "gallery_record_tapped"
     case galleryShareTapped                = "gallery_share_tapped"
     case galleryRosterShareTapped   = "gallery_roster_share_tapped"
-    case galleryFreeCapOverlayTapped       = "gallery_free_cap_overlay_tapped"
     case galleryBrowseSpeciesTapped        = "gallery_browse_species_tapped"
     /// A species cell in the collection grid. Carries whether that species had
     /// been raised, so the grid's two halves - filled slots and empty ones -
@@ -443,8 +458,6 @@ public enum AnalyticsEventId: String, Sendable {
     case gallerySpeciesTapped              = "gallery_species_tapped"
     /// A species cell in a biome the user has not subscribed to.
     case galleryLockedBiomeTapped          = "gallery_locked_biome_tapped"
-    /// The free-cap banner on the gallery header.
-    case galleryCapBannerTapped            = "gallery_cap_banner_tapped"
     /// The per-species roster, opened from any collected species cell - a species
     /// raised once included, which used to skip straight to the creature's entry.
     case gallerySpeciesRosterViewed        = "gallery_species_roster_viewed"
@@ -486,15 +499,13 @@ public enum AnalyticsEventId: String, Sendable {
     case encyclopediaWearMorphTapped       = "encyclopedia_wear_morph_tapped"
 
     // MARK: Stats
-    /// The Stats screen appeared, with the tier that decides what it looks like.
-    ///
-    /// The screen is one free card above five locked ones for a non-subscriber and six
-    /// live ones for a subscriber, so `stats_unlock_tapped` had no denominator that could
-    /// tell the two audiences apart: a raw tap count cannot become a conversion rate
-    /// without knowing how many of the viewers could even see a lock.
+    /// The Stats screen appeared, with the standing tier. It used to be the
+    /// denominator `stats_unlock_tapped` needed - the screen was one free card
+    /// above four locked ones for a free user and six live ones for a
+    /// subscriber - and now says something simpler: nothing on this screen is
+    /// locked for anybody who can reach it.
     case statsViewed                       = "stats_viewed"
     case statsShareTapped                  = "stats_share_tapped"
-    case statsUnlockTapped                 = "stats_unlock_tapped"
     /// A "Connect Apple Health" button on a Stats card, which opens the Health app. Its
     /// denominator is `stats_connect_health_viewed`, and the two carry the same payload so
     /// they split the same way.
@@ -808,11 +819,6 @@ public enum AnalyticsParameterId: String, Sendable {
     case widgetFamilies        = "widget_families"
     case feedbackMessageLength = "feedback_message_length"
     case outcome               = "outcome"
-    /// Which premium Stats card: the one whose Unlock CTA was tapped, and - on
-    /// every `paywall_*` event from that route - the card that gated the user.
-    /// Both are produced from `PaywallStatsCard`'s raw values, so the tap and
-    /// the presentation it opens can be joined rather than counted separately.
-    case card                  = "card"
     /// A stable, closed-set failure identifier — NOT a message. This replaced an
     /// `error_message` carrying `localizedDescription`, which localized itself
     /// into one string per shipped language and had unbounded cardinality

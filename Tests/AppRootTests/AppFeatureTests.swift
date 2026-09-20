@@ -4,6 +4,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import Paywall
 import Testing
 
 @testable import AppRoot
@@ -33,7 +34,7 @@ struct AppFeatureTests {
     init() { uncheckedUseMainSerialExecutor = true }
 
     private static func makeStore(
-        recorder: RecordingAnalyticsProvider,
+        recorder: RecordingAnalyticsProvider = RecordingAnalyticsProvider(),
         configure: (inout AppFeature.State) -> Void = { _ in },
         // For the cases whose fan-out reaches a child's effects: the permission
         // re-probe runs HealthSync's and Settings' reads, which have no test default.
@@ -1026,6 +1027,10 @@ struct AppFeatureTests {
         let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
         let store = Self.makeStore(recorder: recorder) { state in
             state.selectedTab = .gallery
+            // Premium, or the hard gate refuses this tap before the live-tank
+            // guard gets to - and the empty path would pass the test for the
+            // wrong reason.
+            state.tank.tank.$entitlement.withLock { $0 = .lifetime }
             state.tank.tank.$currentTank.withLock {
                 $0 = Tank(
                     startedAt: Date(timeIntervalSinceReferenceDate: 0),
@@ -1223,37 +1228,88 @@ struct AppFeatureTests {
         await store.finish()
     }
 
-    // MARK: - Launch reconcile → held onboarding offer
+    // MARK: - Launch reconcile → held hard gate
 
-    /// A tour that ends before StoreKit has answered holds its guided offer, and the launch
-    /// reconcile's answer reaches it through here. The tab gate is this reducer's half of the
-    /// rule, because only it knows the tab: the offer is made if the user is still on the Tank
-    /// tab, and dropped if they have gone to another, where it would land on top of wherever
-    /// they went. What else drops it is the stack's to decide, and is covered there.
-    @Test("the reconcile's answer makes a held onboarding offer only while the Tank tab is showing",
+    /// A gate reached before StoreKit has answered is held, and the launch
+    /// reconcile's answer settles it here.
+    ///
+    /// **Unlike the offer this replaced, the tab makes no difference.** That one
+    /// bowed out if the user had moved on, because an offer that interrupts is
+    /// worse than one not made; a door has the opposite rule, so the paywall goes
+    /// up wherever they are.
+    @Test("the reconcile's answer settles a held gate, whichever tab is showing",
           arguments: [AppFeature.Tab.tank, .gallery, .settings])
-    func entitlementReconciledSettlesTheHeldOffer(tab: AppFeature.Tab) async {
+    func entitlementReconciledSettlesTheHeldGate(tab: AppFeature.Tab) async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in
-            // A free user whose answer was not in when the tour ended, on the empty state.
+            // A free user with no tank, whose answer was not in at launch.
             state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
             state.tank.tank.$currentTank.withLock { $0 = nil }
             state.tank.$entitlementResolved.withLock { $0 = false }
-            state.offerOnboardingPaywall()
+            state.tank.$premiumGrace.withLock { $0 = false }
+            state.evaluateHardGate(.launchGate)
             state.selectedTab = tab
         }
-        #expect(store.state.tank.onboardingPaywallPending, "the precondition: an offer is held")
+        #expect(store.state.tank.pendingHardGate == .launchGate, "the precondition: a gate is held")
+        #expect(store.state.tank.tank.paywall == nil, "and nothing is up while it is held")
 
+        store.state.tank.$entitlementResolved.withLock { $0 = true }
         await store.send(.entitlementReconciled)
 
         #expect(
-            (store.state.tank.tank.paywall != nil) == (tab == .tank),
-            "the offer is made on the Tank tab and nowhere else (\(tab))"
+            store.state.tank.tank.paywall
+                == PaywallFeature.State(entryPoint: .launchGate, presentation: .guided),
+            "the held gate shuts wherever the user has got to (\(tab))"
         )
-        #expect(!store.state.tank.onboardingPaywallPending, "settled either way (\(tab))")
+        #expect(store.state.tank.pendingHardGate == nil, "settled either way (\(tab))")
 
         await store.finish()
-        #expect(await recorder.commands == [], "settling the offer reports nothing of its own")
+        #expect(await recorder.commands == [], "settling the gate reports nothing of its own")
+    }
+
+    /// The other half: an unfinished tank is what opens the door without paying,
+    /// so the same held gate resolves to grace rather than to a paywall.
+    @Test("a held gate settles into grace when a tank is still running")
+    func entitlementReconciledSettlesIntoGrace() async {
+        let store = Self.makeStore(configure: { state in
+            state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
+            state.tank.tank.$currentTank.withLock { $0 = Self.restoredTank() }
+            state.tank.$entitlementResolved.withLock { $0 = false }
+            state.tank.$premiumGrace.withLock { $0 = false }
+            state.evaluateHardGate(.launchGate)
+        })
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        #expect(store.state.tank.pendingHardGate == .launchGate)
+
+        store.state.tank.$entitlementResolved.withLock { $0 = true }
+        await store.send(.entitlementReconciled)
+
+        #expect(store.state.tank.tank.paywall == nil, "a running tank is seen out, not repossessed")
+        #expect(store.state.tank.premiumGrace, "and everything premium is unlocked while it runs")
+        await store.finish()
+    }
+
+    /// A CloudKit restore lands the tank the launch evaluation could not see, so
+    /// the gate is re-decided against it: a reinstalling user whose tank is still
+    /// running was behind the paywall until this, and it takes it back down.
+    @Test("a restored running tank re-opens the gate")
+    func cloudRestoredRunningTankReopensTheGate() async {
+        let store = Self.makeStore(configure: { state in
+            state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.$entitlementResolved.withLock { $0 = true }
+            state.tank.$premiumGrace.withLock { $0 = false }
+            state.evaluateHardGate(.launchGate)
+        })
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        #expect(store.state.tank.tank.paywall != nil, "the precondition: the launch gate shut")
+
+        store.state.tank.tank.$currentTank.withLock { $0 = Self.restoredTank() }
+        await store.send(.cloudSync(.restoredCurrentTank(Self.restoredTank())))
+
+        #expect(store.state.tank.tank.paywall == nil, "the restored tank takes the gate down")
+        #expect(store.state.tank.premiumGrace)
+        await store.finish()
     }
 
     // MARK: - What's New auto-present

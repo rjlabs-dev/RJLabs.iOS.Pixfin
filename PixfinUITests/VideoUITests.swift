@@ -50,7 +50,7 @@ import XCTest
 ///    bundle id, so it can never touch a real Pixfin's tank.)
 ///
 /// The block carries `-uitest-premium-entitlement`, and it is needed twice over: the Amazon tank is
-/// premium, and a first tank completing on the free tier opens the guided completion paywall
+/// premium, and a free take would open on the hard paywall - the launch gate
 /// straight over the celebration. The flag swaps in the lifetime subscription mock before any
 /// dependency resolves, so the launch StoreKit reconcile cannot overwrite the seeded entitlement.
 ///
@@ -132,7 +132,7 @@ final class VideoUITests: PixfinUITestCase {
         // lifetime subscription mock before any dependency resolves, so `AppFeature`'s launch
         // reconcile re-derives `.lifetime` instead of overwriting the seed with the device's empty
         // `currentEntitlements` — without it the Amazon tank is locked and a completed free first
-        // tank opens the paywall.
+        // tank meets the gate.
         args += UITestLaunchArgument.premiumEntitlement.launchArguments
         args += UITestLaunchValue.videoShot.launchArguments(shot.rawValue)
         args += UITestLaunchValue.videoSpecies.launchArguments(species)

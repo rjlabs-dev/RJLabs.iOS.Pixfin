@@ -20,54 +20,47 @@ struct GalleryCapStatus: Equatable, Sendable {
 /// Stating the numbers rather than a bare "subscribe" is deliberate: "3 of 5
 /// kept" is a fact about the user's own roster and needs no persuasion, where a
 /// naked upsell on a screen full of their creatures reads as a toll gate.
+///
+/// **No longer a button.** It opened the paywall while Pixfin was freemium;
+/// under the hard paywall nothing inside the app opens one, and the cap itself
+/// only bites in the seconds on a fresh install before StoreKit has answered.
+/// What is left is the statement.
 struct GalleryCapBanner: View {
 
     let status: GalleryCapStatus
-    let onTap: () -> Void
 
     var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 12) {
-                Image(systemName: "lock.fill")
+        HStack(spacing: 12) {
+            Image(systemName: "lock.fill")
+                .font(.subheadline.weight(.semibold))
+                .sceneOverlayForegroundStyle()
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Gallery.Cap.Title \(status.kept) \(status.total)", bundle: .module)
                     .font(.subheadline.weight(.semibold))
                     .sceneOverlayForegroundStyle()
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Gallery.Cap.Title \(status.kept) \(status.total)", bundle: .module)
-                        .font(.subheadline.weight(.semibold))
-                        .sceneOverlayForegroundStyle()
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("Gallery.Cap.Subtitle", bundle: .module)
-                        .font(.caption)
-                        .sceneOverlayForegroundStyle(secondary: true)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tint)
-                    .accessibilityHidden(true)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("Gallery.Cap.Subtitle", bundle: .module)
+                    .font(.caption)
+                    .sceneOverlayForegroundStyle(secondary: true)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .glassSurface(
-                in: RoundedRectangle(cornerRadius: 14, style: .continuous),
-                interactive: true,
-                clear: true
-            )
-            .overlay {
-                // The accent hairline is the shared "this is premium" cue -
-                // same treatment as the Encyclopedia's locked sections.
-                RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(Color.accentColor.opacity(0.5), lineWidth: 1)
-            }
-            // A glass fill draws but does not hit-test, so without this only the
-            // glyphs would be tappable and the padding would be a dead zone.
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassSurface(
+            in: RoundedRectangle(cornerRadius: 14, style: .continuous),
+            clear: true
+        )
+        .overlay {
+            // The accent hairline is the shared "this is premium" cue -
+            // same treatment as the Encyclopedia's locked sections.
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Color.accentColor.opacity(0.5), lineWidth: 1)
+        }
+        .accessibilityElement(children: .combine)
         .accessibilityIdentifier(AccessibilityID.Gallery.capBanner)
     }
 }

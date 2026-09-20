@@ -150,8 +150,6 @@ public enum AccessibilityID {
         public static let guidedRedeemCode = "paywall.guided.value.redeem-code"
         /// Continue on the guided flow's trial-timeline page.
         public static let guidedTrialNext = "paywall.guided.trial.next"
-        /// Toolbar close button — dismisses the sheet without purchasing.
-        public static let close = "paywall.close"
         /// "Already subscribed? Restore purchase" - directly under the plan rows, so a
         /// returning user reaches it without reading a pitch aimed at somebody who has
         /// never paid. Assert it is hittable on arrival: above the fold is the whole
@@ -216,10 +214,6 @@ public enum AccessibilityID {
         /// only entry point now. A combined a11y element, so query it with `tapAny`,
         /// not `tapButton`.
         public static let remindersPill = "tank.pill.reminders"
-        /// The premium quick-stat pill - a crown circle, no count - which opens the
-        /// guided paywall. Shown to free users only, so a test that asserts it is
-        /// absent is asserting the entitlement gate, not a missing control.
-        public static let premiumPill = "tank.pill.premium"
         /// The SpriteKit creature scene (an `.isImage` a11y element). A test presses it to
         /// long-press the creature (hit-test relaxed under the `creatureLongPressAnywhere` flag).
         public static let creatureScene = "tank.creature-scene"

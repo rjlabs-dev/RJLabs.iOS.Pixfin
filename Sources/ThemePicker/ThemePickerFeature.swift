@@ -31,7 +31,30 @@ public struct ThemePickerFeature {
         /// launch reconcile / renewal updates). Reading the shared slice
         /// means a paywall purchase unlocks this picker in place, with no
         /// parent plumbing and no per-screen StoreKit read.
+        ///
+        /// Read for analytics, where `is_premium` means the standing tier, and
+        /// with the grace flag below for whether a biome is pickable.
         @Shared(.iapEntitlements) var entitlement: Entitlement
+        /// Whether this session was let past the hard paywall without paying -
+        /// an existing user seeing out the tank they had running. See
+        /// `PremiumGate`.
+        @Shared(.premiumGrace) var premiumGrace: Bool
+
+        /// Whether every biome is pickable. See `PremiumGate`: **anyone who can
+        /// see this screen has everything**, so today this is true for everybody
+        /// who reaches the step at all - opening the flow requires premium, and a
+        /// user inside their grace cannot open one.
+        ///
+        /// It reads the gate rather than the entitlement anyway, and that is the
+        /// point rather than ceremony: the entitlement alone would refuse a
+        /// grace user the moment `PremiumGate.allowsNewTank` ever admits one,
+        /// which is a plausible relaxation - grace is meant to unlock the lot, so
+        /// a flow it could start must not then lock four of its five cards. The
+        /// invariant holds here by construction instead of by nobody relaxing the
+        /// other rule.
+        var unlocksPremium: Bool {
+            PremiumGate.unlocksPremium(entitlement: entitlement, graceGranted: premiumGrace)
+        }
 
         public init(selectedTheme: SpeciesTheme? = nil) {
             self.selectedTheme = selectedTheme
@@ -45,6 +68,7 @@ public struct ThemePickerFeature {
         public func hash(into hasher: inout Hasher) {
             hasher.combine(selectedTheme)
             hasher.combine(entitlement)
+            hasher.combine(premiumGrace)
         }
     }
 
@@ -76,7 +100,7 @@ public struct ThemePickerFeature {
                 return .none
 
             case let .themeTapped(theme):
-                if theme.isPremium && !state.entitlement.isPremium {
+                if theme.isPremium && !state.unlocksPremium {
                     return .send(.delegate(.subscribePromptTapped(theme)))
                 }
                 state.selectedTheme = theme
@@ -102,7 +126,13 @@ public struct ThemePickerFeature {
                 ]
 
             case let .themeTapped(theme):
-                if theme.isPremium && !state.entitlement.isPremium {
+                // The branch mirrors the reducer's gate, so a tap can never
+                // select a theme and report itself locked. The `is_premium`
+                // property below is a different question and stays the standing
+                // tier: a grace user is not premium, and an event that quietly
+                // started meaning "was let in" would be unreadable against every
+                // row recorded before it.
+                if theme.isPremium && !state.unlocksPremium {
                     return [.track(.init(
                         id: .themePickerLocked,
                         properties: [.theme: .string(theme.analyticsName)]
@@ -223,7 +253,7 @@ struct ThemePickerScreenContent: View {
                 ThemeCell(
                     theme: theme,
                     isSelected: store.selectedTheme == theme,
-                    isLocked: theme.isPremium && !store.entitlement.isPremium,
+                    isLocked: theme.isPremium && !store.state.unlocksPremium,
                     onTap: { store.send(.themeTapped(theme)) }
                 )
             }

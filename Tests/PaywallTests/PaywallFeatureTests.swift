@@ -70,7 +70,7 @@ struct PaywallFeatureTests {
     @Test("planSelected switches the highlighted plan across recurring + lifetime")
     func planSelectedUpdatesState() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -85,7 +85,7 @@ struct PaywallFeatureTests {
         // Entry point on every step of the funnel, this one included: it sits
         // between the impression and the subscribe tap, which both carry it. The
         // presentation rides for the same reason.
-        let entryPoint = AnalyticsValue.string(PaywallEntryPoint.settingsSubscription.rawValue)
+        let entryPoint = AnalyticsValue.string(PaywallEntryPoint.launchGate.rawValue)
         let presentation = AnalyticsValue.string("standard")
         let recorded = await recorder.commands
         #expect(recorded == [
@@ -113,12 +113,14 @@ struct PaywallFeatureTests {
     /// onboarding's own placement fires in. A zero ordinal would read as a tank
     /// that exists.
     @Test("onLoad loads prices and attributes the impression to its entry point",
-          arguments: [PaywallEntryPoint.settingsSubscription, .onboardingCompleted, .tankCompleted])
+          arguments: PaywallEntryPoint.allCases)
     func onLoadLoadsPricesAndResolvesEntitlement(entryPoint: PaywallEntryPoint) async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: PaywallFeature.State(
             entryPoint: entryPoint,
-            presentation: entryPoint == .settingsSubscription ? .standard : .guided
+            // Every production site seats the guided flow; `.standard` survives
+            // as a shape and is exercised by the rest of this suite.
+            presentation: .guided
         )) {
             PaywallFeature()
         } withDependencies: {
@@ -141,7 +143,7 @@ struct PaywallFeatureTests {
                 .entryPoint:     .string(entryPoint.rawValue),
                 // The shape the sheet was seated with, not one the entry point implies:
                 // the impression has to split the way everything read against it does.
-                .presentation:   .string(entryPoint == .settingsSubscription ? "standard" : "guided"),
+                .presentation:   .string("guided"),
                 .hasBoughtMorph: .bool(false),
             ])),
         ])
@@ -161,7 +163,7 @@ struct PaywallFeatureTests {
     func repeatedOnLoadDoesNotDoubleCountOrRefetch() async {
         let recorder = RecordingAnalyticsProvider()
         let service = StubSubscriptionService(current: .notSubscribed)
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .themeLocked)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .newTankGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = service
@@ -183,7 +185,7 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .screen(.paywall),
             .track(.init(id: .paywallViewed, properties: [
-                .entryPoint:     .string("theme_locked"),
+                .entryPoint:     .string("new_tank_gate"),
                 .presentation:   .string("standard"),
                 .hasBoughtMorph: .bool(false),
             ])),
@@ -199,18 +201,18 @@ struct PaywallFeatureTests {
     /// log then showed the purchase arriving with no tank beside a view that had
     /// one - with person profiles off, nothing can put the two back together.
     ///
-    /// Deliberately only those two. `theme` and `species_id` are spent on the
-    /// *gate* (see `lockedGateRidesTheFunnel`), so the tank's own copies would
-    /// contradict them on the one event that has both; they are a join away on
-    /// `tank_created`. No growth stage either: `Paywall` links no feature
-    /// target, so it cannot reach `ProgressionBudgets`.
+    /// Deliberately only those two, and now the *only* axis the funnel has:
+    /// the gate refinements went with the freemium gates that carried them, so
+    /// `theme`, `species_id`, `card` and `variant_id` no longer appear on a
+    /// `paywall_*` event at all. Still no growth stage: `Paywall` links no
+    /// feature target, so it cannot reach `ProgressionBudgets`.
     @Test("the tank in hand rides the whole funnel")
     func tankRidesTheWholeFunnel() async {
         @Shared(.currentTank) var currentTank: Tank?
         $currentTank.withLock { $0 = Self.octopusTank }
 
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .galleryFreeCap)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -241,7 +243,7 @@ struct PaywallFeatureTests {
             .track(.init(id: .paywallViewed, properties: [
                 .tankId:         .string("00000000-0000-0000-0000-0000000000AB"),
                 .tankOrdinal:    .int(3),
-                .entryPoint:     .string("gallery_free_cap"),
+                .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
                 .hasBoughtMorph: .bool(false),
             ])),
@@ -249,21 +251,21 @@ struct PaywallFeatureTests {
                 .plan:         .string("monthly"),
                 .tankId:       .string("00000000-0000-0000-0000-0000000000AB"),
                 .tankOrdinal:  .int(3),
-                .entryPoint:   .string("gallery_free_cap"),
+                .entryPoint:   .string("launch_gate"),
                 .presentation: .string("standard"),
             ])),
             .track(.init(id: .paywallSubscribeTapped, properties: [
                 .plan:         .string("monthly"),
                 .tankId:       .string("00000000-0000-0000-0000-0000000000AB"),
                 .tankOrdinal:  .int(3),
-                .entryPoint:   .string("gallery_free_cap"),
+                .entryPoint:   .string("launch_gate"),
                 .presentation: .string("standard"),
             ])),
             .track(.init(id: .paywallPurchaseSucceeded, properties: [
                 .plan:           .string("monthly"),
                 .tankId:         .string("00000000-0000-0000-0000-0000000000AB"),
                 .tankOrdinal:    .int(3),
-                .entryPoint:     .string("gallery_free_cap"),
+                .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
                 .hasBoughtMorph: .bool(false),
                 .revenue:        .decimal(4.99),
@@ -277,35 +279,32 @@ struct PaywallFeatureTests {
     /// purchase - otherwise it has sales to count and no abandonments to set
     /// against them.
     ///
-    /// Both ways the sheet closes, and they have to agree. The ✕ reaches this
-    /// feature; a swipe-down does not, and is reported by the presenter through
-    /// `dismissedCommand(state:)`, so the assertion is that the builder the
-    /// presenter calls produces exactly what the button recorded.
-    @Test("a dismissal carries the tank, from the ✕ and from the swipe alike")
+    /// One route, and it is not this feature's. The ✕ is gone and a full-screen
+    /// cover has no swipe-down, so a dismissal can only reach analytics through a
+    /// presenter calling `dismissedCommand(state:)`. Both halves are asserted: the
+    /// builder carries the tank, and nothing inside the sheet reports one.
+    @Test("a dismissal carries the tank, from the presenter's builder")
     func dismissalCarriesTheTank() async {
         @Shared(.currentTank) var currentTank: Tank?
         $currentTank.withLock { $0 = Self.octopusTank }
 
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .galleryFreeCap)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.closeTapped)
-        await store.receive(\.delegate.dismissed)
-
         await store.finish()
         let dismissed = AnalyticsCommand.track(.init(id: .paywallDismissed, properties: [
             .tankId:       .string("00000000-0000-0000-0000-0000000000AB"),
             .tankOrdinal:  .int(3),
-            .entryPoint:   .string("gallery_free_cap"),
+            .entryPoint:   .string("launch_gate"),
             .presentation: .string("standard"),
         ]))
         let recorded = await recorder.commands
-        #expect(recorded == [dismissed])
+        #expect(recorded == [])
         #expect(PaywallFeature.dismissedCommand(state: store.state) == dismissed)
     }
 
@@ -324,7 +323,7 @@ struct PaywallFeatureTests {
     func presentationRidesTheWholeFunnel(presentation: PaywallFeature.Presentation) async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: PaywallFeature.State(
-            entryPoint: .settingsSubscription,
+            entryPoint: .launchGate,
             presentation: presentation
         )) {
             PaywallFeature()
@@ -361,10 +360,10 @@ struct PaywallFeatureTests {
                 "\(event.id.rawValue) should carry the shape it was shown in"
             )
         }
-        // And the swipe the sheet never sees, which presenters build from the same place.
+        // And the dismissal the sheet never sees, which presenters build from the same place.
         #expect(PaywallFeature.dismissedCommand(state: store.state) == .track(.init(
             id: .paywallDismissed,
-            properties: [.entryPoint: .string("settings_subscription"), .presentation: expected]
+            properties: [.entryPoint: .string("launch_gate"), .presentation: expected]
         )))
     }
 
@@ -382,57 +381,7 @@ struct PaywallFeatureTests {
     /// Taken as far as the dismissal, since that is the other outcome the sale
     /// is read against. No tank is seeded, so this also pins the refinements as
     /// carrying nothing of the tank's.
-    @Test("the morph upsell carries its variety and its sheet on the whole funnel",
-          arguments: [MorphOfferEntryPoint.creatureNaming, .tank, .encyclopedia])
-    func morphUpsellRidesTheFunnel(sheet: MorphOfferEntryPoint) async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(
-            entryPoint: .morphOffer,
-            upsellVariantID: "shubunkin",
-            upsellEntryPoint: sheet
-        )) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
 
-        await store.send(.onLoad) { $0.didLoad = true }
-        await store.receive(\.productsResponse.success) {
-            $0.productInfos = SubscriptionProductInfo.mocksByPlan
-            $0.priceLoadState = .loaded
-        }
-        await store.receive(\.entitlementResolved, .notSubscribed)
-        await store.send(.planSelected(.monthly)) { $0.selectedPlan = .monthly }
-        await store.send(.closeTapped)
-        await store.receive(\.delegate.dismissed)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [
-                .entryPoint:      .string("morph_offer"),
-                .variantId:       .string("shubunkin"),
-                .morphEntryPoint: .string(sheet.rawValue),
-                .presentation:    .string("standard"),
-                .hasBoughtMorph:  .bool(false),
-            ])),
-            .track(.init(id: .paywallPlanSelected, properties: [
-                .plan:            .string("monthly"),
-                .entryPoint:      .string("morph_offer"),
-                .variantId:       .string("shubunkin"),
-                .morphEntryPoint: .string(sheet.rawValue),
-                .presentation:    .string("standard"),
-            ])),
-            .track(.init(id: .paywallDismissed, properties: [
-                .entryPoint:      .string("morph_offer"),
-                .variantId:       .string("shubunkin"),
-                .morphEntryPoint: .string(sheet.rawValue),
-                .presentation:    .string("standard"),
-            ])),
-        ])
-    }
 
     /// What gated the user, on every step of the funnel rather than the
     /// impression alone - a gate on the view gives a count of views per biome
@@ -448,139 +397,14 @@ struct PaywallFeatureTests {
     /// sheet that sold it (both below), and the rest carry none of them - every
     /// other test in this suite leaves all of them nil and asserts an exact
     /// payload, which is what pins that half.
-    @Test("a gated entry point carries the gate on the whole funnel")
-    func lockedGateRidesTheFunnel() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(
-            entryPoint: .galleryLockedBiome,
-            lockedTheme: Self.octopus.theme,
-            lockedSpecies: Self.octopus
-        )) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
 
-        await store.send(.onLoad) { $0.didLoad = true }
-        await store.receive(\.productsResponse.success) {
-            $0.productInfos = SubscriptionProductInfo.mocksByPlan
-            $0.priceLoadState = .loaded
-        }
-        await store.receive(\.entitlementResolved, .notSubscribed)
-        await store.send(.planSelected(.lifetime)) { $0.selectedPlan = .lifetime }
 
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [
-                .entryPoint:     .string("gallery_locked_biome"),
-                .theme:          .string("tropical-reef"),
-                .speciesId:      .string("octopus"),
-                .presentation:   .string("standard"),
-                .hasBoughtMorph: .bool(false),
-            ])),
-            .track(.init(id: .paywallPlanSelected, properties: [
-                .plan:         .string("lifetime"),
-                .entryPoint:   .string("gallery_locked_biome"),
-                .theme:        .string("tropical-reef"),
-                .speciesId:    .string("octopus"),
-                .presentation: .string("standard"),
-            ])),
-        ])
-    }
-
-    /// The one gate that is neither a biome nor a creature, on the one entry
-    /// point that has it.
-    ///
-    /// `stats_unlock_tapped` names the same card milliseconds earlier, on a
-    /// different event nothing can stitch to this presentation - analytics runs
-    /// with person profiles off - so without the card here the paywall's Stats
-    /// traffic is one undifferentiated count and which of the four locked cards
-    /// actually sells the subscription cannot be asked at all.
-    ///
-    /// Driven the length of the funnel rather than to the impression, because
-    /// the impression alone gives a count of views per card and no rate - the
-    /// same reason the biome gate is asserted past its own. That covers all four
-    /// events the paywall attributes itself; the fifth, `paywall_dismissed`, is
-    /// emitted by the presenting parent on a swipe and is pinned with a card in
-    /// `StatsFeatureTests.paywallDismissalRestoresScreenAttribution`.
-    ///
-    /// Both sides read the token out of `PaywallStatsCard`, which is what the
-    /// tap event reads too, so the two ends of that join cannot drift in
-    /// spelling. `revenue` and `currency` ride the purchase here because
-    /// `onLoad` landed the prices first, which makes this also the one place the
-    /// gate is asserted beside them.
-    @Test("a locked Stats card rides the whole funnel")
-    func lockedStatsCardRidesTheFunnel() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(
-            entryPoint: .statsCard,
-            lockedStatsCard: .monthlyAverage
-        )) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = StubSubscriptionService(
-                current: .notSubscribed,
-                purchase: .success(Self.trialEntitlement)
-            )
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.onLoad) { $0.didLoad = true }
-        await store.receive(\.productsResponse.success) {
-            $0.productInfos = SubscriptionProductInfo.mocksByPlan
-            $0.priceLoadState = .loaded
-        }
-        await store.receive(\.entitlementResolved, .notSubscribed)
-        await store.send(.planSelected(.monthly)) { $0.selectedPlan = .monthly }
-        await store.send(.subscribeTapped) { $0.isLoading = true }
-        await store.receive(\.purchaseComplete.success) {
-            $0.isLoading = false
-            $0.entitlement = Self.trialEntitlement
-        }
-        await store.receive(\.delegate.subscribed, Self.trialEntitlement)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [
-                .entryPoint:     .string("stats_card"),
-                .card:           .string("monthly_average"),
-                .presentation:   .string("standard"),
-                .hasBoughtMorph: .bool(false),
-            ])),
-            .track(.init(id: .paywallPlanSelected, properties: [
-                .plan:         .string("monthly"),
-                .entryPoint:   .string("stats_card"),
-                .card:         .string("monthly_average"),
-                .presentation: .string("standard"),
-            ])),
-            .track(.init(id: .paywallSubscribeTapped, properties: [
-                .plan:         .string("monthly"),
-                .entryPoint:   .string("stats_card"),
-                .card:         .string("monthly_average"),
-                .presentation: .string("standard"),
-            ])),
-            .track(.init(id: .paywallPurchaseSucceeded, properties: [
-                .plan:           .string("monthly"),
-                .entryPoint:     .string("stats_card"),
-                .card:           .string("monthly_average"),
-                .presentation:   .string("standard"),
-                .hasBoughtMorph: .bool(false),
-                .revenue:        .decimal(4.99),
-                .currency:       .string("USD"),
-            ])),
-        ])
-    }
 
     @Test("onLoad keys each plan's StoreKit-localized price into state (non-USD currency threads through verbatim)")
     func onLoadThreadsLocalizedCurrency() async {
         let euroPrices = Self.euroProducts
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: euroPrices)
@@ -603,7 +427,7 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .screen(.paywall),
             .track(.init(id: .paywallViewed, properties: [
-                .entryPoint:     .string("settings_subscription"),
+                .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
                 .hasBoughtMorph: .bool(false),
             ])),
@@ -613,7 +437,7 @@ struct PaywallFeatureTests {
     @Test("onLoad with a products-load failure flags .failed (drives the retry control); entitlement still resolves")
     func onLoadProductsFailureFlagsFailed() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productsError: StubError.boom)
@@ -631,13 +455,13 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .screen(.paywall),
             .track(.init(id: .paywallViewed, properties: [
-                .entryPoint:     .string("settings_subscription"),
+                .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
                 .hasBoughtMorph: .bool(false),
             ])),
             .track(.init(
                 id: .paywallPricesLoadFailed,
-                properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
+                properties: [.entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -645,7 +469,7 @@ struct PaywallFeatureTests {
     @Test("an empty products result is treated as a soft failure (offers retry rather than stranding skeletons)")
     func emptyProductsResultFlagsFailed() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: [])
@@ -663,13 +487,13 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .screen(.paywall),
             .track(.init(id: .paywallViewed, properties: [
-                .entryPoint:     .string("settings_subscription"),
+                .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
                 .hasBoughtMorph: .bool(false),
             ])),
             .track(.init(
                 id: .paywallPricesLoadFailed,
-                properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
+                properties: [.entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -677,7 +501,7 @@ struct PaywallFeatureTests {
     @Test("benefitViewed tracks each row once, with its id and 1-based position")
     func benefitViewedTracksOncePerRow() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -702,7 +526,7 @@ struct PaywallFeatureTests {
             .track(.init(
                 id: .paywallBenefitViewed,
                 properties: [
-                    .entryPoint:   .string("settings_subscription"),
+                    .entryPoint:   .string("launch_gate"),
                     .benefit:      .string("species"),
                     .position:     .int(1),
                     .presentation: .string("standard"),
@@ -711,7 +535,7 @@ struct PaywallFeatureTests {
             .track(.init(
                 id: .paywallBenefitViewed,
                 properties: [
-                    .entryPoint:   .string("settings_subscription"),
+                    .entryPoint:   .string("launch_gate"),
                     .benefit:      .string("stats"),
                     .position:     .int(7),
                     .presentation: .string("standard"),
@@ -878,7 +702,7 @@ struct PaywallFeatureTests {
     @Test("the standard sheet never defers a row")
     func standardSheetNeverDefers() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .tankPill)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -907,7 +731,7 @@ struct PaywallFeatureTests {
     @Test("retryProductsTapped after a failure re-fetches and populates prices; tracks the retry")
     func retryReloadsPricesAfterFailure() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
         initial.priceLoadState = .failed
         let store = TestStore(initialState: initial) {
             PaywallFeature()
@@ -929,7 +753,7 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallPricesRetryTapped,
-                properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
+                properties: [.entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -938,7 +762,7 @@ struct PaywallFeatureTests {
     func retryIgnoredWhenNotFailed() async {
         let recorder = RecordingAnalyticsProvider()
         // Default state is .loading, not .failed — retry should do nothing.
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -957,7 +781,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped → success with premium entitlement: emits delegate(.subscribed)")
     func subscribeSuccessEmitsDelegate() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -982,7 +806,7 @@ struct PaywallFeatureTests {
                 id: .paywallSubscribeTapped,
                 properties: [
                     .plan:         .string("yearly"),
-                    .entryPoint:   .string("settings_subscription"),
+                    .entryPoint:   .string("launch_gate"),
                     .presentation: .string("standard"),
                 ]
             )),
@@ -990,7 +814,7 @@ struct PaywallFeatureTests {
                 id: .paywallPurchaseSucceeded,
                 properties: [
                     .plan:           .string("yearly"),
-                    .entryPoint:     .string("settings_subscription"),
+                    .entryPoint:     .string("launch_gate"),
                     .presentation:   .string("standard"),
                     .hasBoughtMorph: .bool(false),
                 ]
@@ -1001,7 +825,7 @@ struct PaywallFeatureTests {
     @Test("a purchase with loaded prices reports revenue in the buyer's own currency")
     func subscribeSuccessReportsRevenue() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
         // Eurozone prices, so the assertion would fail if anything hardcoded a
         // USD figure or parsed the localized "34,99 €" string back to a number.
         initial.productInfos = Dictionary(
@@ -1027,7 +851,7 @@ struct PaywallFeatureTests {
             properties: [
                 .plan:           .string("yearly"),
                 .hasBoughtMorph: .bool(false),
-                .entryPoint:     .string("settings_subscription"),
+                .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
                 .revenue:        .decimal(34.99),
                 .currency:       .string("EUR"),
@@ -1038,7 +862,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped → success with non-premium entitlement: no delegate fires")
     func subscribeSuccessNonPremiumDoesNotFireDelegate() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -1059,7 +883,7 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
@@ -1068,7 +892,7 @@ struct PaywallFeatureTests {
                 // derived entitlement is not premium - and the signal that matters
                 // there is the withheld `delegate(.subscribed)` asserted above, not a
                 // flag on the event that fired anyway.
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard"), .hasBoughtMorph: .bool(false)]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard"), .hasBoughtMorph: .bool(false)]
             )),
         ])
     }
@@ -1079,7 +903,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped → cancelled from monthly: plain cancellation message, no delegate")
     func subscribeCancelledShowsMessage() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
         initial.selectedPlan = .monthly
         let store = TestStore(initialState: initial) {
             PaywallFeature()
@@ -1103,11 +927,11 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("monthly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
+                properties: [.plan: .string("monthly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchaseCancelled,
-                properties: [.plan: .string("monthly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
+                properties: [.plan: .string("monthly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -1115,7 +939,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped → generic failure: shows purchase-failed message")
     func subscribeFailureShowsErrorMessage() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -1137,13 +961,13 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchaseFailed,
                 properties: [
                     .plan:         .string("yearly"),
-                    .entryPoint:   .string("settings_subscription"),
+                    .entryPoint:   .string("launch_gate"),
                     .presentation: .string("standard"),
                     // A throw from outside our own error type, which is the bucket the code
                     // exists to keep finite: anything at all can reach a purchase path, and
@@ -1161,7 +985,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped → a known failure carries its own error_code, not the unknown bucket")
     func subscribeKnownFailureCarriesItsCode() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -1179,13 +1003,13 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchaseFailed,
                 properties: [
                     .plan:         .string("yearly"),
-                    .entryPoint:   .string("settings_subscription"),
+                    .entryPoint:   .string("launch_gate"),
                     .presentation: .string("standard"),
                     .errorCode:    .string("product_not_found"),
                 ]
@@ -1196,7 +1020,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped → pending (Ask to Buy / deferred): dismisses the paywall, tracks pending NOT failed, no subscribed delegate")
     func subscribePendingDismissesPaywall() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -1222,11 +1046,11 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchasePending,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -1234,7 +1058,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped is a no-op while another request is in flight")
     func subscribeIgnoredWhileLoading() async {
         let recorder = RecordingAnalyticsProvider()
-        var state = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var state = PaywallFeature.State(entryPoint: .launchGate)
         state.isLoading = true
         let store = TestStore(initialState: state) {
             PaywallFeature()
@@ -1254,7 +1078,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped with lifetime selected: purchases lifetime, emits subscribed delegate")
     func subscribeLifetimeSucceeds() async {
         let recorder = RecordingAnalyticsProvider()
-        var state = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var state = PaywallFeature.State(entryPoint: .launchGate)
         state.selectedPlan = .lifetime
         let store = TestStore(initialState: state) {
             PaywallFeature()
@@ -1279,11 +1103,11 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("lifetime"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
+                properties: [.plan: .string("lifetime"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("lifetime"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard"), .hasBoughtMorph: .bool(false)]
+                properties: [.plan: .string("lifetime"), .entryPoint: .string("launch_gate"), .presentation: .string("standard"), .hasBoughtMorph: .bool(false)]
             )),
         ])
     }
@@ -1293,7 +1117,7 @@ struct PaywallFeatureTests {
     @Test("restoreTapped → premium entitlement: emits delegate(.subscribed)")
     func restoreWithActiveSubscription() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -1314,15 +1138,15 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
-            .track(.init(id: .paywallRestoreSucceeded, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
+            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("launch_gate"), .presentation: .string("standard")])),
+            .track(.init(id: .paywallRestoreSucceeded, properties: [.entryPoint: .string("launch_gate"), .presentation: .string("standard")])),
         ])
     }
 
     @Test("restoreTapped → non-premium: shows nothing-to-restore message")
     func restoreWithNothingShowsMessage() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -1342,15 +1166,15 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
-            .track(.init(id: .paywallRestoreEmpty, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
+            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("launch_gate"), .presentation: .string("standard")])),
+            .track(.init(id: .paywallRestoreEmpty, properties: [.entryPoint: .string("launch_gate"), .presentation: .string("standard")])),
         ])
     }
 
     @Test("restoreTapped → failure: shows restore-failed message")
     func restoreFailureShowsErrorMessage() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -1370,11 +1194,11 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
+            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("launch_gate"), .presentation: .string("standard")])),
             .track(.init(
                 id: .paywallRestoreFailed,
                 properties: [
-                    .entryPoint:   .string("settings_subscription"),
+                    .entryPoint:   .string("launch_gate"),
                     .presentation: .string("standard"),
                     .errorCode:    .string("unknown"),
                 ]
@@ -1385,7 +1209,7 @@ struct PaywallFeatureTests {
     @Test("restoreTapped → cancelled: says nothing and tracks cancelled, not failed")
     func restoreCancelledSaysNothing() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             // What a dismissed App Store sign-in sheet actually produces:
@@ -1410,9 +1234,9 @@ struct PaywallFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
+            .track(.init(id: .paywallRestoreTapped, properties: [.entryPoint: .string("launch_gate"), .presentation: .string("standard")])),
             // No `error_code`: on a cancel it could only repeat the event id.
-            .track(.init(id: .paywallRestoreCancelled, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
+            .track(.init(id: .paywallRestoreCancelled, properties: [.entryPoint: .string("launch_gate"), .presentation: .string("standard")])),
         ])
     }
 
@@ -1421,7 +1245,7 @@ struct PaywallFeatureTests {
     @Test("redeemCodeTapped asks for Apple's sheet and clears stale messages; tracks the funnel, with no step on the standard sheet")
     func redeemCodeTappedPresentsSheet() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
         initial.errorMessage = .purchaseCancelled
         initial.restoreMessage = .nothingToRestore
         let store = TestStore(initialState: initial) {
@@ -1442,7 +1266,7 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .paywallRedeemCodeTapped, properties: [
-                .entryPoint:   .string("settings_subscription"),
+                .entryPoint:   .string("launch_gate"),
                 .presentation: .string("standard"),
             ])),
         ])
@@ -1483,7 +1307,7 @@ struct PaywallFeatureTests {
     @Test("redeemCodeTapped while a restore is in flight is a no-op and is not tracked")
     func redeemCodeTappedDuringRestoreIsNoOp() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
         initial.isRestoring = true
         let store = TestStore(initialState: initial) {
             PaywallFeature()
@@ -1504,7 +1328,7 @@ struct PaywallFeatureTests {
     func redeemCodeDismissedPremiumClosesPaywall() async {
         let recorder = RecordingAnalyticsProvider()
         let service = SequencedEntitlementService(entitlements: [.lifetime])
-        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
         initial.isPresentingRedeemCode = true
         let store = TestStore(initialState: initial) {
             PaywallFeature()
@@ -1528,7 +1352,7 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .paywallRedeemCodeSucceeded, properties: [
-                .entryPoint:   .string("settings_subscription"),
+                .entryPoint:   .string("launch_gate"),
                 .presentation: .string("standard"),
             ])),
         ])
@@ -1541,7 +1365,7 @@ struct PaywallFeatureTests {
     func redeemCodeDismissedPremiumOnSecondRead() async {
         let recorder = RecordingAnalyticsProvider()
         let service = SequencedEntitlementService(entitlements: [.notSubscribed, Self.trialEntitlement])
-        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
         initial.isPresentingRedeemCode = true
         let store = TestStore(initialState: initial) {
             PaywallFeature()
@@ -1564,7 +1388,7 @@ struct PaywallFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .paywallRedeemCodeSucceeded, properties: [
-                .entryPoint:   .string("settings_subscription"),
+                .entryPoint:   .string("launch_gate"),
                 .presentation: .string("standard"),
             ])),
         ])
@@ -1574,7 +1398,7 @@ struct PaywallFeatureTests {
     func redeemCodeDismissedWithoutCodeKeepsPaywall() async {
         let recorder = RecordingAnalyticsProvider()
         let service = SequencedEntitlementService(entitlements: [.notSubscribed])
-        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
         initial.isPresentingRedeemCode = true
         let store = TestStore(initialState: initial) {
             PaywallFeature()
@@ -1600,7 +1424,7 @@ struct PaywallFeatureTests {
     @Test("redeemCodeDismissed with no sheet asked for is a no-op and reads nothing")
     func redeemCodeDismissedWithoutSheetIsNoOp() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -1614,34 +1438,12 @@ struct PaywallFeatureTests {
         #expect(recorded == [])
     }
 
-    // MARK: - Close
-
-    @Test("closeTapped emits delegate(.dismissed)")
-    func closeTappedEmitsDismissed() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.closeTapped)
-        await store.receive(\.delegate.dismissed)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .paywallDismissed, properties: [.entryPoint: .string("settings_subscription"), .presentation: .string("standard")])),
-        ])
-    }
-
     // MARK: - Legal screens
 
     @Test("termsTapped pushes the in-app Terms web view; tracks tap")
     func termsTappedPushesTermsDocument() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -1660,7 +1462,7 @@ struct PaywallFeatureTests {
     @Test("privacyTapped pushes the in-app Privacy web view; tracks tap")
     func privacyTappedPushesPrivacyDocument() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -1679,7 +1481,7 @@ struct PaywallFeatureTests {
     @Test("system back from a legal screen clears legalDocument via binding; does not track")
     func legalDocumentBindingClears() async {
         let recorder = RecordingAnalyticsProvider()
-        var state = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var state = PaywallFeature.State(entryPoint: .launchGate)
         state.legalDocument = .terms
         let store = TestStore(initialState: state) {
             PaywallFeature()
@@ -1702,7 +1504,7 @@ struct PaywallFeatureTests {
     @Test("subscribeTapped clears prior error and restore messages")
     func subscribeClearsPriorMessages() async {
         let recorder = RecordingAnalyticsProvider()
-        var state = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var state = PaywallFeature.State(entryPoint: .launchGate)
         // Any case will do — the point is that both are non-nil going in and
         // cleared on the new attempt, not which message was showing.
         state.errorMessage = .purchaseFailed
@@ -1732,11 +1534,11 @@ struct PaywallFeatureTests {
         #expect(recorded == [
             .track(.init(
                 id: .paywallSubscribeTapped,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard")]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("settings_subscription"), .presentation: .string("standard"), .hasBoughtMorph: .bool(false)]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard"), .hasBoughtMorph: .bool(false)]
             )),
         ])
     }
@@ -1750,7 +1552,7 @@ struct PaywallFeatureTests {
     // the real catalog's size.
     @Test("the premium feature list's species count comes from the catalog, not a literal")
     func speciesCountReadsTheCatalog() {
-        let initial = PaywallFeature.State(entryPoint: .settingsSubscription, speciesCount: 3)
+        let initial = PaywallFeature.State(entryPoint: .launchGate, speciesCount: 3)
         let store = TestStore(initialState: initial) {
             PaywallFeature()
         } withDependencies: {
@@ -1761,7 +1563,7 @@ struct PaywallFeatureTests {
 
     @Test("the shipped catalog's size is what the paywall would render")
     func speciesCountMatchesTheBundledCatalog() {
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -1775,7 +1577,7 @@ struct PaywallFeatureTests {
     // which is what a sixth theme would move.
     @Test("premium theme and encyclopedia counts track SpeciesTheme, not a literal")
     func themeCountsTrackTheEnum() {
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -1795,7 +1597,7 @@ struct PaywallFeatureTests {
 extension PaywallFeatureTests {
 
     private static func guided(trialAvailable: Bool = true) -> PaywallFeature.State {
-        var state = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
+        var state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
         state.productInfos = SubscriptionProductInfo.mocksByPlan
         if !trialAvailable {
             state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
@@ -1807,7 +1609,7 @@ extension PaywallFeatureTests {
     @Test("the standard presentation ignores the guided flow's actions")
     func standardIgnoresGuidedActions() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -1871,7 +1673,7 @@ extension PaywallFeatureTests {
     func productsFetchCollapsesTrialPage() async {
         let recorder = RecordingAnalyticsProvider()
         let usedTrial = SubscriptionProductInfo.mocks.map { $0.withTrialAvailable(false) }
-        var initial = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
+        var initial = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
         initial.step = .trial
         let store = TestStore(initialState: initial) {
             PaywallFeature()
@@ -1930,7 +1732,7 @@ extension PaywallFeatureTests {
 
 extension PaywallFeatureTests {
 
-    private static let entryPoint = AnalyticsValue.string(PaywallEntryPoint.settingsSubscription.rawValue)
+    private static let entryPoint = AnalyticsValue.string(PaywallEntryPoint.launchGate.rawValue)
     /// The presentation every sheet in this extension is seated with. Named for the value
     /// rather than for the role, because the guided tests above share `entryPoint` and do not
     /// share this.
@@ -1947,7 +1749,7 @@ extension PaywallFeatureTests {
     @Test("cancelling the yearly plan at Apple's sheet offers monthly once, instead of a dead end")
     func yearlyCancelOffersRecovery() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(purchase: .failure(SubscriptionError.cancelled))
@@ -1983,7 +1785,7 @@ extension PaywallFeatureTests {
     @Test("a StoreKit-side cancel is a failure: no recovery offer, no cancellation copy")
     func storeKitCancelIsNotAUserCancel() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(
@@ -2025,7 +1827,7 @@ extension PaywallFeatureTests {
     @Test("a second cancel from yearly gets the plain message, never a second pitch")
     func secondYearlyCancelDoesNotReoffer() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
         initial.showsRecovery = true
         initial.hasOfferedRecovery = true
         let store = TestStore(initialState: initial) {
@@ -2057,7 +1859,7 @@ extension PaywallFeatureTests {
     @Test("cancelling Lifetime is not answered with a monthly pitch")
     func lifetimeCancelShowsMessage() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
         initial.selectedPlan = .lifetime
         let store = TestStore(initialState: initial) {
             PaywallFeature()
@@ -2088,7 +1890,7 @@ extension PaywallFeatureTests {
     func recoveryAcceptedPurchasesMonthly() async {
         let recorder = RecordingAnalyticsProvider()
         let monthly = Entitlement(status: .subscribed(renewsOn: Date(timeIntervalSince1970: 1_800_000_000)))
-        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
         initial.showsRecovery = true
         initial.hasOfferedRecovery = true
         let store = TestStore(initialState: initial) {
@@ -2126,7 +1928,7 @@ extension PaywallFeatureTests {
     @Test("picking any plan by hand dismisses the offer - the user has moved on")
     func planSelectedClearsRecovery() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var initial = PaywallFeature.State(entryPoint: .launchGate)
         initial.showsRecovery = true
         initial.hasOfferedRecovery = true
         let store = TestStore(initialState: initial) {
@@ -2153,7 +1955,7 @@ extension PaywallFeatureTests {
     @Test("recoveryAccepted without an offer on screen is a no-op and tracks nothing")
     func recoveryAcceptedWithoutOfferIsNoop() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
@@ -2177,7 +1979,7 @@ extension PaywallFeatureTests {
     /// longer eligible. The copy has to follow that answer, and only that answer.
     @Test("showsTrial: optimistic until StoreKit answers, then exactly what it said")
     func showsTrialReadsEligibility() {
-        var state = PaywallFeature.State(entryPoint: .settingsSubscription)
+        var state = PaywallFeature.State(entryPoint: .launchGate)
         // Nothing fetched yet. The trial is the shipped offer, and the eligible majority
         // must not watch it blink in after the load.
         #expect(state.showsTrial)
@@ -2201,7 +2003,7 @@ extension PaywallFeatureTests {
     func usedTrialArrivesThroughProductsFetch() async {
         let recorder = RecordingAnalyticsProvider()
         let usedTrial = SubscriptionProductInfo.mocks.map { $0.withTrialAvailable(false) }
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: usedTrial)
@@ -2221,7 +2023,7 @@ extension PaywallFeatureTests {
         #expect(recorded == [
             .screen(.paywall),
             .track(.init(id: .paywallViewed, properties: [
-                .entryPoint:     .string("settings_subscription"),
+                .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
                 .hasBoughtMorph: .bool(false),
             ])),

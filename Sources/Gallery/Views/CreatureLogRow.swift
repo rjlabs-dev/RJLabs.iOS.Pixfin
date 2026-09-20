@@ -40,11 +40,10 @@ struct CreatureLogRow: View {
     let journey: Journey?
     let isLocked: Bool
     let onTap: () -> Void
-    let onLockedTap: () -> Void
     let onShare: () -> Void
 
     var body: some View {
-        Button(action: isLocked ? onLockedTap : onTap) {
+        Button(action: onTap) {
             HStack(spacing: 12) {
                 thumbnail
 

@@ -4,7 +4,6 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
-import Paywall
 import SharedUI
 import Testing
 
@@ -328,9 +327,9 @@ struct GalleryListFeatureTests {
         #expect(store.state.lockedRecordIDs.isEmpty)
     }
 
-    // MARK: - Regression: a free-biome cell must never jump to the paywall
+    // MARK: - Regression: a free-biome cell must always open a screen
 
-    @Test("speciesTapped → a collected Freshwater species past the cap opens its roster, not the paywall")
+    @Test("speciesTapped → a collected Freshwater species past the cap opens its roster")
     func speciesTappedCappedFreshwaterCellOpensRoster() async {
         let recorder = RecordingAnalyticsProvider()
         let goldfish = Self.species("goldfish")
@@ -351,9 +350,9 @@ struct GalleryListFeatureTests {
         #expect(store.state.lockedRecordIDs.contains(guppyRecord.id))
 
         await store.send(.speciesTapped(guppy))
-        // The roster, not the entry and not the paywall: the cap stays enforced
-        // (the row arrives veiled) and stays visible, while the cell behaves
-        // like every other collected cell in an unlocked biome.
+        // The roster, not the entry: the cap stays enforced (the row arrives
+        // veiled) and stays visible, while the cell behaves like every other
+        // collected cell in an unlocked biome.
         await store.receive(\.delegate.openSpeciesRoster, guppy)
 
         await store.finish()
@@ -371,8 +370,8 @@ struct GalleryListFeatureTests {
         ])
     }
 
-    @Test("no collected species in an unlocked biome routes a cell tap to the paywall")
-    func noCollectedCellInAnUnlockedBiomeRoutesToPaywall() {
+    @Test("no collected species in an unlocked biome fails to route a cell tap to a screen")
+    func noCollectedCellInAnUnlockedBiomeFailsToRoute() {
         var state = GalleryListFeature.State()
         state.catalog = Self.catalog
         state.$entitlement.withLock { $0 = .notSubscribed }
@@ -455,20 +454,19 @@ struct GalleryListFeatureTests {
         await store.receive(\.delegate.openSpeciesRoster, goldfish)
     }
 
-    @Test("speciesTapped → locked biome on the free tier: opens the paywall, not a species screen")
-    func speciesTappedLockedBiomeOpensPaywall() async {
+    /// A locked biome is only reachable in the seconds on a fresh install before
+    /// StoreKit has answered - `PremiumGate` unlocks every biome for anybody who
+    /// can see the grid at all. The tap therefore goes nowhere, which is the
+    /// honest answer to a cell whose lock resolves itself: it used to open the
+    /// paywall, and there is no longer a paywall inside the app to open. It still
+    /// reports itself, so the case stays measurable if it ever stops being rare.
+    @Test("speciesTapped → locked biome: goes nowhere, and still reports itself")
+    func speciesTappedLockedBiomeGoesNowhere() async {
         let recorder = RecordingAnalyticsProvider()
         let octopus = Self.species("octopus")
         let store = Self.makeStore(records: [], entitlement: .notSubscribed, recorder: recorder)
 
         await store.send(.speciesTapped(octopus))
-        // Case only: `requestPaywall` carries an entry point AND the gating
-        // species now, and a two-value case path yields a tuple, which is not
-        // `Equatable`. What it carries is pinned in
-        // `GalleryListNavigationStackFeatureTests`, which sends this delegate
-        // and asserts the paywall state built from it - and the species and its
-        // theme are asserted below on `gallery_locked_biome_tapped` besides.
-        await store.receive(\.delegate.requestPaywall)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -493,24 +491,6 @@ struct GalleryListFeatureTests {
 
         await store.send(.speciesTapped(octopus))
         await store.receive(\.delegate.openSpeciesPreview, octopus)
-    }
-
-    // MARK: - Cap banner
-
-    @Test("capBannerTapped emits the free-cap paywall entry point")
-    func capBannerTappedRequestsPaywall() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(records: Self.roster(count: 5), recorder: recorder)
-
-        await store.send(.capBannerTapped)
-        // Case only, per the note on the locked-biome test above. Which entry
-        // point the cap banner asks for is pinned in
-        // `GalleryListNavigationStackFeatureTests`.
-        await store.receive(\.delegate.requestPaywall)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .galleryCapBannerTapped))])
     }
 
     @Test("browseSpeciesTapped opens the encyclopedia and tracks it")

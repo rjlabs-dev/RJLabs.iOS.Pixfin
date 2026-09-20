@@ -62,8 +62,12 @@ struct MorphOfferFeatureSnapshotTests {
     /// point of the set - three of them were unreachable in a baseline until the
     /// button grew a branch for each.
     enum Variant: String, CaseIterable, Sendable {
-        /// The common case: a free user, price loaded, both morphs in the
-        /// selector, and the subscription line under the CTA.
+        /// The charged case: price loaded, both morphs in the selector. The
+        /// person seeing it is somebody inside their grace - under the hard
+        /// paywall nobody else is in the app without a subscription - and the
+        /// sheet sells them the morph and nothing else: the "premium makes every
+        /// morph free" line that used to sit under this CTA went with the rest of
+        /// the in-app paywall routes.
         case priced
         /// Waiting on StoreKit. With nobody subscribed this is every open of the
         /// sheet, not a rare one - the price is a round trip made after the
@@ -77,8 +81,10 @@ struct MorphOfferFeatureSnapshotTests {
         /// ("Use this look" / "Not now" rather than "Raise this one" / "Keep the
         /// standard look").
         case includedByCredit
-        /// A subscriber. Same free CTA, but a different caption under it, and no
-        /// upsell - telling somebody who already pays to subscribe is noise.
+        /// A subscriber: free, and captioned for the reason it is free rather
+        /// than for a spent credit. That caption is now the whole of what
+        /// separates this from `includedByCredit` - it used to be the absence of
+        /// the subscription upsell as well, which no longer renders for anyone.
         case includedByPremium
         /// The way back off a morph, which is the one rendering with no morph in
         /// it: the species' own name and a single line where a variety has an

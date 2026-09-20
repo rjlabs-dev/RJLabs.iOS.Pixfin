@@ -314,13 +314,11 @@ public enum AppLaunch {
         // archived record (so the celebration shows record-frozen stats). The completed screen
         // renders no creature count, so appending to the full roster here only matters for the
         // stats it freezes. Paired test-side with `screenshotPose`, which freezes the still-mounted
-        // creature centered and skips the bloom replay, and with `premiumEntitlement` - which this
-        // frame did not used to need. Two reasons, and the second is the load-bearing one: Deep Sea
-        // is a premium theme, and `presentsTankCompletedPaywall` fires the guided paywall for a
-        // free user at every third ordinal, which 15 is. Only a *detected* completion trips it and
-        // this tank is seeded already-complete, so the capture was never actually landing on a
-        // paywall - but a premium entitlement makes that true by construction rather than by
-        // timing.
+        // creature centered and skips the bloom replay, and with `premiumEntitlement`, which Deep
+        // Sea being a premium theme requires. It is now load-bearing for a second reason as well:
+        // the hard paywall covers the app for anybody the launch gate finds without a running
+        // tank, and a seeded *completed* tank is exactly that - so without the entitlement this
+        // frame would capture the paywall.
         //
         // `makeTank` takes the theme's default journey, and Deep Sea's is `deep-sea-descent` - so
         // the descent scene comes from passing `.deepSea` rather than from anything named here.
@@ -507,10 +505,10 @@ public enum AppLaunch {
         guard let raw = UITestLaunchValue.videoShot.stringValue,
               let shot = VideoShot(rawValue: raw) else { return }
 
-        // Premium for EVERY video shot. Without it the Gallery shows the free 3-creature cap
-        // overlay, the Encyclopedia locks its Reef + Deep Sea sections, and Stats renders
-        // LockedStatCard placeholders — the footage would advertise the paywall rather than the
-        // product.
+        // Premium for EVERY video shot. Without it the take would open on the hard paywall - the
+        // launch gate shuts on anybody who is not paying - and, behind it, the Gallery would show
+        // the free 3-creature cap, the Encyclopedia would lock its Reef + Deep Sea sections and
+        // Stats would render LockedStatCard placeholders.
         //
         // This write alone is NOT enough, and that is the trap: the launch reconcile
         // calls the subscription service, and the real one re-derives the simulator's empty
@@ -634,6 +632,11 @@ public enum AppLaunch {
         Shared(wrappedValue: "", .lastSeenChangelogVersion).withLock { $0 = "" }
         Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .notSubscribed }
         Shared(wrappedValue: false, .entitlementResolved).withLock { $0 = false }
+        // In-memory, so a device relaunch clears it on its own - but a UI test
+        // runs many launches inside one process, and the hard paywall's whole
+        // behaviour turns on this flag, so a leaked `true` would silently let a
+        // run past a gate it was written to meet.
+        Shared(wrappedValue: false, .premiumGrace).withLock { $0 = false }
         Shared<PendingMorph?>(wrappedValue: nil, .pendingMorph).withLock { $0 = nil }
         // Reminders aren't in `SharedKeys.swift` — the key is defined inline in
         // `WaterRemindersFeature` as `.fileStorage(URL.waterReminders)`. Keep this path in sync.

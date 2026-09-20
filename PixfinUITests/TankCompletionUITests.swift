@@ -6,10 +6,14 @@ import XCTest
 /// seeded one step short of its budget (a freshwater betta, tank #1 unless a test asks for another
 /// ordinal), and the DEBUG HealthKit mock delivers that last step about four seconds after launch,
 /// the way a real step delivery fills the bar. So nothing is tapped: each test launches, waits for
-/// the completion, and asserts what it put on screen. For free users the completion presents the
-/// guided modal at completions 1, 3, 6, 9...; dismissing it reveals the completed-tank celebration,
-/// whose "Start a new tank" CTA opens the next-tank flow and whose Share pill offers the matured
+/// the completion, and asserts what it put on screen: the completed-tank celebration, whose
+/// "Start a new tank" CTA opens the next-tank flow and whose Share pill offers the matured
 /// creature.
+///
+/// **Nothing is presented over the celebration, and that is the product rule** - a creature that
+/// matures while the user is watching keeps its moment, and the hard paywall arrives at their
+/// next launch or the moment they ask for another tank (`PremiumGate`). The 1/3/6/9 guided-offer
+/// cadence that used to cover this screen is gone with every other paywall entry point.
 ///
 /// There is deliberately no check on the screen before the step lands. The step is scheduled
 /// against the clock from launch, while `launch()` returns whenever the app settles, so how much of
@@ -51,55 +55,48 @@ final class TankCompletionUITests: PixfinUITestCase {
         XCTAssertTrue(share.isHittable, "Share pill is not reachable")
     }
 
-    func testFirstCompletionPresentsGuidedPaywall() {
-        assertCompletionPresentsGuidedPaywall(ordinal: 1, walkPages: true)
-        // Returning to the celebration is an appearance, not another completion.
-        openTab(AccessibilityID.Tab.gallery, label: "Gallery")
-        openTab(AccessibilityID.Tab.tank, label: "Tank")
-        XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
-                       "Returning to the celebration must not reopen a dismissed paywall")
-    }
 
-    func testThirdCompletionPresentsGuidedPaywall() {
-        assertCompletionPresentsGuidedPaywall(ordinal: 3)
-    }
-
-    func testSixthCompletionPresentsGuidedPaywall() {
-        assertCompletionPresentsGuidedPaywall(ordinal: 6)
-    }
-
-    func testNinthCompletionPresentsGuidedPaywall() {
-        assertCompletionPresentsGuidedPaywall(ordinal: 9)
-    }
-
-    func testInterveningCompletionsDoNotPresentPaywall() {
-        for ordinal in [2, 4, 5, 7, 8, 10] {
+    /// Nothing covers the celebration, on any ordinal. The four cases this replaces
+    /// asserted the guided modal at 1, 3, 6 and 9.
+    func testCompletionPresentsNoPaywall() {
+        for ordinal in [1, 3, 6, 9] {
             awaitCompletion(ordinal: ordinal)
-            XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
+            XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
                            "Completion \(ordinal) must not present a paywall")
         }
     }
 
-    func testPremiumCompletionsDoNotPresentPaywall() {
-        for ordinal in [1, 3, 6, 9] {
-            awaitCompletion(ordinal: ordinal, premium: true)
-            XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
-                           "A premium user must not receive a paywall after completion \(ordinal)")
-        }
+    /// Requirement 1.2 as the user meets it: the tank they were running finishes, they
+    /// tap "Start a new tank", and the gate is what they get instead of the theme step.
+    ///
+    /// A free user is only here at all because an unfinished tank granted them grace;
+    /// this is the tap that ends it.
+    func testStartNewTankOnTheFreeTierOpensTheGate() {
+        launch(onboardingSeen: true, premium: false,
+               seedNearCompleteTank: true, nearCompleteTankOrdinal: 1)
+        XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.completionTimeout),
+                      "The completion never landed, so grace was never the thing under test")
+        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
+                       "The celebration keeps its moment - the gate waits for the next tank")
+
+        tapButton(AccessibilityID.Tank.startNewTank)
+
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
+                      "Asking for another tank without a subscription must open the gate")
+        XCTAssertFalse(app.buttons[AccessibilityID.CreateTank.themeContinue].exists,
+                       "The new-tank flow must not be reachable past the gate")
     }
 
     // MARK: - Helpers
 
     /// Launches onto a tank one step short of completion. The seeded step delivery completes it.
-    private func launchNearCompleteTank(ordinal: Int, premium: Bool = false) {
+    private func launchNearCompleteTank(ordinal: Int, premium: Bool? = nil) {
         launch(onboardingSeen: true, premium: premium,
                seedNearCompleteTank: true, nearCompleteTankOrdinal: ordinal)
     }
 
-    /// Launches onto a near-complete tank and waits for the delivered step to complete it - for
-    /// the ordinals and tiers where no paywall covers the celebration.
-    private func awaitCompletion(ordinal: Int, premium: Bool = false,
+    /// Launches onto a near-complete tank and waits for the delivered step to complete it.
+    private func awaitCompletion(ordinal: Int, premium: Bool? = nil,
                                  file: StaticString = #filePath, line: UInt = #line) {
         launchNearCompleteTank(ordinal: ordinal, premium: premium)
         XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.completionTimeout),
@@ -107,28 +104,8 @@ final class TankCompletionUITests: PixfinUITestCase {
                       file: file, line: line)
     }
 
-    private func assertCompletionPresentsGuidedPaywall(ordinal: Int, walkPages: Bool = false,
-                                                      file: StaticString = #filePath, line: UInt = #line) {
-        launchNearCompleteTank(ordinal: ordinal)
-        let guided = element(AccessibilityID.Paywall.guided)
-        XCTAssertTrue(guided.waitForExistence(timeout: Self.completionTimeout),
-                      "Completion \(ordinal) must present the guided paywall", file: file, line: line)
-        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.guidedValueNext].waitForExistence(timeout: 5),
-                      "The modal must start on the value page", file: file, line: line)
-        if walkPages {
-            tapButton(AccessibilityID.Paywall.guidedValueNext, file: file, line: line)
-            tapButton(AccessibilityID.Paywall.guidedTrialNext, file: file, line: line)
-            XCTAssertTrue(app.buttons[AccessibilityID.Paywall.subscribe].waitForExistence(timeout: 5),
-                          "The guided modal must reach the plans page", file: file, line: line)
-        }
-        tapButton(AccessibilityID.Paywall.close, file: file, line: line)
-        XCTAssertTrue(guided.waitForNonExistence(timeout: 5), file: file, line: line)
-        XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: 5),
-                      "Dismissing the paywall must reveal the completed tank", file: file, line: line)
-    }
-
-    /// Complete the first tank, dismiss its guided modal, then exercise the payoff.
+    /// Complete the first tank, then exercise the payoff.
     private func completeTank(file: StaticString = #filePath, line: UInt = #line) {
-        assertCompletionPresentsGuidedPaywall(ordinal: 1, file: file, line: line)
+        awaitCompletion(ordinal: 1, file: file, line: line)
     }
 }

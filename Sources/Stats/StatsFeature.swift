@@ -3,7 +3,6 @@ import AppDependencies
 import ComposableArchitecture
 import Foundation
 import Models
-import Paywall
 import SharedUI
 import SwiftUI
 
@@ -32,10 +31,14 @@ public struct StatsFeature {
         var windowStart: Date
         var windowEnd: Date
         var reduceMotion: Bool
-        /// App-wide premium entitlement — written only by `SubscriptionService`;
-        /// Stats reads it to gate the premium cards (Monthly average, and the
-        /// locked cards to come).
+        /// App-wide premium entitlement — written only by `SubscriptionService`.
+        /// Read here for analytics (`is_premium` means the standing tier) and,
+        /// with the grace flag below, for whether the premium cards draw.
         @Shared(.iapEntitlements) var entitlement: Entitlement
+        /// Whether this session was let past the hard paywall without paying -
+        /// an existing user seeing out the tank they had running. See
+        /// `PremiumGate`.
+        @Shared(.premiumGrace) var premiumGrace: Bool
         /// Archived-tank roster — drives the premium "Tank records" card. In
         /// memory already (no fetch); the card derives its records on the fly.
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
@@ -61,20 +64,26 @@ public struct StatsFeature {
         /// subscribers.
         var stepsBests: MetricBests
         var isLoadingPersonalBests: Bool
-        /// The subscription paywall, presented from a locked card's Unlock CTA.
-        @Presents var paywall: PaywallFeature.State?
         /// Whether this presentation of the sheet has counted the connect prompt's impression.
         ///
-        /// Once per presentation rather than once per appearance, because of the locked cards.
-        /// Each Unlock opens the paywall over this screen and each close reveals the screen
-        /// again, so counting appearances made one visit worth as many impressions as paywalls
-        /// it closed - a device log recorded six for a single visit - and put that inflation on
-        /// the free users working through the locks rather than spreading it evenly. The tank's
-        /// prompt can count appearances because `tank_id` dedupes them; nothing on this screen
-        /// could.
+        /// Once per presentation rather than once per appearance. It was written
+        /// against the locked cards, each of whose Unlock opened a paywall over
+        /// this screen and revealed it again on close - one visit was worth six
+        /// impressions on a device log, all of them a free user's. Those cards
+        /// no longer lock and that paywall is gone, so the inflation is gone with
+        /// it; the rule stays because it is the correct one either way, and the
+        /// tank's prompt can only count appearances because `tank_id` dedupes
+        /// them, which nothing on this screen has.
         ///
         /// Never reset: the tank builds a fresh `State` for every presentation.
         var connectPromptReported: Bool
+
+        /// Whether the premium cards are live. See `PremiumGate` - not
+        /// `entitlement.isPremium`, which stays the *standing tier* and is what
+        /// every `is_premium` property on this screen reports.
+        var unlocksPremium: Bool {
+            PremiumGate.unlocksPremium(entitlement: entitlement, graceGranted: premiumGrace)
+        }
 
         public init() {
             // Seed with Date() — the reducer recomputes from
@@ -176,13 +185,6 @@ public struct StatsFeature {
         /// the analytics closure could not do: it runs before the reducer (see
         /// `State.connectPromptReported`).
         case connectPromptAppeared
-        /// Which premium card's Unlock CTA was tapped. It names the card on
-        /// `stats_unlock_tapped` AND becomes the paywall's `lockedStatsCard`, so
-        /// the tap and the presentation it opens report the same four tokens out
-        /// of one enum. `PaywallStatsCard` rather than a local type because
-        /// `Paywall` is a leaf that imports no feature target and so cannot be
-        /// handed this screen's own vocabulary.
-        case unlockTapped(PaywallStatsCard)
         case calendarPreviousMonthTapped
         case calendarNextMonthTapped
         /// The screen behind a sheet is showing again, so it announces itself.
@@ -195,7 +197,6 @@ public struct StatsFeature {
         case screenReappeared
         case reduceMotionChanged(Bool)
 
-        case paywall(PresentationAction<PaywallFeature.Action>)
         case delegate(Delegate)
     }
 
@@ -223,17 +224,17 @@ public struct StatsFeature {
         ))
     }
 
-    /// The connect prompt's impression, when this presentation of the sheet owes one: the prompt
-    /// drawn, no paywall covering it, and nothing counted yet. Returned as its own action for
-    /// the analytics to map, because the count remembers and the analytics closure, which runs
-    /// before the reducer, cannot write down that it counted.
+    /// The connect prompt's impression, when this presentation of the sheet owes
+    /// one: the prompt drawn and nothing counted yet. Returned as its own action
+    /// for the analytics to map, because the count remembers and the analytics
+    /// closure, which runs before the reducer, cannot write down that it counted.
     ///
-    /// Called from every place the prompt can come into view: the steps check and a failed
-    /// steps read, which put it up, and the reveal after a paywall closes, which is the first
-    /// time a prompt that went up behind that paywall is in front of anyone. Every later reveal
-    /// finds it counted, which is what keeps a visit through four locked cards to one.
+    /// Called from every place the prompt can come into view: the steps check and
+    /// a failed steps read, which put it up, and a reveal, which is the first time
+    /// a prompt that went up behind something is in front of anyone. Every later
+    /// reveal finds it counted.
     private static func connectPromptImpression(_ state: inout State) -> Effect<Action> {
-        guard state.stepsAccess == .denied, state.paywall == nil, !state.connectPromptReported else {
+        guard state.stepsAccess == .denied, !state.connectPromptReported else {
             return .none
         }
         state.connectPromptReported = true
@@ -271,9 +272,11 @@ public struct StatsFeature {
                         await send(.stepsAuthChecked(healthKitService.stepsReadAccess()))
                     },
                 ]
-                // The premium cards - only the subscriber path fetches them; free
-                // users see locked placeholders, so there's nothing to fetch.
-                if state.entitlement.isPremium {
+                // The premium cards - fetched only when they will be drawn. In
+                // practice that is everyone who can see this screen at all
+                // (`PremiumGate`); the placeholder branch is the seconds-long
+                // window on a fresh install before StoreKit has answered.
+                if state.unlocksPremium {
                     state.isLoadingMonthlySteps = true
                     effects.append(loadMonthlyStepsEffect())
 
@@ -405,7 +408,7 @@ public struct StatsFeature {
                 // Free users share the weekly-only card; subscribers also get
                 // the all-time records section. Fire-and-forget — no follow-up
                 // action; analytics is tracked in the `.analytics` modifier.
-                let records = state.entitlement.isPremium
+                let records = state.unlocksPremium
                     ? Self.shareRecords(stepsBests: state.stepsBests, galleryRecords: state.galleryRecords)
                     : []
                 return .run { [steps = state.dailySteps, start = state.windowStart, end = state.windowEnd, records, sharingService] _ in
@@ -426,18 +429,6 @@ public struct StatsFeature {
                 // Reported, not acted on - `connectPromptImpression` has already marked the count.
                 return .none
 
-            case let .unlockTapped(card):
-                // The card rides the presentation, not just the tap: it is the gate,
-                // exactly as a locked biome is on the theme-picker route, so every
-                // `paywall_*` event from here can be split by which card sent the
-                // user. Without it the impression is a count of paywall views from
-                // "the Stats screen" and which of the four locked cards converts is
-                // unanswerable - `stats_unlock_tapped` names the card a moment
-                // earlier on a different event, and nothing can stitch the two
-                // together, because analytics runs with person profiles off.
-                state.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: card)
-                return .none
-
             case .calendarPreviousMonthTapped:
                 let previous = Calendar.current.date(byAdding: .month, value: -1, to: state.calendarMonthStart) ?? state.calendarMonthStart
                 state.calendarMonthStart = previous
@@ -456,53 +447,17 @@ public struct StatsFeature {
                 state.reduceMotion = value
                 return .none
 
-            case .paywall(.presented(.delegate(.subscribed))):
-                // The new entitlement is already written to
-                // @Shared(.iapEntitlements) by SubscriptionService, so
-                // `entitlement.isPremium` is now true — dismiss the paywall and
-                // fetch the monthly data the user just unlocked.
-                state.paywall = nil
-                state.isLoadingMonthlySteps = true
-                let monthStart = Self.startOfMonth(now)
-                state.calendarMonthStart = monthStart
-                state.calendarToday = DayKey(Calendar.current.startOfDay(for: now), calendar: .current)
-                state.isLoadingCalendar = true
-                state.isLoadingPersonalBests = true
-                return .merge(
-                    loadMonthlyStepsEffect(),
-                    loadPersonalBestStepsEffect(),
-                    calendarEffect(monthStart: monthStart),
-                    .send(.screenReappeared)
-                )
-
-            case .paywall(.presented(.delegate(.dismissed))):
-                state.paywall = nil
-                return .send(.screenReappeared)
-
-            // The interactive swipe: `ifLet` has already nil'd the presentation, so there is
-            // nothing to clear - only the announcement is owed.
-            case .paywall(.dismiss):
-                return .send(.screenReappeared)
-
-            // A reveal can be the first time the connect prompt is in front of anyone - one that
-            // went up while the paywall covered the screen - so it may owe this presentation's
-            // impression. Every reveal after that finds it counted.
+            // A reveal can be the first time the connect prompt is in front of
+            // anyone - one that went up while a sheet covered the screen - so it
+            // may owe this presentation's impression. Every reveal after that
+            // finds it counted.
             case .screenReappeared:
                 return Self.connectPromptImpression(&state)
-
-            case .paywall:
-                return .none
 
             case .delegate:
                 return .none
             }
         }
-        .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
-        // `.analytics` last, so its map runs before every reducer under it - including the
-        // presentation reducer above. On `.paywall(.dismiss)` that is what leaves the sheet
-        // still in state for the dismissal event to read its entry point from; with the two
-        // the other way round the swipe would report nothing. The other three presenters
-        // compose in this order already.
         .analytics { state, action in
             switch action {
             case .onLoad:
@@ -536,19 +491,6 @@ public struct StatsFeature {
             // `settings_*` events from the App Review session on 2026-08-30 arrived carrying
             // `screen: paywall`, minutes after the paywall had gone.
             //
-            // The cases below mirror, exactly, the ones the reducer nils the presentation on,
-            // plus `.dismiss` for the interactive swipe that `ifLet` handles on its behalf.
-            // Keep the two lists in step: a route that closes a sheet without appearing here
-            // silently resumes the bug, which is why each is covered by a test case.
-                // The gesture path. `.closeTapped` covers the ✕; a swipe-down never reaches
-                // the paywall at all, so without this every swipe was an impression with no
-                // dismissal. Read from pre-base state, where the sheet is still present, and
-                // emitted on this action rather than on the follow-up so it lands while
-                // `$screen_name` still reads `paywall`.
-            case .paywall(.dismiss):
-                guard let paywall = state.paywall else { return [] }
-                return [PaywallFeature.dismissedCommand(state: paywall)]
-
             // The track without the screen on the reveal path, and with it on load: the view
             // event has to fire wherever the screen does, or the two stop counting the same
             // thing. Every other screen with a view event already pairs this way. The connect
@@ -557,11 +499,6 @@ public struct StatsFeature {
             case .screenReappeared:
                 return [.screen(.stats), Self.viewedCommand(state: state)]
 
-            case let .unlockTapped(card):
-                return [.track(.init(
-                    id: .statsUnlockTapped,
-                    properties: [.card: .string(card.rawValue)]
-                ))]
             default:
                 return []
             }
@@ -885,9 +822,6 @@ struct StatsContent: View {
                 }
             }
         }
-        .sheet(item: $store.scope(\.paywall, action: \.paywall)) { childStore in
-            PaywallView(store: childStore)
-        }
     }
 }
 
@@ -984,7 +918,7 @@ struct StatsScreenContent: View {
 
     @ViewBuilder
     private var monthlyCard: some View {
-        if store.entitlement.isPremium {
+        if store.unlocksPremium {
             VStack(alignment: .leading, spacing: 16) {
                 monthRangeHeader
                 // Same denied-fallback as the weekly steps half — without it the
@@ -1007,10 +941,8 @@ struct StatsScreenContent: View {
             }
             .statCardSurface()
         } else {
-            LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.monthlyUnlock) {
-                store.send(.unlockTapped(.monthlyAverage))
-            }
-            .statCardSurface()
+            LockedStatCard()
+                .statCardSurface()
         }
     }
 
@@ -1025,7 +957,7 @@ struct StatsScreenContent: View {
 
     @ViewBuilder
     private var calendarCard: some View {
-        if store.entitlement.isPremium {
+        if store.unlocksPremium {
             ActivityCalendarView(
                 monthStart: store.calendarMonthStart,
                 today: store.calendarToday,
@@ -1049,10 +981,8 @@ struct StatsScreenContent: View {
             }
             .statCardSurface()
         } else {
-            LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.calendarUnlock) {
-                store.send(.unlockTapped(.activityCalendar))
-            }
-            .statCardSurface()
+            LockedStatCard()
+                .statCardSurface()
         }
     }
 
@@ -1068,7 +998,7 @@ struct StatsScreenContent: View {
 
     @ViewBuilder
     private var personalBestsCard: some View {
-        if store.entitlement.isPremium {
+        if store.unlocksPremium {
             PersonalBestsView(
                 steps: store.stepsBests,
                 stepsGoal: StatsFeature.stepsStreakThreshold,
@@ -1086,10 +1016,8 @@ struct StatsScreenContent: View {
             }
             .statCardSurface()
         } else {
-            LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.personalBestsUnlock) {
-                store.send(.unlockTapped(.personalBests))
-            }
-            .statCardSurface()
+            LockedStatCard()
+                .statCardSurface()
         }
     }
 
@@ -1105,14 +1033,12 @@ struct StatsScreenContent: View {
 
     @ViewBuilder
     private var tankRecordsCard: some View {
-        if store.entitlement.isPremium {
+        if store.unlocksPremium {
             TankRecordsView(records: StatsFeature.tankRecords(from: store.galleryRecords))
                 .statCardSurface()
         } else {
-            LockedStatCard(unlockAccessibilityID: AccessibilityID.Stats.tankRecordsUnlock) {
-                store.send(.unlockTapped(.tankRecords))
-            }
-            .statCardSurface()
+            LockedStatCard()
+                .statCardSurface()
         }
     }
 
@@ -1353,12 +1279,15 @@ struct ConnectAppleHealthPrompt: View {
 // MARK: - Locked premium card
 
 /// A premium-only stats card shown to non-subscribers: dimmed decorative bars
-/// behind a "Premium graphs" lock and an Unlock CTA that opens the paywall.
+/// behind a "Premium graphs" lock.
+///
+/// It carried an Unlock CTA into the paywall while Pixfin was freemium. Under
+/// the hard paywall there is nothing for it to open - anyone who can see this
+/// screen already has these cards (`PremiumGate`) - so what is left is a mute
+/// placeholder, and the only thing that still draws it is the few seconds on a
+/// fresh install before StoreKit has answered for the account.
 /// Generic over which card it gates — reused as more premium cards land.
 struct LockedStatCard: View {
-
-    let unlockAccessibilityID: String
-    let onUnlock: () -> Void
 
     var body: some View {
         ZStack {
@@ -1394,19 +1323,6 @@ struct LockedStatCard: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(action: onUnlock) {
-                Label {
-                    Text("Stats.Premium.CTA", bundle: .module)
-                } icon: {
-                    Image(systemName: "chart.bar.fill")
-                }
-                .font(.body.weight(.semibold))
-                .padding(.horizontal, 12)
-            }
-            .glassProminentButtonStyle()
-            .controlSize(.regular)
-            .padding(.top, 4)
-            .accessibilityIdentifier(unlockAccessibilityID)
         }
         .padding(.vertical, 8)
     }

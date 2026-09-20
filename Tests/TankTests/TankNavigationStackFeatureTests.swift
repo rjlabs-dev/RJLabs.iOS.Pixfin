@@ -64,7 +64,11 @@ struct TankNavigationStackFeatureTests {
 
     @Test("tank .openNewTankFlow → appends theme step preselected to the first non-premium theme")
     func openNewTankFlowAppendsPreselectedThemePicker() async {
-        let store = Self.makeStore()
+        let initial = TankNavigationStackFeature.State()
+        // Starting a tank is a premium act under the hard paywall, so every
+        // flow case in this suite is a subscriber's.
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        let store = Self.makeStore(initial)
 
         await store.send(.tank(.delegate(.openNewTankFlow))) {
             $0.path.append(.themePicker(ThemePickerFeature.State(selectedTheme: .freshwater)))
@@ -97,8 +101,12 @@ struct TankNavigationStackFeatureTests {
         await store.finish()
     }
 
-    @Test("themePicker .subscribePromptTapped → presents the paywall on Tank, leaves the path intact")
-    func themeSubscribePromptPresentsPaywall() async {
+    /// A locked theme cannot be tapped by anyone who reaches this step: opening
+    /// the flow at all requires premium, and premium unlocks every biome. The
+    /// delegate is kept whole on the picker, so this pins that the stack does
+    /// nothing with it rather than reaching for a paywall that no longer exists.
+    @Test("themePicker .subscribePromptTapped → does nothing, and leaves the path intact")
+    func themeSubscribePromptDoesNothing() async {
         var initial = TankNavigationStackFeature.State()
         initial.path.append(.themePicker(ThemePickerFeature.State(selectedTheme: .freshwater)))
         let store = Self.makeStore(initial)
@@ -107,15 +115,8 @@ struct TankNavigationStackFeatureTests {
         await store.send(.path(.element(
             id: id,
             action: .themePicker(.delegate(.subscribePromptTapped(.tropicalReef)))
-        ))) {
-            // The tapped theme rides the presentation, so the paywall's whole
-            // funnel can be split by which paid biome gated the user.
-            $0.tank.paywall = PaywallFeature.State(
-                entryPoint: .themeLocked,
-                lockedTheme: .tropicalReef
-            )
-        }
-        // Path untouched — the theme picker stays put under the sheet.
+        )))
+        #expect(store.state.tank.paywall == nil)
         #expect(store.state.path.count == 1)
 
         await store.finish()
@@ -275,8 +276,9 @@ struct TankNavigationStackFeatureTests {
         await store.finish()
     }
 
-    @Test("journeyPicker .subscribePromptTapped → presents the paywall on Tank")
-    func journeySubscribePromptPresentsPaywall() async {
+    /// Same as the locked theme above, and for the same reason.
+    @Test("journeyPicker .subscribePromptTapped → does nothing")
+    func journeySubscribePromptDoesNothing() async {
         var initial = TankNavigationStackFeature.State()
         initial.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .tropicalReef)))
         let store = Self.makeStore(initial)
@@ -285,14 +287,8 @@ struct TankNavigationStackFeatureTests {
         await store.send(.path(.element(
             id: id,
             action: .journeyPicker(.delegate(.subscribePromptTapped(journey: Self.tropicalReefSwim)))
-        ))) {
-            // The journey's own theme, so a locked journey is comparable with a
-            // locked theme on the same column.
-            $0.tank.paywall = PaywallFeature.State(
-                entryPoint: .journeyLocked,
-                lockedTheme: .tropicalReef
-            )
-        }
+        )))
+        #expect(store.state.tank.paywall == nil)
 
         await store.finish()
     }
@@ -334,7 +330,7 @@ struct TankNavigationStackFeatureTests {
         var initial = TankNavigationStackFeature.State()
         initial.path.append(.themePicker(ThemePickerFeature.State(selectedTheme: .freshwater)))
         initial.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .freshwater)))
-        initial.tank.paywall = PaywallFeature.State(entryPoint: .themeLocked)
+        initial.tank.paywall = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
         // In production the service publishes the fresh entitlement to
         // @Shared(.iapEntitlements) before the paywall emits `.subscribed`;
         // mirror that ordering here.
@@ -355,88 +351,137 @@ struct TankNavigationStackFeatureTests {
         await store.finish()
     }
 
-    // MARK: - Onboarding offer
+    // MARK: - The hard gate
 
-    /// A fresh install's entitlement slice reads `.notSubscribed` for a subscriber too, until the
-    /// launch reconcile has answered - which is what showed a reinstalled subscriber the guided
-    /// paywall straight after the tour. So the offer is only made on a confirmed answer, skipped
-    /// on a premium one whether confirmed or not, and held otherwise.
-    @Test("the onboarding offer is made, skipped or held by what StoreKit has said",
+    /// A fresh install's entitlement slice reads `.notSubscribed` for a subscriber too, until
+    /// the launch reconcile has answered - which is what showed a reinstalled subscriber the
+    /// paywall straight after the tour. So the gate only shuts on a confirmed free answer, is
+    /// open on a premium one whether confirmed or not, and is held otherwise.
+    @Test("the gate shuts, opens or holds by what StoreKit has said",
           arguments: [Entitlement.notSubscribed, .lifetime], [true, false])
-    func onboardingOfferFollowsTheAnswer(entitlement: Entitlement, resolved: Bool) {
-        var state = Self.onboardedState(entitlement: entitlement, resolved: resolved)
+    func hardGateFollowsTheAnswer(entitlement: Entitlement, resolved: Bool) {
+        var state = Self.gateState(entitlement: entitlement, resolved: resolved)
 
-        state.offerOnboardingPaywall()
+        state.evaluateHardGate(.onboardingCompleted)
 
-        let made = !entitlement.isPremium && resolved
+        let shut = !entitlement.isPremium && resolved
         let held = !entitlement.isPremium && !resolved
         #expect(
-            state.tank.paywall == (made ? Self.onboardingPaywall : nil),
-            "made only on a confirmed free answer (\(entitlement.status), resolved: \(resolved))"
+            state.tank.paywall == (shut ? Self.onboardingPaywall : nil),
+            "shut only on a confirmed free answer (\(entitlement.status), resolved: \(resolved))"
         )
         #expect(
-            state.onboardingPaywallPending == held,
+            state.pendingHardGate == (held ? .onboardingCompleted : nil),
             "held only while a non-premium answer is unconfirmed (\(entitlement.status), resolved: \(resolved))"
         )
     }
 
-    /// The held offer's other half: once StoreKit confirms the user doesn't pay, and they are still
-    /// on the empty Tank tab the tour left them on, the offer is made.
-    @Test("a held onboarding offer is made once StoreKit answers free")
-    func heldOnboardingOfferIsMadeOnAFreeAnswer() {
-        var state = Self.onboardedState(entitlement: .notSubscribed, resolved: false)
-        state.offerOnboardingPaywall()
+    /// The held gate's other half: once StoreKit confirms the user doesn't pay, the door shuts -
+    /// and the reason it was reached for rides through, so the paywall still reports the moment
+    /// that shut it rather than a generic one.
+    @Test("a held gate shuts once StoreKit answers free, carrying the reason it was reached for")
+    func heldGateShutsOnAFreeAnswer() {
+        var state = Self.gateState(entitlement: .notSubscribed, resolved: false)
+        state.evaluateHardGate(.onboardingCompleted)
 
         // The reconcile publishes what StoreKit said and marks it resolved before it reports.
         state.$entitlementResolved.withLock { $0 = true }
-        state.settleOnboardingPaywall(tankTabIsVisible: true)
+        state.settleHardGate()
 
         #expect(state.tank.paywall == Self.onboardingPaywall)
-        #expect(!state.onboardingPaywallPending)
+        #expect(state.pendingHardGate == nil)
     }
 
-    /// A held offer belongs to the empty Tank tab the tour handed over to, so an answer that the
-    /// user already pays drops it, and so does anything that has moved them on from that screen:
-    /// made then, it would land on top of something they chose to do.
-    @Test("a held onboarding offer is dropped once the answer is premium or the user has moved on",
-          arguments: OnboardingOfferDrop.allCases)
-    func heldOnboardingOfferIsDropped(reason: OnboardingOfferDrop) {
-        var state = Self.onboardedState(entitlement: .notSubscribed, resolved: false)
-        state.offerOnboardingPaywall()
+    /// The first reason to reach the gate is the one it keeps.
+    ///
+    /// A fresh install whose StoreKit answer is slow reaches it twice - once as the tour
+    /// hands over, once from the launch cascade a moment later - and without this the
+    /// second relabels the first. `onboarding_completed` is the entry point with real
+    /// history behind it, so it is the one that has to survive.
+    @Test("a second evaluation while the gate is held keeps the first reason")
+    func heldGateKeepsTheFirstReason() {
+        var state = Self.gateState(entitlement: .notSubscribed, resolved: false)
 
-        var tankTabIsVisible = true
-        switch reason {
-        case .answeredPremium:
-            state.tank.$entitlement.withLock { $0 = .lifetime }
-        case .leftTheTab:
-            tankTabIsVisible = false
-        case .openedTheNewTankFlow:
-            state.openNewTankFlow()
-        case .startedATank:
-            state.tank.$currentTank.withLock { $0 = Self.activeTank() }
-        case .openedThePaywallFromTheCrown:
-            state.tank.presentPaywall(entryPoint: .emptyTankPill)
-        }
+        state.evaluateHardGate(.onboardingCompleted)
+        state.evaluateHardGate(.launchGate)
+        #expect(state.pendingHardGate == .onboardingCompleted)
+
         state.$entitlementResolved.withLock { $0 = true }
-        state.settleOnboardingPaywall(tankTabIsVisible: tankTabIsVisible)
+        state.settleHardGate()
 
-        #expect(!state.onboardingPaywallPending, "settled either way, so nothing later can make it (\(reason))")
+        #expect(state.tank.paywall == Self.onboardingPaywall,
+                "the tour's handover is what shut the door, whatever asked again while it was held")
+    }
+
+    /// **The grace rule.** An unfinished tank is the one thing that opens the door without
+    /// paying: the run you are on is the run you finish, and a hard paywall that repossessed a
+    /// creature somebody was four days into raising is the punishment §5 principle 1 forbids.
+    /// A *completed* tank grants nothing - it has been archived, and the run is over.
+    @Test("an unfinished tank opens the door and grants grace; a finished one does not",
+          arguments: [true, false])
+    func runningTankGrantsGrace(completed: Bool) {
+        var state = Self.gateState(entitlement: .notSubscribed, resolved: true)
+        state.tank.$currentTank.withLock {
+            $0 = Self.activeTank(completedAt: completed ? Self.completionDate : nil)
+        }
+
+        state.evaluateHardGate(.launchGate)
+
         #expect(
-            state.tank.paywall == (reason == .openedThePaywallFromTheCrown
-                ? PaywallFeature.State(entryPoint: .emptyTankPill)
-                : nil),
-            "no guided offer, and a sheet the user opened is left as it is (\(reason))"
+            state.premiumGrace == !completed,
+            "grace follows the unfinished tank (completed: \(completed))"
+        )
+        #expect(
+            state.tank.paywall == (completed ? Self.launchPaywall : nil),
+            "and so does the paywall (completed: \(completed))"
         )
     }
 
-    /// Every launch reports the reconcile, and only one that ended a tour before StoreKit answered
-    /// has an offer held - so on any other launch, a free user sitting on the empty state included,
-    /// the answer arriving must present nothing.
-    @Test("settling with no onboarding offer held presents nothing")
-    func settlingWithNoOfferHeldPresentsNothing() {
-        var state = Self.onboardedState(entitlement: .notSubscribed, resolved: true)
+    /// Requirement 1.2, and the reason grace is not permission to begin again:
+    /// "Start a new tank" on a finished tank is where the door closes. Both CTAs
+    /// that open the flow funnel through `openNewTankFlow`, so gating it there
+    /// covers the cross-tab hop too.
+    @Test("asking for a new tank without a subscription shuts the gate instead of opening the flow")
+    func startingANewTankShutsTheGate() async {
+        let initial = Self.gateState(entitlement: .notSubscribed, resolved: true)
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
+        // The grace they had been running under until this tap.
+        initial.$premiumGrace = Shared(value: true)
+        let store = Self.makeStore(initial)
 
-        state.settleOnboardingPaywall(tankTabIsVisible: true)
+        await store.send(.tank(.delegate(.openNewTankFlow)))
+
+        #expect(store.state.path.isEmpty, "no flow: the gate takes the tap instead")
+        #expect(store.state.tank.paywall == Self.newTankPaywall)
+        #expect(!store.state.premiumGrace, "and the grace they were running under ends here")
+
+        await store.finish()
+    }
+
+    /// The same tap for a subscriber opens the flow, which is what makes the
+    /// guard above a gate rather than a block.
+    @Test("a subscriber asking for a new tank gets the flow")
+    func subscriberStartingANewTankGetsTheFlow() async {
+        let initial = Self.gateState(entitlement: .lifetime, resolved: true)
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
+        let store = Self.makeStore(initial)
+
+        await store.send(.tank(.delegate(.openNewTankFlow)))
+
+        #expect(store.state.path.count == 1)
+        #expect(store.state.tank.paywall == nil)
+
+        await store.finish()
+    }
+
+    /// Every launch reports the reconcile, and only one that reached the gate before StoreKit
+    /// answered has anything held - so on any other launch the answer arriving must change
+    /// nothing.
+    @Test("settling with no gate held presents nothing")
+    func settlingWithNoGateHeldPresentsNothing() {
+        var state = Self.gateState(entitlement: .notSubscribed, resolved: true)
+
+        state.settleHardGate()
 
         #expect(state.tank.paywall == nil)
     }
@@ -447,10 +492,18 @@ struct TankNavigationStackFeatureTests {
         PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
     }
 
-    /// The empty Tank tab a tour hands over to, with the three slices the offer reads value-backed
+    private static var launchPaywall: PaywallFeature.State {
+        PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
+    }
+
+    private static var newTankPaywall: PaywallFeature.State {
+        PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)
+    }
+
+    /// The empty Tank tab a tour hands over to, with the four slices the gate reads value-backed
     /// rather than persisted: the cases of a parameterized test share persisted `@Shared`
     /// references, and these cases set them differently.
-    private static func onboardedState(
+    private static func gateState(
         entitlement: Entitlement,
         resolved: Bool
     ) -> TankNavigationStackFeature.State {
@@ -460,6 +513,7 @@ struct TankNavigationStackFeatureTests {
             entitlement: Shared(value: entitlement)
         )
         state.$entitlementResolved = Shared(value: resolved)
+        state.$premiumGrace = Shared(value: false)
         return state
     }
 
@@ -510,62 +564,6 @@ struct TankNavigationStackFeatureTests {
         )
     }
 
-    /// The paywall is the one sheet whose revealed screen the Tank feature cannot work out
-    /// for itself: both call sites open it *without popping*, so it always sits over a pushed
-    /// picker. Announcing `.tank` here - the obvious thing, and what an earlier cut of the
-    /// sheet fix did - would be wrong every single time.
-    @Test("dismissing the paywall announces the picker underneath it, not the tank",
-          arguments: PaywallDismissal.allCases)
-    func paywallDismissalAnnouncesTheScreenUnderneath(dismissal: PaywallDismissal) async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = TankNavigationStackFeature.State()
-        initial.path.append(.themePicker(ThemePickerFeature.State()))
-        // Seated the way the real locked-theme route seats it, with the tapped
-        // biome, so the dismissal below proves the attribution rides the whole
-        // funnel rather than the impression alone.
-        initial.tank.presentPaywall(entryPoint: .themeLocked, lockedTheme: .tropicalReef)
-        let store = Self.makeStore(initial, recorder: recorder)
-
-        await store.send(dismissal.action)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(
-            recorded.contains(.screen(.themePicker)),
-            "the paywall overlays the pushed picker, so dismissing it reveals the picker (\(dismissal))"
-        )
-        #expect(
-            !recorded.contains(.screen(.tank)),
-            "announcing the tank would be wrong: it is still underneath the picker, not on top"
-        )
-        #expect(
-            !recorded.contains { command in
-                if case let .track(event) = command { return event.id == .tankViewed }
-                return false
-            },
-            "and no view event either: the tank was never revealed, so reporting one would inflate `tank_viewed` past the screens that justify it"
-        )
-
-        // The gesture half of the dismissal event. `.closeTapped` is the child's to report
-        // and is covered in `PaywallFeatureTests`; these routes never run it - a swipe does
-        // not reach the paywall at all - so without the parent emitting it, every swipe was
-        // an impression with no dismissal and per-surface abandonment read low.
-        //
-        // Both directions, because the rule is conditional: subscribing closes the sheet
-        // too and is a conversion rather than an abandonment, so it must NOT be counted.
-        let recordedDismissal = recorded.contains(
-            .track(.init(id: .paywallDismissed, properties: [
-                .entryPoint:   .string("theme_locked"),
-                .theme:        .string("tropical-reef"),
-                .presentation: .string("standard"),
-            ]))
-        )
-        #expect(
-            recordedDismissal == (dismissal == .swipeDown),
-            "only the swipe owes a dismissal event from here (\(dismissal)): the ✕ is reported by the paywall itself, and subscribing is a conversion"
-        )
-    }
-
     /// The fresh-install shape end to end. Finishing onboarding seats the guided paywall on the
     /// tank before the tab mounts, so the tab's own load happens under the sheet and the reveal
     /// is the first moment the tab is in front of anyone. The load used to report itself as
@@ -579,13 +577,15 @@ struct TankNavigationStackFeatureTests {
     func onboardingPaywallReportsTheTankOnce(dismissal: PaywallDismissal) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = TankNavigationStackFeature.State()
-        // Pinned rather than read off the shared slices: the offer is withheld from a premium
-        // entitlement, held while StoreKit has not answered, and a fresh install lands on the
-        // empty state. Answered here, so the offer is made at the handover.
+        // Pinned rather than read off the shared slices: the gate is open for a
+        // premium entitlement, held while StoreKit has not answered, and a fresh
+        // install lands on the empty state with no tank to grant grace. Answered
+        // here, so the door shuts at the handover.
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
         initial.tank.$currentTank.withLock { $0 = nil }
         initial.$entitlementResolved.withLock { $0 = true }
-        initial.offerOnboardingPaywall()
+        initial.$premiumGrace.withLock { $0 = false }
+        initial.evaluateHardGate(.onboardingCompleted)
         let store = Self.makeStore(initial, recorder: recorder)
 
         await store.send(.tank(.onLoad))
@@ -622,7 +622,8 @@ struct TankNavigationStackFeatureTests {
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
         initial.tank.$currentTank.withLock { $0 = nil }
         initial.$entitlementResolved.withLock { $0 = true }
-        initial.offerOnboardingPaywall()
+        initial.$premiumGrace.withLock { $0 = false }
+        initial.evaluateHardGate(.onboardingCompleted)
         let currentTank = initial.tank.$currentTank
         let store = Self.makeStore(initial, recorder: recorder)
 
@@ -630,7 +631,7 @@ struct TankNavigationStackFeatureTests {
         // CloudSync seats the slice itself and only then tells the tab.
         currentTank.withLock { $0 = Self.activeTank() }
         await store.send(.tank(.cloudRestoreCompleted))
-        await store.send(PaywallDismissal.closeButton.action)
+        await store.send(PaywallDismissal.subscribed.action)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -642,22 +643,22 @@ struct TankNavigationStackFeatureTests {
         #expect(views.first?.properties[.speciesId] == .string("goldfish"))
     }
 
-    /// A background step delivery that finishes a tank seats its completion paywall with nobody
-    /// looking, so the user opens the app onto the sheet rather than the tank. The tab loaded out
-    /// of sight and owed its report to the first activation, and the activation finds the sheet
-    /// up and leaves the report to the reveal. One report, when the tank is finally in front of
-    /// someone - not one for the activation and another when the sheet closes.
-    @Test("a relaunch that opens onto a completion paywall reports the tank once, on the reveal",
+    /// Requirement 1.1 as the tab sees it: the user finished their tank, killed the app, and
+    /// opened it again - so the launch gate is up before the tab is in front of anyone. The tab
+    /// loaded out of sight and owed its report to the first activation, and the activation finds
+    /// the sheet up and leaves the report to the reveal. One report, when the tank is finally in
+    /// front of someone - not one for the activation and another when the sheet closes.
+    @Test("a launch that opens onto the hard gate reports the tank once, on the reveal",
           arguments: PaywallDismissal.allCases)
-    func backgroundCompletionPaywallReportsTheTankOnce(dismissal: PaywallDismissal) async {
+    func launchGateReportsTheTankOnce(dismissal: PaywallDismissal) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = TankNavigationStackFeature.State()
         initial.tank.$entitlement.withLock { $0 = .notSubscribed }
-        var completed = Self.activeTank()
-        completed.completedAt = Date(timeIntervalSinceReferenceDate: 86_400)
-        initial.tank.$currentTank.withLock { $0 = completed }
-        // Seated the way archival seats it.
-        initial.tank.presentPaywall(entryPoint: .tankCompleted, presentation: .guided)
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
+        initial.$entitlementResolved.withLock { $0 = true }
+        initial.$premiumGrace.withLock { $0 = false }
+        // A finished tank grants no grace, so the launch gate shuts.
+        initial.evaluateHardGate(.launchGate)
         let store = Self.makeStore(initial, recorder: recorder)
 
         // The phase first, as the view delivers it, then the load it gates.
@@ -846,13 +847,19 @@ struct TankNavigationStackFeatureTests {
 
     private static let octopus = BundledSpeciesRepository().species(id: "octopus")!
 
-    private static func activeTank() -> Tank {
+    /// A day after `startedAt`, and after the stores' fixed `date.now` (the
+    /// reference date itself), so a finished tank never reads as having completed
+    /// the instant it began.
+    private static let completionDate = Date(timeIntervalSinceReferenceDate: 86_400)
+
+    private static func activeTank(completedAt: Date? = nil) -> Tank {
         Tank(
             startedAt: Date(timeIntervalSinceReferenceDate: 0),
             tankStartStepsSnapshot: 0,
             tankOrdinal: 1,
             companionSpecies: goldfish,
-            companionName: "Goldie"
+            companionName: "Goldie",
+            completedAt: completedAt
         )
     }
 
@@ -884,10 +891,13 @@ struct TankNavigationStackFeatureTests {
         #expect(state.path[id: state.path.ids[0], case: \.themePicker]?.selectedTheme == .tropicalReef)
     }
 
+    /// Premium, and value-backed rather than written into the persisted slice, so
+    /// the live-tank guard is what this measures - `openNewTankFlow` refuses on two
+    /// counts now, and a free state would let the gate pass the test for it.
     @Test("openNewTankFlow is a total no-op while a tank is in flight")
     func openNewTankFlowRefusesOverALiveTank() {
-        var state = TankNavigationStackFeature.State()
-        state.tank.$currentTank.withLock { $0 = Self.activeTank() }
+        var state = Self.gateState(entitlement: .lifetime, resolved: true)
+        state.tank.$currentTank = Shared<Tank?>(value: Self.activeTank())
 
         state.openNewTankFlow(preferredSpecies: Self.octopus)
 
@@ -897,29 +907,41 @@ struct TankNavigationStackFeatureTests {
         #expect(state.pendingPreferredSpecies == nil)
     }
 
+    /// Premium for the reason above, and here it is load-bearing rather than tidy:
+    /// on a free state the gate takes this tap, so the flow this asserts would never
+    /// open.
     @Test("openNewTankFlow allows a new flow once the current tank has completed")
     func openNewTankFlowAllowedAfterCompletion() {
-        var state = TankNavigationStackFeature.State()
-        var completed = Self.activeTank()
-        completed.completedAt = Date(timeIntervalSinceReferenceDate: 86_400)
-        state.tank.$currentTank.withLock { $0 = completed }
+        var state = Self.gateState(entitlement: .lifetime, resolved: true)
+        state.tank.$currentTank = Shared<Tank?>(value: Self.activeTank(completedAt: Self.completionDate))
 
         state.openNewTankFlow()
 
         #expect(state.path.count == 1)
     }
 
-    @Test("a premium species preselected by a free user downgrades to the default free theme")
-    func openNewTankFlowDowngradesLockedSpecies() {
-        var state = TankNavigationStackFeature.State()
-        state.tank.$entitlement.withLock { $0 = .notSubscribed }
+    /// **The cross-tab hop is gated too, and this is the case that says so.** It
+    /// replaces a downgrade: a premium species preselected by a free user used to
+    /// fall back to the default free theme, so the seed could not hand them a lit
+    /// Continue into a theme the picker itself refused - a dead end mid-flow. That
+    /// was freemium's answer, and there is no user past the guard who needs it:
+    /// every theme is reachable once the flow opens at all. So the tap gets the
+    /// gate, and the seed is never taken.
+    ///
+    /// `startingANewTankShutsTheGate` covers the same refusal through the reducer,
+    /// from Tank's own CTAs. This one is the entry those two cannot reach - the
+    /// Gallery's "Raise this one next", called straight into `State`, and the one
+    /// most likely to be forgotten because it starts a tank from another tab.
+    @Test("a free user asking to raise a species from the Gallery gets the gate, not a flow")
+    func openNewTankFlowFromTheGalleryShutsTheGate() {
+        var state = Self.gateState(entitlement: .notSubscribed, resolved: true)
 
         state.openNewTankFlow(preferredSpecies: Self.octopus)
 
-        // Otherwise the seed would hand a free user a lit Continue button into
-        // a theme the picker itself refuses - a dead end mid-flow.
-        #expect(state.pendingPreferredSpecies == nil)
-        #expect(state.path[id: state.path.ids[0], case: \.themePicker]?.selectedTheme == .freshwater)
+        #expect(state.path.isEmpty, "no flow: the gate takes the tap instead")
+        #expect(state.tank.paywall == Self.newTankPaywall)
+        #expect(state.pendingPreferredSpecies == nil,
+                "and nothing is left seeded for a flow that never opened")
     }
 
     @Test("confirming the flow clears the seed along with the path")
@@ -1069,7 +1091,6 @@ enum PopDepth: Sendable {
     }
 }
 
-/// The three ways the paywall closes, which reach the stack as different actions.
 /// The three ways the morph sheet closes onto a running tank. Applying is here because it
 /// closes the sheet exactly as a dismissal does - at the naming step it instead confirms the
 /// step and collapses the flow, which is announced elsewhere and is why that case is
@@ -1089,27 +1110,20 @@ enum MorphSheetDismissal: CaseIterable, Sendable {
     }
 }
 
+/// The one way the hard paywall closes.
+///
+/// It used to be three. The ✕ is gone from `PaywallView` and a full-screen cover
+/// has no swipe-down at all - so a purchase is the only thing that takes the gate
+/// down, and the only reveal there is. Kept as an enum rather than inlined so a
+/// second route returning has somewhere obvious to go.
 enum PaywallDismissal: CaseIterable, Sendable {
-    case closeButton
-    /// An interactive swipe-down, which the child never reports as a delegate.
-    case swipeDown
-    /// Subscribing closes it too, so it owes the same re-announcement.
     case subscribed
 
     var action: TankNavigationStackFeature.Action {
         switch self {
-        case .closeButton: return .tank(.paywall(.presented(.delegate(.dismissed))))
-        case .swipeDown:   return .tank(.paywall(.dismiss))
-        case .subscribed:  return .tank(.paywall(.presented(.delegate(.subscribed(.lifetime)))))
+        case .subscribed: return .tank(.paywall(.presented(.delegate(.subscribed(.lifetime)))))
         }
     }
 }
 
-/// What a held onboarding offer can be dropped for once StoreKit answers.
-enum OnboardingOfferDrop: CaseIterable, Sendable {
-    case answeredPremium
-    case leftTheTab
-    case openedTheNewTankFlow
-    case startedATank
-    case openedThePaywallFromTheCrown
-}
+

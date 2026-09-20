@@ -27,16 +27,10 @@ struct TankFeatureSnapshotTests {
                 // reduceMotion: true freezes the CTA's attention pulse to a static
                 // rim so the baseline is deterministic (the repeatForever breath
                 // has no stable frame to capture offscreen).
-                // With the Premium crown, which is what a user without a
-                // subscription sees - and on this screen that is nearly everyone,
-                // since it is reached before a first tank exists. A subscriber's
-                // version drops the corner pill and changes nothing else, so it gets
-                // no variant of its own; the visibility rule is a unit test, and the
-                // active screen's `active-premium-*` already pins that the crown can
-                // be absent.
+                // No corner pill: the Premium crown is retired with the hard
+                // paywall, which removed every paywall entry point inside the app.
                 let view = EmptyStateView(
                     onCreateTapped: {},
-                    onPremiumTapped: {},
                     reduceMotion: true
                 )
                     .frame(width: device.width)
@@ -104,52 +98,12 @@ struct TankFeatureSnapshotTests {
         }
     }
 
-    /// The subscriber's top row - the same active tank with the Premium crown
-    /// gone, which is the only difference between the two renderings.
-    ///
-    /// It earns a variant of its own because the pill count changes the row's
-    /// *arrangement*, not just its contents: five pills fit beside the creature's
-    /// name on a phone where six do not, so this image and `active-` above pin
-    /// the two branches of `topRow`'s `ViewThatFits` rather than two versions of
-    /// one branch.
-    ///
-    /// English only. The question here is how many capsules are drawn and which
-    /// branch that lands in, and the pills carry no text at all - a second
-    /// language would render an identical row.
-    @Test
-    func snapshotActiveStatePremium() {
-        let language = SnapshotLanguage.en
-        for theme in language.themes {
-            for device in language.devices(for: theme) {
-                let height: CGFloat = device.width > 500 ? 1366 : 844
-                let tank = Self.activeTank()
-                let store = Self.store(currentTank: tank, entitlement: .lifetime)
-                let view = ActiveTankScreenContent(
-                    store: store,
-                    tank: tank,
-                    now: Self.fixedNow,
-                    minContentHeight: height
-                ) {
-                    ScenePlaceholder()
-                }
-                .frame(width: device.width)
-                .background(.background)
-                .snapshotLanguage(language)
-                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
-                .environment(\.colorScheme, theme.colorScheme)
-
-                assertSnapshot(
-                    of: view,
-                    as: .image(
-                        layout: .fixed(width: device.width, height: height),
-                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                    ),
-                    named: "active-premium-\(theme.label)-\(device.label)",
-                    language: language
-                )
-            }
-        }
-    }
+    // `active-premium-*` is gone with the Premium crown. It existed because the
+    // pill count changed the top row's *arrangement* - five pills fit beside the
+    // creature's name on a phone where six did not - so a subscriber's row landed
+    // in the other branch of `topRow`'s `ViewThatFits`. The crown is retired with
+    // the hard paywall, so every user's row is the same four pills and `active-`
+    // above is the only rendering there is.
 
     /// The morph button, in both of the states it has: on a canonical creature,
     /// drawing the species' own hero, and on one wearing a morph, drawing that
@@ -420,22 +374,14 @@ extension TankFeatureSnapshotTests {
         /// pre-existing baseline keeps the bottom row it was recorded with -
         /// the button has its own variant below.
         morphOffers: [CreatureVariant] = [],
-        /// Drives the Premium crown pill, and it is the one parameter here whose
-        /// default is NOT "keep the row the baselines were recorded with".
+        /// Nothing on these screens is drawn differently by tier any more - the
+        /// Premium crown was the last thing that was, and it is retired with the
+        /// hard paywall. Kept as a parameter so a future tier-dependent rendering
+        /// has somewhere to be pinned from.
         ///
-        /// `morphOffers` takes that approach one field up, and the reasoning does
-        /// not transfer: a morph button is conditional on art a given species may
-        /// never have, where the crown is on for everybody who has not paid - so
-        /// hiding it by default would leave the app's single most common
-        /// rendering unpinned. It is also the only one that changes the top row's
-        /// *arrangement* rather than its contents: six pills push a phone off the
-        /// single-row branch onto the grid, which is precisely the layout a
-        /// baseline exists to catch.
-        ///
-        /// Value-backed either way rather than left to `State.init`'s
-        /// `.iapEntitlements` default, which resolves the real persisted key -
-        /// and a baseline whose pill count depends on what the recording machine
-        /// has on disk is not a baseline.
+        /// Value-backed rather than left to `State.init`'s `.iapEntitlements`
+        /// default, which resolves the real persisted key - a baseline that
+        /// depends on what the recording machine has on disk is not a baseline.
         entitlement: Entitlement = .notSubscribed
     ) -> StoreOf<TankFeature> {
         var state = TankFeature.State(

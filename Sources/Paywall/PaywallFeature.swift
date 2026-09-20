@@ -21,7 +21,7 @@ import TankBackground
 /// content rows above them stay above them.
 ///
 /// Raw values are the analytics `benefit` property, so they are frozen once
-/// shipped - the same rule `PaywallEntryPoint` and `PaywallStatsCard` are under.
+/// shipped - the same rule `PaywallEntryPoint` is under.
 public enum PaywallBenefit: String, Sendable, Hashable, CaseIterable {
     case species
     case themes
@@ -35,110 +35,46 @@ public enum PaywallBenefit: String, Sendable, Hashable, CaseIterable {
     var position: Int { (Self.allCases.firstIndex(of: self) ?? 0) + 1 }
 }
 
-/// Which surface presented the paywall. Carried on `PaywallFeature.State` and
-/// attached to every step of the conversion funnel, so "which surface converts"
-/// — the question that decides where the CTAs belong — is answerable.
+/// Why the hard paywall is in front of the user. Carried on
+/// `PaywallFeature.State` and attached to every step of the conversion funnel.
 ///
-/// The parameter is deliberately **required**: the paywall is reachable from
-/// thirteen places, and a default would let a fourteenth silently report itself
-/// as one of the others. Add a case when you add an entry point; a compile error
-/// at the new call site is the whole point.
+/// There is no longer a *surface* that opens the paywall - the freemium gates
+/// that used to (a locked theme card, a Gallery cell, a `LockedStatCard`, the
+/// crown pill, Settings' premium row, the morph sheet's upsell line) are all
+/// gone, because nothing inside the app is locked any more: `PremiumGate` makes
+/// "anyone who can see the app has everything" an invariant. So what is left to
+/// name is the *moment the door closed*, and there are exactly three of them.
+///
+/// The parameter stays **required**. A fourth moment would be a change to the
+/// gate's policy, and a compile error at the new call site is how that gets
+/// noticed rather than silently reported as one of these.
+///
+/// Raw values are frozen once shipped. `onboarding_completed` keeps its value
+/// and its meaning - it was already "the tour has just ended", which is now the
+/// first thing the gate decides - so the one series with real history carries
+/// through the change rather than restarting.
 public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
-    /// Settings → the "Pixfin Premium" / current-plan row.
-    case settingsSubscription = "settings_subscription"
-    /// New-tank flow → a subscriber-locked theme card.
-    case themeLocked          = "theme_locked"
-    /// New-tank flow → a subscriber-locked journey card. Unreachable in v1
-    /// (every premium journey sits under an already-premium theme) but wired
-    /// for v1.1+ premium journeys under free themes.
-    case journeyLocked        = "journey_locked"
-    /// Gallery → the free-tier 3-creature cap, tapped on the **grid's header
-    /// banner**: the arithmetic line stating how many creatures are kept.
-    case galleryFreeCap       = "gallery_free_cap"
-    /// Gallery → the same cap, tapped on an **aged-out row inside a species
-    /// roster**: the lock veil over a creature the user raised and can no
-    /// longer open.
-    ///
-    /// Split from the banner for the reason `emptyTankPill` is split from
-    /// `tankPill`: the gate is the same and the person is not. One is a
-    /// statement about a roster, met while browsing the grid; the other is a
-    /// specific creature they named, withheld. Both used to report
-    /// `gallery_free_cap`, and since analytics carries no person profiles the
-    /// tap events that name the surface (`gallery_cap_banner_tapped` /
-    /// `gallery_free_cap_overlay_tapped`) cannot be stitched to the impression
-    /// they caused - so the funnel could count the cap's traffic and never say
-    /// which half of it converts. Summing them is still available; separating
-    /// them afterwards was not.
-    case galleryFreeCapRow    = "gallery_free_cap_row"
-    /// Gallery → any species cell in a subscriber-locked biome. Distinct from
-    /// `themeLocked`, which is the new-tank flow's theme card: same gate, but
-    /// a browsing tap rather than a creation one, and conflating them would
-    /// hide which of the two actually converts.
-    case galleryLockedBiome   = "gallery_locked_biome"
-    /// Encyclopedia → a locked premium biome's section: Amazon River, Tropical Reef,
-    /// Satoyama or Deep Sea.
-    case encyclopediaLocked   = "encyclopedia_locked"
-    /// Stats → a premium card's `LockedStatCard` Unlock button.
-    case statsCard            = "stats_card"
-    /// Fresh-install onboarding has finished, before the first tank is created.
+    /// A fresh install has finished the tour. The paywall is the last thing it
+    /// hands over to, and the app is not reachable past it.
     case onboardingCompleted  = "onboarding_completed"
-    /// The tank has been completed and archived (ordinals 1, 3, 6, 9...).
-    case tankCompleted        = "tank_completed"
-    /// The premium quick-stat pill on an **active tank** - the standing upsell on
-    /// the screen the app is opened on.
+    /// The app opened and the gate said no: an existing user with no tank still
+    /// running, or a subscription that has lapsed since the last launch.
     ///
-    /// Gated by *nothing at all*, which it shares only with `emptyTankPill`
-    /// below. Every other case fires because the user reached for something they
-    /// could not have, so its tap count is already an intent signal; these two
-    /// fire because a crown was on screen and got pressed. That makes their
-    /// conversion rate the only honest read on whether a standing upsell button
-    /// is worth its space, and it is not comparable with the gated entries - a
-    /// low rate here is a different finding from a low rate on `theme_locked`.
-    case tankPill             = "tank_pill"
-    /// The same crown on the **empty state** - a user who has not started a tank.
+    /// The one entry a user did not ask for in any sense - it is simply what
+    /// launching the app now does when nobody is paying - so its conversion rate
+    /// is the closest thing to a cold measurement the funnel has.
+    case launchGate           = "launch_gate"
+    /// "Start a new tank" (or "Create your first tank") was tapped without a
+    /// subscription - the moment grace ends for a user who has just finished the
+    /// tank they were running.
     ///
-    /// Split from `tankPill` rather than folded into it, on the precedent
-    /// `galleryLockedBiome` sets against `themeLocked`: the control is identical
-    /// and the person is not. One is someone mid-tank who is using the app and
-    /// glanced at the crown; the other has not begun, so their tap is closer to
-    /// "what is this" than to "I want more of this" - and the empty state is also
-    /// where onboarding's own paywall was declined minutes earlier, which nothing
-    /// else on the funnel would reveal. Summing the two would hide whichever is
-    /// the weaker surface behind the stronger.
-    case emptyTankPill        = "empty_tank_pill"
-    /// The colour-morph sheet's "free with Premium" line, from whichever of its three
-    /// surfaces opened the sheet: the new-tank flow's naming step, the tank's morph
-    /// button, or a variety's encyclopedia entry. `morph_entry_point` rides the funnel
-    /// to say which.
-    ///
-    /// The one entry point that opens from a *sale* rather than from something
-    /// locked: the user is looking at a $0.99 charge and being told the
-    /// subscription removes it. Distinct from every other case because it is
-    /// the only one where the alternative to subscribing is paying us anyway,
-    /// which makes its conversion rate mean something different.
-    case morphOffer           = "morph_offer"
+    /// Split from `launchGate` because the person is not the same: this one has
+    /// just watched a creature mature and asked for another, which is the
+    /// warmest the funnel ever sees them, and folding it into the launch count
+    /// would hide that behind a much colder denominator.
+    case newTankGate          = "new_tank_gate"
 }
 
-/// Which premium Stats card's Unlock CTA opened the paywall - the gate behind
-/// `PaywallEntryPoint.statsCard`, and the third thing `State.attribution` can
-/// carry.
-///
-/// It lives here rather than in `Stats` for the same reason `PaywallEntryPoint`
-/// does: `Paywall` is a leaf that imports no feature target, so a gate it
-/// reports has to be spelled in vocabulary it owns. One consequence is worth
-/// having on purpose - the raw values ARE the analytics tokens, so
-/// `stats_unlock_tapped` and every `paywall_*` event read the same four strings
-/// out of the same enum and cannot drift apart in spelling.
-///
-/// A retired fifth token is never reused, so older rows keep meaning what they
-/// meant. Joining the two is the whole point of putting the card on the funnel,
-/// and a second hand-written list of these tokens is exactly what would break it.
-public enum PaywallStatsCard: String, Sendable, Hashable, CaseIterable {
-    case monthlyAverage   = "monthly_average"
-    case activityCalendar = "activity_calendar"
-    case personalBests    = "personal_bests"
-    case tankRecords      = "tank_records"
-}
 
 @Reducer
 public struct PaywallFeature {
@@ -236,14 +172,12 @@ public struct PaywallFeature {
     /// Read at event time rather than stored on `State`, exactly as
     /// `hasBoughtMorph` above is and for the same reasons.
     ///
-    /// Absent, never blank, when there is no tank: onboarding's placement has
-    /// none at all, and a zero ordinal would read as a tank that exists. Note
-    /// the new-tank flow has not created its tank yet, so on `theme_locked`,
-    /// `journey_locked` and a `morph_offer` opened from the naming step this is
-    /// the tank just *finished* rather than the one about to start. For the
-    /// first two `entry_point` says which. `morph_offer` also opens from a
-    /// running tank's own sheet, so there it is `morph_entry_point` that says
-    /// which tank this is.
+    /// Absent, never blank, when there is no tank: a fresh install's
+    /// `onboarding_completed` has none at all, and a zero ordinal would read as a
+    /// tank that exists. On `new_tank_gate` it is the tank just *finished* -
+    /// asking for another is what shut the door - and on `launch_gate` it is
+    /// whatever the launch found, which for a lapsed subscriber is a finished
+    /// tank and for everyone else is nothing.
     static func tankContext() -> [AnalyticsParameterId: AnalyticsValue] {
         @Shared(.currentTank) var currentTank: Tank?
         guard let tank = currentTank else { return [:] }
@@ -277,9 +211,8 @@ public struct PaywallFeature {
     /// which is wiring rather than a contract; an event that needs a mapping
     /// kept somewhere else to be read is one that rots.
     ///
-    /// Shared with `dismissedCommand(state:)`, which presenters call for a swipe
-    /// the sheet never sees, so the button and the gesture cannot report
-    /// different things.
+    /// Shared with `dismissedCommand(state:)`, which presenters call for a
+    /// dismissal this sheet never sees, so every route reports the same shape.
     static func funnelProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
         // Disjoint keys today. The gate wins a collision anyway, because the gate
         // is the one thing on this funnel that nothing else can recover.
@@ -299,11 +232,21 @@ public struct PaywallFeature {
         case failed
     }
 
-    /// Which shape the sheet takes. `.standard` is the single scrollable
-    /// screen browsing entry points open; `.guided` is the
-    /// three-page flow used in Settings, after onboarding and for recurring tank prompts,
-    /// explaining the creatures and trial before prices. Fixed at presentation,
-    /// like the entry point: a sheet never changes shape while it is up.
+    /// Which shape the sheet takes. `.guided` is the three-page flow -
+    /// creatures, then the trial timeline, then prices - and it is what all
+    /// three of the hard gate's moments use: value before price is the whole
+    /// design of a screen somebody cannot walk past, and there is no longer a
+    /// reader who arrived already knowing what they were being sold.
+    ///
+    /// `.standard`, the single scrollable screen that opened on the prices, is
+    /// what the freemium gates used: a user who had just hit a lock wanted the
+    /// price and nothing else. No entry point constructs it any more, so it
+    /// survives as the shape rather than a live route - the view still draws it
+    /// and the analytics property still reports it, which is what keeps the
+    /// historical series readable. It stays the *default* on `State.init`
+    /// deliberately, so the shape and its tests do not rot; every production
+    /// call site passes `.guided` explicitly. Fixed at presentation, like the
+    /// entry point: a sheet never changes shape while it is up.
     /// Raw values are the analytics `presentation` property, so they are frozen
     /// once shipped - the same rule every other analytics-bearing enum here is
     /// under.
@@ -325,110 +268,6 @@ public struct PaywallFeature {
         /// Which surface opened this paywall. Set once at presentation and
         /// never mutated; every conversion event reads it.
         public let entryPoint: PaywallEntryPoint
-        /// The paid theme that gated this person, when one did. Set once at
-        /// presentation beside `entryPoint`, never mutated, and carried on every
-        /// event that carries the entry point.
-        ///
-        /// It is a *refinement of the attribution*, not a fact about the user's
-        /// tank: `entry_point` says which surface opened the sheet and this says
-        /// which locked biome behind it did the gating, so "does Satoyama sell
-        /// better than Deep Sea" is a breakdown rather than a cross-event join
-        /// nobody can run - analytics carries no person profiles, so
-        /// `theme_picker_locked` firing a moment earlier cannot be stitched to
-        /// this presentation.
-        ///
-        /// Four entry points have one and pass it: `themeLocked` (the tapped
-        /// card), `journeyLocked` (its journey's theme), `galleryLockedBiome`
-        /// (the tapped cell's biome) and `encyclopediaLocked` (the tapped
-        /// section). The other nine are gated by nothing themed - the free
-        /// gallery cap's two surfaces, a stats card, Settings, onboarding, a
-        /// completed tank, the crown pill's two, the morph sheet - and leave it
-        /// `nil`, which keeps the property absent rather than blank on those
-        /// events.
-        ///
-        /// **Adding a theme-gated entry point means passing this too.** It is
-        /// defaulted rather than required because nine of the thirteen genuinely
-        /// have no theme and 79 construction sites would otherwise all have to
-        /// write `lockedTheme: nil`; the trade is that the compiler cannot catch a
-        /// fourteenth that forgets.
-        public let lockedTheme: SpeciesTheme?
-        /// The creature that gated this person - the species cell they tapped
-        /// in a locked biome, and nothing else. **One** entry point has one:
-        /// `galleryLockedBiome`. Every other gate is a theme, a journey, a
-        /// creature count or a price, none of which names a species.
-        ///
-        /// Reported as `species_id`, and on a paywall event that means the
-        /// species that **gated** you rather than the one you are raising -
-        /// exactly as `theme` means the gating biome. That is why the tank
-        /// context stops at `tank_id` and `tank_ordinal`: carrying the tank's
-        /// own species under the same name put `theme: tropical-reef` beside
-        /// `species_id: goldfish` on one event, which is not a fact about
-        /// anything. The tank's species and journey are one join on `tank_id`
-        /// away, on `tank_created`.
-        ///
-        /// A whole `Species` rather than its id because that is what the caller
-        /// is holding, and because the sheet could reasonably grow to name the
-        /// creature it is withholding.
-        public let lockedSpecies: Species?
-        /// The premium Stats card that gated this person, when one did. **One**
-        /// entry point has one: `statsCard`. Every other gate is a theme, a
-        /// journey, a creature count or a price, none of which names a card.
-        ///
-        /// Reported as `card`, the same property `stats_unlock_tapped` carries
-        /// and produced from the same enum, so the tap and the presentation it
-        /// opens are one breakdown rather than two counts nothing can stitch
-        /// together - analytics runs with person profiles off, so the tap firing
-        /// milliseconds earlier is unreachable from here.
-        ///
-        /// It is the third refinement of the attribution, and it rides the whole
-        /// funnel for the reason the other two do: on the impression alone it
-        /// would give a count of views per card and no rate, and which of the
-        /// five locked cards actually *sells* the subscription is the only
-        /// question worth asking of them. Absent rather than blank on the other
-        /// nine entry points.
-        public let lockedStatsCard: PaywallStatsCard?
-        /// The colour morph whose "premium makes every morph free" line sent this person,
-        /// when one did. **One** entry point has one: `morphOffer`.
-        ///
-        /// The fourth refinement of the attribution, and the one gate that is not a gate -
-        /// `morph_offer` opens from a *sale*, so its conversion rate already means something
-        /// different from the rest of the list. That makes which variety was on screen the
-        /// only interesting axis it has, and without it the whole entry point is a single
-        /// count of "somebody came from a morph sheet": whether the mustard gas upsell sells
-        /// better than the marble one has no column at all.
-        ///
-        /// Reported as `variant_id`, the same property `morph_upsell_tapped` carries and
-        /// spelled from the same catalog, so the tap and the presentation it opens are one
-        /// breakdown rather than two counts nothing can stitch together - analytics runs
-        /// with person profiles off, so the tap firing milliseconds earlier is unreachable
-        /// from here. Exactly the argument `lockedStatsCard` above is written for.
-        ///
-        /// An id rather than the `CreatureVariant`, unlike `lockedSpecies`: `Paywall` links
-        /// no catalog, and the sheet has no use for the value beyond naming it. Absent
-        /// rather than blank on the other twelve entry points.
-        public let upsellVariantID: String?
-        /// Which morph sheet's upsell line sent this person, when one did. **One** entry
-        /// point has one: `morphOffer`, the same one `upsellVariantID` belongs to.
-        ///
-        /// The fifth refinement of the attribution. The offer sheet opens from three places -
-        /// the naming step, the tank's morph button and a variety's encyclopedia entry - and
-        /// the tank button exists because a screen reachable on any day was guessed to sell
-        /// better than one opened once per tank. That guess covers the subscription the
-        /// upsell line sells as much as the morph itself, and without this every `morph_offer`
-        /// presentation was one merged count whichever sheet it came from.
-        /// `morph_upsell_tapped` names the surface milliseconds earlier and cannot be joined to
-        /// this presentation, for the reason given on `upsellVariantID` above.
-        ///
-        /// It also says which tank the tank context means on this entry point. The naming
-        /// step's sheet opens before its tank exists, so the tank in hand there is the one
-        /// just finished, while the tank button's is the one still running.
-        ///
-        /// Reported as `morph_entry_point`, the property every morph event already carries,
-        /// read from the same `MorphOfferEntryPoint` - so the paywall and the sheet cannot
-        /// spell a surface two ways. Defaulted to `nil` like the refinements above, which is
-        /// absence rather than a surface: it cannot make a new surface report itself as an
-        /// existing one, which is what that enum's no-default rule exists to prevent.
-        public let upsellEntryPoint: MorphOfferEntryPoint?
         /// See `Presentation`. Settings, onboarding and recurring tank prompts use `.guided`.
         public let presentation: Presentation
 
@@ -591,21 +430,11 @@ public struct PaywallFeature {
         /// a literal.
         public init(
             entryPoint: PaywallEntryPoint,
-            lockedTheme: SpeciesTheme? = nil,
-            lockedSpecies: Species? = nil,
-            lockedStatsCard: PaywallStatsCard? = nil,
-            upsellVariantID: String? = nil,
-            upsellEntryPoint: MorphOfferEntryPoint? = nil,
             presentation: Presentation = .standard,
             speciesCount: Int = BundledSpeciesRepository.catalogCount
         ) {
             self.speciesCount = speciesCount
             self.entryPoint = entryPoint
-            self.lockedTheme = lockedTheme
-            self.lockedSpecies = lockedSpecies
-            self.lockedStatsCard = lockedStatsCard
-            self.upsellVariantID = upsellVariantID
-            self.upsellEntryPoint = upsellEntryPoint
             self.presentation = presentation
             self.selectedPlan = .yearly
             self.isLoading = false
@@ -618,37 +447,29 @@ public struct PaywallFeature {
             self.legalDocument = nil
         }
 
-        /// **What gated this person**: which surface opened the sheet, plus the
-        /// paid biome, the creature or the Stats card behind it where those exist,
-        /// and on the morph upsell the variety and the sheet that sold it.
+        /// **Why the door is shut**: the moment the gate closed, and nothing
+        /// else.
         ///
-        /// Every property here describes the *gate*, never the user's own tank -
-        /// which is what makes them readable together. The tank rides every
-        /// funnel event too, but it is merged in beside this by
-        /// `funnelProperties(state:)` rather than living here. Each is absent
-        /// rather than blank when this gate does not have one, so the six entry
-        /// points nothing themed gates do not grow a blank biome of their own in a
-        /// breakdown, and the nine with no card do not grow a blank one.
+        /// It used to carry four refinements beside the entry point - the paid
+        /// biome, the creature, the Stats card or the colour morph that gated
+        /// the user - because the paywall was opened by thirteen different
+        /// locked things and which one sold was the question worth asking. The
+        /// hard paywall has no locked things: `PremiumGate` makes the app
+        /// all-or-nothing, so the only gate left is the door itself and the
+        /// entry point already names it.
+        ///
+        /// `theme`, `species_id`, `card`, `variant_id` and `morph_entry_point`
+        /// therefore stop appearing on `paywall_*` events. Rows recorded before
+        /// this keep them and keep meaning what they meant; nothing reuses the
+        /// names on this funnel.
+        ///
+        /// The tank in hand still rides every event, merged in beside this by
+        /// `funnelProperties(state:)` - and now that the gate names nothing of
+        /// its own, `tank_id` / `tank_ordinal` are the only axis the funnel can
+        /// be split on. They are also the interesting one: the ordinal is where
+        /// grace ends.
         var attribution: [AnalyticsParameterId: AnalyticsValue] {
-            var properties: [AnalyticsParameterId: AnalyticsValue] = [
-                .entryPoint: .string(entryPoint.rawValue),
-            ]
-            if let lockedTheme {
-                properties[.theme] = .string(lockedTheme.analyticsName)
-            }
-            if let lockedSpecies {
-                properties[.speciesId] = .string(lockedSpecies.id)
-            }
-            if let lockedStatsCard {
-                properties[.card] = .string(lockedStatsCard.rawValue)
-            }
-            if let upsellVariantID {
-                properties[.variantId] = .string(upsellVariantID)
-            }
-            if let upsellEntryPoint {
-                properties[.morphEntryPoint] = .string(upsellEntryPoint.rawValue)
-            }
-            return properties
+            [.entryPoint: .string(entryPoint.rawValue)]
         }
     }
 
@@ -708,7 +529,6 @@ public struct PaywallFeature {
         case redeemCodeResolved(Entitlement)
         case termsTapped
         case privacyTapped
-        case closeTapped
         /// Guided flow only: the Continue button on a page. Swiping drives
         /// `step` through the binding instead; both routes arrive as
         /// `stepAppeared`.
@@ -917,9 +737,6 @@ public struct PaywallFeature {
                 state.deferredBenefits.removeAll()
                 return .none
 
-            case .closeTapped:
-                return .send(.delegate(.dismissed))
-
             case .purchaseComplete(.success(let entitlement)):
                 state.isLoading = false
                 state.entitlement = entitlement
@@ -935,9 +752,17 @@ public struct PaywallFeature {
                 // and resolves later through the service's `Transaction.updates`
                 // listener (which publishes premium app-wide on approval).
                 // Approval is asynchronous (a parent may approve minutes or
-                // days later), so close the paywall rather than stranding the
-                // user on it; the system Ask-to-Buy sheet already confirmed the
-                // request was sent.
+                // days later), so ask to close rather than stranding the user on
+                // a sheet with nothing left to do; the system Ask-to-Buy sheet
+                // already confirmed the request was sent.
+                //
+                // This is the only sender of `.dismissed` left, now that the ✕ is
+                // gone - and **the hard gate deliberately refuses it** (see
+                // `TankFeature`): a pending purchase has granted nothing, so the
+                // cover stays up until the approval actually lands. The ask is
+                // kept rather than made conditional because it is this sheet's
+                // honest report of its own state; whether that closes anything is
+                // the presenter's call, and a softer presentation may yet want it.
                 if (error as? SubscriptionError) == .pending {
                     return .send(.delegate(.dismissed))
                 }
@@ -1167,7 +992,7 @@ public struct PaywallFeature {
                 // at the StoreKit sheet" was the one funnel question the property could not
                 // answer. Seen on a 2026-09-04 device log as a bare
                 // `paywall_purchase_cancelled { plan: lifetime }` between a subscribe tap
-                // and a dismissal that both named `encyclopedia_locked`.
+                // and a dismissal that both named the same entry point.
                 var properties = attributed([.plan: .string(state.selectedPlan.rawValue)])
                 // `error_code` rides only the genuine failure, exactly as it does on the
                 // restore branch below and for the same reason: on a cancel or a deferral it
@@ -1289,9 +1114,6 @@ public struct PaywallFeature {
             case .privacyTapped:
                 return [.track(.init(id: .paywallPrivacyTapped))]
 
-            case .closeTapped:
-                return [Self.dismissedCommand(state: state)]
-
             default:
                 return []
             }
@@ -1323,18 +1145,20 @@ extension PaywallFeature {
     /// The dismissal event. Entry point rides on it, so a surface's conversion rate has a
     /// denominator that isn't just impressions.
     ///
-    /// Exposed rather than kept to the `.closeTapped` case because this feature cannot see
-    /// every way it is closed. An interactive swipe-down arrives as
-    /// `PresentationAction.dismiss`, which `ifLet` handles on the **parent** - so for as
-    /// long as only the ✕ reported, every swipe was an impression with no dismissal. A
-    /// device log showed six `paywall_viewed` against four `paywall_dismissed`, the two
-    /// gaps landing exactly where a swipe restored the screen underneath. That undercounts
-    /// per-surface abandonment and leaves "viewed, neither dismissed nor purchased" as a
-    /// phantom bucket which is really just the people who swiped.
+    /// Exposed rather than kept to a case in this reducer because this feature cannot see
+    /// any way it is closed any more. It went public when the ✕ was the only thing here
+    /// that reported a dismissal and a swipe-down - which arrives as
+    /// `PresentationAction.dismiss`, handled by `ifLet` on the **parent** - went
+    /// unrecorded: a device log showed six `paywall_viewed` against four
+    /// `paywall_dismissed`, the two gaps landing exactly where a swipe restored the screen
+    /// underneath. Now that the ✕ is gone and the gate is a full-screen cover, the parent
+    /// is the *only* caller, and a hard gate should never reach it at all - it is kept as
+    /// the backstop for a future presentation that does let one close, because an
+    /// impression with no outcome is the worst thing this funnel can record.
     ///
-    /// The payload lives here rather than being rebuilt at each of the four presentation
-    /// sites, so the button and the gesture can never disagree about what they report.
-    /// Presenters read it from their own pre-base state, where the sheet is still present.
+    /// The payload lives here rather than being rebuilt at each presentation site, so no
+    /// two routes can disagree about what they report. Presenters read it from their own
+    /// pre-base state, where the sheet is still present.
     ///
     /// It carries the tank in hand and the sheet's presentation as well as the gate, through
     /// the same `funnelProperties(state:)` every other step reads. A dismissal is the other
@@ -1412,14 +1236,19 @@ public struct PaywallView: View {
             // glass CTA's label flips to dark in Light mode (and stays white in Dark)
             // instead of washing out on the pale turquoise.
             .sceneOverlayBackdrop(brightInLightMode: true)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) {
-                        store.send(.closeTapped)
-                    }
-                    .accessibilityIdentifier(AccessibilityID.Paywall.close)
-                }
-            }
+            // **No close button, and that is the whole of the "hard" in hard
+            // paywall.** A full-screen cover has no dismissal gesture either, so
+            // with the ✕ gone there is nothing on this screen that takes the gate
+            // down but a purchase.
+            //
+            // It was drawn and *inert* for one release - the reducer ignored its
+            // delegate - which is worse than either state it sits between: a
+            // control that visibly does nothing reads as a bug, and a gate that
+            // looks closable invites the tap that proves it isn't. The nav bar is
+            // left empty rather than hidden: toolbar visibility set on a stack's
+            // root can carry down to what is pushed from it, and the Terms /
+            // Privacy screens the footer pushes need the system back chevron to be
+            // escapable at all.
             .overlay {
                 if store.isLoading || store.isRestoring {
                     ProgressView()
@@ -2987,7 +2816,7 @@ private struct PlanCard: View {
 
 #Preview {
     PaywallView(
-        store: Store(initialState: PaywallFeature.State(entryPoint: .settingsSubscription)) {
+        store: Store(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         }
     )

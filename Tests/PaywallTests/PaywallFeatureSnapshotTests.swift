@@ -85,7 +85,7 @@ struct PaywallFeatureSnapshotTests {
         // `GuidedVariant` below.
 
         var state: PaywallFeature.State {
-            var state = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .standard)
+            var state = PaywallFeature.State(entryPoint: .launchGate, presentation: .standard)
             // Seed the StoreKit-localized prices the running app loads on
             // `.onLoad` (the content view under test doesn't fire effects), so
             // the plan cards render real price lines. The price-load variants
@@ -188,7 +188,7 @@ struct PaywallFeatureSnapshotTests {
         case valueTrialUsed
 
         var state: PaywallFeature.State {
-            var state = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
+            var state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
             state.productInfos = SubscriptionProductInfo.mocksByPlan
             state.priceLoadState = .loaded
             switch self {

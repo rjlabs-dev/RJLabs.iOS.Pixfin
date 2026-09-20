@@ -27,9 +27,11 @@ struct GalleryHeaderView: View {
     /// cannot start is an advert, not a nudge, and the locked cells are already
     /// making that pitch.
     let isPremium: Bool
-    /// Non-nil only while the free cap is biting.
+    /// Non-nil only while the free cap is biting - which, under the hard
+    /// paywall, is only the seconds on a fresh install before StoreKit has
+    /// answered. It is no longer tappable: the banner used to open the paywall,
+    /// and there is no longer a paywall to open from inside the app.
     let capStatus: GalleryCapStatus?
-    let onCapBannerTap: () -> Void
 
     private var closest: SpeciesCollection.Section? {
         collection.closestSection(unlockedOnly: !isPremium)
@@ -53,7 +55,7 @@ struct GalleryHeaderView: View {
             }
 
             if let capStatus {
-                GalleryCapBanner(status: capStatus, onTap: onCapBannerTap)
+                GalleryCapBanner(status: capStatus)
             }
         }
     }

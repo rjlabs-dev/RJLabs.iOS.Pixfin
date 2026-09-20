@@ -6,7 +6,6 @@ import Foundation
 // For `HKError`: the locked-device cases throw the real error a read fails with there.
 import HealthKit
 import Models
-import Paywall
 import SharedUI
 import Testing
 
@@ -539,7 +538,7 @@ struct StatsFeatureTests {
         ])
     }
 
-    /// A reveal - the paywall closing back over the screen - reports `stats_viewed` every time,
+    /// A reveal - a sheet closing back over the screen - reports `stats_viewed` every time,
     /// since that has to count what `$screen` counts. The prompt's impression rides along only
     /// when the prompt is up and this presentation has not counted it yet; the already-counted
     /// half is the device log's case, where every close counted it again.
@@ -660,99 +659,6 @@ struct StatsFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// A prompt that goes up while the paywall covers the screen was seen by nobody, so the
-    /// answer counts nothing - and the paywall's close, which re-reports the screen, counts it
-    /// instead. Once, not twice.
-    @Test("a connect prompt that goes up behind the paywall is counted once, when the paywall closes")
-    func promptBehindThePaywallCountsOnTheReveal() async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = StatsFeature.State()
-        initial.$entitlement.withLock { $0 = .notSubscribed }
-        initial.isLoadingSteps = true
-        initial.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: .monthlyAverage)
-        let store = TestStore(initialState: initial) {
-            StatsFeature()
-        } withDependencies: {
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.stepsAuthChecked(.notReadable)) {
-            $0.stepsAccess = .denied
-            $0.isLoadingSteps = false
-        }
-        await store.finish()
-        #expect(await recorder.commands == [])
-
-        // The ✕ rather than the swipe, so the only events are the reveal's: the paywall reports
-        // its own close, and a swipe would add the dismissal this feature owes on its behalf.
-        await store.send(.paywall(.presented(.delegate(.dismissed)))) {
-            $0.paywall = nil
-        }
-        await store.receive(\.screenReappeared) {
-            $0.connectPromptReported = true
-        }
-        await store.receive(\.connectPromptAppeared)
-
-        await store.finish()
-        #expect(await recorder.commands == [
-            .screen(.stats),
-            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
-            .track(.init(id: .statsConnectHealthViewed, properties: [.isPremium: .bool(false)])),
-        ])
-    }
-
-    /// The device log that changed the rule: one free visit with the prompt up, and the user
-    /// tapping Unlock on the locked cards one after another. Every paywall that closed revealed
-    /// the screen and counted the prompt again - six impressions for one visit. Each reveal
-    /// still reports `stats_viewed`; the prompt stays counted once.
-    @Test("a visit through several locked cards counts the connect prompt once, while stats_viewed reports every reveal")
-    func visitThroughLockedCardsCountsThePromptOnce() async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = StatsFeature.State()
-        initial.$entitlement.withLock { $0 = .notSubscribed }
-        // The load's steps check still in flight.
-        initial.isLoadingSteps = true
-        let store = TestStore(initialState: initial) {
-            StatsFeature()
-        } withDependencies: {
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.stepsAuthChecked(.notReadable)) {
-            $0.stepsAccess = .denied
-            $0.isLoadingSteps = false
-            $0.connectPromptReported = true
-        }
-        await store.receive(\.connectPromptAppeared)
-
-        // Each closed with its ✕, for the reason the test above gives: the swipe adds a
-        // dismissal event that says nothing about the prompt.
-        for card in [PaywallStatsCard.monthlyAverage, .personalBests] {
-            await store.send(.unlockTapped(card)) {
-                $0.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: card)
-            }
-            await store.send(.paywall(.presented(.delegate(.dismissed)))) {
-                $0.paywall = nil
-            }
-            await store.receive(\.screenReappeared)
-        }
-
-        await store.finish()
-        #expect(await recorder.commands == [
-            .track(.init(id: .statsConnectHealthViewed, properties: [.isPremium: .bool(false)])),
-            .track(.init(id: .statsUnlockTapped, properties: [.card: .string("monthly_average")])),
-            .screen(.stats),
-            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
-            .track(.init(id: .statsUnlockTapped, properties: [.card: .string("personal_bests")])),
-            .screen(.stats),
-            .track(.init(id: .statsViewed, properties: [.isPremium: .bool(false)])),
-        ])
-    }
-
     @Test("reduceMotionChanged(true): state.reduceMotion becomes true")
     func reduceMotionChangedStoresValue() async {
         let recorder = RecordingAnalyticsProvider()
@@ -837,129 +743,9 @@ struct StatsFeatureTests {
         #expect(store.state.isLoadingPersonalBests == false)
     }
 
-    /// FAILING ON PURPOSE - this documents a live bug and is expected to stay red until the
-    /// screen attribution is fixed. Do not delete it or weaken the assertion to get green.
-    ///
-    /// PostHog derives `$screen_name` from the most recent `$screen` event and stamps it onto
-    /// every event that follows. Stats announces itself from `.onLoad` only, so once the
-    /// paywall sheet has announced its own screen, nothing re-announces Stats when that
-    /// sheet closes and every later Stats event is attributed to the sheet.
-    ///
-    /// Observed in production on the Settings → paywall pair during the App Review session on
-    /// 2026-08-30, where `settings_restore_tapped`, `settings_appearance_changed` and
-    /// `settings_language_tapped` all arrived carrying `screen: paywall` minutes after the
-    /// paywall had gone. The same gap exists here; it is the same defect, not a similar one.
-    ///
-    /// Both dismissal routes are covered because they arrive as different actions and a fix
-    /// that handles only one leaves the bug in place: the sheet's close button reaches the
-    /// parent as a child delegate, while an interactive swipe-down nils the presentation
-    /// without the child emitting anything at all. Swipe-down is the commoner gesture and the
-    /// easier one to miss.
-    @Test("dismissing the paywall re-announces the Stats screen, so later events stop reading `screen: paywall`",
-          arguments: StatsPaywallDismissal.allCases)
-    func paywallDismissalRestoresScreenAttribution(dismissal: StatsPaywallDismissal) async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = StatsFeature.State()
-        initial.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: .personalBests)
-        let store = TestStore(initialState: initial) {
-            StatsFeature()
-        } withDependencies: {
-            // Working stubs rather than Unimplemented: the `.subscribed` route refetches
-            // every premium card, and a service that fails on call would fail this test for
-            // a reason that has nothing to do with screen attribution.
-            $0.date.now = Self.fixedNow
-            $0.healthKitService = StubHealthKitService(
-                lifetimeSteps: 10_000,
-                dailyStepsResult: .success([])
-            )
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(dismissal.action) {
-            $0.paywall = nil
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        // `contains` rather than an exact list: the point is that the screen is announced
-        // again, not that nothing else may be recorded alongside it.
-        #expect(
-            recorded.contains(.screen(.stats)),
-            "Stats must re-announce its screen when the sheet closes (\(dismissal)); without it every later Stats event is misattributed to the sheet"
-        )
-
-        // The gesture half of the dismissal event. `.closeTapped` is the child's to report
-        // and is covered in `PaywallFeatureTests`; these routes never run it - a swipe does
-        // not reach the paywall at all - so without the parent emitting it, every swipe was
-        // an impression with no dismissal and per-surface abandonment read low.
-        //
-        // Both directions, because the rule is conditional: subscribing closes the sheet
-        // too and is a conversion rather than an abandonment, so it must NOT be counted.
-        // `card` alongside the entry point, because the gate rides the whole funnel: an
-        // abandonment that could not name which of the four locked cards was abandoned
-        // would leave the impression the only event that knows, which is a count of views
-        // per card and no rate.
-        let recordedDismissal = recorded.contains(
-            .track(.init(id: .paywallDismissed, properties: [
-                .entryPoint:   .string("stats_card"),
-                .card:         .string("personal_bests"),
-                .presentation: .string("standard"),
-            ]))
-        )
-        #expect(
-            recordedDismissal == (dismissal == .swipeDown),
-            "only the swipe owes a dismissal event from here (\(dismissal)): the ✕ is reported by the paywall itself, and subscribing is a conversion"
-        )
-    }
-
-    @Test("unlockTapped: presents the paywall and tracks statsUnlockTapped(monthly_average)")
-    func unlockTappedPresentsPaywallAndTracks() async {
-        let recorder = RecordingAnalyticsProvider()
-        let initial = StatsFeature.State()
-        initial.$entitlement.withLock { $0 = .notSubscribed }
-        let store = TestStore(initialState: initial) {
-            StatsFeature()
-        } withDependencies: {
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.unlockTapped(.monthlyAverage)) {
-            $0.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: .monthlyAverage)
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .statsUnlockTapped, properties: [.card: .string("monthly_average")])),
-        ])
-    }
 
     // MARK: - Activity calendar (premium)
 
-    @Test("calendar Unlock CTA: presents the paywall and tracks statsUnlockTapped(activity_calendar)")
-    func calendarUnlockTracksActivityCalendar() async {
-        let recorder = RecordingAnalyticsProvider()
-        let initial = StatsFeature.State()
-        initial.$entitlement.withLock { $0 = .notSubscribed }
-        let store = TestStore(initialState: initial) {
-            StatsFeature()
-        } withDependencies: {
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.unlockTapped(.activityCalendar)) {
-            $0.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: .activityCalendar)
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .statsUnlockTapped, properties: [.card: .string("activity_calendar")])),
-        ])
-    }
 
     @Test("loadCalendarStepsCompleted: populates calendarSteps and clears the loading flag")
     func calendarStepsPopulates() async {
@@ -1108,28 +894,6 @@ struct StatsFeatureTests {
 
     // MARK: - Personal bests (premium)
 
-    @Test("personal bests Unlock CTA: presents the paywall and tracks statsUnlockTapped(personal_bests)")
-    func personalBestsUnlockTracks() async {
-        let recorder = RecordingAnalyticsProvider()
-        let initial = StatsFeature.State()
-        initial.$entitlement.withLock { $0 = .notSubscribed }
-        let store = TestStore(initialState: initial) {
-            StatsFeature()
-        } withDependencies: {
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.unlockTapped(.personalBests)) {
-            $0.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: .personalBests)
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .statsUnlockTapped, properties: [.card: .string("personal_bests")])),
-        ])
-    }
 
     @Test("loadPersonalBestStepsCompleted: derives best day / best week / streak and clears loading")
     func personalBestStepsPopulates() async {
@@ -1241,28 +1005,6 @@ struct StatsFeatureTests {
 
     // MARK: - Tank records (premium)
 
-    @Test("unlockTapped(.tankRecords): presents the paywall and tracks card=tank_records")
-    func tankRecordsUnlockTracks() async {
-        let recorder = RecordingAnalyticsProvider()
-        let initial = StatsFeature.State()
-        initial.$entitlement.withLock { $0 = .notSubscribed }
-        let store = TestStore(initialState: initial) {
-            StatsFeature()
-        } withDependencies: {
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.unlockTapped(.tankRecords)) {
-            $0.paywall = PaywallFeature.State(entryPoint: .statsCard, lockedStatsCard: .tankRecords)
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .statsUnlockTapped, properties: [.card: .string("tank_records")])),
-        ])
-    }
 
     @Test("tankRecords: fastest/biggest tank, busiest month, and most-raised species")
     func tankRecordsComputes() {
@@ -1302,55 +1044,6 @@ struct StatsFeatureTests {
     @Test("tankRecords: an empty roster yields no records")
     func tankRecordsEmpty() {
         #expect(StatsFeature.tankRecords(from: []) == .empty)
-    }
-
-    // MARK: - Paywall outcomes
-
-    @Test("paywall delegate(.subscribed): dismisses the paywall and fetches the now-unlocked premium cards")
-    func paywallSubscribedFetchesMonthly() async {
-        let monthly = [MonthAverage(month: DayKey(year: 2026, month: 6, day: 1), value: 10_900)]
-        var initial = StatsFeature.State()
-        initial.$entitlement.withLock { $0 = .lifetime }
-        initial.paywall = PaywallFeature.State(entryPoint: .statsCard)
-        let store = TestStore(initialState: initial) {
-            StatsFeature()
-        } withDependencies: {
-            $0.date.now = Self.fixedNow
-            $0.healthKitService = StubHealthKitService(monthlyAveragesResult: .success(monthly))
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = InertAnalyticsService()
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.paywall(.presented(.delegate(.subscribed(.lifetime))))) {
-            $0.paywall = nil
-            $0.isLoadingMonthlySteps = true
-            $0.isLoadingCalendar = true
-            $0.isLoadingPersonalBests = true
-        }
-        // Assert the deterministic dispatch (dismiss + every premium load kicked
-        // off); finish() drains. Population is covered by the direct
-        // completion-handler tests.
-        await store.finish()
-    }
-
-    @Test("paywall delegate(.dismissed): clears the paywall, no monthly fetch")
-    func paywallDismissedClearsSheet() async {
-        var initial = StatsFeature.State()
-        initial.$entitlement.withLock { $0 = .notSubscribed }
-        initial.paywall = PaywallFeature.State(entryPoint: .statsCard)
-        let store = TestStore(initialState: initial) {
-            StatsFeature()
-        } withDependencies: {
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = InertAnalyticsService()
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.paywall(.presented(.delegate(.dismissed)))) {
-            $0.paywall = nil
-        }
     }
 
     @Test("loadMonthlyStepsCompleted.failure: silent — clears loading, no alert, no tracking")
@@ -1475,25 +1168,3 @@ private struct StubHealthKitService: HealthKitService {
     }
 }
 
-/// The two ways the paywall sheet can close, which reach the parent as different actions.
-///
-/// Internal rather than `private` because it is a parameter of an `@Test` method, and Swift
-/// requires the method to be no more visible than its parameter types.
-enum StatsPaywallDismissal: CaseIterable, Sendable {
-    /// The sheet's close button, which the child reports as a delegate.
-    case closeButton
-    /// An interactive swipe-down. `ifLet` nils the presentation and the child never emits a
-    /// delegate, so a fix hung off the delegate alone would silently miss this route.
-    case swipeDown
-    /// Subscribing closes the sheet too, and is the one route that also refetches - so the
-    /// screen has to be re-announced alongside a burst of other work rather than on its own.
-    case subscribed
-
-    var action: StatsFeature.Action {
-        switch self {
-        case .closeButton: return .paywall(.presented(.delegate(.dismissed)))
-        case .swipeDown:   return .paywall(.dismiss)
-        case .subscribed:  return .paywall(.presented(.delegate(.subscribed(.lifetime))))
-        }
-    }
-}

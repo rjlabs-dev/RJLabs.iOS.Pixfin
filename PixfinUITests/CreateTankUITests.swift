@@ -9,21 +9,21 @@ import XCTest
 /// the paywall instead of advancing. Each picker step selects a non-default option.
 final class CreateTankUITests: PixfinUITestCase {
 
-    /// Freshwater is the free tier — no entitlement needed.
+    /// Freshwater is the free tier - but starting a tank is a premium act under
+    /// the hard paywall, so this is a subscriber's Freshwater tank. `launch`
+    /// defaults to a subscription for that reason.
     func testCreateFreshwaterTank() {
         launch(onboardingSeen: true)
         createTank(theme: .freshwater, journeyID: "quiet-pond", speciesID: "betta")
     }
 
-    /// Tropical Reef is premium — seed an entitlement so it's unlocked.
     func testCreateTropicalReefTank() {
-        launch(onboardingSeen: true, premium: true)
+        launch(onboardingSeen: true)
         createTank(theme: .tropicalReef, journeyID: "sunset-reef", speciesID: "blue-tang")
     }
 
-    /// Deep Sea is premium — seed an entitlement so it's unlocked.
     func testCreateDeepSeaTank() {
-        launch(onboardingSeen: true, premium: true)
+        launch(onboardingSeen: true)
         createTank(theme: .deepSea, journeyID: "bioluminescent-drift", speciesID: "giant-squid")
     }
 
@@ -75,55 +75,37 @@ final class CreateTankUITests: PixfinUITestCase {
                       "Counter label '\(counter.label)' does not mention the limit")
     }
 
-    /// On the free tier, tapping a premium theme opens the paywall instead of advancing.
-    func testPremiumThemeOpensPaywallOnFreeTier() {
-        launch(onboardingSeen: true)  // free tier — no entitlement seeded
-        tapButton(AccessibilityID.CreateTank.entry)
-        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))
 
-        let paywall = app.descendants(matching: .any)
-            .matching(identifier: AccessibilityID.Paywall.root).firstMatch
-        XCTAssertTrue(paywall.waitForExistence(timeout: 5),
-                      "Paywall did not open for a premium theme on the free tier")
-        XCTAssertFalse(app.buttons[AccessibilityID.CreateTank.journeyContinue].exists,
-                       "Should not have advanced past the theme step")
+    /// The flow is premium-only now, and this is where the hard paywall says so:
+    /// "Create your first tank" from a free user opens the gate instead of the
+    /// theme step. Requirement 1.2 is the same tap on a finished tank.
+    ///
+    /// The two cases this replaces were a locked *theme* opening the paywall and
+    /// buying from it. Neither is reachable: a free user never sees the theme
+    /// step, and a subscriber has every biome.
+    func testStartingATankOnTheFreeTierOpensTheGate() {
+        launch(onboardingSeen: true, premium: false)
+        // The gate is already up at launch - a free user with no tank never sees
+        // the empty state for long - so this waits on the paywall rather than
+        // tapping the CTA behind it.
+        // `Paywall.guided`, not `.root`: the gate seats the guided pager, and
+        // `.root` is the standard sheet's scroll view, which no entry point
+        // constructs any more.
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
+                      "A free user with no tank should be behind the hard paywall")
+        XCTAssertFalse(app.buttons[AccessibilityID.CreateTank.themeContinue].exists,
+                       "The new-tank flow must not be reachable past the gate")
     }
 
-    /// Full paywall purchase flow: free tier → premium theme opens the paywall → Subscribe
-    /// completes the purchase (in-process mock) → the paywall dismisses → the premium theme is
-    /// now selectable and the flow advances. (The theme is not auto-selected post-purchase, so
-    /// it's tapped again.)
-    func testPaywallPurchaseUnlocksPremiumTheme() {
-        launch(onboardingSeen: true, freeTierSubscription: true)
-        tapButton(AccessibilityID.CreateTank.entry)
-        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))  // free tier → paywall
-
-        let paywall = app.descendants(matching: .any)
-            .matching(identifier: AccessibilityID.Paywall.root).firstMatch
-        XCTAssertTrue(paywall.waitForExistence(timeout: 5), "Paywall did not open")
-
-        // Purchase the default (yearly) plan — the mock completes it in-process and publishes a
-        // premium entitlement, so TankFeature dismisses the sheet.
-        tapButton(AccessibilityID.Paywall.subscribe)
-        XCTAssertTrue(paywall.waitForNonExistence(timeout: 10),
-                      "Paywall did not dismiss after a successful purchase")
-
-        // Premium is unlocked: the theme now selects (no paywall) and the flow advances.
-        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))
-        tapButton(AccessibilityID.CreateTank.themeContinue)
-        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.journeyContinue].waitForExistence(timeout: 5),
-                      "Premium theme not unlocked after purchase — did not reach the journey step")
-    }
-
-    /// Naming starts the tank; the recurring guided modal waits for completion.
-    func testTankCreationDoesNotPresentGuidedPaywall() {
+    /// Naming starts the tank, and nothing is presented over it.
+    func testTankCreationPresentsNoPaywall() {
         launch(onboardingSeen: true)
         walkToNaming(theme: .freshwater, journeyID: "quiet-pond", speciesID: "betta")
         tapButton(AccessibilityID.CreateTank.nameConfirm)
 
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
-                       "The guided paywall must wait for tank completion")
+        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
+                       "Nothing is sold to somebody who has just started a tank")
         assertTankCreated()
     }
 

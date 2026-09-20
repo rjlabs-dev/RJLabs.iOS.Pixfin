@@ -109,16 +109,6 @@ struct QuickStatPillsView: View {
     /// screen and the matured-creature portrait on the completed one.
     var onShareTap: (() -> Void)? = nil
 
-    /// Optional trailing Premium pill - a crown circle opening the paywall.
-    /// Free users only; passing `nil` is how a subscriber gets today's row exactly.
-    ///
-    /// **Trailing, after Share**, which is the one position that costs nothing to
-    /// anybody. The row already reads counts-then-actions, and a purchase is the
-    /// outward-most action there is - but the deciding reason is the transition:
-    /// inserted mid-row, the pills visibly reshuffle the moment somebody
-    /// subscribes, where at the end subscribing just drops the last one and every
-    /// other pill stays where that user last saw it.
-    var onPremiumTap: (() -> Void)? = nil
 
     /// Accessibility id for the Share pill. Defaults to the completion id; the active
     /// screen passes its own so a UI test can tell the two share surfaces apart.
@@ -346,26 +336,6 @@ struct QuickStatPillsView: View {
                 icon: "square.and.arrow.up",
                 tint: .accentColor,
                 onTap: onShareTap
-            ))
-        }
-        if let onPremiumTap {
-            // The same `crown.fill` the Settings premium card wears, so the app's
-            // two standing premium surfaces are one thing seen twice rather than
-            // two controls that happen to sell the same subscription.
-            //
-            // Yellow rather than the accent, and it is the only pill here that is
-            // not a semantic tint: every other glyph takes the colour of what it
-            // reports (reminders teal, stats orange), and a crown
-            // reports nothing - it has to be *found*. Accent-blue would sit it
-            // beside Share in the one place the row cannot afford two identical
-            // circles, since these two are now neighbours.
-            specs.append(PillSpec(
-                id: AccessibilityID.Tank.premiumPill,
-                count: nil,
-                accessibilityLabelKey: "Tank.Pill.Premium",
-                icon: "crown.fill",
-                tint: .yellow,
-                onTap: onPremiumTap
             ))
         }
         return specs

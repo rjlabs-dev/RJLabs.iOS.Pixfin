@@ -8,7 +8,6 @@ import Foundation
 import HealthKit
 import Models
 import Onboarding
-import Paywall
 import SharedUI
 import WhatsNew
 import Sharing
@@ -280,8 +279,12 @@ struct SettingsFeatureTests {
 
     // MARK: - Subscription row
 
-    @Test("subscriptionRowTapped presents guided Paywall sheet; tracks tap with is_premium=false")
-    func subscriptionRowTappedPresentsPaywall() async {
+    /// The free-tier tap is a no-op now, and that is the hard paywall's doing:
+    /// onboarding is the only entry, so this row states the plan rather than
+    /// selling one. It records nothing either - the funnel only counts taps that
+    /// lead somewhere, which is the same rule the Lifetime case below is under.
+    @Test("subscriptionRowTapped on the free tier does nothing and records nothing")
+    func subscriptionRowTappedIsNoOpForFreeTier() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: SettingsFeature.State()) {
             SettingsFeature()
@@ -293,20 +296,14 @@ struct SettingsFeatureTests {
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.subscriptionRowTapped) {
-            $0.paywall = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
-        }
+        await store.send(.subscriptionRowTapped)
 
         await store.finish()
         let recorded = await recorder.commands
-        // The tier is what separates this door from the manage-sheet one below: the event id
-        // is the same for both, and only a subscriber's tap is a cancel-intent signal.
-        #expect(recorded == [
-            .track(.init(id: .settingsSubscriptionTapped, properties: [.isPremium: .bool(false)])),
-        ])
+        #expect(recorded == [])
     }
 
-    @Test("subscriptionRowTapped with active subscription → opens Apple manage sheet (not the paywall); tracks tap with is_premium=true")
+    @Test("subscriptionRowTapped with active subscription → opens Apple's manage sheet; tracks the tap")
     func subscriptionRowTappedOpensManageSheetForSubscribed() async {
         let recorder = RecordingAnalyticsProvider()
         let initial = SettingsFeature.State()
@@ -400,7 +397,7 @@ struct SettingsFeatureTests {
         }
     }
 
-    @Test("subscriptionRowTapped with lifetime entitlement → no paywall, no tracking (the row is read-only)")
+    @Test("subscriptionRowTapped with lifetime entitlement → nothing happens, nothing tracked (the row is read-only)")
     func subscriptionRowTappedIsNoOpForLifetime() async {
         let recorder = RecordingAnalyticsProvider()
         let initial = SettingsFeature.State()
@@ -415,11 +412,9 @@ struct SettingsFeatureTests {
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        // The view's `isInteractive: !isLifetime` already blocks the tap
-        // from firing, but the reducer mirrors the gate so a stray dispatch
-        // can't open a dead-end paywall over a non-consumable purchase.
+        // The view already draws the card non-interactively here, but the
+        // reducer mirrors the gate so a stray dispatch does nothing either.
         await store.send(.subscriptionRowTapped)
-        // No state change — `$0.paywall` stays nil.
 
         await store.finish()
         let recorded = await recorder.commands
@@ -484,27 +479,6 @@ struct SettingsFeatureTests {
         ])
     }
 
-    @Test("paywall delegate(.subscribed) dismisses the sheet (entitlement arrives via the shared slice, not this reducer)")
-    func paywallSubscribedDismissesSheet() async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = SettingsFeature.State()
-        initial.paywall = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
-        let store = TestStore(initialState: initial) {
-            SettingsFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.notificationsService = UnimplementedNotificationsService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.paywall(.presented(.delegate(.subscribed(.lifetime))))) {
-            $0.paywall = nil
-        }
-
-        await store.finish()
-    }
 
     /// PostHog derives `$screen_name` from the most recent `$screen` event and stamps it onto
     /// every event that follows. Settings once emitted `.screen(.settings)` from `.onLoad`
@@ -521,11 +495,12 @@ struct SettingsFeatureTests {
     /// all arrived carrying `screen: paywall`, recorded after the paywall had been dismissed.
     /// Any funnel that groups or filters on screen misattributes them.
     ///
-    /// All three sheets Settings presents are covered, and every route each one closes by:
+    /// Both sheets Settings presents are covered, and every route each one closes by:
     /// they arrive as different actions, and a fix that handles only some of them leaves the
     /// bug in place. A close button reaches the parent as a child delegate, an interactive
     /// swipe-down nils the presentation without the child emitting anything at all, and the
-    /// replay tour can also close by completing.
+    /// replay tour can also close by completing. (The paywall was a third until the hard
+    /// gate made onboarding its only entry.)
     @Test("dismissing any sheet re-announces the Settings screen, so later events stop reading the sheet's",
           arguments: SettingsSheetDismissal.allCases)
     func sheetDismissalRestoresScreenAttribution(dismissal: SettingsSheetDismissal) async {
@@ -561,27 +536,7 @@ struct SettingsFeatureTests {
             "the view event must travel with the screen (\(dismissal)); without it `settings_viewed` counts fewer appearances than `$screen: settings` reports"
         )
 
-        // The gesture half of the dismissal event. `.closeTapped` is the child's to report
-        // and is covered in `PaywallFeatureTests`; these routes never run it - a swipe does
-        // not reach the paywall at all - so without the parent emitting it, every swipe was
-        // an impression with no dismissal and per-surface abandonment read low.
-        //
-        // Both directions, because the rule is conditional: subscribing closes the sheet
-        // too and is a conversion rather than an abandonment, so it must NOT be counted.
-        // `guided`, because that is the shape this card opens - an abandonment has to be
-        // split the way the impression and the purchase it is weighed against are.
-        let recordedDismissal = recorded.contains(
-            .track(.init(id: .paywallDismissed, properties: [
-                .entryPoint:   .string("settings_subscription"),
-                .presentation: .string("guided"),
-            ]))
-        )
-        #expect(
-            recordedDismissal == (dismissal == .paywallSwipeDown),
-            "only the swipe owes a dismissal event from here (\(dismissal)): the ✕ is reported by the paywall itself, and subscribing is a conversion"
-        )
-
-        // The same gesture half for the feedback sheet, which had the identical hole. Its
+        // The gesture half for the feedback sheet. Its
         // ✕ reaches `FeedbackFeature.closeTapped` and is covered in `FeedbackFeatureTests`;
         // a swipe-down never reaches that reducer, so this is the only place it can be
         // counted. The onboarding replay is absent from this pair on purpose: it has no
@@ -593,24 +548,6 @@ struct SettingsFeatureTests {
         )
     }
 
-    @Test("paywall delegate(.dismissed) clears the sheet")
-    func paywallDismissedClearsSheet() async {
-        var initial = SettingsFeature.State()
-        initial.paywall = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
-        let store = TestStore(initialState: initial) {
-            SettingsFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.notificationsService = UnimplementedNotificationsService()
-            $0.analyticsService = InertAnalyticsService()
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.paywall(.presented(.delegate(.dismissed)))) {
-            $0.paywall = nil
-        }
-    }
 
     // MARK: - Restore Purchases
 
@@ -1052,7 +989,6 @@ struct SettingsFeatureTests {
         await store.send(.onboarding(.presented(.delegate(.completed(result))))) {
             $0.onboarding = nil
         }
-        #expect(store.state.paywall == nil)
     }
 
     @Test("onboarding delegate(.dismissed) dismisses the replay sheet")
@@ -1110,10 +1046,10 @@ struct SettingsFeatureTests {
         await store.finish()
     }
 
-    /// The other two sheets close without touching a permission, so they owe the screen and
+    /// The feedback sheet closes without touching a permission, so it owes the screen and
     /// nothing more. Exhaustive, which is what makes the absence of a delegate an assertion.
     @Test(
-        "closing the paywall or the feedback sheet announces Settings and reports no replay close",
+        "closing the feedback sheet announces Settings and reports no replay close",
         arguments: SettingsSheetDismissal.allCases.filter { !$0.closesReplay }
     )
     func otherSheetClosesDoNotReportReplayClose(dismissal: SettingsSheetDismissal) async {
@@ -1690,13 +1626,10 @@ private struct StubNotificationsService: NotificationsService {
 /// is worse than a slightly wider helper: it would stop running silently, which is exactly
 /// the failure mode a bug-catching test must not have. Scope is still just this test target.
 enum SettingsSheetDismissal: CaseIterable, Sendable {
-    case paywallCloseButton
-    /// An interactive swipe-down. `ifLet` nils the presentation and the child never emits a
-    /// delegate, so a fix hung off the delegate alone would silently miss this route - and it
-    /// is the commoner gesture.
-    case paywallSwipeDown
-    /// Subscribing closes the sheet too, so it owes the same re-announcement.
-    case paywallSubscribed
+    // The three paywall routes are gone with Settings' paywall: the hard gate
+    // made onboarding the only entry, so this screen no longer presents one.
+    // The onboarding replay and the feedback sheet still do, and both leave the
+    // same gap the paywall did.
     case onboardingCloseButton
     /// The replay tour run to the end. It closes the sheet exactly as the close button does,
     /// so it owes the same re-announcement.
@@ -1707,9 +1640,6 @@ enum SettingsSheetDismissal: CaseIterable, Sendable {
 
     var action: SettingsFeature.Action {
         switch self {
-        case .paywallCloseButton:    return .paywall(.presented(.delegate(.dismissed)))
-        case .paywallSwipeDown:      return .paywall(.dismiss)
-        case .paywallSubscribed:     return .paywall(.presented(.delegate(.subscribed(.lifetime))))
         case .onboardingCloseButton: return .onboarding(.presented(.delegate(.dismissed)))
         case .onboardingCompleted:
             return .onboarding(.presented(.delegate(.completed(
@@ -1725,8 +1655,6 @@ enum SettingsSheetDismissal: CaseIterable, Sendable {
     /// is meant to leave.
     func present(on state: inout SettingsFeature.State) {
         switch self {
-        case .paywallCloseButton, .paywallSwipeDown, .paywallSubscribed:
-            state.paywall = PaywallFeature.State(entryPoint: .settingsSubscription, presentation: .guided)
         case .onboardingCloseButton, .onboardingCompleted, .onboardingSwipeDown:
             state.onboarding = OnboardingFeature.State(showsCloseButton: true)
         case .feedbackCloseButton, .feedbackSwipeDown:
@@ -1736,8 +1664,6 @@ enum SettingsSheetDismissal: CaseIterable, Sendable {
 
     func clear(on state: inout SettingsFeature.State) {
         switch self {
-        case .paywallCloseButton, .paywallSwipeDown, .paywallSubscribed:
-            state.paywall = nil
         case .onboardingCloseButton, .onboardingCompleted, .onboardingSwipeDown:
             state.onboarding = nil
         case .feedbackCloseButton, .feedbackSwipeDown:
@@ -1752,8 +1678,7 @@ enum SettingsSheetDismissal: CaseIterable, Sendable {
         switch self {
         case .onboardingCloseButton, .onboardingCompleted, .onboardingSwipeDown:
             return true
-        case .paywallCloseButton, .paywallSwipeDown, .paywallSubscribed,
-             .feedbackCloseButton, .feedbackSwipeDown:
+        case .feedbackCloseButton, .feedbackSwipeDown:
             return false
         }
     }

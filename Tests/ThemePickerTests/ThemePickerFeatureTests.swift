@@ -157,6 +157,49 @@ struct ThemePickerFeatureTests {
         ])
     }
 
+    /// **The gate, not the tier.** A user inside their grace is not premium and is
+    /// still owed everything - that is what grace is - so the card opens. Nothing
+    /// reaches this step without premium today (`PremiumGate.allowsNewTank`), which
+    /// is exactly why it is pinned here: the invariant has to survive that rule
+    /// being relaxed, and a state nobody can currently reach is a state nobody
+    /// currently checks.
+    ///
+    /// Both slices are value-backed rather than written through, so neither this
+    /// case nor the free ones above can be decided by whatever another test left in
+    /// the shared slices.
+    @Test("a grace session picks a premium theme, and still reports the tier it actually has")
+    func themeTappedTropicalReefUnderGraceSelects() async {
+        let recorder = RecordingAnalyticsProvider()
+        let initial = ThemePickerFeature.State()
+        initial.$entitlement = Shared<Entitlement>(value: .notSubscribed)
+        initial.$premiumGrace = Shared(value: true)
+        let store = TestStore(initialState: initial) {
+            ThemePickerFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.themeTapped(.tropicalReef)) {
+            $0.selectedTheme = .tropicalReef
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        // Selected, not locked - and `is_premium` false against it. The two
+        // answer different questions, and collapsing them onto the gate would
+        // make every event recorded before this unreadable against every event
+        // recorded after.
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerSelected,
+                properties: [
+                    .theme:     .string("tropical-reef"),
+                    .isPremium: .bool(false),
+                ]
+            )),
+        ])
+    }
+
     // MARK: - themeTapped: premium theme — unlocked for premium users
 
     @Test("themeTapped(.tropicalReef) when premium selects; tracks selected with isPremium=true")

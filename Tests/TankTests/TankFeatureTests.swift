@@ -794,130 +794,13 @@ struct TankFeatureTests {
         #expect((ideal <= row) == takesSingleRow)
     }
 
-    // MARK: - Premium pill
-
-    /// The gate, stated as the truth table it is. `showsPremiumPill` is read in
-    /// two places that must never disagree - the view, which decides whether the
-    /// crown is drawn, and the reducer, which re-checks it before presenting -
-    /// so it is worth pinning directly rather than only through its effects.
+    /// The cohort split. Under the hard paywall a `tank_viewed` with
+    /// `is_premium: false` is somebody inside their grace, seeing out the tank
+    /// they were already running - nobody else reaches this screen without
+    /// paying - which makes it the only read on how big that grandfathered
+    /// population is and how fast it drains.
     @Test(
-        "the premium pill is shown to a free user on every screen but the completed one",
-        arguments: [
-            (Entitlement.notSubscribed, false, true),
-            (.notSubscribed, true, false),   // completed: the trophy screen is not a sale
-            (.lifetime, false, false),
-            (Entitlement(status: .subscribed(renewsOn: nil)), false, false),
-            (Entitlement(status: .trialActive(until: .distantFuture)), false, false),
-        ] as [(Entitlement, Bool, Bool)]
-    )
-    func premiumPillVisibility(entitlement: Entitlement, completed: Bool, expected: Bool) {
-        let state = Self.state(
-            tank: Self.activeTank(completedAt: completed ? Self.fixedNow : nil),
-            entitlement: entitlement
-        )
-        #expect(state.showsPremiumPill == expected)
-    }
-
-    /// The empty state carries it too, which reverses the first cut. That exclusion
-    /// was "onboarding has just presented the paywall" - true for a few seconds, and
-    /// then not: a user who declined it comes back here on every launch until they
-    /// start a tank. It also contradicted the pill's own premise, since this is the
-    /// screen the app opens on for anyone without a tank.
-    @Test(
-        "a user with no tank sees the pill, unless they have already paid",
-        arguments: [(Entitlement.notSubscribed, true), (.lifetime, false)] as [(Entitlement, Bool)]
-    )
-    func premiumPillOnEmptyState(entitlement: Entitlement, expected: Bool) {
-        let state = Self.state(tank: nil, entitlement: entitlement)
-        #expect(state.showsPremiumPill == expected)
-    }
-
-    /// The tap works from the empty state, not just from a tank - the reducer's
-    /// guard reads `showsPremiumPill`, so a phase it excluded would open nothing
-    /// however the view was wired.
-    /// It also reports a *different* entry point. The control is identical on the
-    /// two screens and the person is not - one is mid-tank, the other has not
-    /// started - so the split is the same one `gallery_locked_biome` makes against
-    /// `theme_locked`, and summing them would hide whichever surface is weaker.
-    @Test("the premium pill opens the paywall from the empty state, as its own entry point")
-    func premiumPillPresentsFromEmptyState() async {
-        let store = Self.makeStore(currentTank: nil, entitlement: .notSubscribed)
-
-        await store.send(.premiumPillTapped) {
-            $0.paywall = PaywallFeature.State(
-                entryPoint: .emptyTankPill,
-                presentation: .standard
-            )
-        }
-    }
-
-    /// The standard sheet, not the guided pager - somebody who reaches for a crown
-    /// is asking what it costs, and this pill is re-tappable on any day of a tank,
-    /// so a pitch they have already read would stand between them and the prices
-    /// every time. Asserting the presentation as well as the entry point is the
-    /// point: a `.guided` here would still open a paywall and would still
-    /// attribute correctly, so only this catches it.
-    ///
-    /// `tank_pill` rather than `empty_tank_pill` because a tank exists - the
-    /// reducer derives that from the phase, so this and its empty-state twin below
-    /// are what pin the two apart.
-    @Test("the premium pill opens the standard paywall, attributed to the active pill")
-    func premiumPillPresentsStandardPaywall() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            entitlement: .notSubscribed,
-            recorder: recorder
-        )
-        // The first action with a tank fills `state.simulation` through the
-        // `pushSimulationInputs` wrapper, which is covered in
-        // CreatureSimulationFeatureTests - so this asserts the paywall only.
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.premiumPillTapped) {
-            $0.paywall = PaywallFeature.State(
-                entryPoint: .tankPill,
-                presentation: .standard
-            )
-        }
-        await store.finish()
-
-        // Deliberately no event of its own: `paywall_viewed` fires on the sheet
-        // this action seats and already carries the entry point, so a tap event
-        // would be 1:1 with it and would double-count the top of the funnel.
-        #expect(await recorder.commands == [])
-    }
-
-    /// The reducer's own copy of the gate. The button cannot be on screen for a
-    /// subscriber, but a tap can land in the same turn a purchase lands in the
-    /// shared slice - and a paywall opening on somebody who has just paid is the
-    /// worst version of this control.
-    @Test(
-        "a subscriber's premium-pill tap opens nothing",
-        arguments: [
-            Entitlement.lifetime,
-            Entitlement(status: .subscribed(renewsOn: nil)),
-            Entitlement(status: .trialActive(until: .distantFuture)),
-        ]
-    )
-    func premiumPillIsRefusedForSubscribers(entitlement: Entitlement) async {
-        let store = Self.makeStore(currentTank: Self.activeTank(), entitlement: entitlement)
-        // Off for the same reason as above: the tap still fills `state.simulation`,
-        // which is not what this case is about.
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.premiumPillTapped)
-        #expect(store.state.paywall == nil)
-    }
-
-    /// The crown's denominator. Every other paywall entry point is a gate, so its
-    /// tap count is its own intent signal; this one is a button that is simply
-    /// there, and "does a standing upsell get tapped" cannot be read without
-    /// knowing how often it was on screen. `is_premium: false` on anything but a
-    /// completed tank IS one impression of it - the pill and this property are the
-    /// same Bool, so the empty state counts exactly as an active tank does.
-    @Test(
-        "tank_viewed reports the tier, which is what gives the pill an impression count",
+        "tank_viewed reports the standing tier, which is what splits grace from paid",
         arguments: [(Entitlement.notSubscribed, false), (.lifetime, true)] as [(Entitlement, Bool)]
     )
     func tankViewedReportsTier(entitlement: Entitlement, expected: Bool) async {
@@ -939,26 +822,22 @@ struct TankFeatureTests {
         #expect(event.properties[.isPremium] == .bool(expected))
     }
 
-    // MARK: - Completion paywall
+    // MARK: - Completion
 
-    @Test("the guided paywall cadence is completions 1, 3, 6, 9...")
-    func tankCompletedPaywallCadence() {
-        let fires = (0...12).filter {
-            TankFeature.presentsTankCompletedPaywall(ordinal: $0, entitlement: .notSubscribed)
-        }
-        #expect(fires == [1, 3, 6, 9, 12])
-    }
-
-    @Test("archival presents the guided paywall on the completion cadence, live or reconciled at launch",
+    /// **No paywall at archival, and the absence is the requirement.** A tank
+    /// that matures while the user is watching keeps its celebration; the gate
+    /// arrives at their next launch, or the moment they ask for another tank
+    /// (`PremiumGate`). This replaces the old 1/3/6/9 guided-offer cadence.
+    @Test("archival presents no paywall, live or reconciled at launch",
           arguments: Array(1...10), [false, true])
-    func completionPresentsGuidedPaywall(ordinal: Int, reconciledAtLaunch: Bool) async {
+    func completionPresentsNoPaywall(ordinal: Int, reconciledAtLaunch: Bool) async {
         let clock = TestClock()
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: Self.activeTank(ordinal: ordinal),
             lifetimeTanksStarted: ordinal,
             daysActive: Set((0..<3).map { DayKey(Self.fixedNow.addingTimeInterval(Double(-86400 * $0))) }),
-            reviewPromptService: UnimplementedReviewPromptService(),
+            reviewPromptService: InertReviewPromptService(),
             hapticsService: SpyHapticsService(),
             continuousClock: clock,
             recorder: recorder
@@ -969,10 +848,7 @@ struct TankFeatureTests {
         await store.send(.progression(.delegate(reconciledAtLaunch ? .tankCompletedOnLaunch : .tankCompleted)))
         #expect(store.state.currentTank?.completedAt == Self.fixedNow)
         #expect(store.state.galleryRecords.map(\.tankOrdinal) == [ordinal])
-        let expected: PaywallFeature.State? = [1, 3, 6, 9].contains(ordinal)
-            ? .init(entryPoint: .tankCompleted, presentation: .guided)
-            : nil
-        #expect(store.state.paywall == expected)
+        #expect(store.state.paywall == nil)
 
         await store.receive(\.simulation.completionBloom)
         await store.receive(\.delegate.tankCompleted)
@@ -986,76 +862,6 @@ struct TankFeatureTests {
             .journeyId: .string(""),
             .daysToComplete: .int(2),
         ]))))
-    }
-
-    @Test("premium users never receive the completion paywall", arguments: [1, 3, 6, 9], [
-        Entitlement.lifetime,
-        Entitlement(status: .subscribed(renewsOn: nil)),
-        Entitlement(status: .trialActive(until: .distantFuture)),
-    ])
-    func premiumCompletionSkipsPaywall(ordinal: Int, entitlement: Entitlement) async {
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(ordinal: ordinal),
-            lifetimeTanksStarted: ordinal,
-            hapticsService: SpyHapticsService(),
-            continuousClock: clock
-        ) {
-            $0.$entitlement.withLock { $0 = entitlement }
-            $0.reduceMotion = true
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-        await store.send(.progression(.delegate(.tankCompleted)))
-        #expect(store.state.currentTank?.isCompleted == true)
-        #expect(store.state.paywall == nil)
-        await store.receive(\.simulation.completionBloom)
-        await store.receive(\.delegate.tankCompleted)
-        await clock.advance(by: StageTransition.duration)
-        await store.finish()
-    }
-
-    @Test("dismissing the completion paywall keeps the archived tank and does not repeat the offer")
-    func dismissedCompletionPaywallDoesNotReopen() async {
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            hapticsService: SpyHapticsService(),
-            continuousClock: clock
-        ) { $0.reduceMotion = true }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-        await store.send(.progression(.delegate(.tankCompleted)))
-        #expect(store.state.paywall?.presentation == .guided)
-        await store.receive(\.simulation.completionBloom)
-        await store.receive(\.delegate.tankCompleted)
-        await clock.advance(by: StageTransition.duration)
-        await store.finish()
-
-        await store.send(.paywall(.presented(.delegate(.dismissed))))
-        #expect(store.state.paywall == nil)
-        // A duplicate completion cannot archive again or reopen the modal.
-        await store.send(.progression(.delegate(.tankCompleted)))
-        await store.send(.completedSceneAppeared)
-        await store.receive(\.simulation.completionBloom)
-        await clock.advance(by: StageTransition.duration)
-        await store.finish()
-        #expect(store.state.paywall == nil)
-        #expect(store.state.currentTank?.isCompleted == true)
-        #expect(store.state.galleryRecords.count == 1)
-    }
-
-    @Test("creating a tank never triggers the completion paywall", arguments: [1, 3, 6, 9])
-    func tankCreationPresentsNoPaywall(ordinal: Int) async {
-        let store = Self.makeStore(currentTank: nil, lifetimeTanksStarted: ordinal - 1)
-        store.exhaustivity = .off(showSkippedAssertions: false)
-        let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)
-        await store.send(.newTankConfirmed(
-            theme: .freshwater, journey: journey, species: Self.goldfish, name: "Goldie",
-            variantID: nil
-        ))
-        await store.receive(\.progression.tankStarted)
-        #expect(store.state.currentTank?.tankOrdinal == ordinal)
-        #expect(store.state.currentTank?.isCompleted == false)
-        #expect(store.state.paywall == nil)
     }
 
     // MARK: - Tank viewed
@@ -1424,13 +1230,17 @@ struct TankFeatureTests {
         #expect(reports.views.first?.properties[.speciesId] == .string("goldfish"))
     }
 
-    /// Two things can seat a paywall between a load out of sight and the first activation: a
-    /// completion reconciled at launch, and a background step delivery that finishes the tank.
-    /// Either way the sheet was up before the tab was in front of anyone, so the activation
-    /// leaves the report to the navigation stack's reveal - reporting here as well would count
+    /// A gate held at launch and settled before the first activation seats the paywall between
+    /// a load out of sight and the moment anyone looks - the reinstall shape, where StoreKit
+    /// answers late. The sheet was up before the tab was in front of anyone, so the activation
+    /// leaves the report to the navigation stack's reveal; reporting here as well would count
     /// the tank twice, once under the sheet and once when it closes. The flag clears regardless,
     /// so no later return reports it either.
-    @Test("a completion paywall seated before the first activation leaves the report to the reveal")
+    ///
+    /// Both halves are seeded rather than driven, because only the navigation stack owns the
+    /// gate: what this pins is Tank's half of the rule, which is the `paywall == nil` conjunct
+    /// on the owed report.
+    @Test("a paywall seated before the first activation leaves the report to the reveal")
     func paywallBeforeFirstActivationLeavesTheReportToTheReveal() async {
         let clock = TestClock()
         let recorder = RecordingAnalyticsProvider()
@@ -1439,20 +1249,15 @@ struct TankFeatureTests {
             lifetimeTanksStarted: 1,
             continuousClock: clock,
             recorder: recorder
-        ) { $0.reduceMotion = true }
+        ) {
+            $0.reduceMotion = true
+            // The state a background launch leaves behind: the tab loaded out of
+            // sight and owes its report...
+            $0.launchReportOwed = true
+            // ...and the gate settled before anyone looked.
+            $0.paywall = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
+        }
         store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.foregroundChanged(false))
-        await store.send(.onLoad)
-        await store.send(.progression(.delegate(.tankCompletedOnLaunch)))
-        let completionPaywall: PaywallFeature.State? = PaywallFeature.State(
-            entryPoint: .tankCompleted,
-            presentation: .guided
-        )
-        #expect(store.state.paywall == completionPaywall)
-        await store.receive(\.simulation.completionBloom)
-        await store.receive(\.delegate.tankCompleted)
-        await clock.advance(by: StageTransition.duration)
 
         await store.send(.foregroundChanged(true)) {
             $0.launchReportOwed = false
@@ -2050,7 +1855,7 @@ struct TankFeatureTests {
         #expect(!reportOwed.isStepsConnectPromptInFront, "the owed report carries the prompt when it is delivered")
 
         var covered = state
-        covered.paywall = PaywallFeature.State(entryPoint: .tankPill)
+        covered.paywall = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
         #expect(!covered.isStepsConnectPromptInFront, "the sheet's close re-reports the tank, prompt included")
 
         var readable = state
@@ -3474,7 +3279,7 @@ extension TankFeatureTests {
         tank: Tank?,
         // Value-backed rather than left to `State.init`'s `.iapEntitlements`
         // default, which resolves the real persisted key and so reads whatever
-        // the machine has on disk. `showsPremiumPill` derives from it.
+        // the machine has on disk.
         entitlement: Entitlement = .notSubscribed
     ) -> TankFeature.State {
         TankFeature.State(
@@ -3606,16 +3411,16 @@ extension TankFeatureTests {
     /// this shipped as unreachable code. This map runs before that `.ifLet`, so it is the
     /// only place a swipe can still be told what it dismissed.
     ///
-    /// Only the swipe. The ✕ reaches `PaywallFeature.closeTapped`, which reports it from
-    /// inside the sheet, and this test drives the parent action directly - so a second
-    /// event here would be a double count rather than a fix.
+    /// Only this route. The sheet draws no close button and a full-screen cover has no
+    /// swipe, so the hard gate never actually produces one - this is the backstop, driven
+    /// here as the parent action, against a presentation that some day lets one close.
     @Test("swiping the paywall away reports the dismissal with the entry point that opened it")
     func paywallSwipeReportsDismissal() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             recorder: recorder,
-            configureState: { $0.presentPaywall(entryPoint: .themeLocked) }
+            configureState: { $0.presentPaywall(entryPoint: .launchGate, presentation: .guided) }
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -3626,8 +3431,8 @@ extension TankFeatureTests {
             .track(.init(
                 id: .paywallDismissed,
                 properties: [
-                    .entryPoint:   .string("theme_locked"),
-                    .presentation: .string("standard"),
+                    .entryPoint:   .string("launch_gate"),
+                    .presentation: .string("guided"),
                 ]
             )),
         ])

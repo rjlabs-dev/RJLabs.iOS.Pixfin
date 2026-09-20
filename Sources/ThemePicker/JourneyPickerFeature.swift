@@ -15,11 +15,14 @@ import SwiftUI
 /// so the parent can construct the next step (`SpeciesPickerFeature`)
 /// without walking the path back to find them.
 ///
-/// In v1 a free user only reaches this step via the Freshwater theme (both
-/// Freshwater journeys are free), so the locked-card UX is effectively dead
-/// code — it's kept so v1.1+ can introduce premium journeys under a free
-/// theme without re-wiring the feature. The paywall handoff mirrors
-/// `ThemePickerFeature`'s `.subscribePromptTapped` flow exactly.
+/// The locked-card UX is dead code today and kept deliberately, so v1.1+ can
+/// introduce premium journeys under a free theme without re-wiring the feature.
+/// Two things make it unreachable: opening the flow at all requires premium
+/// (`PremiumGate.allowsNewTank`), and premium unlocks every journey. It mirrors
+/// `ThemePickerFeature`'s `.subscribePromptTapped` flow exactly - including
+/// where that delegate now goes, which is nowhere: the navigation stack handles
+/// both as explicit no-ops, since there is no longer a paywall inside the app to
+/// hand off to.
 @Reducer
 public struct JourneyPickerFeature {
 
@@ -35,7 +38,23 @@ public struct JourneyPickerFeature {
         /// launch reconcile / renewal updates). Reading the shared slice
         /// means a paywall purchase unlocks this picker in place, with no
         /// parent plumbing and no per-screen StoreKit read.
+        ///
+        /// Read for analytics, where `is_premium` means the standing tier, and
+        /// with the grace flag below for whether a journey is pickable.
         @Shared(.iapEntitlements) var entitlement: Entitlement
+        /// Whether this session was let past the hard paywall without paying -
+        /// an existing user seeing out the tank they had running. See
+        /// `PremiumGate`.
+        @Shared(.premiumGrace) var premiumGrace: Bool
+
+        /// Whether every journey is pickable. See `ThemePickerFeature.State`'s
+        /// twin of this for why it reads the gate rather than the entitlement,
+        /// which matters more here than there: this step is the one designed to
+        /// grow a locked card that a *free-theme* user can meet, so the day it
+        /// stops being dead code is the day the distinction becomes load-bearing.
+        var unlocksPremium: Bool {
+            PremiumGate.unlocksPremium(entitlement: entitlement, graceGranted: premiumGrace)
+        }
 
         public init(
             theme: SpeciesTheme,
@@ -56,6 +75,7 @@ public struct JourneyPickerFeature {
             hasher.combine(availableJourneys)
             hasher.combine(selectedJourney)
             hasher.combine(entitlement)
+            hasher.combine(premiumGrace)
         }
     }
 
@@ -91,7 +111,7 @@ public struct JourneyPickerFeature {
                 return .none
 
             case let .journeyTapped(journey):
-                if journey.isPremium && !state.entitlement.isPremium {
+                if journey.isPremium && !state.unlocksPremium {
                     return .send(.delegate(.subscribePromptTapped(journey: journey)))
                 }
                 state.selectedJourney = journey
@@ -123,7 +143,10 @@ public struct JourneyPickerFeature {
                 ]
 
             case let .journeyTapped(journey):
-                if journey.isPremium && !state.entitlement.isPremium {
+                // Mirrors the reducer's gate, so a tap can never select a journey
+                // and report itself locked. `is_premium` below is a different
+                // question and stays the standing tier - see `ThemePickerFeature`.
+                if journey.isPremium && !state.unlocksPremium {
                     return [.track(.init(
                         id: .themePickerJourneyLocked,
                         properties: [
@@ -236,7 +259,7 @@ struct JourneyPickerScreenContent: View {
                 JourneyCell(
                     journey: journey,
                     isSelected: store.selectedJourney?.id == journey.id,
-                    isLocked: journey.isPremium && !store.entitlement.isPremium,
+                    isLocked: journey.isPremium && !store.state.unlocksPremium,
                     onTap: { store.send(.journeyTapped(journey)) }
                 )
             }

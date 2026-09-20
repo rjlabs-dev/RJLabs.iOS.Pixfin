@@ -179,6 +179,43 @@ struct JourneyPickerFeatureTests {
         ])
     }
 
+    /// The theme step's twin - see `ThemePickerFeatureTests`' grace case for why
+    /// an unreachable state is worth pinning. It matters more here: this is the
+    /// step designed to grow a locked card a free-theme user can meet, so the day
+    /// the locked path stops being dead code is the day this distinction starts
+    /// deciding what somebody sees.
+    @Test("a grace session picks a premium journey, and still reports the tier it actually has")
+    func journeyTappedUnderGraceSelects() async {
+        let recorder = RecordingAnalyticsProvider()
+        let swim = BundledJourneyRepository().defaultJourney(for: .tropicalReef)
+        let initial = JourneyPickerFeature.State(theme: .tropicalReef)
+        initial.$entitlement = Shared<Entitlement>(value: .notSubscribed)
+        initial.$premiumGrace = Shared(value: true)
+        let store = TestStore(initialState: initial) {
+            JourneyPickerFeature()
+        } withDependencies: {
+            $0.journeyRepository    = UnimplementedJourneyRepository()
+            $0.analyticsService     = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.journeyTapped(swim)) {
+            $0.selectedJourney = swim
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerJourneySelected,
+                properties: [
+                    .theme:     .string("tropical-reef"),
+                    .journeyId: .string(swim.id),
+                    .isPremium: .bool(false),
+                ]
+            )),
+        ])
+    }
+
     // MARK: - journeyTapped: premium journey — unlocked for premium users
 
     @Test("journeyTapped(deep-sea-descent) when premium selects; tracks selected with isPremium=true")

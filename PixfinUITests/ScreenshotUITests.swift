@@ -195,7 +195,9 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// premium-variety shot.
     ///
     /// **`premiumEntitlement` does two jobs here.** Deep Sea is a premium theme, and
-    /// `TankFeature.presentsTankCompletedPaywall` fires the guided paywall for a free user at
+    /// the hard paywall covers the app for anybody the launch gate finds without a
+    /// running tank, which a seeded *completed* tank is - and the old cadence fired
+    /// the guided offer for a free user at
     /// ordinal 1 and every third ordinal after - which the seeded ordinal 15 is. Only a *detected*
     /// completion trips that and this tank is seeded already-complete, so the capture was never
     /// actually landing on a paywall over the celebration; the entitlement makes that true by

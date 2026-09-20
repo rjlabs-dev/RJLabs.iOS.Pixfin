@@ -18,9 +18,22 @@ public struct EncyclopediaFeature {
         var sectionsByTheme: [SpeciesTheme: [Species]]
         /// App-wide premium entitlement — written only by
         /// `SubscriptionService` implementations (purchase / restore /
-        /// launch reconcile / renewal updates); locked-section gating reads
-        /// the same slice every other premium surface does.
+        /// launch reconcile / renewal updates). Read for analytics, where
+        /// `is_premium` means the standing tier, and with the grace flag below
+        /// for whether a biome's section is readable.
         @Shared(.iapEntitlements) var entitlement: Entitlement
+        /// Whether this session was let past the hard paywall without paying -
+        /// an existing user seeing out the tank they had running. See
+        /// `PremiumGate`.
+        @Shared(.premiumGrace) var premiumGrace: Bool
+
+        /// Whether every biome's section is readable. See `PremiumGate` - true
+        /// for anyone who can see this screen at all, so the locked sections
+        /// below are what the catalog draws during the seconds on a fresh
+        /// install before StoreKit has answered, and nothing more.
+        var unlocksPremium: Bool {
+            PremiumGate.unlocksPremium(entitlement: entitlement, graceGranted: premiumGrace)
+        }
 
         public init() {
             self.sectionsByTheme = [:]
@@ -32,6 +45,7 @@ public struct EncyclopediaFeature {
         public func hash(into hasher: inout Hasher) {
             hasher.combine(sectionsByTheme)
             hasher.combine(entitlement)
+            hasher.combine(premiumGrace)
         }
     }
 
@@ -48,7 +62,6 @@ public struct EncyclopediaFeature {
         /// opening three species entries revealed the catalog three more times.
         case screenReappeared
         case speciesTapped(Species)
-        case lockedSectionTapped(SpeciesTheme)
         case closeTapped
         case delegate(Delegate)
     }
@@ -59,7 +72,6 @@ public struct EncyclopediaFeature {
         /// Encyclopedia pushes the species detail. Carries the tapped species
         /// so the parent builds the detail state without re-resolving it.
         case speciesSelected(Species)
-        case subscribePromptTapped(SpeciesTheme)
         case dismissed
     }
 
@@ -95,10 +107,6 @@ public struct EncyclopediaFeature {
                 // the stack appends the detail screen.
                 return .send(.delegate(.speciesSelected(species)))
 
-            case let .lockedSectionTapped(theme):
-                guard theme.isPremium else { return .none }
-                return .send(.delegate(.subscribePromptTapped(theme)))
-
             case .closeTapped:
                 return .send(.delegate(.dismissed))
 
@@ -123,13 +131,6 @@ public struct EncyclopediaFeature {
                         .speciesId: .string(species.id),
                         .theme:     .string(species.theme.analyticsName),
                     ]
-                ))]
-
-            case let .lockedSectionTapped(theme):
-                guard theme.isPremium else { return [] }
-                return [.track(.init(
-                    id: .encyclopediaLockedSectionTapped,
-                    properties: [.theme: .string(theme.analyticsName)]
                 ))]
 
             default:
@@ -239,19 +240,16 @@ struct EncyclopediaScreenContent: View {
                     .accessibilityIdentifier(AccessibilityID.Encyclopedia.speciesCell(item.id))
                 }
             } else {
-                Button {
-                    store.send(.lockedSectionTapped(theme))
-                } label: {
-                    LockedSectionCell(theme: theme)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier(AccessibilityID.Encyclopedia.lockedSection(theme))
+                // No longer tappable: it opened the paywall while Pixfin was
+                // freemium, and nothing inside the app opens one now.
+                LockedSectionCell(theme: theme)
+                    .accessibilityIdentifier(AccessibilityID.Encyclopedia.lockedSection(theme))
             }
         }
     }
 
     private func isUnlocked(_ theme: SpeciesTheme) -> Bool {
-        !theme.isPremium || store.entitlement.isPremium
+        !theme.isPremium || store.state.unlocksPremium
     }
 
     private func themeHeaderKey(for theme: SpeciesTheme) -> LocalizedStringKey {

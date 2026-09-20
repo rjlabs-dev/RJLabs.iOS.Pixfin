@@ -4,7 +4,6 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
-import Paywall
 import Sharing
 import SharedUI
 import Testing
@@ -620,11 +619,9 @@ struct MorphOfferFeatureTests {
         await store.send(.onLoad) { $0.didLoad = true }
         await store.receive(\.productResponse.success) { $0.productInfo = Self.price }
         #expect(store.state.morphIsFree, "the sheet opens on the owned one")
-        #expect(!store.state.showsPremiumUpsell)
 
         await store.send(.variantSelected("sarasa")) { $0.selectedVariantID = "sarasa" }
         #expect(!store.state.morphIsFree, "a different variety is a second purchase")
-        #expect(store.state.showsPremiumUpsell)
 
         await store.send(.variantSelected("shubunkin")) { $0.selectedVariantID = "shubunkin" }
         await store.send(.buyTapped)
@@ -720,7 +717,6 @@ struct MorphOfferFeatureTests {
         #expect(store.state.isCanonicalSelected)
         #expect(store.state.morphIsFree)
         #expect(store.state.variant == nil, "there is no morph to describe")
-        #expect(!store.state.showsPremiumUpsell, "there is nothing to make free")
 
         await store.send(.buyTapped)
         // The payload is the assertion: nil is what tells the tank to take the
@@ -765,7 +761,6 @@ struct MorphOfferFeatureTests {
         // on nobody's account, so crediting the subscription for it would claim
         // a benefit for the one action premium has nothing to do with.
         #expect(!store.state.showsPremiumIncludedNote)
-        #expect(!store.state.showsPremiumUpsell, "and there is still nothing to sell them")
 
         await store.send(.keepCanonicalTapped)
         await store.receive(\.delegate.dismissed)
@@ -808,8 +803,6 @@ struct MorphOfferFeatureTests {
         await store.send(.onLoad) { $0.didLoad = true }
         #expect(store.state.morphIsFree)
         #expect(store.state.productInfo == nil)
-        // And no upsell: telling a subscriber to subscribe is noise.
-        #expect(!store.state.showsPremiumUpsell)
 
         await store.send(.buyTapped)
         await store.receive(\.delegate.applied, "shubunkin")
@@ -842,235 +835,6 @@ struct MorphOfferFeatureTests {
         await store.finish()
 
         #expect(credit.wrappedValue?.transactionID == 42)
-    }
-
-    /// The one cohort the upsell is for: someone who would otherwise pay.
-    @Test("only a paying free user is told a subscription makes morphs free")
-    func upsellShownOnlyToPayingUsers() async {
-        let recorder = RecordingAnalyticsProvider()
-
-        let (paying, _) = Self.makeStore(recorder: recorder)
-        #expect(paying.state.showsPremiumUpsell)
-
-        let (subscriber, _) = Self.makeStore(entitlement: .lifetime, recorder: recorder)
-        #expect(!subscriber.state.showsPremiumUpsell)
-
-        // Holding a credit: they already paid, so the pitch would bury the
-        // thing they came here to apply.
-        let (credited, _) = Self.makeStore(
-            credit: PendingMorph(variantID: "shubunkin", transactionID: 42),
-            recorder: recorder
-        )
-        #expect(!credited.state.showsPremiumUpsell)
-    }
-
-    /// The paywall opens **over** this sheet rather than replacing it - the
-    /// creature being sold is the reason to subscribe, so it stays in view.
-    /// Same shape as the paywall a locked Stats card opens over the Stats sheet.
-    @Test("tapping the upsell opens the paywall over this sheet")
-    func upsellPresentsPaywallOverTheSheet() async {
-        let recorder = RecordingAnalyticsProvider()
-        let (store, credit) = Self.makeStore(recorder: recorder)
-
-        await store.send(.subscribeTapped) {
-            $0.paywall = PaywallFeature.State(
-                entryPoint: .morphOffer,
-                upsellVariantID: "shubunkin",
-                upsellEntryPoint: .creatureNaming
-            )
-        }
-        await store.finish()
-
-        // Nothing bought, no credit created - they went to subscribe instead.
-        #expect(credit.wrappedValue == nil)
-        let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(
-            id: .morphUpsellTapped,
-            properties: [
-                .speciesId: .string("goldfish"),
-                .variantId: .string("shubunkin"),
-                .morphEntryPoint: .string("creature_naming"),
-            ]
-        ))])
-        // The variety and the sheet both ride the presentation, so they ride the whole
-        // paywall funnel. This entry point opens from a *sale* rather than a gate, which makes
-        // which morph was on screen, and which of the three sheets was showing it, its only
-        // interesting axes - and the tap above cannot be stitched to the impression it
-        // causes, because analytics carries no person profiles.
-        #expect(store.state.paywall?.upsellVariantID == "shubunkin")
-        #expect(store.state.paywall?.upsellEntryPoint == .creatureNaming)
-    }
-
-    /// The same upsell from the tank's morph button hands the paywall that surface
-    /// instead, so the two are separable past the tap. `morph_offer` is one entry point
-    /// whichever sheet sent the user, and the tank button exists on the guess that it sells
-    /// better than the naming step - which is a guess about the subscription this line
-    /// sells as much as about the morph.
-    @Test("the upsell from the tank's sheet hands the paywall the tank surface")
-    func upsellFromTankCarriesTheTankSurface() async {
-        let recorder = RecordingAnalyticsProvider()
-        let (store, _) = Self.makeStore(entryPoint: .tank, recorder: recorder)
-
-        await store.send(.subscribeTapped) {
-            $0.paywall = PaywallFeature.State(
-                entryPoint: .morphOffer,
-                upsellVariantID: "shubunkin",
-                upsellEntryPoint: .tank
-            )
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(
-            id: .morphUpsellTapped,
-            properties: [
-                .speciesId: .string("goldfish"),
-                .variantId: .string("shubunkin"),
-                .morphEntryPoint: .string("tank"),
-            ]
-        ))])
-    }
-
-    /// The way back off a morph sends no variety: the canonical entry is not a variety on
-    /// offer, and an empty string would read as its own morph in a breakdown. The sheet's
-    /// surface still rides along, because that entry is on a real sheet even though it
-    /// sells no real morph.
-    @Test("the upsell from the canonical entry carries no variety, but still its surface")
-    func upsellFromCanonicalCarriesNoVariant() async {
-        let recorder = RecordingAnalyticsProvider()
-        let (store, _) = Self.makeStore(recorder: recorder)
-
-        await store.send(.variantSelected(nil)) { $0.selectedVariantID = nil }
-        await store.send(.subscribeTapped) {
-            $0.paywall = PaywallFeature.State(entryPoint: .morphOffer, upsellEntryPoint: .creatureNaming)
-        }
-
-        await store.finish()
-        #expect(store.state.paywall?.upsellVariantID == nil)
-        #expect(store.state.paywall?.upsellEntryPoint == .creatureNaming)
-    }
-
-    /// Subscribing is the yes, so it lands where Buy lands: the morph applies
-    /// and both screens close. Returning them to the sheet with its CTA flipped
-    /// to the free form asks somebody who has just paid for a year to confirm
-    /// the thing they paid for.
-    @Test("subscribing applies the morph and closes the sheet")
-    func subscribingAppliesTheMorph() async {
-        let recorder = RecordingAnalyticsProvider()
-        let (store, credit) = Self.makeStore(recorder: recorder)
-
-        await store.send(.subscribeTapped) {
-            $0.paywall = PaywallFeature.State(
-                entryPoint: .morphOffer,
-                upsellVariantID: "shubunkin",
-                upsellEntryPoint: .creatureNaming
-            )
-        }
-        await store.send(.paywall(.presented(.delegate(.subscribed(.lifetime))))) {
-            $0.paywall = nil
-        }
-        await store.receive(\.delegate.applied, "shubunkin")
-        await store.finish()
-
-        // Premium pays for itself - no consumable was bought and no credit
-        // written, so a credit they were already holding would survive a lapse.
-        #expect(credit.wrappedValue == nil)
-    }
-
-    /// Backing out of the paywall is not a yes. Only the paywall closes; the
-    /// sheet is left standing for them to decide on - and so it owes its screen again.
-    ///
-    /// Without that re-announcement `$screen_name` stayed `paywall` for everything after,
-    /// because this feature owns that paywall and is the only thing that can see the reveal.
-    /// A device log caught `morph_declined` and `morph_applied` both arriving stamped with a
-    /// sheet the user had already closed.
-    @Test("dismissing the paywall leaves the offer sheet standing, and re-announces it")
-    func dismissingThePaywallLeavesTheOfferSheetOpen() async {
-        let recorder = RecordingAnalyticsProvider()
-        let (store, _) = Self.makeStore(recorder: recorder)
-
-        await store.send(.subscribeTapped) {
-            $0.paywall = PaywallFeature.State(
-                entryPoint: .morphOffer,
-                upsellVariantID: "shubunkin",
-                upsellEntryPoint: .creatureNaming
-            )
-        }
-        await store.send(.paywall(.presented(.delegate(.dismissed)))) {
-            $0.paywall = nil
-        }
-        await store.receive(\.screenReappeared)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        // The screen WITHOUT `morph_offer_opened`, which is the one reveal in the app that
-        // re-reports only half. That event is the purchase funnel's impression, so counting
-        // one open as two - for exactly the people who stopped to look at the paywall -
-        // would bias the conversion rate in step with the outcome.
-        #expect(recorded.contains(.screen(.morphOffer)))
-        #expect(!recorded.contains { command in
-            if case let .track(event) = command { return event.id == .morphOfferOpened }
-            return false
-        })
-    }
-
-    /// The swipe-down route. `ifLet` absorbs it, so the paywall never sees it, and this sheet
-    /// owes both halves itself: the dismissal the ✕ would have recorded, and the
-    /// announcement - the same pair of cases `StatsFeature` keeps for the paywall its locked
-    /// cards open over it.
-    @Test("swiping the paywall away records the dismissal and re-announces the offer sheet")
-    func swipingThePaywallAwayReAnnouncesTheSheet() async {
-        let recorder = RecordingAnalyticsProvider()
-        let (store, _) = Self.makeStore(recorder: recorder)
-
-        await store.send(.subscribeTapped) {
-            $0.paywall = PaywallFeature.State(
-                entryPoint: .morphOffer,
-                upsellVariantID: "shubunkin",
-                upsellEntryPoint: .creatureNaming
-            )
-        }
-        await store.send(.paywall(.dismiss)) {
-            $0.paywall = nil
-        }
-        await store.receive(\.screenReappeared)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded.contains(.screen(.morphOffer)))
-        // With everything the ✕ would have carried, the sheet's own surface included, since
-        // the paywall builds both from one place and the swipe is read from the presentation
-        // still in this sheet's pre-base state.
-        #expect(recorded.contains(.track(.init(id: .paywallDismissed, properties: [
-            .entryPoint:      .string("morph_offer"),
-            .variantId:       .string("shubunkin"),
-            .morphEntryPoint: .string("creature_naming"),
-            .presentation:    .string("standard"),
-        ]))))
-    }
-
-    /// Subscribing closes BOTH sheets, so nothing is revealed here and this must stay silent
-    /// - the tank underneath is announced by the navigation stack, which is the only thing
-    /// that can see whether the tank or a pushed naming step came back.
-    @Test("subscribing re-announces nothing: both sheets close")
-    func subscribingAnnouncesNoScreen() async {
-        let recorder = RecordingAnalyticsProvider()
-        let (store, _) = Self.makeStore(recorder: recorder)
-
-        await store.send(.subscribeTapped) {
-            $0.paywall = PaywallFeature.State(
-                entryPoint: .morphOffer,
-                upsellVariantID: "shubunkin",
-                upsellEntryPoint: .creatureNaming
-            )
-        }
-        await store.send(.paywall(.presented(.delegate(.subscribed(.lifetime))))) {
-            $0.paywall = nil
-        }
-        await store.receive(\.delegate.applied, "shubunkin")
-
-        await store.finish()
-        #expect(!(await recorder.commands.contains(.screen(.morphOffer))))
     }
 
     // MARK: - Decline

@@ -60,10 +60,13 @@ final class MorphOfferUITests: PixfinUITestCase {
         assertTankCreated()
     }
 
-    /// A credit in hand makes the morph free, and the upsell is what says so:
-    /// telling somebody who has already paid that a subscription would have made
-    /// it free buries the thing they came back to apply.
-    func testACreditInHandHidesTheSubscriptionPitch() {
+    /// A credit in hand makes the morph free, and the sheet still needs a CTA to
+    /// apply it.
+    ///
+    /// (This used to assert the subscription pitch was hidden as well. That line is
+    /// gone with every other paywall entry point - onboarding is the only one now -
+    /// so the sheet sells the morph and nothing else.)
+    func testACreditInHandStillOffersTheApply() {
         launch(onboardingSeen: true, morphCredit: true)
         walkToNaming(speciesID: "betta")
 
@@ -73,7 +76,7 @@ final class MorphOfferUITests: PixfinUITestCase {
         XCTAssertTrue(element(AccessibilityID.MorphOffer.buy).waitForExistence(timeout: 5),
                       "A free morph still needs a CTA to apply it")
         XCTAssertFalse(element(AccessibilityID.MorphOffer.upsell).exists,
-                       "The subscription pitch must not show to someone who already paid")
+                       "The subscription pitch is gone from this sheet entirely")
     }
 
     /// Subscribing from the sheet's own pitch applies the morph and closes both
@@ -82,29 +85,10 @@ final class MorphOfferUITests: PixfinUITestCase {
     /// order - and the yes the user gave on the paywall is the same yes the Buy
     /// button is, so returning them to a CTA would be asking somebody who just
     /// paid for a year to confirm what they paid for.
-    func testSubscribingFromTheMorphPitchAppliesTheMorph() {
-        launch(onboardingSeen: true)
-        walkToNaming(speciesID: "betta")
 
-        tapAny(AccessibilityID.CreateTank.morphRow)
-        XCTAssertTrue(element(AccessibilityID.MorphOffer.root).waitForExistence(timeout: 5))
-        XCTAssertTrue(element(AccessibilityID.MorphOffer.upsell).waitForExistence(timeout: 5),
-                      "A free user who would be charged must be told premium makes it free")
-
-        tapAny(AccessibilityID.MorphOffer.upsell)
-        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForExistence(timeout: 5),
-                      "The pitch did not open the paywall over the sheet")
-
-        tapButton(AccessibilityID.Paywall.subscribe)
-
-        // The free-tier mock sleeps a second inside `purchase` before publishing
-        // the entitlement, so these wait well past the default.
-        XCTAssertTrue(element(AccessibilityID.Paywall.root).waitForNonExistence(timeout: 10),
-                      "A successful purchase must dismiss the paywall")
-        XCTAssertTrue(element(AccessibilityID.MorphOffer.root).waitForNonExistence(timeout: 10),
-                      "Subscribing applies the selected morph, so the sheet closes with it")
-        assertTankCreated()
-    }
+    // The subscribe-from-the-pitch case is gone with the pitch. The sheet's
+    // "free with Premium" line was a paywall entry point, and the hard paywall
+    // leaves onboarding as the only one.
 
     // MARK: - The tank button
 

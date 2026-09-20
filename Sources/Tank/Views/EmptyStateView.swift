@@ -18,24 +18,6 @@ struct EmptyStateView: View {
 
     let onCreateTapped: () -> Void
 
-    /// Opens the paywall, or `nil` for a subscriber - the Premium crown, alone in
-    /// the top-right corner where the tank screens keep their pill row.
-    ///
-    /// **Alone, because nothing else here has anything to act on.** There is no tank
-    /// to set a reminder against or to share, and the Stats screen
-    /// is all zeros before a first tank exists. It still renders through the shared
-    /// `QuickStatPillsView` rather than as a hand-drawn capsule, so the crown is the
-    /// same glass at the same size in the same place on all three screens - a
-    /// matched pair drifts, one object cannot.
-    ///
-    /// **The empty state was excluded from this pill at first**, on the grounds that
-    /// onboarding had just presented the paywall. That is true for a few seconds and
-    /// then stops being: a user who declined it returns here on every launch until
-    /// they start a tank. It also contradicted the pill's own premise, which is that
-    /// there was no route to the paywall from the screen the app opens on - and for
-    /// a user with no tank this is that screen.
-    var onPremiumTapped: (() -> Void)? = nil
-
     /// Drives the CTA's attention pulse and the scene's ambient particles: under
     /// Reduce Motion the ring is a static rim and the bubbles clamp to a calm
     /// ceiling. Threaded from `TankFeature.State` per the codebase's
@@ -58,24 +40,6 @@ struct EmptyStateView: View {
                 reduceMotion: reduceMotion
             )
             .ignoresSafeArea()
-
-            // Above the centred column rather than inside it, so the crown sits in
-            // the corner at the same inset as the tank screens' row and the hero
-            // block stays centred in the whole screen instead of being pushed down
-            // by a row it has nothing to do with.
-            if let onPremiumTapped {
-                VStack {
-                    HStack {
-                        Spacer()
-                        QuickStatPillsView(onPremiumTap: onPremiumTapped)
-                    }
-                    Spacer()
-                }
-                // The active and completed screens' `floatingChrome` insets, so all
-                // three put their pills in the same place.
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
-            }
 
             VStack(spacing: 24) {
                 Spacer(minLength: 0)

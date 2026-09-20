@@ -3,7 +3,6 @@ import AppDependencies
 import ComposableArchitecture
 import Foundation
 import Models
-import Paywall
 import SharedUI
 import SwiftUI
 import TankBackground
@@ -65,9 +64,13 @@ public struct GalleryListFeature {
         var stats: GalleryStats
         /// App-wide premium entitlement - written only by `SubscriptionService`
         /// implementations (purchase / restore / launch reconcile / renewal
-        /// updates); the locked-biome gate reads the same slice every other
-        /// premium surface does.
+        /// updates). Read for analytics, where `is_premium` means the standing
+        /// tier, and with the grace flag below for whether anything is withheld.
         @Shared(.iapEntitlements) var entitlement: Entitlement
+        /// Whether this session was let past the hard paywall without paying -
+        /// an existing user seeing out the tank they had running. See
+        /// `PremiumGate`.
+        @Shared(.premiumGrace) var premiumGrace: Bool
         var isLoading: Bool
 
         public init() {
@@ -75,6 +78,20 @@ public struct GalleryListFeature {
             self.catalog = []
             self.stats = .zero
             self.isLoading = false
+        }
+
+        /// Whether the biome gate and the free cap are open. See `PremiumGate` -
+        /// not `entitlement.isPremium`, which stays the *standing tier* and is
+        /// what every `is_premium` property on this screen reports.
+        ///
+        /// Under the hard paywall this is true for everyone who can see the
+        /// grid, so in practice nothing here withholds anything any more. The
+        /// gates are kept rather than deleted because they are also what the
+        /// grid draws during the seconds on a fresh install before StoreKit has
+        /// answered, and because a wrong answer should dim a cell rather than
+        /// leak a biome.
+        var unlocksPremium: Bool {
+            PremiumGate.unlocksPremium(entitlement: entitlement, graceGranted: premiumGrace)
         }
 
         /// The grid: every catalog species, grouped by biome, with the records
@@ -111,7 +128,7 @@ public struct GalleryListFeature {
         /// it also stops this predicate building the locked set at all, which
         /// `capStatus` then rebuilds a line later.
         var freeCapApplies: Bool {
-            !entitlement.isPremium && sortedRecords.count > Self.freeCapLimit
+            !unlocksPremium && sortedRecords.count > Self.freeCapLimit
         }
 
         static let freeCapLimit: Int = 3
@@ -176,7 +193,7 @@ public struct GalleryListFeature {
         /// in favour of three morph creatures finished weeks ago. That is the
         /// trade being made rather than a side effect of it.
         var lockedRecordIDs: Set<UUID> {
-            guard !entitlement.isPremium else { return [] }
+            guard !unlocksPremium else { return [] }
             let reachable = reachableSpeciesIDs
             let candidates = sortedRecords.filter { reachable?.contains($0.species.id) ?? true }
             let kept = (candidates.filter(\.everCarriedMorph)
@@ -224,12 +241,10 @@ public struct GalleryListFeature {
                 }
         }
 
-        /// Whether a biome's cells are reachable. Premium biomes open the
-        /// paywall instead of a species screen - the same per-theme gate the
-        /// Encyclopedia and the theme picker apply, rather than the positional
-        /// one the old creature grid used.
+        /// Whether a biome's cells are reachable - the same per-theme gate the
+        /// Encyclopedia applies.
         func isUnlocked(_ theme: SpeciesTheme) -> Bool {
-            !theme.isPremium || entitlement.isPremium
+            !theme.isPremium || unlocksPremium
         }
 
         /// Where a cell tap goes. Declared once and read by both the reducer and
@@ -299,7 +314,6 @@ public struct GalleryListFeature {
         /// preview, a single creature, or that species' roster - so the routing
         /// rule is unit-testable rather than living in the view.
         case speciesTapped(Species)
-        case capBannerTapped
         case browseSpeciesTapped
         /// Share the whole roster as one card (the Gallery toolbar). Per-creature
         /// portraits are shared from a species roster row or the entry screen -
@@ -317,23 +331,6 @@ public struct GalleryListFeature {
         /// None yet: the species page, framed as something to go and raise.
         case openSpeciesPreview(Species)
         case openEncyclopedia
-        /// Carries its own entry point rather than letting the stack assume
-        /// one - the Gallery now opens the paywall for two different reasons,
-        /// and a surface that mislabels itself makes the conversion numbers lie.
-        ///
-        /// `lockedSpecies` is the creature that did the gating, which only the
-        /// locked-cell tap has. It rides the paywall's whole funnel beside the
-        /// entry point - as does its biome, which the paywall reads off it - so
-        /// "which creature sells" and "which biome sells" are breakdowns rather
-        /// than a join onto `gallery_locked_biome_tapped` that nothing can run:
-        /// the two events share no person, because analytics carries no
-        /// profiles. `nil` on the free-cap tap, which is gated by a count of
-        /// creatures rather than by any one of them.
-        ///
-        /// The species carries both, rather than a species and a theme side by
-        /// side, because `Species.theme` already answers the second - and two
-        /// parameters could disagree where one cannot.
-        case requestPaywall(PaywallEntryPoint, lockedSpecies: Species?)
     }
 
     @Dependency(\.galleryRepository)      var galleryRepository
@@ -401,19 +398,16 @@ public struct GalleryListFeature {
 
             case let .speciesTapped(species):
                 switch state.route(for: species) {
+                // Nowhere to send them. The tap used to open the paywall; under
+                // the hard gate a locked biome means StoreKit has not answered
+                // yet, which resolves itself in seconds and needs no sheet.
                 case .lockedBiome:
-                    return .send(.delegate(.requestPaywall(
-                        .galleryLockedBiome,
-                        lockedSpecies: species
-                    )))
+                    return .none
                 case .preview:
                     return .send(.delegate(.openSpeciesPreview(species)))
                 case .roster:
                     return .send(.delegate(.openSpeciesRoster(species)))
                 }
-
-            case .capBannerTapped:
-                return .send(.delegate(.requestPaywall(.galleryFreeCap, lockedSpecies: nil)))
 
             case .browseSpeciesTapped:
                 return .send(.delegate(.openEncyclopedia))
@@ -472,9 +466,6 @@ public struct GalleryListFeature {
                         .raisedCount: .int(raised),
                     ]
                 ))]
-
-            case .capBannerTapped:
-                return [.track(.init(id: .galleryCapBannerTapped))]
 
             case .browseSpeciesTapped:
                 return [.track(.init(id: .galleryBrowseSpeciesTapped))]
@@ -590,9 +581,8 @@ struct GalleryListContent: View {
                 collection: collection,
                 creaturesRaised: store.sortedRecords.count,
                 daysActive: store.stats.daysActiveCount,
-                isPremium: store.entitlement.isPremium,
-                capStatus: store.state.capStatus,
-                onCapBannerTap: { store.send(.capBannerTapped) }
+                isPremium: store.state.unlocksPremium,
+                capStatus: store.state.capStatus
             )
 
             // The grid is never empty now - it always draws all 32 slots - so

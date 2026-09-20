@@ -2,7 +2,6 @@ import Analytics
 import AppDependencies
 import ComposableArchitecture
 import Models
-import Paywall
 import SharedUI
 import SwiftUI
 
@@ -128,14 +127,6 @@ public struct MorphOfferFeature {
         /// Set when the purchase came back `.pending` (Ask to Buy). The sheet
         /// then says the morph is waiting rather than pretending it failed.
         var isAwaitingApproval: Bool
-
-        /// The paywall, presented **over** this sheet rather than in place of it.
-        ///
-        /// Owned here because each layer is a self-contained leaf, so stacking
-        /// them is the natural shape. It also keeps the morph in view behind the paywall -
-        /// the creature being sold is the reason to subscribe, and dismissing it
-        /// to make the pitch threw that away.
-        @Presents var paywall: PaywallFeature.State?
 
         /// Fails when the species offers nothing: a sheet with no morph in it
         /// has nothing to show, nothing to sell and nothing to apply.
@@ -282,12 +273,6 @@ public struct MorphOfferFeature {
             case unavailable
         }
 
-        /// Whether to tell the user that subscribing would make every morph
-        /// free. Only for someone who would otherwise pay: saying it to a
-        /// subscriber is noise, and saying it to someone holding a credit
-        /// buries the thing they came to apply.
-        public var showsPremiumUpsell: Bool { !morphIsFree }
-
         /// Whether to credit premium for this one being free.
         ///
         /// Only a subscriber is told why it cost nothing - someone applying a
@@ -315,23 +300,6 @@ public struct MorphOfferFeature {
     public enum Action: BindableAction, Sendable {
         case binding(BindingAction<State>)
         case onLoad
-        /// The paywall this sheet opened over itself has closed, so the sheet is on screen
-        /// again and re-announces its own screen.
-        ///
-        /// It owns that paywall - the upsell line opens it *over* this sheet rather than
-        /// replacing it, so the creature being sold stays in view behind the pitch - which
-        /// makes this the only feature that can see the reveal. Nothing did it, so
-        /// `$screen_name` stayed `paywall` for everything after: `morph_declined` and
-        /// `morph_applied` both arrived stamped with a sheet the user had already closed.
-        ///
-        /// **The screen only, deliberately, and this is where it differs from every other
-        /// reveal in the app.** The rule elsewhere is that a revealed screen re-reports its
-        /// view event too, but `morph_offer_opened` is the purchase funnel's *impression* -
-        /// the denominator the whole `morph_entry_point` comparison divides by - so
-        /// re-emitting it would count one open as two for exactly the people who stopped to
-        /// look at the paywall, biasing the measured conversion rate in step with the
-        /// outcome.
-        case screenReappeared
         // `Error`, not `any Error`: the explicit-existential spelling blocks
         // CasePaths from inferring `\.productResponse.success`, which is how
         // every test asserts these.
@@ -358,9 +326,7 @@ public struct MorphOfferFeature {
         /// Keep every `Result` in an `Action` concrete on both sides.
         case purchaseResponse(Result<String, Error>)
         case keepCanonicalTapped
-        case subscribeTapped
         case errorAlert(ErrorAlert.Action)
-        case paywall(PresentationAction<PaywallFeature.Action>)
         case delegate(Delegate)
     }
 
@@ -479,74 +445,10 @@ public struct MorphOfferFeature {
             case .keepCanonicalTapped:
                 return .send(.delegate(.dismissed))
 
-            case .subscribeTapped:
-                // The variety on screen rides the whole paywall funnel. `morph_offer` is the
-                // one entry point that opens from a sale rather than a gate, so which morph
-                // was being sold is the only axis it has - and `morph_upsell_tapped` firing a
-                // moment earlier cannot be stitched to the presentation, because analytics
-                // carries no person profiles. Same argument, and the same shape, as the
-                // Stats screen's `card`.
-                //
-                // `state.variant` rather than the selection id, so the canonical entry sends
-                // nothing: it is the way back off a morph, not a morph on offer, and an
-                // empty string would read as its own variety in a breakdown.
-                //
-                // The sheet's own surface rides along beside it, for the question this whole
-                // property exists to answer one level up: `morph_offer` is a single entry point
-                // whichever of the three sheets sent the user, so without it the naming step's
-                // upsell and the tank button's could not be told apart anywhere past the tap.
-                // It is also what says which tank the paywall's `tank_ordinal` means - the one
-                // just finished on the naming step, the one running everywhere else. Sent on
-                // the canonical entry too, which has a surface even though it has no variety.
-                state.paywall = PaywallFeature.State(
-                    entryPoint: .morphOffer,
-                    upsellVariantID: state.variant?.id,
-                    upsellEntryPoint: state.entryPoint
-                )
-                return .none
-
-            // Subscribing IS the yes, so it lands where the Buy button lands:
-            // the morph is applied and the sheet closes on it.
-            //
-            // Closing only the paywall was the first cut, and it left someone
-            // who had just paid $29.99 looking at a CTA reading "Raise this
-            // one", asked to confirm the thing they had subscribed for - the
-            // same receipt-shaped step the naming step used to have after a
-            // $0.99 purchase. It is also the only honest reading of the tap:
-            // the line they followed to the paywall says premium makes *this*
-            // morph free, and the sheet they came from holds one creature.
-            //
-            // Safe on the entitlement, which the naming step's own
-            // `confirmedVariantID` guard reads before it will pass a morph
-            // through: the subscription service publishes to the shared slice
-            // inside `purchase(plan:)`, so it is already premium by the time the
-            // paywall's response action, and then this, run.
-            case .paywall(.presented(.delegate(.subscribed))):
-                state.paywall = nil
-                return .send(.delegate(.applied(variantID: state.selectedVariantID)))
-
-            // Backing out is not a yes. Only the paywall closes, and the sheet
-            // is left standing for them to decide on - so it owes its screen again.
-            case .paywall(.presented(.delegate(.dismissed))):
-                state.paywall = nil
-                return .send(.screenReappeared)
-
-            // The interactive swipe: `ifLet` has already nil'd the presentation, so there is
-            // nothing to clear - only the announcement is owed.
-            case .paywall(.dismiss):
-                return .send(.screenReappeared)
-
-            case .screenReappeared:
-                return .none
-
-            case .paywall:
-                return .none
-
             case .binding, .errorAlert, .delegate:
                 return .none
             }
         }
-        .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
         .analytics { state, action in
             var base: [AnalyticsParameterId: AnalyticsValue] = [
                 .speciesId:       .string(state.species.id),
@@ -562,11 +464,6 @@ public struct MorphOfferFeature {
                 base[.variantId] = .string(variant.id)
             }
             switch action {
-            // The screen without the view event - see `screenReappeared`, which is the one
-            // reveal in the app that deliberately re-reports only half.
-            case .screenReappeared:
-                return [.screen(.morphOffer)]
-
             case .onLoad:
                 // Pre-base, so the flag still reads false on the delivery that counts and
                 // true on any duplicate - the same read the reducer's guard above uses.
@@ -643,17 +540,6 @@ public struct MorphOfferFeature {
             case .keepCanonicalTapped:
                 return [.track(.init(id: .morphDeclined, properties: base))]
 
-            // A swipe-down on the paywall is absorbed by the presentation and
-            // never reaches its reducer, so each feature that seats it owes the
-            // dismissal event separately. Without this, a paywall opened from
-            // here and swiped away would leave its funnel with no outcome.
-            case .paywall(.dismiss):
-                guard let paywall = state.paywall else { return [] }
-                return [PaywallFeature.dismissedCommand(state: paywall)]
-
-            case .subscribeTapped:
-                return [.track(.init(id: .morphUpsellTapped, properties: base))]
-
             default:
                 return []
             }
@@ -695,9 +581,6 @@ public struct MorphOfferView: View {
             }
         }
         .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
-        .sheet(item: $store.scope(\.paywall, action: \.paywall)) { paywallStore in
-            PaywallView(store: paywallStore)
-        }
         .onLoad { store.send(.onLoad) }
     }
 }
@@ -1076,52 +959,6 @@ struct MorphOfferScreenContent: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            // Shown to whoever would otherwise pay, and tappable: this is the
-            // one place in the app where someone is looking at a charge we can
-            // remove, which makes it the most honest upsell surface there is.
-            // The paywall opens *over* this sheet rather than replacing it, so
-            // the creature stays visible behind the pitch.
-            if store.showsPremiumUpsell {
-                Button {
-                    store.send(.subscribeTapped)
-                } label: {
-                    Text("MorphOffer.Upsell", bundle: .module)
-                        // A step up from the footnote it started as, and the
-                        // reason is that it is not a footnote: it names the one
-                        // way to make the charge above it go away. At 13pt in
-                        // the sheet's smallest size it read as small print
-                        // under a price, which is the one thing it must not be.
-                        // Semibold rather than another size step, so it gains
-                        // presence without starting to compete with the filled
-                        // capsule above it.
-                        .font(.subheadline.weight(.semibold))
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity)
-                        // Inside the label, so it is hit region as well as
-                        // breathing room - at 12 the row clears the 44pt
-                        // minimum target that bare text does not.
-                        .padding(.vertical, 12)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                // Outside the label, so this half is dead space rather than
-                // target. It has to be: the gap sits directly under the primary
-                // CTA, and a hit region reaching up into it would turn a tap
-                // that fell short of Buy into an unasked-for paywall.
-                //
-                // The sheet's rhythm is 28 between groups and 12 within one, and
-                // this line was reading as the second - a caption belonging to
-                // the button. It is its own control, so it wants to sit nearer
-                // the group boundary, but not on it: what it says is about the
-                // price on the button above.
-                .padding(.top, 8)
-                // Accent-tinted rather than secondary, because it is now a
-                // control and has to look like one - the same text in grey
-                // reads as a caption nobody taps.
-                .foregroundStyle(.tint)
-                .accessibilityIdentifier(AccessibilityID.MorphOffer.upsell)
-            }
 
         }
     }

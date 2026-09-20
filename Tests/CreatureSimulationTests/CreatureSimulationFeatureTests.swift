@@ -872,7 +872,7 @@ struct CreatureSimulationFeatureTests {
         }
         // The .ifLet operator auto-dispatches a follow-up `.dismiss` action
         // when state.creatureDetail goes nil. Same pragmatic concession as
-        // SettingsFeatureTests's `paywallDismissedClearsSheet`.
+        // SettingsFeatureTests's `feedbackDismissedClearsSheet`.
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.creatureDetail(.presented(.delegate(.dismissed)))) {

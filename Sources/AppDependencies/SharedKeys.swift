@@ -299,3 +299,26 @@ extension SharedReaderKey where Self == FileStorageKey<Bool>.Default {
     }
 }
 
+
+// The hard paywall's grace flag - see `PremiumGate`. Deliberately **in-memory
+// in both configurations**, and that is the whole mechanism rather than a
+// shortcut: grace is meant to last exactly one session, so "does not survive a
+// relaunch" is the feature. It is what makes a tank that matures while the user
+// is watching keep its celebration, and the paywall arrive on the next open
+// (requirement 1.1) - a persisted flag would have to be expired by hand, and a
+// CloudKit-mirrored one would hand a second device a grace it never earned.
+//
+// Written only by `TankNavigationStackFeature.State.evaluateHardGate`, which is
+// the gate: one place moves it at the two moments it can move (the gate letting
+// somebody past at launch; the "start a new tank" tap closing the door), so the
+// flag and the paywall it suppresses can never disagree - they are set in the
+// same few lines. Every other feature reads it, through
+// `PremiumGate.unlocksPremium`.
+extension SharedReaderKey where Self == InMemoryKey<Bool>.Default {
+
+    /// Whether this session has been let past the hard paywall without a
+    /// subscription - an existing user seeing out the tank they had running.
+    public static var premiumGrace: Self {
+        Self[.inMemory("premiumGrace"), default: false]
+    }
+}

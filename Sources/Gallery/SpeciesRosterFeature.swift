@@ -3,7 +3,6 @@ import AppDependencies
 import ComposableArchitecture
 import Foundation
 import Models
-import Paywall
 import SharedUI
 import SwiftUI
 
@@ -60,6 +59,9 @@ public struct SpeciesRosterFeature {
         /// Settings, a launch reconcile, a renewal landing - none of which pass
         /// through that one delegate.
         @Shared(.iapEntitlements) var entitlement: Entitlement
+        /// Whether this session was let past the hard paywall without paying.
+        /// See `PremiumGate`.
+        @Shared(.premiumGrace) var premiumGrace: Bool
 
         /// Journeys resolved by id, for the row captions.
         /// Populated synchronously on `.onLoad`; a journey id that no longer
@@ -77,7 +79,11 @@ public struct SpeciesRosterFeature {
         }
 
         func isLocked(_ record: GalleryRecord) -> Bool {
-            guard !entitlement.isPremium else { return false }
+            let unlocked = PremiumGate.unlocksPremium(
+                entitlement: entitlement,
+                graceGranted: premiumGrace
+            )
+            guard !unlocked else { return false }
             return lockedRecordIDs.contains(record.id)
         }
 
@@ -94,6 +100,7 @@ public struct SpeciesRosterFeature {
             hasher.combine(lockedRecordIDs)
             hasher.combine(journeysByID)
             hasher.combine(entitlement)
+            hasher.combine(premiumGrace)
         }
     }
 
@@ -108,7 +115,6 @@ public struct SpeciesRosterFeature {
         /// it the two stop counting the same thing for a pushed destination.
         case screenReappeared
         case recordTapped(GalleryRecord)
-        case lockedRowTapped
         case shareTapped(GalleryRecord)
         case delegate(Delegate)
     }
@@ -116,7 +122,6 @@ public struct SpeciesRosterFeature {
     @CasePathable
     public enum Delegate: Equatable, Sendable {
         case openEntry(GalleryRecord)
-        case requestPaywall(PaywallEntryPoint)
     }
 
     @Dependency(\.journeyRepository) var journeyRepository
@@ -153,20 +158,12 @@ public struct SpeciesRosterFeature {
                 return .none
 
             case let .recordTapped(record):
-                // A locked row renders its own veil and routes through
-                // `lockedRowTapped`, but the guard is repeated here so a
-                // VoiceOver activation or a stale view can't slip past it.
-                guard !state.isLocked(record) else {
-                    return .send(.delegate(.requestPaywall(.galleryFreeCapRow)))
-                }
+                // The veil used to open the paywall. Under the hard gate a
+                // veiled row means StoreKit has not answered for this account
+                // yet, which resolves itself in seconds - so the tap goes
+                // nowhere rather than to a sheet that no longer exists.
+                guard !state.isLocked(record) else { return .none }
                 return .send(.delegate(.openEntry(record)))
-
-            // The row veil, not the grid's banner: same cap, different surface,
-            // and its own entry point so the funnel can tell them apart. A tap
-            // here is a specific creature the user named being withheld, which is
-            // a different ask from the banner's arithmetic.
-            case .lockedRowTapped:
-                return .send(.delegate(.requestPaywall(.galleryFreeCapRow)))
 
             case let .shareTapped(record):
                 // Share the matured creature - the roster shows the terminal
@@ -214,9 +211,6 @@ public struct SpeciesRosterFeature {
                         .daysToComplete: .int(record.daysToComplete),
                     ]
                 ))]
-
-            case .lockedRowTapped:
-                return [.track(.init(id: .galleryFreeCapOverlayTapped))]
 
             // Same event id and same payload shape as the entry screen's Share,
             // so the two surfaces aggregate as one share number.
@@ -285,7 +279,6 @@ struct SpeciesRosterContent: View {
                         journey: store.state.journey(for: record),
                         isLocked: store.state.isLocked(record),
                         onTap: { store.send(.recordTapped(record)) },
-                        onLockedTap: { store.send(.lockedRowTapped) },
                         onShare: { store.send(.shareTapped(record)) }
                     )
                 }

@@ -33,21 +33,21 @@ final class OnboardingUITests: PixfinUITestCase {
     /// the never-asked state so the "Allow" + "Not now" CTAs show (the mock otherwise reports
     /// authorized → the "already on" confirmation).
     func testOnboardingSkipPath() {
-        launch(onboardingSeen: false, notificationsNotDetermined: true)
+        launch(onboardingSeen: false, premium: false, notificationsNotDetermined: true)
         completeBySkipping()
         assertOnboardingDismissed()
-        assertGuidedPaywallPresented()
-        tapButton(AccessibilityID.Paywall.close)
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForNonExistence(timeout: 5))
-        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.entry].waitForExistence(timeout: 5),
-                      "Closing the initial guided paywall must allow creating the first tank")
+        assertHardGatePresented()
+        // The gate is what the tour hands over to, and nothing but a purchase takes
+        // it down: the cover has no dismissal gesture and the sheet draws no ✕.
+        XCTAssertFalse(element(AccessibilityID.CreateTank.entry).isHittable,
+                       "The app must not be reachable behind the gate")
     }
 
     /// First-launch onboarding completed by granting both permissions (mocked in DEBUG).
     /// `notificationsNotDetermined` forces the never-asked state so the "Allow" CTA renders and
     /// the prompt path runs (the mock's `requestAuthorization` returns true).
     func testOnboardingGrantPath() {
-        launch(onboardingSeen: false, notificationsNotDetermined: true)
+        launch(onboardingSeen: false, premium: false, notificationsNotDetermined: true)
         walkPitchScreens()
 
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
@@ -57,20 +57,21 @@ final class OnboardingUITests: PixfinUITestCase {
         notificationsAllow.tap()
 
         assertOnboardingDismissed()
-        assertGuidedPaywallPresented()
+        assertHardGatePresented()
     }
 
-    func testGuidedPaywallPurchaseAfterOnboardingCloses() {
+    /// The one way past the gate. Buying opens the app, and with it every biome.
+    func testPurchaseAtTheGateOpensTheApp() {
         launch(onboardingSeen: false, freeTierSubscription: true, notificationsNotDetermined: true)
         completeBySkipping()
-        assertGuidedPaywallPresented()
+        assertHardGatePresented()
 
         tapButton(AccessibilityID.Paywall.guidedValueNext)
         tapButton(AccessibilityID.Paywall.guidedTrialNext)
         tapButton(AccessibilityID.Paywall.subscribe)
 
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForNonExistence(timeout: 5),
-                      "A successful purchase must dismiss the initial guided paywall")
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForNonExistence(timeout: 10),
+                      "A successful purchase must take the gate down")
         tapButton(AccessibilityID.CreateTank.entry)
         tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))
         tapButton(AccessibilityID.CreateTank.themeContinue)
@@ -78,23 +79,27 @@ final class OnboardingUITests: PixfinUITestCase {
                       "Purchasing after onboarding must unlock premium themes")
     }
 
-    func testPremiumOnboardingSkipsPaywall() {
+    func testPremiumOnboardingSkipsTheGate() {
         launch(onboardingSeen: false, premium: true, notificationsNotDetermined: true)
         completeBySkipping()
         assertOnboardingDismissed()
         XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.entry].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
+        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
                        "Existing premium users must go straight to the app")
     }
 
-    func testReturningLaunchDoesNotPresentGuidedPaywall() {
+    /// A subscriber's returning launch, which is the only returning launch that
+    /// reaches the app - `launch` defaults to one for that reason.
+    func testReturningLaunchDoesNotPresentTheGate() {
         launch(onboardingSeen: true)
         XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.entry].waitForExistence(timeout: 5))
         XCTAssertFalse(element(AccessibilityID.Onboarding.root).exists)
-        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
+        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
                        "A returning launch must not repeat the initial guided paywall")
     }
 
+    /// The Settings replay never re-runs the fresh-install handover, whatever tier
+    /// it is run on.
     func testCompletingSettingsReplayDoesNotPresentPaywall() {
         launch(onboardingSeen: true, notificationsNotDetermined: true)
         openTab(AccessibilityID.Tab.settings, label: "Settings")
@@ -102,11 +107,11 @@ final class OnboardingUITests: PixfinUITestCase {
         completeBySkipping()
 
         XCTAssertTrue(element(AccessibilityID.Onboarding.root).waitForNonExistence(timeout: 5))
-        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists,
+        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
                        "Completing the Settings replay must not repeat the fresh-install offer")
         openTab(AccessibilityID.Tab.tank, label: "Tank")
         XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.entry].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.close].exists)
+        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists)
     }
 
     /// When Health access was previously denied, the system sheet won't reappear — so the
@@ -244,12 +249,15 @@ final class OnboardingUITests: PixfinUITestCase {
 
     // MARK: - Assertions
 
-    private func assertGuidedPaywallPresented(file: StaticString = #filePath, line: UInt = #line) {
+    private func assertHardGatePresented(file: StaticString = #filePath, line: UInt = #line) {
         assertOnboardingDismissed(file: file, line: line)
-        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
-                      "Fresh-install onboarding must immediately present the guided paywall", file: file, line: line)
+        // Ten seconds rather than five: the gate is held until the launch reconcile
+        // answers, which is the whole reason a reinstalling subscriber is never
+        // shown it by mistake.
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
+                      "Fresh-install onboarding must hand over to the hard gate", file: file, line: line)
         XCTAssertTrue(app.buttons[AccessibilityID.Paywall.guidedValueNext].waitForExistence(timeout: 5),
-                      "The initial guided paywall must start on the value page", file: file, line: line)
+                      "The gate must start on the value page", file: file, line: line)
     }
 
     private func assertOnboardingDismissed(file: StaticString = #filePath, line: UInt = #line) {

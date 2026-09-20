@@ -219,6 +219,16 @@ public struct TankFeature {
         /// The water-reminders schedule, presented straight from the tank's
         /// Reminders pill - the schedule's only entry point.
         @Presents public var waterReminders: WaterRemindersFeature.State?
+        /// The hard paywall - the door, presented over everything.
+        ///
+        /// It lives on Tank rather than at the root for one concrete reason:
+        /// the tab reports `tank_viewed` from its own load, and a load that
+        /// happens *under* the gate is a screen nobody saw. Every one of those
+        /// guards reads this slot, so moving the gate somewhere Tank cannot see
+        /// would silently re-open a defect that took a device log to find.
+        ///
+        /// Seated only by `TankNavigationStackFeature.State.evaluateHardGate`,
+        /// which is the single place the gate's policy lives.
         @Presents public var paywall: PaywallFeature.State?
 
         /// The colour-morph sheet, opened from the new-tank flow's naming step.
@@ -294,32 +304,6 @@ public struct TankFeature {
         public var phase: Phase {
             guard let tank = currentTank else { return .empty }
             return tank.isCompleted ? .completed : .active
-        }
-
-        /// Whether the Premium crown is on the top row's pill block.
-        ///
-        /// Free users only, and on every screen but the completed one. The first
-        /// half is the whole feature; the second is a judgement:
-        ///
-        /// - **Not the completed screen.** It is a trophy, and it already fires the
-        ///   guided paywall itself at ordinals 1, 3, 6, 9. A crown sitting there is
-        ///   either a second ask seconds after a dismissed one, or a sale button on
-        ///   a celebration - which is the same thing the morph button refuses to
-        ///   carry a price tag for. The user is one tap from the active screen.
-        /// - **The empty state does get it, reversing the first cut.** That
-        ///   exclusion was "onboarding has just presented the guided paywall", which
-        ///   is true for a few seconds and then stops being: a user who declined it
-        ///   comes back to this screen on every launch until they start a tank. It
-        ///   also contradicted the pill's own premise - it exists because there was
-        ///   no route to the paywall from the screen the app opens on, and for a
-        ///   user with no tank this *is* that screen.
-        ///
-        /// Reading `entitlement` here rather than at the call site is what keeps
-        /// the pill and `tank_viewed`'s `is_premium` in agreement by
-        /// construction: they are the same Bool, so the impression count can
-        /// never describe a row the user was not shown.
-        public var showsPremiumPill: Bool {
-            phase != .completed && !entitlement.isPremium
         }
 
         /// Whether the morph button is on the bottom row.
@@ -520,17 +504,6 @@ public struct TankFeature {
         /// The Reminders pill was tapped - presents the water-reminders schedule,
         /// which this pill is the only door to.
         case remindersPillTapped
-        /// The Premium crown pill was tapped - opens the standard paywall sheet.
-        ///
-        /// One action for both screens that draw the crown; the reducer reads the
-        /// phase to decide whether the sheet reports `tank_pill` or
-        /// `empty_tank_pill`.
-        ///
-        /// No analytics of its own: `paywall_viewed` fires on the sheet that this
-        /// action seats, so a tap event would be 1:1 with it. The Reminders and
-        /// Stats taps carry events because they open something the paywall
-        /// funnel cannot see.
-        case premiumPillTapped
         /// The connect prompt under the steps bar was tapped. The reducer only
         /// records the event; opening the Health app is the view's job via
         /// `@Environment(\.openURL)`, matching how Stats and Settings do it.
@@ -1019,38 +992,6 @@ extension TankFeature {
             state.stats = StatsFeature.State()
             return .none
 
-        case .premiumPillTapped:
-            // The standard sheet (the default), not the guided pager, and this
-            // reverses the first cut. The rule looked like "did the user hit a
-            // gate" - locked things open the sheet, volunteered taps open the
-            // pager - and on that reading a crown belonged with Settings and
-            // onboarding. The rule underneath it is really *what is the user
-            // asking*: the pager answers "what is this", the sheet answers "what
-            // does it cost", and somebody who reaches for a crown has already
-            // decided to look at the price.
-            //
-            // The re-tappability is what settles it. Onboarding and the Settings
-            // card are met once; this pill is on the screen the app is opened on,
-            // so the same person can tap it on any day of a fortnight-long tank -
-            // and making them page through a pitch they have already seen, every
-            // time, to reach the prices is the wrong trade for a standing control.
-            //
-            // Re-checks the view's own gate. The button cannot be on screen for
-            // a subscriber, but a tap can land in the same turn as a purchase
-            // landing in the shared slice, and a paywall opening on somebody who
-            // has just paid is the worst version of this control.
-            guard state.showsPremiumPill else { return .none }
-            // Which screen drew the crown, derived from the phase rather than
-            // passed in by the view. The control is identical on both and the
-            // person is not - one is mid-tank, the other has not started - so
-            // summing them would hide whichever surface is the weaker. Deriving
-            // it means a view cannot report the wrong one, and the guard above
-            // has already ruled out the third phase.
-            state.presentPaywall(
-                entryPoint: state.phase == .empty ? .emptyTankPill : .tankPill
-            )
-            return .none
-
         case .stepsConnectPromptAppeared:
             // Reported, not acted on - see the analytics map.
             return .none
@@ -1223,8 +1164,20 @@ extension TankFeature {
             state.paywall = nil
             return .none
 
+        // **Deliberately ignored.** Every other entry point into the paywall is
+        // gone, so this slot is only ever the hard gate, and a gate that closes
+        // on being asked to is not one.
+        //
+        // Nothing the user can tap sends this any more - the ✕ is gone from
+        // `PaywallView`, which is what makes the gate hard. The one sender left
+        // is a **pending** purchase (Ask to Buy / SCA), which the sheet asks to
+        // close on because approval can be days away. Ignoring that is the right
+        // answer here and worth stating: a pending purchase has granted nothing,
+        // so letting it past the door would hand the app to somebody a parent may
+        // yet refuse. They meet the gate again on the approval's own terms - the
+        // service's `Transaction.updates` listener publishes premium app-wide
+        // when it lands, and the entitlement is what takes the cover down.
         case .paywall(.presented(.delegate(.dismissed))):
-            state.paywall = nil
             return .none
 
         case .paywall:
@@ -1475,11 +1428,10 @@ extension TankFeature {
         )
         state.$galleryRecords.withLock { $0.insert(record, at: 0) }
 
-        // Present once at archival, including a completion reconciled at launch.
-        // Replaying the celebration on a tab return must not repeat the offer.
-        if Self.presentsTankCompletedPaywall(ordinal: archived.tankOrdinal, entitlement: state.entitlement) {
-            state.presentPaywall(entryPoint: .tankCompleted, presentation: .guided)
-        }
+        // No paywall here, and its absence is a requirement rather than a
+        // deletion. A tank that matures while the user is watching keeps its
+        // celebration: the gate arrives at the next launch, or the moment they
+        // ask for another tank. See `PremiumGate`.
 
         let isFirstTank = state.lifetimeTanksStarted == 1
         let hasEnoughActiveDays = state.daysActive.count >= 3
@@ -1504,8 +1456,10 @@ extension TankFeature {
             }
             : .none
 
-        // The guided modal takes this presentation slot for free users. Avoid
-        // asking for an App Store review on top of the purchase decision.
+        // Nothing else takes this presentation slot at archival any more, but
+        // the check is kept: a gate settled in the same turn (a cloud restore
+        // landing, say) would still be a purchase decision to avoid stacking a
+        // review request on.
         let reviewEffect: Effect<Action> = (isFirstTank && hasEnoughActiveDays && state.paywall == nil)
             ? .run { [reviewPromptService] _ in
                 await reviewPromptService.requestReview()
@@ -1728,7 +1682,7 @@ extension TankFeature {
 
         case .onLoad:
             // Nothing at all while a paywall covers the tab, and the onboarding
-            // paywall is why. Finishing onboarding seats the guided paywall on
+            // hand-over is why. Finishing onboarding seats the hard paywall on
             // this feature before the tab has mounted, so this load happens
             // under a sheet: reporting it put a `$screen: tank` on record for a
             // screen nobody could see, and a `tank_viewed` that the stack's
@@ -1813,16 +1767,14 @@ extension TankFeature {
             // Active-only: a completed tank's steps bar is full by definition, so
             // a terminal 5 there would say nothing.
             //
-            // `is_premium` rides along because this is the one event that can
-            // give the Premium crown pill a denominator. Every other paywall
-            // entry point is a gate, so its tap count is its own intent signal
-            // and nobody needs an impression count; this one is a button that is
-            // simply there, and "does a standing upsell get tapped" is
-            // unanswerable without knowing how often it was on screen. It is the
-            // same Bool the pill is gated on, read off the same slice, so the
-            // two cannot disagree - a `tank_viewed` with `is_premium: false` on
-            // anything but a completed tank IS one impression of the crown, the
-            // empty state included.
+            // `is_premium` rides along, and what it answers has changed with the
+            // hard paywall. It was the crown pill's denominator - the pill is
+            // gone, and with it every standing upsell inside the app. What it
+            // reports now is the cohort: a `tank_viewed` with `is_premium: false`
+            // is somebody inside their grace, seeing out the tank they were
+            // already running, since nobody else reaches this screen without
+            // paying. That makes it the only measurement of how big the
+            // grandfathered population is and how fast it drains.
             //
             // It is carried on every tank view rather than only the active ones,
             // like `sound_enabled` and unlike the steps segment: an entitlement
@@ -1930,16 +1882,11 @@ extension TankFeature {
         // Keep the two lists in step: a route that closes a sheet without appearing here
         // silently resumes the bug, which is why each is covered by a test case.
         case .screenReappeared:
-            // Two absences here are deliberate.
+            // One absence here is deliberate. (The paywall used to be a second:
+            // it is no longer a sheet anything reveals, because the hard gate is
+            // only ever taken down by a purchase.)
             //
-            // The paywall's SCREEN is not this feature's to announce. Both of its presentation sites live in the navigation stack and
-            // neither pops first, so it is only ever shown *over a pushed picker* -
-            // dismissing it reveals that picker, not the tank. Only the stack can see
-            // which, so it owns that case. The two sheets above - water reminders and
-            // stats - are reachable only from the tank screen itself, which exists only
-            // when nothing is pushed, so `.tank` is unambiguous for them.
-            //
-            // The MORPH SHEET is absent on the paywall's reasoning exactly, and it is the
+            // The MORPH SHEET is absent because it is the
             // one this comment's own keep-the-lists-in-step rule failed to catch. It is
             // seated here but opened from two places: the tank's morph button, where closing
             // it reveals the tank, and the creature-naming step, where the sheet sits over a
@@ -1954,26 +1901,24 @@ extension TankFeature {
             // is on screen, never what the tank is.
             return [.screen(.tank)] + Self.tankViewedCommands(state: state)
 
-        // The paywall's dismissal event, as opposed to its screen. The screen belongs to
-        // the navigation stack, which is the only thing that can see which pushed picker a
-        // dismissal reveals - but the *event* needs none of that, only the entry point, and
-        // this is the one map that can still read it.
+        // `paywall_dismissed`'s last route, kept as a backstop rather than a live
+        // path. A full-screen cover has no dismissal gesture and the sheet draws
+        // no close button, so the hard gate should never produce this - but if
+        // some future presentation does let one close, an impression with no
+        // outcome is the worst thing this funnel can record, and the guard costs
+        // a line.
         //
-        // It has to be here rather than up there. This feature is scoped into the stack as
-        // an earlier builder element, so by the time the stack's own map runs, this
-        // reducer - including the `.ifLet` that nils the presentation on a swipe - has
-        // already finished. A read of `state.tank.paywall` from the stack is always nil,
-        // which is exactly how the first attempt at this shipped as dead code.
-        //
-        // `.closeTapped` covers the ✕ from inside `PaywallFeature`; a swipe-down never
-        // reaches the paywall at all, so this is the only place that route is counted.
+        // It has to live here rather than in the navigation stack. This feature is
+        // scoped into the stack as an earlier builder element, so by the time the
+        // stack's own map runs, this reducer - including the `.ifLet` - has already
+        // finished, and a read of `state.tank.paywall` from up there is always nil.
         case .paywall(.dismiss):
             guard let paywall = state.paywall else { return [] }
             return [PaywallFeature.dismissedCommand(state: paywall)]
 
         // The tier, because this tap is the Stats screen's visit count: `stats_viewed` fires
-        // again every time a locked card's paywall closes back over that screen, so it counts
-        // appearances rather than visits. A bare tap left the visit count merged across tiers
+        // again on every reveal of that screen, so it counts appearances rather
+        // than visits. A bare tap left the visit count merged across tiers
         // while `tank_viewed`, which it is read against, splits by them. The tier rather than
         // anything the pill shows, because the pill shows nothing, and the tier decides whether
         // the screen it opens is one free card over five locks or six live ones. Pre-base is the
@@ -2409,32 +2354,17 @@ extension TankFeature.State {
     }
 
     /// Public entry point for the parent to open the paywall on this feature
-    /// (e.g. when the pushed ThemePicker hits a locked theme). The paywall
-    /// stays a sheet `@Presents`-style on this feature.
-    /// `lockedTheme` is the paid biome that gated the user, where one did - the
-    /// tapped theme card, or the theme of a tapped premium journey. It rides
-    /// every paywall event beside `entry_point`, which is what makes "which
-    /// biome sells" a breakdown rather than a cross-event join nobody can run.
-    /// `nil` for every entry point that is not gated by a theme.
+    /// Seats the hard paywall. The gate's policy lives one level up, in
+    /// `TankNavigationStackFeature.State.evaluateHardGate` - this is only the
+    /// presentation, kept here because the slot is Tank's (see `paywall`).
     public mutating func presentPaywall(
         entryPoint: PaywallEntryPoint,
-        lockedTheme: SpeciesTheme? = nil,
         presentation: PaywallFeature.Presentation = .standard
     ) {
         self.paywall = PaywallFeature.State(
             entryPoint: entryPoint,
-            lockedTheme: lockedTheme,
             presentation: presentation
         )
-    }
-}
-
-extension TankFeature {
-
-    /// Offer premium after completing tanks 1, 3, 6, 9... for free users.
-    static func presentsTankCompletedPaywall(ordinal: Int, entitlement: Entitlement) -> Bool {
-        guard !entitlement.isPremium else { return false }
-        return ordinal == 1 || (ordinal > 0 && ordinal % 3 == 0)
     }
 }
 
@@ -2567,7 +2497,6 @@ public struct TankView: View {
                 case .empty:
                     EmptyStateView(
                         onCreateTapped: { store.send(.createFirstTankTapped) },
-                        onPremiumTapped: premiumPillAction,
                         reduceMotion: store.reduceMotion
                     )
                 case .active:
@@ -2594,7 +2523,10 @@ public struct TankView: View {
         .sheet(item: $store.scope(\.waterReminders, action: \.waterReminders)) { childStore in
             WaterRemindersView(store: childStore)
         }
-        .sheet(item: $store.scope(\.paywall, action: \.paywall)) { childStore in
+        // A full-screen cover, not a sheet, and that is the "hard" in hard
+        // paywall: a sheet can be swiped away, and a cover has no dismissal
+        // gesture at all. The only thing that takes it down is a purchase.
+        .fullScreenCover(item: $store.scope(\.paywall, action: \.paywall)) { childStore in
             PaywallView(store: childStore)
         }
         .sheet(item: $store.scope(\.morphOffer, action: \.morphOffer)) { childStore in
@@ -2623,20 +2555,6 @@ public struct TankView: View {
         .onAppear { store.send(.sceneVisibilityChanged(true)) }
         .onDisappear { store.send(.sceneVisibilityChanged(false)) }
         .onLoad { store.send(.onLoad) }
-    }
-
-    /// The empty state's Premium crown, or `nil` for a subscriber. The crown and
-    /// nothing else: there is no tank to remind about or to share, and the Stats
-    /// screen is all zeros before a first tank exists, so the pill row here
-    /// carries the one control that has something to do.
-    ///
-    /// Hoisted rather than written as a ternary at the call site, on the same rule
-    /// `ActiveTankScreenContent` records: a bare closure literal in one branch of a
-    /// ternary against an optional function type is the shape Swift's inference
-    /// gives up on.
-    private var premiumPillAction: (() -> Void)? {
-        guard store.showsPremiumPill else { return nil }
-        return { store.send(.premiumPillTapped) }
     }
 }
 
@@ -3197,7 +3115,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
             // on any day of the tank, unlike the completed screen's
             // once-per-tank trophy portrait.
             onShareTap: { store.send(.shareProgressTapped) },
-            onPremiumTap: premiumPillAction,
             shareAccessibilityID: AccessibilityID.Tank.shareProgress
         )
         // The block reports one fixed width whatever it's offered, so this only
@@ -3205,18 +3122,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
         // spacing. It is also what makes the fit test meaningful: the pills claim
         // a known width, so the branch's ideal is the name's width plus a constant.
         .fixedSize(horizontal: true, vertical: false)
-    }
-
-    /// The Premium crown's tap, or `nil` for a subscriber - which is how the row
-    /// loses the crown rather than dimming it. There is nothing to sell
-    /// somebody who has already bought, so the control is absent, not disabled.
-    ///
-    /// Hoisted out of the call site rather than written as a ternary there: a bare
-    /// closure literal in one branch of a ternary against an optional function type
-    /// is exactly the shape Swift's inference gives up on.
-    private var premiumPillAction: (() -> Void)? {
-        guard store.showsPremiumPill else { return nil }
-        return { store.send(.premiumPillTapped) }
     }
 
     private var bars: some View {

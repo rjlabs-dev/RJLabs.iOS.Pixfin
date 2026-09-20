@@ -5,7 +5,6 @@ import ComposableArchitecture
 import Encyclopedia
 import Foundation
 import Models
-import Paywall
 import Testing
 
 @testable import Gallery
@@ -93,9 +92,9 @@ struct GalleryListNavigationStackFeatureTests {
         initial.gallery.catalog = BundledSpeciesRepository().allSpecies()
         // The bug-report shape: one goldfish, older than three creatures of
         // another species, so its own cell holds exactly one aged-out record.
-        // Routing that cell here instead of at the paywall is only correct if
-        // the roster it lands on actually draws the lock - otherwise the fix
-        // would have handed the user a creature the cap withholds.
+        // Routing that cell to the roster is only correct if the roster it lands
+        // on actually draws the lock - otherwise the fix would have handed the
+        // user a creature the cap withholds.
         //
         // The three newer creatures have to be Freshwater ones. Premium-biome
         // creatures no longer spend kept slots, so filling those slots with them
@@ -135,140 +134,6 @@ struct GalleryListNavigationStackFeatureTests {
         await store.send(.gallery(.delegate(.openEncyclopedia))) {
             $0.path.append(.encyclopedia(EncyclopediaFeature.State()))
         }
-    }
-
-    // MARK: - Paywall entry points
-
-    /// FAILING ON PURPOSE - this documents a live bug and is expected to stay red until the
-    /// screen attribution is fixed. Do not delete it or weaken the assertion to get green.
-    ///
-    /// PostHog derives `$screen_name` from the most recent `$screen` event and stamps it onto
-    /// every event that follows. Gallery announces itself from `.onLoad` only, so once the
-    /// paywall sheet has announced its own screen, nothing re-announces Gallery when that
-    /// sheet closes and every later Gallery event is attributed to the sheet.
-    ///
-    /// Observed in production on the Settings → paywall pair during the App Review session on
-    /// 2026-08-30, where `settings_restore_tapped`, `settings_appearance_changed` and
-    /// `settings_language_tapped` all arrived carrying `screen: paywall` minutes after the
-    /// paywall had gone. The same gap exists here; it is the same defect, not a similar one.
-    ///
-    /// Both dismissal routes are covered because they arrive as different actions and a fix
-    /// that handles only one leaves the bug in place: the sheet's close button reaches the
-    /// parent as a child delegate, while an interactive swipe-down nils the presentation
-    /// without the child emitting anything at all. Swipe-down is the commoner gesture and the
-    /// easier one to miss.
-    ///
-    /// The announcement lives here rather than on `GalleryListFeature`, which emits
-    /// `.screen(.gallery)` from its own load: the paywall is presented by this
-    /// navigation-stack feature, so it is the only one that can see what dismissing it
-    /// reveals. The view event is asserted alongside the screen because the two have to stay
-    /// a pair - `gallery_viewed` is only comparable against `$screen: gallery` if it fires
-    /// wherever the screen does.
-    @Test("dismissing the paywall re-announces the Gallery screen, so later events stop reading `screen: paywall`",
-          arguments: GalleryPaywallDismissal.allCases)
-    func paywallDismissalRestoresScreenAttribution(dismissal: GalleryPaywallDismissal) async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = GalleryListNavigationStackFeature.State()
-        initial.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
-        let store = TestStore(initialState: initial) {
-            GalleryListNavigationStackFeature()
-        } withDependencies: {
-            $0.galleryRepository = UnimplementedGalleryRepository()
-            $0.galleryStatsRepository = UnimplementedGalleryStatsRepository()
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.speciesRepository = UnimplementedSpeciesRepository()
-            $0.journeyRepository = UnimplementedJourneyRepository()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(dismissal.action) {
-            $0.paywall = nil
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        // `contains` rather than an exact list: the point is that the screen is announced
-        // again, not that nothing else may be recorded alongside it.
-        #expect(
-            recorded.contains(.screen(.gallery)),
-            "Gallery must re-announce its screen when the sheet closes (\(dismissal)); without it every later Gallery event is misattributed to the sheet"
-        )
-        #expect(
-            recorded.contains { command in
-                if case let .track(event) = command { return event.id == .galleryViewed }
-                return false
-            },
-            "the view event must travel with the screen (\(dismissal)); without it `gallery_viewed` counts fewer appearances than `$screen: gallery` reports"
-        )
-
-        // The gesture half of the dismissal event. `.closeTapped` is the child's to report
-        // and is covered in `PaywallFeatureTests`; these routes never run it - a swipe does
-        // not reach the paywall at all - so without the parent emitting it, every swipe was
-        // an impression with no dismissal and per-surface abandonment read low.
-        //
-        // Both directions, because the rule is conditional: subscribing closes the sheet
-        // too and is a conversion rather than an abandonment, so it must NOT be counted.
-        let recordedDismissal = recorded.contains(
-            .track(.init(id: .paywallDismissed, properties: [
-                .entryPoint:   .string("gallery_free_cap"),
-                .presentation: .string("standard"),
-            ]))
-        )
-        #expect(
-            recordedDismissal == (dismissal == .swipeDown),
-            "only the swipe owes a dismissal event from here (\(dismissal)): the ✕ is reported by the paywall itself, and subscribing is a conversion"
-        )
-    }
-
-    /// The revealed screen is not always the grid, which is why the fix computes it rather
-    /// than naming it. A capped row opens the paywall from *inside* a pushed species roster,
-    /// so dismissing it returns the user to the roster - announcing `.gallery` there would be
-    /// wrong in exactly the way the original bug was.
-    @Test("dismissing the paywall over a pushed roster announces the roster, not the grid",
-          arguments: GalleryPaywallDismissal.allCases)
-    func paywallOverPushedRosterAnnouncesTheRoster(dismissal: GalleryPaywallDismissal) async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = GalleryListNavigationStackFeature.State()
-        initial.path.append(.speciesRoster(SpeciesRosterFeature.State(
-            species: Self.goldfish,
-            records: [],
-            lockedRecordIDs: []
-        )))
-        initial.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
-        let store = Self.makeStore(initial, recorder: recorder)
-
-        await store.send(dismissal.action) {
-            $0.paywall = nil
-        }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(
-            recorded.contains(.screen(.gallerySpeciesRoster)),
-            "the paywall overlays the pushed roster, so dismissing it reveals the roster (\(dismissal))"
-        )
-        #expect(
-            !recorded.contains(.screen(.gallery)),
-            "announcing the grid would be wrong: it is still underneath the roster"
-        )
-        // The revealed destination re-reports itself, exactly as the tab root does when the
-        // root is what was revealed. Matched on the id alone: the payload is the roster's
-        // own and is asserted where it is built, in `SpeciesRosterFeatureTests`.
-        #expect(
-            recorded.contains { command in
-                if case let .track(event) = command { return event.id == .gallerySpeciesRosterViewed }
-                return false
-            },
-            "the roster was revealed, so its view event must follow the screen (\(dismissal))"
-        )
-        #expect(
-            !recorded.contains { command in
-                if case let .track(event) = command { return event.id == .galleryViewed }
-                return false
-            },
-            "and no view event either: the grid was never revealed, so reporting one would inflate `gallery_viewed` past the screens that justify it"
-        )
     }
 
     /// The species entry announces a screen of its own, so popping it has to restore the one
@@ -528,38 +393,7 @@ struct GalleryListNavigationStackFeatureTests {
         )
     }
 
-    @Test("gallery .requestPaywall carries its own entry point: the free cap")
-    func requestPaywallFreeCap() async {
-        let store = Self.makeStore()
 
-        // No gating creature: the free cap is gated by a count of them rather
-        // than by any one, so neither the species nor the biome it would imply
-        // is carried - both stay absent rather than blank on that entry point.
-        await store.send(.gallery(.delegate(.requestPaywall(.galleryFreeCap, lockedSpecies: nil)))) {
-            $0.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
-        }
-    }
-
-    @Test("gallery .requestPaywall carries its own entry point: a locked biome")
-    func requestPaywallLockedBiome() async {
-        let store = Self.makeStore()
-
-        // The stack must not assume one reason - the Gallery opens the paywall
-        // for two, and conflating them would hide which of them converts.
-        // The tapped creature rides the presentation, and the stack reads its
-        // biome off it rather than being handed a second value that could
-        // disagree.
-        await store.send(.gallery(.delegate(.requestPaywall(
-            .galleryLockedBiome,
-            lockedSpecies: Self.octopus
-        )))) {
-            $0.paywall = PaywallFeature.State(
-                entryPoint: .galleryLockedBiome,
-                lockedTheme: .tropicalReef,
-                lockedSpecies: Self.octopus
-            )
-        }
-    }
 
     // MARK: - Pushed screens
 
@@ -578,38 +412,7 @@ struct GalleryListNavigationStackFeatureTests {
         }
     }
 
-    @Test("roster .requestPaywall → presents the sheet over the roster, which stays on the stack")
-    func rosterRequestPaywallPresentsSheet() async {
-        var initial = GalleryListNavigationStackFeature.State()
-        initial.path.append(.speciesRoster(SpeciesRosterFeature.State(
-            species: Self.goldfish,
-            records: [Self.record]
-        )))
-        let store = Self.makeStore(initial)
 
-        let id = store.state.path.ids[0]
-        await store.send(.path(.element(id: id, action: .speciesRoster(.delegate(.requestPaywall(.galleryFreeCapRow)))))) {
-            $0.paywall = PaywallFeature.State(entryPoint: .galleryFreeCapRow)
-        }
-        #expect(store.state.path.count == 1)
-    }
-
-    @Test("path encyclopedia .subscribePromptTapped → presents paywall over the stack (encyclopedia stays)")
-    func encyclopediaSubscribePromptPresentsPaywall() async {
-        var initial = GalleryListNavigationStackFeature.State()
-        initial.path.append(.encyclopedia(EncyclopediaFeature.State()))
-        let store = Self.makeStore(initial)
-
-        let id = store.state.path.ids[0]
-        await store.send(.path(.element(id: id, action: .encyclopedia(.delegate(.subscribePromptTapped(.tropicalReef)))))) {
-            // The locked section's theme, which this delegate always carried and
-            // the paywall used to drop.
-            $0.paywall = PaywallFeature.State(
-                entryPoint: .encyclopediaLocked,
-                lockedTheme: .tropicalReef
-            )
-        }
-    }
 
     @Test("path encyclopedia .speciesSelected → pushes the species detail onto the stack")
     func encyclopediaSpeciesSelectedPushesDetail() async {
@@ -717,101 +520,5 @@ struct GalleryListNavigationStackFeatureTests {
         // only the screen the action made stale is dismissed.
         #expect(store.state.path.count == 1)
     }
-
-    // MARK: - Paywall lifecycle
-
-    @Test("paywall delegate(.subscribed(.lifetime)) → dismisses sheet (entitlement arrives via the shared slice)")
-    func paywallSubscribedDismissesSheet() async {
-        var initial = GalleryListNavigationStackFeature.State()
-        initial.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
-        let store = Self.makeStore(initial)
-
-        await store.send(.paywall(.presented(.delegate(.subscribed(.lifetime))))) {
-            $0.paywall = nil
-        }
-    }
-
-    /// The destination underneath has to come back unlocked, and for a long time
-    /// only the Tank stack asserted that. `TankNavigationStackFeatureTests` has
-    /// had the equivalent since the pickers landed; this stack pushes gated
-    /// screens over the same sheet and checked nothing but the dismissal, which
-    /// is precisely the gap the roster's stale locked set lived in - a purchase
-    /// made *from* a capped row closed the sheet and left the row veiled.
-    ///
-    /// The paywall is presented from the roster's own delegate rather than
-    /// seeded, so the test walks the path the bug was reported on.
-    @Test("buying from a capped roster row releases that row on the screen underneath")
-    func paywallSubscribedReleasesTheRosterUnderneath() async {
-        let records = (0..<3).map { Self.record(species: Self.goldfish, index: $0) }
-        var initial = GalleryListNavigationStackFeature.State()
-        initial.path.append(.speciesRoster(SpeciesRosterFeature.State(
-            species: Self.goldfish,
-            records: records,
-            lockedRecordIDs: [records[2].id]
-        )))
-        let store = Self.makeStore(initial)
-        let rosterID = store.state.path.ids[0]
-
-        func roster() -> SpeciesRosterFeature.State? {
-            store.state.path[id: rosterID, case: \.speciesRoster]
-        }
-        roster()?.$entitlement.withLock { $0 = .notSubscribed }
-        #expect(roster()?.isLocked(records[2]) == true, "precondition: the capped row is veiled")
-
-        await store.send(.path(.element(
-            id: rosterID,
-            action: .speciesRoster(.delegate(.requestPaywall(.galleryFreeCap)))
-        ))) {
-            $0.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
-        }
-
-        // In production the service publishes the fresh entitlement to
-        // @Shared(.iapEntitlements) before the paywall emits `.subscribed`;
-        // mirror that ordering, as the Tank stack's own test does.
-        roster()?.$entitlement.withLock { $0 = .lifetime }
-        await store.send(.paywall(.presented(.delegate(.subscribed(.lifetime))))) {
-            $0.paywall = nil
-        }
-
-        #expect(store.state.path.count == 1, "the roster stays: the user goes back to it, not past it")
-        #expect(roster()?.lockedRecordIDs == [records[2].id],
-                "no fresh set is fanned down - the entitlement is what releases the row")
-        #expect(roster()?.isLocked(records[2]) == false,
-                "the row that opened the paywall must be released by the purchase it prompted")
-
-        await store.finish()
-    }
-
-    @Test("paywall delegate(.dismissed) → clears sheet")
-    func paywallDismissedClearsSheet() async {
-        var initial = GalleryListNavigationStackFeature.State()
-        initial.paywall = PaywallFeature.State(entryPoint: .galleryFreeCap)
-        let store = Self.makeStore(initial)
-
-        await store.send(.paywall(.presented(.delegate(.dismissed)))) {
-            $0.paywall = nil
-        }
-    }
 }
 
-/// The two ways the paywall sheet can close, which reach the parent as different actions.
-///
-/// Internal rather than `private` because it is a parameter of an `@Test` method, and Swift
-/// requires the method to be no more visible than its parameter types.
-enum GalleryPaywallDismissal: CaseIterable, Sendable {
-    /// The sheet's close button, which the child reports as a delegate.
-    case closeButton
-    /// An interactive swipe-down. `ifLet` nils the presentation and the child never emits a
-    /// delegate, so a fix hung off the delegate alone would silently miss this route.
-    case swipeDown
-    /// Subscribing closes the sheet too, so it owes the same re-announcement.
-    case subscribed
-
-    var action: GalleryListNavigationStackFeature.Action {
-        switch self {
-        case .closeButton: return .paywall(.presented(.delegate(.dismissed)))
-        case .swipeDown:   return .paywall(.dismiss)
-        case .subscribed:  return .paywall(.presented(.delegate(.subscribed(.lifetime))))
-        }
-    }
-}

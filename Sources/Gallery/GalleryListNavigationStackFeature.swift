@@ -3,12 +3,11 @@ import ComposableArchitecture
 import Encyclopedia
 import Foundation
 import Models
-import Paywall
 import SwiftUI
 
 /// Navigation host for the Gallery tab: the collection grid at the root, with
 /// the species roster, the archived-creature entry, the encyclopedia and the
-/// species detail pushed on top, and the paywall presented as a sheet.
+/// species detail pushed on top.
 ///
 /// Nothing below the root builds its own `NavigationStack` - nesting two trips
 /// `AnyNavigationPath.Error.comparisonTypeMismatch` at runtime - so every
@@ -35,7 +34,6 @@ public struct GalleryListNavigationStackFeature {
     public struct State: Equatable {
         var path = StackState<Path.State>()
         var gallery = GalleryListFeature.State()
-        @Presents var paywall: PaywallFeature.State?
 
         public init() {}
     }
@@ -43,16 +41,7 @@ public struct GalleryListNavigationStackFeature {
     public enum Action {
         case path(StackAction<Path.State, Path.Action>)
         case gallery(GalleryListFeature.Action)
-        case paywall(PresentationAction<PaywallFeature.Action>)
         case delegate(Delegate)
-        /// The screen behind a sheet is showing again, so it announces itself.
-        ///
-        /// Deferred to its own action rather than emitted on the dismissal directly. The
-        /// analytics closure runs before the base reducer, so a parent announcing on a
-        /// child's delegate emits *ahead* of the child's own event for that same delegate -
-        /// which stamped `onboarding_completed` with `settings` instead of `onboarding`. A
-        /// follow-up action always lands after the child is finished.
-        case screenReappeared
         /// This tab came back on screen, so whatever it is showing re-reports itself.
         ///
         /// Routed here rather than decided in `AppFeature`, because a tab keeps its
@@ -115,16 +104,6 @@ public struct GalleryListNavigationStackFeature {
                 state.path.append(.encyclopedia(EncyclopediaFeature.State()))
                 return .none
 
-            case let .gallery(.delegate(.requestPaywall(entryPoint, lockedSpecies))):
-                // The biome is read off the species rather than threaded beside
-                // it: one value cannot disagree with itself.
-                state.paywall = PaywallFeature.State(
-                    entryPoint: entryPoint,
-                    lockedTheme: lockedSpecies?.theme,
-                    lockedSpecies: lockedSpecies
-                )
-                return .none
-
             case .gallery:
                 return .none
 
@@ -138,21 +117,8 @@ public struct GalleryListNavigationStackFeature {
                 state.path.append(.entryDetails(GalleryEntryFeature.State(record: record)))
                 return .none
 
-            case let .path(.element(_, action: .speciesRoster(.delegate(.requestPaywall(entryPoint))))):
-                state.paywall = PaywallFeature.State(entryPoint: entryPoint)
-                return .none
-
             case let .path(.element(_, action: .encyclopedia(.delegate(.speciesSelected(species))))):
                 state.path.append(.speciesDetail(SpeciesDetailFeature.State(species: species)))
-                return .none
-
-            case let .path(.element(_, action: .encyclopedia(.delegate(.subscribePromptTapped(theme))))):
-                // The locked section's own theme, which this delegate has always
-                // carried and the paywall used to drop on the floor.
-                state.paywall = PaywallFeature.State(
-                    entryPoint: .encyclopediaLocked,
-                    lockedTheme: theme
-                )
                 return .none
 
             // The species detail's "raise this one next" CTA. Pop just that
@@ -198,73 +164,22 @@ public struct GalleryListNavigationStackFeature {
             case .path:
                 return .none
 
-            // MARK: Paywall
-
-            // A successful purchase needs no fan-out: `SubscriptionService` has
-            // already published the new entitlement to `@Shared(.iapEntitlements)`,
-            // which every gate on this tab reads, so the grid unlocks in place.
-            case .paywall(.presented(.delegate(.subscribed))):
-                state.paywall = nil
-                return .send(.screenReappeared)
-
-            case .paywall(.presented(.delegate(.dismissed))), .paywall(.dismiss):
-                state.paywall = nil
-                return .send(.screenReappeared)
-
-            case .screenReappeared:
-                return Self.reappearedEffect(surviving: Array(state.path.ids), in: state.path)
-
-            // Root or pushed - the stack is the only thing that knows which. Unlike
-            // `screenReappeared` this announces no screen of its own: `AppFeature` has
-            // already done that for the tab.
+            // Root or pushed - the stack is the only thing that knows which. It
+            // announces no screen of its own: `AppFeature` has already done that
+            // for the tab.
             case .tabReappeared:
                 guard Self.revealedScreen(surviving: state.path.ids, in: state.path) != .gallery else {
                     return .send(.gallery(.tabReappeared))
                 }
                 return Self.reappearedEffect(surviving: Array(state.path.ids), in: state.path)
 
-            case .paywall:
-                return .none
-
             case .delegate:
                 return .none
             }
         }
         .forEach(\.path, action: \.path)
-        .ifLet(\.$paywall, action: \.paywall) { PaywallFeature() }
         .analytics { state, action in
             switch action {
-
-            // A sheet closing reveals the gallery again, so announce it again.
-            //
-            // PostHog derives `$screen_name` from the most recent `$screen` event and stamps
-            // it onto everything that follows, so without this every event recorded after the
-            // paywall closes is attributed to the paywall. That is not theoretical: three
-            // `settings_*` events from the App Review session on 2026-08-30 arrived carrying
-            // `screen: paywall`, minutes after the paywall had gone.
-            //
-            // This is the one presenter that needed a closure of its own. `.screen(.gallery)`
-            // is announced by `GalleryListFeature`, but the paywall is presented here, so
-            // there was nothing on this feature to extend - which is exactly why the gap was
-            // easy to miss. The cases mirror the ones the reducer nils the presentation on,
-            // plus `.dismiss` for the interactive swipe; keep the two lists in step.
-            // The gesture path for the paywall. `.closeTapped` covers the ✕; a swipe-down
-            // never reaches the paywall at all, so without this every swipe was an
-            // impression with no dismissal. Read from pre-base state, where the sheet is
-            // still present, and emitted ahead of the reveal so it lands while
-            // `$screen_name` still reads `paywall`.
-            case .paywall(.dismiss):
-                guard let paywall = state.paywall else { return [] }
-                return [PaywallFeature.dismissedCommand(state: paywall)]
-
-            case .screenReappeared:
-                // Not necessarily the grid: the free-cap banner opens this from the root,
-                // but a capped row opens it from a pushed species roster, and dismissing
-                // returns to whichever was underneath.
-                return Self.revealCommands(
-                    Self.revealedScreen(surviving: state.path.ids, in: state.path),
-                    gallery: state.gallery
-                )
 
             // Tapping back reveals whatever is under the popped screen. Pushes need no
             // equivalent: a freshly pushed destination announces itself on its own load.
@@ -447,9 +362,6 @@ public struct GalleryListNavigationStack: View {
             case let .morphDetail(morphStore):
                 MorphDetailView(store: morphStore)
             }
-        }
-        .sheet(item: $store.scope(\.paywall, action: \.paywall)) { paywallStore in
-            PaywallView(store: paywallStore)
         }
     }
 }

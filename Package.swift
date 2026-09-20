@@ -202,7 +202,6 @@ let package = Package(
                 // layer is a self-contained leaf, so stacking them is the natural
                 // shape. `Paywall` is a leaf that depends on no feature target,
                 // so anything may present it.
-                "Paywall",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -246,7 +245,6 @@ let package = Package(
                 "AppDependencies",
                 "Analytics",
                 "Encyclopedia",
-                "Paywall",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -261,7 +259,6 @@ let package = Package(
                 "AppDependencies",
                 "Analytics",
                 "Onboarding",
-                "Paywall",
                 "Feedback",
                 "WhatsNew",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
@@ -317,7 +314,6 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "Analytics",
-                "Paywall",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -603,6 +599,8 @@ let package = Package(
             dependencies: [
                 "AppRoot", "Models", "AppDependencies", "AppTesting", "Analytics",
                 "Tank", "ThemePicker", "Settings", "WhatsNew", "MorphOffer", "Gallery",
+                // The hard-gate cases assert the paywall the gate seats.
+                "Paywall",
             ]
         ),
         .testTarget(
@@ -642,7 +640,6 @@ let package = Package(
                 "AppDependencies",
                 "AppTesting",
                 "Analytics",
-                "Paywall",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
@@ -743,7 +740,6 @@ let package = Package(
                 "AppDependencies",
                 "AppTesting",
                 "Analytics",
-                "Paywall",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),
