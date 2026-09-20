@@ -888,8 +888,10 @@ struct AppFeatureTests {
         }
         // Progression first, then the observer - the order is a later test's subject.
         await store.receive(\.tank.tank.progression.restoredFromCloud)
-        await store.receive(\.tank.tank.progression.start)
         await store.receive(\.healthSync.reanchor)
+        // Progression's own follow-on to `.restoredFromCloud`, so it queues behind the
+        // concatenation's second send rather than inside it.
+        await store.receive(\.tank.tank.progression.start)
 
         // The re-anchored observer's first delivery settles the restore.
         await store.send(.healthSync(.stepCountReceived(20_000)))
@@ -930,11 +932,13 @@ struct AppFeatureTests {
         let restored = Self.restoredTank()
 
         await store.send(.cloudSync(.restoredCurrentTank(restored)))
-        // Concatenated, not merged: the observer is re-anchored only once progression has
-        // re-armed against the tank that is actually there.
+        // Concatenated, not merged: `.restoredFromCloud` marks the restore before the
+        // observer is armed, so the first delivery can never be read as fresh growth. The
+        // `.start` it triggers queues behind that second send and lands after it - still
+        // in this same burst, and so long before any delivery, which is asynchronous.
         await store.receive(\.tank.tank.progression.restoredFromCloud)
-        await store.receive(\.tank.tank.progression.start)
         await store.receive(\.healthSync.reanchor)
+        await store.receive(\.tank.tank.progression.start)
 
         // The re-anchored observer's first delivery: the 20,000 steps this tank has been
         // walked, which is a juvenile. It re-runs `.start` rather than diffing against the
@@ -968,8 +972,20 @@ struct AppFeatureTests {
             Self.seedActiveTank(&state)
         }
 
-        // 20,000 is the seeded tank's own step count, so no stage is crossed either.
-        await store.send(.healthSync(.stepCountReceived(20_000)))
+        // What a launch does before any delivery arrives: arm progression's crossing
+        // memory at the stage the seeded tank is already at. Without it `lastStageIndex`
+        // sits at 0 and the first delivery replays stages 1 and 2 as fresh advances - two
+        // creature_advanced rows and a stage flourish, which is noise here and is the
+        // exact failure the restore cases above exist to prevent.
+        await store.send(.tank(.tank(.progression(.start))))
+
+        // 22,000 rather than the seeded tank's own 20,000: HealthSync drops a delivery
+        // that repeats the count it already holds, which would make this a no-op proving
+        // nothing. It has to stay under 24,000 too - `seedActiveTank` leaves
+        // `growthSegmentsPerBar` at its 5 default rather than the goldfish's own 4, so
+        // against tank #1's 40,000 the segment boundaries are every 8,000 and segment 2
+        // ends there. 22,000 is a delivery that moves the count and crosses nothing.
+        await store.send(.healthSync(.stepCountReceived(22_000)))
         await store.receive(\.healthSync.delegate.stepsUpdated)
         await store.receive(\.tank.tank.progression.stepsChanged)
         await store.finish()

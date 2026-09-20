@@ -117,10 +117,8 @@ private struct ScriptedStepsService: HealthKitService {
         Issue.record("requestAuthorization should not be called")
         return false
     }
-    func isWaterWriteAuthorized() async -> Bool { false }
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
-    func writeWater(on date: Date) async throws {}
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { $0.finish() } }
 }
 #endif

@@ -1546,11 +1546,11 @@ extension TankFeature {
             hapticEffect,
             audioEffect,
             dailyEffortEffect,
-            // In-scene bloom. The delivery that completes a tank usually also
-            // advanced the creature to its terminal stage, which already started
-            // that transition, and the simulation guards against double-firing.
-            // This covers the rest: a creature already held at its terminal stage
-            // by the floor, and a completion reconciled at launch.
+            // In-scene bloom. The delivery that completes a tank also advances
+            // the creature to its terminal stage, which already started that
+            // transition, and the simulation guards against double-firing. This
+            // covers the case it does not: a completion reconciled at launch,
+            // where the creature is already mature and nothing fresh advanced.
             .send(.simulation(.completionBloom)),
             .send(.delegate(.tankCompleted(completedTank)))
         )

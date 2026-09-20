@@ -20,8 +20,7 @@ import SwiftUI
 /// the component owns is the at-limit emphasis, expressed in weight and opacity
 /// rather than a hue so it survives either background - and deliberately not in
 /// red, because reaching the cap is not an error and the app never tells the
-/// user off (the same rule that keeps the daily water cap phrased as an
-/// achievement).
+/// user off (the same rule that keeps a missed day costing nothing).
 public struct CharacterCountLabel: View {
 
     private let count: Int

@@ -344,11 +344,11 @@ public struct CreatureSimulationFeature {
         /// Forwarded by the parent when the tank completes (the steps bar at
         /// its terminal segment). Replays the stage-transition glow + bubble
         /// flourish at the creature's terminal stage. The delivery that
-        /// completes a tank usually also advanced it to that stage, which
-        /// already started the transition, and the `activeStageTransition ==
-        /// nil` guard means completion never double-fires the flourish; this
-        /// covers a creature already held at its terminal stage by the floor
-        /// and a completion reconciled at launch.
+        /// completes a tank also advances it to that stage, which already
+        /// started the transition, and the `activeStageTransition == nil` guard
+        /// means completion never double-fires the flourish; this covers the
+        /// case it does not - a completion reconciled at launch, where the
+        /// creature is already mature and nothing fresh advanced it.
         case completionBloom
 
         /// Internal — fired on a repeating cadence while the tank is

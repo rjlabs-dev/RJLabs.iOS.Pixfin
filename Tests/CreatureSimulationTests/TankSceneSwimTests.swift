@@ -389,11 +389,11 @@ struct TankSceneSwimTests {
         }
         #expect(current.velocity < 0)
 
-        // The target moves back up a fifth of a second in - the praise line
-        // under the water bar lifting the band again, say. The creature is still
-        // heading down, so it carries on for a moment and turns smoothly rather
-        // than reversing on the spot, which is what dropping the velocity would
-        // do.
+        // The target moves back up a fifth of a second in - the connect-Health
+        // prompt appearing under the steps bar and lifting the band again, say.
+        // The creature is still heading down, so it carries on for a moment and
+        // turns smoothly rather than reversing on the spot, which is what
+        // dropping the velocity would do.
         let next = TankScene.glided(current, toward: completionMove, over: frame)
         #expect(next.offset < current.offset)
         #expect(abs(next.velocity) < abs(current.velocity))

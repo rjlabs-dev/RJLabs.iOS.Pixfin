@@ -1758,25 +1758,31 @@ struct TankFeatureTests {
     /// three weeks of active days in which nothing happened. The day the tank *finished* on still counts, which is why the
     /// guard is a same-day test rather than a plain `!isCompleted`: progression's `Scope`
     /// runs first, so the completing delivery finds `completedAt` already set.
+    ///
+    /// The case is a number of days *ago* rather than the completion date itself: a
+    /// `@Test`'s argument list is evaluated outside the suite's isolation, so it cannot
+    /// read `fixedNow`, which the suite's `@MainActor` isolates (the same constraint the
+    /// day-clock tests above hit from the other direction). The body is isolated, so it
+    /// builds the date there - which is also what `arguments: [false, true]` plus a
+    /// `completed ? Self.fixedNow : nil` in the body does elsewhere in this suite.
     @Test(
         "a step delivery marks the day active only while the tank can still grow",
         arguments: [
-            (completedAt: Date?.none, expected: true),
-            (completedAt: Date?.some(TankFeatureTests.fixedNow), expected: true),
-            (
-                completedAt: Date?.some(TankFeatureTests.fixedNow.addingTimeInterval(-86_400 * 21)),
-                expected: false
-            ),
+            (completedDaysAgo: Int?.none, expected: true),      // still growing
+            (completedDaysAgo: Int?.some(0), expected: true),   // finished today
+            (completedDaysAgo: Int?.some(21), expected: false), // finished three weeks ago
         ]
     )
     func stepDeliveryMarksTheDayActiveOnlyWhileTheTankCanGrow(
-        completedAt: Date?,
+        completedDaysAgo: Int?,
         expected: Bool
     ) async {
         let store = Self.makeStore(
             currentTank: Self.activeTank(
                 startedAt: Self.fixedNow.addingTimeInterval(-86_400 * 22),
-                completedAt: completedAt
+                completedAt: completedDaysAgo.map {
+                    Self.fixedNow.addingTimeInterval(-86_400 * Double($0))
+                }
             ),
             lifetimeSteps: 9_000,
             now: Self.fixedNow
@@ -3818,14 +3824,12 @@ private struct StubTodayStepsHealthKitService: HealthKitService, Sendable {
     let todaySteps: Int?
 
     func requestAuthorization() async throws -> Bool { true }
-    func isWaterWriteAuthorized() async -> Bool { true }
     func cumulativeSteps(since startDate: Date) async throws -> Int {
         guard let todaySteps else { throw StubError.boom }
         return todaySteps
     }
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
-    func writeWater(on date: Date) async throws {}
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { $0.finish() } }
 }
 

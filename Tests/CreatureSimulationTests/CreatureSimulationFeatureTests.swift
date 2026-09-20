@@ -506,8 +506,9 @@ struct CreatureSimulationFeatureTests {
             journey: Self.freshwaterDrift,
             reduceMotion: false
         )
-        // The water bar landed its final segment second → the mature
-        // stage transition is already playing; completion must not restart it.
+        // The delivery that landed the final segment matured the creature in the
+        // same step → that stage transition is already playing; completion must
+        // not restart it.
         initial.activeStageTransition = StageTransition(stage: Self.fishStages[4], index: 4)
         let store = TestStore(initialState: initial) {
             CreatureSimulationFeature()
@@ -805,7 +806,7 @@ struct CreatureSimulationFeatureTests {
         await store.send(.creatureNameTapped) {
             // Same presentation as the long-press, including passing the
             // canonical stage index through so the sheet's hero sprite matches
-            // the scene. Seeded at water segment 2 rather than 0 precisely so a
+            // the scene. Seeded at growth segment 2 rather than 0 precisely so a
             // hardcoded stage index would fail this.
             $0.creatureDetail = CreatureDetailFeature.State(tank: tank, stageIndex: 2)
         }
@@ -970,10 +971,10 @@ struct CreatureSimulationFeatureTests {
 
     @Test("a stage advance raised off screen parks instead of spending its window")
     func stageAdvanceParksWhileOffScreen() async {
-        // Water can be logged from the watch with the phone in a pocket. Left to
-        // a plain timer the whole window would elapse against a screen nobody is
-        // looking at, and the transformation would be gone by the time the user
-        // next opened the tank.
+        // A HealthKit step delivery can land a growth segment with the app
+        // backgrounded. Left to a plain timer the whole window would elapse
+        // against a screen nobody is looking at, and the transformation would be
+        // gone by the time the user next opened the tank.
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
         let store = TestStore(initialState: offScreenState()) {
@@ -1104,7 +1105,7 @@ struct CreatureSimulationFeatureTests {
         }
 
         let terminalIndex = max(0, Self.goldfish.stageCount - 1)
-        let terminal = Self.goldfish.growthStage(forWaterSegment: terminalIndex)
+        let terminal = Self.goldfish.growthStage(at: terminalIndex)
         await store.send(.completionBloom) {
             $0.activeStageTransition = StageTransition(stage: terminal, index: terminalIndex)
             $0.stageTransitionAwaitingVisibility = true
@@ -1217,7 +1218,7 @@ extension CreatureSimulationFeatureTests {
             tankOrdinal: 1,
             companionSpecies: species,
             journeyID: "freshwater-drift",
-            // n stages → n-1 water segments (mirrors TankFeature.beginNewTank).
+            // n stages → n-1 growth segments (mirrors TankFeature.beginNewTank).
             growthSegmentsPerBar: max(1, species.stageCount - 1),
             stepsSegmentsPerBar: 5,
             companionName: "Goldie",

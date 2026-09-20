@@ -38,17 +38,19 @@ struct TankSceneStageTransitionTests {
     @Test("a bloom for the stage the creature is ALREADY at still runs")
     func bloomWithoutASpriteChangeRuns() {
         // THE bug. completionBloom sets a transition at the terminal stage, and
-        // on the completion where the steps bar lands second the creature has
-        // been mature for a while - no sprite change accompanies it. The old
-        // control flow reached this decision only via a sprite change, so the
-        // whole celebration was silently skipped.
+        // on a completion nobody watched happen - one reconciled at launch, or
+        // the completed scene simply appearing again - the creature is already
+        // mature, so no sprite change accompanies it. The old control flow
+        // reached this decision only via a sprite change, so the whole
+        // celebration was silently skipped.
         #expect(shouldRun(transition: mature, stage: mature))
     }
 
     @Test("a fresh stage advance runs too - the sprite-change path is unaffected")
     func stageAdvanceStillRuns() {
-        // The other completion path (water bar lands second) and every ordinary
-        // mid-tank advance: the transition and the newly rendered stage agree.
+        // The live completion - the delivery that lands the final segment
+        // matures the creature in the same step - and every ordinary mid-tank
+        // advance: the transition and the newly rendered stage agree.
         #expect(shouldRun(transition: subAdult, stage: subAdult))
     }
 

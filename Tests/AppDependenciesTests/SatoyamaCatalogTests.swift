@@ -34,7 +34,7 @@ struct SatoyamaCatalogTests {
         ])
     }
 
-    /// Stage counts drive the water bar's segment count (`stageCount - 1`), and
+    /// Stage counts drive the steps bar's growth-segment count (`stageCount - 1`), and
     /// each is a biological claim rather than a tuning knob — the 3-stage crab
     /// is short because it develops directly, and the 7-stage salamander is long
     /// because it genuinely metamorphoses. Pin them so a "let's make these

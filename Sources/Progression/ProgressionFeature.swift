@@ -352,9 +352,9 @@ extension ProgressionFeature.State {
     /// `.start` so that re-opening the app mid-tank doesn't replay delegates
     /// for crossings that already happened while the app was closed.
     fileprivate mutating func syncFromCurrent() {
-        // Floored, so launch arms crossing memory at the stage the creature is
-        // drawn at. Reads the floor and deliberately does not write one: this
-        // runs from `.start`, which should not touch persisted state.
+        // Arms crossing memory at the stage the creature is currently drawn at,
+        // which is exactly the steps behind it - so a launch emits no advance
+        // for growth that already happened.
         self.lastStageIndex = tank == nil ? 0 : computedStageIndex
         self.hasFiredTankCompleted = isStepsBarFull
     }

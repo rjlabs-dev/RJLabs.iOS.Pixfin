@@ -45,7 +45,7 @@ struct TropicalReefCatalogTests {
 
     // MARK: - Stage ladders
 
-    /// Stage counts drive the water bar's segment count (`stageCount - 1`), and
+    /// Stage counts drive the steps bar's growth-segment count (`stageCount - 1`), and
     /// each is a biological claim rather than a tuning knob. Pin them so a
     /// "let's make these consistent" edit has to argue with the biology first.
     @Test("each Tropical Reef species keeps its biologically-grounded stage count")

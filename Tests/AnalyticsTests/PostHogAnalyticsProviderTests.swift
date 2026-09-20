@@ -12,7 +12,7 @@ struct PostHogAnalyticsProviderTests {
     func propertiesMapsKeysAndValues() {
         let mapped = PostHogAnalyticsProvider.properties(from: [
             .plan: .string("yearly"),
-            .todayCount: .int(3),
+            .tankOrdinal: .int(3),
             .isPremium: .bool(true),
             .granted: .bool(false),
             .daysToComplete: .decimal(Decimal(string: "5.5")!),
@@ -22,7 +22,7 @@ struct PostHogAnalyticsProviderTests {
         // properties, so they aggregate in queries instead of arriving as strings.
         #expect(mapped == [
             "plan": "yearly",
-            "today_count": 3,
+            "tank_ordinal": 3,
             "is_premium": true,
             "granted": false,
             "days_to_complete": 5.5,
