@@ -464,6 +464,29 @@ struct WaterRemindersContent: View {
     @ViewBuilder
     private var list: some View {
         List {
+            // What the screen is for, said before anything else on it. Without this the
+            // sheet opens on a heading over a "No reminders scheduled" placeholder, which
+            // names neither the push notification nor the water it nudges - the one thing
+            // a first-time visitor needs, and the one thing an empty schedule cannot
+            // demonstrate for itself. It stays up once reminders exist rather than being
+            // an empty state: the premise of a list belongs above it in both states, and a
+            // description that comes and goes reads as a warning rather than as a caption.
+            Section {
+                Text("WaterReminders.Intro", bundle: .module)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    // Two lines in English and three in German; without this it collapses
+                    // to one and truncates the half that names the notification.
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Zeroed row insets plus an explicit 20 aligns the paragraph with the
+                    // "Scheduled" header under it, rather than with a card's inner text.
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 4)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+
             if !store.isAuthorized {
                 Section {
                     authPrompt
@@ -474,11 +497,24 @@ struct WaterRemindersContent: View {
 
             Section {
                 if store.reminders.isEmpty {
-                    Text("WaterReminders.Empty", bundle: .module)
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.vertical, 16)
-                        .listRowBackground(Color.clear)
+                    VStack(spacing: 6) {
+                        Text("WaterReminders.Empty", bundle: .module)
+
+                        // The + sits in the LEADING toolbar slot, where an add button is
+                        // not conventionally looked for, so an empty schedule needs to say
+                        // where it is. Only once that button can be tapped, though: it is
+                        // disabled until notifications are granted, and pointing at a dead
+                        // control is worse than pointing at nothing.
+                        if store.isAuthorized {
+                            Text("WaterReminders.Empty.Hint", bundle: .module)
+                                .font(.footnote)
+                        }
+                    }
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.vertical, 16)
+                    .listRowBackground(Color.clear)
                 } else {
                     ForEach(store.reminders) { reminder in
                         ReminderRow(

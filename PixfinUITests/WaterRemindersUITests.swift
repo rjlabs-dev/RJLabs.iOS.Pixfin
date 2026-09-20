@@ -39,8 +39,11 @@ final class WaterRemindersUITests: PixfinUITestCase {
         addReminder()
         assertCount(app.datePickers, equals: 1)
 
-        // Cell 0 is the list's section header, so the reminder row is cell 1.
-        remindersList.cells.element(boundBy: 1).swipeLeft()
+        // Target the row by the date picker it contains, never by index: the list's leading
+        // cells (the description paragraph, the section header) are cells too, so any index
+        // moves the day the screen gains something above the schedule - which is exactly
+        // what the description block did.
+        remindersList.cells.containing(.datePicker, identifier: nil).firstMatch.swipeLeft()
         // A partial swipe reveals the action; a full swipe may delete outright. Guard the tap so
         // both paths land on an empty schedule.
         let delete = app.buttons[AccessibilityID.WaterReminders.deleteReminder]

@@ -362,6 +362,66 @@
         }
       }
     },
+    "WaterReminders.Empty.Hint" : {
+      "comment" : "Hint under the empty-schedule placeholder, pointing at the toolbar's + button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf +, um eine Zeit hinzuzufügen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap + to add a time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca + para añadir una hora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez + pour ajouter une heure."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca + per aggiungere un orario."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「+」をタップして時刻を追加します。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em + para adicionar um horário."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点 + 添加提醒时间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下 + 新增提醒時間。"
+          }
+        }
+      }
+    },
     "WaterReminders.Error.AuthFailed" : {
       "comment" : "Error message when the system notification permission request fails",
       "extractionState" : "manual",
@@ -538,6 +598,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "出了點問題"
+          }
+        }
+      }
+    },
+    "WaterReminders.Intro" : {
+      "comment" : "Description under the navigation title, explaining that reminders are push notifications nudging the user to drink water",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu den Zeiten, die du festlegst, schickt dir Pixfin eine Mitteilung als Erinnerung, ein Glas Wasser zu trinken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin can send a push notification at the times you choose, reminding you to drink a glass of water."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A las horas que elijas, Pixfin te envía una notificación para recordarte que bebas un vaso de agua."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aux heures que vous choisissez, Pixfin vous envoie une notification pour vous rappeler de boire un verre d’eau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Negli orari che scegli, Pixfin ti invia una notifica per ricordarti di bere un bicchiere d’acqua."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定した時刻に、水を一杯飲むよう通知でお知らせします。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nos horários que você escolher, o Pixfin envia uma notificação para lembrar você de beber um copo de água."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你设定的时间，Pixfin 会发送推送通知，提醒你喝杯水。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你設定的時間，Pixfin 會傳送推播通知，提醒你喝杯水。"
           }
         }
       }
