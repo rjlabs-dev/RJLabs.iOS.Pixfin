@@ -516,8 +516,8 @@ struct PaywallFeatureTests {
         await store.send(.benefitViewed(.species))
         // The last row is as close to "read the whole sheet" as this screen can
         // report, and its position is what a depth curve is drawn against.
-        await store.send(.benefitViewed(.stats)) {
-            $0.viewedBenefits = [.species, .stats]
+        await store.send(.benefitViewed(.indieDeveloper)) {
+            $0.viewedBenefits = [.species, .indieDeveloper]
         }
 
         await store.finish()
@@ -536,8 +536,8 @@ struct PaywallFeatureTests {
                 id: .paywallBenefitViewed,
                 properties: [
                     .entryPoint:   .string("launch_gate"),
-                    .benefit:      .string("stats"),
-                    .position:     .int(7),
+                    .benefit:      .string("indie_developer"),
+                    .position:     .int(8),
                     .presentation: .string("standard"),
                 ]
             )),
@@ -726,6 +726,12 @@ struct PaywallFeatureTests {
         #expect(PaywallBenefit.allCases.map(\.position) == Array(1...PaywallBenefit.allCases.count))
         #expect(PaywallBenefit.allCases.first == .species)
         #expect(PaywallBenefit.morphs.position == 4)
+        // The one row that is not something the subscription unlocks closes the
+        // list, so nothing may be appended below it.
+        #expect(PaywallBenefit.allCases.last == .indieDeveloper)
+        // Snake case, like every other analytics value; the case name alone would
+        // have sent "indieDeveloper".
+        #expect(PaywallBenefit.indieDeveloper.rawValue == "indie_developer")
     }
 
     @Test("retryProductsTapped after a failure re-fetches and populates prices; tracks the retry")

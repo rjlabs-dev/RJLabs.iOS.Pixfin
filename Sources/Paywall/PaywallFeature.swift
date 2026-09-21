@@ -20,6 +20,11 @@ import TankBackground
 /// morphs justify the subscription and never the other way round, so the three
 /// content rows above them stay above them.
 ///
+/// **The indie-developer row closes the list, and nothing goes below it.** It is
+/// the one row that is not something the subscription unlocks: everything above
+/// it is what the money buys, and this is who it goes to. Last is the only place
+/// that reads as a sign-off rather than as an eighth feature.
+///
 /// Raw values are the analytics `benefit` property, so they are frozen once
 /// shipped - the same rule `PaywallEntryPoint` is under.
 public enum PaywallBenefit: String, Sendable, Hashable, CaseIterable {
@@ -30,6 +35,7 @@ public enum PaywallBenefit: String, Sendable, Hashable, CaseIterable {
     case roster
     case encyclopedias
     case stats
+    case indieDeveloper = "indie_developer"
 
     /// 1-based place in the list, for the scroll-depth curve.
     var position: Int { (Self.allCases.firstIndex(of: self) ?? 0) + 1 }
@@ -1379,26 +1385,24 @@ struct PaywallScreenContent: View {
     ///
     /// Each row reports itself the first time it scrolls into view, which is how
     /// far down the sheet anyone actually gets.
+    ///
+    /// **No header.** It had one - "By subscribing you'll also unlock:", in
+    /// uppercase - and the rows already say what they are, so it was a line to
+    /// read before the content rather than a label the content needed.
     private var benefitRows: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Paywall.Benefits.Header", bundle: .module)
-                .font(.footnote.weight(.semibold))
-                .textCase(.uppercase)
-                .foregroundStyle(.secondary)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier(AccessibilityID.Paywall.benefits)
-
             ForEach(benefits) { benefit in
                 PaywallBenefitRow(
                     content: benefit.content,
                     titleKey: benefit.titleKey,
                     detail: benefit.detail
                 )
+                .accessibilityIdentifier(Self.accessibilityID(for: benefit.id))
                 // How far down the sheet a reader actually travels, one row at a
                 // time. **Visibility rather than `.onAppear`**: the list is a
                 // plain `VStack`, not a lazy one, so every row is created on the
                 // first layout pass and would "appear" at once whether or not
-                // anyone scrolled - `.onAppear` here would report seven rows seen
+                // anyone scrolled - `.onAppear` here would report every row seen
                 // on every impression and answer nothing.
                 //
                 // Half the row on screen counts as seen. Lower would count a row
@@ -1413,6 +1417,20 @@ struct PaywallScreenContent: View {
         }
     }
 
+    /// The list's two UI-test anchors. The first row stands in for the section as a
+    /// whole, which the header used to; the indie-developer row is the one a test
+    /// checks the list runs to. The rows between carry none - they are not
+    /// interactive, and their content is covered by snapshot baselines.
+    ///
+    /// On the row rather than the `VStack` around them: a container's identifier
+    /// overwrites its descendants'. Each row is a combined accessibility element, so
+    /// it holds the identifier itself.
+    private static func accessibilityID(for benefit: PaywallBenefit) -> String {
+        if benefit == .indieDeveloper { return AccessibilityID.Paywall.indieDeveloper }
+        if benefit == PaywallBenefit.allCases.first { return AccessibilityID.Paywall.benefits }
+        return ""
+    }
+
     private var benefits: [PaywallBenefitSpec] {
         let creatures = PaywallShowcase.speciesSprites
         // Mapped over `PaywallBenefit.allCases` rather than written in order here,
@@ -1423,7 +1441,8 @@ struct PaywallScreenContent: View {
         // Each row's art is a real preview - creature sprites, the theme palettes,
         // a composed journey scene, a chart motif - rather than an SF Symbol,
         // because "show, don't tell" is the strongest thing this screen has and
-        // the creatures are the product's moat. The tile is small, so a row's art
+        // the creatures are the product's moat. The indie-developer row is the one
+        // exception, and its case says why. The tile is small, so a row's art
         // is either **one** sprite or a 2x2: a 3x3 renders at eleven points a cell
         // and is mush.
         return PaywallBenefit.allCases.map { benefit in
@@ -1492,6 +1511,18 @@ struct PaywallScreenContent: View {
                     content: .miniBars,
                     titleKey: "Paywall.Benefit.Stats.Title",
                     detail: Text("Paywall.Benefit.Stats.Body", bundle: .module)
+                )
+
+            // The one tile that is a symbol rather than a preview, and the one row
+            // that is not something the subscription unlocks - the two go together.
+            // There is nothing in the app to show for "who the money goes to", so the
+            // honest picture is the heart.
+            case .indieDeveloper:
+                return .init(
+                    id: benefit,
+                    content: .heart,
+                    titleKey: "Paywall.Benefit.IndieDeveloper.Title",
+                    detail: Text("Paywall.Benefit.IndieDeveloper.Body", bundle: .module)
                 )
             }
         }
@@ -2247,6 +2278,9 @@ private enum PaywallTileContent {
     case journeyScene(colors: [Color], creature: Species?)
     /// A decorative bar motif for the advanced-stats tile.
     case miniBars
+    /// A heart, for the indie-developer row - the only row with nothing in the app
+    /// to preview.
+    case heart
 }
 
 /// One cell of a `PaywallCreatureGrid`: a species, optionally drawn in one of
@@ -2267,7 +2301,7 @@ private struct PaywallBenefitSpec: Identifiable {
     let id: PaywallBenefit
     let content: PaywallTileContent
     let titleKey: LocalizedStringKey
-    /// Already a `Text` rather than a key, because three of the seven interpolate
+    /// Already a `Text` rather than a key, because three of the rows interpolate
     /// a catalog count - the counts are read from the bundled catalogs so no
     /// number on this screen can drift from its source.
     let detail: Text
@@ -2332,6 +2366,14 @@ private struct PaywallBenefitRow: View {
             PaywallJourneyScene(colors: colors, creature: creature)
         case .miniBars:
             PaywallMiniBars()
+        case .heart:
+            Image(systemName: "heart.fill")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(.pink)
+                // Inset past the tile's own padding, so the heart sits at about the
+                // size of a single creature sprite rather than filling the tile.
+                .padding(8)
         }
     }
 }

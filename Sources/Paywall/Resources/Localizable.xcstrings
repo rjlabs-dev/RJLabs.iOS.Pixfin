@@ -121,6 +121,126 @@
         }
       }
     },
+    "Paywall.Benefit.IndieDeveloper.Body": {
+      "comment": "Benefit row body - Indie developer. The benefit list's last row. One sentence: the purchase supports the independent developer who makes the app.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Kauf unterstützt einen unabhängigen App-Entwickler."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your purchase supports an independent app developer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu compra apoya a un desarrollador independiente de apps."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre achat soutient un développeur indépendant d’apps."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo acquisto sostiene uno sviluppatore indipendente di app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ご購入は、個人でアプリを作る開発者の支えになります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua compra apoia um desenvolvedor independente de apps."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的购买将支持一位独立 App 开发者。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的購買將支持一位獨立 App 開發者。"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.IndieDeveloper.Title": {
+      "comment": "Benefit row title - Indie developer. The benefit list's last row, and the one that is not something the subscription unlocks: it says who the money goes to. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterstütze einen Indie-Entwickler"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support an indie developer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apoya a un desarrollador indie"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soutenez un développeur indépendant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostieni uno sviluppatore indie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "個人開発者を応援"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apoie um desenvolvedor indie"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持独立开发者"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持獨立開發者"
+          }
+        }
+      }
+    },
     "Paywall.Benefit.Journeys.Body": {
       "comment": "Benefit row body - Journeys. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
       "extractionState": "manual",
@@ -837,66 +957,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "進階生境"
-          }
-        }
-      }
-    },
-    "Paywall.Benefits.Header": {
-      "comment": "Section header above the benefit rows, rendered uppercase by the view - so write it in sentence case and let `.textCase(.uppercase)` do the rest. \"Also\" is doing real work: the plans above already grant access, and these rows are what comes with it.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit einem Abo schaltest du außerdem frei:"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "By subscribing you'll also unlock:"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Al suscribirte también desbloqueas:"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En vous abonnant, vous débloquez aussi :"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Con l’abbonamento sblocchi anche:"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "登録すると、さらに解放されます:"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ao assinar, você também desbloqueia:"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "订阅后还将解锁："
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "訂閱後還將解鎖："
           }
         }
       }

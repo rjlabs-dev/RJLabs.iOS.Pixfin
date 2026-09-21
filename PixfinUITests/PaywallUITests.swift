@@ -240,6 +240,7 @@ final class PaywallUITests: PixfinUITestCase {
 
     /// The benefit list is the sheet's only answer to "what am I buying?", and it
     /// renders on both presentations - the guided flow's last page used to drop it.
+    /// It runs from its first row down to the indie-developer card that closes it.
     func testBenefitListRendersOnBothPresentations() {
         forEachPresentation { presentation in
             reachPaywall(presentation)
@@ -248,6 +249,12 @@ final class PaywallUITests: PixfinUITestCase {
                           "The benefit list should follow the prices")
             scrollIntoView(benefits)
             XCTAssertTrue(benefits.isHittable, "Could not scroll to the benefit list")
+
+            let indieDeveloper = element(AccessibilityID.Paywall.indieDeveloper)
+            XCTAssertTrue(indieDeveloper.waitForExistence(timeout: 5),
+                          "The indie-developer card should close the benefit list")
+            scrollIntoView(indieDeveloper)
+            XCTAssertTrue(indieDeveloper.isHittable, "Could not scroll to the indie-developer card")
         }
     }
 

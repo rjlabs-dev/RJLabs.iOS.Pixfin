@@ -697,7 +697,7 @@ public enum AnalyticsParameterId: String, Sendable {
     case presentation          = "presentation"
     /// Which of the paywall's benefit rows an event is about - the row's stable
     /// id (`species`, `themes`, `journeys`, `morphs`, `roster`, `encyclopedias`,
-    /// `stats`).
+    /// `stats`, `indie_developer`).
     case benefit               = "benefit"
     /// Where the thing sat in the list it was drawn in, 1-based. Carried beside
     /// an id rather than inferred from it, so a scroll-depth query needs no

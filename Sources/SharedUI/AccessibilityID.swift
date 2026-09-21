@@ -150,12 +150,15 @@ public enum AccessibilityID {
         /// sheet. Presence only in UI tests: the sheet is Apple's and can't be driven
         /// deterministically on the simulator.
         public static let redeemCode = "paywall.redeem-code"
-        /// The benefit list's section header ("By subscribing you'll also unlock:"), which
-        /// anchors the justification section as a whole. On the header rather than the
-        /// container around it - a container identifier overwrites its descendants'. The
-        /// rows themselves carry none: they are not interactive, and their content is
-        /// covered by snapshot baselines.
+        /// The benefit list's first row, which anchors the justification section as a
+        /// whole now that the list has no header - it used to sit on the header
+        /// ("By subscribing you'll also unlock:"). On a row rather than the container
+        /// around the rows, because a container identifier overwrites its descendants'.
         public static let benefits = "paywall.benefits"
+        /// The benefit list's last row, "Support an indie developer", which closes it.
+        /// The rows between the two anchors carry no identifier: they are not
+        /// interactive, and their content is covered by snapshot baselines.
+        public static let indieDeveloper = "paywall.indie-developer"
         /// The error text shown when a purchase / restore fails (paywall stays presented).
         public static let errorMessage = "paywall.error-message"
         /// Tap-to-retry control shown when the StoreKit price fetch fails.
