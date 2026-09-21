@@ -558,6 +558,14 @@ public struct TankFeature {
 
         // Effect results
         case milestoneScheduleResult(Result<Void, Error>)
+        /// The completion push was withheld because notifications are off,
+        /// carrying the authorization that withheld it.
+        ///
+        /// Its own action rather than a `milestoneScheduleResult` failure:
+        /// scheduling against an unauthorized app does not throw, so this is
+        /// never an error, and folding it into `tank_completion_push_failed`
+        /// would spend a health signal that currently reads zero.
+        case milestonePushSuppressed(NotificationAuthorization)
         /// Per-day breakdown for a just-archived tank, computed off the main
         /// thread (per-day steps need a HealthKit query). Patches the matching
         /// gallery record's `dailyEffort` by `tankID`.
@@ -1260,6 +1268,9 @@ extension TankFeature {
         case .milestoneScheduleResult(.failure):
             return .none
 
+        case .milestonePushSuppressed:
+            return .none
+
         case let .dailyEffortComputed(tankID, .success(effort)):
             // Patch the just-archived record by id (it was inserted synchronously
             // with an empty `dailyEffort`). A no-op if the record isn't found.
@@ -1441,9 +1452,29 @@ extension TankFeature {
         // launch transition, reads not-background so opening the app to a
         // just-completed tank stays silent). The launch-reconcile path
         // (`notify == false`) never schedules it.
+        //
+        // Two gates, and the order is load-bearing. Background first, because a
+        // foreground completion is answered by the in-scene bloom whatever the
+        // permission says - asking about authorization there would be a question
+        // whose answer changes nothing, and the tests that assert "no push on this
+        // path" hand this an Unimplemented service that flags exactly that call.
+        //
+        // Authorization second, and it is a real gate rather than a courtesy:
+        // `UNUserNotificationCenter.add` SUCCEEDS for an unauthorized app - the
+        // request is accepted and then silently never displayed - so without this
+        // check `tank_completion_push_scheduled` counted requests added rather
+        // than banners shown, and a device that declined notifications was
+        // indistinguishable from one that got the push.
         let pushEffect: Effect<Action> = notify
             ? .run { [notificationsService, applicationStateService] send in
                 guard await applicationStateService.isBackground() else { return }
+
+                let authorization = await notificationsService.authorizationStatus()
+                guard authorization == .authorized else {
+                    await send(.milestonePushSuppressed(authorization))
+                    return
+                }
+
                 await send(.milestoneScheduleResult(
                     Result {
                         try await notificationsService.scheduleMilestone(
@@ -2191,6 +2222,18 @@ extension TankFeature {
 
         case .milestoneScheduleResult(.failure):
             return [.track(.init(id: .tankCompletionPushFailed))]
+
+        case let .milestonePushSuppressed(authorization):
+            // The gate's own record. Without it the fix is an information
+            // regression: a backgrounded completion that pushed nothing because
+            // notifications are off would emit nothing at all, which is exactly
+            // what a foreground completion emits. The foreground case needs no
+            // event of its own - `tank_archived_to_gallery` counts every
+            // completion, so it is `archived - (scheduled + suppressed)`.
+            return [.track(.init(
+                id: .tankCompletionPushSuppressed,
+                properties: [.notificationAuthorization: .string(authorization.analyticsValue)]
+            ))]
 
         case .shareCompletionTapped:
             guard let record = state.shareableRecord else { return [] }

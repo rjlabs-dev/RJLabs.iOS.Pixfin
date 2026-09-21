@@ -67,6 +67,11 @@ public struct InertNotificationsService: NotificationsService {
     public func isAuthorized() async -> Bool {
         await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
     }
+    /// Explicit rather than left to the protocol's `isAuthorized()`-derived
+    /// default, so a caller that hangs here says which call it hung on.
+    public func authorizationStatus() async -> NotificationAuthorization {
+        await withCheckedContinuation { (_: CheckedContinuation<NotificationAuthorization, Never>) in }
+    }
     public func scheduleReminders(
         _ reminders: [WaterReminder],
         title: String,

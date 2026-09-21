@@ -2494,17 +2494,19 @@ struct TankFeatureTests {
 
     // MARK: - Completion push gating
 
-    @Test("a live completion while backgrounded schedules the milestone push")
+    @Test("a live completion while backgrounded and authorized schedules the milestone push")
     func tankCompletedBackgroundedSchedulesPush() async {
         let clock = TestClock()
-        let notifications = RecordingNotificationsService()
+        let notifications = RecordingNotificationsService(authorization: .authorized)
+        let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             notificationsService: notifications,
             applicationStateService: StubApplicationStateService(background: true),
             hapticsService: SpyHapticsService(),
-            continuousClock: clock
+            continuousClock: clock,
+            recorder: recorder
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -2517,9 +2519,73 @@ struct TankFeatureTests {
         await clock.advance(by: .seconds(CreatureSimulationFeature.celebrationBeatInterval))
         await store.finish()
 
-        // Backgrounded → the gate let the push through.
+        // Backgrounded and authorized → both gates let the push through.
         #expect(await notifications.scheduleMilestoneCount == 1)
         #expect(store.state.currentTank?.completedAt != nil)
+
+        let recorded = await recorder.commands
+        #expect(recorded.contains(.track(.init(id: .tankCompletionPushScheduled))))
+        // Explicit `where:` rather than a trailing closure: `#expect` expands its
+        // argument as an expression, and a trailing closure inside it is the one
+        // shape that reads ambiguously.
+        #expect(!recorded.contains(where: { command in
+            if case let .track(event) = command { return event.id == .tankCompletionPushSuppressed }
+            return false
+        }))
+    }
+
+    /// The gate this suite exists for. `UNUserNotificationCenter.add` succeeds for
+    /// an unauthorized app and then displays nothing, so without the authorization
+    /// check a declined device still recorded `tank_completion_push_scheduled` -
+    /// the event counted requests added rather than banners shown.
+    @Test(
+        "a backgrounded completion with notifications off suppresses the push and records why",
+        arguments: [
+            (NotificationAuthorization.denied, "denied"),
+            (.notDetermined, "not_determined"),
+        ]
+    )
+    func tankCompletedBackgroundedUnauthorizedSuppressesPush(
+        authorization: NotificationAuthorization,
+        expectedValue: String
+    ) async {
+        let clock = TestClock()
+        let notifications = RecordingNotificationsService(authorization: authorization)
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeTanksStarted: 2,
+            notificationsService: notifications,
+            applicationStateService: StubApplicationStateService(background: true),
+            hapticsService: SpyHapticsService(),
+            continuousClock: clock,
+            recorder: recorder
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.delegate(.tankCompleted)))
+
+        await clock.advance(by: StageTransition.duration)
+        await store.send(.reduceMotionChanged(true))
+        await clock.advance(by: .seconds(CreatureSimulationFeature.celebrationBeatInterval))
+        await store.finish()
+
+        // Nothing was scheduled, and the tank archived anyway - the gate withholds
+        // the banner, never the completion.
+        #expect(await notifications.scheduleMilestoneCount == 0)
+        #expect(store.state.galleryRecords.count == 1)
+        #expect(store.state.currentTank?.completedAt != nil)
+
+        let recorded = await recorder.commands
+        // The suppression is recorded rather than silent: without it a declined
+        // device emits exactly what a foreground completion emits, which is nothing.
+        #expect(recorded.contains(.track(.init(
+            id: .tankCompletionPushSuppressed,
+            properties: [.notificationAuthorization: .string(expectedValue)]
+        ))))
+        #expect(!recorded.contains(.track(.init(id: .tankCompletionPushScheduled))))
+        // A withheld push is not a failed one - that count stays a health signal.
+        #expect(!recorded.contains(.track(.init(id: .tankCompletionPushFailed))))
     }
 
     @Test("a live completion while foregrounded suppresses the push (still archives)")
@@ -3649,10 +3715,22 @@ private struct StubApplicationStateService: ApplicationStateService {
 /// Counts milestone-push scheduling so the backgrounded-completion test can
 /// assert the push fired (the foreground / launch-reconcile tests use the
 /// Unimplemented variant to assert it does NOT).
+///
+/// `authorization` drives the second gate. It answers `authorizationStatus()`
+/// directly rather than going through the protocol's `isAuthorized()`-derived
+/// default, because that default can only ever say `.authorized` or
+/// `.notDetermined` - and `.denied` is the case the suppression test is about.
 private actor RecordingNotificationsService: NotificationsService {
     private(set) var scheduleMilestoneCount = 0
-    func requestAuthorization() async throws -> Bool { true }
-    func isAuthorized() async -> Bool { true }
+    private let authorization: NotificationAuthorization
+
+    init(authorization: NotificationAuthorization = .authorized) {
+        self.authorization = authorization
+    }
+
+    func requestAuthorization() async throws -> Bool { authorization == .authorized }
+    func isAuthorized() async -> Bool { authorization == .authorized }
+    func authorizationStatus() async -> NotificationAuthorization { authorization }
     func scheduleReminders(
         _ reminders: [WaterReminder],
         title: String,

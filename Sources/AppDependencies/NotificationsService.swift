@@ -13,6 +13,25 @@ public enum NotificationAuthorization: Sendable, Hashable {
     case authorized
 }
 
+public extension NotificationAuthorization {
+    /// Stable, closed-set wire value for analytics, on the `analyticsCode`
+    /// precedent: never a `description` or a localized string, because a PostHog
+    /// property name is global across events and an unbounded or per-locale value
+    /// makes the column unaggregatable.
+    ///
+    /// The three cases are kept apart rather than collapsed to a Bool because they
+    /// are different products: `.notDetermined` is a user who swiped past
+    /// onboarding's notifications page and has never been asked, so the app could
+    /// still ask; `.denied` needs a trip to iOS Settings.
+    var analyticsValue: String {
+        switch self {
+        case .notDetermined: return "not_determined"
+        case .denied:        return "denied"
+        case .authorized:    return "authorized"
+        }
+    }
+}
+
 public protocol NotificationsService: Sendable {
     func requestAuthorization() async throws -> Bool
     func isAuthorized() async -> Bool

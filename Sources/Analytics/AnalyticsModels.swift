@@ -422,8 +422,23 @@ public enum AnalyticsEventId: String, Sendable {
     case tankSoundToggled                  = "tank_sound_toggled"
     case tankCreated                       = "tank_created"
     case tankArchivedToGallery             = "tank_archived_to_gallery"
+    /// A backgrounded completion whose push actually went out. Counts banners
+    /// shown, not requests added: the authorization gate in front of it is what
+    /// makes that true, because `UNUserNotificationCenter.add` succeeds for an
+    /// unauthorized app and then displays nothing. Rows recorded before that gate
+    /// shipped include devices that had declined notifications.
     case tankCompletionPushScheduled       = "tank_completion_push_scheduled"
     case tankCompletionPushFailed          = "tank_completion_push_failed"
+    /// A backgrounded completion that pushed nothing because notifications are
+    /// off, carrying the `notification_authorization` that withheld it.
+    ///
+    /// Read against `tankCompletionPushScheduled`: the two partition every
+    /// backgrounded completion, so the ratio is how much re-engagement the
+    /// permission is costing, and the property says whether it is recoverable
+    /// in-app (`not_determined`) or only from iOS Settings (`denied`).
+    ///
+    /// Deliberately not a `tankCompletionPushFailed`: nothing failed.
+    case tankCompletionPushSuppressed      = "tank_completion_push_suppressed"
     case tankReviewPromptRequested         = "tank_review_prompt_requested"
     case tankCompletionShareTapped         = "tank_completion_share_tapped"
     case tankProgressShareTapped           = "tank_progress_share_tapped"
@@ -596,10 +611,11 @@ extension AnalyticsEventId {
     ///    genuinely filled and the tank genuinely archived. `tankArchivedToGallery`
     ///    is the canonical completion step - drop it and the finished tank's
     ///    identity is gone, with nothing able to report it afterwards.
-    /// 2. **The two completion-push events.** They fire *only* in the background by
-    ///    construction - the push itself is gated on `isBackground()` - so gating
+    /// 2. **The three completion-push events.** They fire *only* in the background
+    ///    by construction - the push itself is gated on `isBackground()` - so gating
     ///    them is not "fewer events", it is zero events forever, and `push_opened`
-    ///    loses its denominator.
+    ///    loses its denominator. The suppressed one is background-only for the same
+    ///    reason: it sits behind that same gate, one guard further in.
     /// 3. **An offer code redeemed outside the app.** A code entered in the App Store
     ///    or through a redemption link while Pixfin was closed is handed to the
     ///    transaction listener on the next launch, and that launch can be a background
@@ -630,7 +646,8 @@ extension AnalyticsEventId {
 
         // 2. Background-only by construction.
         case .tankCompletionPushScheduled,
-             .tankCompletionPushFailed:
+             .tankCompletionPushFailed,
+             .tankCompletionPushSuppressed:
             return true
 
         // 3. A code redeemed while the app was closed, first seen by a background
@@ -832,6 +849,12 @@ public enum AnalyticsParameterId: String, Sendable {
     /// Which kind of notification a `push_opened` came from — the milestone
     /// push or a water reminder.
     case pushKind              = "push_kind"
+    /// The notification authorization that withheld a completion push, from
+    /// `NotificationAuthorization.analyticsValue` (`authorized` / `denied` /
+    /// `not_determined`). Deliberately not `granted`, which is a Bool on four
+    /// other events: a property name is global across PostHog events, so reusing
+    /// it for a three-valued string would make that column a mixed type.
+    case notificationAuthorization = "notification_authorization"
     /// Which colour morph an event is about. Absent rather than empty when the
     /// creature is canonical - a blank string would show up as its own variant
     /// in a breakdown.

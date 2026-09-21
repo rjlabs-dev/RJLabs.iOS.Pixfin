@@ -82,6 +82,14 @@ public struct UnimplementedNotificationsService: NotificationsService {
         Issue.record("NotificationsService.isAuthorized should not be called in this test")
         return false
     }
+    /// Explicit rather than left to the protocol's `isAuthorized()`-derived
+    /// default, so the recorded issue names the call that was actually made.
+    /// Answers `.denied` because a stub that has been called has already failed
+    /// the test, and that is the answer whose caller does least afterwards.
+    public func authorizationStatus() async -> NotificationAuthorization {
+        Issue.record("NotificationsService.authorizationStatus should not be called in this test")
+        return .denied
+    }
     public func scheduleReminders(
         _ reminders: [WaterReminder],
         title: String,
