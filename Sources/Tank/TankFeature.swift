@@ -443,9 +443,9 @@ public struct TankFeature {
         ///
         /// Enabled rather than total, because a switched-off reminder does not remind
         /// you, and a pill reporting three while none of them fires is worse than no
-        /// pill. Zero is a real answer here rather than an empty state: "you have none"
-        /// is the thing this pill most needs to say, on a screen where the feature it
-        /// opens went unfound for the whole of v1.
+        /// pill. The pill draws it only from one upward - at zero it is the bell alone -
+        /// but zero is still a real answer for analytics: `tank_pill_reminders_tapped`
+        /// reports it, and it is what tells a tap from somebody with no reminders apart.
         public var enabledReminderCount: Int {
             reminderSchedule.lazy.filter(\.isEnabled).count
         }

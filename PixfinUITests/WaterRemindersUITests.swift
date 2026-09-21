@@ -6,7 +6,8 @@ import XCTest
 ///
 /// Every launch starts from an empty schedule - the UI-test reset wipes the reminders file - so
 /// each test adds what it needs. The pill's count is read through its accessibility value, which
-/// carries the number the pill draws: the reminders that will actually fire.
+/// carries the number the pill draws: the reminders that will actually fire, and nothing while
+/// none will.
 final class WaterRemindersUITests: PixfinUITestCase {
 
     // MARK: - Opening and closing
@@ -54,8 +55,9 @@ final class WaterRemindersUITests: PixfinUITestCase {
 
     // MARK: - The pill's count
 
-    /// The pill counts the reminders that will actually fire: none at first, and it says so; one
-    /// once a reminder is added, since a new one starts switched on; and none again once that
+    /// The pill counts the reminders that will actually fire, and draws no count while that is
+    /// none - a 0 is left off, so the pill is the bell alone. No count at first; one once a
+    /// reminder is added, since a new one starts switched on; and no count again once that
     /// reminder is switched off, although it is still in the schedule. The count reaches the pill
     /// through the schedule the pill and the sheet share, so each reading is taken with the sheet
     /// closed.
@@ -63,7 +65,7 @@ final class WaterRemindersUITests: PixfinUITestCase {
         launchActiveTank()
         let pill = remindersPill
         XCTAssertTrue(pill.waitForExistence(timeout: 5), "Reminders pill missing")
-        assertValue(pill, equals: "0")
+        assertNoCount(pill)
 
         let reminders = openReminders()
         addReminder()
@@ -81,7 +83,7 @@ final class WaterRemindersUITests: PixfinUITestCase {
         assertCount(app.datePickers, equals: 1)
         closeReminders(reopened)
 
-        assertValue(pill, equals: "0")
+        assertNoCount(pill)
     }
 
     // MARK: - Notification permission
@@ -205,5 +207,17 @@ final class WaterRemindersUITests: PixfinUITestCase {
         let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)],
                                       timeout: timeout)
         XCTAssertEqual(result, .completed, "value never became \"\(expected)\"", file: file, line: line)
+    }
+
+    /// Waits until `element` carries no count at all - the Reminders pill with nothing switched
+    /// on, which draws the bell alone rather than a 0. An empty accessibility value can surface
+    /// as either nil or an empty string, so both count as no count.
+    private func assertNoCount(_ element: XCUIElement, timeout: TimeInterval = 5,
+                               file: StaticString = #filePath, line: UInt = #line) {
+        let predicate = NSPredicate(format: "value == nil OR value == %@", "")
+        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)],
+                                      timeout: timeout)
+        XCTAssertEqual(result, .completed, "expected no count, got \"\(element.value ?? "nil")\"",
+                       file: file, line: line)
     }
 }

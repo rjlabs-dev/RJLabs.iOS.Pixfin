@@ -2,7 +2,7 @@ import SharedUI
 import SwiftUI
 
 /// Quick-stat pills in the top-right of the tank screens: a row of glass capsules,
-/// each an icon and - on the Reminders pill - a count beside it.
+/// each an icon and - on the Reminders pill, once a reminder is on - a count beside it.
 ///
 /// **There are no captions.** Every pill carried a word beneath it until the row
 /// grew to five, at which point the labels stopped fitting: a caption's width
@@ -22,8 +22,8 @@ import SwiftUI
 /// **A pill's width is exactly its capsule's width**, pinned rather than derived,
 /// so the row is a plain `HStack` and the gap between two pills is the gap between
 /// two capsules. Two shapes: a count-bearing capsule (Reminders) is a wide pill; a
-/// count-less one (Stats, Sound, Share, Premium) is a circle - a `Capsule` at equal
-/// width and height.
+/// count-less one (Stats, Sound, Share, Premium, and Reminders itself while no
+/// reminder is on) is a circle - a `Capsule` at equal width and height.
 ///
 /// **The active row is four pills for a subscriber and five for everybody else**,
 /// the fifth being the Premium crown. See `Layout` and `splitIndex` for what each
@@ -60,6 +60,14 @@ struct QuickStatPillsView: View {
     /// bottom row). On the narrowest phone still in the field (375 pt, a 335 pt row)
     /// that leaves the text column 225 pt and 177 pt respectively.
     ///
+    /// **With no reminder switched on, the row is 14 pt narrower.** The Reminders pill
+    /// then carries no count and is a 38 pt circle, so a subscriber's row is 182 pt
+    /// and the grid, still breaking after two, is 86 pt wide. That only changes the
+    /// arrangement on phones 414 to 430 pt wide, whose half-row (187 to 195 pt) the
+    /// 182 pt row clears and the 196 pt one does not: there somebody with no reminders
+    /// on gets the single row, and switching the first one on steps the header down to
+    /// the grid. Accepted rather than engineered away - the rule is doing what it says.
+    ///
     /// **So subscribing now does move text in the grid**, which it did not while the
     /// Water pill was here: the old five- and six-pill rows happened to break at the
     /// same pill and share one width. That coincidence went with the Water pill. It is
@@ -87,8 +95,13 @@ struct QuickStatPillsView: View {
 
     /// Number of *enabled* water reminders, on the optional leading Reminders pill;
     /// tapping it opens the reminders schedule. Enabled rather than total, because a
-    /// switched-off reminder does not remind you - and zero is shown rather than
-    /// hidden, since "you have none" is the state this pill most needs to report.
+    /// switched-off reminder does not remind you.
+    ///
+    /// **Zero is not drawn**, which reverses the first cut. That one showed "0" on the
+    /// grounds that "you have none" was the state most worth reporting, but a 0 beside
+    /// a bell reads as a badge for something missed rather than as an empty schedule,
+    /// and the bell alone already says where reminders live. So with none switched on
+    /// the pill is a circle like its neighbours, and the count appears with the first.
     ///
     /// It leads the row because it is the one pill that carries a count, so the row
     /// reads count-then-actions. It is also the only door to the reminders schedule.
@@ -288,12 +301,13 @@ struct QuickStatPillsView: View {
     private var pills: [PillSpec] {
         var specs: [PillSpec] = []
 
-        // The one count-bearing pill. Active screen only; absent on the completed
-        // screen.
+        // The one pill that can carry a count, and only from one upward: with no
+        // reminder switched on it is the bell alone, a circle like its neighbours.
+        // Active screen only; absent on the completed screen.
         if let reminderCount, let onRemindersTap {
             specs.append(PillSpec(
                 id: AccessibilityID.Tank.remindersPill,
-                count: reminderCount.formatted(),
+                count: reminderCount > 0 ? reminderCount.formatted() : nil,
                 accessibilityLabelKey: "Tank.Pill.RemindersAccessibility",
                 icon: "bell.fill",
                 tint: .teal,
@@ -441,7 +455,10 @@ struct QuickStatPillsView: View {
 /// on every phone and the single row on an iPad, and a subscriber gets the grid on
 /// every phone but the 440 pt Pro Max, where 196 clears the half by 4 pt at the
 /// default type size. The completed screen's three circles are 134 pt - inside half
-/// of even the narrowest row - so it keeps its single row everywhere.
+/// of even the narrowest row - so it keeps its single row everywhere. With no reminder
+/// switched on the Reminders pill loses its count and a subscriber's pills are 182 pt,
+/// which clears the half on phones 414 to 430 pt wide where 196 does not - see
+/// `QuickStatPillsView.Layout`.
 /// None of this is special-cased; it all falls out of the same comparison, which is
 /// why the rule is stated over widths rather than as a size-class check.
 ///

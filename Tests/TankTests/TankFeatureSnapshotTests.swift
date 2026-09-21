@@ -395,9 +395,9 @@ extension TankFeatureSnapshotTests {
                 DayKey(year: 2026, month: 5, day: 10),
             ])),
             // Injected rather than left to the production file-storage default, which
-            // would render the reminders pill at 0 in every baseline - a count-bearing
-            // pill drawn at its narrowest, which is the one width these images should
-            // not be pinning.
+            // would draw the reminders pill with no count in every baseline - zero is
+            // left off, so the pill is the bell alone - and the count-bearing capsule is
+            // the shape these images should be pinning.
             reminderSchedule: Shared(value: [
                 WaterReminder(hour: 8, minute: 0, isEnabled: true),
                 WaterReminder(hour: 12, minute: 30, isEnabled: true),
