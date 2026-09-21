@@ -2,6 +2,7 @@ import AppDependencies
 import Foundation
 import Models
 import SharedUI
+import SwiftUI
 import Testing
 #if canImport(UIKit)
 import UIKit
@@ -130,6 +131,55 @@ struct PaywallCreatureCarouselTests {
         #expect(leads.allSatisfy { $0 >= 0 && $0 < PaywallCarousel.morphInterval })
     }
 
+    @Test("a creature opens in its own colouring, with nothing to fade from")
+    func opensWithoutAFade() {
+        let opening = PaywallCarouselMorphFrame(wearing: nil, fade: nil)
+        for entry in Self.entries {
+            #expect(entry.morphFrame(elapsed: 0) == opening, "\(entry.species.id)")
+            // A time before the carousel appeared reads as its opening, not as the
+            // end of a lap.
+            #expect(entry.morphFrame(elapsed: -1) == opening, "\(entry.species.id)")
+        }
+    }
+
+    /// The fade is drawn from these values rather than by a transition, so this is
+    /// what the cross-fade looks like.
+    @Test("a change fades the new colouring in over the old, then draws the new one alone")
+    func changeFadesOverTheOld() throws {
+        let fade = PaywallCarousel.morphFade
+        for entry in Self.entries where entry.morphs.count > 1 {
+            let id = entry.species.id
+            let change = PaywallCarousel.morphInterval - entry.morphLead
+
+            // As it changes, the new colouring is in the cell but not yet seen.
+            let start = entry.morphFrame(elapsed: change)
+            #expect(start.wearing == entry.morphs[1], "\(id)")
+            let starting = try #require(start.fade, "\(id)")
+            #expect(starting.from == nil, "\(id)")
+            #expect(starting.progress < 0.001, "\(id)")
+
+            // Halfway, half of each: the ease is symmetric.
+            let halfway = try #require(entry.morphFrame(elapsed: change + fade / 2).fade, "\(id)")
+            #expect(abs(halfway.progress - 0.5) < 0.001, "\(id)")
+
+            // Once the fade's time is up, the new colouring alone.
+            let settled = PaywallCarouselMorphFrame(wearing: entry.morphs[1], fade: nil)
+            #expect(entry.morphFrame(elapsed: change + fade) == settled, "\(id)")
+        }
+    }
+
+    @Test("a lap ends by fading the last colouring back into the creature's own")
+    func lapFadesHome() throws {
+        for entry in Self.entries where entry.morphs.count > 1 {
+            let id = entry.species.id
+            let home = PaywallCarousel.morphInterval * Double(entry.morphs.count) - entry.morphLead
+            let frame = entry.morphFrame(elapsed: home + PaywallCarousel.morphFade / 2)
+            #expect(frame.wearing == nil, "\(id)")
+            let fade = try #require(frame.fade, "\(id)")
+            #expect(fade.from == entry.morphs.last ?? nil, "\(id)")
+        }
+    }
+
     #if canImport(UIKit)
     /// A cell draws the creature's adult-stage sprite, and one that has not
     /// shipped falls back to a grey symbol - on the one screen every new user sees.
@@ -146,6 +196,78 @@ struct PaywallCreatureCarouselTests {
         }
     }
     #endif
+
+    // MARK: - Morph schedule
+
+    /// A date this far from 2001, like any real one, only resolves to about a tenth
+    /// of a microsecond - the imprecision the schedule's tolerance is there for.
+    private static let scheduleOrigin = Date(timeIntervalSinceReferenceDate: 811_000_000.123)
+
+    /// The schedule's first `count` redraws from `start`, in seconds after step zero.
+    private func redraws(from start: TimeInterval, mode: TimelineScheduleMode, count: Int) -> [TimeInterval] {
+        PaywallCarouselMorphSchedule(origin: Self.scheduleOrigin)
+            .entries(from: Self.scheduleOrigin.addingTimeInterval(start), mode: mode)
+            .prefix(count)
+            .map { $0.timeIntervalSince(Self.scheduleOrigin) }
+    }
+
+    @Test("the schedule draws every frame of a fade, lands on its end, then waits for the next change")
+    func scheduleCoversEachFade() {
+        let fade = PaywallCarousel.morphFade
+        let interval = PaywallCarousel.morphInterval
+        let near = 0.000_01
+        let times = redraws(from: 0.5, mode: .normal, count: 400)
+        // Always strictly later: a repeated date would stall the timeline on it.
+        #expect(zip(times, times.dropFirst()).allSatisfy { $0 < $1 })
+        // The start, then straight to the first change: the opening colouring has
+        // nothing to fade from.
+        #expect(abs(times[0] - 0.5) < near)
+        #expect(abs(times[1] - interval) < near)
+        for change in [1.0, 2, 3, 4].map({ $0 * interval }) {
+            let during = times.filter { $0 > change - near && $0 < change + fade + near }
+            #expect(abs((during.first ?? -1) - change) < near, "\(change)")
+            #expect(abs((during.last ?? -1) - (change + fade)) < near, "\(change)")
+            #expect(
+                zip(during, during.dropFirst()).allSatisfy { $1 - $0 < PaywallCarouselMorphSchedule.frameInterval + near },
+                "\(change)"
+            )
+            let next = times.first { $0 > change + fade + near }
+            #expect(abs((next ?? -1) - (change + interval)) < near, "\(change)")
+        }
+    }
+
+    @Test("dimmed, the schedule draws no fade and redraws once each change has settled")
+    func scheduleSkipsFadesWhenDimmed() {
+        let times = redraws(from: 0.5, mode: .lowFrequency, count: 4)
+        let settled = [0.5, 3.8, 6.8, 9.8]
+        #expect(zip(times, settled).allSatisfy { abs($0 - $1) < 0.000_01 }, "\(times)")
+    }
+
+    /// What a cell shows between two changes is whatever its last redraw drew, so a
+    /// fade whose last frame still counted as mid-fade would leave the colouring it
+    /// left in the cell for the whole hold.
+    @Test("every fade's last frame draws the new colouring alone, and every change starts from the old")
+    func fadesStartAndSettle() throws {
+        let epoch = Self.scheduleOrigin
+        for entry in Self.entries where entry.morphs.count > 1 {
+            let id = entry.species.id
+            let schedule = PaywallCarouselMorphSchedule(origin: epoch.addingTimeInterval(-entry.morphLead))
+            let dates = Array(schedule.entries(from: epoch, mode: .normal).prefix(400))
+            // Each gap longer than a frame is a hold: the redraw before it ends a
+            // fade, or is the carousel's first, and the one after it is a change.
+            let holds = zip(dates, dates.dropFirst()).filter {
+                $1.timeIntervalSince($0) > PaywallCarouselMorphSchedule.frameInterval + 0.000_01
+            }
+            #expect(holds.count >= 4, "\(id)")
+            for (last, change) in holds {
+                #expect(entry.morphFrame(elapsed: last.timeIntervalSince(epoch)).fade == nil, "\(id)")
+                let changing = entry.morphFrame(elapsed: change.timeIntervalSince(epoch))
+                let fade = try #require(changing.fade, "\(id)")
+                #expect(fade.progress < 0.001, "\(id)")
+                #expect(fade.from != changing.wearing, "\(id)")
+            }
+        }
+    }
 
     // MARK: - Geometry
 

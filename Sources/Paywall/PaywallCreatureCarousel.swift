@@ -34,13 +34,33 @@ struct PaywallCarouselEntry: Identifiable, Sendable {
 
     var id: Species.ID { species.id }
 
-    /// The colouring worn `elapsed` seconds after the carousel appeared. Every
-    /// creature opens in its own colouring, whatever its lead, so a fresh carousel
-    /// always starts on the canonical art.
+    /// The colouring worn `elapsed` seconds after the carousel appeared.
     func morph(elapsed: TimeInterval) -> String? {
-        guard morphs.count > 1 else { return nil }
-        let step = Int(((elapsed + morphLead) / PaywallCarousel.morphInterval).rounded(.down))
-        return morphs[PaywallCarousel.wrap(step, morphs.count)]
+        morphFrame(elapsed: elapsed).wearing
+    }
+
+    /// What the creature draws `elapsed` seconds after the carousel appeared: the
+    /// colouring it is wearing and, for `morphFade` seconds after each change, the
+    /// one it is leaving.
+    ///
+    /// Every creature opens in its own colouring, whatever its lead, and with
+    /// nothing to fade from, so a fresh carousel always starts on the canonical
+    /// art. A time before the carousel appeared reads as that opening rather than
+    /// as the end of a lap.
+    func morphFrame(elapsed: TimeInterval) -> PaywallCarouselMorphFrame {
+        guard morphs.count > 1 else { return PaywallCarouselMorphFrame(wearing: nil, fade: nil) }
+        let (step, sinceChange) = PaywallCarousel.cycle(at: max(0, elapsed) + morphLead)
+        let wearing = morphs[PaywallCarousel.wrap(step, morphs.count)]
+        let fading = step > 0 && sinceChange + PaywallCarousel.morphTolerance < PaywallCarousel.morphFade
+        guard fading else { return PaywallCarouselMorphFrame(wearing: wearing, fade: nil) }
+        return PaywallCarouselMorphFrame(
+            wearing: wearing,
+            fade: PaywallCarouselMorphFrame.Fade(
+                from: morphs[PaywallCarousel.wrap(step - 1, morphs.count)],
+                // The curve SwiftUI's own `.easeInOut` animations run on.
+                progress: UnitCurve.easeInOut.value(at: sinceChange / PaywallCarousel.morphFade)
+            )
+        )
     }
 }
 
@@ -126,6 +146,22 @@ enum PaywallCarousel {
 
     /// The cross-fade between two colourings.
     static let morphFade: TimeInterval = 0.8
+
+    /// A microsecond. A `Date` this far from its reference date only resolves to
+    /// about a tenth of one, so a moment the morph schedule works out - a change,
+    /// or the end of a fade - can come back a hair early. This reads it as the
+    /// moment it is. Without it, a fade's last frame could still count as mid-fade
+    /// and keep the colouring being left in the cell, invisible, for the whole hold
+    /// after it; and the schedule could land on one date twice and stall.
+    static let morphTolerance: TimeInterval = 0.000_001
+
+    /// Where a morphing creature is in its cycle, `time` seconds after the cycle's
+    /// step zero: how many times it has changed colouring, and how long it has
+    /// worn the colouring it is in.
+    static func cycle(at time: TimeInterval) -> (step: Int, sinceChange: TimeInterval) {
+        let step = ((time + morphTolerance) / morphInterval).rounded(.down)
+        return (Int(step), max(0, time - step * morphInterval))
+    }
 
     static let cornerRadiusFraction: CGFloat = 0.12
 
@@ -328,6 +364,92 @@ struct PaywallCarouselMotion: Equatable, Sendable {
     }
 }
 
+// MARK: - Colour morphs
+
+/// What a morphing creature draws at one moment: the colouring it is wearing and,
+/// while a change is fading in, the colouring it is leaving.
+///
+/// **The fade is drawn as two sprites at these opacities, never as a transition.**
+/// A view leaving through a transition keeps the place it had when it began to
+/// leave and stops following its cell's offset. On a row that moves under it, the
+/// colouring on its way out stood still while the cell slid on, and the two fish
+/// drifted apart by as far as the row travelled during the fade. Worked out from
+/// the clock instead, both colourings stay in the cell for the whole fade and move
+/// with it.
+struct PaywallCarouselMorphFrame: Equatable, Sendable {
+
+    /// The colouring being worn - `nil` is the creature's own.
+    let wearing: String?
+
+    /// The change still fading in, if one is. `nil` once a fade has finished, and
+    /// at the start: a creature opens in its own colouring rather than fading into
+    /// it.
+    let fade: Fade?
+
+    struct Fade: Equatable, Sendable {
+
+        /// The colouring being left - `nil` is the creature's own.
+        let from: String?
+
+        /// How far the fade has got, from 0 to 1, eased in and out. The colouring
+        /// being worn is drawn at this opacity and the one being left at the rest,
+        /// as the transition this replaced drew them.
+        let progress: Double
+    }
+}
+
+/// When a morphing creature's cell redraws: at each change of colouring, every
+/// frame of the fade that follows, landing exactly on its end - and not at all
+/// while the creature holds a colouring, which is most of the time.
+///
+/// It sets how smoothly a fade plays and nothing else. What a redraw shows is
+/// `PaywallCarouselEntry.morphFrame`, worked out from the date.
+struct PaywallCarouselMorphSchedule: TimelineSchedule, Sendable {
+
+    /// Step zero of the creature's cycle: the carousel's epoch, less the
+    /// creature's lead.
+    let origin: Date
+
+    /// How often a fade redraws while it plays.
+    static let frameInterval: TimeInterval = 1.0 / 60
+
+    func entries(from startDate: Date, mode: TimelineScheduleMode) -> Entries {
+        Entries(schedule: self, mode: mode, upcoming: startDate)
+    }
+
+    /// The redraw after `date`, always strictly later: a repeated date would stall
+    /// the timeline on it.
+    func redraw(after date: Date, mode: TimelineScheduleMode) -> Date {
+        let interval = PaywallCarousel.morphInterval
+        let fade = PaywallCarousel.morphFade
+        let (step, _) = PaywallCarousel.cycle(at: date.timeIntervalSince(origin))
+        let fadeEnd = origin.addingTimeInterval(Double(step) * interval + fade)
+        // Holding a colouring - past this step's fade, or in step zero, the
+        // creature's opening colouring, which has nothing to fade from - so there
+        // is nothing to draw until the next change. A dimmed, always-on screen
+        // draws no fade, and waits for that change to settle instead.
+        guard step > 0, fadeEnd.timeIntervalSince(date) > PaywallCarousel.morphTolerance else {
+            let nextChange = Double(step + 1) * interval
+            return origin.addingTimeInterval(mode == .normal ? nextChange : nextChange + fade)
+        }
+        guard mode == .normal else { return fadeEnd }
+        return min(date.addingTimeInterval(Self.frameInterval), fadeEnd)
+    }
+
+    struct Entries: Sequence, IteratorProtocol, Sendable {
+
+        let schedule: PaywallCarouselMorphSchedule
+        let mode: TimelineScheduleMode
+        var upcoming: Date
+
+        mutating func next() -> Date? {
+            let date = upcoming
+            upcoming = schedule.redraw(after: date, mode: mode)
+            return date
+        }
+    }
+}
+
 // MARK: - Carousel
 
 /// The carousel itself: a strip of recycled cells, positioned by
@@ -488,24 +610,27 @@ struct PaywallCarouselCell: View {
         if entry.morphs.count > 1 {
             // The goldfish, the betta and the guppy: their colour morphs, one every
             // three seconds, cross-faded. A morph's adult sprite shares the
-            // canonical's exact size, so only the colour changes. The schedule is
-            // shifted by the creature's lead so its ticks land on its own changes.
+            // canonical's exact size, so only the colour changes.
+            //
+            // Two sprites at opacities worked out from the clock rather than a
+            // transition, so the colouring on its way out moves with the cell too -
+            // see `PaywallCarouselMorphFrame`. The schedule is shifted by the
+            // creature's lead so its redraws land on its own changes.
             TimelineView(
-                .periodic(
-                    from: morphEpoch.addingTimeInterval(-entry.morphLead),
-                    by: PaywallCarousel.morphInterval
-                )
+                PaywallCarouselMorphSchedule(origin: morphEpoch.addingTimeInterval(-entry.morphLead))
             ) { context in
-                let variant = entry.morph(elapsed: context.date.timeIntervalSince(morphEpoch))
+                let morph = entry.morphFrame(elapsed: context.date.timeIntervalSince(morphEpoch))
                 ZStack {
-                    PaywallCarouselSprite(species: entry.species, variant: variant, reduceMotion: reduceMotion)
-                        .id(variant ?? entry.species.id)
-                        .transition(.opacity)
+                    if let fade = morph.fade {
+                        PaywallCarouselSprite(species: entry.species, variant: fade.from, reduceMotion: reduceMotion)
+                            .opacity(1 - fade.progress)
+                    }
+                    PaywallCarouselSprite(species: entry.species, variant: morph.wearing, reduceMotion: reduceMotion)
+                        .opacity(morph.fade?.progress ?? 1)
                 }
-                .animation(.easeInOut(duration: PaywallCarousel.morphFade), value: variant)
             }
-            // A slot handed a different creature starts a fresh cycle rather than
-            // cross-fading one species into another.
+            // A slot handed a different creature starts that creature's schedule
+            // afresh rather than carrying on with the last one's.
             .id(entry.species.id)
         } else {
             PaywallCarouselSprite(species: entry.species, variant: nil, reduceMotion: reduceMotion)
