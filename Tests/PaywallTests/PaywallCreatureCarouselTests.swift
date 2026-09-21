@@ -350,6 +350,30 @@ struct PaywallCreatureCarouselTests {
         #expect(PaywallCarousel.wrap(5, 0) == 0)
     }
 
+    // MARK: - Placement
+
+    @Test("the row is drawn centred in the water between the top of the page and the headline")
+    func liftCentresTheRow() {
+        // A 6.9-inch page: 90 pt of water above the row, the stack's 24 below it.
+        let frame = CGRect(x: 0, y: 90, width: 440, height: 319)
+        let spacing: CGFloat = 24
+        let lift = PaywallCarousel.lift(laidOutAt: frame, copySpacing: spacing)
+        let zero: CGFloat = 0
+        #expect(lift < zero)
+        let waterAbove = frame.minY + lift
+        let waterBelow = (frame.maxY + spacing) - (frame.maxY + lift)
+        #expect(abs(waterAbove - waterBelow) < 0.001, "\(waterAbove) above, \(waterBelow) below")
+    }
+
+    @Test("the row is never drawn lower than its page lays it out")
+    func liftNeverDrops() {
+        let zero: CGFloat = 0
+        // Already centred: an SE with no water to spare.
+        #expect(PaywallCarousel.lift(laidOutAt: CGRect(x: 0, y: 24, width: 375, height: 222), copySpacing: 24) == zero)
+        // Higher than centred: dropping it would push it into the headline.
+        #expect(PaywallCarousel.lift(laidOutAt: CGRect(x: 0, y: 10, width: 375, height: 222), copySpacing: 24) == zero)
+    }
+
     // MARK: - Motion
 
     private static let start = Date(timeIntervalSinceReferenceDate: 1_000)

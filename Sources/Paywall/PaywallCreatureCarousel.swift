@@ -170,6 +170,11 @@ enum PaywallCarousel {
     /// its creature: all of the breathing room is this.
     static let creatureInsetFraction: CGFloat = 0.12
 
+    /// The gap between a tank's name plaque and the tank's top and sides, as a
+    /// fraction of the cell. Small, so the plaque sits in the water above the
+    /// creature - which starts `creatureInsetFraction` down - rather than on it.
+    static let plaqueInsetFraction: CGFloat = 0.035
+
     /// The width of the invisible content the scroll view scrolls. It starts in
     /// the middle, so a million points each way is a reader's lifetime of flicking:
     /// the loop is endless because a cell's creature is its index modulo the
@@ -222,6 +227,33 @@ enum PaywallCarousel {
         guard count > 0 else { return 0 }
         let remainder = value % count
         return remainder < 0 ? remainder + count : remainder
+    }
+
+    /// How far the row is drawn from where its page lays it out, so that it sits
+    /// centred in the water between the top of the page and the headline under it.
+    /// Negative is up.
+    ///
+    /// Onboarding draws its pitch pictures by the same rule
+    /// (`OnboardingPitchArt.creatureLift`), so the two screens a new user meets
+    /// back to back place their pictures alike. Laid out in the stack alone, the
+    /// row sat one stack gap above the headline with all the spare water above it.
+    ///
+    /// **Only the drawing moves.** The row keeps its place in the page's stack, so
+    /// the headline stays exactly where the stack puts it, and the row rises into
+    /// the water the stack's top spacer holds.
+    ///
+    /// **Never down.** The stack lays the row out directly on the copy, so a page
+    /// with too little water above it - an SE, or copy that runs long - keeps the
+    /// row where it is.
+    ///
+    /// - Parameters:
+    ///   - frame: The row's laid-out frame, in the page's own coordinate space,
+    ///     whose origin is the top of the page.
+    ///   - copySpacing: The gap the page's stack leaves between the row and the copy.
+    static func lift(laidOutAt frame: CGRect, copySpacing: CGFloat) -> CGFloat {
+        let copyTop = frame.maxY + copySpacing
+        let centredTop = (copyTop - frame.height) / 2
+        return min(0, centredTop - frame.minY)
     }
 }
 
@@ -602,6 +634,13 @@ struct PaywallCarouselCell: View {
                 .padding(side * PaywallCarousel.creatureInsetFraction)
         }
         .frame(width: side, height: side)
+        .overlay(alignment: .top) {
+            PaywallCarouselNamePlaque(species: entry.species)
+                .padding(side * PaywallCarousel.plaqueInsetFraction)
+        }
+        // The tank's own water decides the plaque's ink, as a tank's water decides
+        // the ink of any chrome over it.
+        .sceneOverlayBackdrop(journeyID: entry.journeyID)
         .clipShape(RoundedRectangle(cornerRadius: side * PaywallCarousel.cornerRadiusFraction, style: .continuous))
     }
 
@@ -635,6 +674,42 @@ struct PaywallCarouselCell: View {
         } else {
             PaywallCarouselSprite(species: entry.species, variant: nil, reduceMotion: reduceMotion)
         }
+    }
+}
+
+/// The species' common name on a small glass plaque at the top of its tank, like
+/// the label on a tank in a public aquarium.
+///
+/// Half the roster cannot be named from its picture, and for several creatures the
+/// name is the draw: the blobfish is drawn as the living animal, not the melted one
+/// in the famous photograph, and the sea pig is a pink barrel on legs until it is
+/// called a sea pig.
+///
+/// - **Common name only.** Never the scientific name, which is too much to read in a
+///   moving row, and never a colour morph's, which would change every three seconds
+///   on the fish that cycle and pull the eye off the headline.
+/// - **At the top of the tank, not the foot.** The ink for text over water
+///   (`sceneOverlayForegroundStyle`) is decided by how bright the top of each
+///   journey's gradient is, which is where this sits - the foot is where the water
+///   is darkest. And the foot is directly over the page's headline.
+/// - **Caption-sized, and held to the default text size,** as onboarding holds its
+///   pitch pictures: it is part of the picture, in a tank of fixed size.
+private struct PaywallCarouselNamePlaque: View {
+
+    let species: Species
+
+    var body: some View {
+        species.displayNameText
+            .font(.footnote.weight(.semibold))
+            .sceneOverlayForegroundStyle()
+            .lineLimit(1)
+            // Room for the longest name, German "Pfauen-Fangschreckenkrebs", in an
+            // SE's smaller tank: it gives a little rather than truncating.
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .glassSurface(in: Capsule())
+            .dynamicTypeSize(...DynamicTypeSize.large)
     }
 }
 

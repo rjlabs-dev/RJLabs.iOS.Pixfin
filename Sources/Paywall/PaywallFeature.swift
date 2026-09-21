@@ -2022,15 +2022,35 @@ private struct PaywallGuidedValuePage: View {
     /// The carousel's cells are a third of it.
     let screenHeight: CGFloat
 
+    /// The page's stack spacing - and so the gap the stack leaves between the
+    /// carousel and the headline, which the carousel's lift centres against.
+    private static let spacing: CGFloat = 24
+
+    /// The coordinate space the page lays itself out in. Its origin is the top of
+    /// the page, under the status bar, which is what the carousel centres against.
+    private static let coordinateSpace = "PaywallGuidedValuePage"
+
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: Self.spacing) {
             Spacer()
 
-            PaywallCreatureCarousel(
-                screenHeight: screenHeight,
-                reduceMotion: reduceMotion,
-                isActive: store.step == .value
-            )
+            // Drawn higher than the stack lays it out, centred in the water between
+            // the top of the page and the headline (`PaywallCarousel.lift`). Its
+            // place in the stack, and so the headline's, does not move. The geometry
+            // is read in the page's own coordinate space, so the row stays put while
+            // the pager slides the page sideways.
+            GeometryReader { proxy in
+                PaywallCreatureCarousel(
+                    screenHeight: screenHeight,
+                    reduceMotion: reduceMotion,
+                    isActive: store.step == .value
+                )
+                .offset(y: PaywallCarousel.lift(
+                    laidOutAt: proxy.frame(in: .named(Self.coordinateSpace)),
+                    copySpacing: Self.spacing
+                ))
+            }
+            .frame(height: PaywallCarouselGeometry.side(forScreenHeight: screenHeight))
 
             VStack(spacing: 12) {
                 Text("Paywall.Title", bundle: .module)
@@ -2090,6 +2110,7 @@ private struct PaywallGuidedValuePage: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 56)
         }
+        .coordinateSpace(.named(Self.coordinateSpace))
     }
 }
 
