@@ -24,6 +24,15 @@ public struct TankWidgetShowcase: View {
     /// here rather than guessed at each call site.
     public static let systemContentMargin: CGFloat = 16
 
+    /// The extra-large family's canvas on a 13-inch iPad (1024 × 1366 pt), measured
+    /// off a real home screen: 73% of the screen's width. iPadOS offers the family and
+    /// iOS does not, so both mounts draw it where a page is wide enough to hold it,
+    /// at this size and never scaled. Named for the reason the margin above is.
+    ///
+    /// `nonisolated` because both read it from layout constants outside any view, and
+    /// a `View`'s statics are otherwise the main actor's.
+    nonisolated public static let extraLargeCanvas = CGSize(width: 752, height: 364)
+
     private let entry: TankWidgetEntry
     private let family: WidgetFamily
     private let contentMargin: CGFloat

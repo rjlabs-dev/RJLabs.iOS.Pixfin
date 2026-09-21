@@ -59,9 +59,59 @@ extension OnboardingPitchArt {
         /// along the top, where its field spent the empty water above the picture.
         static let rosterCanvas = CGSize(width: 364, height: 284)
 
+        /// The widget page's tile on an iPad-sized page: the extra-large family, at the
+        /// canvas that family has on a 13-inch iPad, which is the tile the App Store
+        /// frame draws too.
+        static let extraLargeWidgetCanvas = TankWidgetShowcase.extraLargeCanvas
+
+        /// The tallest page the pager gets on a phone: the 6.9-inch iPhone's 956 pt
+        /// screen, less its 62 pt status bar and 34 pt home indicator. The canvases
+        /// above were drawn for it, and a creature picture grows past them only on a
+        /// page taller than this, so no phone's pictures change size.
+        static let largestPhonePageHeight: CGFloat = 860
+
+        /// The most a creature picture grows past its nominal canvas. A 13-inch iPad's
+        /// page asks for about 2.1, so this binds only on a window taller than any
+        /// iPad's, such as a Mac's. It is the size the roster page's eel is checked
+        /// at, because its spark field grows with it and `motionRoom` does not.
+        static let maximumPictureScale: CGFloat = 2.5
+
+        /// How much bigger than its nominal canvas a creature picture is drawn on a page
+        /// `height` points tall, past the tallest phone's: enough that the water around
+        /// the page's content keeps the share of the page it has on that phone.
+        ///
+        /// **Twice as fast as the page, because the copy and the button do not grow.** On
+        /// the tallest phone the roster picture and the rest of the page's content - the
+        /// copy, the button and the gaps between them - are about the same height, 284
+        /// and 300 pt. For the water to keep its share of a page some fraction taller,
+        /// the content has to grow by that fraction, and with half of it fixed the picture
+        /// has to grow by twice it. Grown only in step with the page, which is where this
+        /// began, the picture kept its own share and every point the copy and the button
+        /// did not take went to the water: a 13-inch iPad drew it at 1.55× in a page that
+        /// still read as mostly empty. This draws it at about 2.1×. The growth page, whose
+        /// picture is shorter, takes the same scale, so the two creature pages grow
+        /// together.
+        ///
+        /// **By the height, not the width.** An iPad's page is more than twice as wide
+        /// as a phone's but only about half again as tall, and the height is what the
+        /// picture shares with the copy and the button. By the width a 13-inch iPad's
+        /// roster picture would fill more than half its page's height. The width still
+        /// bounds a picture, through `canvasSize`'s margins, which is what keeps a tall,
+        /// narrow Split View column at a phone's size.
+        ///
+        /// **Never below 1.** A page no taller than the tallest phone's keeps the canvas
+        /// it always had, narrowed only by its width.
+        static func pictureScale(forPageHeight height: CGFloat) -> CGFloat {
+            guard height.isFinite, height > 0 else { return 1 }
+            let grown = 1 + 2 * (height / largestPhonePageHeight - 1)
+            return min(maximumPictureScale, max(1, grown))
+        }
+
         /// The space a pitch page leaves between the parts of its stack. The gap a
         /// picture has to respect is the one under it: whatever its scene draws past the
-        /// bottom of its canvas runs through this before it reaches the headline.
+        /// bottom of its canvas runs through this before it reaches the headline, which
+        /// is why a creature picture that grows takes a gap that grows with it
+        /// (`OnboardingPitchArt.gapBelow`).
         static let pageSpacing: CGFloat = 24
 
         /// Clearance from the screen edges: the forward button's own margin, so the
@@ -80,6 +130,11 @@ extension OnboardingPitchArt {
         /// bottom is short because the copy sits right under the picture: it holds a
         /// creature's idle swim and the few points of the eel's sparks that run past the
         /// roster canvas, which that canvas keeps within `pageSpacing`.
+        ///
+        /// **It does not grow with the picture.** A dart, a plume, an idle bob and a
+        /// spark's drift are all measured in points, so a bigger creature needs no more
+        /// room for them. The one thing that does grow is the eel's spark field, and
+        /// even at `maximumPictureScale` it ends inside the bottom of this room.
         static let motionRoom = EdgeInsets(top: 150, leading: 96, bottom: 44, trailing: 96)
 
         /// The smallest the watch's glance is drawn, as a share of the size it was
@@ -119,22 +174,81 @@ extension OnboardingPitchArt {
         self == .widget
     }
 
-    /// The canvas this picture lays out at on a page `available` points wide: its
-    /// nominal size, narrowed on a smaller phone so the margins survive, always at its
-    /// proportions.
+    /// The canvas this picture was drawn for, on the tallest phone.
+    private var nominalCanvas: CGSize {
+        self == .roster ? Metrics.rosterCanvas : Metrics.widgetCanvas
+    }
+
+    /// The canvas this picture lays out at on a page `available` points wide, whose
+    /// height asks for `pictureScale` (`Metrics.pictureScale`).
+    ///
+    /// **A creature picture** takes its nominal canvas grown by `pictureScale`,
+    /// narrowed on a smaller page so the margins survive, always at its proportions. On
+    /// every phone the scale is 1, which is the canvas it always had.
+    ///
+    /// **The widget tile is never grown.** A widget's canvas is a real size, and its
+    /// text would not grow with it, so a bigger medium tile would be a widget the app
+    /// never renders. A page taller than any phone's and wide enough to hold it gets
+    /// the extra-large family instead, at that family's own canvas: the tile an iPad's
+    /// home screen shows, and the one the App Store frame draws. Anywhere else it is
+    /// the medium tile.
     ///
     /// An unspecified or unbounded width is SwiftUI asking for an ideal size, and gets
-    /// the nominal canvas. A width too narrow for the margins collapses to nothing
+    /// the canvas unnarrowed. A width too narrow for the margins collapses to nothing
     /// rather than going negative.
-    func canvasSize(forAvailableWidth available: CGFloat?) -> CGSize {
-        let nominal = self == .roster ? Metrics.rosterCanvas : Metrics.widgetCanvas
-        let width: CGFloat
-        if let available, available.isFinite {
-            width = min(nominal.width, max(0, available - 2 * Metrics.horizontalMargin))
-        } else {
-            width = nominal.width
+    func canvasSize(forAvailableWidth available: CGFloat?, pictureScale: CGFloat = 1) -> CGSize {
+        let room: CGFloat? = available.flatMap { width in
+            width.isFinite ? max(0, width - 2 * Metrics.horizontalMargin) : nil
         }
-        return CGSize(width: width, height: width * nominal.height / nominal.width)
+        let canvas: CGSize
+        switch self {
+        case .widget:
+            let extraLarge = Metrics.extraLargeWidgetCanvas
+            if pictureScale > 1, room.map({ $0 >= extraLarge.width }) ?? true {
+                return extraLarge
+            }
+            canvas = nominalCanvas
+        case .growth, .roster:
+            canvas = CGSize(
+                width: nominalCanvas.width * pictureScale,
+                height: nominalCanvas.height * pictureScale
+            )
+        }
+        guard let room, room < canvas.width else { return canvas }
+        return CGSize(width: room, height: room * canvas.height / canvas.width)
+    }
+
+    /// How much bigger than its nominal canvas this picture is drawn on a canvas
+    /// `width` points wide: 1 on every phone, and on an iPad whatever `canvasSize` grew
+    /// it by. The widget tile is never grown, only swapped for a bigger family, so it
+    /// is always 1.
+    func drawnScale(forCanvasWidth width: CGFloat) -> CGFloat {
+        guard self != .widget, width.isFinite else { return 1 }
+        return max(1, width / nominalCanvas.width)
+    }
+
+    /// The space between this picture, drawn on a canvas `width` points wide, and the
+    /// copy under it.
+    ///
+    /// **It grows with a creature picture, and on the roster page it has to.** The
+    /// eel's spark field grows with the eel, and on a phone its bottom already runs
+    /// past the canvas into this gap. Grow the picture and keep the gap, and the sparks
+    /// reach the headline. Grown with the picture, the gap keeps at least the room the
+    /// phone leaves them, since the eel's bob and a spark's drift stay the same number
+    /// of points. The growth page takes the same gap, so the two creature pages keep
+    /// one layout at every size.
+    ///
+    /// The widget tile draws nothing past its canvas, so its gap stays the page's.
+    func gapBelow(forCanvasWidth width: CGFloat) -> CGFloat {
+        Metrics.pageSpacing * drawnScale(forCanvasWidth: width)
+    }
+
+    /// The family the widget page's tile draws on a canvas `width` points wide.
+    ///
+    /// `canvasSize` only hands the tile a canvas wider than the phone's medium one when
+    /// that canvas is the extra-large family's, so the width alone says which it is.
+    static func widgetFamily(forCanvasWidth width: CGFloat) -> WidgetFamily {
+        width > Metrics.widgetCanvas.width ? .systemExtraLarge : .systemMedium
     }
 
     /// The coordinate space a pitch page lays itself out in. Its origin is the top of
@@ -162,9 +276,15 @@ extension OnboardingPitchArt {
     /// - Parameters:
     ///   - canvasFrame: The picture's laid-out frame, in `pageCoordinateSpace`.
     ///   - creatureBounds: Where its creatures rest, in the canvas's own coordinates.
-    static func creatureLift(canvasFrame: CGRect, creatureBounds: CGRect) -> CGFloat {
+    ///   - gapBelow: The space between the canvas and the copy: `gapBelow(forCanvasWidth:)`,
+    ///     which is the page's spacing on a phone and grows with the picture on an iPad.
+    static func creatureLift(
+        canvasFrame: CGRect,
+        creatureBounds: CGRect,
+        gapBelow: CGFloat = Metrics.pageSpacing
+    ) -> CGFloat {
         guard !creatureBounds.isNull, creatureBounds.height > 0 else { return 0 }
-        let copyTop = canvasFrame.maxY + Metrics.pageSpacing
+        let copyTop = canvasFrame.maxY + gapBelow
         let centredTop = (copyTop - creatureBounds.height) / 2
         return min(0, centredTop - (canvasFrame.minY + creatureBounds.minY))
     }
@@ -304,6 +424,12 @@ enum OnboardingShowcase {
 /// A pitch page's picture: floating creatures on the growth and roster pages, the
 /// widget tile on the widget page.
 ///
+/// **Bigger on an iPad.** A creature picture grows with a page taller than any
+/// phone's (`Metrics.pictureScale`), and the widget page swaps its medium tile for
+/// the extra-large family (`OnboardingPitchArt.canvasSize`). They were drawn at a
+/// phone's size everywhere, which on a 13-inch iPad left each a third of the page's
+/// width in a sea of water. Every phone draws them as it always did.
+///
 /// **Dropped at accessibility text sizes.** The page does not scroll, and at those
 /// sizes the headline and subhead need every point the picture would take.
 ///
@@ -312,6 +438,9 @@ enum OnboardingShowcase {
 struct OnboardingPitchArtView: View {
 
     let art: OnboardingPitchArt
+    /// What the page's height asks the picture to grow by, from
+    /// `OnboardingPitchArt.Metrics.pictureScale`: 1 on every phone.
+    let pictureScale: CGFloat
     /// Reduce Motion, passed down from the pager. It calms the roster page's electric
     /// eel to the tank's quiet crackle: fewer, slower sparks that fade rather than flash.
     let reduceMotion: Bool
@@ -323,17 +452,19 @@ struct OnboardingPitchArtView: View {
     /// the memberwise initializer private, out of reach of the pitch screen.
     init(
         art: OnboardingPitchArt,
+        pictureScale: CGFloat,
         reduceMotion: Bool,
         onCreatureGesture: @escaping @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
     ) {
         self.art = art
+        self.pictureScale = pictureScale
         self.reduceMotion = reduceMotion
         self.onCreatureGesture = onCreatureGesture
     }
 
     var body: some View {
         if !dynamicTypeSize.isAccessibilitySize {
-            OnboardingArtCanvasLayout(art: art) {
+            OnboardingArtCanvasLayout(art: art, pictureScale: pictureScale) {
                 picture
             }
             // Held to the default type size, so the widget tile's text cannot
@@ -347,24 +478,24 @@ struct OnboardingPitchArtView: View {
     private var picture: some View {
         switch art {
         case .growth:
-            liftedToCentre(OnboardingShowcase.growthCreatures) {
+            liftedToCentre(OnboardingShowcase.growthCreatures) { scale in
                 creatures(OnboardingShowcase.growthCreatures)
                     // Behind the scene, so a creature swimming across it passes in front.
-                    .background {
-                        Image(systemName: "arrow.forward")
-                            .font(.title2.weight(.semibold))
-                            .sceneOverlayForegroundStyle(secondary: true)
-                    }
+                    .background { GrowthArrow(scale: scale) }
             }
         case .widget:
-            OnboardingWidgetTile()
-                .clipShape(RoundedRectangle(cornerRadius: OnboardingPitchArt.Metrics.widgetCornerRadius, style: .continuous))
-                .shadow(color: .black.opacity(0.22), radius: 14, y: 6)
-                // A widget is a dark-chrome surface: its text is white over the theme's
-                // pinned dark stops.
-                .environment(\.colorScheme, .dark)
+            // The canvas says which family: extra-large on an iPad-sized page, medium
+            // everywhere else.
+            GeometryReader { proxy in
+                OnboardingWidgetTile(family: OnboardingPitchArt.widgetFamily(forCanvasWidth: proxy.size.width))
+            }
+            .clipShape(RoundedRectangle(cornerRadius: OnboardingPitchArt.Metrics.widgetCornerRadius, style: .continuous))
+            .shadow(color: .black.opacity(0.22), radius: 14, y: 6)
+            // A widget is a dark-chrome surface: its text is white over the theme's
+            // pinned dark stops.
+            .environment(\.colorScheme, .dark)
         case .roster:
-            liftedToCentre(OnboardingShowcase.lineupCreatures) {
+            liftedToCentre(OnboardingShowcase.lineupCreatures) { _ in
                 creatures(OnboardingShowcase.lineupCreatures)
             }
         }
@@ -377,15 +508,19 @@ struct OnboardingPitchArtView: View {
     /// The geometry is read in the same pass it is drawn in, so the picture never shows
     /// a frame at its laid-out height first, and read in the page's own coordinate space,
     /// so it stays still while the pager slides the page sideways.
+    ///
+    /// `picture` is handed how much bigger than its nominal canvas it is drawn, for
+    /// anything in it that is not a creature and has to grow with them.
     private func liftedToCentre<Picture: View>(
         _ creatures: [CreatureShowcaseView.Creature],
-        @ViewBuilder picture: () -> Picture
+        @ViewBuilder picture: @escaping (_ scale: CGFloat) -> Picture
     ) -> some View {
-        let picture = picture()
-        return GeometryReader { proxy in
-            picture.offset(y: OnboardingPitchArt.creatureLift(
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            picture(art.drawnScale(forCanvasWidth: width)).offset(y: OnboardingPitchArt.creatureLift(
                 canvasFrame: proxy.frame(in: .named(OnboardingPitchArt.pageCoordinateSpace)),
-                creatureBounds: CreatureShowcaseView.restingBounds(of: creatures, in: proxy.size)
+                creatureBounds: CreatureShowcaseView.restingBounds(of: creatures, in: proxy.size),
+                gapBelow: art.gapBelow(forCanvasWidth: width)
             ))
         }
     }
@@ -416,15 +551,49 @@ struct OnboardingPitchArtView: View {
 /// widget on a home screen does.
 private struct OnboardingWidgetTile: View {
 
+    /// Medium on a phone, extra-large on an iPad-sized page.
+    let family: WidgetFamily
+
     /// In `@State` so the fixture's `now`, and with it the day counter, is resolved
     /// once rather than on every render.
     @State private var snapshot = OnboardingShowcase.widgetSnapshot(now: Date())
 
+    /// Spelled out because the private state above would otherwise make the memberwise
+    /// initializer private, out of reach of the picture that draws the tile.
+    init(family: WidgetFamily) {
+        self.family = family
+    }
+
     var body: some View {
         TankWidgetShowcase(
             entry: TankWidgetEntry(date: snapshot.generatedAt, snapshot: snapshot),
-            family: .systemMedium
+            family: family
         )
+    }
+}
+
+/// The growth page's arrow, between the two stages, grown with the picture it sits in.
+///
+/// Title 2's size, as it always was, times the picture's `scale`: 1 on every phone,
+/// and on an iPad whatever the two fish either side of it grew by, so it keeps the
+/// place it has between them rather than shrinking to a speck in a wider gap.
+private struct GrowthArrow: View {
+
+    let scale: CGFloat
+
+    /// Title 2 at the picture's text size, which the picture holds at the default.
+    @ScaledMetric(relativeTo: .title2) private var pointSize: CGFloat = 22
+
+    /// Spelled out for the tile's reason: the private metric above would otherwise
+    /// make the memberwise initializer private.
+    init(scale: CGFloat) {
+        self.scale = scale
+    }
+
+    var body: some View {
+        Image(systemName: "arrow.forward")
+            .font(.system(size: pointSize * scale, weight: .semibold))
+            .sceneOverlayForegroundStyle(secondary: true)
     }
 }
 
@@ -467,30 +636,52 @@ struct OnboardingWatchArtView: View {
     }
 }
 
-/// Sizes a pitch picture from the width it is offered, and from nothing else.
+/// Sizes a pitch picture from the width it is offered and the page's `pictureScale`,
+/// and from nothing else.
 ///
-/// The height is derived from that width, so the page's stack cannot trade the
-/// picture's height against the length of the copy under it.
+/// The height is derived from those, so the page's stack cannot trade the picture's
+/// height against the length of the copy under it. The scale comes from the page's
+/// whole height, which the copy does not change.
+///
+/// **It takes the gap under the picture with it.** It reports the canvas plus
+/// whatever `OnboardingPitchArt.gapBelow` adds to the page's own spacing, and draws the
+/// picture in the canvas at its top, which is how a creature picture that grows on an
+/// iPad moves the copy down by the room its scene needs. On a phone that is nothing,
+/// and it reports the canvas alone.
 private struct OnboardingArtCanvasLayout: Layout {
 
     let art: OnboardingPitchArt
+    let pictureScale: CGFloat
 
     func sizeThatFits(
         proposal: ProposedViewSize,
         subviews: Subviews,
         cache: inout Void
     ) -> CGSize {
-        art.canvasSize(forAvailableWidth: proposal.width)
+        let canvas = art.canvasSize(forAvailableWidth: proposal.width, pictureScale: pictureScale)
+        return CGSize(width: canvas.width, height: canvas.height + extraGap(forCanvasWidth: canvas.width))
     }
 
+    /// Reads the canvas back off `bounds` rather than the proposal, which a parent is
+    /// free to hand back as the size this reported.
     func placeSubviews(
         in bounds: CGRect,
         proposal: ProposedViewSize,
         subviews: Subviews,
         cache: inout Void
     ) {
+        let canvas = CGSize(
+            width: bounds.width,
+            height: max(0, bounds.height - extraGap(forCanvasWidth: bounds.width))
+        )
         for subview in subviews {
-            subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+            subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(canvas))
         }
+    }
+
+    /// What the gap under the picture adds to the spacing the page's stack puts there
+    /// already.
+    private func extraGap(forCanvasWidth width: CGFloat) -> CGFloat {
+        art.gapBelow(forCanvasWidth: width) - OnboardingPitchArt.Metrics.pageSpacing
     }
 }

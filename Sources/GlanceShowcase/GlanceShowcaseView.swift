@@ -209,7 +209,9 @@ public struct GlanceShowcaseView: View {
         /// on a 13" iPad (1024 x 1366 pt) — the deck's two capture devices, at
         /// the sizes those widgets really occupy there.
         static let mediumCanvas = CGSize(width: 374, height: 170)
-        static let extraLargeCanvas = CGSize(width: 752, height: 364)
+        /// Shared with onboarding's home-screen page, which draws the same tile on an
+        /// iPad.
+        static let extraLargeCanvas = TankWidgetShowcase.extraLargeCanvas
         /// Breathing room a tile keeps from the screen edge, and the slack the
         /// extra-large family needs before it is considered to fit.
         static let minimumWidgetMargin: CGFloat = 24

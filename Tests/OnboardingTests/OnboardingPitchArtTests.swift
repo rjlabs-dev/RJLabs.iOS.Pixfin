@@ -6,6 +6,7 @@ import SharedUI
 import SpriteKit
 import SwiftUI
 import Testing
+import WidgetKit
 
 @testable import CreatureSimulation
 @testable import Onboarding
@@ -92,35 +93,43 @@ struct OnboardingPitchArtTests {
         #expect(glanceScale(atHeight: metrics.watchMaximumHeight + 10) > 1.0)
     }
 
-    /// The page with the watch has to fit the shortest pages onboarding shows it on, or
-    /// `ViewThatFits` quietly falls back to the page without one. It did on both pages
-    /// below, which the page with the watch asked about 700 pt of, and that left a band
-    /// of empty water under the copy where the watch belonged.
+    /// The page with the watch has to fit the tightest pages onboarding shows it on, or
+    /// `ViewThatFits` quietly falls back to the page without one. It did on both phone
+    /// pages below, which the page with the watch asked about 700 pt of, and that left a
+    /// band of empty water under the copy where the watch belonged.
     ///
     /// Measured the way `ViewThatFits` measures it, at the page's width with no height
     /// to go by, and in every language, because the copy is the one part of the page
-    /// whose height the language decides.
+    /// whose height the language decides. Each page is measured with the tile its own
+    /// size gives it, which on the iPad is the extra-large one.
     @Test(
-        "the widget page's watch fits the shortest pages onboarding shows it on, in every language",
+        "the widget page's watch fits the tightest pages onboarding shows it on, in every language",
         arguments: SnapshotLanguage.allCases
     )
-    func watchPageFitsTheShortestPages(language: SnapshotLanguage) throws {
-        let needed = try #require(Self.watchPageHeight(width: ShortPage.width, language: language))
-        for page in ShortPage.allCases {
+    func watchPageFitsTheTightestPages(language: SnapshotLanguage) throws {
+        for page in TightPage.allCases {
+            let scale = OnboardingPitchArt.Metrics.pictureScale(forPageHeight: page.size.height)
+            let needed = try #require(Self.watchPageHeight(
+                width: page.size.width,
+                pictureScale: scale,
+                language: language
+            ))
             #expect(
-                needed <= page.height,
-                "In \(language.label) the page with the watch needs \(needed) pt, and \(page) leaves \(page.height) pt"
+                needed <= page.size.height,
+                "In \(language.label) the page with the watch needs \(needed) pt, and \(page) leaves \(page.size.height) pt"
             )
         }
     }
 
-    /// The shortest pages the widget page is laid out on, both on a 375 pt-wide phone.
+    /// The pages the widget page's watch is tightest on: the two shortest phone pages,
+    /// both on a 375 pt-wide phone with the medium tile, and the shortest iPad page that
+    /// draws the extra-large one.
     ///
     /// **The Settings replay on an SE-sized phone is left out on purpose.** Its sheet
     /// leaves an estimated 570 pt, less than the page with even the smallest watch needs,
     /// so that one page keeps the plain layout, and has too little water left over for
     /// the missing watch to show as a gap.
-    private enum ShortPage: CaseIterable, CustomStringConvertible {
+    private enum TightPage: CaseIterable, CustomStringConvertible {
         /// Settings → Replay onboarding tour on a 5.4-inch phone (375 × 812): the sheet's
         /// toolbar puts the top of the page at about 121 pt, and it ends above the home
         /// indicator at 778 pt. Measured off a device capture.
@@ -128,13 +137,18 @@ struct OnboardingPitchArtTests {
         /// The first launch on an SE-sized phone (375 × 667): the whole screen under its
         /// 20 pt status bar, with no home indicator.
         case firstLaunchOnSE
+        /// The first launch on a 12.9-inch iPad in landscape (1366 × 1024), less its 24 pt
+        /// status bar and 20 pt home indicator: the shortest full-screen iPad page that
+        /// is taller than a phone's, and so the shortest that draws the extra-large tile.
+        /// Every shorter iPad page, an 11-inch one in landscape among them, draws the
+        /// medium one.
+        case landscapeOn13InchIPad
 
-        static let width: CGFloat = 375
-
-        var height: CGFloat {
+        var size: CGSize {
             switch self {
-            case .settingsReplayOnMini: 657
-            case .firstLaunchOnSE: 647
+            case .settingsReplayOnMini: CGSize(width: 375, height: 657)
+            case .firstLaunchOnSE: CGSize(width: 375, height: 647)
+            case .landscapeOn13InchIPad: CGSize(width: 1366, height: 980)
             }
         }
 
@@ -142,17 +156,23 @@ struct OnboardingPitchArtTests {
             switch self {
             case .settingsReplayOnMini: "the Settings replay on a 5.4-inch phone"
             case .firstLaunchOnSE: "the first launch on an SE-sized phone"
+            case .landscapeOn13InchIPad: "the first launch on a 13-inch iPad in landscape"
             }
         }
     }
 
-    /// The height the widget page with its watch asks for at `width`: what
-    /// `ViewThatFits(in: .vertical)` compares against the height the page is given.
-    private static func watchPageHeight(width: CGFloat, language: SnapshotLanguage) -> CGFloat? {
+    /// The height the widget page with its watch asks for at `width`, with the picture
+    /// grown by `pictureScale`: what `ViewThatFits(in: .vertical)` compares against the
+    /// height the page is given.
+    private static func watchPageHeight(
+        width: CGFloat,
+        pictureScale: CGFloat,
+        language: SnapshotLanguage
+    ) -> CGFloat? {
         let recorder = IdealHeightRecorder()
         let renderer = ImageRenderer(
             content: IdealHeightProbe(recorder: recorder) {
-                WatchPageHost()
+                WatchPageHost(pictureScale: pictureScale)
             }
             .frame(width: width)
             .snapshotLanguage(language)
@@ -189,17 +209,26 @@ struct OnboardingPitchArtTests {
     /// past the room the scene draws into and was cut off square at its edge, or ran
     /// down over the headline under the picture.
     ///
-    /// Checked at the nominal canvas, the largest: every frame scales with the canvas
-    /// and so does the field, while the room around it and the gap above the copy do not.
-    /// And checked where the page lays the picture out, which is the lowest it is ever
-    /// drawn: `creatureLift` only moves it up, away from the copy.
+    /// Checked at both ends of the picture's size: the nominal canvas a phone draws, and
+    /// the cap no page grows it past, which is above any iPad's. Every frame grows with
+    /// the canvas and so does the field, and so does the gap above the copy, while the
+    /// room around the scene does not. So the copy is tightest at the phone's size,
+    /// where the gap was tuned, and the scene's edge at the largest. A phone narrower
+    /// than the canvas shrinks everything but the gap and the room, which only leaves
+    /// the sparks more of both. And checked where the page lays the picture out, which
+    /// is the lowest it is ever drawn: `creatureLift` only moves it up, away from the
+    /// copy.
     ///
     /// The copy gets the strictest check, because a spark over the headline costs
     /// legibility rather than tidiness: the field has to end short of it by as far as
     /// the eel's idle bob carries the field down, plus the furthest a spark drifts.
-    @Test("the roster page's eel sheds its sparks clear of the school, above the copy, and inside the scene")
-    func eelSparksStayClear() throws {
-        let canvas = OnboardingPitchArt.Metrics.rosterCanvas
+    @Test(
+        "the roster page's eel sheds its sparks clear of the school, above the copy, and inside the scene",
+        arguments: [CGFloat(1), OnboardingPitchArt.Metrics.maximumPictureScale]
+    )
+    func eelSparksStayClear(pictureScale: CGFloat) throws {
+        let roster = OnboardingPitchArt.roster
+        let canvas = roster.canvasSize(forAvailableWidth: nil, pictureScale: pictureScale)
         let room = OnboardingPitchArt.Metrics.motionRoom
         let content = CGRect(origin: .zero, size: canvas)
         let scene = CGRect(
@@ -208,7 +237,7 @@ struct OnboardingPitchArtTests {
             width: canvas.width + room.leading + room.trailing,
             height: canvas.height + room.top + room.bottom
         )
-        let copyTop = canvas.height + OnboardingPitchArt.Metrics.pageSpacing
+        let copyTop = canvas.height + roster.gapBelow(forCanvasWidth: canvas.width)
 
         var rests: [(species: Species, rect: CGRect)] = []
         for creature in OnboardingShowcase.lineupCreatures {
@@ -267,6 +296,22 @@ struct OnboardingPitchArtTests {
         let top = canvas.minY + creatures.minY + lift
         let bottom = top + creatures.height
         let copyTop = canvas.maxY + OnboardingPitchArt.Metrics.pageSpacing
+        #expect(top < canvas.minY, "the picture should move up into the water above it")
+        #expect(abs(top - (copyTop - bottom)) < 0.000_1)
+    }
+
+    /// A picture grown on an iPad takes a gap under it grown with it, and the lift has to
+    /// centre against the copy where that gap puts it rather than where a phone's would.
+    @Test("the lift centres the creatures against the copy wherever the gap under the picture puts it")
+    func liftFollowsTheGap() {
+        let canvas = CGRect(x: 234, y: 312, width: 564, height: 440)
+        let creatures = CGRect(x: 0, y: 0, width: 564, height: 341)
+        let gap: CGFloat = 37
+        let lift = OnboardingPitchArt.creatureLift(canvasFrame: canvas, creatureBounds: creatures, gapBelow: gap)
+
+        let top = canvas.minY + creatures.minY + lift
+        let bottom = top + creatures.height
+        let copyTop = canvas.maxY + gap
         #expect(top < canvas.minY, "the picture should move up into the water above it")
         #expect(abs(top - (copyTop - bottom)) < 0.000_1)
     }
@@ -351,7 +396,104 @@ struct OnboardingPitchArtTests {
             #expect(art.canvasSize(forAvailableWidth: .infinity) == nominal, "\(art)")
             // Narrower than the margins: nothing, rather than a negative size.
             #expect(art.canvasSize(forAvailableWidth: 10) == CGSize.zero, "\(art)")
+
+            // As narrow as a phone however tall the page, a Split View column on an
+            // iPad: the margins hold it to the phone's canvas.
+            let column = art.canvasSize(forAvailableWidth: phoneWidth, pictureScale: metrics.maximumPictureScale)
+            #expect(column.width == phone.width, "\(art)")
+            #expect(abs(column.height - phone.height) < 0.000_1, "\(art)")
+
+            // A phone draws every picture at its nominal size or narrower, so nothing on
+            // it grows, the gap under the picture included.
+            #expect(art.drawnScale(forCanvasWidth: phone.width) == CGFloat(1), "\(art)")
+            #expect(art.gapBelow(forCanvasWidth: nominal.width) == metrics.pageSpacing, "\(art)")
         }
+    }
+
+    // MARK: iPad
+
+    /// Every phone's page is at most the tallest phone's, so every phone's picture keeps
+    /// the size it was drawn at, and a page taller than that grows it twice as fast as
+    /// the page, since the copy and the button under it do not grow at all.
+    @Test("a picture grows with a page taller than any phone's, and on no phone")
+    func pictureScaleFollowsThePageHeight() {
+        let metrics = OnboardingPitchArt.Metrics.self
+        let unchanged = CGFloat(1)
+
+        // The 6.9-inch phone's first launch, the tallest page a phone gets, then a
+        // 6.3-inch phone's and an SE's.
+        #expect(metrics.pictureScale(forPageHeight: metrics.largestPhonePageHeight) == unchanged)
+        #expect(metrics.pictureScale(forPageHeight: 778) == unchanged)
+        #expect(metrics.pictureScale(forPageHeight: 647) == unchanged)
+
+        // A 13-inch iPad in portrait: 1376 pt, less its 24 pt status bar and 20 pt home
+        // indicator. Its page is about 1.55 times the tallest phone's, so the picture is
+        // about 2.1 times its phone size.
+        let iPad = metrics.pictureScale(forPageHeight: 1332)
+        #expect(abs(iPad - (1 + 2 * (1332 / metrics.largestPhonePageHeight - 1))) < 0.000_1)
+        #expect(iPad > 2.0)
+
+        // A window taller than any iPad's stops at the cap the eel is checked at.
+        #expect(metrics.pictureScale(forPageHeight: 4000) == metrics.maximumPictureScale)
+
+        // No height to go by.
+        #expect(metrics.pictureScale(forPageHeight: .infinity) == unchanged)
+        #expect(metrics.pictureScale(forPageHeight: 0) == unchanged)
+    }
+
+    /// On a 13-inch iPad's page the creature pictures grow with the page, at their
+    /// proportions, with the gap under them. The widget page swaps its medium tile for
+    /// the extra-large family's, at that family's own canvas: a medium tile grown to fill
+    /// the space would be a widget the app never renders.
+    @Test("an iPad's page grows the creature pictures and gives the widget page the extra-large tile")
+    func canvasOnAnIPad() {
+        let metrics = OnboardingPitchArt.Metrics.self
+        let width: CGFloat = 1032
+        let scale = metrics.pictureScale(forPageHeight: 1332)
+        #expect(scale > 2.0)
+
+        let creaturePictures: [(art: OnboardingPitchArt, nominal: CGSize)] = [
+            (.growth, metrics.widgetCanvas),
+            (.roster, metrics.rosterCanvas),
+        ]
+        for (art, nominal) in creaturePictures {
+            let canvas = art.canvasSize(forAvailableWidth: width, pictureScale: scale)
+            #expect(abs(canvas.width - nominal.width * scale) < 0.000_1, "\(art)")
+            #expect(abs(canvas.height - nominal.height * scale) < 0.000_1, "\(art)")
+            #expect(abs(art.drawnScale(forCanvasWidth: canvas.width) - scale) < 0.000_1, "\(art)")
+            #expect(abs(art.gapBelow(forCanvasWidth: canvas.width) - metrics.pageSpacing * scale) < 0.000_1, "\(art)")
+        }
+
+        let widget = OnboardingPitchArt.widget
+        let tile = widget.canvasSize(forAvailableWidth: width, pictureScale: scale)
+        #expect(tile == metrics.extraLargeWidgetCanvas)
+        #expect(OnboardingPitchArt.widgetFamily(forCanvasWidth: tile.width) == .systemExtraLarge)
+        // Swapped rather than grown, so the gap under it stays the page's.
+        #expect(widget.gapBelow(forCanvasWidth: tile.width) == metrics.pageSpacing)
+    }
+
+    /// The extra-large tile needs a page taller than any phone's and wide enough to hold
+    /// it with its margins. A phone never gets it, nor does a page that is wide but no
+    /// taller than a phone's, nor an iPad mini's, too narrow for it.
+    @Test("the widget page keeps its medium tile unless the page is taller than a phone's and wide enough for the extra-large one")
+    func extraLargeTileNeedsAnIPadPage() {
+        let metrics = OnboardingPitchArt.Metrics.self
+        let widget = OnboardingPitchArt.widget
+        let medium = metrics.widgetCanvas
+        let extraLarge = metrics.extraLargeWidgetCanvas
+
+        // The widest phone.
+        #expect(widget.canvasSize(forAvailableWidth: 440) == medium)
+        // An 11-inch iPad in landscape: wide, on a page no taller than a phone's.
+        #expect(widget.canvasSize(forAvailableWidth: 1210, pictureScale: metrics.pictureScale(forPageHeight: 790)) == medium)
+        // An iPad mini in portrait: taller than a phone's page, narrower than the tile.
+        let mini = widget.canvasSize(forAvailableWidth: 744, pictureScale: metrics.pictureScale(forPageHeight: 1089))
+        #expect(mini == medium)
+        #expect(OnboardingPitchArt.widgetFamily(forCanvasWidth: mini.width) == .systemMedium)
+        // Exactly wide enough, on a page a little taller than a phone's.
+        let justWideEnough = extraLarge.width + 2 * metrics.horizontalMargin
+        #expect(widget.canvasSize(forAvailableWidth: justWideEnough, pictureScale: 1.01) == extraLarge)
+        #expect(widget.canvasSize(forAvailableWidth: justWideEnough - 1, pictureScale: 1.01) == medium)
     }
 }
 
@@ -361,7 +503,15 @@ struct OnboardingPitchArtTests {
 /// because the page's headline binds to a focus state, which only a view can own.
 private struct WatchPageHost: View {
 
+    /// What the page's height grows the picture by, which the page reads off its own
+    /// size: the measurement proposes no height, so the test supplies it.
+    let pictureScale: CGFloat
+
     @AccessibilityFocusState var focusedStep: OnboardingFeature.Step?
+
+    init(pictureScale: CGFloat) {
+        self.pictureScale = pictureScale
+    }
 
     var body: some View {
         OnboardingPitchScreen(
@@ -377,7 +527,7 @@ private struct WatchPageHost: View {
             focusedStep: $focusedStep,
             primaryAction: {}
         )
-        .watchPage
+        .watchPage(pictureScale: pictureScale)
     }
 }
 

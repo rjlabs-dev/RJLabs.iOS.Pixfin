@@ -816,7 +816,7 @@ struct OnboardingScreenContent: View {
 // MARK: - Step subviews
 
 /// Internal rather than private so `OnboardingPitchArtTests` can measure the page with
-/// the watch, `watchPage`.
+/// the watch, `watchPage(pictureScale:)`.
 struct OnboardingPitchScreen: View {
 
     /// A picture of the thing the page is about, not a glyph standing in for it -
@@ -837,6 +837,18 @@ struct OnboardingPitchScreen: View {
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
 
     var body: some View {
+        // The page's height is what grows its picture on an iPad
+        // (`OnboardingPitchArt.Metrics.pictureScale`). Read here, above the page's own
+        // layout, so it is the page's whole height, which nothing on the page moves.
+        // The reader fills the page and so does everything drawn in it, so on a phone
+        // the page lays out exactly as it did without one.
+        GeometryReader { page in
+            layout(pictureScale: OnboardingPitchArt.Metrics.pictureScale(forPageHeight: page.size.height))
+        }
+    }
+
+    @ViewBuilder
+    private func layout(pictureScale: CGFloat) -> some View {
         // At accessibility sizes the pictures are dropped, the watch with them.
         if art.showsWatch && !dynamicTypeSize.isAccessibilitySize {
             // The page with the watch while it fits, and the plain page when it does
@@ -845,11 +857,11 @@ struct OnboardingPitchScreen: View {
             // smallest, so a page that cannot spare that lays out exactly as the
             // other pitch pages do.
             ViewThatFits(in: .vertical) {
-                watchPage
-                plainPage
+                watchPage(pictureScale: pictureScale)
+                plainPage(pictureScale: pictureScale)
             }
         } else {
-            plainPage
+            plainPage(pictureScale: pictureScale)
         }
     }
 
@@ -860,11 +872,11 @@ struct OnboardingPitchScreen: View {
     /// copy as one block. A creature picture then draws its creatures higher, centred
     /// in the water between the top of the page and the copy, without moving its place
     /// in the stack, so the copy stays put (`OnboardingPitchArt.creatureLift`).
-    private var plainPage: some View {
+    private func plainPage(pictureScale: CGFloat) -> some View {
         VStack(spacing: OnboardingPitchArt.Metrics.pageSpacing) {
             Spacer()
 
-            artView
+            artView(pictureScale: pictureScale)
 
             copy
 
@@ -888,13 +900,13 @@ struct OnboardingPitchScreen: View {
     /// count 48 pt of water that was never there in the smallest height `ViewThatFits`
     /// measures. With the old floor at half the glance's size that came to about 700 pt
     /// on a 375 pt-wide page, where the Settings replay leaves 657 pt.
-    var watchPage: some View {
+    func watchPage(pictureScale: CGFloat) -> some View {
         let spacing = OnboardingPitchArt.Metrics.pageSpacing
         return VStack(spacing: 0) {
             Spacer(minLength: spacing)
 
             VStack(spacing: spacing) {
-                artView
+                artView(pictureScale: pictureScale)
 
                 copy
                     .fixedSize(horizontal: false, vertical: true)
@@ -910,9 +922,10 @@ struct OnboardingPitchScreen: View {
         .coordinateSpace(.named(OnboardingPitchArt.pageCoordinateSpace))
     }
 
-    private var artView: some View {
+    private func artView(pictureScale: CGFloat) -> some View {
         OnboardingPitchArtView(
             art: art,
+            pictureScale: pictureScale,
             reduceMotion: reduceMotion,
             onCreatureGesture: onCreatureGesture
         )
