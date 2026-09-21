@@ -404,9 +404,10 @@ public enum AppLaunch {
         // the walk starts from. Only the experienced-user lifetime baseline is seeded (invisible on
         // the pushed naming screen, but keeps the framing consistent with the other captures).
         //
-        // Nothing on that walk is gated, so the test's `premiumEntitlement` flag is not buying
-        // access here: it makes the colour-morph row read the localized "Included" instead of the
-        // mock's hardcoded `$0.99`, which would otherwise sit in the middle of eight non-US frames.
+        // The test's `premiumEntitlement` flag does two jobs here. Starting a tank needs premium,
+        // so it is what lets the walk into the new-tank flow at all; and a subscriber's morph is
+        // free, so the colour-morph row carries no price rather than the mock's hardcoded `$0.99`,
+        // which would otherwise sit in the middle of eight non-US frames.
         if UITestLaunchArgument.screenshotMeet.isEnabled {
             setDays(daysActive(340))
         }

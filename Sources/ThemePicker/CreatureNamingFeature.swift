@@ -276,8 +276,8 @@ public struct CreatureNamingFeature {
                     .variants(forSpeciesID: state.species.id)
                     .filter { state.species.resolvesEveryStage(variant: $0.id) }
                 guard !state.offers.isEmpty else { return .none }
-                // Nothing to price for someone who is not being charged - the
-                // row reads "Included" for a subscriber and for a credit alike.
+                // Nothing to price for someone who is not being charged - a
+                // subscriber and a credit alike get the row with no price on it.
                 guard !state.morphIsFree else {
                     return .send(.morphProductResponse(nil))
                 }
@@ -556,15 +556,16 @@ struct CreatureNamingScreenContent: View {
                         .sceneOverlayForegroundStyle()
                     }
                     Spacer(minLength: 8)
-                    Group {
-                        if store.morphIsFree {
-                            Text("ThemePicker.Morph.Included", bundle: .module)
-                        } else if let price = store.morphPrice {
-                            Text(verbatim: price)
-                        }
+                    // A price only for someone who would pay one. A free morph
+                    // leaves the slot empty rather than saying "Included":
+                    // starting a tank needs premium, so everybody who reaches
+                    // this step gets the morph free, and the word sat on every
+                    // row telling nobody anything.
+                    if !store.morphIsFree, let price = store.morphPrice {
+                        Text(verbatim: price)
+                            .font(.subheadline.weight(.medium))
+                            .sceneOverlayForegroundStyle()
                     }
-                    .font(.subheadline.weight(.medium))
-                    .sceneOverlayForegroundStyle()
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
                         .sceneOverlayForegroundStyle(secondary: true)

@@ -148,13 +148,12 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// the free tier's alternate Freshwater scene - duckweed on a still pond, a calmer and more
     /// distinctive ground for a naming form than the default drift.
     ///
-    /// **`premiumEntitlement` is kept even though nothing on the walk is gated.** Freshwater, Quiet
-    /// Pond and the betta are all free, so the flag buys no access here - it decides what the morph
-    /// row *says*. A subscriber's row reads the localized "Included" and renders with no StoreKit
-    /// round trip at all (being free short-circuits the price fetch); a free-tier row instead waits
-    /// on `MockMorphPurchaseService` and then prints its hardcoded `$0.99` - a US price sitting in
-    /// the middle of the German, Japanese and Chinese frames. Localized word, and no async fetch
-    /// racing `snapshot(_:)`.
+    /// **`premiumEntitlement` does two jobs here.** Starting a tank needs premium, so without it the
+    /// walk never reaches the naming step. And it decides what the morph row shows: a subscriber's
+    /// row carries no price and renders with no StoreKit round trip at all (being free
+    /// short-circuits the price fetch), where a free-tier row waits on `MockMorphPurchaseService`
+    /// and then prints its hardcoded `$0.99` - a US price sitting in the middle of the German,
+    /// Japanese and Chinese frames. No price, and no async fetch racing `snapshot(_:)`.
     ///
     /// `screenshotMeet` seeds the empty-tank baseline (so the create-tank entry is present to walk
     /// from), names the creature "Ember" (app-side, DEBUG), AND suppresses the field auto-focus so

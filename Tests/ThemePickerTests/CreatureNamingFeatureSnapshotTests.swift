@@ -76,9 +76,10 @@ struct CreatureNamingFeatureSnapshotTests {
         /// hand. Its trailing text is where the locale risk sits: a price on one
         /// side of the row and a species name on the other, in nine languages.
         case morphRowPriced
-        /// The same row for someone holding an unspent credit, which swaps that
-        /// price for "Included" - a word, where the other is four characters and
-        /// a symbol.
+        /// The same row for someone holding an unspent credit, for whom the
+        /// morph is already free: no price at all, only the chevron. The name
+        /// is kept from when the row read "Included", so its baselines stay the
+        /// same files.
         case morphRowIncluded
 
         var state: CreatureNamingFeature.State {
