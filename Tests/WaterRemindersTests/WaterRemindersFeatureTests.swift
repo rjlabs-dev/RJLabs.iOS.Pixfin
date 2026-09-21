@@ -7,6 +7,9 @@ import Models
 import SharedUI
 import Sharing
 import Testing
+#if os(iOS)
+import UIKit
+#endif
 
 @testable import WaterReminders
 
@@ -23,16 +26,16 @@ struct WaterRemindersFeatureTests {
         let store = TestStore(initialState: makeState()) {
             WaterRemindersFeature()
         } withDependencies: {
-            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.onLoad) {
             $0.isCheckingAuth = true
         }
-        await store.receive(\.authStatusLoaded, true) {
+        await store.receive(\.authStatusLoaded, .authorized) {
             $0.isCheckingAuth = false
-            $0.isAuthorized = true
+            $0.authorization = .authorized
         }
 
         await store.finish()
@@ -46,20 +49,20 @@ struct WaterRemindersFeatureTests {
         ])
     }
 
-    @Test("onLoad reads auth status: not authorized → state reflects denied")
-    func onLoadNotAuthorized() async {
+    @Test("onLoad reads auth status: never asked → stays not-determined, the card offers Allow")
+    func onLoadNotDetermined() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
             WaterRemindersFeature()
         } withDependencies: {
-            $0.notificationsService = StubNotificationsService(isAuthorized: false)
+            $0.notificationsService = StubNotificationsService(status: .notDetermined)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.onLoad) {
             $0.isCheckingAuth = true
         }
-        await store.receive(\.authStatusLoaded, false) {
+        await store.receive(\.authStatusLoaded, .notDetermined) {
             $0.isCheckingAuth = false
         }
 
@@ -74,7 +77,47 @@ struct WaterRemindersFeatureTests {
         ])
     }
 
-    /// The impression's own test, on a schedule the two auth tests above cannot provide:
+    /// The case the whole three-valued status exists for. A declined permission cannot be
+    /// asked again - iOS no-ops the request - so an "Allow" here would be a button that
+    /// does nothing, forever, and the card has to route to Settings instead.
+    ///
+    /// Its impression rides the answer that draws the card, after the screen and the
+    /// view: `water_reminders_viewed` fires on the load, before the probe has answered,
+    /// so it could never say which card went up.
+    @Test("onLoad reads auth status: declined → the card routes to Settings, and counts its impression")
+    func onLoadDenied() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: makeState()) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(status: .denied)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) {
+            $0.isCheckingAuth = true
+        }
+        await store.receive(\.authStatusLoaded, .denied) {
+            $0.isCheckingAuth = false
+            $0.authorization = .denied
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.waterReminders),
+            .track(.init(
+                id: .waterRemindersViewed,
+                properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
+            )),
+            .track(.init(
+                id: .waterRemindersOpenSettingsViewed,
+                properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
+            )),
+        ])
+    }
+
+    /// The impression's own test, on a schedule the three auth tests above cannot provide:
     /// they start empty, so `reminder_count` and `enabled_count` both read 0 and the
     /// assertion would pass with the two wired to one source. Three reminders with two
     /// switched on makes them different numbers.
@@ -89,12 +132,12 @@ struct WaterRemindersFeatureTests {
         let store = TestStore(
             initialState: makeState(
                 reminders: [Fixtures.reminder1, Fixtures.reminder2, Fixtures.reminder3],
-                isAuthorized: true
+                authorization: .authorized
             )
         ) {
             WaterRemindersFeature()
         } withDependencies: {
-            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -122,7 +165,7 @@ struct WaterRemindersFeatureTests {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(
-                isAuthorized: false,
+                status: .notDetermined,
                 authResult: .success(true)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -133,7 +176,7 @@ struct WaterRemindersFeatureTests {
         }
         await store.receive(\.authResponse.success) {
             $0.isRequestingAuth = false
-            $0.isAuthorized = true
+            $0.authorization = .authorized
         }
         await store.receive(\.scheduleSucceeded)
 
@@ -148,14 +191,17 @@ struct WaterRemindersFeatureTests {
         ])
     }
 
-    @Test("requestAuthTapped → denied: not authorized, no schedule")
+    /// A decline swaps the card to its Settings route in the same step, rather than
+    /// leaving up an "Allow" that iOS would now ignore - so the card's impression follows
+    /// the answer that drew it.
+    @Test("requestAuthTapped → declined: the card routes to Settings, no schedule, impression counted")
     func requestAuthDeniedDoesNotSchedule() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(
-                isAuthorized: false,
+                status: .notDetermined,
                 authResult: .success(false)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -166,6 +212,7 @@ struct WaterRemindersFeatureTests {
         }
         await store.receive(\.authResponse.success) {
             $0.isRequestingAuth = false
+            $0.authorization = .denied
         }
 
         await store.finish()
@@ -175,6 +222,10 @@ struct WaterRemindersFeatureTests {
             .track(.init(
                 id: .waterRemindersAuthResolved,
                 properties: [.granted: .bool(false)]
+            )),
+            .track(.init(
+                id: .waterRemindersOpenSettingsViewed,
+                properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
             )),
         ])
     }
@@ -186,7 +237,7 @@ struct WaterRemindersFeatureTests {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(
-                isAuthorized: false,
+                status: .notDetermined,
                 authResult: .failure(.boom)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -230,13 +281,188 @@ struct WaterRemindersFeatureTests {
         #expect(recorded == [])
     }
 
+    // MARK: - The Settings route
+
+    /// The one control a declined permission leaves, and the thing the dead "Allow" it
+    /// replaced never did: it leaves the app. It lands on Pixfin's notification settings
+    /// rather than the app's page one level up, which is what the Settings tab's row
+    /// opens - a denial means the app has asked before, so that page exists.
+    ///
+    /// The schedule rides the tap as it rides the impression: two reminders with one
+    /// switched on, so the pair are different numbers and cannot pass wired to one source.
+    @Test("openSettingsTapped opens Pixfin's notification settings; tracks the tap with the schedule")
+    func openSettingsOpensNotificationSettings() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let opened = LockIsolated<[URL]>([])
+        let store = TestStore(
+            initialState: makeState(
+                reminders: [Fixtures.reminder1, Fixtures.reminder3],
+                authorization: .denied
+            )
+        ) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.openURL = OpenURLEffect { url in
+                opened.withValue { $0.append(url) }
+                return true
+            }
+        }
+
+        await store.send(.openSettingsTapped)
+
+        await store.finish()
+        let expected = try #require(WaterRemindersFeature.notificationSettingsURL)
+        #expect(opened.value == [expected])
+        #if os(iOS)
+        #expect(expected.absoluteString == UIApplication.openNotificationSettingsURLString)
+        #endif
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(
+            id: .waterRemindersOpenSettingsTapped,
+            properties: [.reminderCount: .int(2), .enabledCount: .int(1)]
+        ))])
+    }
+
+    // MARK: - The return from Settings
+
+    /// The route's whole point. The user turned notifications on in Settings and came
+    /// back to a sheet that loaded once: the card goes, and the schedule they already had
+    /// is queued at once, exactly as a grant from the prompt queues it - rather than
+    /// waiting on the next launch to start firing.
+    @Test("a return that finds notifications turned on drops the card, schedules, and reports the change")
+    func refreshFindsGrantSchedules() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: makeState(reminders: [Fixtures.reminder1], authorization: .denied)
+        ) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(status: .authorized)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshAuthStatus)
+        await store.receive(\.authStatusRefreshed, .authorized) {
+            $0.authorization = .authorized
+        }
+        await store.receive(\.scheduleSucceeded)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [.track(.init(
+            id: .waterRemindersAuthChanged,
+            properties: [.reminderCount: .int(1), .enabledCount: .int(1), .granted: .bool(true)]
+        ))])
+    }
+
+    /// The usual answer: the user looked at Settings and left it alone. The card was
+    /// already up, so this is not a second impression of it, and nothing changed, so
+    /// there is no change to report.
+    @Test("a return that finds nothing changed changes nothing and reports nothing")
+    func refreshFindsNoChangeIsQuiet() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: makeState(authorization: .denied)) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(status: .denied)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshAuthStatus)
+        await store.receive(\.authStatusRefreshed, .denied)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// The other direction, and the sharper case for the impression's schedule pair: a
+    /// user whose reminders were running switched notifications off in Settings, so the
+    /// card appears over a schedule that has stopped firing. Nothing is scheduled - the
+    /// exhaustive store would fail on an unreceived `scheduleSucceeded`.
+    @Test("a return that finds notifications switched off puts the Settings card up and counts it")
+    func refreshFindsDenialShowsCard() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(
+            initialState: makeState(
+                reminders: [Fixtures.reminder1, Fixtures.reminder2, Fixtures.reminder3],
+                authorization: .authorized
+            )
+        ) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = StubNotificationsService(status: .denied)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshAuthStatus)
+        await store.receive(\.authStatusRefreshed, .denied) {
+            $0.authorization = .denied
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(
+                id: .waterRemindersAuthChanged,
+                properties: [.reminderCount: .int(3), .enabledCount: .int(2), .granted: .bool(false)]
+            )),
+            .track(.init(
+                id: .waterRemindersOpenSettingsViewed,
+                properties: [.reminderCount: .int(3), .enabledCount: .int(2)]
+            )),
+        ])
+    }
+
+    /// The load's own probe is still out, and its answer is newer than anything a second
+    /// read could add. The unimplemented service fails the test if it is asked anyway.
+    @Test("refreshAuthStatus while the load's probe is out asks nothing")
+    func refreshDuringLoadIsIgnored() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: makeState(isCheckingAuth: true)) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshAuthStatus)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// The system prompt takes the app inactive and back, so answering it is itself a
+    /// return to the foreground, and the tank asks for a refresh while the prompt's answer
+    /// is on its way. That answer is the authoritative one: a read landing first would
+    /// report the prompt's grant as a change made in Settings.
+    @Test("refreshAuthStatus while the prompt is answering asks nothing")
+    func refreshDuringPromptIsIgnored() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: makeState(isRequestingAuth: true)) {
+            WaterRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshAuthStatus)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
     // MARK: - Add / change / toggle / delete
 
     @Test("addReminderTapped (authorized): appends and schedules")
     func addReminderAppendsAndSchedules() async {
         let recorder = RecordingAnalyticsProvider()
         let service = CapturingNotificationsService()
-        let store = TestStore(initialState: makeState(isAuthorized: true)) {
+        let store = TestStore(initialState: makeState(authorization: .authorized)) {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = service
@@ -282,11 +508,11 @@ struct WaterRemindersFeatureTests {
     func timeChangedEditsAndReschedules() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
-            initialState: makeState(reminders: [Fixtures.reminder1], isAuthorized: true)
+            initialState: makeState(reminders: [Fixtures.reminder1], authorization: .authorized)
         ) {
             WaterRemindersFeature()
         } withDependencies: {
-            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -319,12 +545,12 @@ struct WaterRemindersFeatureTests {
         let store = TestStore(
             initialState: makeState(
                 reminders: [Fixtures.reminder1, Fixtures.reminder2, Fixtures.reminder3],
-                isAuthorized: true
+                authorization: .authorized
             )
         ) {
             WaterRemindersFeature()
         } withDependencies: {
-            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -360,12 +586,12 @@ struct WaterRemindersFeatureTests {
         let store = TestStore(
             initialState: makeState(
                 reminders: [Fixtures.reminder1, Fixtures.reminder2],
-                isAuthorized: true
+                authorization: .authorized
             )
         ) {
             WaterRemindersFeature()
         } withDependencies: {
-            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -389,12 +615,12 @@ struct WaterRemindersFeatureTests {
         let store = TestStore(
             initialState: makeState(
                 reminders: [Fixtures.reminder1, Fixtures.reminder2, Fixtures.reminder3],
-                isAuthorized: true
+                authorization: .authorized
             )
         ) {
             WaterRemindersFeature()
         } withDependencies: {
-            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -429,12 +655,12 @@ struct WaterRemindersFeatureTests {
         let store = TestStore(
             initialState: makeState(
                 reminders: [Fixtures.reminder1, Fixtures.reminder3],
-                isAuthorized: true
+                authorization: .authorized
             )
         ) {
             WaterRemindersFeature()
         } withDependencies: {
-            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -459,12 +685,12 @@ struct WaterRemindersFeatureTests {
         let store = TestStore(
             initialState: makeState(
                 reminders: [Fixtures.reminder1],
-                isAuthorized: true
+                authorization: .authorized
             )
         ) {
             WaterRemindersFeature()
         } withDependencies: {
-            $0.notificationsService = StubNotificationsService(isAuthorized: true)
+            $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -484,11 +710,11 @@ struct WaterRemindersFeatureTests {
     @Test("scheduleFailed: surfaces error alert")
     func scheduleFailureSurfacesError() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: makeState(isAuthorized: true)) {
+        let store = TestStore(initialState: makeState(authorization: .authorized)) {
             WaterRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(
-                isAuthorized: true,
+                status: .authorized,
                 scheduleResult: .failure(.boom)
             )
             $0.uuid = UUIDGenerator { Fixtures.id1 }
@@ -577,12 +803,14 @@ extension WaterRemindersFeatureTests {
     /// `reminders:` argument.
     fileprivate func makeState(
         reminders: [WaterReminder] = [],
-        isAuthorized: Bool = false,
+        authorization: NotificationAuthorization = .notDetermined,
+        isCheckingAuth: Bool = false,
         isRequestingAuth: Bool = false
     ) -> WaterRemindersFeature.State {
         WaterRemindersFeature.State(
             reminders: Shared(value: reminders),
-            isAuthorized: isAuthorized,
+            authorization: authorization,
+            isCheckingAuth: isCheckingAuth,
             isRequestingAuth: isRequestingAuth
         )
     }
@@ -590,18 +818,21 @@ extension WaterRemindersFeatureTests {
 
 // MARK: - Stubs
 
+/// Models all three authorization states, not the yes / no the protocol's default
+/// `authorizationStatus()` would derive from `isAuthorized()` - that default can never
+/// answer `.denied`, which is the state the Settings route exists for.
 private struct StubNotificationsService: NotificationsService {
 
-    let isAuthorized_: Bool
+    let status: NotificationAuthorization
     let authResult: Result<Bool, StubError>
     let scheduleResult: Result<Void, StubError>
 
     init(
-        isAuthorized: Bool = false,
+        status: NotificationAuthorization = .notDetermined,
         authResult: Result<Bool, StubError> = .success(true),
         scheduleResult: Result<Void, StubError> = .success(())
     ) {
-        self.isAuthorized_ = isAuthorized
+        self.status = status
         self.authResult = authResult
         self.scheduleResult = scheduleResult
     }
@@ -613,7 +844,9 @@ private struct StubNotificationsService: NotificationsService {
         }
     }
 
-    func isAuthorized() async -> Bool { isAuthorized_ }
+    func isAuthorized() async -> Bool { status == .authorized }
+
+    func authorizationStatus() async -> NotificationAuthorization { status }
 
     func scheduleReminders(
         _ reminders: [WaterReminder],
@@ -627,7 +860,6 @@ private struct StubNotificationsService: NotificationsService {
     }
 
     func cancelAllReminders() async {}
-    func scheduleMilestone(title: String, body: String, after delay: TimeInterval) async throws {}
 }
 
 private actor CapturingNotificationsService: NotificationsService {
@@ -650,5 +882,4 @@ private actor CapturingNotificationsService: NotificationsService {
         lastScheduledIDs = []
     }
 
-    func scheduleMilestone(title: String, body: String, after delay: TimeInterval) async throws {}
 }

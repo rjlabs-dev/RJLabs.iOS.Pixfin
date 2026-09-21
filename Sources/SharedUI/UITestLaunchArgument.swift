@@ -127,16 +127,20 @@ public enum UITestLaunchArgument: String {
     case morphCreditInHand = "uitest-morph-credit-in-hand"
 
     /// Make the DEBUG permission mocks report permissions as denied, surfacing the
-    /// denied-permission UI: Stats' "Connect Apple Health" prompt and Settings' "Not connected" /
-    /// "Disabled" rows. The mocks read this flag's raw key from `UserDefaults.standard` (the launch
-    /// arg's NSArgumentDomain) since `AppDependencies` can't import this enum — keep the key in sync.
+    /// denied-permission UI: Stats' "Connect Apple Health" prompt, Settings' "Not connected" /
+    /// "Disabled" rows, and the water-reminders card's "Open Settings" route. The mocks read this
+    /// flag's raw key from `UserDefaults.standard` (the launch arg's NSArgumentDomain) since
+    /// `AppDependencies` can't import this enum - keep the key in sync.
     case denyPermissions = "uitest-deny-permissions"
 
-    /// Make the DEBUG notifications mock report `.notDetermined` (never asked) so onboarding shows
-    /// the "Allow" prompt CTA. Without it the mock defaults to `.authorized` (which onboarding now
-    /// renders as the "already on" confirmation). Distinct from `denyPermissions`, which reports
-    /// `.denied` and drives onboarding's "Open Settings" CTA. Read via its raw key from
+    /// Make the DEBUG notifications mock report `.notDetermined` (never asked) so the
+    /// water-reminders schedule shows its "Allow" prompt card. Without it the mock defaults to
+    /// `.authorized`, which renders the schedule as already usable. Distinct from
+    /// `denyPermissions`, which reports `.denied`. Read via its raw key from
     /// `UserDefaults.standard` by `MockNotificationsService` (which can't import this enum).
+    ///
+    /// It served onboarding's notifications page until that page was removed; the reminders
+    /// schedule is now the only surface that asks for this permission.
     case notificationsNotDetermined = "uitest-notifications-not-determined"
 
     /// Make the DEBUG HealthKit mock's `requestAuthorization()` **throw**, reproducing a sheet

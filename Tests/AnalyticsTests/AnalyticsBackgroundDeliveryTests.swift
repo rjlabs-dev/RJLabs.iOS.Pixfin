@@ -35,18 +35,13 @@ struct AnalyticsBackgroundDeliveryTests {
     /// The exact membership, pinned. The property's `default` is `false`, so
     /// widening the set is a decision someone makes rather than one they fall into
     /// - this is what makes that decision visible in a diff.
-    @Test("exactly seven events are deliverable in the background")
+    @Test("exactly four events are deliverable in the background")
     func allowlistMembershipIsExact() {
         let permitted: Set<AnalyticsEventId> = [
             // Growth off a step delivery, and the completion it can land.
             .progressionCreatureAdvanced,
             .progressionTankCompleted,
             .tankArchivedToGallery,
-            // Background-only by construction. The suppressed one sits behind the
-            // same `isBackground()` gate as the other two, one guard further in.
-            .tankCompletionPushScheduled,
-            .tankCompletionPushFailed,
-            .tankCompletionPushSuppressed,
             // A code redeemed while the app was closed, whose transaction a background
             // relaunch finishes - so it is never delivered again.
             .offerCodeRedeemed,
@@ -109,7 +104,7 @@ struct AnalyticsBackgroundDeliveryTests {
             .track(.init(id: .healthSyncObservationStarted)),
             .track(.init(id: .progressionCreatureAdvanced)),
             .track(.init(id: .tankArchivedToGallery)),
-            .track(.init(id: .tankCompletionPushScheduled)),
+            .track(.init(id: .progressionTankCompleted)),
         ])
         await service.flush()
 
@@ -117,7 +112,7 @@ struct AnalyticsBackgroundDeliveryTests {
         #expect(recorded == [
             .track(.init(id: .progressionCreatureAdvanced)),
             .track(.init(id: .tankArchivedToGallery)),
-            .track(.init(id: .tankCompletionPushScheduled)),
+            .track(.init(id: .progressionTankCompleted)),
         ])
     }
 

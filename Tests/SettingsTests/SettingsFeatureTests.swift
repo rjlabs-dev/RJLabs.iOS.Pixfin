@@ -456,7 +456,7 @@ struct SettingsFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onboarding(.presented(.delegate(.completed(
-            OnboardingFeature.OnboardingResult(healthKitGranted: false, notificationsGranted: true)
+            OnboardingFeature.OnboardingResult(healthKitGranted: false)
         ))))) {
             $0.onboarding = nil
         }
@@ -471,7 +471,6 @@ struct SettingsFeatureTests {
                 properties: [
                     .isReplay: .bool(true),
                     .healthKitGranted: .bool(false),
-                    .notificationsGranted: .bool(true),
                 ]
             )),
             .screen(.settings),
@@ -983,8 +982,7 @@ struct SettingsFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         let result = OnboardingFeature.OnboardingResult(
-            healthKitGranted: true,
-            notificationsGranted: false
+            healthKitGranted: true
         )
         await store.send(.onboarding(.presented(.delegate(.completed(result))))) {
             $0.onboarding = nil
@@ -1614,7 +1612,6 @@ private struct StubNotificationsService: NotificationsService {
     func isAuthorized() async -> Bool { authorized }
     func scheduleReminders(_ reminders: [WaterReminder], title: String, body: String) async throws {}
     func cancelAllReminders() async {}
-    func scheduleMilestone(title: String, body: String, after delay: TimeInterval) async throws {}
 }
 
 /// Every way a sheet presented over Settings can close, as the actions they reach the parent
@@ -1643,7 +1640,7 @@ enum SettingsSheetDismissal: CaseIterable, Sendable {
         case .onboardingCloseButton: return .onboarding(.presented(.delegate(.dismissed)))
         case .onboardingCompleted:
             return .onboarding(.presented(.delegate(.completed(
-                OnboardingFeature.OnboardingResult(healthKitGranted: true, notificationsGranted: true)
+                OnboardingFeature.OnboardingResult(healthKitGranted: true)
             ))))
         case .onboardingSwipeDown:   return .onboarding(.dismiss)
         case .feedbackCloseButton:   return .feedback(.presented(.delegate(.dismissed)))

@@ -42,7 +42,9 @@ class PixfinUITestCase: XCTestCase {
     /// version so the What's New row badges; `emptyGallery` skips the dev gallery seed
     /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch);
     /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized, surfacing the
-    /// denied-permission UI (Stats' "Connect Apple Health" prompt, Settings' "Not connected" rows).
+    /// denied-permission UI (Stats' "Connect Apple Health" prompt, Settings' "Not connected" rows,
+    /// the reminders card's "Open Settings" route); `notificationsNotDetermined` makes the
+    /// Notifications mock report never-asked instead, so that card offers "Allow".
     /// All via the DEBUG launch hooks. The subscription-mock flags are mutually exclusive — pass at
     /// most one.
     ///

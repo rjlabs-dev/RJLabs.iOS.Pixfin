@@ -84,6 +84,46 @@ final class WaterRemindersUITests: PixfinUITestCase {
         assertValue(pill, equals: "0")
     }
 
+    // MARK: - Notification permission
+
+    /// Never asked: the card offers the system prompt, and granting it makes the schedule
+    /// usable. The DEBUG notifications mock grants without showing a dialog.
+    func testUndecidedNotificationsOfferAllowAndGrantingEnablesAdd() {
+        launchActiveTank(notificationsNotDetermined: true)
+        openReminders()
+
+        let allow = app.buttons[AccessibilityID.WaterReminders.allowNotifications]
+        XCTAssertTrue(allow.waitForExistence(timeout: 5), "The card did not offer Allow while never asked")
+        XCTAssertFalse(app.buttons[AccessibilityID.WaterReminders.openSettings].exists,
+                       "Open Settings is for a declined permission, not one that can still be asked")
+
+        allow.tap()
+        waitUntilEnabled(app.buttons[AccessibilityID.WaterReminders.add], "Add button")
+        XCTAssertTrue(allow.waitForNonExistence(timeout: 5), "The card stayed up after the grant")
+    }
+
+    /// Declined: iOS will not show the prompt twice, so the card routes to Settings in place
+    /// of an "Allow" that would silently do nothing - and the button really leaves the app,
+    /// which is the one thing the dead "Allow" it replaces never did.
+    ///
+    /// Waiting for Open Settings first matters: the card starts out as "Allow" until the
+    /// permission check lands, so only after that is the absence of "Allow" meaningful.
+    func testDeclinedNotificationsOfferOpenSettingsWhichLeavesTheApp() {
+        launchActiveTank(denyPermissions: true)
+        openReminders()
+
+        let openSettings = app.buttons[AccessibilityID.WaterReminders.openSettings]
+        XCTAssertTrue(openSettings.waitForExistence(timeout: 5),
+                      "The card did not route to Settings with notifications declined")
+        XCTAssertFalse(app.buttons[AccessibilityID.WaterReminders.allowNotifications].exists,
+                       "A declined permission cannot be prompted again, so Allow must not be offered")
+
+        openSettings.tap()
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 10),
+                      "Open Settings did not bring the Settings app forward")
+    }
+
     // MARK: - Helpers
 
     /// The Reminders pill on the tank's top row. A combined a11y element, so it is matched
@@ -104,8 +144,14 @@ final class WaterRemindersUITests: PixfinUITestCase {
     }
 
     /// Launches straight onto the seeded active tank, whose top row carries the Reminders pill.
-    private func launchActiveTank(file: StaticString = #filePath, line: UInt = #line) {
-        launch(onboardingSeen: true, seedActiveTank: true)
+    /// The notifications mock grants by default; the two flags make it report a declined or a
+    /// never-asked permission instead.
+    private func launchActiveTank(denyPermissions: Bool = false,
+                                  notificationsNotDetermined: Bool = false,
+                                  file: StaticString = #filePath, line: UInt = #line) {
+        launch(onboardingSeen: true, seedActiveTank: true,
+               denyPermissions: denyPermissions,
+               notificationsNotDetermined: notificationsNotDetermined)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
                       "Active tank did not appear", file: file, line: line)
     }

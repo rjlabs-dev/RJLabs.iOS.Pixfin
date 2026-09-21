@@ -6,6 +6,9 @@ import Models
 import SharedUI
 import Sharing
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 @Reducer
 public struct WaterRemindersFeature {
@@ -15,7 +18,12 @@ public struct WaterRemindersFeature {
     @ObservableState
     public struct State: Equatable {
         @Shared public var reminders: [WaterReminder]
-        var isAuthorized: Bool
+        /// Three-valued because the card has two different jobs. `.notDetermined` can
+        /// still be asked, so it offers "Allow". `.denied` cannot: once a user has
+        /// declined, iOS silently no-ops `requestAuthorization()`, so an "Allow" there is
+        /// a button that does nothing forever, and the card routes to iOS Settings
+        /// instead - the only place the permission can be turned back on.
+        var authorization: NotificationAuthorization
         var isCheckingAuth: Bool
         var isRequestingAuth: Bool
         var errorAlert: ErrorAlert.State
@@ -29,17 +37,18 @@ public struct WaterRemindersFeature {
                 wrappedValue: [],
                 .fileStorage(URL.waterReminders)
             ),
-            isAuthorized: Bool = false,
+            authorization: NotificationAuthorization = .notDetermined,
             isCheckingAuth: Bool = false,
             isRequestingAuth: Bool = false
         ) {
             self._reminders = reminders
-            self.isAuthorized = isAuthorized
+            self.authorization = authorization
             self.isCheckingAuth = isCheckingAuth
             self.isRequestingAuth = isRequestingAuth
             self.errorAlert = ErrorAlert.State()
         }
 
+        var isAuthorized: Bool { authorization == .authorized }
         var enabledCount: Int { reminders.lazy.filter(\.isEnabled).count }
         var showsSoftCapWarning: Bool { reminders.count >= 30 }
     }
@@ -48,9 +57,19 @@ public struct WaterRemindersFeature {
         case binding(BindingAction<State>)
         case errorAlert(ErrorAlert.Action)
         case onLoad
-        case authStatusLoaded(Bool)
+        case authStatusLoaded(NotificationAuthorization)
+        /// Re-read the permission after the app returns to the foreground. The sheet
+        /// loads once, and its denied card sends the user to iOS Settings and straight
+        /// back to it, so without this a permission switched on there would not show
+        /// until the sheet was closed and opened again. Sent by the tank, which carries
+        /// the foreground signal and owns the presentation.
+        case refreshAuthStatus
+        case authStatusRefreshed(NotificationAuthorization)
         case requestAuthTapped
         case authResponse(Result<Bool, Error>)
+        /// The denied card's CTA. Opens Pixfin's notification settings, where a
+        /// declined permission is turned back on.
+        case openSettingsTapped
         case addReminderTapped
         case timeChanged(id: UUID, hour: Int, minute: Int)
         case toggleTapped(id: UUID)
@@ -67,6 +86,7 @@ public struct WaterRemindersFeature {
     }
 
     @Dependency(\.notificationsService) var notificationsService
+    @Dependency(\.openURL) var openURL
     @Dependency(\.uuid) var uuid
     @Dependency(\.date.now) var now
 
@@ -121,6 +141,20 @@ public struct WaterRemindersFeature {
         ))
     }
 
+    /// The denied card's impression, built in one place for the three routes that draw
+    /// it. The schedule rides along, as it does on the tap, because the card meets two
+    /// different people: one who declined before ever setting a reminder, and one who
+    /// had a schedule running and switched notifications off in Settings - whose
+    /// reminders have been silently failing since. A count above zero can only be the
+    /// second, because Add stays disabled until notifications are allowed, so a
+    /// schedule exists only if they once were.
+    static func openSettingsViewedCommand(state: State) -> AnalyticsCommand {
+        .track(.init(
+            id: .waterRemindersOpenSettingsViewed,
+            properties: scheduleProperties(state: state)
+        ))
+    }
+
     public var body: some ReducerOf<Self> {
         BindingReducer()
         Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
@@ -134,13 +168,37 @@ public struct WaterRemindersFeature {
             case .onLoad:
                 state.isCheckingAuth = true
                 return .run { [notificationsService] send in
-                    let granted = await notificationsService.isAuthorized()
-                    await send(.authStatusLoaded(granted))
+                    await send(.authStatusLoaded(notificationsService.authorizationStatus()))
                 }
 
-            case .authStatusLoaded(let granted):
+            case .authStatusLoaded(let status):
                 state.isCheckingAuth = false
-                state.isAuthorized = granted
+                state.authorization = status
+                return .none
+
+            case .refreshAuthStatus:
+                // Both guards stop a read racing an answer that is already on its way. The
+                // load's own probe is newer than anything this could add. And the system
+                // prompt takes the app inactive and back, so answering it is itself a
+                // return to the foreground: its result arrives as `authResponse`, and a
+                // read landing first would report the prompt's answer as a change made in
+                // Settings.
+                guard !state.isCheckingAuth, !state.isRequestingAuth else { return .none }
+                return .run { [notificationsService] send in
+                    await send(.authStatusRefreshed(notificationsService.authorizationStatus()))
+                }
+
+            case .authStatusRefreshed(let status):
+                // An unchanged answer is the usual one - the user looked at Settings and
+                // left it alone - and costs nothing.
+                guard status != state.authorization else { return .none }
+                state.authorization = status
+                // Turned on in Settings: queue the schedule, exactly as a grant from the
+                // prompt does, so the reminders the user already has start firing now
+                // rather than on the next launch.
+                if status == .authorized {
+                    return scheduleEffect(reminders: state.reminders)
+                }
                 return .none
 
             case .requestAuthTapped:
@@ -154,7 +212,10 @@ public struct WaterRemindersFeature {
 
             case .authResponse(.success(let granted)):
                 state.isRequestingAuth = false
-                state.isAuthorized = granted
+                // A decline is final as far as the prompt is concerned: iOS will not show it
+                // again, so the card swaps to its Settings route straight away rather than
+                // leaving an "Allow" that would now do nothing.
+                state.authorization = granted ? .authorized : .denied
                 if granted {
                     return scheduleEffect(reminders: state.reminders)
                 }
@@ -166,6 +227,14 @@ public struct WaterRemindersFeature {
                     title: WaterRemindersFeature.errorTitle,
                     message: WaterRemindersFeature.authFailedMessage
                 )))
+
+            case .openSettingsTapped:
+                // Nothing to settle here: whatever the user does in Settings comes back
+                // through `refreshAuthStatus` when they return to the app.
+                return .run { [openURL] _ in
+                    guard let url = WaterRemindersFeature.notificationSettingsURL else { return }
+                    await openURL(url)
+                }
 
             case .addReminderTapped:
                 guard state.isAuthorized else { return .none }
@@ -242,18 +311,58 @@ public struct WaterRemindersFeature {
                     )),
                 ]
 
+            // The denied card's impression, from each of the three ways it comes to be drawn:
+            // found on load, produced by declining the prompt, or found on a return from
+            // Settings (`authStatusRefreshed` below). `water_reminders_viewed` cannot count
+            // it - that fires before the probe answers - so without this the tap below has
+            // no denominator. Counted when the card newly APPEARS, never while it stays up:
+            // a trip to Settings that changed nothing returns to the same card.
+            case let .authStatusLoaded(status):
+                guard status == .denied, state.authorization != .denied else { return [] }
+                return [Self.openSettingsViewedCommand(state: state)]
+
+            // Mirrors the reducer's guard exactly: an unchanged answer changes nothing and
+            // reports nothing. `granted` is the state the return found, so a user who turned
+            // notifications on in Settings reads `true` here and nowhere else - the prompt's
+            // own answer is `water_reminders_auth_resolved`, and the reducer refuses a read
+            // that could race it.
+            case let .authStatusRefreshed(status):
+                guard status != state.authorization else { return [] }
+                var properties = Self.scheduleProperties(state: state)
+                properties[.granted] = .bool(status == .authorized)
+                var commands: [AnalyticsCommand] = [.track(.init(
+                    id: .waterRemindersAuthChanged,
+                    properties: properties
+                ))]
+                if status == .denied {
+                    commands.append(Self.openSettingsViewedCommand(state: state))
+                }
+                return commands
+
             case .requestAuthTapped:
                 guard !state.isRequestingAuth else { return [] }
                 return [.track(.init(id: .waterRemindersAuthRequested))]
 
+            // A decline puts the denied card up in the same step, so its impression follows
+            // the answer that produced it.
             case let .authResponse(.success(granted)):
-                return [.track(.init(
+                var commands: [AnalyticsCommand] = [.track(.init(
                     id: .waterRemindersAuthResolved,
                     properties: [.granted: .bool(granted)]
                 ))]
+                if !granted, state.authorization != .denied {
+                    commands.append(Self.openSettingsViewedCommand(state: state))
+                }
+                return commands
 
             case .authResponse(.failure):
                 return [.track(.init(id: .waterRemindersAuthFailed))]
+
+            case .openSettingsTapped:
+                return [.track(.init(
+                    id: .waterRemindersOpenSettingsTapped,
+                    properties: Self.scheduleProperties(state: state)
+                ))]
 
             // The schedule the add LANDS ON - so a first-ever add reports 1, not the 0 it
             // reported while these counts were read pre-base. A new reminder is created
@@ -388,6 +497,27 @@ extension WaterRemindersFeature {
     }
     public static var notificationBody: String {
         String(localized: "WaterReminders.Notification.Body", bundle: .module)
+    }
+}
+
+// MARK: - Settings route
+
+extension WaterRemindersFeature {
+
+    /// Pixfin's own notification settings, one level deeper than the app's page in
+    /// iOS Settings that the Settings tab's notifications row opens. That row serves
+    /// every state; this one is only ever offered on a denial, and a denial means the
+    /// app has asked before, so the notifications page exists and the user lands on
+    /// the switch itself rather than on a list with the switch one row down.
+    ///
+    /// `os(iOS)` rather than `canImport(UIKit)`: watchOS imports UIKit and has no
+    /// `UIApplication`.
+    static var notificationSettingsURL: URL? {
+        #if os(iOS)
+        URL(string: UIApplication.openNotificationSettingsURLString)
+        #else
+        nil
+        #endif
     }
 }
 
@@ -553,9 +683,17 @@ struct WaterRemindersContent: View {
         .scrollContentBackground(.hidden)
     }
 
+    /// A denial can no longer be prompted - iOS silently no-ops the request - so the card
+    /// explains that and routes to Settings instead of offering an "Allow" that would do
+    /// nothing. Same card and same title either way: the user wants the same thing, only
+    /// the way to get it differs.
+    private var isDenied: Bool { store.authorization == .denied }
+
     private var authPrompt: some View {
         VStack(spacing: 16) {
-            Image(systemName: "bell.badge.fill")
+            // The slashed bell says "off" before a word is read, and tells somebody who has
+            // met the "Allow" card before that this one asks something different of them.
+            Image(systemName: isDenied ? "bell.slash.fill" : "bell.badge.fill")
                 .font(.system(size: 48, weight: .regular))
                 .foregroundStyle(.orange)
                 .symbolRenderingMode(.hierarchical)
@@ -567,32 +705,52 @@ struct WaterRemindersContent: View {
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
 
-                Text("WaterReminders.AuthRequired.Subtitle", bundle: .module)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                Text(
+                    isDenied ? "WaterReminders.AuthDenied.Subtitle" : "WaterReminders.AuthRequired.Subtitle",
+                    bundle: .module
+                )
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
             }
 
-            Button {
-                store.send(.requestAuthTapped)
-            } label: {
-                // Keep the label present (hidden, not removed) while requesting, with the spinner
-                // overlaid — a conditional ProgressView/Text label goes nameless for VoiceOver
-                // mid-request.
-                Text("WaterReminders.AuthRequired.CTA", bundle: .module)
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .opacity(store.isRequestingAuth ? 0 : 1)
-                    .overlay {
-                        if store.isRequestingAuth {
-                            ProgressView()
+            if isDenied {
+                Button {
+                    store.send(.openSettingsTapped)
+                } label: {
+                    Text("WaterReminders.AuthDenied.CTA", bundle: .module)
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                }
+                // As prominent as the "Allow" it replaces. The screen's reminders cannot
+                // work without it and there is no second choice beside it to weigh it
+                // against, which is what kept onboarding's recovery button quiet.
+                .glassProminentButtonStyle()
+                .controlSize(.large)
+                .accessibilityIdentifier(AccessibilityID.WaterReminders.openSettings)
+            } else {
+                Button {
+                    store.send(.requestAuthTapped)
+                } label: {
+                    // Keep the label present (hidden, not removed) while requesting, with the spinner
+                    // overlaid - a conditional ProgressView/Text label goes nameless for VoiceOver
+                    // mid-request.
+                    Text("WaterReminders.AuthRequired.CTA", bundle: .module)
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .opacity(store.isRequestingAuth ? 0 : 1)
+                        .overlay {
+                            if store.isRequestingAuth {
+                                ProgressView()
+                            }
                         }
-                    }
+                }
+                // Prominent Liquid Glass CTA (iOS 26).
+                .glassProminentButtonStyle()
+                .controlSize(.large)
+                .disabled(store.isRequestingAuth)
+                .accessibilityIdentifier(AccessibilityID.WaterReminders.allowNotifications)
             }
-            // Prominent Liquid Glass CTA (iOS 26).
-            .glassProminentButtonStyle()
-            .controlSize(.large)
-            .disabled(store.isRequestingAuth)
         }
         .padding(20)
         .frame(maxWidth: .infinity)

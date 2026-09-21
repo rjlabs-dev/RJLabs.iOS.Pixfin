@@ -464,7 +464,7 @@ struct AppFeatureTests {
 
     @Test(
         "a notification tap surfaces the tank tab and tracks push_opened with its kind",
-        arguments: [PushNotificationKind.milestone, .waterReminder, .other]
+        arguments: [PushNotificationKind.waterReminder, .other]
     )
     func notificationOpenedSelectsTankAndTracks(_ kind: PushNotificationKind) async throws {
         let recorder = RecordingAnalyticsProvider()
@@ -478,11 +478,11 @@ struct AppFeatureTests {
         }
         await store.finish()
 
-        // The kind is on the event rather than pooled: a milestone celebration
-        // and a water-reminder nudge are different asks, so "do pushes bring people
-        // back" has a different answer for each. The creature context is the
-        // same payload the widget tap and the tank view carry, so all three
-        // re-entry paths are comparable.
+        // The kind stays on the event even though water reminders are the only
+        // thing Pixfin schedules now: `.other` has to stay distinguishable, and a
+        // second kind added later must not retro-pool with the reminders. The
+        // creature context is the same payload the widget tap and the tank view
+        // carry, so all three re-entry paths are comparable.
         var expected = Self.expectedCreatureContext
         expected[.pushKind] = .string(kind.rawValue)
         // As with the widget tap: the switch away from Settings reveals the tank, and both
@@ -500,11 +500,6 @@ struct AppFeatureTests {
 
     @Test("a tapped notification is classified by the prefix its scheduler stamped on it")
     func pushKindDerivesFromIdentifierPrefix() {
-        #expect(
-            PushNotificationKind(
-                identifier: NotificationsServiceImpl.milestoneIdentifierPrefix + UUID().uuidString
-            ) == .milestone
-        )
         #expect(
             PushNotificationKind(
                 identifier: NotificationsServiceImpl.reminderIdentifierPrefix + UUID().uuidString
@@ -1595,5 +1590,4 @@ private struct StubNotificationsService: NotificationsService {
     func isAuthorized() async -> Bool { authorized }
     func scheduleReminders(_ reminders: [WaterReminder], title: String, body: String) async throws {}
     func cancelAllReminders() async {}
-    func scheduleMilestone(title: String, body: String, after delay: TimeInterval) async throws {}
 }

@@ -8,8 +8,8 @@ import XCTest
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
 /// appStorage to a wiped, UITest-only `UserDefaults` suite, so `hasSeenOnboarding` starts `false`
 /// and onboarding shows; `launch(onboardingSeen: true)` flips it via the app-side
-/// `completeOnboarding` hook. The HealthKit/Notifications services are mocked in DEBUG, so the
-/// grant path advances without OS dialogs.
+/// `completeOnboarding` hook. The HealthKit service is mocked in DEBUG, so the grant path
+/// completes without an OS dialog.
 final class OnboardingUITests: PixfinUITestCase {
 
     // MARK: - Tests
@@ -26,15 +26,13 @@ final class OnboardingUITests: PixfinUITestCase {
                        "First-launch onboarding must not show a close button")
     }
 
-    /// First-launch onboarding where notifications are skipped. HealthKit no longer offers an
-    /// in-app skip on its pre-request screen (App Store Guideline 5.1.1(iv) — the user must always
-    /// reach the system sheet), so Health proceeds via "Continue" (mocked grant in DEBUG); only
-    /// notifications is declined via "Not now". `notificationsNotDetermined` keeps notifications in
-    /// the never-asked state so the "Allow" + "Not now" CTAs show (the mock otherwise reports
-    /// authorized → the "already on" confirmation).
+    /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
+    /// pre-request screen (App Store Guideline 5.1.1(iv) — the user must always reach the
+    /// system sheet), so Health proceeds via "Continue" (mocked grant in DEBUG), and since
+    /// it is the last page that tap is what completes the tour.
     func testOnboardingSkipPath() {
-        launch(onboardingSeen: false, premium: false, notificationsNotDetermined: true)
-        completeBySkipping()
+        launch(onboardingSeen: false, premium: false)
+        completeByProceeding()
         assertOnboardingDismissed()
         assertHardGatePresented()
         // The gate is what the tour hands over to, and nothing but a purchase takes
@@ -43,18 +41,14 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The app must not be reachable behind the gate")
     }
 
-    /// First-launch onboarding completed by granting both permissions (mocked in DEBUG).
-    /// `notificationsNotDetermined` forces the never-asked state so the "Allow" CTA renders and
-    /// the prompt path runs (the mock's `requestAuthorization` returns true).
+    /// First-launch onboarding completed by granting Health (mocked in DEBUG). The sheet
+    /// resolving on the last page is what ends the tour.
     func testOnboardingGrantPath() {
-        launch(onboardingSeen: false, premium: false, notificationsNotDetermined: true)
+        launch(onboardingSeen: false, premium: false)
         walkPitchScreens()
 
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
         healthKitConnect.tap()
-
-        XCTAssertTrue(notificationsAllow.waitForExistence(timeout: 5), "Notifications screen not shown after granting HealthKit")
-        notificationsAllow.tap()
 
         assertOnboardingDismissed()
         assertHardGatePresented()
@@ -62,8 +56,8 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// The one way past the gate. Buying opens the app, and with it every biome.
     func testPurchaseAtTheGateOpensTheApp() {
-        launch(onboardingSeen: false, freeTierSubscription: true, notificationsNotDetermined: true)
-        completeBySkipping()
+        launch(onboardingSeen: false, freeTierSubscription: true)
+        completeByProceeding()
         assertHardGatePresented()
 
         tapButton(AccessibilityID.Paywall.guidedValueNext)
@@ -80,8 +74,8 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     func testPremiumOnboardingSkipsTheGate() {
-        launch(onboardingSeen: false, premium: true, notificationsNotDetermined: true)
-        completeBySkipping()
+        launch(onboardingSeen: false, premium: true)
+        completeByProceeding()
         assertOnboardingDismissed()
         XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.entry].waitForExistence(timeout: 5))
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
@@ -101,10 +95,10 @@ final class OnboardingUITests: PixfinUITestCase {
     /// The Settings replay never re-runs the fresh-install handover, whatever tier
     /// it is run on.
     func testCompletingSettingsReplayDoesNotPresentPaywall() {
-        launch(onboardingSeen: true, notificationsNotDetermined: true)
+        launch(onboardingSeen: true)
         openTab(AccessibilityID.Tab.settings, label: "Settings")
         tapButton(AccessibilityID.Settings.replayOnboardingRow)
-        completeBySkipping()
+        completeByProceeding()
 
         XCTAssertTrue(element(AccessibilityID.Onboarding.root).waitForNonExistence(timeout: 5))
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
@@ -129,8 +123,7 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The Connect CTA must not show when access was denied (it would silently no-op)")
     }
 
-    /// A Health request that **throws** must not strand the user: the flow moves on to
-    /// notifications and onboarding stays completable.
+    /// A Health request that **throws** must not strand the user: the tour still completes.
     ///
     /// This is the regression for the trap App Review found. It belongs at this layer rather
     /// than in `TestStore` because the defect was navigational, not logical - the reducer test
@@ -144,7 +137,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// (the sheet won't reappear, so the screen offers Open Health + Not now). Here the request
     /// itself fails, so there is no sheet and no decision - only the forward path matters.
     func testHealthRequestFailureDoesNotTrapTheUser() {
-        launch(onboardingSeen: false, notificationsNotDetermined: true, healthRequestFails: true)
+        launch(onboardingSeen: false, healthRequestFails: true)
         walkPitchScreens()
 
         // The pre-request screen looks exactly as it always does - the failure is only
@@ -154,68 +147,36 @@ final class OnboardingUITests: PixfinUITestCase {
 
         // The alert explains the failure while the user is still on the screen they tapped.
         // Asserting the Health CTA is *still* there is the half that matters: an earlier cut
-        // advanced immediately, so this alert rendered over the notifications screen and the
-        // backdrop and page dots changed behind the modal.
+        // moved on immediately, so this alert rendered over the screen that used to follow
+        // and the backdrop and page dots changed behind the modal.
         let alertOK = app.alerts.buttons.firstMatch
         XCTAssertTrue(alertOK.waitForExistence(timeout: 5), "A failed Health request should explain itself in an alert")
         XCTAssertTrue(healthKitConnect.exists, "The alert must be read against the Health screen, not a screen the flow already moved to")
 
         // Dismissing is what moves them on - and it has to, because this step has no skip.
+        // Health is the last page, so moving on IS completing: not being trapped is only
+        // worth anything if the user actually reaches the app.
         alertOK.tap()
-        XCTAssertTrue(notificationsAllow.waitForExistence(timeout: 5),
-                      "Acknowledging the failure must advance to notifications - leaving the user on the Health step is a dead end, since it has no skip")
-        XCTAssertFalse(healthKitConnect.exists, "The Health step must not still be on screen after the alert was dismissed")
-
-        // And the run completes: not being trapped is only worth anything if the user
-        // actually reaches the app.
-        notificationsAllow.tap()
         assertOnboardingDismissed()
     }
 
-    /// When notifications were previously denied, iOS won't re-show the prompt — so the
-    /// notifications screen replaces "Allow" with "Open Settings" (the only place to re-enable).
-    /// `denyPermissions` makes the mock report `.denied`. Health is also denied under this flag, so
-    /// reach notifications via "Not now". (Neither Open-button is tapped: they leave the app.)
-    func testNotificationsDeniedShowsOpenSettings() {
-        launch(onboardingSeen: false, denyPermissions: true)
-        walkPitchScreens()
-
-        // Health is blocked under denyPermissions (shows "Open Health"); skip to notifications.
-        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.healthKitSkip].waitForExistence(timeout: 5),
-                      "HealthKit screen not shown")
-        app.buttons[AccessibilityID.Onboarding.healthKitSkip].tap()
-
-        let openSettings = app.buttons[AccessibilityID.Onboarding.notificationsOpenSettings]
-        XCTAssertTrue(openSettings.waitForExistence(timeout: 5),
-                      "Denied notifications should show the 'Open Settings' CTA")
-        XCTAssertFalse(notificationsAllow.exists,
-                       "The Allow CTA must not show when notifications were denied (it would silently no-op)")
-    }
-
-    /// Replaying the tour when permissions are already granted: each permission screen
-    /// confirms access and offers a forward button instead of the request CTA. `seedNearCompleteTank`
-    /// seeds the HealthKit step mock (one step short of a 40,000-step tank, so the Health probe finds
-    /// steps and reads connected) and the DEBUG notifications mock reports authorized by default, so
-    /// both screens land in the "already granted" state.
+    /// Replaying the tour when Health is already granted: the permission screen confirms
+    /// access and offers a forward button instead of the request CTA. `seedNearCompleteTank`
+    /// seeds the HealthKit step mock (one step short of a 40,000-step tank, so the Health
+    /// probe finds steps and reads connected), landing the screen in the "already granted"
+    /// state.
     func testPermissionsAlreadyGrantedShowContinue() {
         launch(onboardingSeen: false, seedNearCompleteTank: true)
         walkPitchScreens()
 
-        // HealthKit already connected → Continue, not Connect / Not now.
+        // HealthKit already connected → Done, not Connect / Not now. It is the last page,
+        // so that button ends the tour.
         let healthKitContinue = app.buttons[AccessibilityID.Onboarding.healthKitContinue]
         XCTAssertTrue(healthKitContinue.waitForExistence(timeout: 5),
-                      "HealthKit screen should confirm the connection with a Continue button")
+                      "HealthKit screen should confirm the connection with a forward button")
         XCTAssertFalse(healthKitConnect.exists,
                        "The Connect CTA must not show when Health is already connected")
         healthKitContinue.tap()
-
-        // Notifications already on → Done, not Allow / Not now.
-        let notificationsContinue = app.buttons[AccessibilityID.Onboarding.notificationsContinue]
-        XCTAssertTrue(notificationsContinue.waitForExistence(timeout: 5),
-                      "Notifications screen should confirm the enabled state with a Done button")
-        XCTAssertFalse(notificationsAllow.exists,
-                       "The Allow CTA must not show when notifications are already enabled")
-        notificationsContinue.tap()
 
         assertOnboardingDismissed()
     }
@@ -224,7 +185,6 @@ final class OnboardingUITests: PixfinUITestCase {
 
     private var conceptNext: XCUIElement { app.buttons[AccessibilityID.Onboarding.conceptNext] }
     private var healthKitConnect: XCUIElement { app.buttons[AccessibilityID.Onboarding.healthKitConnect] }
-    private var notificationsAllow: XCUIElement { app.buttons[AccessibilityID.Onboarding.notificationsAllow] }
 
     // MARK: - Flow helpers
 
@@ -236,15 +196,13 @@ final class OnboardingUITests: PixfinUITestCase {
         tapButton(AccessibilityID.Onboarding.depthNext)
     }
 
-    /// From the first onboarding screen, proceeds through HealthKit via "Continue" (its
-    /// pre-request screen has no in-app skip — the system sheet always shows, mocked as a grant in
-    /// DEBUG) and then declines notifications via "Not now".
-    private func completeBySkipping() {
+    /// From the first onboarding screen, proceeds through HealthKit via "Continue" — its
+    /// pre-request screen has no in-app skip (the system sheet always shows, mocked as a
+    /// grant in DEBUG), and it is the last page, so that tap ends the tour.
+    private func completeByProceeding() {
         walkPitchScreens()
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
         healthKitConnect.tap()
-        XCTAssertTrue(notificationsAllow.waitForExistence(timeout: 5), "Notifications screen not shown")
-        app.buttons[AccessibilityID.Onboarding.notificationsSkip].tap()
     }
 
     // MARK: - Assertions

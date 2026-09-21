@@ -74,22 +74,21 @@ public final class NotificationPresenter: NSObject, UNUserNotificationCenterDele
 /// Which of Pixfin's notifications a tap came from, derived from the request
 /// identifier the scheduler stamped it with.
 ///
-/// The two kinds answer different questions and must not be pooled: the
-/// milestone push is a one-shot celebration the app fires only when it is
-/// backgrounded, while reminders are a recurring nudge the user configured.
-/// "Do pushes bring people back?" has a different answer for each.
+/// Water reminders are the only thing Pixfin schedules. The `milestone` case
+/// went with the tank-completion push: that push could only ever fire from a
+/// backgrounded process, and the case it existed for - a tank finishing while
+/// the app is dead - is the one iOS is least willing to relaunch for, so it was
+/// removed rather than left promising something it could not deliver. Historical
+/// `push_kind: milestone` rows keep their meaning; nothing emits that value now.
 public enum PushNotificationKind: String, Sendable, Hashable, CaseIterable {
-    case milestone
     case waterReminder = "water_reminder"
-    /// Something scheduled outside the two known prefixes. Should not occur
-    /// today; exists so an unrecognised identifier is visible as one bucket
-    /// rather than silently counted as a milestone.
+    /// Something scheduled outside the known prefix. Should not occur today;
+    /// exists so an unrecognised identifier is visible as its own bucket rather
+    /// than silently counted as a reminder.
     case other
 
     public init(identifier: String) {
-        if identifier.hasPrefix(NotificationsServiceImpl.milestoneIdentifierPrefix) {
-            self = .milestone
-        } else if identifier.hasPrefix(NotificationsServiceImpl.reminderIdentifierPrefix) {
+        if identifier.hasPrefix(NotificationsServiceImpl.reminderIdentifierPrefix) {
             self = .waterReminder
         } else {
             self = .other

@@ -53,15 +53,6 @@ public enum AccessibilityID {
         public static let healthKitContinue = "onboarding.health-kit.continue"
         public static let healthKitOpenHealth = "onboarding.health-kit.open-health"
 
-        /// Notifications permission screen. `notificationsContinue` is the forward
-        /// button shown instead of Allow when notifications are already enabled;
-        /// `notificationsOpenSettings` replaces Allow when notifications were denied
-        /// (the system won't re-prompt, so it routes to iOS Settings).
-        public static let notificationsAllow = "onboarding.notifications.allow"
-        public static let notificationsSkip = "onboarding.notifications.skip"
-        public static let notificationsContinue = "onboarding.notifications.continue"
-        public static let notificationsOpenSettings = "onboarding.notifications.open-settings"
-
         /// Close button — present only when the tour is replayed from Settings; first-launch
         /// onboarding gates app entry and shows no close.
         public static let close = "onboarding.close"
@@ -245,6 +236,12 @@ public enum AccessibilityID {
         public static let deleteReminder = "water-reminders.delete"
         /// Toolbar close button.
         public static let close = "water-reminders.close"
+        /// The auth card's "Allow notifications" CTA, shown while the permission has never
+        /// been asked.
+        public static let allowNotifications = "water-reminders.allow-notifications"
+        /// The auth card's "Open Settings" CTA, which replaces "Allow" once the permission
+        /// has been declined and iOS will no longer prompt.
+        public static let openSettings = "water-reminders.open-settings"
     }
 
     /// `StatsFeature` — root anchor + toolbar buttons, so a Tank test can drive the sheet.

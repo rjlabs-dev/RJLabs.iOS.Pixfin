@@ -623,7 +623,6 @@ struct TankFeatureTests {
                 purchasedMorphs: ["shubunkin": 42]
             ),
             lifetimeTanksStarted: 2,
-            notificationsService: PassthroughNotificationsService(),
             continuousClock: clock
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -1467,7 +1466,6 @@ struct TankFeatureTests {
             // here: `fixedNow` is main-actor-isolated by the suite's `@MainActor`, so a
             // `DateGenerator` closure cannot reference it. The rollover test above needs
             // the closure form and reads a local `LockIsolated` box instead.)
-            notificationsService: PassthroughNotificationsService(),
             continuousClock: clock
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -1734,9 +1732,28 @@ struct TankFeatureTests {
         await store.finish()
     }
 
+    /// The reminders sheet's denied card sends the user to iOS Settings, and they come
+    /// back to a sheet that loaded once. Same edge as the stats sheet's, for the same
+    /// reason: the tank carries the foreground signal and owns the presentation.
+    @Test("returning to the foreground with the reminders sheet up asks it to re-read notification permission")
+    func foregroundReturnRefreshesPresentedReminders() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            configureState: {
+                $0.waterReminders = WaterRemindersFeature.State(reminders: Shared(value: []))
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.foregroundChanged(true))
+        await store.receive(\.waterReminders.presented.refreshAuthStatus)
+        await store.finish()
+    }
+
     /// Guarded on presence, because a presented action sent to a nil child is a
-    /// runtime warning - which the test store reports as a failure.
-    @Test("returning to the foreground with no stats sheet sends it nothing")
+    /// runtime warning - which the test store reports as a failure. Covers both sheets
+    /// the return refreshes: neither is up here, so neither may be sent anything.
+    @Test("returning to the foreground with no stats or reminders sheet sends them nothing")
     func foregroundReturnWithoutStatsIsQuiet() async {
         let store = Self.makeStore(currentTank: Self.activeTank())
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -2153,7 +2170,6 @@ struct TankFeatureTests {
             currentTank: Self.activeTank(),
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             now: Self.fixedNow,
-            notificationsService: PassthroughNotificationsService(),
             continuousClock: clock,
             recorder: recorder
         )
@@ -2263,7 +2279,6 @@ struct TankFeatureTests {
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             // Archival's daily-effort effect reads per-day steps; the in-memory
             // mock returns [] rather than Issue.record-ing.
-            notificationsService: PassthroughNotificationsService(),
             hapticsService: spy,
             continuousClock: clock
         )
@@ -2326,7 +2341,6 @@ struct TankFeatureTests {
             currentTank: active,
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             soundEnabled: true,
-            notificationsService: PassthroughNotificationsService(),
             hapticsService: SpyHapticsService(),
             ambientAudioService: audio,
             continuousClock: clock
@@ -2392,7 +2406,6 @@ struct TankFeatureTests {
             lifetimeSteps: 40_000,
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             soundEnabled: true,
-            notificationsService: PassthroughNotificationsService(),
             hapticsService: SpyHapticsService(),
             ambientAudioService: audio,
             continuousClock: clock
@@ -2449,7 +2462,6 @@ struct TankFeatureTests {
             currentTank: active,
             lifetimeTanksStarted: 2,
             soundEnabled: true,
-            notificationsService: PassthroughNotificationsService(),
             hapticsService: SpyHapticsService(),
             ambientAudioService: audio,
             continuousClock: clock
@@ -2492,138 +2504,20 @@ struct TankFeatureTests {
         await store.finish()
     }
 
-    // MARK: - Completion push gating
+    // MARK: - Completion archival
 
-    @Test("a live completion while backgrounded and authorized schedules the milestone push")
-    func tankCompletedBackgroundedSchedulesPush() async {
+    /// The tank-completion push is gone (it could only fire from a backgrounded
+    /// process, and the case it existed for - a tank finishing while the app is
+    /// dead - is the one iOS is least willing to relaunch for), so the three tests
+    /// that lived here asserting when it fired went with it. What is still worth
+    /// pinning is the launch-reconcile path: a distinct action that has to archive
+    /// the same way the live completion does.
+    @Test("a launch-reconciled completion archives the tank")
+    func tankCompletedOnLaunchArchives() async {
         let clock = TestClock()
-        let notifications = RecordingNotificationsService(authorization: .authorized)
-        let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
-            notificationsService: notifications,
-            applicationStateService: StubApplicationStateService(background: true),
-            hapticsService: SpyHapticsService(),
-            continuousClock: clock,
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.progression(.delegate(.tankCompleted)))
-
-        // Settle the bloom stage-transition timer + periodic celebration beat so
-        // store.finish() ends with nothing in flight (same dance as the haptic test).
-        await clock.advance(by: StageTransition.duration)
-        await store.send(.reduceMotionChanged(true))
-        await clock.advance(by: .seconds(CreatureSimulationFeature.celebrationBeatInterval))
-        await store.finish()
-
-        // Backgrounded and authorized → both gates let the push through.
-        #expect(await notifications.scheduleMilestoneCount == 1)
-        #expect(store.state.currentTank?.completedAt != nil)
-
-        let recorded = await recorder.commands
-        #expect(recorded.contains(.track(.init(id: .tankCompletionPushScheduled))))
-        // Explicit `where:` rather than a trailing closure: `#expect` expands its
-        // argument as an expression, and a trailing closure inside it is the one
-        // shape that reads ambiguously.
-        #expect(!recorded.contains(where: { command in
-            if case let .track(event) = command { return event.id == .tankCompletionPushSuppressed }
-            return false
-        }))
-    }
-
-    /// The gate this suite exists for. `UNUserNotificationCenter.add` succeeds for
-    /// an unauthorized app and then displays nothing, so without the authorization
-    /// check a declined device still recorded `tank_completion_push_scheduled` -
-    /// the event counted requests added rather than banners shown.
-    @Test(
-        "a backgrounded completion with notifications off suppresses the push and records why",
-        arguments: [
-            (NotificationAuthorization.denied, "denied"),
-            (.notDetermined, "not_determined"),
-        ]
-    )
-    func tankCompletedBackgroundedUnauthorizedSuppressesPush(
-        authorization: NotificationAuthorization,
-        expectedValue: String
-    ) async {
-        let clock = TestClock()
-        let notifications = RecordingNotificationsService(authorization: authorization)
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            lifetimeTanksStarted: 2,
-            notificationsService: notifications,
-            applicationStateService: StubApplicationStateService(background: true),
-            hapticsService: SpyHapticsService(),
-            continuousClock: clock,
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.progression(.delegate(.tankCompleted)))
-
-        await clock.advance(by: StageTransition.duration)
-        await store.send(.reduceMotionChanged(true))
-        await clock.advance(by: .seconds(CreatureSimulationFeature.celebrationBeatInterval))
-        await store.finish()
-
-        // Nothing was scheduled, and the tank archived anyway - the gate withholds
-        // the banner, never the completion.
-        #expect(await notifications.scheduleMilestoneCount == 0)
-        #expect(store.state.galleryRecords.count == 1)
-        #expect(store.state.currentTank?.completedAt != nil)
-
-        let recorded = await recorder.commands
-        // The suppression is recorded rather than silent: without it a declined
-        // device emits exactly what a foreground completion emits, which is nothing.
-        #expect(recorded.contains(.track(.init(
-            id: .tankCompletionPushSuppressed,
-            properties: [.notificationAuthorization: .string(expectedValue)]
-        ))))
-        #expect(!recorded.contains(.track(.init(id: .tankCompletionPushScheduled))))
-        // A withheld push is not a failed one - that count stays a health signal.
-        #expect(!recorded.contains(.track(.init(id: .tankCompletionPushFailed))))
-    }
-
-    @Test("a live completion while foregrounded suppresses the push (still archives)")
-    func tankCompletedForegroundedSuppressesPush() async {
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            lifetimeTanksStarted: 2,
-            // Unimplemented: if the foreground gate let a push through,
-            // `scheduleMilestone` would fire and fail the test.
-            notificationsService: UnimplementedNotificationsService(),
-            applicationStateService: StubApplicationStateService(background: false),
-            hapticsService: SpyHapticsService(),
-            continuousClock: clock
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.progression(.delegate(.tankCompleted)))
-
-        await clock.advance(by: StageTransition.duration)
-        await store.send(.reduceMotionChanged(true))
-        await clock.advance(by: .seconds(CreatureSimulationFeature.celebrationBeatInterval))
-        await store.finish()
-
-        // Archived even though no push fired — the gate only suppresses the banner.
-        #expect(store.state.galleryRecords.count == 1)
-        #expect(store.state.currentTank?.completedAt != nil)
-    }
-
-    @Test("a launch-reconciled completion archives without reading app-state or scheduling a push")
-    func tankCompletedOnLaunchArchivesWithoutPush() async {
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            lifetimeTanksStarted: 2,
-            // The reconcile path never touches either — flag loudly if it does.
-            notificationsService: UnimplementedNotificationsService(),
-            applicationStateService: UnimplementedApplicationStateService(),
             hapticsService: SpyHapticsService(),
             continuousClock: clock
         )
@@ -2631,6 +2525,8 @@ struct TankFeatureTests {
 
         await store.send(.progression(.delegate(.tankCompletedOnLaunch)))
 
+        // Settle the bloom stage-transition timer + periodic celebration beat so
+        // store.finish() ends with nothing in flight (same dance as the haptic test).
         await clock.advance(by: StageTransition.duration)
         await store.send(.reduceMotionChanged(true))
         await clock.advance(by: .seconds(CreatureSimulationFeature.celebrationBeatInterval))
@@ -2934,7 +2830,6 @@ struct TankFeatureTests {
             lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
             soundEnabled: true,
             now: Self.stormNow(elapsed: 0),
-            notificationsService: PassthroughNotificationsService(),
             ambientAudioService: RecordingAmbientAudioService(),
             soundEffectService: sfx,
             continuousClock: clock
@@ -3545,8 +3440,11 @@ extension TankFeatureTests {
         // don't hang (Inert) or fail (Unimplemented) on it.
         healthKitService: any HealthKitService & Sendable = MockHealthKitService(),
         reviewPromptService: any ReviewPromptService = InertReviewPromptService(),
-        notificationsService: any NotificationsService = InertNotificationsService(),
-        applicationStateService: any ApplicationStateService & Sendable = StubApplicationStateService(background: false),
+        // Completing default (not Inert), same reason as the haptics and sound
+        // services below: the reminders sheet this feature presents reads
+        // authorization on load, and a suspend-forever stub would hang
+        // `store.finish()`. Tests that assert what was scheduled pass their own.
+        notificationsService: any NotificationsService = PassthroughNotificationsService(),
         // Completing default (not Inert), same reason as the sound service
         // below: a stage advance fires the milestone buzz, so a suspend-forever
         // stub would hang `store.finish()` across much of this suite. Tests that
@@ -3592,7 +3490,6 @@ extension TankFeatureTests {
             $0.uuid = uuid
             $0.healthKitService     = healthKitService
             $0.notificationsService = notificationsService
-            $0.applicationStateService = applicationStateService
             $0.reviewPromptService  = reviewPromptService
             $0.hapticsService       = hapticsService
             $0.sharingService       = sharingService
@@ -3664,11 +3561,13 @@ private struct RecordingMorphPurchaseService: MorphPurchaseService {
 
 // MARK: - Completion-handler stubs
 
-/// Passthrough so `pushEffect`'s `scheduleMilestone` completes immediately
-/// (the makeStore default `InertNotificationsService` suspends forever,
-/// which would hang `store.finish()` on the completion path). Only
-/// `scheduleMilestone` is exercised by the completion handler; the rest are
-/// inert no-ops.
+/// A notifications service whose every member completes immediately, used as the
+/// `makeStore` default.
+///
+/// It was introduced for the tank-completion push, whose effect would otherwise
+/// hang on the inert stub. That push is gone; what keeps this here is the
+/// water-reminders sheet, the one thing under Tank that still reads notification
+/// authorization.
 private struct PassthroughNotificationsService: NotificationsService {
     func requestAuthorization() async throws -> Bool { true }
     func isAuthorized() async -> Bool { true }
@@ -3678,11 +3577,6 @@ private struct PassthroughNotificationsService: NotificationsService {
         body: String
     ) async throws {}
     func cancelAllReminders() async {}
-    func scheduleMilestone(
-        title: String,
-        body: String,
-        after delay: TimeInterval
-    ) async throws {}
 }
 
 /// Scripted "steps since midnight" for the progress-share tests. Only
@@ -3702,48 +3596,6 @@ private struct StubTodayStepsHealthKitService: HealthKitService, Sendable {
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { $0.finish() } }
-}
-
-/// Deterministic app foreground/background for completion tests — the push gate
-/// reads `isBackground()` live, so tests pin it rather than touch real
-/// `UIApplication`.
-private struct StubApplicationStateService: ApplicationStateService {
-    let background: Bool
-    func isBackground() async -> Bool { background }
-}
-
-/// Counts milestone-push scheduling so the backgrounded-completion test can
-/// assert the push fired (the foreground / launch-reconcile tests use the
-/// Unimplemented variant to assert it does NOT).
-///
-/// `authorization` drives the second gate. It answers `authorizationStatus()`
-/// directly rather than going through the protocol's `isAuthorized()`-derived
-/// default, because that default can only ever say `.authorized` or
-/// `.notDetermined` - and `.denied` is the case the suppression test is about.
-private actor RecordingNotificationsService: NotificationsService {
-    private(set) var scheduleMilestoneCount = 0
-    private let authorization: NotificationAuthorization
-
-    init(authorization: NotificationAuthorization = .authorized) {
-        self.authorization = authorization
-    }
-
-    func requestAuthorization() async throws -> Bool { authorization == .authorized }
-    func isAuthorized() async -> Bool { authorization == .authorized }
-    func authorizationStatus() async -> NotificationAuthorization { authorization }
-    func scheduleReminders(
-        _ reminders: [WaterReminder],
-        title: String,
-        body: String
-    ) async throws {}
-    func cancelAllReminders() async {}
-    func scheduleMilestone(
-        title: String,
-        body: String,
-        after delay: TimeInterval
-    ) async throws {
-        scheduleMilestoneCount += 1
-    }
 }
 
 /// An ambient service that models the ENGINE - what is actually sounding - rather than recording

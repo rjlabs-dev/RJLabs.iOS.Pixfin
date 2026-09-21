@@ -659,13 +659,13 @@ public struct AppFeature {
                 properties[.family] = .string(family.rawValue)
                 return [.track(.init(id: .widgetOpened, properties: properties))]
 
-            // Closes the re-engagement loop: `tank_completion_push_scheduled`
-            // says a push went out, and this says it brought someone back.
+            // The re-engagement half of the reminders loop: the schedule says a
+            // push was queued, and this says it brought someone back.
             //
-            // A milestone push lands on a completed tank, so its stage is
-            // terminal by construction; the context earns its place on the
-            // reminder half, where "do reminders get opened when the creature is
-            // one log from advancing" is a real question.
+            // The creature context earns its place because a reminder can land at
+            // any point in a tank, so "do reminders get opened when the creature
+            // is close to advancing" is a real question. It carried a second kind
+            // until the tank-completion push was removed.
             case let .notificationOpened(kind):
                 var properties = state.tank.tank.creatureContext
                 properties[.pushKind] = .string(kind.rawValue)

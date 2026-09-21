@@ -38,7 +38,6 @@ public enum AnalyticsEventId: String, Sendable {
     /// `resolved`. But do not read `continued` alone as a replay count: `is_replay` is what
     /// separates the two populations, and it rides on every onboarding event.
     case onboardingHealthKitContinued = "onboarding_health_kit_continued"
-    case onboardingNotificationsContinued = "onboarding_notifications_continued"
     case onboardingNextTapped              = "onboarding_next_tapped"
     /// A creature on one of the pitch pages answered a tap. The pages' creatures float and
     /// react the way the tank's do, and this is what says whether anyone plays with them
@@ -58,11 +57,6 @@ public enum AnalyticsEventId: String, Sendable {
     case onboardingHealthKitFailed         = "onboarding_health_kit_failed"
     case onboardingHealthKitSkipped        = "onboarding_health_kit_skipped"
     case onboardingHealthKitSettingsOpened = "onboarding_health_kit_settings_opened"
-    case onboardingNotificationsPrompted   = "onboarding_notifications_prompted"
-    case onboardingNotificationsResolved   = "onboarding_notifications_resolved"
-    case onboardingNotificationsFailed     = "onboarding_notifications_failed"
-    case onboardingNotificationsSkipped    = "onboarding_notifications_skipped"
-    case onboardingNotificationsSettingsOpened = "onboarding_notifications_settings_opened"
     case onboardingCompleted               = "onboarding_completed"
 
     // Six ids retired with the hard paywall (2.4.0), and never to be reused -
@@ -85,6 +79,36 @@ public enum AnalyticsEventId: String, Sendable {
     // The `card` parameter went with `stats_unlock_tapped`; `theme`,
     // `species_id`, `variant_id` and `morph_entry_point` stay, because events
     // outside the paywall funnel still carry them.
+
+    // Nine more ids retired with the tank-completion push and onboarding's
+    // notifications page, on the same never-to-be-reused rule:
+    //
+    //   tank_completion_push_scheduled
+    //   tank_completion_push_failed
+    //   tank_completion_push_suppressed   (shipped one release; see below)
+    //   onboarding_notifications_prompted
+    //   onboarding_notifications_resolved
+    //   onboarding_notifications_failed
+    //   onboarding_notifications_skipped
+    //   onboarding_notifications_settings_opened
+    //   onboarding_notifications_continued
+    //
+    // The push is gone because it could only ever fire from a backgrounded
+    // process, and the case it existed for - a tank finishing while the app is
+    // dead - is the one iOS is least willing to relaunch for. It was never
+    // observed arriving. A promise the app cannot keep is worse than no promise,
+    // so the mechanism went rather than the measurement improving.
+    //
+    // `tank_completion_push_suppressed` is the shortest-lived id in the project:
+    // it shipped in the release that added the authorization gate and was retired
+    // in the next one. Read the handful of rows it produced as what they say -
+    // a backgrounded completion that pushed nothing - and nothing more.
+    //
+    // Onboarding's notifications page went with it: the only thing still asking
+    // for that permission is the water-reminders schedule, which asks at the
+    // point of use. `notifications_granted` went with `onboarding_completed`'s
+    // payload for the same reason - the tour no longer touches the permission,
+    // so reporting it at completion described something onboarding did not do.
 
     // MARK: Encyclopedia
     case encyclopediaCatalogViewed         = "encyclopedia_catalog_viewed"
@@ -422,23 +446,6 @@ public enum AnalyticsEventId: String, Sendable {
     case tankSoundToggled                  = "tank_sound_toggled"
     case tankCreated                       = "tank_created"
     case tankArchivedToGallery             = "tank_archived_to_gallery"
-    /// A backgrounded completion whose push actually went out. Counts banners
-    /// shown, not requests added: the authorization gate in front of it is what
-    /// makes that true, because `UNUserNotificationCenter.add` succeeds for an
-    /// unauthorized app and then displays nothing. Rows recorded before that gate
-    /// shipped include devices that had declined notifications.
-    case tankCompletionPushScheduled       = "tank_completion_push_scheduled"
-    case tankCompletionPushFailed          = "tank_completion_push_failed"
-    /// A backgrounded completion that pushed nothing because notifications are
-    /// off, carrying the `notification_authorization` that withheld it.
-    ///
-    /// Read against `tankCompletionPushScheduled`: the two partition every
-    /// backgrounded completion, so the ratio is how much re-engagement the
-    /// permission is costing, and the property says whether it is recoverable
-    /// in-app (`not_determined`) or only from iOS Settings (`denied`).
-    ///
-    /// Deliberately not a `tankCompletionPushFailed`: nothing failed.
-    case tankCompletionPushSuppressed      = "tank_completion_push_suppressed"
     case tankReviewPromptRequested         = "tank_review_prompt_requested"
     case tankCompletionShareTapped         = "tank_completion_share_tapped"
     case tankProgressShareTapped           = "tank_progress_share_tapped"
@@ -454,6 +461,22 @@ public enum AnalyticsEventId: String, Sendable {
     case waterRemindersAuthRequested       = "water_reminders_auth_requested"
     case waterRemindersAuthResolved        = "water_reminders_auth_resolved"
     case waterRemindersAuthFailed          = "water_reminders_auth_failed"
+    /// The card a declined permission draws in place of "Allow", which routes to iOS
+    /// Settings because iOS will not show the prompt twice. Counted each time the card
+    /// newly appears - on load, after declining the prompt, or on a return that finds
+    /// notifications switched off - and never again while it stays up, so a trip to
+    /// Settings that changed nothing is not a second impression. Carries the schedule
+    /// pair: a non-zero `reminder_count` is somebody whose reminders were running and
+    /// have been silently failing since, where zero is mostly a decline at the prompt.
+    case waterRemindersOpenSettingsViewed  = "water_reminders_open_settings_viewed"
+    case waterRemindersOpenSettingsTapped  = "water_reminders_open_settings_tapped"
+    /// A return to the foreground that found the permission different from the one the
+    /// sheet was showing, with `granted` the state it found. The outcome of the Settings
+    /// route: `true` after `water_reminders_open_settings_tapped` is a recovery, and
+    /// the only event that can say the route works. Never the prompt's own answer -
+    /// that is `water_reminders_auth_resolved`, and the reducer refuses a read that
+    /// could race it.
+    case waterRemindersAuthChanged         = "water_reminders_auth_changed"
     case waterRemindersAdded               = "water_reminders_added"
     case waterRemindersTimeChanged         = "water_reminders_time_changed"
     case waterRemindersToggled             = "water_reminders_toggled"
@@ -557,9 +580,13 @@ public enum AnalyticsEventId: String, Sendable {
     case statsConnectHealthViewed          = "stats_connect_health_viewed"
 
     // MARK: Notifications
-    /// A notification was TAPPED. `tank_completion_push_scheduled` says a push
-    /// was queued; only this says it brought anyone back, which is the half of
-    /// the re-engagement loop that was previously unmeasured.
+    /// A notification was TAPPED - the half of the re-engagement loop that
+    /// scheduling alone cannot report.
+    ///
+    /// Water reminders are the only thing Pixfin schedules, so `push_kind` reads
+    /// `water_reminder` (or `other`) on every new row. Rows carrying `milestone`
+    /// are from before the tank-completion push was removed and still mean what
+    /// they meant.
     case pushOpened                        = "push_opened"
 
     // MARK: Offer codes
@@ -604,19 +631,18 @@ extension AnalyticsEventId {
     /// Opened` between them. Those inflate active days, sessions and retention with
     /// launches no user made.
     ///
-    /// Three paths are real and must survive, which is why this is an allowlist and
+    /// Two paths are real and must survive, which is why this is an allowlist and
     /// not a blanket drop:
     ///
     /// 1. **Growth off a step delivery.** The creature genuinely advanced, the bar
     ///    genuinely filled and the tank genuinely archived. `tankArchivedToGallery`
     ///    is the canonical completion step - drop it and the finished tank's
     ///    identity is gone, with nothing able to report it afterwards.
-    /// 2. **The three completion-push events.** They fire *only* in the background
-    ///    by construction - the push itself is gated on `isBackground()` - so gating
-    ///    them is not "fewer events", it is zero events forever, and `push_opened`
-    ///    loses its denominator. The suppressed one is background-only for the same
-    ///    reason: it sits behind that same gate, one guard further in.
-    /// 3. **An offer code redeemed outside the app.** A code entered in the App Store
+    ///
+    ///    This is now the only reason a *completion* survives the gate. The three
+    ///    completion-push events used to be reason 2, background-only by
+    ///    construction; they went with the push itself.
+    /// 2. **An offer code redeemed outside the app.** A code entered in the App Store
     ///    or through a redemption link while Pixfin was closed is handed to the
     ///    transaction listener on the next launch, and that launch can be a background
     ///    relaunch. The listener finishes the transaction there, so it is never
@@ -644,13 +670,7 @@ extension AnalyticsEventId {
              .tankArchivedToGallery:
             return true
 
-        // 2. Background-only by construction.
-        case .tankCompletionPushScheduled,
-             .tankCompletionPushFailed,
-             .tankCompletionPushSuppressed:
-            return true
-
-        // 3. A code redeemed while the app was closed, first seen by a background
+        // 2. A code redeemed while the app was closed, first seen by a background
         //    relaunch that finishes its transaction on the spot.
         case .offerCodeRedeemed:
             return true
@@ -714,7 +734,6 @@ public enum AnalyticsParameterId: String, Sendable {
     case soundEnabled          = "sound_enabled"
     case mode                  = "mode"
     case healthKitGranted      = "health_kit_granted"
-    case notificationsGranted  = "notifications_granted"
     /// A tank theme, kebab-case (`SpeciesTheme.analyticsName`). It means two
     /// related things depending on the event, and the event id is what says
     /// which: on `tank_created` / `tank_archived_to_gallery` it is the biome the
@@ -849,12 +868,6 @@ public enum AnalyticsParameterId: String, Sendable {
     /// Which kind of notification a `push_opened` came from — the milestone
     /// push or a water reminder.
     case pushKind              = "push_kind"
-    /// The notification authorization that withheld a completion push, from
-    /// `NotificationAuthorization.analyticsValue` (`authorized` / `denied` /
-    /// `not_determined`). Deliberately not `granted`, which is a Bool on four
-    /// other events: a property name is global across PostHog events, so reusing
-    /// it for a three-valued string would make that column a mixed type.
-    case notificationAuthorization = "notification_authorization"
     /// Which colour morph an event is about. Absent rather than empty when the
     /// creature is canonical - a blank string would show up as its own variant
     /// in a breakdown.

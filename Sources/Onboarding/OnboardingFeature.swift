@@ -17,16 +17,14 @@ public struct OnboardingFeature {
     public init() {}
 
     public enum Step: Int, Hashable, CaseIterable, Sendable {
-        case concept, surface, depth, healthKit, notifications
+        case concept, surface, depth, healthKit
     }
 
     public struct OnboardingResult: Hashable, Sendable {
         public let healthKitGranted: Bool
-        public let notificationsGranted: Bool
 
-        public init(healthKitGranted: Bool, notificationsGranted: Bool) {
+        public init(healthKitGranted: Bool) {
             self.healthKitGranted = healthKitGranted
-            self.notificationsGranted = notificationsGranted
         }
     }
 
@@ -62,17 +60,12 @@ public struct OnboardingFeature {
         /// the appear/foreground probe (Apple hides read-auth, so it can't be read directly —
         /// `requestStatusForAuthorization` reports whether the sheet would appear).
         var healthKitAccessBlocked: Bool
-        /// Three-valued so the notifications screen can pick the right CTA: `.notDetermined`
-        /// → "Allow" (prompt), `.denied` → "Open Settings" (the system won't re-show the
-        /// prompt once denied), `.authorized` → "already on" confirmation.
-        var notificationsStatus: NotificationAuthorization
         var isRequestingPermission: Bool
         var errorAlert: ErrorAlert.State
-        /// Set when a Health request threw, so dismissing the resulting alert advances to
-        /// notifications. The advance is deferred rather than immediate because the alert has
-        /// to be read against the screen the tap happened on: advancing first put it over the
-        /// *notifications* screen, so the backdrop and page dots changed behind the modal and
-        /// the user never saw the transition they were being told about.
+        /// Set when a Health request threw, so dismissing the resulting alert completes
+        /// the tour. The completion is deferred rather than immediate because the alert has
+        /// to be read against the screen the tap happened on: completing first tore the tour
+        /// down behind the modal, so the user never saw what they were being told about.
         var advancesAfterErrorAlert: Bool
         /// Shows a close button so the user can dismiss the tour without completing it. True only
         /// in the Settings → Replay context; false on first launch, where onboarding gates app
@@ -83,7 +76,6 @@ public struct OnboardingFeature {
             self.step = .concept
             self.healthKitConnected = false
             self.healthKitAccessBlocked = false
-            self.notificationsStatus = .notDetermined
             self.isRequestingPermission = false
             self.errorAlert = ErrorAlert.State()
             self.advancesAfterErrorAlert = false
@@ -95,14 +87,13 @@ public struct OnboardingFeature {
         case binding(BindingAction<State>)
         case onLoad
         /// Re-probe permission status — sent when the app returns to the foreground, so a
-        /// user who enabled notifications in iOS Settings sees the screen update on return.
+        /// user who granted Health access from the Health app sees the screen update on return.
         case refreshPermissionStatus
         /// Result of a permission probe — seeds `healthKitConnected` / `healthKitAccessBlocked`
-        /// / `notificationsStatus` so a replayed tour reflects already-granted (or denied) access.
+        /// so a replayed tour reflects already-granted (or blocked) access.
         case permissionStatusResolved(
             healthKitConnected: Bool,
-            healthBlocked: Bool,
-            notifications: NotificationAuthorization
+            healthBlocked: Bool
         )
         /// The visible step changed, reported by the view.
         ///
@@ -122,9 +113,8 @@ public struct OnboardingFeature {
         /// before they have a tank is the question the living pictures raise.
         case pitchCreatureTouched(species: Species, stage: GrowthStage, gesture: CreatureShowcaseView.Gesture)
         case nextTapped
-        /// Forward from a permission screen whose access is already granted —
-        /// advances (HealthKit → Notifications) or completes (Notifications), with
-        /// no system sheet and without the "skip" connotation.
+        /// Forward from the Health screen when access is already granted — completes
+        /// the tour, with no system sheet and without the "skip" connotation.
         case continueTapped
         case skipTapped
         case closeTapped
@@ -134,11 +124,6 @@ public struct OnboardingFeature {
         /// open the Health app (the only place to re-enable; iOS Settings has no Health pane).
         /// Sent from the blocked-state CTA.
         case openHealthSettingsTapped
-        case allowNotificationsTapped
-        case notificationsAuthResponse(Result<Bool, Error>)
-        /// Notifications were previously denied, so `requestAuthorization()` can't re-prompt —
-        /// open iOS Settings (the only place to re-enable). Sent from the denied-state CTA.
-        case openNotificationSettingsTapped
         case errorAlert(ErrorAlert.Action)
         case delegate(Delegate)
     }
@@ -152,7 +137,6 @@ public struct OnboardingFeature {
     }
 
     @Dependency(\.healthKitService)     var healthKitService
-    @Dependency(\.notificationsService) var notificationsService
     @Dependency(\.openURL)              var openURL
 
     /// Which way the pager moved to reach a step. Raw values are the analytics strings.
@@ -211,21 +195,20 @@ public struct OnboardingFeature {
                 // Seed/refresh permission status so a *replayed* tour (Settings → Replay)
                 // shows an "already connected / on" confirmation, and a denied user sees the
                 // "Open Settings" route, instead of a misleading Connect / Allow CTA. On a
-                // clean first launch both reads are not-granted, so the action buttons render
+                // clean first launch the read is not-granted, so the action buttons render
                 // as expected. `.refreshPermissionStatus` (on foreground) re-reads so a user
-                // who just enabled notifications in iOS Settings sees the screen update on
-                // return. Steps use the readable-steps probe (Apple hides read-auth status);
-                // notifications use the three-valued authorization status.
+                // who granted access in the Health app sees the screen update on return, which
+                // is the whole point of the blocked-state CTA below. Steps use the
+                // readable-steps probe, because Apple hides read-auth status.
                 //
                 // The steps probe stays a Bool here, unlike HealthSync's, Settings' and Stats'.
                 // Those can read while the device is locked, where Health's store cannot be
                 // opened and a failed read means nothing. This one serves a tour someone is
                 // looking at, so the device is unlocked, and if a tour's view ever did load
                 // out of sight, the re-read on its first activation replaces the answer.
-                return .run { [healthKitService, notificationsService] send in
+                return .run { [healthKitService] send in
                     async let stepsReadableTask = healthKitService.hasReadableSteps()
                     async let healthRequestStatusTask = healthKitService.requestStatusForAuthorization()
-                    async let notificationsTask = notificationsService.authorizationStatus()
                     let stepsReadable = await stepsReadableTask
                     let healthRequestStatus = await healthRequestStatusTask
                     // Blocked = the sheet won't show AND steps still aren't readable. `.shouldRequest`
@@ -233,19 +216,16 @@ public struct OnboardingFeature {
                     let healthBlocked = !stepsReadable && healthRequestStatus == .unnecessary
                     await send(.permissionStatusResolved(
                         healthKitConnected: stepsReadable,
-                        healthBlocked: healthBlocked,
-                        notifications: await notificationsTask
+                        healthBlocked: healthBlocked
                     ))
                 }
 
-            case let .permissionStatusResolved(healthKitConnected, healthBlocked, notifications):
-                // HealthKit: only upgrade false → true (never downgrade a grant the user just
-                // completed in-session). Blocked only applies while not connected — a readable
-                // grant clears it. Notifications: take the latest read — this is also the
-                // foreground-refresh path, where a denied → authorized transition must apply.
+            case let .permissionStatusResolved(healthKitConnected, healthBlocked):
+                // Only upgrade false → true (never downgrade a grant the user just completed
+                // in-session). Blocked only applies while not connected — a readable grant
+                // clears it.
                 state.healthKitConnected = state.healthKitConnected || healthKitConnected
                 state.healthKitAccessBlocked = state.healthKitConnected ? false : healthBlocked
-                state.notificationsStatus = notifications
                 return .none
 
             case .pitchCreatureTouched:
@@ -262,30 +242,28 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .concept, .surface, .depth:
                     state.advanceStep()
-                case .healthKit, .notifications:
+                case .healthKit:
                     break
                 }
                 return .none
 
             case .continueTapped:
-                // Reached only from a permission screen that's already granted —
-                // advance like a forward step, never the system sheet or a skip.
+                // Reached only from the Health screen when access is already granted (a
+                // Settings → Replay run) — never the system sheet, never a skip. Health is
+                // the last page, so this finishes the tour.
                 switch state.step {
                 case .healthKit:
-                    state.setStep(.notifications)
-                    return .none
-                case .notifications:
                     return .send(.delegate(.completed(state.makeResult())))
                 case .concept, .surface, .depth:
                     return .none
                 }
 
             case .skipTapped:
+                // The Health screen's post-request "Not now", shown only in the blocked
+                // recovery state. It is not the pre-request skip Guideline 5.1.1(iv)
+                // forbids: access is already decided by the time it renders.
                 switch state.step {
                 case .healthKit:
-                    state.setStep(.notifications)
-                    return .none
-                case .notifications:
                     return .send(.delegate(.completed(state.makeResult())))
                 default:
                     return .none
@@ -314,8 +292,10 @@ public struct OnboardingFeature {
             case .healthAuthResponse(.success(let granted)):
                 state.isRequestingPermission = false
                 state.healthKitConnected = granted
-                state.setStep(.notifications)
-                return .none
+                // Health is the last page, so Apple's sheet resolving - granted or declined -
+                // is what ends the tour. Declining is a valid choice and is never punished;
+                // the tank says so under its bar and points at the Health app.
+                return .send(.delegate(.completed(state.makeResult())))
 
             case .healthAuthResponse(.failure):
                 // Hold the user here, show the alert, and advance when they dismiss it.
@@ -332,13 +312,16 @@ public struct OnboardingFeature {
                 // exactly that, tapping Continue six times against a
                 // `_UIViewServiceHostSessionErrorDomain` failure and never reaching the app.
                 //
-                // The advance is deferred to the alert's dismissal rather than done now.
-                // Doing both at once is what shipped first and it read wrong: the alert
-                // explaining the failure appeared over the *notifications* screen, so the
-                // backdrop and page dots changed behind the modal and the transition the
-                // alert was announcing happened where nobody could see it. Acknowledging the
-                // message is also the more honest trigger - the user moves on when they have
-                // read why, not while they are still reading it.
+                // Moving on is deferred to the alert's dismissal rather than done now.
+                // Doing both at once is what shipped first and it read wrong: back when a
+                // notifications page followed this one, the alert explaining the failure
+                // appeared over *that* screen, so the backdrop and page dots changed behind
+                // the modal and the transition the alert was announcing happened where
+                // nobody could see it. Health is the last page now, so what the dismissal
+                // owes is the completion itself - and the same reasoning holds, since
+                // completing first would tear the tour down behind the modal. Acknowledging
+                // the message is also the more honest trigger - the user moves on when they
+                // have read why, not while they are still reading it.
                 //
                 // This does not weaken the review rule the missing skip exists to satisfy.
                 // That rule governs the *pre-request* message - the app must put the user in
@@ -361,14 +344,14 @@ public struct OnboardingFeature {
 
             case .errorAlert(.alert(.presented(.ok))), .errorAlert(.alert(.dismiss)):
                 // The deferred half of the branch above. Guarded on the flag rather than on
-                // the current step, so an error alert raised anywhere else in the flow - the
-                // notifications failure, or anything added later - dismisses without moving
-                // the user. `ErrorAlert` has already cleared its own alert state by the time
-                // this runs; all that is left is the step the dismissal owes.
+                // the current step, so an error alert raised anywhere else in the flow - now
+                // or added later - dismisses without moving the user. `ErrorAlert` has already
+                // cleared its own alert state by the time this runs; all that is left is what
+                // the dismissal owes, which since Health became the last page is the
+                // completion itself rather than a step advance.
                 guard state.advancesAfterErrorAlert else { return .none }
                 state.advancesAfterErrorAlert = false
-                state.setStep(.notifications)
-                return .none
+                return .send(.delegate(.completed(state.makeResult())))
 
             case .openHealthSettingsTapped:
                 // Access is already decided, so the sheet won't reappear — send the user to the
@@ -376,39 +359,6 @@ public struct OnboardingFeature {
                 // re-checks readability and clears the blocked state if they grant it and return.
                 return .run { [openURL] _ in
                     guard let url = URL(string: "x-apple-health://") else { return }
-                    _ = await openURL(url)
-                }
-
-            case .allowNotificationsTapped:
-                guard !state.isRequestingPermission else { return .none }
-                state.isRequestingPermission = true
-                return .run { [notificationsService] send in
-                    await send(.notificationsAuthResponse(Result {
-                        try await notificationsService.requestAuthorization()
-                    }))
-                }
-
-            case .notificationsAuthResponse(.success(let granted)):
-                state.isRequestingPermission = false
-                // The prompt only shows from `.notDetermined`; the user's answer resolves it
-                // to authorized or denied. Either way onboarding completes (declining is a
-                // valid choice we never punish the user for), and a later replay reflects it.
-                state.notificationsStatus = granted ? .authorized : .denied
-                return .send(.delegate(.completed(state.makeResult())))
-
-            case .notificationsAuthResponse(.failure):
-                state.isRequestingPermission = false
-                return .send(.errorAlert(.show(
-                    title: OnboardingFeature.errorTitle,
-                    message: OnboardingFeature.notificationsErrorMessage
-                )))
-
-            case .openNotificationSettingsTapped:
-                // Notifications were denied, so the system won't re-show the prompt — the only
-                // way to enable is iOS Settings. Don't complete the tour: the foreground
-                // refresh updates the screen if the user flips it on and returns.
-                return .run { [openURL] _ in
-                    guard let url = URL(string: OnboardingFeature.systemSettingsURLString) else { return }
                     _ = await openURL(url)
                 }
 
@@ -467,9 +417,11 @@ public struct OnboardingFeature {
                 // pre-base, where the flag still holds whatever moved the step.
                 //
                 // The pager moves one page at a time, so a forward arrival names the screen
-                // that was left: `{ step: notifications, direction: forward, via: swipe }`
-                // IS a HealthKit screen crossed without the prompt, and needs no second
-                // property to say which step it came from.
+                // that was left: `{ step: health_kit, direction: forward, via: swipe }` IS a
+                // depth screen crossed by swipe, and needs no second property to say which
+                // step it came from. Health is the last page now, so a swipe past it is no
+                // longer expressible as an arrival - a tour left there emits no completion
+                // at all, which is its own readable signal.
                 let via: StepArrival = state.stepChangedByControl ? .control : .swipe
                 return [Self.event(.onboardingStepViewed, state: state, [
                     .step:      .string(to.analyticsName),
@@ -503,7 +455,6 @@ public struct OnboardingFeature {
                 // filter, and neither can happen to it.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
-                case .notifications: return [Self.event(.onboardingNotificationsContinued, state: state)]
                 case .concept, .surface, .depth: return []
                 }
 
@@ -542,34 +493,22 @@ public struct OnboardingFeature {
                     .errorCode: .string(HealthAuthorizationFailure.analyticsCode(for: error)),
                 ])]
 
-            case .allowNotificationsTapped:
-                return [Self.event(.onboardingNotificationsPrompted, state: state)]
-
-            case let .notificationsAuthResponse(.success(granted)):
-                return [Self.event(.onboardingNotificationsResolved, state: state, [
-                    .granted: .bool(granted),
-                ])]
-
-            case .notificationsAuthResponse(.failure):
-                return [Self.event(.onboardingNotificationsFailed, state: state)]
-
             case .skipTapped:
                 switch state.step {
-                case .healthKit:     return [Self.event(.onboardingHealthKitSkipped, state: state)]
-                case .notifications: return [Self.event(.onboardingNotificationsSkipped, state: state)]
-                default:             return []
+                case .healthKit: return [Self.event(.onboardingHealthKitSkipped, state: state)]
+                default:         return []
                 }
 
             case .openHealthSettingsTapped:
                 return [Self.event(.onboardingHealthKitSettingsOpened, state: state)]
 
-            case .openNotificationSettingsTapped:
-                return [Self.event(.onboardingNotificationsSettingsOpened, state: state)]
-
             case let .delegate(.completed(result)):
+                // `notifications_granted` went with the notifications page: the tour no
+                // longer touches that permission, so reporting it here would describe
+                // something onboarding did not do. The water-reminders schedule asks for
+                // it at the point of use, and Settings reports its standing state.
                 return [Self.event(.onboardingCompleted, state: state, [
-                    .healthKitGranted:     .bool(result.healthKitGranted),
-                    .notificationsGranted: .bool(result.notificationsGranted),
+                    .healthKitGranted: .bool(result.healthKitGranted),
                 ])]
 
             default:
@@ -590,7 +529,6 @@ extension OnboardingFeature.Step {
         case .surface:       "surface"
         case .depth:         "depth"
         case .healthKit:     "health_kit"
-        case .notifications: "notifications"
         }
     }
 }
@@ -599,17 +537,6 @@ extension OnboardingFeature {
 
     static let errorTitle = TextState("Onboarding.Error.Title", bundle: .module)
     static let healthKitErrorMessage = TextState("Onboarding.Error.HealthKit", bundle: .module)
-    static let notificationsErrorMessage = TextState("Onboarding.Error.Notifications", bundle: .module)
-
-    /// The URL that opens this app's page in iOS Settings — where a user whose
-    /// notifications are denied can re-enable them (the system won't re-prompt).
-    static var systemSettingsURLString: String {
-        #if canImport(UIKit)
-        return UIApplication.openSettingsURLString
-        #else
-        return "app-settings:"
-        #endif
-    }
 }
 
 extension OnboardingFeature.State {
@@ -641,10 +568,7 @@ extension OnboardingFeature.State {
     }
 
     func makeResult() -> OnboardingFeature.OnboardingResult {
-        OnboardingFeature.OnboardingResult(
-            healthKitGranted: healthKitConnected,
-            notificationsGranted: notificationsStatus == .authorized
-        )
+        OnboardingFeature.OnboardingResult(healthKitGranted: healthKitConnected)
     }
 }
 
@@ -719,7 +643,7 @@ struct OnboardingScreenContent: View {
     @AccessibilityFocusState private var focusedStep: OnboardingFeature.Step?
 
     /// Re-probe permission status when the app returns to the foreground, so a user who
-    /// enabled notifications in iOS Settings (from the denied-state CTA) sees the screen update.
+    /// granted access in the Health app (from the blocked-state CTA) sees the screen update.
     @Environment(\.scenePhase) private var scenePhase
 
     /// Spelled out rather than left to the memberwise init: Swift makes that one
@@ -768,8 +692,7 @@ struct OnboardingScreenContent: View {
         case .concept:       BundledJourneyRepository.JourneyID.freshwaterDrift
         case .surface:       BundledJourneyRepository.JourneyID.tropicalReefSwim
         case .depth:         BundledJourneyRepository.JourneyID.floodedForest
-        case .healthKit:     BundledJourneyRepository.JourneyID.sunsetReef
-        case .notifications: BundledJourneyRepository.JourneyID.deepSeaDescent
+        case .healthKit:     BundledJourneyRepository.JourneyID.deepSeaDescent
         }
     }
 
@@ -849,9 +772,6 @@ struct OnboardingScreenContent: View {
 
             OnboardingHealthKitScreen(store: store, focusedStep: $focusedStep)
                 .tag(OnboardingFeature.Step.healthKit)
-
-            OnboardingNotificationsScreen(store: store, focusedStep: $focusedStep)
-                .tag(OnboardingFeature.Step.notifications)
         }
         .tabViewStyle(.page(indexDisplayMode: .always))
         .indexViewStyle(.page(backgroundDisplayMode: .always))
@@ -884,7 +804,7 @@ struct OnboardingScreenContent: View {
             store.send(.stepAppeared(from: oldStep, to: newStep))
         }
         .onChange(of: scenePhase) { _, newPhase in
-            // Returning from iOS Settings (e.g. the user enabled notifications) re-reads
+            // Returning from the Health app (e.g. the user turned Steps on there) re-reads
             // permission status so the screen reflects it.
             if newPhase == .active { store.send(.refreshPermissionStatus) }
         }
@@ -1073,10 +993,14 @@ private struct OnboardingHealthKitScreen: View {
             Group {
                 if store.healthKitConnected {
                     // Already granted (e.g. a Settings → Replay run): confirm the
-                    // connection and offer a plain Continue instead of a Connect CTA.
+                    // connection and offer a plain forward button instead of a Connect CTA.
+                    //
+                    // "Done" rather than "Continue" because Health is the last page - the
+                    // request path below keeps "Continue", which is correct there since it
+                    // leads to Apple's sheet rather than out of the tour.
                     OnboardingGrantedControls(
                         statusKey: "Onboarding.HealthKit.Connected",
-                        continueKey: "Onboarding.Common.Continue",
+                        continueKey: "Onboarding.Common.Done",
                         continueID: AccessibilityID.Onboarding.healthKitContinue,
                         action: { store.send(.continueTapped) }
                     )
@@ -1131,9 +1055,9 @@ private struct OnboardingHealthKitScreen: View {
                     // skip/exit affordance on this pre-request message, so the user always
                     // reaches the system request (App Store Review Guideline 5.1.1(iv)).
                     // Declining still happens — in Apple's own sheet ("Don't Allow") — and
-                    // the flow reaches notifications on every outcome, so Health stays
-                    // optional without an in-app skip. Do NOT re-add a "Not now" button
-                    // here: it was the exact thing App Review rejected.
+                    // the tour completes on every outcome, so Health stays optional without
+                    // an in-app skip. Do NOT re-add a "Not now" button here: it was the
+                    // exact thing App Review rejected.
                     //
                     // "Every outcome" includes a throw, and that half is load-bearing
                     // rather than incidental: this is the one screen with no skip, so a
@@ -1167,128 +1091,8 @@ private struct OnboardingHealthKitScreen: View {
     }
 }
 
-private struct OnboardingNotificationsScreen: View {
 
-    @Bindable var store: StoreOf<OnboardingFeature>
-    var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
-
-    var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
-
-            Image(systemName: "bell.badge.fill")
-                .font(.system(size: 96, weight: .regular))
-                .foregroundStyle(.orange)
-                .symbolRenderingMode(.hierarchical)
-                .accessibilityHidden(true)
-
-            VStack(spacing: 12) {
-                Text("Onboarding.Notifications.Title", bundle: .module)
-                    .font(.largeTitle.bold())
-                    .sceneOverlayForegroundStyle()
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused(focusedStep, equals: .notifications)
-
-                Text("Onboarding.Notifications.Subtitle", bundle: .module)
-                    .font(.body)
-                    .sceneOverlayForegroundStyle(secondary: true)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-            }
-
-            Spacer()
-
-            Group {
-                switch store.notificationsStatus {
-                case .authorized:
-                    // Already granted (e.g. a Settings → Replay run): confirm
-                    // notifications are on and offer Done instead of an Allow CTA.
-                    OnboardingGrantedControls(
-                        statusKey: "Onboarding.Notifications.Enabled",
-                        continueKey: "Onboarding.Common.Done",
-                        continueID: AccessibilityID.Onboarding.notificationsContinue,
-                        action: { store.send(.continueTapped) }
-                    )
-
-                case .denied:
-                    // Previously denied: iOS won't re-show the prompt, so a plain "Allow" would
-                    // silently no-op. Explain the state and route to Settings, the only place
-                    // to re-enable. The foreground refresh updates this screen on return.
-                    VStack(spacing: 12) {
-                        Text("Onboarding.Notifications.Disabled", bundle: .module)
-                            .font(.subheadline)
-                            .sceneOverlayForegroundStyle(secondary: true)
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-
-                        // Unpulsed, on the same reasoning as the Health screen's
-                        // "Open Health" recovery button above.
-                        Button {
-                            store.send(.openNotificationSettingsTapped)
-                        } label: {
-                            Text("Onboarding.Notifications.OpenSettings", bundle: .module)
-                                .font(.headline)
-                                .frame(maxWidth: .infinity)
-                        }
-                        // Stays CLEAR while the forward CTAs are tinted, for the reason it stays
-                        // unpulsed: it routes out of the app to reverse a permission the user has
-                        // already declined, and it sits directly above an equally valid "Not now".
-                        // Giving one of two equally valid choices the accent is pressure, which is
-                        // the one thing this flow cannot afford after the 5.1.1(iv) rejection.
-                        .glassButtonStyle()
-                        .controlSize(.large)
-                        .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsOpenSettings)
-
-                        Button {
-                            store.send(.skipTapped)
-                        } label: {
-                            Text("Onboarding.Common.NotNow", bundle: .module)
-                                .font(.subheadline)
-                        }
-                        .buttonStyle(.plain)
-                        .sceneOverlayForegroundStyle(secondary: true)
-                        .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsSkip)
-                    }
-
-                case .notDetermined:
-                    VStack(spacing: 12) {
-                        Button {
-                            store.send(.allowNotificationsTapped)
-                        } label: {
-                            if store.isRequestingPermission {
-                                ProgressView().frame(maxWidth: .infinity)
-                            } else {
-                                Text("Onboarding.Notifications.Allow", bundle: .module)
-                                    .font(.headline)
-                                    .frame(maxWidth: .infinity)
-                            }
-                        }
-                        .glassButtonStyle(tint: .accentColor)
-                        .controlSize(.large)
-                        .disabled(store.isRequestingPermission)
-                        .accessibilityLabel(Text("Onboarding.Notifications.Allow", bundle: .module))
-                        .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsAllow)
-
-                        Button {
-                            store.send(.skipTapped)
-                        } label: {
-                            Text("Onboarding.Common.NotNow", bundle: .module)
-                                .font(.subheadline)
-                        }
-                        .buttonStyle(.plain)
-                        .sceneOverlayForegroundStyle(secondary: true)
-                        .accessibilityIdentifier(AccessibilityID.Onboarding.notificationsSkip)
-                    }
-                }
-            }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 56)
-        }
-    }
-}
-
-/// The CTA block shown on a permission screen whose access is **already granted** —
+/// The CTA block shown on the Health screen when access is **already granted** —
 /// a green confirmation line plus a single forward button. Replaces the
 /// request-permission + "Not now" pair so a replayed tour doesn't prompt for access
 /// the user has already given.

@@ -528,9 +528,11 @@ public struct TankFeature {
         case sceneVisibilityChanged(Bool)
         /// The app entered / left the foreground (`scenePhase == .active`). Besides
         /// the audio lifecycle, a return asks a presented stats sheet to re-probe
-        /// steps access: its connect prompt sends the user to the Health app and
-        /// they come straight back to a sheet that loaded once. The first activation
-        /// also delivers a launch report the tab held back while it loaded out of sight.
+        /// steps access and a presented reminders sheet to re-read notification
+        /// permission: each sends the user out to fix a permission - the Health app,
+        /// iOS Settings - and they come straight back to a sheet that loaded once. The
+        /// first activation also delivers a launch report the tab held back while it
+        /// loaded out of sight.
         case foregroundChanged(Bool)
         /// The local calendar day rolled over under a tank that is on screen.
         ///
@@ -557,15 +559,6 @@ public struct TankFeature {
         case morphButtonTapped
 
         // Effect results
-        case milestoneScheduleResult(Result<Void, Error>)
-        /// The completion push was withheld because notifications are off,
-        /// carrying the authorization that withheld it.
-        ///
-        /// Its own action rather than a `milestoneScheduleResult` failure:
-        /// scheduling against an unauthorized app does not throw, so this is
-        /// never an error, and folding it into `tank_completion_push_failed`
-        /// would spend a health signal that currently reads zero.
-        case milestonePushSuppressed(NotificationAuthorization)
         /// Per-day breakdown for a just-archived tank, computed off the main
         /// thread (per-day steps need a HealthKit query). Patches the matching
         /// gallery record's `dailyEffort` by `tankID`.
@@ -610,22 +603,9 @@ public struct TankFeature {
         case tankStarted
     }
 
-    // MARK: Localized constants (exposed for tests per the bundle-resolution rule)
-
-    public static let completionPushTitle = String(
-        localized: "Tank.Completion.Push.Title",
-        bundle: .module
-    )
-    public static let completionPushBody = String(
-        localized: "Tank.Completion.Push.Body",
-        bundle: .module
-    )
-
     // MARK: Dependencies
 
     @Dependency(\.healthKitService)      var healthKitService
-    @Dependency(\.notificationsService)  var notificationsService
-    @Dependency(\.applicationStateService) var applicationStateService
     @Dependency(\.reviewPromptService)   var reviewPromptService
     @Dependency(\.hapticsService)        var hapticsService
     @Dependency(\.sharingService)        var sharingService
@@ -961,17 +941,25 @@ extension TankFeature {
             // paywall covers the tab. Either way nothing is owed after it.
             if foreground { state.launchReportOwed = false }
             let foregroundAudio = updateAmbientAudio(state: &state)
-            // Routed through here rather than observed by the sheet's own view:
-            // this reducer already carries the signal and owns the presentation,
+            // Routed through here rather than observed by the sheets' own views:
+            // this reducer already carries the signal and owns the presentations,
             // which keeps the edge where a test can see it. Guarded on presence,
             // because a presented action sent to a nil child is a runtime warning.
+            //
+            // Both sheets send the user out of the app to fix a permission and back
+            // to a screen that loaded once: Stats to the Health app for steps, the
+            // reminders to iOS Settings for notifications.
             let statsRefresh: Effect<Action> = foreground && state.stats != nil
                 ? .send(.stats(.presented(.refreshStepsAccess)))
+                : .none
+            let remindersRefresh: Effect<Action> = foreground && state.waterReminders != nil
+                ? .send(.waterReminders(.presented(.refreshAuthStatus)))
                 : .none
             return .merge(
                 foregroundAudio,
                 resumeParkedTransformation(state: &state),
-                statsRefresh
+                statsRefresh,
+                remindersRefresh
             )
 
         // The one place the chrome's clock moves without a view lifecycle event behind
@@ -1194,16 +1182,14 @@ extension TankFeature {
         // MARK: Progression delegates
 
         case .progression(.delegate(.tankCompleted)):
-            // Live completion — a (foreground or background) step delivery just
-            // walked the bar to its terminal segment. Archive and, when the app
-            // isn't on-screen, fire the milestone push.
-            return archiveCompletedTank(state: &state, notify: true)
+            // Live completion - a (foreground or background) step delivery just
+            // walked the bar to its terminal segment.
+            return archiveCompletedTank(state: &state)
 
         case .progression(.delegate(.tankCompletedOnLaunch)):
             // Reconciled at launch: the tank's steps bar was already full but it
-            // had never been archived. Archive + show the completed scene, but
-            // never push — the user is opening the app to it, not being notified.
-            return archiveCompletedTank(state: &state, notify: false)
+            // had never been archived. Archive and show the completed scene.
+            return archiveCompletedTank(state: &state)
 
         case .progression(.delegate(.restoreSyncCompleted)):
             // The restore is settled - the tank is seated and the re-anchored observer has
@@ -1261,15 +1247,6 @@ extension TankFeature {
             return .none
 
         // MARK: Effect results
-
-        case .milestoneScheduleResult(.success):
-            return .none
-
-        case .milestoneScheduleResult(.failure):
-            return .none
-
-        case .milestonePushSuppressed:
-            return .none
 
         case let .dailyEffortComputed(tankID, .success(effort)):
             // Patch the just-archived record by id (it was inserted synchronously
@@ -1388,19 +1365,16 @@ extension TankFeature {
 
     /// Archives the active tank to the gallery and fires the completion payoff
     /// (review prompt, haptic, celebration audio, in-scene bloom, daily-effort
-    /// freeze, parent broadcast). Shared by the live completion path and the
-    /// launch-reconcile path; `notify` is the only difference between them.
+    /// freeze, parent broadcast).
     ///
-    /// When `notify` is true (live completion) the milestone push is scheduled
-    /// *only if the app is backgrounded* — read live via `applicationStateService`
-    /// rather than the view-driven `isForeground` flag. That flag defaults to `true`
-    /// and only the tank view sets it: a background relaunch usually connects the
-    /// scene and builds the view, which then delivers its phase, but a launch that
-    /// connects no scene never does, and a step delivery can complete the tank
-    /// before the view has delivered anything. When `notify` is false (launch
-    /// reconcile) the push never fires: the user is opening the app to the
-    /// completed scene, so the in-scene celebration is the payoff.
-    private func archiveCompletedTank(state: inout State, notify: Bool) -> Effect<Action> {
+    /// The live completion path and the launch-reconcile path share this
+    /// unchanged. They used to differ by a `notify` flag deciding whether a
+    /// milestone push went out. That push is gone: it could only ever fire from a
+    /// backgrounded process, and the case it was FOR - a tank finishing while the
+    /// app is dead - is the case iOS is least willing to relaunch for, so the
+    /// promise it made to the user was one the app could not keep. The payoff is
+    /// now entirely in-scene, and the two paths are the same archival.
+    private func archiveCompletedTank(state: inout State) -> Effect<Action> {
         guard let tank = state.currentTank, !tank.isCompleted else { return .none }
         let completionDate = now
         let daysToComplete = TankDayCounter.dayNumber(
@@ -1447,46 +1421,6 @@ extension TankFeature {
         let isFirstTank = state.lifetimeTanksStarted == 1
         let hasEnoughActiveDays = state.daysActive.count >= 3
 
-        // Milestone push — only for a live completion the user didn't witness,
-        // and only while the app is genuinely backgrounded (`.inactive`, the
-        // launch transition, reads not-background so opening the app to a
-        // just-completed tank stays silent). The launch-reconcile path
-        // (`notify == false`) never schedules it.
-        //
-        // Two gates, and the order is load-bearing. Background first, because a
-        // foreground completion is answered by the in-scene bloom whatever the
-        // permission says - asking about authorization there would be a question
-        // whose answer changes nothing, and the tests that assert "no push on this
-        // path" hand this an Unimplemented service that flags exactly that call.
-        //
-        // Authorization second, and it is a real gate rather than a courtesy:
-        // `UNUserNotificationCenter.add` SUCCEEDS for an unauthorized app - the
-        // request is accepted and then silently never displayed - so without this
-        // check `tank_completion_push_scheduled` counted requests added rather
-        // than banners shown, and a device that declined notifications was
-        // indistinguishable from one that got the push.
-        let pushEffect: Effect<Action> = notify
-            ? .run { [notificationsService, applicationStateService] send in
-                guard await applicationStateService.isBackground() else { return }
-
-                let authorization = await notificationsService.authorizationStatus()
-                guard authorization == .authorized else {
-                    await send(.milestonePushSuppressed(authorization))
-                    return
-                }
-
-                await send(.milestoneScheduleResult(
-                    Result {
-                        try await notificationsService.scheduleMilestone(
-                            title: TankFeature.completionPushTitle,
-                            body: TankFeature.completionPushBody,
-                            after: 1
-                        )
-                    }
-                ))
-            }
-            : .none
-
         // Nothing else takes this presentation slot at archival any more, but
         // the check is kept: a gate settled in the same turn (a cloud restore
         // landing, say) would still be a purchase decision to avoid stacking a
@@ -1526,7 +1460,6 @@ extension TankFeature {
         }
 
         return .merge(
-            pushEffect,
             reviewEffect,
             hapticEffect,
             audioEffect,
@@ -2216,24 +2149,6 @@ extension TankFeature {
                 archivedProperties[.variantId] = .string(variantID)
             }
             return [.track(.init(id: .tankArchivedToGallery, properties: archivedProperties))]
-
-        case .milestoneScheduleResult(.success):
-            return [.track(.init(id: .tankCompletionPushScheduled))]
-
-        case .milestoneScheduleResult(.failure):
-            return [.track(.init(id: .tankCompletionPushFailed))]
-
-        case let .milestonePushSuppressed(authorization):
-            // The gate's own record. Without it the fix is an information
-            // regression: a backgrounded completion that pushed nothing because
-            // notifications are off would emit nothing at all, which is exactly
-            // what a foreground completion emits. The foreground case needs no
-            // event of its own - `tank_archived_to_gallery` counts every
-            // completion, so it is `archived - (scheduled + suppressed)`.
-            return [.track(.init(
-                id: .tankCompletionPushSuppressed,
-                properties: [.notificationAuthorization: .string(authorization.analyticsValue)]
-            ))]
 
         case .shareCompletionTapped:
             guard let record = state.shareableRecord else { return [] }

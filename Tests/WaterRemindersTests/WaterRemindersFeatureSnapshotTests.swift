@@ -57,6 +57,9 @@ struct WaterRemindersFeatureSnapshotTests {
 
     enum Variant: String, CaseIterable, Sendable {
         case authRequired
+        /// Declined before: iOS will not prompt again, so the card routes to Settings
+        /// instead of offering an "Allow" that would do nothing.
+        case authDenied
         case authorizedEmpty
         case authorizedWithReminders
         case requestingAuth
@@ -68,10 +71,15 @@ struct WaterRemindersFeatureSnapshotTests {
                 return WaterRemindersFeature.State(
                     reminders: Shared(value: [])
                 )
+            case .authDenied:
+                return WaterRemindersFeature.State(
+                    reminders: Shared(value: []),
+                    authorization: .denied
+                )
             case .authorizedEmpty:
                 return WaterRemindersFeature.State(
                     reminders: Shared(value: []),
-                    isAuthorized: true
+                    authorization: .authorized
                 )
             case .authorizedWithReminders:
                 return WaterRemindersFeature.State(
@@ -80,7 +88,7 @@ struct WaterRemindersFeatureSnapshotTests {
                         WaterReminder(id: Self.id2, hour: 12, minute: 30, isEnabled: true),
                         WaterReminder(id: Self.id3, hour: 18, minute: 0, isEnabled: false),
                     ]),
-                    isAuthorized: true
+                    authorization: .authorized
                 )
             case .requestingAuth:
                 return WaterRemindersFeature.State(
@@ -90,7 +98,7 @@ struct WaterRemindersFeatureSnapshotTests {
             case .errorAlert:
                 var state = WaterRemindersFeature.State(
                     reminders: Shared(value: []),
-                    isAuthorized: true
+                    authorization: .authorized
                 )
                 state.errorAlert.alert = AlertState {
                     WaterRemindersFeature.errorTitle

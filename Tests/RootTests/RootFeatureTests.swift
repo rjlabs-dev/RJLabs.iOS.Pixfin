@@ -59,9 +59,9 @@ struct RootFeatureTests {
 
     /// The tour hands over and the hard paywall goes straight up: a fresh install
     /// has no tank, so nothing opens the door but a purchase (`PremiumGate`).
-    @Test("first-run onboarding shuts the hard gate for a free user regardless of permission choices",
-          arguments: [true, false], [true, false])
-    func onboardingCompletionShutsTheHardGate(healthKitGranted: Bool, notificationsGranted: Bool) async {
+    @Test("first-run onboarding shuts the hard gate for a free user regardless of the Health choice",
+          arguments: [true, false])
+    func onboardingCompletionShutsTheHardGate(healthKitGranted: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         await withDependencies {
             $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
@@ -82,8 +82,7 @@ struct RootFeatureTests {
             }
 
             let result = OnboardingFeature.OnboardingResult(
-                healthKitGranted: healthKitGranted,
-                notificationsGranted: notificationsGranted
+                healthKitGranted: healthKitGranted
             )
 
             await store.send(.screen(.onboarding(.delegate(.completed(result))))) {
@@ -109,7 +108,6 @@ struct RootFeatureTests {
         #expect(recorded == [.track(.init(id: .onboardingCompleted, properties: [
             .isReplay: .bool(false),
             .healthKitGranted: .bool(healthKitGranted),
-            .notificationsGranted: .bool(notificationsGranted),
         ]))])
     }
 
@@ -130,9 +128,7 @@ struct RootFeatureTests {
             let store = TestStore(initialState: RootFeature.State()) {
                 RootFeature()
             }
-            let result = OnboardingFeature.OnboardingResult(
-                healthKitGranted: true, notificationsGranted: true
-            )
+            let result = OnboardingFeature.OnboardingResult(healthKitGranted: true)
             await store.send(.screen(.onboarding(.delegate(.completed(result))))) {
                 $0.$hasSeenOnboarding.withLock { $0 = true }
                 $0.screen = .app(.init())
@@ -143,7 +139,6 @@ struct RootFeatureTests {
         #expect(recorded == [.track(.init(id: .onboardingCompleted, properties: [
             .isReplay: .bool(false),
             .healthKitGranted: .bool(true),
-            .notificationsGranted: .bool(true),
         ]))])
     }
 
@@ -194,7 +189,7 @@ struct RootFeatureTests {
             // then the tour ending while StoreKit is still syncing.
             await store.send(.launch)
             await store.send(.screen(.onboarding(.delegate(.completed(
-                OnboardingFeature.OnboardingResult(healthKitGranted: true, notificationsGranted: true)
+                OnboardingFeature.OnboardingResult(healthKitGranted: true)
             )))))
 
             #expect(store.state.screen.is(\.app), "completing onboarding hands over to the app")
@@ -229,7 +224,6 @@ struct RootFeatureTests {
         #expect(recorded == [.track(.init(id: .onboardingCompleted, properties: [
             .isReplay: .bool(false),
             .healthKitGranted: .bool(true),
-            .notificationsGranted: .bool(true),
         ]))])
     }
 
@@ -261,7 +255,7 @@ struct RootFeatureTests {
 
             await store.send(.launch)
             await store.send(.screen(.onboarding(.delegate(.completed(
-                OnboardingFeature.OnboardingResult(healthKitGranted: true, notificationsGranted: true)
+                OnboardingFeature.OnboardingResult(healthKitGranted: true)
             )))))
             #expect(
                 store.state.screen.app?.tank.tank.paywall == nil,
@@ -285,7 +279,6 @@ struct RootFeatureTests {
         #expect(recorded == [.track(.init(id: .onboardingCompleted, properties: [
             .isReplay: .bool(false),
             .healthKitGranted: .bool(true),
-            .notificationsGranted: .bool(true),
         ]))])
     }
 
