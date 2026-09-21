@@ -2022,6 +2022,10 @@ private struct PaywallGuidedValuePage: View {
     /// The carousel's cells are a third of it.
     let screenHeight: CGFloat
 
+    /// Read here as well as in the carousel, which rounds its cells to whole
+    /// pixels, so the row's slot in the stack is exactly as tall as the row.
+    @Environment(\.displayScale) private var displayScale
+
     /// The page's stack spacing - and so the gap the stack leaves between the
     /// carousel and the headline, which the carousel's lift centres against.
     private static let spacing: CGFloat = 24
@@ -2050,7 +2054,7 @@ private struct PaywallGuidedValuePage: View {
                     copySpacing: Self.spacing
                 ))
             }
-            .frame(height: PaywallCarouselGeometry.side(forScreenHeight: screenHeight))
+            .frame(height: PaywallCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale))
 
             VStack(spacing: 12) {
                 Text("Paywall.Title", bundle: .module)

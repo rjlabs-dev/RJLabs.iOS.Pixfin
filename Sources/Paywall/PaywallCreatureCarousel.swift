@@ -272,14 +272,27 @@ struct PaywallCarouselGeometry: Equatable, Sendable {
     static let buffer = 1
 
     /// A cell is square, **a third of the height of the screen the paywall
-    /// fills** - 291 pt on an 874 pt phone, so a cell and a third show across it.
-    static func side(forScreenHeight height: CGFloat) -> CGFloat {
-        max(0, height) / 3
+    /// fills** - 291 pt on an 874 pt phone, so a cell and a third show across it -
+    /// **rounded to a whole number of device pixels.**
+    ///
+    /// The rounding is a fix, not tidiness. A third of the screen is a whole number
+    /// of pixels on every 3x phone, but not at 2x: 458.67 pt on the 13-inch iPad is
+    /// 917.33 px. A view that sits between pixels has each of its edges rounded onto
+    /// the pixel grid, so as the row drifted every cell's SpriteKit view came out
+    /// 917 px wide on one frame and 918 on the next. The particle driver takes a
+    /// settled size change for a resize and re-simulates the whole field
+    /// (`TankParticleDriver.shouldPreRoll`), and the storm tanks' rain rebuilds the
+    /// same way, so on an iPad every tank's water jumped to a fresh arrangement
+    /// several times a second. A whole number of pixels rounds to the same width
+    /// wherever the row puts it, which is what a 3x phone was getting for free.
+    static func side(forScreenHeight height: CGFloat, displayScale: CGFloat) -> CGFloat {
+        let scale = max(1, displayScale)
+        return (max(0, height) / 3 * scale).rounded() / scale
     }
 
     /// The row's width, edge to edge.
     let width: CGFloat
-    /// A cell's side - see `side(forScreenHeight:)`.
+    /// A cell's side - see `side(forScreenHeight:displayScale:)`.
     let side: CGFloat
 
     var pitch: CGFloat { max(0, side) + Self.spacing }
@@ -517,6 +530,8 @@ struct PaywallCreatureCarousel: View {
     let isActive: Bool
 
     @Environment(\.scenePhase) private var scenePhase
+    /// What a cell's side is rounded to - see `PaywallCarouselGeometry.side`.
+    @Environment(\.displayScale) private var displayScale
     @State private var motion = PaywallCarouselMotion()
     /// The clock the colour morphs run on. Per carousel rather than per process,
     /// so every presentation - and every snapshot - opens on the creatures' own
@@ -528,7 +543,7 @@ struct PaywallCreatureCarousel: View {
     }
 
     var body: some View {
-        let side = PaywallCarouselGeometry.side(forScreenHeight: screenHeight)
+        let side = PaywallCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale)
         GeometryReader { proxy in
             let geometry = PaywallCarouselGeometry(width: proxy.size.width, side: side)
             ZStack {

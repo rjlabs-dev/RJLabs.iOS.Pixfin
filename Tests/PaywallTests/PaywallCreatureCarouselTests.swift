@@ -271,19 +271,54 @@ struct PaywallCreatureCarouselTests {
 
     // MARK: - Geometry
 
-    /// An 874 pt-tall, 402 pt-wide phone.
+    /// An 874 pt-tall, 402 pt-wide 3x phone.
     private static let phone = PaywallCarouselGeometry(
         width: 402,
-        side: PaywallCarouselGeometry.side(forScreenHeight: 874)
+        side: PaywallCarouselGeometry.side(forScreenHeight: 874, displayScale: 3)
     )
 
     @Test("a cell is square, a third of the screen's height")
     func cellIsAThirdOfTheHeight() {
         let third: CGFloat = 874 / 3
-        #expect(PaywallCarouselGeometry.side(forScreenHeight: 874) == third)
+        // A third of a 3x phone is already a whole number of pixels, so the
+        // rounding leaves it exactly a third.
+        #expect(PaywallCarouselGeometry.side(forScreenHeight: 874, displayScale: 3) == third)
         #expect(Self.phone.pitch == third + PaywallCarouselGeometry.spacing)
         // A cell and a third across a phone: five cells in the pool.
         #expect(Self.phone.poolSize == 5)
+    }
+
+    /// Each edge of a view is rounded onto the pixel grid, so a cell's drawn width
+    /// is the distance between its two rounded edges - and a side that is not a
+    /// whole number of pixels comes out a pixel wider or narrower depending on where
+    /// the row has put it. Every change of width re-simulated the cell's particle
+    /// field, which on the 13-inch iPad (a third of 1376 pt is 917.33 px at 2x)
+    /// regenerated every tank's water several times a second.
+    @Test("a drifting cell rounds to the same width wherever the row puts it")
+    func driftingCellKeepsItsWidth() {
+        // The 13-inch and 11-inch iPads, the snapshot suite's iPad, an SE, and two
+        // 3x phones.
+        let screens: [(height: CGFloat, scale: CGFloat)] = [
+            (1376, 2), (1210, 2), (1366, 2), (667, 2), (874, 3), (956, 3),
+        ]
+        for (height, scale) in screens {
+            let side = PaywallCarouselGeometry.side(forScreenHeight: height, displayScale: scale)
+            // Still a third of the screen, to within half a pixel.
+            #expect(abs(side - height / 3) <= 0.5 / scale, "\(height) pt at \(scale)x")
+            let geometry = PaywallCarouselGeometry(width: 1032, side: side)
+            var widths: Set<CGFloat> = []
+            var position = 0.0
+            while position < 3 {
+                for index in 0...4 {
+                    let x = geometry.x(of: index, position: position)
+                    let leading = (x * scale).rounded()
+                    let trailing = ((x + side) * scale).rounded()
+                    widths.insert(trailing - leading)
+                }
+                position += 0.0137
+            }
+            #expect(widths.count == 1, "\(height) pt at \(scale)x draws a cell \(widths.sorted()) px wide")
+        }
     }
 
     @Test("the loop's first creature opens flush against the leading edge")
@@ -299,14 +334,15 @@ struct PaywallCreatureCarouselTests {
     @Test("the pool holds every cell that shows, each exactly once, wherever the row stops")
     func poolCoversTheRow() {
         var problems: [String] = []
-        // Phones from the SE to the Pro Max, and an iPad's page in both orientations.
-        let screens: [(width: CGFloat, height: CGFloat)] = [
-            (375, 667), (402, 874), (440, 956), (834, 1100), (1100, 834),
+        // Phones from the SE to the Pro Max, and an iPad's page in both orientations,
+        // each at the scale it draws at.
+        let screens: [(width: CGFloat, height: CGFloat, scale: CGFloat)] = [
+            (375, 667, 2), (402, 874, 3), (440, 956, 3), (834, 1100, 2), (1100, 834, 2),
         ]
-        for (width, height) in screens {
+        for (width, height, scale) in screens {
             let geometry = PaywallCarouselGeometry(
                 width: width,
-                side: PaywallCarouselGeometry.side(forScreenHeight: height)
+                side: PaywallCarouselGeometry.side(forScreenHeight: height, displayScale: scale)
             )
             var position = -40.0
             while position < 40 {

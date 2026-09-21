@@ -148,6 +148,11 @@ struct PaywallFeatureSnapshotTests {
     /// pinned bar, which is what every `Variant` above already renders at full
     /// height. Inert services keep `.onLoad`'s fetch suspended, so the seeded prices
     /// and eligibility drive the pages.
+    ///
+    /// `displayScale` is pinned to the device the axis models because the opening
+    /// page's carousel rounds its cells to whole device pixels, so an unpinned one
+    /// would lay the row out differently on a 3x host than a 2x one. It pins the
+    /// layout only - the raster scale still comes from the runner.
     @Test(arguments: GuidedVariant.allCases, SnapshotLanguage.allCases)
     func snapshotGuided(variant: GuidedVariant, language: SnapshotLanguage) {
         for theme in language.themes {
@@ -163,6 +168,7 @@ struct PaywallFeatureSnapshotTests {
                         .background(PaywallBackdrop())
                         .sceneOverlayBackdrop(brightInLightMode: true)
                         .snapshotLanguage(language)
+                        .environment(\.displayScale, device.displayScale)
                         .preferredColorScheme(theme.colorScheme)
                         .snapshotGlassDisabled()
                         .snapshotTankParticlesDisabled()
