@@ -1,0 +1,313 @@
+import AppDependencies
+import Foundation
+import Models
+import SharedUI
+import Testing
+#if canImport(UIKit)
+import UIKit
+#endif
+
+@testable import Paywall
+
+/// The guided paywall's opening carousel: which creatures it shows, in what water,
+/// and how the row is laid out and moved.
+///
+/// The snapshot suite only ever sees the carousel at rest - the drift, the
+/// hand-over to the reader and the colour-morph cycle are all driven by time or
+/// touch - so the rules that decide them live here.
+struct PaywallCreatureCarouselTests {
+
+    private static let entries = PaywallCarousel.entries
+    private static let journeys = BundledJourneyRepository()
+
+    // MARK: - Roster
+
+    @Test("every line of the roster resolves to a creature and a journey")
+    func rosterResolves() {
+        #expect(Self.entries.count == PaywallCarousel.roster.count)
+    }
+
+    @Test("the loop opens in the order the product asked for")
+    func opensInProductOrder() {
+        let opening = [
+            "jellyfish", "betta", "poison-frog", "goldfish", "blacktip-reef-shark",
+            "octopus", "clownfish", "river-dolphin", "sea-pig", "seahorse",
+            "mantis-shrimp", "guppy", "river-stingray", "freshwater-crab",
+            "japanese-pond-turtle", "giant-salamander", "giant-squid", "electric-eel",
+            "blue-tang",
+        ]
+        #expect(Self.entries.prefix(opening.count).map(\.species.id) == opening)
+    }
+
+    @Test("every creature in the catalog appears, and only once")
+    func coversTheCatalog() {
+        let ids = Self.entries.map(\.species.id)
+        #expect(Set(ids).count == ids.count)
+        #expect(Set(ids) == Set(BundledSpeciesRepository().allSpecies().map(\.id)))
+    }
+
+    @Test("every creature swims in a journey of its own biome")
+    func waterMatchesBiome() {
+        for entry in Self.entries {
+            let theme = Self.journeys.journey(id: entry.journeyID)?.theme
+            #expect(theme == entry.species.theme, "\(entry.species.id) swims in \(entry.journeyID)")
+        }
+    }
+
+    @Test("every journey in the catalog appears")
+    func usesEveryJourney() {
+        #expect(Set(Self.entries.map(\.journeyID)) == Set(Self.journeys.allJourneys().map(\.id)))
+    }
+
+    @Test("no two neighbours share a journey, across the loop's seam included")
+    func neighboursDiffer() {
+        for (index, entry) in Self.entries.enumerated() {
+            let next = Self.entries[(index + 1) % Self.entries.count]
+            #expect(
+                entry.journeyID != next.journeyID,
+                "\(entry.species.id) and \(next.species.id) both swim in \(entry.journeyID)"
+            )
+        }
+    }
+
+    @Test("a cell draws its journey's water at the carousel's progress, with the particles slowed")
+    func cellsDrawTheirJourney() throws {
+        for entry in Self.entries {
+            let journey = try #require(Self.journeys.journey(id: entry.journeyID))
+            let keyframe = journey.keyframe(atProgress: PaywallCarousel.progress)
+            #expect(entry.palette.count == keyframe.gradientColorIDs.count)
+            #expect(entry.hueShiftDegrees == keyframe.hueShiftDegrees)
+            #expect(entry.lightRays == keyframe.lightRays)
+            #expect(entry.particle?.kind == keyframe.particleConfig?.kind)
+            #expect(entry.particle?.intensity == keyframe.particleConfig?.intensity)
+            #expect(entry.particle?.motion == keyframe.particleConfig?.motion)
+            #expect(entry.particle?.speed == keyframe.particleConfig.map { $0.speed * PaywallCarousel.particleSpeedTrim })
+        }
+    }
+
+    /// The crackle itself is SpriteKit and absent from every snapshot, so this is
+    /// the guard that the carousel's eel still asks the tank's rule for one - and
+    /// that nothing else in the loop does.
+    @Test("the electric eel is the one creature in the loop that carries the tank's crackle")
+    func theEelCrackles() {
+        let crackling = Self.entries.filter { ElectricAura.emits(species: $0.species) }.map(\.species.id)
+        #expect(crackling == ["electric-eel"])
+    }
+
+    // MARK: - Colour morphs
+
+    @Test("the goldfish, the betta and the guppy cycle through their colour morphs; nothing else changes")
+    func morphingCreatures() {
+        let variants = BundledVariantRepository()
+        for entry in Self.entries {
+            let expected: [String?] = [nil] + variants.variants(forSpeciesID: entry.species.id).map { Optional($0.id) }
+            #expect(entry.morphs == expected, "\(entry.species.id)")
+        }
+        let morphing = Set(Self.entries.filter { $0.morphs.count > 1 }.map(\.species.id))
+        let free: Set<String> = ["goldfish", "betta", "guppy"]
+        #expect(morphing == free)
+    }
+
+    @Test("a colouring holds for three seconds, and the cycle wraps back to the creature's own")
+    func morphTiming() {
+        for entry in Self.entries where entry.morphs.count > 1 {
+            // Every creature opens in its own colouring, whatever its lead.
+            #expect(entry.morph(elapsed: 0) == nil, "\(entry.species.id)")
+            // Its first change lands one interval into its own cycle...
+            let firstChange = PaywallCarousel.morphInterval - entry.morphLead
+            #expect(entry.morph(elapsed: firstChange - 0.01) == nil, "\(entry.species.id)")
+            #expect(entry.morph(elapsed: firstChange) == entry.morphs[1], "\(entry.species.id)")
+            // ...and a whole lap later it is back where it began.
+            let lap = PaywallCarousel.morphInterval * Double(entry.morphs.count)
+            #expect(entry.morph(elapsed: firstChange - 0.01 + lap) == nil, "\(entry.species.id)")
+        }
+    }
+
+    @Test("the morphing creatures change on different seconds")
+    func morphsAreStaggered() {
+        let leads = Self.entries.filter { $0.morphs.count > 1 }.map(\.morphLead)
+        #expect(Set(leads).count == leads.count)
+        #expect(leads.allSatisfy { $0 >= 0 && $0 < PaywallCarousel.morphInterval })
+    }
+
+    #if canImport(UIKit)
+    /// A cell draws the creature's adult-stage sprite, and one that has not
+    /// shipped falls back to a grey symbol - on the one screen every new user sees.
+    /// A morph falls back to the canonical art instead, which would make its
+    /// "change" a cross-fade to the same picture, so its own art is probed by name.
+    @Test("every creature has its adult sprite, and every colouring it cycles through does too")
+    func everyCreatureHasItsAdultSprite() throws {
+        for entry in Self.entries {
+            let adult = try #require(entry.species.growthStages.last, "\(entry.species.id)")
+            #expect(entry.species.uiImage(.stage(adult)) != nil, "\(entry.species.id)")
+            for variant in entry.morphs.compactMap({ $0 }) {
+                #expect(entry.species.resolvesEveryStage(variant: variant), "\(entry.species.id) \(variant)")
+            }
+        }
+    }
+    #endif
+
+    // MARK: - Geometry
+
+    /// An 874 pt-tall, 402 pt-wide phone.
+    private static let phone = PaywallCarouselGeometry(
+        width: 402,
+        side: PaywallCarouselGeometry.side(forScreenHeight: 874)
+    )
+
+    @Test("a cell is square, a third of the screen's height")
+    func cellIsAThirdOfTheHeight() {
+        let third: CGFloat = 874 / 3
+        #expect(PaywallCarouselGeometry.side(forScreenHeight: 874) == third)
+        #expect(Self.phone.pitch == third + PaywallCarouselGeometry.spacing)
+        // A cell and a third across a phone: five cells in the pool.
+        #expect(Self.phone.poolSize == 5)
+    }
+
+    @Test("the loop's first creature opens flush against the leading edge")
+    func opensFlush() {
+        let geometry = Self.phone
+        let zero: CGFloat = 0
+        #expect(geometry.x(of: 0, position: 0) == zero)
+        #expect(geometry.x(of: 1, position: 0) == geometry.pitch)
+        #expect(geometry.x(of: 0, position: 0.5) == -geometry.pitch / 2)
+        #expect((0..<geometry.poolSize).map { geometry.index(slot: $0, position: 0) }.contains(0))
+    }
+
+    @Test("the pool holds every cell that shows, each exactly once, wherever the row stops")
+    func poolCoversTheRow() {
+        var problems: [String] = []
+        // Phones from the SE to the Pro Max, and an iPad's page in both orientations.
+        let screens: [(width: CGFloat, height: CGFloat)] = [
+            (375, 667), (402, 874), (440, 956), (834, 1100), (1100, 834),
+        ]
+        for (width, height) in screens {
+            let geometry = PaywallCarouselGeometry(
+                width: width,
+                side: PaywallCarouselGeometry.side(forScreenHeight: height)
+            )
+            var position = -40.0
+            while position < 40 {
+                let pooled = (0..<geometry.poolSize).map { geometry.index(slot: $0, position: position) }
+                if Set(pooled).count != pooled.count {
+                    problems.append("two slots share a cell at \(position) on \(width)")
+                }
+                let near = Int(position.rounded(.down)) - 2
+                for index in near...(near + 8) {
+                    let x = geometry.x(of: index, position: position)
+                    if x < width, x + geometry.side > 0, !pooled.contains(index) {
+                        problems.append("cell \(index) shows at \(position) on \(width) with no slot")
+                    }
+                }
+                position += 0.137
+            }
+        }
+        #expect(problems.isEmpty, "\(problems.prefix(5))")
+    }
+
+    @Test("moving within a cell reassigns no slot; crossing into the next reassigns only the one that left")
+    func slotsAreStable() {
+        let geometry = Self.phone
+        let slots = 0..<geometry.poolSize
+        let early = slots.map { geometry.index(slot: $0, position: 3.1) }
+        let late = slots.map { geometry.index(slot: $0, position: 3.9) }
+        let next = slots.map { geometry.index(slot: $0, position: 4.1) }
+        #expect(early == late)
+        let changed = zip(late, next).filter { $0.0 != $0.1 }
+        #expect(changed.count == 1)
+        // The cell that left past the leading edge comes back a pool on, past the
+        // trailing one - out of sight both times.
+        #expect(changed.first.map { $0.1 - $0.0 } == geometry.poolSize)
+    }
+
+    @Test("the index wraps as a true modulo, so scrolling right walks the roster backwards")
+    func wrapIsAModulo() {
+        #expect(PaywallCarousel.wrap(-1, 32) == 31)
+        #expect(PaywallCarousel.wrap(32, 32) == 0)
+        #expect(PaywallCarousel.wrap(-33, 32) == 31)
+        #expect(PaywallCarousel.wrap(5, 0) == 0)
+    }
+
+    // MARK: - Motion
+
+    private static let start = Date(timeIntervalSinceReferenceDate: 1_000)
+    private static let pitch: CGFloat = 142
+    /// How many cells the row drifts in ten seconds.
+    private static let tenSeconds = PaywallCarouselMotion.driftRate * 10
+
+    private func isClose(_ value: Double, _ expected: Double) -> Bool {
+        abs(value - expected) < 0.000_001
+    }
+
+    @Test("Reduce Motion, another page or a backgrounded app keeps the row still, and a touch keeps it still for good")
+    func whenItDrifts() {
+        var motion = PaywallCarouselMotion()
+        #expect(motion.shouldDrift(pageShowing: true, appActive: true, reduceMotion: false))
+        #expect(!motion.shouldDrift(pageShowing: true, appActive: true, reduceMotion: true))
+        #expect(!motion.shouldDrift(pageShowing: false, appActive: true, reduceMotion: false))
+        #expect(!motion.shouldDrift(pageShowing: true, appActive: false, reduceMotion: false))
+        motion.handOver(at: Self.start)
+        #expect(!motion.shouldDrift(pageShowing: true, appActive: true, reduceMotion: false))
+    }
+
+    @Test("the row drifts at its rate, and a pause holds it where it stopped")
+    func driftAndPause() {
+        var motion = PaywallCarouselMotion()
+        motion.startDrifting(at: Self.start)
+        let drifted = motion.position(at: Self.start.addingTimeInterval(10), pitch: Self.pitch)
+        #expect(isClose(drifted, Self.tenSeconds), "\(drifted)")
+
+        motion.stopDrifting(at: Self.start.addingTimeInterval(10))
+        #expect(!motion.isDrifting)
+        let paused = motion.position(at: Self.start.addingTimeInterval(60), pitch: Self.pitch)
+        #expect(isClose(paused, Self.tenSeconds), "\(paused)")
+
+        motion.startDrifting(at: Self.start.addingTimeInterval(60))
+        let resumed = motion.position(at: Self.start.addingTimeInterval(70), pitch: Self.pitch)
+        #expect(isClose(resumed, 2 * Self.tenSeconds), "\(resumed)")
+    }
+
+    @Test("a touch stops the drift for good, and from then the row follows the scroll view")
+    func handOverFollowsScrolling() {
+        var motion = PaywallCarouselMotion()
+        // The scroll view centring itself on its first layout is not the reader.
+        motion.scrolled(from: 0, to: 999_799)
+        motion.startDrifting(at: Self.start)
+        let beforeTouch = motion.position(at: Self.start.addingTimeInterval(10), pitch: Self.pitch)
+        #expect(isClose(beforeTouch, Self.tenSeconds), "\(beforeTouch)")
+
+        motion.handOver(at: Self.start.addingTimeInterval(10))
+        #expect(motion.isHandedOver)
+        #expect(!motion.isDrifting)
+        motion.startDrifting(at: Self.start.addingTimeInterval(11))
+        #expect(!motion.isDrifting)
+
+        // Scrolling a cell's width moves the row a cell on...
+        motion.scrolled(from: 999_799, to: 999_941)
+        let forward = motion.position(at: Self.start.addingTimeInterval(20), pitch: Self.pitch)
+        #expect(isClose(forward, Self.tenSeconds + 1), "\(forward)")
+
+        // ...and scrolling back past where the reader took over walks it backwards.
+        motion.scrolled(from: 999_941, to: 999_515)
+        let back = motion.position(at: Self.start.addingTimeInterval(30), pitch: Self.pitch)
+        #expect(isClose(back, Self.tenSeconds - 2), "\(back)")
+    }
+
+    @Test("a touch before the scroll view has reported anything measures from where the first scroll began")
+    func handOverBeforeAnyReport() {
+        var motion = PaywallCarouselMotion()
+        motion.startDrifting(at: Self.start)
+        motion.handOver(at: Self.start.addingTimeInterval(10))
+        motion.scrolled(from: 500_000, to: 500_071)
+        let position = motion.position(at: Self.start.addingTimeInterval(11), pitch: Self.pitch)
+        #expect(isClose(position, Self.tenSeconds + 0.5), "\(position)")
+    }
+
+    @Test("a touch on a row that is not drifting leaves it where it rests")
+    func handOverWhileStill() {
+        var motion = PaywallCarouselMotion()
+        motion.handOver(at: Self.start)
+        let position = motion.position(at: Self.start.addingTimeInterval(30), pitch: Self.pitch)
+        #expect(isClose(position, 0), "\(position)")
+    }
+}

@@ -885,7 +885,7 @@ public enum ParticleEmitterFactory {
     /// emitter and the crackle looks glued to the fish.
     ///
     /// **The birth rates below are paired with that spawn box** — see
-    /// `TankScene.electricAuraReach`. A rate is particles per second and what is
+    /// `ElectricAura.reach`. A rate is particles per second and what is
     /// read is particles per *area*, so the two only mean anything together:
     /// widen the field alone and the same sparks spread thinner until the effect
     /// looks like it is failing, rather than looking bigger.

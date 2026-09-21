@@ -1,0 +1,656 @@
+import AppDependencies
+import Foundation
+import Models
+import SharedUI
+import SpriteKit
+import SwiftUI
+import TankBackground
+
+// MARK: - Roster
+
+/// One creature in the guided paywall's opening carousel, in the water it swims in.
+///
+/// Resolved once from the bundled catalogs, so a cell draws from plain values -
+/// the palette, the particle field and the colourings the creature cycles through -
+/// rather than looking anything up while it scrolls. The creature itself is drawn
+/// from its adult-stage sprite, the one the tank shows at the end of a run.
+struct PaywallCarouselEntry: Identifiable, Sendable {
+
+    let species: Species
+    let journeyID: Journey.ID
+    let palette: [Color]
+    let hueShiftDegrees: Double
+    let particle: ParticleConfig?
+    let lightRays: LightRays?
+
+    /// The colourings the creature cycles through: `nil` - its own - first, then
+    /// its colour morphs in catalog order. A lone `nil` is a creature that never
+    /// changes.
+    let morphs: [String?]
+
+    /// How far ahead of the carousel's clock this creature's cycle runs, so the
+    /// creatures that change do not all change on the same frame.
+    let morphLead: TimeInterval
+
+    var id: Species.ID { species.id }
+
+    /// The colouring worn `elapsed` seconds after the carousel appeared. Every
+    /// creature opens in its own colouring, whatever its lead, so a fresh carousel
+    /// always starts on the canonical art.
+    func morph(elapsed: TimeInterval) -> String? {
+        guard morphs.count > 1 else { return nil }
+        let step = Int(((elapsed + morphLead) / PaywallCarousel.morphInterval).rounded(.down))
+        return morphs[PaywallCarousel.wrap(step, morphs.count)]
+    }
+}
+
+/// The guided paywall's opening carousel: every creature in the catalog, one row,
+/// drifting left until the reader touches it, then theirs to scroll. It loops.
+enum PaywallCarousel {
+
+    /// The loop, in order, each creature paired with the journey it swims in.
+    ///
+    /// **The first nineteen are a product call.** The rest interleave the biomes so
+    /// no two neighbours share one, keep the long-bodied creatures (the moray, the
+    /// arowana, the gulper eel, the arapaima, the viperfish) apart, and end on an
+    /// Amazon creature so the seam back to the jellyfish does not join two deep-sea
+    /// tanks.
+    ///
+    /// **Three rules decide the water, and the tests pin all three:**
+    /// - A creature swims in a journey of **its own biome**. The picture is a tank
+    ///   the reader could actually raise, and a poison frog in deep-sea water is not
+    ///   one.
+    /// - **All seventeen journeys appear**, so the carousel is the whole catalog of
+    ///   scenes as well as the whole roster of creatures.
+    /// - **No two neighbours share a journey, across the seam included.** Two runs
+    ///   the product order asks for put three reef creatures and three Satoyama
+    ///   creatures side by side, and each run takes a different scene per creature.
+    ///
+    /// Within those, a pairing is picked for contrast (a pale jellyfish on the
+    /// darkest water, a black anglerfish on the lightest deep-sea palette) or for a
+    /// story the catalog already tells: the sea pig in the marine snow it eats, the
+    /// koi at the dragon gate, the firefly at firefly dusk, the electric eel in the
+    /// storm.
+    static let roster: [(speciesID: Species.ID, journeyID: Journey.ID)] = [
+        ("jellyfish",            JourneyID.bioluminescentDrift),
+        ("betta",                JourneyID.quietPond),
+        ("poison-frog",          JourneyID.floodedForest),
+        ("goldfish",             JourneyID.freshwaterDrift),
+        ("blacktip-reef-shark",  JourneyID.sunsetReef),
+        ("octopus",              JourneyID.moonlitReef),
+        ("clownfish",            JourneyID.tropicalReefSwim),
+        ("river-dolphin",        JourneyID.nightLilies),
+        ("sea-pig",              JourneyID.marineSnow),
+        ("seahorse",             JourneyID.tropicalReefSwim),
+        ("mantis-shrimp",        JourneyID.moonlitReef),
+        ("guppy",                JourneyID.quietPond),
+        ("river-stingray",       JourneyID.floodedForest),
+        ("freshwater-crab",      JourneyID.snowViewing),
+        ("japanese-pond-turtle", JourneyID.petalRaft),
+        ("giant-salamander",     JourneyID.mapleFall),
+        ("giant-squid",          JourneyID.bioluminescentDrift),
+        ("electric-eel",         JourneyID.riverStorm),
+        ("blue-tang",            JourneyID.sunsetReef),
+        ("koi",                  JourneyID.dragonGate),
+        ("viperfish",            JourneyID.deepSeaDescent),
+        ("piranha",              JourneyID.blackwaterNight),
+        ("snowflake-moray",      JourneyID.tropicalReefSwim),
+        ("genji-firefly",        JourneyID.fireflyDusk),
+        ("blobfish",             JourneyID.marineSnow),
+        ("silver-arowana",       JourneyID.nightLilies),
+        ("rosy-bitterling",      JourneyID.snowViewing),
+        ("gulper-eel",           JourneyID.deepSeaDescent),
+        ("arapaima",             JourneyID.blackwaterNight),
+        ("medaka",               JourneyID.mapleFall),
+        ("anglerfish",           JourneyID.deepSeaDescent),
+        ("angelfish",            JourneyID.riverStorm),
+    ]
+
+    private typealias JourneyID = BundledJourneyRepository.JourneyID
+
+    /// Where on each journey the cells sit: the calm mid-fill the paywall's own
+    /// backdrop and the new-tank flow's pickers render at.
+    static let progress = 0.6
+
+    /// A trim on the tank's unified particle-speed ramp, which is tuned to a
+    /// full-screen tank - about 100 pt/s at this progress. A cell is a third of the
+    /// screen's height, so a third of the pace makes it the same tank seen smaller;
+    /// untrimmed, the water races through it like a snow globe being shaken. The
+    /// same kind of trim the empty-tank, Gallery and Encyclopedia backdrops take,
+    /// for a similar reason - these are not tanks. Density is left alone: coverage
+    /// is a fraction of the area, so a small tank is as full as a big one.
+    static let particleSpeedTrim = 1.0 / 3.0
+
+    /// How long each colouring of a morphing creature holds.
+    static let morphInterval: TimeInterval = 3
+
+    /// The cross-fade between two colourings.
+    static let morphFade: TimeInterval = 0.8
+
+    static let cornerRadiusFraction: CGFloat = 0.12
+
+    /// The water left around the creature, as a fraction of the cell on each side.
+    /// Smaller than a hero card would want, because a stage sprite is cropped to
+    /// its creature: all of the breathing room is this.
+    static let creatureInsetFraction: CGFloat = 0.12
+
+    /// The width of the invisible content the scroll view scrolls. It starts in
+    /// the middle, so a million points each way is a reader's lifetime of flicking:
+    /// the loop is endless because a cell's creature is its index modulo the
+    /// roster, not because this is.
+    static let scrollExtent: CGFloat = 2_000_000
+
+    /// The roster, resolved. A line whose species or journey is missing from the
+    /// catalog is dropped rather than drawn wrong - the tests fail on it first.
+    static let entries: [PaywallCarouselEntry] = {
+        let speciesRepository = BundledSpeciesRepository()
+        let journeyRepository = BundledJourneyRepository()
+        let variantRepository = BundledVariantRepository()
+        // Counts the morphing creatures as they are met, to stagger their cycles
+        // by a third of an interval each.
+        var morphing = 0
+        return roster.compactMap { line -> PaywallCarouselEntry? in
+            guard let species = speciesRepository.species(id: line.speciesID),
+                  let journey = journeyRepository.journey(id: line.journeyID)
+            else { return nil }
+            let keyframe = journey.keyframe(atProgress: progress)
+            let variantIDs = variantRepository.variants(forSpeciesID: species.id).map(\.id)
+            var lead: TimeInterval = 0
+            if !variantIDs.isEmpty {
+                lead = Double(morphing % 3) * morphInterval / 3
+                morphing += 1
+            }
+            return PaywallCarouselEntry(
+                species: species,
+                journeyID: journey.id,
+                palette: keyframe.gradientColorIDs.map { Color($0, bundle: .sharedUI) },
+                hueShiftDegrees: keyframe.hueShiftDegrees,
+                particle: keyframe.particleConfig.map {
+                    ParticleConfig(
+                        kind: $0.kind,
+                        intensity: $0.intensity,
+                        speed: $0.speed * particleSpeedTrim,
+                        motion: $0.motion
+                    )
+                },
+                lightRays: keyframe.lightRays,
+                morphs: [nil] + variantIDs.map { Optional($0) },
+                morphLead: lead
+            )
+        }
+    }()
+
+    /// `value` modulo `count`, always in `0..<count` - `%` keeps the sign of a
+    /// negative index, and a reader scrolling right walks the indices below zero.
+    static func wrap(_ value: Int, _ count: Int) -> Int {
+        guard count > 0 else { return 0 }
+        let remainder = value % count
+        return remainder < 0 ? remainder + count : remainder
+    }
+}
+
+// MARK: - Geometry
+
+/// Where the cells go. Positions are measured in **cells** rather than points, so
+/// a size change - an iPad rotating - keeps the same creatures on screen and the
+/// drift keeps the same pace relative to the cells.
+struct PaywallCarouselGeometry: Equatable, Sendable {
+
+    static let spacing: CGFloat = 8
+
+    /// Cells kept past each edge. The strip learns the scroll view's offset from a
+    /// geometry callback, so under a fast fling it can draw a frame behind; the
+    /// spare cell is what enters in that frame instead of blank water.
+    static let buffer = 1
+
+    /// A cell is square, **a third of the height of the screen the paywall
+    /// fills** - 291 pt on an 874 pt phone, so a cell and a third show across it.
+    static func side(forScreenHeight height: CGFloat) -> CGFloat {
+        max(0, height) / 3
+    }
+
+    /// The row's width, edge to edge.
+    let width: CGFloat
+    /// A cell's side - see `side(forScreenHeight:)`.
+    let side: CGFloat
+
+    var pitch: CGFloat { max(0, side) + Self.spacing }
+
+    /// How many cells exist at once: enough to span the width wherever the row
+    /// has stopped, plus the spare past each edge - five on a phone, six on the
+    /// wider page an iPad gives the paywall.
+    ///
+    /// **A fixed pool, not a cell per creature.** Every cell carries a SpriteKit
+    /// particle scene, and creating one for each creature that scrolls into view
+    /// would allocate a scene every few seconds while drifting and dozens a second
+    /// under a hard fling. A slot keeps its view and is handed the next creature
+    /// when its own leaves - always out of sight, past an edge.
+    var poolSize: Int { Int((max(0, width) / pitch).rounded(.up)) + 1 + 2 * Self.buffer }
+
+    /// The cell a pool slot shows at `position` (in cells). The window is the
+    /// `poolSize` cells starting one before the first visible one; a slot owns
+    /// every index congruent to it modulo the pool, so moving the window along
+    /// reassigns exactly one slot per cell crossed - the one that just left.
+    func index(slot: Int, position: Double) -> Int {
+        let first = Int(position.rounded(.down)) - Self.buffer
+        return first + PaywallCarousel.wrap(slot - first, poolSize)
+    }
+
+    /// The leading edge of cell `index` at `position`, in points. Cell zero sits
+    /// flush against the leading edge at position zero.
+    func x(of index: Int, position: Double) -> CGFloat {
+        CGFloat(Double(index) - position) * pitch
+    }
+}
+
+// MARK: - Motion
+
+/// Where the row is, as a function of time and the reader's hand.
+///
+/// Two sources, never both: the drift, a steady leftward walk on a clock, and -
+/// once the reader has touched the row - their scrolling, read from the scroll
+/// view as a distance from where they took over. Kept apart from the view so the
+/// hand-over is testable.
+struct PaywallCarouselMotion: Equatable, Sendable {
+
+    /// Cells per second - one creature every ten seconds, about 30 pt/s on a
+    /// phone: slow enough to take each one in as it passes, quick enough to read
+    /// as moving rather than stuck. In cells rather than points so a bigger
+    /// screen's bigger cells move at the same pace relative to themselves.
+    static let driftRate = 0.1
+
+    /// The position the row rests at while nothing moves it. Advanced whenever a
+    /// drift stops, so a pause and a resume continue from where the row was.
+    private(set) var resting: Double = 0
+
+    /// When the current drift began, while the row is drifting.
+    private(set) var driftStart: Date?
+
+    /// Whether the reader has touched the row. Permanent: the drift never resumes.
+    private(set) var isHandedOver = false
+
+    /// The scroll offset the reader's scrolling is measured from.
+    private(set) var scrollOrigin: CGFloat?
+
+    /// The latest offset the scroll view reported.
+    private(set) var scrollOffset: CGFloat?
+
+    var isDrifting: Bool { driftStart != nil }
+
+    /// Whether the row should be drifting: its page is the one showing, the app is
+    /// in front, Reduce Motion is off, and the reader has not taken it over.
+    func shouldDrift(pageShowing: Bool, appActive: Bool, reduceMotion: Bool) -> Bool {
+        pageShowing && appActive && !reduceMotion && !isHandedOver
+    }
+
+    /// The row's position in cells: how far it has moved left since it appeared.
+    func position(at date: Date, pitch: CGFloat) -> Double {
+        if let driftStart {
+            return resting + Self.driftRate * max(0, date.timeIntervalSince(driftStart))
+        }
+        if isHandedOver, let scrollOrigin, let scrollOffset, pitch > 0 {
+            return resting + Double((scrollOffset - scrollOrigin) / pitch)
+        }
+        return resting
+    }
+
+    mutating func startDrifting(at date: Date) {
+        guard !isHandedOver, driftStart == nil else { return }
+        driftStart = date
+    }
+
+    mutating func stopDrifting(at date: Date) {
+        guard driftStart != nil else { return }
+        // The pitch is not consulted while drifting.
+        resting = position(at: date, pitch: 0)
+        driftStart = nil
+    }
+
+    /// The reader touched the row: it stops where it is, and from here on it goes
+    /// where they scroll it.
+    mutating func handOver(at date: Date) {
+        guard !isHandedOver else { return }
+        stopDrifting(at: date)
+        isHandedOver = true
+        // `nil` when the scroll view has not reported an offset yet, which is the
+        // usual case - nothing has scrolled it. The first report then carries the
+        // offset it moved from, below.
+        scrollOrigin = scrollOffset
+    }
+
+    /// The scroll view moved. Before the hand-over nothing the scroll view does
+    /// moves the row - its initial centring is layout, not the reader.
+    mutating func scrolled(from old: CGFloat, to new: CGFloat) {
+        if isHandedOver, scrollOrigin == nil {
+            scrollOrigin = old
+        }
+        scrollOffset = new
+    }
+}
+
+// MARK: - Carousel
+
+/// The carousel itself: a strip of recycled cells, positioned by
+/// `PaywallCarouselMotion`, under an invisible scroll view that is only there to
+/// be touched.
+///
+/// **The scroll view scrolls nothing visible, on purpose.** It is the touch and
+/// momentum engine - native tracking, native deceleration, and native arbitration
+/// with the pager around it, so a swipe that starts on the row scrolls the row and
+/// one that starts anywhere else turns the page - while the row is drawn beside it
+/// from the offset it reports. That is what lets the drift and the reader share
+/// one row without the drift ever having to move a scroll view programmatically,
+/// and what makes the loop endless: the content is empty, and the creature in a
+/// cell is its index modulo the roster.
+///
+/// **It drifts until the reader touches it, and never again after.** A touch is
+/// the scroll view starting to track or scroll, or a tap. The drift also pauses -
+/// and picks up where it stopped - while the page is not the one showing or the
+/// app is not active, so it is never spending frames on a row nobody can see.
+///
+/// **Reduce Motion stops the drift and keeps everything else.** A row of tanks
+/// sliding across the screen is coherent, full-width optical flow, which is what
+/// the setting exists to remove; the row still scrolls by hand, the creatures
+/// still change colour (a cross-fade, not motion), and each tank's own water goes
+/// to its calm Reduce Motion floor.
+struct PaywallCreatureCarousel: View {
+
+    /// The height of the screen the paywall fills. A cell is a third of it,
+    /// square; the row takes whatever width its page gives it.
+    let screenHeight: CGFloat
+    let reduceMotion: Bool
+    /// Whether the carousel's page is the one showing.
+    let isActive: Bool
+
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var motion = PaywallCarouselMotion()
+    /// The clock the colour morphs run on. Per carousel rather than per process,
+    /// so every presentation - and every snapshot - opens on the creatures' own
+    /// colourings.
+    @State private var morphEpoch = Date.now
+
+    private var drifts: Bool {
+        motion.shouldDrift(pageShowing: isActive, appActive: scenePhase == .active, reduceMotion: reduceMotion)
+    }
+
+    var body: some View {
+        let side = PaywallCarouselGeometry.side(forScreenHeight: screenHeight)
+        GeometryReader { proxy in
+            let geometry = PaywallCarouselGeometry(width: proxy.size.width, side: side)
+            ZStack {
+                TimelineView(.animation(paused: !motion.isDrifting)) { context in
+                    strip(geometry, position: motion.position(at: context.date, pitch: geometry.pitch))
+                }
+
+                scrollEngine(geometry)
+            }
+        }
+        .frame(height: side)
+        // Decorative, like the grid it replaced: the title and subtitle under it
+        // carry the page's meaning, and a row of animals that scrolls itself is
+        // not something to put VoiceOver's cursor on.
+        .accessibilityHidden(true)
+        .onChange(of: drifts, initial: true) { _, shouldDrift in
+            if shouldDrift {
+                motion.startDrifting(at: .now)
+            } else {
+                motion.stopDrifting(at: .now)
+            }
+        }
+    }
+
+    private func strip(_ geometry: PaywallCarouselGeometry, position: Double) -> some View {
+        let count = PaywallCarousel.entries.count
+        return ZStack(alignment: .topLeading) {
+            if count > 0 {
+                // Identified by slot, not by creature: see `poolSize`. A slot's
+                // cell keeps its particle scene and is handed a new creature and
+                // new water when its old one leaves the row.
+                ForEach(0..<geometry.poolSize, id: \.self) { slot in
+                    let index = geometry.index(slot: slot, position: position)
+                    PaywallCarouselCell(
+                        entryIndex: PaywallCarousel.wrap(index, count),
+                        side: geometry.side,
+                        reduceMotion: reduceMotion,
+                        morphEpoch: morphEpoch
+                    )
+                    .offset(x: geometry.x(of: index, position: position))
+                }
+            }
+        }
+        .frame(width: geometry.width, height: geometry.side, alignment: .topLeading)
+        // Load-bearing, not tidiness: the spare cell past the trailing edge sits
+        // exactly where the pager draws the next page, and the pager does not clip
+        // its pages.
+        .clipped()
+    }
+
+    private func scrollEngine(_ geometry: PaywallCarouselGeometry) -> some View {
+        ScrollView(.horizontal) {
+            Color.clear
+                .frame(width: PaywallCarousel.scrollExtent, height: geometry.side)
+                .contentShape(Rectangle())
+                // A tap that never becomes a scroll is still a touch.
+                .onTapGesture { motion.handOver(at: .now) }
+        }
+        .scrollIndicators(.hidden)
+        // Room to scroll both ways from the start.
+        .defaultScrollAnchor(.center, for: .initialOffset)
+        .onScrollPhaseChange { _, phase in
+            if phase == .tracking || phase == .interacting {
+                motion.handOver(at: .now)
+            }
+        }
+        .onScrollGeometryChange(for: CGFloat.self) { scroll in
+            scroll.contentOffset.x
+        } action: { old, new in
+            motion.scrolled(from: old, to: new)
+        }
+    }
+}
+
+// MARK: - Cell
+
+/// One tank: the creature's journey water with its particles, and the creature
+/// at its adult stage.
+///
+/// Its inputs are plain values - an index into the roster rather than the entry -
+/// so a frame of drift that only moves the cell leaves it equal to the last one,
+/// and SwiftUI skips its body.
+struct PaywallCarouselCell: View {
+
+    let entryIndex: Int
+    let side: CGFloat
+    let reduceMotion: Bool
+    let morphEpoch: Date
+
+    var body: some View {
+        let entry = PaywallCarousel.entries[entryIndex]
+        ZStack {
+            TankBackgroundView(
+                palette: entry.palette,
+                hueShiftDegrees: entry.hueShiftDegrees,
+                particle: entry.particle,
+                lightRays: entry.lightRays,
+                progress: PaywallCarousel.progress,
+                reduceMotion: reduceMotion
+            )
+
+            creature(entry)
+                .padding(side * PaywallCarousel.creatureInsetFraction)
+        }
+        .frame(width: side, height: side)
+        .clipShape(RoundedRectangle(cornerRadius: side * PaywallCarousel.cornerRadiusFraction, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func creature(_ entry: PaywallCarouselEntry) -> some View {
+        if entry.morphs.count > 1 {
+            // The goldfish, the betta and the guppy: their colour morphs, one every
+            // three seconds, cross-faded. A morph's adult sprite shares the
+            // canonical's exact size, so only the colour changes. The schedule is
+            // shifted by the creature's lead so its ticks land on its own changes.
+            TimelineView(
+                .periodic(
+                    from: morphEpoch.addingTimeInterval(-entry.morphLead),
+                    by: PaywallCarousel.morphInterval
+                )
+            ) { context in
+                let variant = entry.morph(elapsed: context.date.timeIntervalSince(morphEpoch))
+                ZStack {
+                    PaywallCarouselSprite(species: entry.species, variant: variant, reduceMotion: reduceMotion)
+                        .id(variant ?? entry.species.id)
+                        .transition(.opacity)
+                }
+                .animation(.easeInOut(duration: PaywallCarousel.morphFade), value: variant)
+            }
+            // A slot handed a different creature starts a fresh cycle rather than
+            // cross-fading one species into another.
+            .id(entry.species.id)
+        } else {
+            PaywallCarouselSprite(species: entry.species, variant: nil, reduceMotion: reduceMotion)
+        }
+    }
+}
+
+/// The creature's adult-stage sprite - the one the tank draws once a run is
+/// complete - in one of its colourings. Falls back to the species' symbol where
+/// the art has not shipped, like every other sprite on the sheet.
+///
+/// **The electric eel carries its crackle here as it does in the tank.** The same
+/// rule decides who gets one (`ElectricAura.emits(species:)`), the same spark
+/// (`ParticleEmitterFactory.makeElectricSpark`), and the same field around the
+/// sprite as drawn (`ElectricAura.field(around:)`), so it cannot drift from the
+/// tank's. The field is wider than the cell - the eel is a long animal, and the
+/// reach is a fraction of its length - so the cell's rounded edge cuts it, the way
+/// a tank's glass cuts everything else in the water.
+private struct PaywallCarouselSprite: View {
+
+    let species: Species
+    let variant: String?
+    let reduceMotion: Bool
+
+    @Environment(\.displayScale) private var displayScale
+    /// The snapshot seam for the Metal particle layers, which the crackle is one of.
+    @Environment(\.pixfinTankParticlesEnabled) private var particlesEnabled
+
+    var body: some View {
+        if let adult = species.growthStages.last,
+           let art = species.uiImage(.stage(adult), variant: variant) {
+            Image(uiImage: art)
+                .resizable()
+                .scaledToFit()
+                // On the fitted image and before the cap below, so the field is
+                // framed around the pixels on screen rather than the box they sit
+                // in. An overlay is not clipped by what it decorates; the cell is.
+                .overlay {
+                    if particlesEnabled, ElectricAura.emits(species: species) {
+                        GeometryReader { proxy in
+                            let field = ElectricAura.field(around: proxy.size)
+                            PaywallElectricAura(reduceMotion: reduceMotion)
+                                .frame(width: field.dx, height: field.dy)
+                                .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
+                        }
+                    }
+                }
+                // Never wider than the sprite has pixels for, the rule every other
+                // large sprite in the app keeps (`CreatureHeroArt`). After
+                // `scaledToFit` so it narrows the box the fit is made in. No adult
+                // sprite reaches it at today's sizes; it is there so a taller
+                // screen's bigger cells never stretch one.
+                .frame(maxWidth: CreatureArtSizing.naturalWidth(of: art, displayScale: displayScale) ?? .infinity)
+        } else {
+            Image(systemName: species.symbolPlaceholder)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(.white.opacity(0.85))
+        }
+    }
+}
+
+/// The eel's crackle for a carousel cell: sparks across whatever box it is given,
+/// which the sprite sizes to its field.
+///
+/// A scene of its own rather than part of the cell's water, because the crackle
+/// belongs to the animal and not to the journey - the tank keeps the two apart for
+/// the same reason. Transparent, and drawn over the creature, so a spark crosses the
+/// body rather than hiding behind it.
+private struct PaywallElectricAura: View {
+
+    let reduceMotion: Bool
+
+    /// Held across redraws so the SpriteKit world is not rebuilt on every SwiftUI
+    /// update, as `TankParticleLayer` holds its scene.
+    @State private var scene = PaywallElectricAuraScene()
+
+    var body: some View {
+        SpriteView(
+            scene: scene,
+            preferredFramesPerSecond: 60,
+            // `.allowsTransparency` has to be here at init: set later, the view
+            // renders opaque.
+            options: [.shouldCullNonVisibleNodes, .allowsTransparency]
+        )
+        .onAppear { scene.reduceMotion = reduceMotion }
+        .onChange(of: reduceMotion) { _, calm in scene.reduceMotion = calm }
+        .allowsHitTesting(false)
+    }
+}
+
+/// A single spark emitter filling the scene. Rebuilt only when Reduce Motion swaps
+/// the ordinary crackle for the calm one; re-sized to the view every tick, as the
+/// water's particle scene is, because a `SpriteView` does not reliably carry its
+/// bounds into the scene.
+private final class PaywallElectricAuraScene: SKScene {
+
+    var reduceMotion = false
+
+    private var spark: SKEmitterNode?
+    private var sparkIsCalm: Bool?
+
+    override func didMove(to view: SKView) {
+        size = view.bounds.size
+        scaleMode = .resizeFill
+        // Centred, so a position range equal to the scene's size spawns sparks
+        // edge to edge.
+        anchorPoint = CGPoint(x: 0.5, y: 0.5)
+        backgroundColor = .clear
+    }
+
+    override func update(_ currentTime: TimeInterval) {
+        if let view, size != view.bounds.size {
+            size = view.bounds.size
+        }
+        if spark == nil || sparkIsCalm != reduceMotion {
+            spark?.removeFromParent()
+            let emitter = ParticleEmitterFactory.makeElectricSpark(reduceMotion: reduceMotion)
+            // Scene space, as in the tank: a spark stays where it was shed.
+            emitter.targetNode = self
+            addChild(emitter)
+            spark = emitter
+            sparkIsCalm = reduceMotion
+        }
+        spark?.particlePositionRange = CGVector(dx: size.width, dy: size.height)
+    }
+}
+
+// MARK: - Previews
+
+#if DEBUG
+#Preview("Carousel · drifting") {
+    GeometryReader { proxy in
+        PaywallCreatureCarousel(screenHeight: proxy.size.height, reduceMotion: false, isActive: true)
+            .frame(maxHeight: .infinity)
+    }
+    .ignoresSafeArea()
+}
+
+#Preview("Carousel · Reduce Motion") {
+    GeometryReader { proxy in
+        PaywallCreatureCarousel(screenHeight: proxy.size.height, reduceMotion: true, isActive: true)
+            .frame(maxHeight: .infinity)
+    }
+    .ignoresSafeArea()
+    .preferredColorScheme(.dark)
+}
+#endif

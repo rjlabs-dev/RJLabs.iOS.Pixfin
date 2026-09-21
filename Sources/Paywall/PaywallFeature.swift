@@ -1870,9 +1870,12 @@ struct PaywallPurchaseBar: View {
     }
 }
 
-/// The bundled-catalog showcase every preview on the sheet draws from - the
-/// benefit rows' tiles and the guided flow's opening page alike. Fixed content,
+/// The bundled-catalog showcase the benefit rows' tiles draw from. Fixed content,
 /// not user data, so one instance for the file.
+///
+/// The guided flow's opening page used to draw a 3×3 of these creatures too. It
+/// runs the whole roster past in a carousel now (`PaywallCarousel`), so this is
+/// the benefit rows' alone.
 private enum PaywallShowcase {
 
     /// One bundled-catalog instance for resolving the benefit rows' fixed
@@ -1880,41 +1883,19 @@ private enum PaywallShowcase {
     /// the morph tile and the journey scene.
     static let speciesRepo = BundledSpeciesRepository()
 
-    /// Curated premium creatures for the preview grids, ordered + chosen for
-    /// square-cell fit (compact/round shapes first, measured by hero aspect ratio).
-    /// Viperfish (2.6:1) and the seahorse (tall & thin) are deliberately left out —
-    /// they shrink to nothing in a square cell. They still ship in-app; this is
-    /// only the paywall preview.
-    ///
-    /// **Satoyama's five remaining and Amazon's seven art-less species are
-    /// deliberately absent until their heroes land.** `PaywallCreatureGrid`
-    /// falls back to a species' SF Symbol when its hero imageset hasn't
-    /// shipped — correct
-    /// behaviour in-app, and the wrong thing on the single highest-value
-    /// conversion surface in the product, where a row of grey glyphs beside
-    /// finished sprites reads as an unfinished app rather than a bigger roster.
-    /// The theme bands above already sell both themes on colour with no art
-    /// dependency at all.
-    ///
-    /// The pond turtle joins as Satoyama's first showcase creature. Add koi and
-    /// the giant salamander once their heroes exist, plus the river stingray
-    /// and poison frog from Amazon. The boto and arapaima are long and will
-    /// shrink like the viperfish does.
-    ///
-    /// Amazon is **not** unrepresented in the meantime: the angelfish was
-    /// always here and its sprites shipped long ago; the biology correction
-    /// that moved it out of Tropical Reef quietly made this grid's premium
-    /// showcase span four themes instead of three.
+    /// The creatures the benefit rows' tiles show, sliced by position: the first
+    /// is the species row's single sprite, the next four the roster row's 2×2,
+    /// and the sixth the encyclopedias row's. Chosen for square-cell fit -
+    /// compact, round shapes, measured by hero aspect ratio; a long body like the
+    /// viperfish's (2.6:1) shrinks to nothing in a 48pt tile - and so the roster
+    /// tile spans four themes.
     static let species: [Species] = [
-        // The prominent 2×2 Species tile (prefix 4) — highest fill + most
-        // variety, and one species from each paid theme:
-        "octopus", "jellyfish", "angelfish", "japanese-pond-turtle",
-        // …rounded out for the 3×3 Unlimited-gallery tile (prefix 9):
-        "clownfish", "giant-squid", "gulper-eel", "snowflake-moray", "blue-tang",
+        "octopus",
+        "jellyfish", "angelfish", "japanese-pond-turtle", "clownfish",
+        "giant-squid",
     ].compactMap { speciesRepo.species(id: $0) }
 
-    /// `species` as tile cells - the benefit rows and the guided flow's opening
-    /// page both draw it, each taking a slice.
+    /// `species` as tile cells, which the benefit rows slice.
     static let speciesSprites: [PaywallSpriteSpec] = species.map { PaywallSpriteSpec(species: $0) }
 
     /// The colour-morph row's tile: one betta in its own colouring plus three of its
@@ -1947,45 +1928,60 @@ struct PaywallGuidedContent: View {
     @AccessibilityFocusState private var focusedStep: PaywallFeature.GuidedStep?
 
     var body: some View {
-        TabView(selection: $store.step) {
-            PaywallGuidedValuePage(store: store, focusedStep: $focusedStep)
+        // The opening page's carousel is sized off the height of the screen the
+        // paywall fills, and only a reader outside the pager can see that: a
+        // `.page` TabView clips `.ignoresSafeArea()` inside its pages. So this
+        // reader ignores the container's safe area to measure all of it, and pads
+        // the pager back in by exactly the insets it ignored - which leaves the
+        // pager, its pages and its dots where they were.
+        GeometryReader { proxy in
+            TabView(selection: $store.step) {
+                PaywallGuidedValuePage(
+                    store: store,
+                    focusedStep: $focusedStep,
+                    reduceMotion: reduceMotion,
+                    screenHeight: proxy.size.height
+                )
                 .tag(PaywallFeature.GuidedStep.value)
 
-            // Present exactly when the plan row and the CTA are promising a
-            // trial too; the reducer moves a selection off this page if the
-            // product fetch withdraws it.
-            if store.showsTrial {
-                PaywallGuidedTrialPage(store: store, focusedStep: $focusedStep)
-                    .tag(PaywallFeature.GuidedStep.trial)
-            }
-
-            // The standard sheet exactly, under the same pinned bar, plus the
-            // pager's own 56pt of clearance - which is what the value and trial
-            // pages already pay their buttons so the page dots never sit on a
-            // control. The scroll view stops at the bar rather than running under
-            // it, for the reason the standard sheet composes a VStack.
-            VStack(spacing: 0) {
-                ScrollView {
-                    PaywallScreenContent(store: store)
+                // Present exactly when the plan row and the CTA are promising a
+                // trial too; the reducer moves a selection off this page if the
+                // product fetch withdraws it.
+                if store.showsTrial {
+                    PaywallGuidedTrialPage(store: store, focusedStep: $focusedStep)
+                        .tag(PaywallFeature.GuidedStep.trial)
                 }
 
-                PaywallPurchaseBar(store: store, reduceMotion: reduceMotion, bottomInset: 44)
+                // The standard sheet exactly, under the same pinned bar, plus the
+                // pager's own 56pt of clearance - which is what the value and trial
+                // pages already pay their buttons so the page dots never sit on a
+                // control. The scroll view stops at the bar rather than running under
+                // it, for the reason the standard sheet composes a VStack.
+                VStack(spacing: 0) {
+                    ScrollView {
+                        PaywallScreenContent(store: store)
+                    }
+
+                    PaywallPurchaseBar(store: store, reduceMotion: reduceMotion, bottomInset: 44)
+                }
+                .tag(PaywallFeature.GuidedStep.plans)
             }
-            .tag(PaywallFeature.GuidedStep.plans)
+            .tabViewStyle(.page(indexDisplayMode: .always))
+            .indexViewStyle(.page(backgroundDisplayMode: .always))
+            .accessibilityIdentifier(AccessibilityID.Paywall.guided)
+            .onChange(of: store.step) { _, newStep in
+                // Move VoiceOver focus to the newly shown page's title on page change.
+                focusedStep = newStep
+            }
+            // A second `onChange` rather than a line in the one above, as in onboarding:
+            // that one is an accessibility side effect, this one is the funnel's
+            // step-arrival signal, and they should be readable apart.
+            .onChange(of: store.step) { _, newStep in
+                store.send(.stepAppeared(newStep))
+            }
+            .padding(proxy.safeAreaInsets)
         }
-        .tabViewStyle(.page(indexDisplayMode: .always))
-        .indexViewStyle(.page(backgroundDisplayMode: .always))
-        .accessibilityIdentifier(AccessibilityID.Paywall.guided)
-        .onChange(of: store.step) { _, newStep in
-            // Move VoiceOver focus to the newly shown page's title on page change.
-            focusedStep = newStep
-        }
-        // A second `onChange` rather than a line in the one above, as in onboarding:
-        // that one is an accessibility side effect, this one is the funnel's
-        // step-arrival signal, and they should be readable apart.
-        .onChange(of: store.step) { _, newStep in
-            store.send(.stepAppeared(newStep))
-        }
+        .ignoresSafeArea(.container)
     }
 }
 
@@ -2013,26 +2009,28 @@ private struct PaywallRedeemCodeButton: View {
     }
 }
 
-/// Page one: the roster is the pitch. Nine premium creatures in real art, the
-/// emotional reframe under them, and the first of the flow's several mentions
-/// of the trial - the flow's whole job is that a user reaches the prices
-/// already knowing there is nothing to lose.
+/// Page one: the roster is the pitch. Every creature in the catalog drifting past
+/// in its own tank (`PaywallCreatureCarousel`), the emotional reframe under them,
+/// and the first of the flow's several mentions of the trial - the flow's whole
+/// job is that a user reaches the prices already knowing there is nothing to lose.
 private struct PaywallGuidedValuePage: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
     var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding
+    let reduceMotion: Bool
+    /// The height of the screen the paywall fills, measured outside the pager.
+    /// The carousel's cells are a third of it.
+    let screenHeight: CGFloat
 
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
 
-            PaywallCreatureGrid(
-                sprites: Array(PaywallShowcase.speciesSprites.prefix(9)),
-                columns: 3
+            PaywallCreatureCarousel(
+                screenHeight: screenHeight,
+                reduceMotion: reduceMotion,
+                isActive: store.step == .value
             )
-                .frame(maxWidth: 300)
-                .padding(.horizontal, 32)
-                .accessibilityHidden(true)
 
             VStack(spacing: 12) {
                 Text("Paywall.Title", bundle: .module)
