@@ -1317,48 +1317,62 @@ struct TankFeatureTests {
 
     // MARK: - Sheet presentations
 
-    @Test("crossing a growth segment forwards progression.creatureAdvanced into simulation.stageAdvanced; flag survives pushSimulationInputs and clears after the timer")
-    func creatureAdvancedForwardsToSimulationStageTransition() async {
+    @Test("a stage-up plays when the bar reaches its line; the flag survives pushSimulationInputs and clears after the timer")
+    func stageUpPlaysWhenTheBarReachesItsLine() async throws {
         // The goldfish's 5 stages give a 4-segment growth bar, so on tank #1's
-        // 40,000-step budget the first threshold is 10,000 steps. Seeded just
-        // under it, the delivery below crosses one segment and
-        // ProgressionFeature emits `creatureAdvanced`.
-        let active = Self.activeTank()
+        // 40,000-step budget the first line is at 10,000 steps. Seeded just
+        // under it, the delivery below crosses one line and ProgressionFeature
+        // emits `creatureAdvanced` - owed until the bar gets there.
         let steps = Shared<Int>(value: 9_000)
         let clock = TestClock()
         let spy = SpyHapticsService()
         let store = Self.makeStore(
-            currentTank: active,
+            currentTank: Self.activeTank(),
             lifetimeStepsShared: steps,
             now: Self.fixedNow,
             hapticsService: spy,
-            continuousClock: clock
+            continuousClock: clock,
+            configureState: { $0.isSceneVisible = true }
         )
         // Composed Tank → Progression → Simulation scopes mutate many
-        // nested fields; assert the forwarding contract + the flag, not the
+        // nested fields; assert the travel's contract + the flag, not the
         // exhaustive diff.
         store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.progression(.start))
 
         steps.withLock { $0 = 10_000 }
         await store.send(.progression(.stepsChanged))
         await store.receive(\.progression.delegate.creatureAdvanced)
+
+        // Owed, and nothing on the scene yet: the bar is still short of its line.
+        #expect(store.state.simulation.activeStageTransition == nil)
+        #expect(store.state.simulation.stageIndex == 0)
+
+        await store.receive(\.stepsBarLegStarted)
+        try await Self.advanceLeg(of: store, clock: clock, from: 9_000, to: 10_000)
+        await store.receive(\.stepsBarLegFinished)
         await store.receive(\.simulation.stageAdvanced)
 
-        // The forward set the transition flag, and the pushSimulationInputs
-        // that runs after every action only recomputes render targets — it
-        // did NOT clobber it.
+        // The travel set the transition flag, and the pushSimulationInputs that
+        // runs after every action only recomputes render targets - it did NOT
+        // clobber it. The creature is drawn at the stage it is turning into, in
+        // the same turn, and the day line names it.
         #expect(store.state.simulation.activeStageTransition != nil)
+        #expect(store.state.simulation.stageIndex == 1)
+        #expect(store.state.displayedStageIndex == 1)
 
         // Lifecycle is reducer-canonical through the composed Scope too:
-        // advancing the injected clock clears the flag.
+        // advancing the injected clock clears the flag, and with the bar at the
+        // live count that is the end of the travel.
         await clock.advance(by: StageTransition.duration)
         await store.receive(\.simulation.stageTransitionFinished)
         #expect(store.state.simulation.activeStageTransition == nil)
+        #expect(store.state.stepsBarTravel == nil)
 
         await store.finish()
-        // The growth the walk bought is felt once. This tank is nowhere near a
-        // full bar, so the payoff buzz stays out of it - that second one is what
-        // makes completion distinct.
+        // The growth the walk bought is felt once, with the flourish. This tank
+        // is nowhere near a full bar, so the payoff buzz stays out of it - that
+        // second one is what makes completion distinct.
         #expect(await spy.stageAdvancedCount == 1)
         #expect(await spy.celebrateCount == 0)
     }
@@ -1409,42 +1423,39 @@ struct TankFeatureTests {
         #expect(store.state.daysActive.contains(DayKey(Self.fixedNow)) == expected)
     }
 
-    /// The buzz rides the *authoritative* advance rather than the step delivery
-    /// that usually causes one, so it is owed even when the delegate arrives by
-    /// another route - and it must not wait on a mounted scene to draw the
-    /// flourish it accompanies.
-    @Test("progression.creatureAdvanced fires the milestone buzz on its own")
-    func creatureAdvancedFiresTheMilestoneBuzz() async {
+    /// The buzz is a claim that something just happened on screen, so it rides the flourish
+    /// it announces rather than the advance that bought it. An advance reported with the bar
+    /// nowhere near its line - here, with no steps behind it at all - is owed, and neither
+    /// plays nor buzzes until the bar gets there.
+    @Test("an advance the bar has not reached neither plays nor buzzes")
+    func advanceAheadOfTheBarIsOwedNotPlayed() async {
         let spy = SpyHapticsService()
-        let clock = TestClock()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             now: Self.fixedNow,
             hapticsService: spy,
-            continuousClock: clock
+            configureState: { $0.isSceneVisible = true }
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.progression(.delegate(.creatureAdvanced(
-            ProgressionFeature.CreatureStageAdvance(
-                stage: GrowthStage(id: "fry", nameKey: "GrowthStage.Fry"),
-                index: 1
-            )
-        ))))
-        await store.receive(\.simulation.stageAdvanced)
-        await clock.advance(by: StageTransition.duration)
+        let fry = ProgressionFeature.CreatureStageAdvance(
+            stage: GrowthStage(id: "fry", nameKey: "GrowthStage.Fry"),
+            index: 1
+        )
+        await store.send(.progression(.delegate(.creatureAdvanced(fry))))
         await store.finish()
 
-        #expect(await spy.stageAdvancedCount == 1)
-        // Nowhere near a full bar, so the payoff buzz stays out of it.
-        #expect(await spy.celebrateCount == 0)
+        #expect(store.state.pendingStageAdvances == [fry])
+        #expect(store.state.simulation.activeStageTransition == nil)
+        #expect(store.state.displayedStageIndex == 0)
+        #expect(await spy.stageAdvancedCount == 0)
     }
 
     // MARK: - The steps bar's travel
 
-    /// The defect this whole mechanism is for: a step delivery is a lump - HealthKit
-    /// writes samples in batches, and a return to the foreground re-reads a whole walk
-    /// at once - and the bar used to cut straight to it.
+    /// The defect this whole mechanism is for: a step delivery is a lump - HealthKit writes
+    /// samples in batches, and a return to the foreground re-reads a whole walk at once -
+    /// and the bar used to cut straight to it.
     @Test("a delivery to a tank someone is watching travels rather than cutting")
     func visibleDeliveryTravels() async {
         let steps = Shared<Int>(value: 12_000)
@@ -1460,23 +1471,23 @@ struct TankFeatureTests {
 
         // The bar opens where the tank already is: a relaunch mid-tank draws its real
         // progress on the first frame rather than an empty bar that corrects itself.
-        #expect(store.state.displayedStepDelta == 12_000)
+        #expect(store.state.displayedStepDelta == 12_000.0)
 
         steps.withLock { $0 = 14_400 }
         await store.send(.progression(.stepsChanged))
 
-        // 2,400 steps of a 10,000-step segment - under a quarter of one beat, and still
-        // a travel rather than a cut.
-        #expect(store.state.stepsBarFill?.from == 12_000)
-        #expect(store.state.stepsBarFill?.to == 14_400)
-        await store.receive(\.stepsBarFilled)
-        #expect(store.state.displayedStepDelta == 14_400)
+        // 2,400 steps with no line between them - one leg, still a travel rather than a cut.
+        await store.receive(\.stepsBarLegStarted)
+        #expect(store.state.displayedStepDelta == 14_400.0)
+        #expect(store.state.stepsBarTravel?.phase == .moving)
+        await store.receive(\.stepsBarLegFinished)
+        #expect(store.state.stepsBarTravel == nil)
         await store.finish()
     }
 
-    /// The mechanism, and the half that is easy to mistake for a bug: a delivery
-    /// nobody is watching leaves the DRAWN count alone. Everything else about it still
-    /// happens - progression advances, the widget and watch resync, a completion
+    /// The mechanism, and the half that is easy to mistake for a bug: a delivery nobody is
+    /// watching leaves the DRAWN tank alone. Everything that is not drawn on this screen
+    /// still happens - progression advances, the widget and watch resync, a completion
     /// archives - so what is held back is the sight of it, not the progress.
     @Test("a delivery nobody is watching holds the drawn count where it was last seen")
     func offScreenDeliveryHolds() async {
@@ -1491,17 +1502,18 @@ struct TankFeatureTests {
         steps.withLock { $0 = 14_400 }
         await store.send(.progression(.stepsChanged))
 
-        // The live count moved; the drawn one did not, and no travel was planned for a
-        // bar nobody can see.
+        // The live count moved; the drawn one did not, and no travel set off for a bar
+        // nobody can see.
         #expect(store.state.progression.creditedStepDelta == 14_400)
-        #expect(store.state.displayedStepDelta == 12_000)
-        #expect(store.state.stepsBarFill == nil)
+        #expect(store.state.displayedStepDelta == 12_000.0)
+        #expect(store.state.stepsBarTravel == nil)
         await store.finish()
     }
 
-    /// The payoff for that hold, and the whole reason it exists: the walk taken away
-    /// from the app is still ahead of the bar when the user comes back, so they watch
-    /// all of it fill in rather than finding the number already moved.
+    /// The payoff for that hold, and the whole reason it exists: the walk taken away from
+    /// the app is still ahead of the bar when the user comes back, so they watch all of it
+    /// fill in rather than finding the number already moved. The water moves with it: the
+    /// bar stops at the journey's line on the way, and the scenery shifts there.
     @Test("returning to the foreground fills the held walk in")
     func returnFillsTheHeldWalkIn() async {
         let steps = Shared<Int>(value: 12_000)
@@ -1517,14 +1529,21 @@ struct TankFeatureTests {
         await store.send(.foregroundChanged(false))
         steps.withLock { $0 = 17_000 }
         await store.send(.progression(.stepsChanged))
-        #expect(store.state.displayedStepDelta == 12_000)
+        #expect(store.state.displayedStepDelta == 12_000.0)
+        #expect(store.state.displayedStepsSegment == 1)
 
-        // Back. The bar sets off from where they left it, not from where the steps are.
+        // Back. The bar sets off from where they left it, stopping at the journey's
+        // 16,000 line on the way.
         await store.send(.foregroundChanged(true))
-        #expect(store.state.stepsBarFill?.from == 12_000)
-        #expect(store.state.stepsBarFill?.to == 17_000)
-        await store.receive(\.stepsBarFilled)
-        #expect(store.state.displayedStepDelta == 17_000)
+        await store.receive(\.stepsBarLegStarted)
+        #expect(store.state.displayedStepDelta == 16_000.0)
+        #expect(store.state.displayedStepsSegment == 1)
+        await store.receive(\.stepsBarLegFinished)
+        #expect(store.state.displayedStepsSegment == 2)
+        await store.receive(\.stepsBarLegStarted)
+        #expect(store.state.displayedStepDelta == 17_000.0)
+        await store.receive(\.stepsBarLegFinished)
+        #expect(store.state.stepsBarTravel == nil)
         await store.finish()
     }
 
@@ -1544,19 +1563,21 @@ struct TankFeatureTests {
         await store.send(.sceneVisibilityChanged(false))
         steps.withLock { $0 = 17_000 }
         await store.send(.progression(.stepsChanged))
-        #expect(store.state.displayedStepDelta == 12_000)
+        #expect(store.state.displayedStepDelta == 12_000.0)
 
         await store.send(.sceneVisibilityChanged(true))
-        #expect(store.state.stepsBarFill?.from == 12_000)
-        await store.receive(\.stepsBarFilled)
-        #expect(store.state.displayedStepDelta == 17_000)
+        await store.receive(\.stepsBarLegStarted)
+        #expect(store.state.displayedStepDelta == 16_000.0)
+        await store.receive(\.stepsBarLegStarted)
+        #expect(store.state.displayedStepDelta == 17_000.0)
+        await store.receive(\.stepsBarLegFinished)
+        #expect(store.state.stepsBarTravel == nil)
         await store.finish()
     }
 
-    /// A return with nothing walked has nothing to fill in, so it plans no travel at
-    /// all - the bar is simply where it was. Without this the catch-up would plant a
-    /// zero-length fill on every activation and the completion hold would start waiting
-    /// on it.
+    /// A return with nothing walked has nothing to fill in, so it sets no travel off at all
+    /// - the bar is simply where it was. Without this every activation would start a travel
+    /// with no distance to cover, and a completion would be held waiting on it.
     @Test("a return with nothing walked plans no travel")
     func returnWithNothingWalkedPlansNoTravel() async {
         let store = Self.makeStore(
@@ -1569,56 +1590,17 @@ struct TankFeatureTests {
         await store.send(.foregroundChanged(false))
         await store.send(.foregroundChanged(true))
 
-        #expect(store.state.stepsBarFill == nil)
-        #expect(store.state.displayedStepDelta == 12_000)
+        #expect(store.state.stepsBarTravel == nil)
+        #expect(store.state.displayedStepDelta == 12_000.0)
         await store.finish()
     }
 
-    /// A stage crossed while nobody was looking has its flourish parked, and the return
-    /// now has to wait for the bar as an on-screen crossing does - otherwise the creature
-    /// morphs the instant the app opens, over a bar still climbing to the line that
-    /// bought it.
-    @Test("a stage-up parked off screen waits for the catch-up to reach its line")
-    func parkedStageUpWaitsForTheCatchUp() async {
-        let steps = Shared<Int>(value: 5_000)
-        let clock = TestClock()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            lifetimeStepsShared: steps,
-            continuousClock: clock,
-            configureState: { $0.isSceneVisible = true }
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-        await store.send(.progression(.start))
-
-        // Away. The delivery crosses the 10,000 line, so the advance is real and its
-        // flourish is parked for somebody to watch.
-        await store.send(.foregroundChanged(false))
-        steps.withLock { $0 = 15_000 }
-        await store.send(.progression(.stepsChanged))
-        await store.receive(\.progression.delegate.creatureAdvanced)
-        await store.receive(\.simulation.stageAdvanced)
-        #expect(store.state.simulation.hasParkedStageTransition)
-
-        // Back: the bar sets off, and the parked flourish is still waiting for its line
-        // half a segment along rather than playing on arrival.
-        await store.send(.foregroundChanged(true))
-        #expect(store.state.simulation.hasParkedStageTransition)
-
-        await clock.advance(by: .seconds(StepsBarFill.segmentSeconds / 2))
-        await store.receive(\.simulation.stageTransitionResumed)
-        #expect(!store.state.simulation.hasParkedStageTransition)
-
-        await clock.advance(by: StageTransition.duration)
-        await store.receive(\.simulation.stageTransitionFinished)
-        await store.finish()
-    }
-
-    /// The point of modelling the travel rather than just animating it. The advance is
-    /// true the moment the delivery lands, but playing the flourish then would morph the
-    /// creature over a bar visibly short of the line that makes it true.
-    @Test("a stage-up waits for the bar to reach its line")
-    func stageAdvanceWaitsForTheBarToReachItsLine() async {
+    /// The report this travel was rebuilt for, reduced to one line: the bar used to run
+    /// straight through a stage's line with the stage-up racing along behind it. It now
+    /// fills to the line, stops, and waits there while the creature changes, and only sets
+    /// off again once the change has finished.
+    @Test("the bar stops at a stage's line and waits out the stage-up before moving on")
+    func barStopsAtTheLineForTheStageUp() async throws {
         let steps = Shared<Int>(value: 5_000)
         let clock = TestClock()
         let spy = SpyHapticsService()
@@ -1632,35 +1614,116 @@ struct TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
         await store.send(.progression(.start))
 
-        // The goldfish's 4-segment bar puts its first line at 10,000 of tank #1's
-        // 40,000. A delivery from 5,000 to 15,000 crosses it exactly halfway along.
+        // The goldfish's first growth line is at 10,000 of tank #1's 40,000 and the
+        // journey's first scenery line at 8,000, so a delivery from 5,000 to 15,000
+        // stops at both on its way.
         steps.withLock { $0 = 15_000 }
         await store.send(.progression(.stepsChanged))
         await store.receive(\.progression.delegate.creatureAdvanced)
 
-        // Not yet. The bar has half a segment to travel before the creature has any
-        // business changing, and the buzz is a claim about the same moment.
+        // To the scenery's line. The water moves on there; the creature has no business
+        // changing, and nothing buzzes.
+        await store.receive(\.stepsBarLegStarted)
+        #expect(store.state.displayedStepDelta == 8_000.0)
+        try await Self.advanceLeg(of: store, clock: clock, from: 5_000, to: 8_000)
+        await store.receive(\.stepsBarLegFinished)
+        #expect(store.state.displayedStepsSegment == 1)
+        #expect(store.state.displayedStageIndex == 0)
         #expect(store.state.simulation.activeStageTransition == nil)
         #expect(await spy.stageAdvancedCount == 0)
 
-        await clock.advance(by: .seconds(StepsBarFill.segmentSeconds / 2))
+        // To the growth line, where the stage-up plays.
+        await store.receive(\.stepsBarLegStarted)
+        #expect(store.state.displayedStepDelta == 10_000.0)
+        try await Self.advanceLeg(of: store, clock: clock, from: 8_000, to: 10_000)
+        await store.receive(\.stepsBarLegFinished)
         await store.receive(\.simulation.stageAdvanced)
         #expect(store.state.simulation.activeStageTransition != nil)
+        #expect(store.state.displayedStageIndex == 1)
 
-        await clock.advance(by: StageTransition.duration)
+        // The hold. Most of the way through the transformation, the bar has not moved off
+        // its line - whatever the effects have done by now is caught up before looking.
+        let shortOfTheWindow: Duration = .milliseconds(100)
+        await clock.advance(by: StageTransition.duration - shortOfTheWindow)
+        await store.skipReceivedActions(strict: false)
+        #expect(store.state.displayedStepDelta == 10_000.0)
+        #expect(store.state.stepsBarTravel?.isHolding == true)
+
+        // The transformation's window closes, and only then does the bar set off again.
+        await clock.advance(by: shortOfTheWindow)
         await store.receive(\.simulation.stageTransitionFinished)
+        await store.receive(\.stepsBarLegStarted)
+        #expect(store.state.displayedStepDelta == 15_000.0)
+        try await Self.advanceLeg(of: store, clock: clock, from: 10_000, to: 15_000)
+        await store.receive(\.stepsBarLegFinished)
+        #expect(store.state.stepsBarTravel == nil)
         await store.finish()
-        // Read after `finish()`: the buzz is awaited behind the send inside the same
-        // effect, so the count is only settled once that effect has run out.
+        // Read after `finish()`: the buzz rides its own effect beside the flourish, so the
+        // count is only settled once that effect has run out.
         #expect(await spy.stageAdvancedCount == 1)
     }
 
+    /// The case the report was filmed on: the app opened after days away, and the whole
+    /// budget lands in one delivery. Every stage it bought plays in turn, the bar stopping
+    /// at each line, and the creature is never drawn ahead of the bar - it used to turn
+    /// into its final stage in the first frame, and the stage-ups then raced along a bar
+    /// squeezed into three and a half seconds behind it.
+    @Test("a whole walk arriving at once plays every stage-up in turn, then celebrates")
+    func wholeWalkPlaysEveryStageUpInTurn() async {
+        let steps = Shared<Int>(value: 0)
+        let spy = SpyHapticsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeStepsShared: steps,
+            lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
+            hapticsService: spy,
+            // Reduce Motion keeps the completed tank's celebration-beat loop from starting,
+            // which the immediate clock would otherwise spin forever. It changes nothing
+            // about the travel: the bar still travels and every stage-up still plays.
+            configureState: {
+                $0.isSceneVisible = true
+                $0.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.progression(.start))
+
+        steps.withLock { $0 = 40_000 }
+        await store.send(.progression(.stepsChanged))
+
+        // The whole walk has landed and the creature has earned its last stage - and
+        // nothing on the scene has changed yet, because the bar has not moved.
+        #expect(store.state.progression.computedStageIndex == 4)
+        #expect(store.state.displayedStageIndex == 0)
+        #expect(store.state.simulation.stageIndex == 0)
+
+        // Each line in turn: the bar reaches it, the creature transforms there, and the
+        // tank stays on the active screen - bar and all - through the last one too.
+        for (stage, line) in [(1, 10_000.0), (2, 20_000.0), (3, 30_000.0), (4, 40_000.0)] {
+            await store.receive(\.simulation.stageAdvanced)
+            #expect(store.state.displayedStepDelta == line)
+            #expect(store.state.displayedStageIndex == stage)
+            #expect(store.state.simulation.stageIndex == stage)
+            #expect(store.state.currentTank?.isCompleted == false)
+            await store.receive(\.simulation.stageTransitionFinished)
+        }
+
+        // Full, and matured on screen - only now does the celebration take over.
+        #expect(store.state.currentTank?.isCompleted == true)
+        #expect(store.state.galleryRecords.count == 1)
+        await store.receive(\.simulation.completionBloom)
+        await store.finish()
+        #expect(await spy.stageAdvancedCount == 4)
+        #expect(await spy.celebrateCount == 1)
+    }
+
     /// The completed screen does not draw the bar, so archiving on contact takes it off
-    /// screen mid-travel. On the delivery that matters - a long walk read as the app
-    /// opens, closing the last stretch at once - that throws away the whole climb and
-    /// every flourish paced along it, which is the payoff the tank was walked for.
-    @Test("a completion waits for the bar to reach full before the celebration takes the screen")
-    func completionWaitsForTheBarToFill() async {
+    /// screen mid-travel. On the delivery that matters - a long walk read as the app opens,
+    /// closing the last stretch at once - that throws away the whole climb and every
+    /// stage-up along it. So the archive waits for the bar to arrive at full AND for the
+    /// creature's last stage-up to play, on the active screen, before the celebration.
+    @Test("a completion waits for the bar to fill and the last stage-up to play")
+    func completionWaitsForTheBarAndTheLastStageUp() async throws {
         let steps = Shared<Int>(value: 30_000)
         let clock = TestClock()
         let store = Self.makeStore(
@@ -1673,29 +1736,41 @@ struct TankFeatureTests {
         store.exhaustivity = .off(showSkippedAssertions: false)
         await store.send(.progression(.start))
 
-        // The last segment: 30,000 → 40,000 matures the creature and fills the bar in
-        // the same step, so the travel is a whole beat long.
+        // The last segment: 30,000 → 40,000 matures the creature and fills the bar in the
+        // same step.
         steps.withLock { $0 = 40_000 }
         await store.send(.progression(.stepsChanged))
         await store.receive(\.progression.delegate.tankCompleted)
 
-        // Still running. Nothing is archived and the tank still reads as active, so the
-        // screen the user is looking at is the one with the bar on it.
+        // Held. Nothing is archived and the tank still reads as active, so the screen the
+        // user is looking at is the one with the bar on it.
         #expect(store.state.currentTank?.isCompleted == false)
         #expect(store.state.galleryRecords.isEmpty)
 
-        // The same advance releases the terminal stage-up, which is paced to the same
-        // instant - the line it waits for IS the full bar. Skipped past here; the
-        // stage-up's own pacing is the test above.
-        await clock.advance(by: .seconds(StepsBarFill.segmentSeconds))
-        await store.receive(\.completionReached)
+        await store.receive(\.stepsBarLegStarted)
+        try await Self.advanceLeg(of: store, clock: clock, from: 30_000, to: 32_000)
+        await store.receive(\.stepsBarLegFinished)
+        await store.receive(\.stepsBarLegStarted)
+        try await Self.advanceLeg(of: store, clock: clock, from: 32_000, to: 40_000)
+        await store.receive(\.stepsBarLegFinished)
+
+        // Full, and maturing - still on the active screen.
+        await store.receive(\.simulation.stageAdvanced)
+        #expect(store.state.displayedStageIndex == 4)
+        #expect(store.state.currentTank?.isCompleted == false)
+
+        // The last stage-up's window closes, and the celebration takes the screen.
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
         #expect(store.state.currentTank?.isCompleted == true)
         #expect(store.state.galleryRecords.count == 1)
 
-        // Teardown, as the other completion cases do it: the bloom, the parent
-        // broadcast, the transition timer, then the celebration beat self-cancelling
-        // under Reduce Motion, so the store finishes with nothing in flight.
+        // Teardown, as the other completion cases do it: the bloom - which plays after the
+        // stage-up rather than over it - the parent broadcast, the bloom's timer, then the
+        // celebration beat self-cancelling under Reduce Motion, so the store finishes with
+        // nothing in flight.
         await store.receive(\.simulation.completionBloom)
+        #expect(store.state.simulation.activeStageTransition != nil)
         await store.receive(\.delegate.tankCompleted)
         await clock.advance(by: StageTransition.duration)
         await store.receive(\.simulation.stageTransitionFinished)
@@ -1705,19 +1780,207 @@ struct TankFeatureTests {
         await store.finish()
     }
 
+    /// The celebration is only ever held for somebody watching the bar. A user who leaves
+    /// mid-climb has a complete tank whether or not they come back to see the bar arrive,
+    /// so the archive goes ahead the moment the travel halts - and its bloom waits for the
+    /// return instead.
+    @Test("a completion held for the bar goes ahead the moment nobody is watching")
+    func heldCompletionArchivesWhenTheTravelHalts() async {
+        let steps = Shared<Int>(value: 30_000)
+        let clock = TestClock()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeStepsShared: steps,
+            lifetimeTanksStarted: 2,  // not the first tank → no review-prompt effect
+            continuousClock: clock,
+            // No celebration-beat loop on the completed tank, so nothing is left sleeping.
+            configureState: {
+                $0.isSceneVisible = true
+                $0.reduceMotion = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.progression(.start))
+
+        steps.withLock { $0 = 40_000 }
+        await store.send(.progression(.stepsChanged))
+        await store.receive(\.progression.delegate.tankCompleted)
+        #expect(store.state.currentTank?.isCompleted == false)
+
+        await store.send(.foregroundChanged(false))
+        #expect(store.state.currentTank?.isCompleted == true)
+        #expect(store.state.galleryRecords.count == 1)
+        #expect(store.state.stepsBarTravel == nil)
+
+        // Nobody is watching, so the bloom is parked for the return rather than spent.
+        await store.receive(\.simulation.completionBloom)
+        #expect(store.state.simulation.hasParkedStageTransition)
+        await store.finish()
+    }
+
+    /// Leaving mid-leg halts the travel with the bar drawn at the leg's stop - the reducer
+    /// holds a leg's end from the moment it sets off - and the creature not yet shown the
+    /// line the bar was heading for. The return owes that line its stage-up first, before
+    /// the bar moves anywhere.
+    @Test("leaving mid-travel holds the tank, and the return plays the stage-up it was heading for")
+    func leavingMidTravelHoldsTheTank() async throws {
+        let steps = Shared<Int>(value: 9_000)
+        let clock = TestClock()
+        let spy = SpyHapticsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeStepsShared: steps,
+            hapticsService: spy,
+            continuousClock: clock,
+            configureState: { $0.isSceneVisible = true }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.progression(.start))
+
+        steps.withLock { $0 = 12_000 }
+        await store.send(.progression(.stepsChanged))
+        await store.receive(\.progression.delegate.creatureAdvanced)
+        await store.receive(\.stepsBarLegStarted)
+        #expect(store.state.displayedStepDelta == 10_000.0)
+
+        // Gone before the leg lands - another tab. The leg is cancelled and reports nothing,
+        // however long the user is away.
+        await store.send(.sceneVisibilityChanged(false))
+        #expect(store.state.stepsBarTravel == nil)
+        await clock.advance(by: .seconds(5))
+        await store.skipReceivedActions(strict: false)
+        #expect(store.state.displayedStepDelta == 10_000.0)
+        #expect(store.state.displayedStageIndex == 0)
+        #expect(store.state.pendingStageAdvances.map(\.index) == [1])
+        #expect(store.state.simulation.activeStageTransition == nil)
+
+        // Back. The bar is already at the line, so the stage-up it was heading for plays
+        // before anything moves.
+        await store.send(.sceneVisibilityChanged(true))
+        await store.receive(\.simulation.stageAdvanced)
+        #expect(store.state.displayedStepDelta == 10_000.0)
+        #expect(store.state.displayedStageIndex == 1)
+
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
+        await store.receive(\.stepsBarLegStarted)
+        #expect(store.state.displayedStepDelta == 12_000.0)
+        try await Self.advanceLeg(of: store, clock: clock, from: 10_000, to: 12_000)
+        await store.receive(\.stepsBarLegFinished)
+        #expect(store.state.stepsBarTravel == nil)
+        await store.finish()
+        #expect(await spy.stageAdvancedCount == 1)
+    }
+
+    /// A stage crossed while nobody was looking is owed rather than played or parked: the
+    /// bar is still holding the steps that bought it, so the stage-up plays when the
+    /// return's catch-up reaches its line - not the instant the app opens, over a bar still
+    /// climbing to it.
+    @Test("a stage crossed off screen plays when the return's catch-up reaches its line")
+    func offScreenStageUpPlaysOnTheCatchUp() async throws {
+        let steps = Shared<Int>(value: 5_000)
+        let clock = TestClock()
+        let spy = SpyHapticsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeStepsShared: steps,
+            hapticsService: spy,
+            continuousClock: clock,
+            configureState: { $0.isSceneVisible = true }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.progression(.start))
+
+        // Away. The delivery crosses the 10,000 line, so the advance is real - and owed:
+        // nothing is raised on the scene, nothing buzzes, and the creature is still drawn
+        // at the stage the user left it at.
+        await store.send(.foregroundChanged(false))
+        steps.withLock { $0 = 15_000 }
+        await store.send(.progression(.stepsChanged))
+        await store.receive(\.progression.delegate.creatureAdvanced)
+        #expect(store.state.pendingStageAdvances.map(\.index) == [1])
+        #expect(store.state.simulation.activeStageTransition == nil)
+        #expect(store.state.simulation.stageIndex == 0)
+        #expect(await spy.stageAdvancedCount == 0)
+
+        // Back: the bar sets off from where it was left, and the stage-up waits for its line.
+        await store.send(.foregroundChanged(true))
+        await store.receive(\.stepsBarLegStarted)
+        try await Self.advanceLeg(of: store, clock: clock, from: 5_000, to: 8_000)
+        await store.receive(\.stepsBarLegFinished)
+        #expect(store.state.simulation.activeStageTransition == nil)
+        await store.receive(\.stepsBarLegStarted)
+        try await Self.advanceLeg(of: store, clock: clock, from: 8_000, to: 10_000)
+        await store.receive(\.stepsBarLegFinished)
+        await store.receive(\.simulation.stageAdvanced)
+        #expect(store.state.pendingStageAdvances.isEmpty)
+        #expect(store.state.simulation.stageIndex == 1)
+
+        await clock.advance(by: StageTransition.duration)
+        await store.receive(\.simulation.stageTransitionFinished)
+        await store.receive(\.stepsBarLegStarted)
+        try await Self.advanceLeg(of: store, clock: clock, from: 10_000, to: 15_000)
+        await store.receive(\.stepsBarLegFinished)
+        await store.finish()
+        #expect(await spy.stageAdvancedCount == 1)
+    }
+
+    /// Health samples can be deleted, and the creature follows its bar down - and back up.
+    /// But crossing memory only ever rises, so walking back up past a line the user has
+    /// already watched owes nothing: the creature is drawn at the stage again as the bar
+    /// passes the line, with no second stage-up and no second buzz.
+    @Test("walking back up past a line already watched replays no stage-up")
+    func roundTripReplaysNoStageUp() async {
+        let steps = Shared<Int>(value: 12_000)
+        let spy = SpyHapticsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            lifetimeStepsShared: steps,
+            hapticsService: spy,
+            configureState: { $0.isSceneVisible = true }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+        await store.send(.progression(.start))
+        #expect(store.state.displayedStageIndex == 1)
+
+        // Down below the first line: the bar travels straight down and the creature drops
+        // with it when it arrives.
+        steps.withLock { $0 = 8_000 }
+        await store.send(.progression(.stepsChanged))
+        await store.receive(\.stepsBarLegFinished)
+        #expect(store.state.displayedStepDelta == 8_000.0)
+        #expect(store.state.displayedStageIndex == 0)
+
+        // And back up past it.
+        steps.withLock { $0 = 12_000 }
+        await store.send(.progression(.stepsChanged))
+        await store.finish()
+        await store.skipReceivedActions(strict: false)
+        #expect(store.state.displayedStepDelta == 12_000.0)
+        #expect(store.state.displayedStageIndex == 1)
+        #expect(store.state.simulation.activeStageTransition == nil)
+        #expect(await spy.stageAdvancedCount == 0)
+    }
+
     /// The hold has to stop at the tank boundary, and this is the case `displayedTankID`
     /// exists for. A tank started - or restored - while nobody was looking is not a walk
-    /// anybody is owed the sight of, so the drawn count snaps to it rather than holding a
-    /// number that belonged to a creature now in the gallery.
+    /// anybody is owed the sight of, so the drawn tank snaps to it rather than holding a
+    /// number, a stage and a stage-up that belonged to a creature now in the gallery.
     @Test("a tank replaced while the bar was holding snaps rather than holding on")
     func replacedTankSnapsRatherThanHolding() async {
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             lifetimeSteps: 12_000,
             configureState: { state in
-                // What a hold looks like after the tank underneath it changed: a drawn
-                // count describing a tank that is no longer seated, and nobody watching.
+                // What a hold looks like after the tank underneath it changed: a drawn tank
+                // describing one that is no longer seated, and nobody watching.
                 state.displayedStepDelta = 30_000
+                state.displayedGrowthSegment = 3
+                state.displayedStepsSegment = 3
+                state.pendingStageAdvances = [ProgressionFeature.CreatureStageAdvance(
+                    stage: GrowthStage(id: "mature", nameKey: "GrowthStage.Mature"),
+                    index: 4
+                )]
                 state.displayedTankID = UUID(uuidString: "EEEE0000-0000-0000-0000-000000000009")!
             }
         )
@@ -1725,9 +1988,13 @@ struct TankFeatureTests {
 
         await store.send(.reduceMotionChanged(true))
 
-        #expect(store.state.displayedStepDelta == 12_000)
+        #expect(store.state.displayedStepDelta == 12_000.0)
+        #expect(store.state.displayedStageIndex == 1)
+        #expect(store.state.displayedStepsSegment == 1)
+        #expect(store.state.pendingStageAdvances.isEmpty)
         #expect(store.state.displayedTankID == Self.tankID)
-        #expect(store.state.stepsBarFill == nil)
+        #expect(store.state.stepsBarTravel == nil)
+        #expect(store.state.simulation.stageIndex == 1)
         await store.finish()
     }
 
@@ -2595,6 +2862,25 @@ struct TankFeatureTests {
     /// so `store.finish()` can drain. Its behaviour is asserted in `tankCompletedFiresHapticAndBloom`;
     /// the audio tests only need it settled. `reduceMotionChanged(true)` is what stops the beat
     /// from repeating forever.
+    /// Advances the test clock across the leg of the steps bar's travel that is in flight,
+    /// timed exactly as the reducer timed it.
+    ///
+    /// Read off the travel's own pace rather than recomputed from the constants, because a
+    /// leg's duration is a pace times a distance and the pace is a division: recomputed
+    /// another way it can disagree in the last bit, and a clock advanced a hair short of the
+    /// leg's sleep leaves the leg unfinished and the test waiting on an action that never
+    /// comes. Call it right after receiving the leg's `stepsBarLegStarted`, so the travel it
+    /// reads is the one that timed the leg.
+    fileprivate static func advanceLeg(
+        of store: TestStoreOf<TankFeature>,
+        clock: TestClock<Duration>,
+        from: Double,
+        to: Double
+    ) async throws {
+        let travel = try #require(store.state.stepsBarTravel)
+        await clock.advance(by: .seconds(travel.legDuration(from: from, to: to)))
+    }
+
     fileprivate static func settleCompletion(store: TestStoreOf<TankFeature>, clock: TestClock<Duration>) async {
         await store.receive(\.simulation.completionBloom)
         await store.receive(\.delegate.tankCompleted)

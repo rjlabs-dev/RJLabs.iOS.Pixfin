@@ -41,11 +41,15 @@ public struct CreatureSimulationFeature {
         // MARK: Inputs (set by Tank via `reduce(...)`)
 
         public var currentTank: Tank?
-        /// Growth segments walked - the steps bar's segments, one per stage
-        /// transition. The raw stage the creature has earned, before the floor.
+        /// The growth segment the creature is DRAWN at - the steps bar's
+        /// segments, one per stage transition. The parent pushes the one its
+        /// bar has reached rather than the one its steps have bought, so while
+        /// the bar travels the creature changes as the bar crosses each line,
+        /// never ahead of it.
         public var growthSegment: Int
-        /// Journey segments walked - the resolution the scene's keyframes and
-        /// the creature's position advance at.
+        /// The journey segment the scene is drawn at - the resolution the
+        /// keyframes and the creature's position advance at. The bar's, like
+        /// `growthSegment`.
         public var stepsSegment: Int
         public var journey: Journey?
         public var reduceMotion: Bool
@@ -124,11 +128,12 @@ public struct CreatureSimulationFeature {
         // MARK: Stage-transition lifecycle
 
         /// Non-nil while the per-stage transformation is playing. Set when
-        /// the parent forwards `ProgressionFeature`'s `creatureAdvanced`
-        /// into `.stageAdvanced`; the scene observes the non-nil edge and
+        /// the parent's steps bar reaches the line of a stage-up and sends
+        /// `.stageAdvanced`; the scene observes the non-nil edge and
         /// plays the glow + sprite cross-fade once (keyed by `stage.id`),
         /// freezing swim motion meanwhile. Cleared via
-        /// `.stageTransitionFinished` after `StageTransition.duration`.
+        /// `.stageTransitionFinished` after `StageTransition.duration`, which
+        /// is also what sets the parent's bar moving again.
         public var activeStageTransition: StageTransition?
 
         /// Whether the tank scene is on screen and drawing: the app is
@@ -146,14 +151,18 @@ public struct CreatureSimulationFeature {
         /// set, but its countdown has not started because the scene was not on
         /// screen when it was raised.
         ///
-        /// A HealthKit step delivery can cross a stage with the app backgrounded
-        /// or not even running, and that is a real stage advance.
-        /// Left to a plain timer, the whole window would elapse against a screen
-        /// nobody is looking at, and the transformation would be gone before the
-        /// user next opened the app - the creature would simply have changed,
-        /// with no glow, no bubbles and no cross-fade. Holding the countdown
-        /// until the scene is visible is what makes the advance survive to be
-        /// watched.
+        /// A HealthKit step delivery can complete a tank with the app
+        /// backgrounded or not even running, and the tank archives on the spot.
+        /// Left to a plain timer, its bloom's whole window would elapse against
+        /// a screen nobody is looking at, and the celebration would be gone
+        /// before the user next opened the app. Holding the countdown until the
+        /// scene is visible is what makes it survive to be watched.
+        ///
+        /// Stage-ups no longer land here in practice: the parent raises them
+        /// only as its steps bar reaches their lines, which it does only in
+        /// front of somebody. The mechanism is kept general rather than
+        /// narrowed to the bloom, since a transformation raised out of sight
+        /// is worth holding whichever kind it is.
         var stageTransitionAwaitingVisibility: Bool
 
         // MARK: Detail sheet presentation
@@ -257,12 +266,10 @@ public struct CreatureSimulationFeature {
 
             self.stepsFraction = max(0, min(1, Double(stepsSegment) / Double(stepsTotal)))
 
-            // Floored by the stage the tank has reached, which is why the scene reads
+            // The drawn segment clamped to the species' ladder, which is why the scene reads
             // `stageIndex` for the sprite rather than `growthSegment`: the two are the same
-            // once the steps have caught up, and differ while a tank holds a stage its
-            // steps have not reached (one that grew while water drove its stages, or a
-            // re-anchored step observer that has not delivered yet), where the creature
-            // must not shrink.
+            // number except where a tank's snapshotted segment count and its species'
+            // ladder have come apart.
             self.stageIndex = currentTank?.displayedStageIndex(forGrowthSegment: growthSegment) ?? 0
 
             self.activeKeyframe = journey?.keyframe(atProgress: stepsFraction)
@@ -321,11 +328,12 @@ public struct CreatureSimulationFeature {
         /// clear `activeReaction` so the next tap can fire.
         case reactionFinished
 
-        /// Forwarded by the parent from `ProgressionFeature`'s authoritative
-        /// `creatureAdvanced` delegate when a steps-bar segment crossing
-        /// advances the creature one growth stage. Starts the stage-transition
-        /// flourish. `stage` / `index` come straight from the progression
-        /// payload (Models types — no cross-feature dependency).
+        /// Sent by the parent when its steps bar reaches the line of a stage
+        /// `ProgressionFeature` reported - which is later than the delivery
+        /// that bought it, by however long the bar takes to travel there.
+        /// Starts the stage-transition flourish. `stage` / `index` come
+        /// straight from the progression payload (Models types - no
+        /// cross-feature dependency).
         case stageAdvanced(stage: GrowthStage, index: Int)
 
         /// Internal — dispatched after `StageTransition.duration` has elapsed
@@ -344,12 +352,13 @@ public struct CreatureSimulationFeature {
 
         /// Forwarded by the parent when the tank completes (the steps bar at
         /// its terminal segment). Replays the stage-transition glow + bubble
-        /// flourish at the creature's terminal stage. The delivery that
-        /// completes a tank also advances it to that stage, which already
-        /// started the transition, and the `activeStageTransition == nil` guard
-        /// means completion never double-fires the flourish; this covers the
-        /// case it does not - a completion reconciled at launch, where the
-        /// creature is already mature and nothing fresh advanced it.
+        /// flourish at the creature's terminal stage. A completion the parent's
+        /// bar travelled to has already played the stage-up into that stage and
+        /// waited it out, so this follows it rather than landing on top of it;
+        /// the `activeStageTransition == nil` guard means it never double-fires
+        /// over one still playing. It is the only flourish a completion
+        /// reconciled at launch gets, where the creature is already mature and
+        /// nothing fresh advanced it.
         case completionBloom
 
         /// Internal — fired on a repeating cadence while the tank is
@@ -472,12 +481,13 @@ public struct CreatureSimulationFeature {
                 }
 
             case let .stageAdvanced(stage, index):
-                // Drop a new advance while one is already animating. The
-                // scene swaps to the correct terminal texture from
-                // `stageIndex` regardless, so a multi-segment jump still
-                // reads as one clean transformation rather than restarting
-                // mid-flight (mirrors the tap-reaction drop-while-active
-                // rule).
+                // Drop a new advance while one is already animating, rather
+                // than restart it mid-flight (mirrors the tap-reaction
+                // drop-while-active rule). The parent's bar waits out each
+                // stage-up before it reaches the next line, so in practice
+                // nothing arrives here while one is playing; if something
+                // did, the scene still swaps to the right texture from
+                // `stageIndex`, just without a flourish of its own.
                 guard state.activeStageTransition == nil else { return .none }
                 state.activeStageTransition = StageTransition(stage: stage, index: index)
                 return beginStageTransitionCountdown(state: &state)
@@ -490,8 +500,8 @@ public struct CreatureSimulationFeature {
             case .stageTransitionResumed:
                 // The scene came back holding a transformation raised while
                 // nothing could play it: start its window now, so the user
-                // watches the advance they earned while the phone was away
-                // rather than finding a creature that has silently changed.
+                // watches the celebration they earned while the phone was away
+                // rather than finding it already over.
                 guard state.hasParkedStageTransition else { return .none }
                 state.stageTransitionAwaitingVisibility = false
                 return stageTransitionCountdown()
@@ -505,11 +515,11 @@ public struct CreatureSimulationFeature {
 
                 // One-shot bloom: reuse the stage-transition vocabulary at
                 // the terminal stage. Skipped if a transition is already in
-                // flight (the completing delivery advanced the creature to its
-                // terminal stage, so the mature cross-fade is still playing —
-                // that path already blooms). Otherwise (the creature was
-                // already mature) cross-fading to the already-current terminal
-                // sprite reads as a glow/bubble pulse.
+                // flight - the completed screen appearing re-sends this while
+                // the archive's own bloom is still playing. Otherwise the
+                // creature is already mature (its last stage-up has finished,
+                // or it matured before launch), and cross-fading to the
+                // already-current terminal sprite reads as a glow/bubble pulse.
                 if state.activeStageTransition == nil {
                     let terminalIndex = max(0, species.stageCount - 1)
                     let stage = species.growthStage(at: terminalIndex)

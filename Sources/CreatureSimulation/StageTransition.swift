@@ -4,11 +4,14 @@ import Models
 /// The visible per-stage transformation that plays when the creature
 /// advances one growth stage (a steps-bar segment crossing).
 ///
-/// Lifecycle is reducer-canonical, mirroring `Reaction`: `TankFeature`
-/// forwards `ProgressionFeature`'s authoritative `creatureAdvanced`
-/// delegate into `CreatureSimulationFeature.stageAdvanced`, which sets
+/// Lifecycle is reducer-canonical, mirroring `Reaction`: when `TankFeature`'s
+/// steps bar reaches the line of an advance `ProgressionFeature` reported, it
+/// sends `CreatureSimulationFeature.stageAdvanced`, which sets
 /// `state.activeStageTransition`, runs an effect that sleeps for
-/// `duration`, then dispatches `.stageTransitionFinished` to clear it.
+/// `duration`, then dispatches `.stageTransitionFinished` to clear it. The
+/// bar stays stopped at its line for exactly that window, and sets off again
+/// on the same `.stageTransitionFinished` - so `duration` is also how long a
+/// stage-up holds the bar.
 /// The SKScene observes the flag each render tick and plays the 3-beat
 /// glow + sprite cross-fade once per non-nil edge (keyed by `stage.id`),
 /// freezing swim motion for the duration so the transformation reads

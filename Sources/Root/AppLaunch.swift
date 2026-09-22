@@ -770,7 +770,7 @@ public enum AppLaunch {
     /// the bar by a single step, this one moves it from empty to full. A single delivery rather
     /// than a climb, because that is what a walk taken while the app was closed actually is - the
     /// observer's next tick carries the cumulative total. A climb would arrive as twenty
-    /// deliveries a second, each planning its own tiny travel, which is a live walk instead.
+    /// deliveries a second, each nudging a travel already under way, which is a live walk instead.
     ///
     /// **One step rather than none**, and that single step is load-bearing rather than sloppy.
     /// `stepsReadAccess()` is "did a read return more than zero", so a tank at literally zero

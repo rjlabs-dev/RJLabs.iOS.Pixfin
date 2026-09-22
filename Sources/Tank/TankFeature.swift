@@ -75,15 +75,20 @@ public struct TankFeature {
         /// The step count the bar **draws**, which is deliberately not always
         /// `progression.creditedStepDelta`.
         ///
-        /// It lags in two ways. For the second or two a travel is in flight it is on
-        /// its way to the live count. And **while nobody is watching it is held where
-        /// it was last seen**: a delivery that lands with the app backgrounded, or with
-        /// the user on another tab, advances everything else - the creature's stage, the
-        /// widget, the watch, a completion - and leaves the drawn number alone, so the
-        /// walk taken away from the app is still there to fill in on the return. That is
-        /// the whole point rather than a side effect: a bar that snapped in the
-        /// background would already be at its new value by the time anyone looked, and
-        /// the walk would never be seen as a walk.
+        /// It lags in two ways. While a travel is in flight it is on its way to the live
+        /// count, one leg and one stage-up at a time. And **while nobody is watching it is
+        /// held where it was last seen**: a delivery that lands with the app backgrounded,
+        /// or with the user on another tab, advances everything that is not drawn on this
+        /// screen - progression, the widget, the watch, a completion - and leaves the
+        /// drawn number alone, so the walk taken away from the app is still there to fill
+        /// in on the return. That is the whole point rather than a side effect: a bar that
+        /// snapped in the background would already be at its new value by the time anyone
+        /// looked, and the walk would never be seen as a walk.
+        ///
+        /// It is the END of the leg in flight rather than where the bar is at this
+        /// instant: a leg lands its stop here in one step and SwiftUI walks the drawn bar
+        /// there over the leg's duration. What the bar has actually *reached* is what the
+        /// two drawn segments below record.
         ///
         /// Kept as a `Double` because the bar is handed to `AnimatedStepsBarView`, which
         /// interpolates it - an `Int` would quantize the very thing this exists to
@@ -93,6 +98,29 @@ public struct TankFeature {
         /// frame of a relaunch draws the tank's real progress instead of an empty bar
         /// that corrects itself an action later.
         public var displayedStepDelta: Double
+
+        /// The growth segment the creature is **drawn** at - its sprite, and the stage
+        /// named in the "Day N · Stage" line above it. The bar's companion, and held and
+        /// caught up with it.
+        ///
+        /// Not `progression.computedGrowthSegment`, and the difference is the defect this
+        /// exists to fix. A delivery is true the instant it lands, so the live segment
+        /// jumps with it; drawn from that, a whole walk arriving at once turned the
+        /// creature into its final stage in the first frame, while the bar had not yet
+        /// crossed the first line and every stage-up still to come would play over a
+        /// creature that had already changed. This one only moves when the bar reaches a
+        /// line - by the stage-up owed there, or instantly where none is.
+        ///
+        /// What the creature is drawn at, not what it has earned: analytics, the widget,
+        /// the watch and the share card all keep reading the live stage.
+        var displayedGrowthSegment: Int
+
+        /// The journey segment the scenery is **drawn** at - the water's keyframe, and the
+        /// creature's place in it. Moves when the bar passes one of the journey's lines,
+        /// for the same reason the creature does: a scene that shifted to the end of the
+        /// walk the moment it landed would say the walk was over while the bar was still
+        /// climbing.
+        var displayedStepsSegment: Int
 
         /// The tank `displayedStepDelta` describes.
         ///
@@ -106,10 +134,38 @@ public struct TankFeature {
 
         /// The travel in flight, or `nil` when the bar is at rest.
         ///
-        /// Two things read it, and neither could be written as a plain animation: a
-        /// stage-up asks when the bar will pass its line, and a completion asks when
-        /// the bar comes to rest. `settleStepsBar` clears it once it has expired.
-        var stepsBarFill: StepsBarFill?
+        /// Started by whatever finds the drawn tank lagging the live one while somebody
+        /// can watch it - a delivery, or a return to the tab or the foreground - and
+        /// halted the moment nobody can, which leaves the bar held where it had got to.
+        var stepsBarTravel: StepsBarTravel?
+
+        /// Stage-ups progression has reported that the bar has not reached yet, lowest
+        /// first.
+        ///
+        /// The advance is true the moment its delivery lands, and its flourish is owed
+        /// until the bar arrives at the line that bought it - which may be seconds later on
+        /// screen, or a whole backgrounding later off it. That is why an advance raised
+        /// with nobody watching is no longer played on the return as soon as the tank is
+        /// back: the bar is still holding the steps that bought it, so the catch-up plays
+        /// it when it gets there.
+        ///
+        /// Owed only once. A count that comes down and walks back up recrosses lines the
+        /// user has already watched, and progression's crossing memory reports nothing
+        /// for them, so nothing is owed and the creature changes at those lines without
+        /// a flourish.
+        var pendingStageAdvances: [ProgressionFeature.CreatureStageAdvance]
+
+        /// The tank completed while a travel was carrying the bar toward full in front of
+        /// somebody, so the archive waits for that travel to finish - its last stage-up
+        /// included - before the celebration takes the screen.
+        ///
+        /// The completed screen does not draw the bar, so archiving on contact took it off
+        /// screen mid-fill: on a long walk read as the app opens, that threw away the whole
+        /// climb and every stage-up along it, which is the payoff the tank was walked for.
+        /// Released by the travel's end, or by the travel halting when nobody can watch it
+        /// any more - a celebration is never held for a screen nobody is looking at.
+        var completionAwaitsTravel: Bool
+
         /// App-wide premium entitlement — written only by
         /// `SubscriptionService` implementations (purchase / restore /
         /// launch reconcile / renewal updates); Tank just reads it and owns
@@ -353,12 +409,17 @@ public struct TankFeature {
             )
             self.progression = progression
             self.simulation = CreatureSimulationFeature.State()
-            // At rest on the count the tank already has. Starting at zero and
-            // correcting on the first action would draw one empty frame - and on a
-            // relaunch mid-tank that frame is the whole tank's progress missing.
+            // At rest on the count the tank already has, with the creature and the
+            // scenery drawn where that count puts them. Starting at zero and correcting
+            // on the first action would draw one empty frame - and on a relaunch mid-tank
+            // that frame is the whole tank's progress missing.
             self.displayedStepDelta = Double(progression.creditedStepDelta)
+            self.displayedGrowthSegment = progression.computedGrowthSegment
+            self.displayedStepsSegment = progression.computedStepsSegment
             self.displayedTankID = currentTank.wrappedValue?.id
-            self.stepsBarFill = nil
+            self.stepsBarTravel = nil
+            self.pendingStageAdvances = []
+            self.completionAwaitsTravel = false
             self._entitlement = entitlement
             self.reduceMotion = false
             self.canReadSteps = true
@@ -455,9 +516,10 @@ public struct TankFeature {
         /// `ProgressionBudgets` itself.
         public var creatureStage: (stage: GrowthStage, index: Int)? {
             guard let species = currentTank?.companionSpecies else { return nil }
-            // The floored stage, not the raw segment: this is what every event carrying a
-            // creature reports, and it has to be the stage on screen rather than the one the
-            // bar alone would imply.
+            // The stage the steps have bought, not `displayedStageIndex`: every event carrying
+            // a creature reports this, and an event is a statement about the tank rather than
+            // about a frame of it. The two differ only while the bar is travelling or held, and
+            // the drawn creature arrives here once the bar has caught up.
             let index = progression.computedStageIndex
             return (
                 ProgressionBudgets.growthStage(at: index, species: species),
@@ -603,20 +665,22 @@ public struct TankFeature {
         /// first activation also delivers a launch report the tab held back while it
         /// loaded out of sight.
         case foregroundChanged(Bool)
-        /// The steps bar reached the end of its travel, carried by the animation that
-        /// moved it there.
+        /// A leg of the bar's travel set off toward this count, carried by the animation
+        /// that moves it there.
         ///
         /// Sent rather than written inline because a reducer mutation cannot carry an
         /// animation of its own - the animation rides on the action's delivery, which
-        /// is what makes SwiftUI interpolate the count instead of cutting to it.
-        case stepsBarFilled(Double)
-        /// A completion the bar was still travelling toward when it was detected.
+        /// is what makes SwiftUI interpolate the count instead of cutting to it. So the
+        /// reducer holds the leg's END from here on, and the bar on screen gets there
+        /// over the leg's duration.
+        case stepsBarLegStarted(Double)
+        /// The leg in flight has had time to arrive at its stop.
         ///
-        /// Archival is held for the rest of that travel so the bar arrives at full
-        /// before the celebration takes the screen - otherwise the last thing a tank
-        /// does is vanish mid-fill, which on a delivery that closes several stages at
-        /// once loses the whole climb the user walked for.
-        case completionReached
+        /// The travel's one decision point after a move: the creature and the scenery
+        /// catch up to the line the bar has just reached - with a stage-up, if one is
+        /// owed there, which the bar then waits out - and otherwise the next leg sets
+        /// off, or the travel ends and a completion held for it goes ahead.
+        case stepsBarLegFinished
         /// The local calendar day rolled over under a tank that is on screen.
         ///
         /// Sent by the midnight effect `isDayClockRunning` arms, and the only thing that
@@ -745,16 +809,16 @@ public struct TankFeature {
                 }
             }
         Reduce { state, action in
-            // Run the action-specific handler first, then re-push the
-            // simulation's rendering inputs so the SpriteKit scene reads the
-            // latest derived targets on its next `update(_:)` tick. Push is
-            // O(1) and idempotent — calling it on actions that don't move
-            // any input is a no-op recomputation.
+            // Run the action-specific handler first, then settle what the tank draws -
+            // the bar, the creature's stage and the scenery follow the live count
+            // unless a travel is carrying them there or nobody is watching - and only
+            // then re-push the simulation's rendering inputs, which read the settled
+            // stage and scenery, so the SpriteKit scene sees them on its next
+            // `update(_:)` tick. Both are O(1) and idempotent - calling them on actions
+            // that don't move any input is a no-op recomputation.
             let effect = self.core(state: &state, action: action)
-            self.pushSimulationInputs(state: &state)
-            // Same idea one layer up, for the SwiftUI bar rather than the scene: the
-            // drawn count follows the live one unless a travel is in flight.
             self.settleStepsBar(state: &state)
+            self.pushSimulationInputs(state: &state)
             return effect
         }
         .ifLet(\.$waterReminders, action: \.waterReminders) { WaterRemindersFeature() }
@@ -1007,11 +1071,12 @@ extension TankFeature {
             // Sequenced rather than inlined into `.merge(...)`: passing `&state`
             // to one argument while reading it for another is overlapping access.
             //
-            // The bar first, and before the parked transformation below, which reads the
-            // travel it plans to know when to play. Coming back to this tab is a return
-            // like any other: a walk taken while the user was reading the Gallery fills
-            // in when they come back to the tank.
-            let visibilityBar = moveStepsBar(state: &state)
+            // The bar first: coming back to this tab is a return like any other, so a walk
+            // taken while the user was reading the Gallery fills in when they come back to
+            // the tank - and leaving it halts a travel mid-way, holding the bar where it
+            // had got to. Before the parked transformation below, which is a completion
+            // bloom the travel has to wait out rather than start over.
+            let visibilityBar = syncStepsBar(state: &state)
             let visibilityAudio = updateAmbientAudio(state: &state)
             return .merge(
                 visibilityBar,
@@ -1026,9 +1091,10 @@ extension TankFeature {
             // paywall covers the tab. Either way nothing is owed after it.
             if foreground { state.launchReportOwed = false }
             // The catch-up: the bar has been held at whatever the user last saw, and this
-            // is the moment it fills in. Before the parked transformation below, which
-            // reads the travel this plans to know when to play.
-            let foregroundBar = moveStepsBar(state: &state)
+            // is the moment it fills in - or, on the way out, the moment a travel halts
+            // where it had got to. Before the parked transformation below, for the reason
+            // the tab switch gives.
+            let foregroundBar = syncStepsBar(state: &state)
             let foregroundAudio = updateAmbientAudio(state: &state)
             // Routed through here rather than observed by the sheets' own views:
             // this reducer already carries the signal and owns the presentations,
@@ -1065,9 +1131,27 @@ extension TankFeature {
             state.$soundEnabled.withLock { $0.toggle() }
             return updateAmbientAudio(state: &state)
 
-        // MARK: Simulation child (no internal handling — pushSimulationInputs
-        // already ran via the body wrapper, and the simulation reducer
-        // handles its own actions through the Scope composition above).
+        // MARK: Simulation child (the simulation reducer handles its own actions
+        // through the Scope composition above; the two cases below are the steps
+        // bar's travel listening in, and everything else is left to it).
+
+        // A stage-up the travel raised has started. The creature is drawn at its new
+        // stage from this action on - the same turn the scope above set the
+        // transformation, so the scene meets the new sprite and the flourish that
+        // reveals it together, and never the one without the other. The day line
+        // above the creature changes with it.
+        case .simulation(.stageAdvanced):
+            if case let .holding(revealing?)? = state.stepsBarTravel?.phase {
+                state.displayedGrowthSegment = revealing
+            }
+            return .none
+
+        // A transformation has finished - the flourish's own window closing, which is
+        // what the bar was stopped for. Only a travel that is holding moves on; this
+        // also fires for the completion bloom and for stage-ups nothing was waiting on.
+        case .simulation(.stageTransitionFinished):
+            guard state.stepsBarTravel?.isHolding == true else { return .none }
+            return advanceStepsBarTravel(state: &state)
 
         case .simulation:
             return .none
@@ -1119,10 +1203,12 @@ extension TankFeature {
             // is the point: a trophy fires once per finished tank, a progress
             // report fires whenever the user feels like it.
             //
-            // The payload is packed from the same values the Home tab's bar
-            // renders from (the progression count and the tank's snapshotted
-            // segment count), so the card can't disagree with the screen the
-            // user is looking at.
+            // The payload is packed from the values the Home tab's bar comes to
+            // rest on (the progression count and the tank's snapshotted segment
+            // count), so the card can't disagree with the screen the user is
+            // looking at - except for the seconds a catch-up is still carrying
+            // the bar there, where the card reports the walk the bar is on its
+            // way to rather than the frame it has reached.
             guard let tank = state.currentTank, !tank.isCompleted else { return .none }
             // Credited, because the card reports the bar and the bar cannot read
             // past full. A raw delta here would post a number the user cannot
@@ -1248,24 +1334,21 @@ extension TankFeature {
             // Live completion - a (foreground or background) step delivery just
             // walked the bar to its terminal segment.
             //
-            // Held for whatever is left of that walk. The completed screen does not
-            // draw the bar, so archiving straight away takes it off screen mid-travel:
-            // on a short delivery that costs a third of a second, and on the one that
-            // matters - a long walk read at the moment the app opens, closing two or
-            // three stages on the way - it throws away the entire climb and the
-            // flourishes paced along it, which is the payoff the whole tank was for.
+            // Held for the travel carrying the bar there, when somebody is watching it:
+            // the travel archives the tank itself once it has arrived at full and the
+            // creature's last stage-up has played. The completed screen does not draw
+            // the bar, so archiving straight away takes it off screen mid-travel - and
+            // on the delivery that matters, a long walk read at the moment the app opens,
+            // that throws away the entire climb and every stage-up along it.
             //
-            // Only ever a wait while a fill is actually running, so a completion with
+            // Only ever a wait while a travel is actually running, so a completion with
             // nobody looking archives exactly as it always did, and the launch
             // reconcile below is untouched: it has no travel behind it.
-            let completionDelay = state.canAnimateScene
-                ? (state.stepsBarFill?.remaining(at: now) ?? 0)
-                : 0
-            guard completionDelay > 0 else { return archiveCompletedTank(state: &state) }
-            return .run { [clock] send in
-                try? await clock.sleep(for: .seconds(completionDelay))
-                await send(.completionReached)
+            if state.canAnimateScene, state.stepsBarTravel != nil {
+                state.completionAwaitsTravel = true
+                return .none
             }
+            return archiveCompletedTank(state: &state)
 
         case .progression(.delegate(.tankCompletedOnLaunch)):
             // Reconciled at launch: the tank's steps bar was already full but it
@@ -1279,53 +1362,29 @@ extension TankFeature {
             return .send(.cloudRestoreCompleted)
 
         case let .progression(.delegate(.creatureAdvanced(advance))):
-            // Forward the authoritative stage-advance into the simulation
-            // so the scene plays the stage-transition flourish (glow ring +
-            // bubble burst, then a sprite cross-fade at constant size).
-            // pushSimulationInputs runs after this and only recomputes
-            // derived render targets — it never touches activeStageTransition
-            // — so the flag set here survives the subsequent input push.
+            // Owed, not played. The advance is true the moment the delivery lands, but
+            // the bar is still short of the line that makes it true - on screen by a leg
+            // or two, off screen by however long the user is away - so the stage-up
+            // plays when the travel carries the bar there, and the bar waits out the
+            // flourish before it moves on. Playing it now would morph the creature over a
+            // bar visibly short of its own milestone, and a delivery closing several
+            // stages at once would morph it several times while the bar crawled.
             //
-            // **Held until the bar reaches this stage's line.** The advance is true
-            // the moment the delivery lands, but the bar is still travelling toward
-            // the line that makes it true - so playing the flourish now would morph
-            // the creature over a bar visibly short of its own milestone, and a
-            // delivery closing several stages at once would morph it several times
-            // in one frame while the bar crawled. Onboarding's first page states the
-            // rule the other way round, from a scripted climb: one clock drives both.
-            //
-            // Zero delay whenever there was no travel to pace against, which is every
-            // advance raised while nobody is looking. Those are parked by the
-            // simulation and resume when the tank comes back, unchanged by this.
-            let stageDelay = state.stageAdvanceDelay(forStageIndex: advance.index)
-            return .run { [hapticsService, clock] send in
-                if stageDelay > 0 {
-                    try? await clock.sleep(for: .seconds(stageDelay))
-                }
-                await send(.simulation(.stageAdvanced(
-                    stage: advance.stage,
-                    index: advance.index
-                )))
-                // The milestone buzz, paired with that flourish. The phone had
-                // none until now: `stageAdvanced()` existed but fired only from
-                // `WatchAppFeature`, so the wrist buzzed for a growth the phone
-                // it was synced to did not.
-                //
-                // In the same effect as the flourish rather than merged beside it, so
-                // a paced advance cannot buzz before the bar has reached its line: a
-                // buzz is a claim that something just happened on screen. Off screen
-                // there is no line to wait for and it buzzes on arrival, exactly as it
-                // always did - the flourish is parked for the return on its own, and
-                // that pair has always been separated by however long the user is away.
-                await hapticsService.stageAdvanced()
-            }
+            // The milestone buzz waits with it, for the same reason: a buzz is a claim
+            // that something just happened on screen, so it rides the flourish rather
+            // than the delivery.
+            state.owe(advance)
+            // A delivery has already set the travel off, so this is a no-op on the way
+            // in; it only matters when an advance is the first thing to find the drawn
+            // tank lagging.
+            return syncStepsBar(state: &state)
 
         case .progression(.stepsChanged):
             // Start the bar travelling toward the new count - or, off screen, leave it
             // held where the user last saw it. First, and outside every guard below:
             // those guard the *activity day*, and a delivery to a tank that fails them
             // still moved the number the bar is owed.
-            let barEffect = moveStepsBar(state: &state)
+            let barEffect = syncStepsBar(state: &state)
 
             // Walking during a running tank is what makes a day active; a tank's
             // first day is recorded when it starts.
@@ -1347,18 +1406,21 @@ extension TankFeature {
             state.recordActivityToday(now: now)
             return barEffect
 
-        case let .stepsBarFilled(steps):
-            // The end of a travel, delivered with the animation that carried it. The
+        case let .stepsBarLegStarted(steps):
+            // The end of a leg, delivered with the animation that carries it. The
             // reducer's value lands here in one step; the interpolation the user sees
             // is SwiftUI walking `AnimatedStepsBarView` from the old value to this one.
+            //
+            // Guarded on a travel, so a leg that set off for a tank since replaced - the
+            // reconcile clears the travel when it snaps - cannot draw its count on the
+            // tank that replaced it.
+            guard state.stepsBarTravel != nil else { return .none }
             state.displayedStepDelta = steps
             return .none
 
-        case .completionReached:
-            // The bar has arrived at full. Archive exactly as the immediate path does -
-            // `archiveCompletedTank` guards on the tank not already being complete, so
-            // a second delivery landing during the wait cannot double-archive.
-            return archiveCompletedTank(state: &state)
+        case .stepsBarLegFinished:
+            guard state.stepsBarTravel?.phase == .moving else { return .none }
+            return advanceStepsBarTravel(state: &state)
 
         case .progression:
             return .none
@@ -1398,30 +1460,26 @@ extension TankFeature {
     ///
     /// Driven from the two view lifecycle actions rather than from
     /// `pushSimulationInputs`, so it only writes when the answer can actually
-    /// have changed. A background relaunch usually builds the tank view anyway,
-    /// and that view delivers its visibility and its (inactive) phase like any
-    /// other, so an advance raised then is parked and played on the first
-    /// activation.
+    /// have changed.
+    ///
+    /// **What waits here now is a completion bloom, and only that.** A stage-up is
+    /// never raised with nobody watching any more: the steps bar's travel raises it
+    /// when the bar reaches its line, and the travel only runs in front of somebody,
+    /// so an advance crossed off screen stays owed until the return's catch-up gets
+    /// there. A tank that completes off screen still archives on the spot, though,
+    /// and its bloom is parked until the tank is back - then resumed at once, with no
+    /// bar to wait for, since the completed screen does not draw one.
     ///
     /// The one path this does not cover is a relaunch that connects no scene,
     /// where no view lifecycle runs at all and the simulation keeps its default
-    /// of "visible". A step delivery there can advance a stage - steps drive
-    /// the stages now - and its window then runs out with nobody watching, so
-    /// the user next opens the tank to a creature that has simply changed. That
-    /// is accepted rather than fixed: a background relaunch almost always
-    /// builds the view (so the ordinary path above parks the advance), and a
-    /// completion arriving that way still replays its bloom through
-    /// `completedSceneAppeared` when the user opens the tank.
+    /// of "visible", so a bloom raised then runs out with nobody watching. That is
+    /// accepted rather than fixed: a background relaunch almost always builds the
+    /// view, and the completed screen replays its bloom through
+    /// `completedSceneAppeared` when the user opens the tank anyway.
     ///
     /// Returns `.none` in the ordinary case. Foreground and tab changes are
-    /// frequent and almost never have a parked advance waiting, so the action is
+    /// frequent and almost never have a parked bloom waiting, so the action is
     /// sent only when it would do something.
-    /// **Paced to the catch-up the same return just planned.** The stage was crossed
-    /// while nobody was looking, so the bar is still holding back the steps that bought
-    /// it - and playing the flourish on arrival would morph the creature over a bar
-    /// short of the line, which is the desync the on-screen pacing exists to prevent,
-    /// arriving from the other direction. Zero whenever there is no travel to wait for:
-    /// a return with nothing walked, or a tank the catch-up declined to plan for.
     private func resumeParkedTransformation(state: inout State) -> Effect<Action> {
         // Bound before the mutating call: `canAnimateScene` is computed, so
         // reading it is an access to the whole of `state` and would overlap the
@@ -1429,87 +1487,203 @@ extension TankFeature {
         let watchable = state.canAnimateScene
         state.simulation.reduce(visible: watchable)
         guard watchable, state.simulation.hasParkedStageTransition else { return .none }
-        let delay = state.simulation.activeStageTransition
-            .map { state.stageAdvanceDelay(forStageIndex: $0.index) } ?? 0
-        guard delay > 0 else { return .send(.simulation(.stageTransitionResumed)) }
-        return .run { [clock] send in
-            try? await clock.sleep(for: .seconds(delay))
-            await send(.simulation(.stageTransitionResumed))
-        }
+        return .send(.simulation(.stageTransitionResumed))
     }
 
-    /// Sets the bar travelling toward the count the tank now has, when - and only
-    /// when - there is somebody in front of it to watch.
+    // MARK: The steps bar's travel
+
+    /// Keeps the steps bar's travel in step with whether anybody can watch it: sets one
+    /// off when what the tank draws lags what its steps have bought, in front of
+    /// somebody, and halts one the moment nobody can see it.
     ///
-    /// Called from the three moments that can change the answer: a step delivery, and
-    /// the two that make the tank watchable again (a return to the foreground, a return
-    /// to this tab).
+    /// Called from the moments that can change the answer: a step delivery, a stage
+    /// advance, and the two lifecycle signals that make the tank watchable or not (a
+    /// foreground change, a tab change).
     ///
-    /// **Off screen it does nothing at all, and that is the mechanism.** The drawn count
-    /// is left where the user last saw it, so the walk they took while the app was away
-    /// is still ahead of the bar when they come back and can fill in then. Everything
-    /// else about that delivery has already happened - the creature's stage, the widget,
-    /// the watch, a completion - only the drawing waits.
+    /// **Off screen the drawn tank is held, and that is the mechanism.** The bar, the
+    /// creature's stage and the scenery are left where the user last saw them, so the
+    /// walk they took while the app was away is still ahead of the bar when they come
+    /// back and fills in then, stage-ups and all. Everything else about those
+    /// deliveries has already happened - progression, the widget, the watch, a
+    /// completion - only the drawing waits.
     ///
-    /// A completed tank plans nothing: its bar is not on the screen to travel. Nor does
-    /// a tank the drawn count does not describe - the reconcile snaps that one instead,
-    /// because a held number from a previous tank is staleness rather than anticipation.
-    private func moveStepsBar(state: inout State) -> Effect<Action> {
-        // Bound before the mutating write: `canAnimateScene` is computed, so reading it
-        // is an access to the whole of `state`.
-        let watchable = state.canAnimateScene
+    /// A travel already running is left alone: it reads the live count afresh at every
+    /// stop, so a delivery landing mid-way simply extends it. A completed tank sets off
+    /// nothing - its bar is not on the screen to travel - and nor does a tank the drawn
+    /// count does not describe: the reconcile snaps that one, because a held number from a
+    /// previous tank is staleness rather than anticipation.
+    private func syncStepsBar(state: inout State) -> Effect<Action> {
+        guard state.canAnimateScene else { return haltStepsBar(state: &state) }
         guard
-            watchable,
+            state.stepsBarTravel == nil,
             let tank = state.currentTank,
             !tank.isCompleted,
             state.displayedTankID == tank.id,
-            let fill = StepsBarFill.plan(
-                from: state.displayedStepDelta,
-                to: Double(state.progression.creditedStepDelta),
-                stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal),
-                segmentsPerBar: tank.growthSegmentsPerBar,
-                now: now
-            )
+            state.drawnTankLags
         else { return .none }
-        state.stepsBarFill = fill
-        // Linear, so the bar fills at one steady pace, the way steps arrive - and so
-        // the crossing times the stage-ups wait on are exact rather than estimates.
-        return .run { send in
-            await send(.stepsBarFilled(fill.to), animation: .linear(duration: fill.duration))
-        }
+        state.stepsBarTravel = StepsBarTravel(
+            secondsPerStep: StepsBarTravel.secondsPerStep(
+                distance: abs(Double(state.progression.creditedStepDelta) - state.displayedStepDelta),
+                stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal),
+                segmentsPerBar: tank.growthSegmentsPerBar
+            )
+        )
+        return advanceStepsBarTravel(state: &state)
     }
 
-    /// Decides, after every action, whether the drawn count may keep lagging the live
-    /// one - and is the reason no tank-seating path has to remember the bar exists.
+    /// The travel's one decision point: brings the drawn creature and scenery up to the
+    /// line the bar has reached, then sets the bar off for its next stop.
     ///
-    /// Three answers, in order:
+    /// Reached when a travel sets off, when a leg arrives at its stop, and when a
+    /// transformation the travel was holding for finishes. In that order:
+    ///
+    ///  1. **A transformation already playing is waited out** - one that was parked and
+    ///     has just resumed as the tank came back, say - rather than started over.
+    ///  2. **The scenery goes to where the bar is**, straight away. It has no ceremony of
+    ///     its own to wait for.
+    ///  3. **The creature goes up one line at a time.** A line with a stage-up owed plays
+    ///     it, and the travel holds there until the transformation's own window closes -
+    ///     the bar stopped at its milestone while the creature changes, which is the
+    ///     whole point of the travel. A line with nothing owed - a stage the user has
+    ///     already watched, walked back up after the count came down - is simply drawn.
+    ///  4. **The bar sets off for its next stop**, or, once it is at the live count with
+    ///     the creature caught up, the travel ends and a completion held for it goes
+    ///     ahead.
+    private func advanceStepsBarTravel(state: inout State) -> Effect<Action> {
+        guard let travel = state.stepsBarTravel else { return .none }
+        // A tank archived by another path meanwhile - the launch reconcile - has no bar on
+        // screen to carry anywhere, and a completion held for this travel has already
+        // happened; a replaced tank is the reconcile's to snap.
+        guard
+            let tank = state.currentTank,
+            !tank.isCompleted,
+            state.displayedTankID == tank.id
+        else {
+            state.stepsBarTravel = nil
+            state.completionAwaitsTravel = false
+            return .none
+        }
+
+        if state.simulation.activeStageTransition != nil {
+            state.stepsBarTravel?.phase = .holding(revealing: nil)
+            return .none
+        }
+
+        let drawn = state.displayedStepDelta
+        let scene = state.stepsSegment(atDrawnCount: drawn)
+        if state.displayedStepsSegment != scene {
+            state.displayedStepsSegment = scene
+        }
+
+        let reached = state.growthSegment(atDrawnCount: drawn)
+        while state.displayedGrowthSegment < reached {
+            let next = state.displayedGrowthSegment + 1
+            let stageIndex = tank.displayedStageIndex(forGrowthSegment: next)
+            if let owed = state.pendingStageAdvances.firstIndex(where: { $0.index == stageIndex }) {
+                let advance = state.pendingStageAdvances.remove(at: owed)
+                // The creature is drawn at `next` once the transformation below has
+                // actually started - see `.simulation(.stageAdvanced)` - not here.
+                state.stepsBarTravel?.phase = .holding(revealing: next)
+                return .merge(
+                    .send(.simulation(.stageAdvanced(stage: advance.stage, index: advance.index))),
+                    // The milestone buzz, with the flourish it announces: a buzz is a claim
+                    // that something just happened on screen. The phone had none until the
+                    // flourish did - `stageAdvanced()` existed but fired only from
+                    // `WatchAppFeature`, so the wrist buzzed for a growth the phone it was
+                    // synced to did not.
+                    .run { [hapticsService] _ in await hapticsService.stageAdvanced() }
+                )
+            }
+            state.displayedGrowthSegment = next
+        }
+        if state.displayedGrowthSegment > reached {
+            state.displayedGrowthSegment = reached
+        }
+
+        let target = Double(state.progression.creditedStepDelta)
+        guard drawn != target else { return finishStepsBarTravel(state: &state) }
+        let stop = StepsBarTravel.nextStop(
+            from: drawn,
+            toward: target,
+            stepBudget: ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal),
+            growthSegments: tank.growthSegmentsPerBar,
+            sceneSegments: tank.stepsSegmentsPerBar
+        )
+        let duration = travel.legDuration(from: drawn, to: stop)
+        state.stepsBarTravel?.phase = .moving
+        // Linear, so the bar fills at one steady pace, the way steps arrive. The leg's end
+        // lands in the reducer at once and SwiftUI walks the drawn bar there; the sleep is
+        // what tells the travel the bar has actually arrived.
+        return .run { [clock] send in
+            await send(.stepsBarLegStarted(stop), animation: .linear(duration: duration))
+            try await clock.sleep(for: .seconds(duration))
+            await send(.stepsBarLegFinished)
+        }
+        .cancellable(id: CancelID.stepsBarTravel, cancelInFlight: true)
+    }
+
+    /// Ends a travel that has brought the bar to the live count with the creature caught
+    /// up - and, if the tank completed on the way, archives it now that the bar is full
+    /// and the creature's last stage-up has played.
+    private func finishStepsBarTravel(state: inout State) -> Effect<Action> {
+        state.stepsBarTravel = nil
+        state.forgetShownStageAdvances()
+        guard state.completionAwaitsTravel else { return .none }
+        state.completionAwaitsTravel = false
+        return archiveCompletedTank(state: &state)
+    }
+
+    /// Stops a travel nobody can watch any more, leaving the bar, the creature and the
+    /// scenery held wherever it had got them to - so the rest of the walk, stage-ups
+    /// included, is still there to fill in when the tank is back in front of somebody.
+    ///
+    /// A leg cut off mid-way leaves the bar drawn at that leg's stop, since the reducer
+    /// holds a leg's end from the moment it sets off. The creature and the scenery have
+    /// not been shown that stop yet, and catching them up to it - with the stage-up, if
+    /// the stop was a line one was owed at - is the first thing the return does.
+    ///
+    /// A completion held for the travel goes ahead here rather than waiting for the
+    /// return: the celebration is only ever held for somebody watching the bar, and the
+    /// tank is complete whether or not anybody comes back to see it arrive.
+    private func haltStepsBar(state: inout State) -> Effect<Action> {
+        guard state.stepsBarTravel != nil else { return .none }
+        state.stepsBarTravel = nil
+        let cancel: Effect<Action> = .cancel(id: CancelID.stepsBarTravel)
+        guard state.completionAwaitsTravel else { return cancel }
+        state.completionAwaitsTravel = false
+        return .merge(cancel, archiveCompletedTank(state: &state))
+    }
+
+    /// Decides, after every action, whether what the tank draws may keep lagging what its
+    /// steps have bought - and is the reason no tank-seating path has to remember the bar
+    /// exists.
+    ///
+    /// "What the tank draws" is the bar, the creature's stage and the scenery, which are
+    /// held and caught up together. Three answers, in order:
     ///
     ///  - **A different tank than the drawn count describes → snap**, whoever is looking.
     ///    A new tank zeroes the delta and a restore seats a whole one, and neither is a
     ///    walk somebody is owed the sight of. This is the case `displayedTankID` exists
     ///    for: holding across a backgrounding means the drawn number can outlive the
-    ///    tank it was right about.
-    ///  - **Mid-travel → leave it.** Its own animated send will land on the target.
+    ///    tank it was right about. Whatever was owed or held for the old tank goes too.
+    ///  - **Mid-travel → leave it.** The travel is carrying it there.
     ///  - **Otherwise: snap if watchable, hold if not.** The hold is the feature; the
-    ///    snap is what settles the bar once a travel has run out, and what catches a
-    ///    count that moved without a travel to carry it.
+    ///    snap catches a count that moved with no travel to carry it - a completed
+    ///    tank's, whose bar is not drawn but whose creature is.
     ///
     /// O(1), and a no-op in the ordinary case where the two already agree.
     fileprivate func settleStepsBar(state: inout State) {
-        let target = Double(state.progression.creditedStepDelta)
         let tankID = state.currentTank?.id
         guard state.displayedTankID == tankID else {
-            state.stepsBarFill = nil
+            state.stepsBarTravel = nil
+            state.completionAwaitsTravel = false
+            state.pendingStageAdvances = []
             state.displayedTankID = tankID
-            state.displayedStepDelta = target
+            state.drawLiveTank()
             return
         }
-        if state.stepsBarFill?.isRunning(at: now) == true { return }
-        state.stepsBarFill = nil
-        guard state.canAnimateScene else { return }
-        if state.displayedStepDelta != target {
-            state.displayedStepDelta = target
-        }
+        guard state.stepsBarTravel == nil, state.canAnimateScene else { return }
+        state.drawLiveTank()
     }
 
     /// Resolves the active tank's journey from the bundled catalog and pushes
@@ -1524,8 +1698,12 @@ extension TankFeature {
         }
         state.simulation.reduce(
             tank: state.currentTank,
-            growthSegment: state.progression.computedGrowthSegment,
-            stepsSegment: state.progression.computedStepsSegment,
+            // What the tank DRAWS rather than what its steps have bought: the two differ
+            // while the bar is travelling or held, and the creature and the water are
+            // part of the drawing. A creature that changed ahead of its own bar is the
+            // defect the travel exists to prevent.
+            growthSegment: state.displayedGrowthSegment,
+            stepsSegment: state.displayedStepsSegment,
             journey: resolvedJourney,
             reduceMotion: state.reduceMotion
         )
@@ -1663,11 +1841,12 @@ extension TankFeature {
             hapticEffect,
             audioEffect,
             dailyEffortEffect,
-            // In-scene bloom. The delivery that completes a tank also advances
-            // the creature to its terminal stage, which already started that
-            // transition, and the simulation guards against double-firing. This
-            // covers the case it does not: a completion reconciled at launch,
-            // where the creature is already mature and nothing fresh advanced.
+            // In-scene bloom. A completion the bar travelled to has already shown
+            // the creature's last stage-up and waited it out, so the bloom plays
+            // after it rather than over it. It is the only flourish a completion
+            // gets otherwise - one reconciled at launch, or one archived with
+            // nobody watching, where it is parked for the return - and the
+            // simulation guards against it doubling up with one still playing.
             .send(.simulation(.completionBloom)),
             .send(.delegate(.tankCompleted(completedTank)))
         )
@@ -2444,6 +2623,10 @@ extension TankFeature {
         /// `State.isDayClockRunning` goes false - a backgrounding, a tab switch, the
         /// tank completing - so no sleeping effect outlives the screen it was watching.
         case dayTick
+        /// The steps bar's leg in flight. Cancelled when the travel halts because
+        /// nobody can watch it, and replaced by each leg that follows it, so a leg's
+        /// report can only ever arrive for the travel that set it off.
+        case stepsBarTravel
     }
 }
 
@@ -2451,36 +2634,87 @@ extension TankFeature {
 
 extension TankFeature.State {
 
-    /// The step count at which the creature reaches `index` on its ladder - the
-    /// line the bar has to visibly cross for that stage to be true.
-    ///
-    /// The bar carries one segment per stage transition, so stage `index` is
-    /// reached at `index` segments of the per-ordinal budget. This is the same
-    /// arithmetic `ProgressionBudgets.stepsSegment` inverts, and it has to stay
-    /// that way: the delay it feeds is only honest while the line it names is the
-    /// one progression counted.
-    func stageThreshold(forStageIndex index: Int) -> Double? {
-        guard let tank = currentTank else { return nil }
-        let segments = max(1, tank.growthSegmentsPerBar)
-        let budget = ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
-        return Double(budget) * Double(index) / Double(segments)
+    /// The growth stage the creature is drawn at: `displayedGrowthSegment` clamped to the
+    /// species' ladder. What the scene's sprite shows and what the day line names - so the
+    /// two can never disagree, and neither can run ahead of the bar beneath them.
+    var displayedStageIndex: Int {
+        currentTank?.displayedStageIndex(forGrowthSegment: displayedGrowthSegment) ?? 0
     }
 
-    /// How long a stage-up waits before it plays, so the flourish lands as the bar
-    /// arrives at its line rather than when the delivery did.
+    /// The growth segments a drawn count has completed - the arithmetic progression runs
+    /// on the live count, applied to the bar's. 0 with no tank.
     ///
-    /// Zero whenever there is no travel in front of anybody to pace against - an
-    /// advance raised while the tank is off screen, where the bar is held rather than
-    /// travelling and the flourish is parked for the return anyway. The watchable check
-    /// is what stops a fill left over from just before a backgrounding delaying a
-    /// flourish nobody is there to miss.
-    func stageAdvanceDelay(forStageIndex index: Int) -> Double {
+    /// Truncating to a whole step is exact rather than a rounding: every count the bar is
+    /// drawn at is one - a live count, or a stop, which is a line's whole step count.
+    func growthSegment(atDrawnCount steps: Double) -> Int {
+        guard let tank = currentTank else { return 0 }
+        return ProgressionBudgets.stepsSegment(
+            stepDelta: Int(steps),
+            tankOrdinal: tank.tankOrdinal,
+            segmentsPerBar: tank.growthSegmentsPerBar
+        )
+    }
+
+    /// The journey segments a drawn count has completed - the scenery's resolution rather
+    /// than the creature's. 0 with no tank.
+    func stepsSegment(atDrawnCount steps: Double) -> Int {
+        guard let tank = currentTank else { return 0 }
+        return ProgressionBudgets.stepsSegment(
+            stepDelta: Int(steps),
+            tankOrdinal: tank.tankOrdinal,
+            segmentsPerBar: tank.stepsSegmentsPerBar
+        )
+    }
+
+    /// Whether what the tank draws lags what its steps have bought: the bar away from the
+    /// live count, or the creature or the scenery short of the bar.
+    ///
+    /// The second half is a travel cut off mid-leg. The bar is drawn at the leg's stop
+    /// from the moment the leg sets off, so a halt leaves it there while the creature has
+    /// not yet been shown the line it was travelling to - a return with nothing more
+    /// walked still owes that line its stage-up.
+    var drawnTankLags: Bool {
+        let drawn = displayedStepDelta
+        return drawn != Double(progression.creditedStepDelta)
+            || displayedGrowthSegment != growthSegment(atDrawnCount: drawn)
+            || displayedStepsSegment != stepsSegment(atDrawnCount: drawn)
+    }
+
+    /// Records a stage-up progression reported, owed until the bar reaches its line.
+    ///
+    /// Skipped when the creature is already drawn at or past that stage, where a
+    /// transformation would reveal nothing: a delivery that reached the tank before the
+    /// launch re-armed progression's crossing memory, say, reports stages the tank
+    /// opened on.
+    mutating func owe(_ advance: ProgressionFeature.CreatureStageAdvance) {
         guard
-            canAnimateScene,
-            let fill = stepsBarFill,
-            let threshold = stageThreshold(forStageIndex: index)
-        else { return 0 }
-        return fill.delay(reaching: threshold)
+            advance.index > displayedStageIndex,
+            !pendingStageAdvances.contains(where: { $0.index == advance.index })
+        else { return }
+        pendingStageAdvances.append(advance)
+        pendingStageAdvances.sort { $0.index < $1.index }
+    }
+
+    /// Drops owed stage-ups the creature is already drawn at or past - left behind when
+    /// the drawn tank snapped rather than travelled, so their lines were never reached.
+    mutating func forgetShownStageAdvances() {
+        let drawnStage = displayedStageIndex
+        guard pendingStageAdvances.contains(where: { $0.index <= drawnStage }) else { return }
+        pendingStageAdvances.removeAll { $0.index <= drawnStage }
+    }
+
+    /// Draws the tank exactly as its steps stand: the bar at the live count, the creature
+    /// and the scenery at the segments that count completes.
+    ///
+    /// Writes only what differs, since the reconcile calls it after nearly every action.
+    mutating func drawLiveTank() {
+        let live = Double(progression.creditedStepDelta)
+        if displayedStepDelta != live { displayedStepDelta = live }
+        let growth = progression.computedGrowthSegment
+        if displayedGrowthSegment != growth { displayedGrowthSegment = growth }
+        let scene = progression.computedStepsSegment
+        if displayedStepsSegment != scene { displayedStepsSegment = scene }
+        forgetShownStageAdvances()
     }
 
     /// Inserts today's `DayKey` into `@Shared(.daysActive)` if not already
@@ -3232,9 +3466,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
         MoodLabelView(
             dayNumber: TankDayCounter.dayNumber(startedAt: tank.startedAt, now: now),
             species: tank.companionSpecies,
-            // The drawn stage, so the caption and the creature beneath it never disagree -
-            // the stage is floored, and the bar below it can sit behind the floor.
-            stageIndex: store.progression.computedStageIndex
+            // The stage the creature is DRAWN at, so the caption and the creature beneath
+            // it never disagree - and neither names a stage the bar has not reached yet.
+            // It changes as the stage-up starts, with the flourish, not when the delivery
+            // that bought it lands.
+            stageIndex: store.displayedStageIndex
         )
         // Wraps rather than truncates - a stage name chopped mid-word ("Ma-/duro")
         // is the failure this line has always been protected from.

@@ -50,9 +50,10 @@ public enum UITestLaunchArgument: String {
     /// The app opened after days or weeks away: the walk is all there at once, as a single
     /// observer tick carrying the cumulative total rather than a climb. So one delivery takes the
     /// bar from empty to full, crossing every growth line on the way, and the tank completes at
-    /// the end of it. That is the longest travel the bar can make and the one the pacing rules
-    /// are hardest on - four stage-ups spaced along a capped fill, with the celebration held
-    /// until the bar arrives.
+    /// the end of it. That is the longest travel the bar can make and the one with the most to
+    /// show - the bar stopping at each of four lines while the betta changes there, and the
+    /// celebration held until it has matured on the full bar. Budget about thirteen seconds
+    /// from the delivery to the celebration.
     ///
     /// Distinct from `seedNearCompleteTank`, which starts one step short and moves the bar by a
     /// single step: that one proves a completion happens, this one proves what the user watches

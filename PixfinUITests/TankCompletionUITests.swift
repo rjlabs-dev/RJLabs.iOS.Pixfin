@@ -2,13 +2,18 @@ import Models
 import SharedUI
 import XCTest
 
-/// End-to-end tests for the tank-completion payoff - the core loop's reward moment. The tank is
-/// seeded one step short of its budget (a freshwater betta, tank #1 unless a test asks for another
-/// ordinal), and the DEBUG HealthKit mock delivers that last step about four seconds after launch,
-/// the way a real step delivery fills the bar. So nothing is tapped: each test launches, waits for
-/// the completion, and asserts what it put on screen: the completed-tank celebration, whose
-/// "Start a new tank" CTA opens the next-tank flow and whose Share pill offers the matured
-/// creature.
+/// End-to-end tests for the tank-completion payoff - the core loop's reward moment. A freshwater
+/// betta (tank #1 unless a test asks for another ordinal) is seeded in one of two shapes, and the
+/// DEBUG HealthKit mock delivers the steps that finish it a few seconds after launch, the way a
+/// real step delivery fills the bar. So nothing is tapped: each test launches, waits, and asserts
+/// what the completion put on screen - the celebration, whose "Start a new tank" CTA opens the
+/// next-tank flow and whose Share pill offers the matured creature.
+///
+/// The two shapes answer different questions. **One step short** (`seedNearCompleteTank`) proves a
+/// completion happens: the bar barely moves, and what is under test is everything after it.
+/// **Unwalked** (`seedWholeWalkOnOpen`) proves what the user watches on the way there: the whole
+/// budget arrives in one tick, the bar travels its entire length across four growth lines -
+/// stopping at each while the betta changes there - and the celebration is held until it arrives.
 ///
 /// **Nothing is presented over the celebration, and that is the product rule** - a creature that
 /// matures while the user is watching keeps its moment, and the hard paywall arrives at their
@@ -27,6 +32,13 @@ final class TankCompletionUITests: PixfinUITestCase {
     /// How long a test waits for the completion to land. The step arrives about four seconds after
     /// launch, and a cold simulator can spend most of that just launching, so this covers both.
     private static let completionTimeout: TimeInterval = 15
+
+    /// The whole-walk seed's own budget. Its delivery is scheduled six seconds out rather than
+    /// four, and the travel it starts is the longest the bar makes: a whole budget at a steady
+    /// pace, stopping at four lines while the betta changes at each - about thirteen seconds
+    /// before the celebration is allowed on screen, so the last wait in that test can be most of
+    /// twenty seconds behind the launch even on a warm simulator.
+    private static let wholeWalkTimeout: TimeInterval = 30
 
     /// The step that fills the bar completes the tank and shows the completion screen + its CTA.
     func testStepDeliveryCompletesTankAndShowsCompletionScreen() {
@@ -87,7 +99,122 @@ final class TankCompletionUITests: PixfinUITestCase {
                        "The new-tank flow must not be reachable past the gate")
     }
 
+    // MARK: - The whole walk, arriving at once
+
+    /// The app opened after days or weeks away: the tank is a fortnight old with nothing walked
+    /// against it, and the entire budget arrives as one observer tick carrying the cumulative
+    /// total. That takes the
+    /// bar from empty to full in a single travel, across every one of the betta's four growth
+    /// lines, and ends on the celebration.
+    ///
+    /// It is the longest journey the bar can make and the one the pacing rules are hardest on,
+    /// which is why it is an e2e rather than only a reducer case: the travel is a SwiftUI
+    /// animation over a real screen, and no `TestStore` can say whether the bar was ever drawn
+    /// between its two ends.
+    ///
+    /// **The two middle assertions are the whole test.** Reading a MOVED count off a bar that is
+    /// still on screen proves the bar travelled rather than cutting, and that the celebration was
+    /// held back for the travel. Before the hold, the delivery archived the tank in the same
+    /// instant it landed: the bar went from empty to gone, and there was no moved count to read
+    /// because there was no bar left to read it from.
+    ///
+    /// **The second is the creature, read off the caption above it.** The scene is opaque to
+    /// XCUITest, but the "Day N · Stage" line names the stage the creature is DRAWN at, which the
+    /// bar's travel moves one line at a time. So the caption has to walk through the stages in
+    /// between rather than jump: it used to read the live count, and went from the first stage to
+    /// the last the instant the steps landed, with the stage-ups then playing over a creature that
+    /// had already changed. Counted rather than matched, so it holds in any language.
+    func testWholeWalkFillsTheBarThenLandsOnTheCelebration() {
+        launch(onboardingSeen: true, seedWholeWalkOnOpen: true)
+
+        // An all-but-unwalked tank, so the bar is at its start and nothing has been celebrated.
+        let bar = element(AccessibilityID.Tank.stepsBar)
+        XCTAssertTrue(bar.waitForExistence(timeout: Self.wholeWalkTimeout),
+                      "The seeded tank never drew its steps bar")
+        let atRest = bar.label
+        let caption = element(AccessibilityID.Tank.root)
+        let captionAtRest = caption.label
+        XCTAssertFalse(element(AccessibilityID.Tank.completedRoot).exists,
+                       "A tank with nothing walked against it cannot already be complete")
+
+        // The delivery lands and the bar TRAVELS - still drawn, and showing a count it was not
+        // showing a moment ago.
+        XCTAssertTrue(waitForMovedLabel(bar, from: atRest, timeout: Self.wholeWalkTimeout),
+                      "The bar never showed a moved count while it was still on screen - either "
+                      + "it cut straight to full, or the completion was not held for the travel")
+
+        // The creature grows along the way rather than all at once: four stage-ups, each holding
+        // the caption for about three seconds. A jump from the first stage to the last is two
+        // captions; a walk through the stages is five, and even a poll that started late sees
+        // more than two.
+        let captions = captionsUntilCompletion(caption, openingOn: captionAtRest,
+                                               timeout: Self.wholeWalkTimeout)
+        XCTAssertGreaterThan(captions.count, 2,
+                             "The caption jumped rather than walking through the stages the bar "
+                             + "crossed: \(captions)")
+
+        // ...and the travel ends on the celebration, with the payoff it owes.
+        XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.wholeWalkTimeout),
+                      "The filled bar never completed the tank")
+        XCTAssertTrue(app.buttons[AccessibilityID.Tank.startNewTank].waitForExistence(timeout: 5),
+                      "Completion screen is missing the Start a new tank CTA")
+    }
+
+    /// The same walk, on the free tier: grace carries the user through the tank they were already
+    /// running - bar travel, stage-ups and celebration included - and the gate is what they meet
+    /// when they ask for the next one.
+    func testWholeWalkOnTheFreeTierStillCelebratesBeforeTheGate() {
+        launch(onboardingSeen: true, premium: false, seedWholeWalkOnOpen: true)
+
+        XCTAssertTrue(element(AccessibilityID.Tank.completedRoot).waitForExistence(timeout: Self.wholeWalkTimeout),
+                      "Grace must carry an unfinished tank to its celebration")
+        XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
+                       "The celebration keeps its moment - the gate waits for the next tank")
+
+        tapButton(AccessibilityID.Tank.startNewTank)
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 5),
+                      "Asking for another tank without a subscription must open the gate")
+    }
+
     // MARK: - Helpers
+
+    /// Waits until `element` is **still on screen** and carrying a label other than `old`.
+    ///
+    /// Both halves are load-bearing, which is why this is not `assertLabelChanges`: that one
+    /// predicates on the label alone, and XCUITest reports a vanished element's label as the
+    /// empty string - so a bar that was replaced by the celebration would satisfy it, which is
+    /// precisely the failure this test exists to catch.
+    private func waitForMovedLabel(_ element: XCUIElement, from old: String,
+                                   timeout: TimeInterval) -> Bool {
+        let moved = NSPredicate { object, _ in
+            guard let candidate = object as? XCUIElement else { return false }
+            return candidate.exists && candidate.label != old
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: moved, object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    /// Every distinct label `element` shows, in order, from `opening` until the completion screen
+    /// replaces the active one.
+    ///
+    /// Polled rather than waited on, because the question is how many values it passed through,
+    /// which no single predicate can answer. A value held for seconds cannot be stepped over by a
+    /// quarter-second poll. An empty label is skipped: it is what XCUITest reports for an element
+    /// that has just vanished, not a caption.
+    private func captionsUntilCompletion(_ element: XCUIElement, openingOn opening: String,
+                                         timeout: TimeInterval) -> [String] {
+        var seen = [opening]
+        let completed = self.element(AccessibilityID.Tank.completedRoot)
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline, !completed.exists {
+            if element.exists {
+                let label = element.label
+                if !label.isEmpty, label != seen.last { seen.append(label) }
+            }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        }
+        return seen
+    }
 
     /// Launches onto a tank one step short of completion. The seeded step delivery completes it.
     private func launchNearCompleteTank(ordinal: Int, premium: Bool? = nil) {

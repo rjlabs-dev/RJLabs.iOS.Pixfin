@@ -423,6 +423,17 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         steps.withLock { $0 = count }
     }
 
+    /// Delivers `count` as a SINGLE update `delay` from now - the way a walk taken while the app
+    /// was closed arrives: one observer tick carrying the whole cumulative total, not a climb.
+    ///
+    /// Built on `rampSteps` because the stream only stays open while a ramp is pending, with a
+    /// duration short enough that the climb's first sample is already past the end - so it yields
+    /// the target once and finishes. Deliberately not `.zero`: `StepsRamp.count(at:)` divides by
+    /// its duration, and at exactly `start` that is 0/0.
+    public static func deliverSteps(_ count: Int, after delay: Duration) {
+        rampSteps(to: count, after: delay, over: .milliseconds(1))
+    }
+
     /// Marketing-video seed — schedules a climb from the stored count to `target`, starting `delay`
     /// from now and lasting `duration`. Every `stepUpdates` stream opened before it ends follows it.
     public static func rampSteps(to target: Int, after delay: Duration, over duration: Duration) {
@@ -461,6 +472,13 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         // "Not connected" row). The raw key mirrors
         // `UITestLaunchArgument.denyPermissions` — this target can't import
         // `SharedUI`, so keep the string in sync.
+        //
+        // That inference - no steps means no access - is load-bearing beyond the flag:
+        // onboarding's Health page offers Connect or Continue off `hasReadableSteps()`,
+        // and its grant-path tests launch with no seed and expect Connect. So do NOT
+        // override `stepsReadAccess()` here to answer from the flag alone; a seed that
+        // wants an essentially-unwalked tank leaves one step rather than none, for
+        // exactly this reason (`AppLaunch`'s whole-walk seed says so at its call site).
         guard !UserDefaults.standard.bool(forKey: "uitest-deny-permissions") else { return 0 }
         return Self.steps.withLock { $0 }
     }
