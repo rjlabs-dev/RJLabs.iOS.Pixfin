@@ -2,7 +2,7 @@
   "sourceLanguage": "en",
   "strings": {
     "MorphOffer.CTA.Apply": {
-      "comment": "Primary CTA on the morph offer sheet when an unspent credit is already in hand, so no charge is made",
+      "comment": "Primary CTA on the morph sheet at the NAMING step - no creature exists yet, so confirming a colouring is what starts the tank. The running-tank variant is MorphOffer.CTA.Use.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -61,128 +61,8 @@
         }
       }
     },
-    "MorphOffer.CTA.Buy %@": {
-      "comment": "Primary CTA on the morph offer sheet. %@ is StoreKit's localized price, e.g. $0.99",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diesen großziehen · %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Raise this one · %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Criar este · %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Élever celui-ci · %@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cresci questo · %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この子を育てる · %@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Criar este · %@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "养这一只 · %@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "養這一隻 · %@"
-          }
-        }
-      }
-    },
-    "MorphOffer.CTA.BuyForTank %@": {
-      "comment": "Paid CTA on a RUNNING tank. %@ is the localized price. The naming step's variant is MorphOffer.CTA.Buy.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diesen Look nehmen · %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Use this look · %@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar este aspecto · %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adopter cet aspect · %@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa questo aspetto · %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この姿にする · %@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usar este visual · %@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "换成这个样子 · %@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "換成這個樣子 · %@"
-          }
-        }
-      }
-    },
     "MorphOffer.CTA.KeepCanonical": {
-      "comment": "Dismiss action on the morph offer sheet - keeps the species' standard colouring at no cost",
+      "comment": "Dismiss action on the morph sheet at the naming step - keeps the species' standard colouring.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -300,68 +180,8 @@
         }
       }
     },
-    "MorphOffer.CTA.RetryPrice": {
-      "comment": "Takes the CTA's place when StoreKit could not return a price. A retry rather than a disabled button: the commonest cause is transient, and a dead control would leave the dismiss button as the only thing on the sheet that works.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erneut versuchen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try again"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reintentar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réessayer"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Riprova"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "もう一度試す"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tentar de novo"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重试"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重試"
-          }
-        }
-      }
-    },
     "MorphOffer.CTA.Use": {
-      "comment": "Free CTA on a RUNNING tank - the creature already exists, so it is being recoloured rather than raised. The naming step's variant is MorphOffer.CTA.Apply.",
+      "comment": "Primary CTA on a RUNNING tank - the creature already exists, so it is being recoloured rather than raised. The naming step's variant is MorphOffer.CTA.Apply.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -421,7 +241,7 @@
       }
     },
     "MorphOffer.Canonical.Blurb": {
-      "comment": "Blurb under the creature when the offer sheet is showing the species' own colouring - the way back off a purchased morph. Sits in the slot a morph's blurb occupies; the provenance line above it is the species' scientific name, and the three bullets below are MorphOffer.Canonical.Fact1-3, so the sheet does not reflow as the strip moves.",
+      "comment": "Blurb under the creature when the sheet is showing the species' own colouring - the way back off a morph. Sits in the slot a morph's blurb occupies; the provenance line above it is the species' scientific name, and the three bullets below are MorphOffer.Canonical.Fact1-3, so the sheet does not reflow as the strip moves.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -481,121 +301,121 @@
       }
     },
     "MorphOffer.Canonical.Fact1": {
-      "comment": "Way-back bullet 1 of 3, shown when the offer sheet is on the species' own colouring. Reassurance that reverting is not a sale - avoid the word 'credit', which is an internal concept the user never sees named.",
+      "comment": "Way-back bullet 1 of 3, shown when the sheet is on the species' own colouring. Reassurance that reverting is not a one-way door. Every morph is free, so this must not mention money - it used to say 'nothing is charged', which only made sense while a morph was a $0.99 purchase.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es wird nichts berechnet. Einen Farbschlag wieder abzulegen ist nie ein Kauf."
+            "value": "Nichts geht verloren. Du kannst jederzeit wieder einen Farbschlag anlegen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing is charged. Taking a colour morph back off is never a purchase."
+            "value": "Nothing is lost. You can put a colour morph back on whenever you like."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se cobra nada. Quitar una variedad de color nunca es una compra."
+            "value": "No se pierde nada. Puedes volver a poner una variedad de color cuando quieras."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien n’est facturé. Retirer une variété de couleur n’est jamais un achat."
+            "value": "Rien n’est perdu. Vous pouvez remettre une variété de couleur quand vous voulez."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non viene addebitato nulla. Togliere una varietà di colore non è mai un acquisto."
+            "value": "Non si perde nulla. Puoi rimettere una varietà di colore quando vuoi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "料金はかかりません。色彩変異を外すことは購入ではありません。"
+            "value": "失われるものはありません。いつでも好きなときに色彩変異を付け直せます。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nada é cobrado. Tirar uma variedade de cor nunca é uma compra."
+            "value": "Nada se perde. Você pode voltar a colocar uma variedade de cor quando quiser."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "不会收取任何费用。取下色彩变异从来都不是一次购买。"
+            "value": "什么都不会丢失。你随时可以再换上一种色彩变异。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "不會收取任何費用。取下色彩變異從來都不是一次購買。"
+            "value": "什麼都不會丟失。你隨時可以再換上一種色彩變異。"
           }
         }
       }
     },
     "MorphOffer.Canonical.Fact2": {
-      "comment": "Way-back bullet 2 of 3. A morph the tank has already bought stays bought, so re-applying it later costs nothing.",
+      "comment": "Way-back bullet 2 of 3. What the species' own colouring IS - the wild animal, against the morphs, which are cultivated aquarium varieties. Replaces a line about a purchased morph staying bought, which no longer describes anything.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein gekaufter Farbschlag bleibt dir erhalten. Ihn später wieder anzulegen ist kostenlos."
+            "value": "So sieht die Art in freier Natur aus. Jeder Farbschlag ist eine von Züchtern gezogene Varietät."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A morph you have bought stays bought - putting it back on later is free."
+            "value": "This is how the species looks in the wild. Every colour morph is a variety bred by keepers."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una variedad que ya has comprado sigue siendo tuya, y volver a ponerla más adelante es gratis."
+            "value": "Así es como se ve la especie en la naturaleza. Cada variedad de color ha sido desarrollada por criadores."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une variété déjà achetée vous reste acquise, et la remettre plus tard est gratuit."
+            "value": "C’est ainsi que l’espèce apparaît dans la nature. Chaque variété de couleur a été obtenue par des éleveurs."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Una varietà già acquistata resta tua, e rimetterla più avanti è gratis."
+            "value": "È così che la specie appare in natura. Ogni varietà di colore è stata selezionata dagli allevatori."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "一度購入した色彩変異はそのまま残ります。あとで付け直すのは無料です。"
+            "value": "これが野生でのこの種の姿です。色彩変異はすべて、人の手で作り出された品種です。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uma variedade que você já comprou continua sua, e colocá-la de volta depois é grátis."
+            "value": "É assim que a espécie aparece na natureza. Cada variedade de cor foi desenvolvida por criadores."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已经买过的色彩变异会一直保留，之后再换回来是免费的。"
+            "value": "这是这个物种在野外的样子。每一种色彩变异都是人工培育出来的品种。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已經買過的色彩變異會一直保留，之後再換回來是免費的。"
+            "value": "這是這個物種在野外的樣子。每一種色彩變異都是人工培育出來的品種。"
           }
         }
       }
@@ -656,366 +476,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "在魚缸完成之前，你隨時可以更換顏色。完成之後就會以當時的樣子永久保存。"
-          }
-        }
-      }
-    },
-    "MorphOffer.Error.Body": {
-      "comment": "Body of the alert shown when a morph purchase fails for a reason other than cancellation",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Kauf ist nicht durchgegangen. Bitte versuche es erneut."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "That purchase didn't go through. Please try again."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La compra no se completó. Inténtalo de nuevo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’achat n’a pas abouti. Veuillez réessayer."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L’acquisto non è andato a buon fine. Riprova."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購入を完了できませんでした。もう一度お試しください。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A compra não foi concluída. Tente novamente."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "购买未能完成，请再试一次。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "購買未能完成，請再試一次。"
-          }
-        }
-      }
-    },
-    "MorphOffer.Error.Title": {
-      "comment": "Title of the alert shown when a morph purchase fails",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Etwas ist schiefgelaufen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Something went wrong"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Algo salió mal"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une erreur est survenue"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Qualcosa è andato storto"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "問題が発生しました"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Algo deu errado"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "出了点问题"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "出了點問題"
-          }
-        }
-      }
-    },
-    "MorphOffer.Pending": {
-      "comment": "Shown after an Ask to Buy purchase returns pending. The morph cannot join the tank being started because a tank must be run to completion, so it waits for the next one",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das muss noch freigegeben werden. Dein Farbschlag wartet dann auf dein nächstes Becken."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This needs approval first. Your morph will be waiting when you start your next tank."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Esto necesita aprobación. Tu variedad te estará esperando cuando empieces tu próximo acuario."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cet achat doit être approuvé. Votre variété vous attendra au prochain aquarium."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serve un’approvazione. La tua varietà ti aspetterà al prossimo acquario."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "承認が必要です。次の水槽を始めるときに、この色彩変異が待っています。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Isto precisa de aprovação. A sua variedade estará esperando quando você começar o próximo aquário."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "这笔购买需要批准。等你开始下一个鱼缸时，这个色彩变异就在那里等着。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "這筆購買需要批准。等你開始下一個魚缸時，這個色彩變異就在那裡等著。"
-          }
-        }
-      }
-    },
-    "MorphOffer.Premium.Included": {
-      "comment": "Shown under the CTA to a subscriber, explaining why this morph cost nothing",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit Pixfin Premium enthalten."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Included with Pixfin Premium."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incluido con Pixfin Premium."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inclus avec Pixfin Premium."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incluso con Pixfin Premium."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pixfin Premium に含まれています。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incluído no Pixfin Premium."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已包含在 Pixfin Premium 中。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已包含在 Pixfin Premium 中。"
-          }
-        }
-      }
-    },
-    "MorphOffer.Price.Unavailable": {
-      "comment": "Caption under the retry CTA when the price could not be loaded. Says what happened without blaming the user or naming a cause we cannot know from in here.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Preis konnte gerade nicht geladen werden."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "We couldn't load the price just now."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No pudimos cargar el precio ahora mismo."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible de charger le prix pour le moment."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non siamo riusciti a caricare il prezzo in questo momento."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "現在、価格を読み込めませんでした。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível carregar o preço agora."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "暂时无法加载价格。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "暫時無法載入價格。"
-          }
-        }
-      }
-    },
-    "MorphOffer.Upsell": {
-      "comment": "Shown to a free user under the paid CTA - a statement of fact, not a button; tapping it does nothing",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit Pixfin Premium ist jeder Farbschlag in jedem Becken kostenlos."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "With Pixfin Premium, every morph is free - on every tank."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Con Pixfin Premium, todas las variedades son gratis, en cada acuario."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avec Pixfin Premium, toutes les variétés sont gratuites, dans chaque aquarium."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Con Pixfin Premium ogni varietà è gratuita, in ogni acquario."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pixfin Premium なら、すべての色彩変異がどの水槽でも無料です。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Com o Pixfin Premium, todas as variedades são grátis, em cada aquário."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "订阅 Pixfin Premium，每个鱼缸的所有色彩变异都免费。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "訂閱 Pixfin Premium，每個魚缸的所有色彩變異都免費。"
           }
         }
       }

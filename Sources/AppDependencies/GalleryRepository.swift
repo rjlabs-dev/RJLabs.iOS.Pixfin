@@ -935,11 +935,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
             daysToComplete: 5,
             totalSteps: 50_100,
             seed: 0x0000_0000_0000_0001,
-            variantID: "black-moor",
-            // The only paid morph in the roster. Ordinal 1 is the first-ever
-            // tank, long before this user subscribed, so it is the one record
-            // where a transaction is the realistic shape.
-            purchasedMorphs: ["black-moor": 2_000_000_000_000_001]
+            variantID: "black-moor"
         ),
     ]
 
@@ -975,21 +971,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
         journeyID: String? = nil,
         // The colour morph this creature was raised in, frozen at archival.
         // Defaulted, so the thirty-odd canonical records below are untouched.
-        variantID: String? = nil,
-        // Which morphs this tank *paid* for. Empty on a subscriber's tank,
-        // whose morphs are free and record no transaction - which is what the
-        // dev roster mostly is. It is worth populating on at least one record
-        // even so: the paywall's buyer cohort asks `everPurchasedMorph`, which
-        // reads this map and nothing else, so without a record carrying one the
-        // `has_bought_morph: true` branch is unreachable in DEBUG. A purchase
-        // with no applied variant (a buyer who reverted) is also the one shape
-        // `variantID` alone cannot represent.
-        //
-        // It used to say `everCarriedMorph`, which is the wider sibling and was
-        // what the cohort read until a subscriber's free apply was found
-        // landing in it. Both predicates still exist and answer different
-        // questions - the free-tier cap's kept-slot preference is the wide one.
-        purchasedMorphs: [String: UInt64] = [:]
+        variantID: String? = nil
     ) -> GalleryRecord {
         let completedAt = anchor.addingTimeInterval(-Double(completedDaysAgo) * secondsPerDay)
         let startedAt = completedAt.addingTimeInterval(-Double(daysToComplete) * secondsPerDay)
@@ -1014,8 +996,7 @@ public final class MockGalleryRepository: GalleryRepository, Sendable {
                 totalSteps: totalSteps,
                 seed: seed
             ),
-            variantID: variantID,
-            purchasedMorphs: purchasedMorphs
+            variantID: variantID
         )
     }
 

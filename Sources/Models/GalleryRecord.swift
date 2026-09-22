@@ -79,51 +79,8 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
     /// Read by every surface that draws this one creature - the gallery cell
     /// for the species' most recent raising, the roster row, the entry, the
     /// share cards. It buys no extra slot: a morph creature counts toward the
-    /// free-tier gallery cap like any other, and only wins its kept place ahead
-    /// of a canonical one.
+    /// free-tier gallery cap like any other.
     public let variantID: String?
-
-    /// Every morph bought for this tank, variant id to the transaction that
-    /// paid for it - carried forward from the tank so the morph reconcile can
-    /// still recognise its own work after the tank has been archived and
-    /// replaced.
-    ///
-    /// The whole map rather than the applied one's transaction: each morph is
-    /// its own purchase, and a replay of any of them has to be recognised.
-    public let purchasedMorphs: [String: UInt64]
-
-    /// Whether the tank behind this record ever carried a colour morph: one on
-    /// it at archival, or one it bought and had since taken back off.
-    ///
-    /// **"Ever" rather than "now", because a morph can be reverted**, and its
-    /// one reader asks about the money rather than the sprite: the paywall's
-    /// buyer cohort is the whole measurement the $0.99 morph exists for, and
-    /// reading `variantID` alone would drop a payer out of it the moment they
-    /// changed their mind about the colour.
-    ///
-    /// It also decides the free-tier cap's **kept-slot preference**: within the
-    /// three creatures the cap keeps, a commissioned one is preferred over a
-    /// canonical one. That is deliberately a preference and no longer an
-    /// exemption - exempting them outright let a $0.99 consumable buyable on
-    /// every tank purchase the unlimited gallery a subscription sells.
-    public var everCarriedMorph: Bool { variantID != nil || !purchasedMorphs.isEmpty }
-
-    /// Whether $0.99 was ever actually spent on a morph here.
-    ///
-    /// **The narrower sibling of `everCarriedMorph`, and the difference is a
-    /// subscriber.** Premium makes every morph free, so applying one sets
-    /// `variantID` and records no purchase at all - which means the wider
-    /// predicate calls a subscriber who never paid a morph buyer. That is right
-    /// for the free-tier cap, which is asking "did somebody commission this
-    /// creature" and should prefer a subscriber's morph too, and wrong for the
-    /// analytics cohort, which exists to ask whether **buyers** subscribe more
-    /// than matched non-buyers. One predicate cannot answer both.
-    ///
-    /// `purchasedMorphs` alone is enough for the buyer question, including the
-    /// case the wider one was widened for: taking a morph back off deliberately
-    /// leaves this map standing, so a payer who changed their mind about the
-    /// colour is still here.
-    public var everPurchasedMorph: Bool { !purchasedMorphs.isEmpty }
 
     public init(
         id: UUID = UUID(),
@@ -142,8 +99,7 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         decorPlacements: [DecorPlacement] = [],
         seed: UInt64,
         dailyEffort: [DayEffort] = [],
-        variantID: String? = nil,
-        purchasedMorphs: [String: UInt64] = [:]
+        variantID: String? = nil
     ) {
         self.id = id
         self.tankID = tankID
@@ -162,7 +118,6 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         self.seed = seed
         self.dailyEffort = dailyEffort
         self.variantID = variantID
-        self.purchasedMorphs = purchasedMorphs
     }
 
     // MARK: Codable
@@ -193,7 +148,6 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         case seed
         case dailyEffort
         case variantID
-        case purchasedMorphs
     }
 
     public init(from decoder: Decoder) throws {
@@ -217,7 +171,5 @@ public struct GalleryRecord: Identifiable, Hashable, Codable, Sendable {
         // Absent means the canonical creature - every record archived before
         // morphs shipped, and every creature whose owner did not buy one.
         self.variantID = try c.decodeIfPresent(String.self, forKey: .variantID)
-        self.purchasedMorphs =
-            try c.decodeIfPresent([String: UInt64].self, forKey: .purchasedMorphs) ?? [:]
     }
 }

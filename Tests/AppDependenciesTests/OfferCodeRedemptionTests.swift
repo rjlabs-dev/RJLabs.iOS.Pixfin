@@ -66,15 +66,20 @@ struct OfferCodeRedemptionTests {
         #expect(redemption == nil)
     }
 
-    /// The morph's transaction stays unfinished until a tank spends it, and StoreKit replays
-    /// unfinished transactions on every launch - so reporting it would count one code once
-    /// per launch.
-    @Test("a code for the colour morph is not reported")
-    func morphCodeIsNotReported() {
+    /// Only the three entitlement products are reported. `plan` is a required
+    /// property on the event, so a product outside `SubscriptionPlan` has
+    /// nothing to put there - and a redemption is counted to answer which plan
+    /// a creator's code sold.
+    ///
+    /// The concrete case this used to name was the $0.99 colour morph, whose
+    /// transaction stayed unfinished until a tank spent it and so replayed on
+    /// every launch. That product is gone; the filter it exercised is not.
+    @Test("a code for a product outside the plan set is not reported")
+    func nonPlanCodeIsNotReported() {
         let redemption = OfferCodeRedemption(
-            productID: MorphProduct.id,
+            productID: "pixfin.something.else",
             offerType: .code,
-            offerID: "free_morph",
+            offerID: "creator_maya",
             reason: .purchase,
             isRevoked: false
         )

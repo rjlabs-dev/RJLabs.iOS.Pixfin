@@ -32,13 +32,14 @@ class PixfinUITestCase: XCTestCase {
     /// paywall error path); `cancelledPurchase` cancels every purchase; `recoveryPurchase`
     /// cancels yearly purchases but completes monthly purchases (the recovery offer);
     /// `failingProductLoad` starts free with a mock whose price fetch fails
-    /// once then recovers (the paywall retry path); `failingMorphPrice` does the same for the
-    /// colour-morph sheet, except its fetch keeps failing, so the CTA stays on its retry;
-    /// `seedActiveTank` seats a fresh active tank; `morphCredit` seeds an unspent morph credit,
-    /// reaching the state a purchase leaves behind without going through one;
+    /// once then recovers (the paywall retry path);
+    /// `seedActiveTank` seats a fresh active tank;
     /// `seedNearCompleteTank` seats a tank one step short of its budget and has the HealthKit mock
     /// deliver that step about four seconds after launch, so the tank completes with nothing
     /// tapped (`nearCompleteTankOrdinal` picks which lifetime tank it is);
+    /// `seedWholeWalkOnOpen` seats an UNWALKED tank instead and delivers its whole budget in one
+    /// tick a few seconds in - the app opened after days away, so the bar travels its entire
+    /// length and completes at the end of it;
     /// `unseenChangelog` records an old changelog
     /// version so the What's New row badges; `emptyGallery` skips the dev gallery seed
     /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch);
@@ -62,12 +63,11 @@ class PixfinUITestCase: XCTestCase {
                 restorePremium: Bool = false, failingPurchase: Bool = false,
                 cancelledPurchase: Bool = false, recoveryPurchase: Bool = false,
                 failingProductLoad: Bool = false,
-                failingMorphPrice: Bool = false,
                 seedActiveTank: Bool = false, creatureLongPressAnywhere: Bool = false,
-                morphCredit: Bool = false,
                 emptyGallery: Bool = false,
                 unseenChangelog: Bool = false,
                 seedNearCompleteTank: Bool = false, nearCompleteTankOrdinal: Int = 1,
+                seedWholeWalkOnOpen: Bool = false,
                 denyPermissions: Bool = false,
                 notificationsNotDetermined: Bool = false,
                 healthRequestFails: Bool = false) -> XCUIApplication {
@@ -106,17 +106,11 @@ class PixfinUITestCase: XCTestCase {
         if failingProductLoad {
             arguments += UITestLaunchArgument.failingProductLoadSubscriptionMock.launchArguments
         }
-        if failingMorphPrice {
-            arguments += UITestLaunchArgument.failingMorphPriceMock.launchArguments
-        }
         if seedActiveTank {
             arguments += UITestLaunchArgument.seedActiveTank.launchArguments
         }
         if creatureLongPressAnywhere {
             arguments += UITestLaunchArgument.creatureLongPressAnywhere.launchArguments
-        }
-        if morphCredit {
-            arguments += UITestLaunchArgument.morphCreditInHand.launchArguments
         }
         // Record a version below the whole catalog, so the What's New row badges. The reset
         // leaves it empty, which deliberately means "nothing is new", so the badge is otherwise
@@ -130,6 +124,9 @@ class PixfinUITestCase: XCTestCase {
         if seedNearCompleteTank {
             arguments += UITestLaunchArgument.seedNearCompleteTank.launchArguments
             arguments += UITestLaunchValue.nearCompleteTankOrdinal.launchArguments(String(nearCompleteTankOrdinal))
+        }
+        if seedWholeWalkOnOpen {
+            arguments += UITestLaunchArgument.seedWholeWalkOnOpen.launchArguments
         }
         if denyPermissions {
             arguments += UITestLaunchArgument.denyPermissions.launchArguments

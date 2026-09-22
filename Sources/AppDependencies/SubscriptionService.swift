@@ -101,10 +101,11 @@ public final class SubscriptionServiceImpl: SubscriptionService {
                 // Stated as ownership rather than as a morph branch on purpose:
                 // a service should not finish transactions it does not own, and
                 // writing it that way keeps this file free of any dependency on
-                // the morph domain. `MorphPurchaseService` picks the skipped
-                // transaction up from `Transaction.unfinished`, and because this
-                // loop no longer competes for it there is no race over which of
-                // the two decides whether the user gets what they paid for.
+                // the morph domain. That domain has since gone - the colour
+                // morph is free and sells nothing - so nothing picks a skipped
+                // transaction up any more; the guard stays because the rule
+                // does, and because a future non-subscription product would
+                // otherwise be silently swallowed here again.
                 guard SubscriptionPlan.allCases.contains(where: {
                     $0.productID == transaction.productID
                 }) else { continue }

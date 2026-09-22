@@ -33,17 +33,9 @@ public struct CreatureNamingFeature {
         public let species: Species
         var creatureName: String
 
-        /// An unspent morph credit. Read live from shared state rather than
-        /// handed back by a delegate: the offer sheet lives on `TankFeature`,
-        /// and the credit it writes is the channel - exactly as a completed
-        /// subscription reaches the pickers through `@Shared(.iapEntitlements)`
-        /// rather than being fanned out to them.
-        @Shared var pendingMorph: PendingMorph?
-
         /// Carried on the offer's impression event so the offer can be read per
-        /// tank ordinal, and so subscribers can be separated from free users -
-        /// the offer is shown to everyone, and whether that was right is one of
-        /// the things this is meant to answer.
+        /// tank ordinal, and so subscribers can be separated from the users
+        /// inside their grace.
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         @Shared var entitlement: Entitlement
 
@@ -61,24 +53,14 @@ public struct CreatureNamingFeature {
         /// of which was chosen.
         var chosenVariantID: String?
 
-        /// StoreKit's localized price for the morph. `nil` hides the row: a
-        /// price that will not load is a reason not to offer, not a reason to
-        /// interrupt someone who came here to name a fish.
-        var morphPrice: String?
-
         public init(
             theme: SpeciesTheme,
             journey: Journey,
             species: Species,
-            // Injectable so a test gets an isolated credit rather than whatever
-            // the on-disk slice happens to hold - and so writing one in a test
-            // cannot leak into the next.
-            pendingMorph: Shared<PendingMorph?> = Shared(wrappedValue: nil, .pendingMorph),
-            // Injectable alongside the credit: together they decide whether the
-            // morph is free, so a test has to own both.
+            // Injectable so a test owns the tier this step reports rather than
+            // whatever the on-disk slice happens to hold.
             entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements)
         ) {
-            self._pendingMorph = pendingMorph
             self._entitlement = entitlement
             self.theme = theme
             self.journey = journey
@@ -119,18 +101,6 @@ public struct CreatureNamingFeature {
             !creatureName.trimmingCharacters(in: .whitespaces).isEmpty
         }
 
-        /// Whether an unspent credit is in hand.
-        var hasCredit: Bool { pendingMorph != nil }
-
-        /// Whether this morph costs the user nothing.
-        ///
-        /// Two ways to get there, and they are not the same thing. A
-        /// **subscriber** gets every morph on every tank, forever - it is part
-        /// of what premium buys, so nothing is spent and no credit is touched.
-        /// A **free user** gets one because they bought a credit and have not
-        /// spent it yet.
-        var morphIsFree: Bool { entitlement.isPremium || hasCredit }
-
         /// The ordinal the tank about to be created will carry, matching what
         /// `beginNewTank` assigns.
         var tankOrdinal: Int { lifetimeTanksStarted + 1 }
@@ -147,15 +117,16 @@ public struct CreatureNamingFeature {
             hasher.combine(creatureName)
             hasher.combine(offers)
             hasher.combine(chosenVariantID)
-            hasher.combine(morphPrice)
-            hasher.combine(pendingMorph)
             hasher.combine(lifetimeTanksStarted)
             hasher.combine(entitlement)
         }
 
-        /// Whether the row is on screen at all. A price is only needed by
-        /// someone who would have to pay one.
-        var showsMorphRow: Bool { !offers.isEmpty && (morphPrice != nil || morphIsFree) }
+        /// Whether the row is on screen at all - which is simply whether this
+        /// species has any morph whose art has shipped. It used to wait on a
+        /// StoreKit price as well, because a row that could not name its price
+        /// was worse than no row; every morph is free now, so there is nothing
+        /// to wait for.
+        var showsMorphRow: Bool { !offers.isEmpty }
 
         /// The morph the row previews: whichever the user picked, else the
         /// first on offer.
@@ -165,12 +136,9 @@ public struct CreatureNamingFeature {
 
         /// The morph the tank is actually created with.
         ///
-        /// Only ever one the user explicitly chose in the sheet. Being premium
-        /// makes a morph free; it does not silently pick one for them.
-        var confirmedVariantID: String? {
-            guard morphIsFree else { return nil }
-            return chosenVariantID
-        }
+        /// Only ever one the user explicitly chose in the sheet: the row being
+        /// free does not silently pick one for them.
+        var confirmedVariantID: String? { chosenVariantID }
 
         /// Applied when the sheet reports a confirmed morph. The parent calls
         /// this rather than writing the field, per the parent-to-child rule.
@@ -188,7 +156,15 @@ public struct CreatureNamingFeature {
         /// binding case as an *effect* rather than clamping inline, and that
         /// indirection is the whole fix: see the note there.
         case enforceNameLimit
-        case morphProductResponse(String?)
+        /// The morph row is on screen - the offer funnel's impression, and
+        /// nothing else. A beat of its own rather than folding into `.onLoad`,
+        /// because the analytics closure runs *before* the base reducer: at load
+        /// time the roster has not been resolved yet, so the impression would
+        /// describe the previous species' offers or none at all.
+        ///
+        /// It replaced `morphProductResponse`, which carried a StoreKit price
+        /// and happened to serve as this beat because the row waited on one.
+        case morphRowShown
         case morphRowTapped
         case delegate(Delegate)
     }
@@ -205,15 +181,13 @@ public struct CreatureNamingFeature {
         /// Ask the parent to present the morph sheet. Deliberately not
         /// presented from here: this screen is a navigation-stack element, and
         /// confirming a tank collapses that stack, which cancels the in-flight
-        /// effects of every element removed. A purchase running at that moment
-        /// would be cancelled after StoreKit had already charged. `TankFeature`
-        /// owns the sheet and outlives the stack, which is the same reason a
-        /// locked-theme tap presents the paywall there rather than here.
+        /// effects of every element removed. `TankFeature` owns the sheet and
+        /// outlives the stack, which is the same reason a locked-theme tap
+        /// presents the paywall there rather than here.
         case morphOfferRequested(species: Species, variants: [CreatureVariant])
     }
 
     @Dependency(\.variantRepository) var variantRepository
-    @Dependency(\.morphPurchaseService) var morphPurchaseService
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
@@ -264,25 +238,16 @@ public struct CreatureNamingFeature {
                 // the morph catalog ship ahead of its sprites: nothing is ever
                 // offered that cannot be drawn, and the art delivery turns the
                 // offer on by itself with no code change.
+                //
                 state.offers = variantRepository
                     .variants(forSpeciesID: state.species.id)
                     .filter { state.species.resolvesEveryStage(variant: $0.id) }
                 guard !state.offers.isEmpty else { return .none }
-                // Nothing to price for someone who is not being charged - a
-                // subscriber and a credit alike get the row with no price on it.
-                guard !state.morphIsFree else {
-                    return .send(.morphProductResponse(nil))
-                }
-                // Captured explicitly: a `.run` body is `@Sendable`, and
-                // naming the dependency bare would capture `self` - the reducer
-                // - which is not Sendable.
-                return .run { [morphPurchaseService] send in
-                    let info = try? await morphPurchaseService.product()
-                    await send(.morphProductResponse(info?.displayPrice))
-                }
+                // One beat later, so the impression fires from a reduction
+                // whose pre-base state already holds this species' roster.
+                return .send(.morphRowShown)
 
-            case let .morphProductResponse(price):
-                state.morphPrice = price
+            case .morphRowShown:
                 return .none
 
             case .morphRowTapped:
@@ -338,12 +303,13 @@ public struct CreatureNamingFeature {
                     )),
                 ]
 
-            case let .morphProductResponse(price):
+            case .morphRowShown:
                 // Fired here rather than on `.onLoad` because the analytics
                 // closure runs before the base reducer, so at load time the
-                // offer has not been resolved yet. And only when the row will
-                // actually be on screen: a price that failed to load hides it,
-                // and an impression nobody saw is not one.
+                // roster has not been resolved yet. `.onLoad` only sends this
+                // when there is a row to show, so an impression nobody saw is
+                // never counted - but the guard below stays, because a direct
+                // send in a test would otherwise report an empty roster.
                 //
                 // `morph_entry_point` is constant here - this event is emitted
                 // from nowhere else - and it rides along for exactly the reason
@@ -363,7 +329,7 @@ public struct CreatureNamingFeature {
                 // its species, and a per-variety read of the funnel showed that one
                 // being offered and the other four never. It carried nothing
                 // `species_id` does not already say.
-                guard !state.offers.isEmpty, price != nil || state.morphIsFree else { return [] }
+                guard !state.offers.isEmpty else { return [] }
                 return [.track(.init(
                     id: .morphOfferViewed,
                     properties: [
@@ -372,7 +338,6 @@ public struct CreatureNamingFeature {
                         .morphChoiceCount: .int(state.offers.count),
                         .tankOrdinal: .int(state.tankOrdinal),
                         .isPremium:   .bool(state.entitlement.isPremium),
-                        .hasCredit:   .bool(state.hasCredit),
                     ]
                 ))]
 
@@ -548,16 +513,11 @@ struct CreatureNamingScreenContent: View {
                         .sceneOverlayForegroundStyle()
                     }
                     Spacer(minLength: 8)
-                    // A price only for someone who would pay one. A free morph
-                    // leaves the slot empty rather than saying "Included":
-                    // starting a tank needs premium, so everybody who reaches
-                    // this step gets the morph free, and the word sat on every
-                    // row telling nobody anything.
-                    if !store.morphIsFree, let price = store.morphPrice {
-                        Text(verbatim: price)
-                            .font(.subheadline.weight(.medium))
-                            .sceneOverlayForegroundStyle()
-                    }
+                    // Nothing sits between the name and the chevron. This slot
+                    // held a price while a morph could be charged for, and then
+                    // held it only for the users who would actually pay one -
+                    // which by then was nobody, since starting a tank needs
+                    // premium and premium made every morph free.
                     Image(systemName: "chevron.right")
                         .font(.footnote.weight(.semibold))
                         .sceneOverlayForegroundStyle(secondary: true)

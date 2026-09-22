@@ -402,7 +402,6 @@ public struct TankNavigationStackFeature {
                 species: currentTank.companionSpecies,
                 variants: tank.morphOffers,
                 entryPoint: .encyclopedia,
-                ownedVariantIDs: Set(currentTank.purchasedMorphs.keys),
                 selecting: currentTank.variantID
             )
             tank.morphOffer?.selectedVariantID = variantID

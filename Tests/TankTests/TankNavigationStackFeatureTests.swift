@@ -237,12 +237,7 @@ struct TankNavigationStackFeatureTests {
         initial.path.append(.creatureNaming(CreatureNamingFeature.State(
             theme: .freshwater,
             journey: Self.freshwaterDrift,
-            species: Self.goldfish,
-            // The credit the purchase has just written. Without one the morph
-            // is not free and the step would confirm a canonical creature - so
-            // this also pins the ordering the live flow depends on: the service
-            // persists the credit before the sheet reports `.applied`.
-            pendingMorph: Shared(value: PendingMorph(variantID: "sarasa", transactionID: 7))
+            species: Self.goldfish
         )))
         initial.tank.morphOffer = MorphOfferFeature.State(
             species: Self.goldfish,
@@ -266,7 +261,7 @@ struct TankNavigationStackFeatureTests {
         // the outcome - which is how the blank-name test below passed while
         // asserting nothing at all.
         await store.skipReceivedActions()
-        #expect(store.state.path.isEmpty, "the purchase finishes the flow - there is nothing left to confirm")
+        #expect(store.state.path.isEmpty, "choosing a morph finishes the flow - there is nothing left to confirm")
         #expect(store.state.tank.currentTank?.variantID == "sarasa")
     }
 
@@ -279,8 +274,7 @@ struct TankNavigationStackFeatureTests {
         var naming = CreatureNamingFeature.State(
             theme: .freshwater,
             journey: Self.freshwaterDrift,
-            species: Self.goldfish,
-            pendingMorph: Shared(value: PendingMorph(variantID: "sarasa", transactionID: 7))
+            species: Self.goldfish
         )
         naming.creatureName = ""
         var initial = TankNavigationStackFeature.State()

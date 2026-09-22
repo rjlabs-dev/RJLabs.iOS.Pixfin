@@ -104,10 +104,10 @@ struct TankTests {
     /// A tank written by a build that still had the retired fields must still decode.
     ///
     /// `dailyWaterLogCap` and `highestStageIndexReached` were removed from the model when
-    /// growth became steps-only, and every 2.2.x tank on disk and in iCloud carries both. The
-    /// decoder ignores keys it does not know, so they are dropped on the next save rather than
-    /// failing the read - which is the whole reason removing a key is safe where renaming one
-    /// is not.
+    /// growth became steps-only, and `purchasedMorphs` when the colour morph stopped costing
+    /// money; tanks on disk and in iCloud carry all three. The decoder ignores keys it does not
+    /// know, so they are dropped on the next save rather than failing the read - which is the
+    /// whole reason removing a key is safe where renaming one is not.
     @Test("a tank carrying the retired keys decodes, and drops them on re-encode")
     func retiredKeysDecodeAndAreDropped() throws {
         let tank = Tank(
@@ -122,6 +122,7 @@ struct TankTests {
         )
         json["dailyWaterLogCap"] = 4
         json["highestStageIndexReached"] = 3
+        json["purchasedMorphs"] = ["shubunkin": 42]
 
         let decoded = try JSONDecoder().decode(
             Tank.self,
@@ -139,6 +140,7 @@ struct TankTests {
         )
         #expect(reencoded["dailyWaterLogCap"] == nil)
         #expect(reencoded["highestStageIndexReached"] == nil)
+        #expect(reencoded["purchasedMorphs"] == nil)
     }
 
     // MARK: - growthSegmentsPerBar
@@ -232,7 +234,7 @@ struct TankTests {
 
     // MARK: - Colour morph
 
-    @Test("a tank round-trips its colour morph and the transaction that paid for it")
+    @Test("a tank round-trips its colour morph")
     func morphRoundTrips() throws {
         let tank = Tank(
             startedAt: Date(timeIntervalSince1970: 0),
@@ -240,14 +242,12 @@ struct TankTests {
             tankOrdinal: 1,
             companionSpecies: Self.species,
             companionName: "Goldie",
-            variantID: "shubunkin",
-            purchasedMorphs: ["shubunkin": 42]
+            variantID: "shubunkin"
         )
 
         let decoded = try JSONDecoder().decode(Tank.self, from: JSONEncoder().encode(tank))
 
         #expect(decoded.variantID == "shubunkin")
-        #expect(decoded.purchasedMorphs == ["shubunkin": 42])
     }
 
     /// Every tank persisted before morphs shipped, which is all of them. The
@@ -261,15 +261,13 @@ struct TankTests {
             tankOrdinal: 3,
             companionSpecies: Self.species,
             companionName: "Goldie",
-            variantID: "shubunkin",
-            purchasedMorphs: ["shubunkin": 42]
+            variantID: "shubunkin"
         )
         var json = try #require(
             try JSONSerialization.jsonObject(with: JSONEncoder().encode(morphed)) as? [String: Any]
         )
         #expect(json["variantID"] != nil, "the field must be encoded, or this proves nothing")
         json.removeValue(forKey: "variantID")
-        json.removeValue(forKey: "purchasedMorphs")
 
         let decoded = try JSONDecoder().decode(
             Tank.self,
@@ -277,7 +275,6 @@ struct TankTests {
         )
 
         #expect(decoded.variantID == nil)
-        #expect(decoded.purchasedMorphs.isEmpty)
         #expect(decoded.tankOrdinal == 3, "the rest of the payload is unaffected")
     }
 

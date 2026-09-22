@@ -24,14 +24,13 @@ struct PaywallFeatureTests {
 
     init() {
         uncheckedUseMainSerialExecutor = true
-        // Two things the funnel reports are read from the tank and gallery
-        // slices at event time rather than stored on State - `has_bought_morph`
-        // and the tank context every step carries (see
-        // `PaywallFeature.hasBoughtMorph` / `.tankContext`) - so those slices
-        // are ambient here. Cleared once per test, Swift Testing making a fresh
-        // instance for each, so neither the cohort flag every assertion below
-        // expects to be `false` nor the absent-tank payloads they expect can be
-        // moved by leftover state.
+        // The tank context every step of the funnel carries is read from the
+        // tank slice at event time rather than stored on State (see
+        // `PaywallFeature.tankContext`), so that slice is ambient here. Cleared
+        // once per test, Swift Testing making a fresh instance for each, so the
+        // absent-tank payloads these assertions expect cannot be moved by
+        // leftover state. The gallery slice is cleared alongside it: it fed a
+        // `has_bought_morph` cohort flag that retired with the $0.99 morph.
         @Shared(.currentTank) var currentTank: Tank?
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
         $currentTank.withLock { $0 = nil }
@@ -144,7 +143,6 @@ struct PaywallFeatureTests {
                 // The shape the sheet was seated with, not one the entry point implies:
                 // the impression has to split the way everything read against it does.
                 .presentation:   .string("guided"),
-                .hasBoughtMorph: .bool(false),
             ])),
         ])
     }
@@ -187,7 +185,6 @@ struct PaywallFeatureTests {
             .track(.init(id: .paywallViewed, properties: [
                 .entryPoint:     .string("new_tank_gate"),
                 .presentation:   .string("standard"),
-                .hasBoughtMorph: .bool(false),
             ])),
         ])
     }
@@ -245,7 +242,6 @@ struct PaywallFeatureTests {
                 .tankOrdinal:    .int(3),
                 .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
-                .hasBoughtMorph: .bool(false),
             ])),
             .track(.init(id: .paywallPlanSelected, properties: [
                 .plan:         .string("monthly"),
@@ -267,7 +263,6 @@ struct PaywallFeatureTests {
                 .tankOrdinal:    .int(3),
                 .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
-                .hasBoughtMorph: .bool(false),
                 .revenue:        .decimal(4.99),
                 .currency:       .string("USD"),
             ])),
@@ -367,22 +362,6 @@ struct PaywallFeatureTests {
         )))
     }
 
-    /// The morph upsell names the variety AND the sheet that sold it, on every
-    /// step of the funnel.
-    ///
-    /// The offer sheet opens from three surfaces, and the tank's morph button
-    /// exists on the guess that a screen reachable on any day sells better than
-    /// one opened once per tank. That guess covers the subscription this line
-    /// sells as much as the morph itself, so without `morph_entry_point` here
-    /// every `morph_offer` presentation was one count whichever sheet it came
-    /// from - and `morph_upsell_tapped`, which names the sheet milliseconds
-    /// earlier, cannot be stitched to this presentation.
-    ///
-    /// Taken as far as the dismissal, since that is the other outcome the sale
-    /// is read against. No tank is seeded, so this also pins the refinements as
-    /// carrying nothing of the tank's.
-
-
     /// What gated the user, on every step of the funnel rather than the
     /// impression alone - a gate on the view gives a count of views per biome
     /// and no rate, and the locked-tap event that names the same biome and
@@ -393,10 +372,9 @@ struct PaywallFeatureTests {
     /// Both halves, on the one entry point that has both: the locked-biome cell
     /// is gated by a creature, and its biome is read off that creature rather
     /// than passed beside it. A theme-only gate carries just the theme, a locked
-    /// Stats card carries a `card` instead, the morph upsell its variety and the
-    /// sheet that sold it (both below), and the rest carry none of them - every
-    /// other test in this suite leaves all of them nil and asserts an exact
-    /// payload, which is what pins that half.
+    /// Stats card carries a `card` instead, and the rest carry none of them -
+    /// every other test in this suite leaves all of them nil and asserts an
+    /// exact payload, which is what pins that half.
 
 
 
@@ -429,7 +407,6 @@ struct PaywallFeatureTests {
             .track(.init(id: .paywallViewed, properties: [
                 .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
-                .hasBoughtMorph: .bool(false),
             ])),
         ])
     }
@@ -457,7 +434,6 @@ struct PaywallFeatureTests {
             .track(.init(id: .paywallViewed, properties: [
                 .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
-                .hasBoughtMorph: .bool(false),
             ])),
             .track(.init(
                 id: .paywallPricesLoadFailed,
@@ -489,7 +465,6 @@ struct PaywallFeatureTests {
             .track(.init(id: .paywallViewed, properties: [
                 .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
-                .hasBoughtMorph: .bool(false),
             ])),
             .track(.init(
                 id: .paywallPricesLoadFailed,
@@ -828,7 +803,6 @@ struct PaywallFeatureTests {
                     .plan:           .string("yearly"),
                     .entryPoint:     .string("launch_gate"),
                     .presentation:   .string("standard"),
-                    .hasBoughtMorph: .bool(false),
                 ]
             )),
         ])
@@ -862,7 +836,6 @@ struct PaywallFeatureTests {
             id: .paywallPurchaseSucceeded,
             properties: [
                 .plan:           .string("yearly"),
-                .hasBoughtMorph: .bool(false),
                 .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
                 .revenue:        .decimal(34.99),
@@ -904,7 +877,7 @@ struct PaywallFeatureTests {
                 // derived entitlement is not premium - and the signal that matters
                 // there is the withheld `delegate(.subscribed)` asserted above, not a
                 // flag on the event that fired anyway.
-                properties: [.plan: .string("yearly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard"), .hasBoughtMorph: .bool(false)]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -1119,7 +1092,7 @@ struct PaywallFeatureTests {
             )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("lifetime"), .entryPoint: .string("launch_gate"), .presentation: .string("standard"), .hasBoughtMorph: .bool(false)]
+                properties: [.plan: .string("lifetime"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -1550,7 +1523,7 @@ struct PaywallFeatureTests {
             )),
             .track(.init(
                 id: .paywallPurchaseSucceeded,
-                properties: [.plan: .string("yearly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard"), .hasBoughtMorph: .bool(false)]
+                properties: [.plan: .string("yearly"), .entryPoint: .string("launch_gate"), .presentation: .string("standard")]
             )),
         ])
     }
@@ -2079,7 +2052,6 @@ extension PaywallFeatureTests {
                 .plan: .string("monthly"),
                 .entryPoint: Self.entryPoint,
                 .presentation: Self.standard,
-                .hasBoughtMorph: .bool(false),
             ])),
         ])
     }
@@ -2184,7 +2156,6 @@ extension PaywallFeatureTests {
             .track(.init(id: .paywallViewed, properties: [
                 .entryPoint:     .string("launch_gate"),
                 .presentation:   .string("standard"),
-                .hasBoughtMorph: .bool(false),
             ])),
         ])
     }

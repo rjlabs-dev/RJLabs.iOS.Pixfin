@@ -119,23 +119,6 @@ public struct UnimplementedHapticsService: HapticsService {
     }
 }
 
-public struct UnimplementedMorphPurchaseService: MorphPurchaseService {
-    public init() {}
-    public func product() async throws -> MorphProductInfo {
-        Issue.record("MorphPurchaseService.product should not be called in this test")
-        return MorphProductInfo(displayPrice: "", price: 0, currencyCode: "USD")
-    }
-    public func purchase(variantID: String) async throws {
-        Issue.record("MorphPurchaseService.purchase should not be called in this test")
-    }
-    public func commitSpentMorph(transactionID: UInt64) async {
-        Issue.record("MorphPurchaseService.commitSpentMorph should not be called in this test")
-    }
-    public func reconcileUnfinished() async {
-        Issue.record("MorphPurchaseService.reconcileUnfinished should not be called in this test")
-    }
-}
-
 public struct UnimplementedSubscriptionService: SubscriptionService {
     public init() {}
     public func currentEntitlement() async -> Entitlement {

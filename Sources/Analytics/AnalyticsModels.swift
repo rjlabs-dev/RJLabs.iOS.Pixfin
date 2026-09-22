@@ -304,11 +304,26 @@ public enum AnalyticsEventId: String, Sendable {
 
     // MARK: Morph
     //
-    // The offer's whole point is creating payers rather than revenue, so the
-    // funnel matters more than the totals: `viewed` is the denominator,
-    // `declined` is what gives it a shape, and `applied` is the only one that
-    // says a tank actually carries a morph - with `is_premium` saying whether
-    // that morph was paid for.
+    // **Five purchase ids were retired here (2.4.0), never to be reused** -
+    // older rows keep meaning what they meant:
+    //
+    //   morph_purchase_tapped
+    //   morph_purchase_succeeded
+    //   morph_purchase_cancelled
+    //   morph_purchase_pending
+    //   morph_purchase_failed
+    //
+    // The morph was a $0.99 consumable for a free user and free with a
+    // subscription; the hard paywall removed the tier that distinction
+    // described, so it is free to anyone who can open the app and there is
+    // nothing to sell. **Not one of the five ever fired in production** - no
+    // Buy tap was recorded in the app's history - so nothing is lost by their
+    // going. `has_credit` retired with them.
+    //
+    // What is left is a chooser's funnel: `viewed` and `opened` are the
+    // denominators, `variant_selected` is what people actually look at,
+    // `declined` gives it a shape, and `applied` is the only one that says a
+    // tank actually carries a morph.
     /// The naming step's morph row was on screen - the first funnel's impression.
     ///
     /// Carries `morph_entry_point: creature_naming`, constant because nothing
@@ -339,12 +354,13 @@ public enum AnalyticsEventId: String, Sendable {
     /// made one property name mean two things on one event and piled every
     /// canonical tap in the app onto whichever variety leads its species.
     ///
-    /// **It does not always match the `morph_offer_opened` it seats a beat
-    /// later, and should not.** That event reports what the sheet opened on,
-    /// this one what the creature wears, and they differ on a tank that has never
-    /// owned a morph: its strip has no way back, so the sheet opens on the first
-    /// variety while this carries nothing. They agree whenever a morph is worn,
-    /// and after a revert, where both are absent.
+    /// **It now always matches the `morph_offer_opened` it seats a beat later,
+    /// and rows recorded before 2.4.0 do not.** Over a tank the sheet's strip
+    /// always carries the way back, so it can always open on "none of these" -
+    /// which is what the creature wears on a canonical tank. Before that the
+    /// way back appeared only once a tank had owned a morph, so a tank that
+    /// never had one opened the sheet on its first variety while this carried
+    /// nothing. A join across the change has to allow for the disagreement.
     ///
     /// Carries the tank too, which the rest of the funnel between here and
     /// `morph_applied` does not: those events come from `MorphOffer`, a leaf
@@ -367,14 +383,6 @@ public enum AnalyticsEventId: String, Sendable {
     /// systematically under-counted here while every other variety can only
     /// arrive by one.
     case morphVariantSelected              = "morph_variant_selected"
-    case morphPurchaseTapped               = "morph_purchase_tapped"
-    case morphPurchaseSucceeded            = "morph_purchase_succeeded"
-    case morphPurchaseCancelled            = "morph_purchase_cancelled"
-    /// Ask to Buy. Its own id rather than a failure: nothing went wrong, the
-    /// purchase is waiting on a parent and will land through the unfinished
-    /// queue later.
-    case morphPurchasePending              = "morph_purchase_pending"
-    case morphPurchaseFailed               = "morph_purchase_failed"
     case morphDeclined                     = "morph_declined"
     /// A tank actually carries a morph. Fires at creation when one was picked
     /// in the new-tank flow, and again on a mid-tank apply, so its
@@ -382,17 +390,16 @@ public enum AnalyticsEventId: String, Sendable {
     /// `entry_point`, which is the paywall's property - a query written from an
     /// earlier version of this note would have read that one and found nothing.
     ///
-    /// **`is_premium` says whether the morph was paid for.** A free user reaches
-    /// this through a $0.99 purchase, a spent credit, or by putting back a morph
-    /// the tank already bought; a subscriber reaches it free. Without the tier
-    /// every route arrived as the same payload while the funnel heads split by
-    /// tier, so an apply rate had a per-tier denominator and a merged numerator.
-    /// Sales themselves are still counted by `morph_purchase_succeeded`.
+    /// **`is_premium` is the cohort, not a statement about payment** - every
+    /// morph is free to everyone who can reach the sheet. Under the hard
+    /// paywall a `false` is somebody inside their grace, which is the one
+    /// population worth splitting by while it drains, and the funnel heads
+    /// carry it for the same reason so a rate's numerator and denominator
+    /// split the same way. Rows before 2.4.0 read it as "was this paid for".
     case morphApplied                      = "morph_applied"
     /// A morph taken back off, leaving the species' own colouring. Its own id
     /// rather than a `morph_applied` carrying no morph: that event is the
-    /// purchase funnel's terminal step, and a change of mind is not a
-    /// completion of it. `variant_id` is the morph that was removed, and the
+    /// funnel's terminal step, and a change of mind is not a completion of it. `variant_id` is the morph that was removed, and the
     /// rest of the payload is `morph_applied`'s, `is_premium` included, so the
     /// two stay readable against each other.
     case morphReverted                     = "morph_reverted"
@@ -919,16 +926,13 @@ public enum AnalyticsParameterId: String, Sendable {
     /// creature is canonical - a blank string would show up as its own variant
     /// in a breakdown.
     case variantId             = "variant_id"
-    /// Whether an unspent morph credit was already in hand when the offer was
-    /// shown, which is what separates a first sale from a redemption.
-    case hasCredit             = "has_credit"
-    /// Whether this person has ever received a morph, carried on the paywall
-    /// events so the buyer and non-buyer cohorts can be compared at all.
-    ///
-    /// It has to ride on the event: analytics runs with person profiles off, so
-    /// there are no person properties to segment by, and without this the whole
-    /// does-a-small-purchase-lead-to-a-subscription question is unanswerable.
-    case hasBoughtMorph        = "has_bought_morph"
+    // Two properties retired with the morph purchase (2.4.0), never to be
+    // reused: `has_credit`, which said whether an unspent $0.99 credit was in
+    // hand when the sheet opened, and `has_bought_morph`, which carried the
+    // buyer cohort on the paywall funnel so a small purchase could be tested
+    // as a lead-in to a subscription. Neither describes anything now that the
+    // morph is free to everyone who can open the app - and `has_bought_morph`
+    // never had a true value to carry, because no morph was ever bought.
     /// Where a morph event happened - the naming step, the tank's morph button,
     /// or a variety's encyclopedia entry. Its own axis rather than a generic
     /// `source`: PostHog keeps the history behind that older, retired name, so
@@ -950,12 +954,9 @@ public enum AnalyticsParameterId: String, Sendable {
     /// `paywall_benefit_viewed` under, and the same one that stops a constant
     /// being treated as a reason to drop a property.
     ///
-    /// **It rides the `paywall_*` funnel as well, when a morph sheet's upsell line
-    /// opened it** - beside `variant_id`, and absent on every other entry point.
-    /// `entry_point: morph_offer` is one value whichever of the three sheets sent
-    /// the user, so without this the subscriptions each surface sold were a single
-    /// count. It also says which tank the paywall's `tank_ordinal` means there: the
-    /// one just finished from the naming step, the one running from the others.
+    /// It used to ride the `paywall_*` funnel too, when a morph sheet's upsell
+    /// line opened the paywall. That line went with every other paywall entry
+    /// point inside the app, so the value now appears only on morph events.
     case morphEntryPoint       = "morph_entry_point"
     /// How many morphs the species offered when the row was shown.
     ///

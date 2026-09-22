@@ -816,8 +816,7 @@ struct GalleryListFeatureTests {
             decorPlacements: record.decorPlacements,
             seed: record.seed,
             dailyEffort: record.dailyEffort,
-            variantID: variantID,
-            purchasedMorphs: ["shubunkin": 42]
+            variantID: variantID
         )
     }
 

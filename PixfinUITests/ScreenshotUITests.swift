@@ -59,15 +59,15 @@ import XCTest
 ///      used to be 03_Completed, until that frame left Freshwater to put a premium creature on the
 ///      celebration; the free tier moved rather than being dropped.
 ///
-/// **02_Meet's betta has to be a free species, and that is what fixes the rest of the deck.** The
-/// colour-morph offer that frame exists to show is free-species-only in v1 - goldfish, betta,
-/// guppy - so the naming step either stars one of those three or has nothing under its name field.
-/// That single constraint satisfies rule 3 on its own, which is what freed 03_Completed to leave
-/// Freshwater entirely and gave rule 2 its fourth distinct biome. The deck came out *more* varied
-/// for having one frame pinned, not less.
+/// **02_Meet's betta has to be a species that carries morphs, and that is what fixes the rest of
+/// the deck.** The colour-morph offer that frame exists to show is limited to three species in v1 -
+/// goldfish, betta, guppy, all of them Freshwater - so the naming step either stars one of those
+/// three or has nothing under its name field. That single constraint satisfies rule 3 on its own,
+/// which is what freed 03_Completed to leave Freshwater entirely and gave rule 2 its fourth
+/// distinct biome. The deck came out *more* varied for having one frame pinned, not less.
 ///
 /// **Satoyama is the one theme absent from the tank frames** - four frames cannot cover five. It
-/// carried 02_Meet until the morph row moved that frame onto a free species, and it is well
+/// carried 02_Meet until the morph row moved that frame onto Freshwater, and it is well
 /// represented in 05_Gallery alongside Amazon's poison frog and piranha.
 ///
 /// Neither glance surface is reachable by XCUITest in its own right — the widget is a separate
@@ -138,9 +138,9 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// meeting the creature - and where the **colour-morph offer** sits under the name field. That
     /// row is the frame's second job and the reason the walk ends on a betta.
     ///
-    /// **Betta, because the morph row only exists on a free species.** The offer is v1-limited to
-    /// goldfish / betta / guppy, so a premium creature - the koi this used to walk - reaches this
-    /// screen with nothing under the name field at all. All three carry five varieties, so the
+    /// **Betta, because the morph row only exists on a species that has morphs.** They are
+    /// v1-limited to goldfish / betta / guppy, so a creature outside that three - the koi this
+    /// used to walk - reaches this screen with nothing under the name field at all. All three carry five varieties, so the
     /// betta wins on the art rather than the count: its patterns are whole fields of colour - a
     /// marbled body, a banded fin - which still read at the row's 44pt thumbnail where the guppy's
     /// finer markings do not, and its blue-body / red-fin canonical is the showiest hero of the
@@ -148,12 +148,12 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// the free tier's alternate Freshwater scene - duckweed on a still pond, a calmer and more
     /// distinctive ground for a naming form than the default drift.
     ///
-    /// **`premiumEntitlement` does two jobs here.** Starting a tank needs premium, so without it the
-    /// walk never reaches the naming step. And it decides what the morph row shows: a subscriber's
-    /// row carries no price and renders with no StoreKit round trip at all (being free
-    /// short-circuits the price fetch), where a free-tier row waits on `MockMorphPurchaseService`
-    /// and then prints its hardcoded `$0.99` - a US price sitting in the middle of the German,
-    /// Japanese and Chinese frames. No price, and no async fetch racing `snapshot(_:)`.
+    /// **`premiumEntitlement` is what gets the walk this far**: starting a tank needs premium, so
+    /// without it the flow stops at the theme step's gate. It used to do a second job, deciding
+    /// what the morph row shows - a subscriber's carried no price and needed no StoreKit round
+    /// trip, where a free-tier row waited on a mocked fetch and then printed a hardcoded `$0.99`,
+    /// a US price sitting in the middle of the German, Japanese and Chinese frames. The morph is
+    /// free to everyone who can open the app, so no row has a price and none of them fetches.
     ///
     /// `screenshotMeet` seeds the no-tank baseline (so the Tank tab is rooted on the flow's theme
     /// step, which is where the walk starts), names the creature "Ember" (app-side, DEBUG), AND

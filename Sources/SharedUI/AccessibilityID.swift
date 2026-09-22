@@ -107,26 +107,19 @@ public enum AccessibilityID {
         public static let morphRow = "create-tank.morph.row"
     }
 
-    /// `MorphOffer` target - the colour-morph purchase sheet.
+    /// `MorphOffer` target - the colour-morph sheet.
     public enum MorphOffer {
         /// Root anchor: assert visible to confirm the sheet is presented.
         public static let root = "morph-offer"
-        /// The buy CTA. Reads as "Apply" rather than a price once an unspent
-        /// credit is in hand.
-        public static let buy = "morph-offer.buy"
-        /// Re-asks StoreKit for the price. Takes the CTA's place only when the
-        /// fetch has already come back empty, so its presence is the assertion
-        /// that the sheet is in its unpriced state rather than merely slow.
-        public static let retryPrice = "morph-offer.retry-price"
-        /// Dismiss without buying, keeping the canonical creature.
+        /// Confirm the entry under the cursor. Was `morph-offer.buy` while a
+        /// morph could be charged for.
+        public static let apply = "morph-offer.apply"
+        /// Dismiss without choosing, keeping the creature as it is.
         public static let keepCanonical = "morph-offer.keep-canonical"
-        /// The line telling a free user that a subscription makes every morph
-        /// free. Absent for subscribers and for anyone holding a credit.
-        public static let upsell = "morph-offer.upsell"
         /// One entry in the selector strip, by morph id. `nil` is the species'
         /// own colouring - the way back off a morph, which the strip carries
-        /// only once the tank has one to come back from, so its presence is
-        /// itself the assertion that the revert is reachable.
+        /// wherever a creature already exists, so its presence is itself the
+        /// assertion that the revert is reachable.
         public static func option(_ variantID: String?) -> String {
             "morph-offer.option.\(variantID ?? "canonical")"
         }

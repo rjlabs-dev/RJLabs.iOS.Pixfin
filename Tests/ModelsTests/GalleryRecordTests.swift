@@ -139,7 +139,7 @@ struct GalleryRecordTests {
 
     // MARK: - Colour morph
 
-    @Test("a record round-trips its colour morph and the transaction that paid for it")
+    @Test("a record round-trips its colour morph")
     func morphRoundTrips() throws {
         let original = GalleryRecord(
             tankID: UUID(),
@@ -152,8 +152,7 @@ struct GalleryRecordTests {
             daysToComplete: 1,
             totalSteps: 50_000,
             seed: 1,
-            variantID: "shubunkin",
-            purchasedMorphs: ["shubunkin": 42]
+            variantID: "shubunkin"
         )
 
         let decoded = try JSONDecoder().decode(
@@ -162,12 +161,14 @@ struct GalleryRecordTests {
         )
 
         #expect(decoded.variantID == "shubunkin")
-        #expect(decoded.purchasedMorphs == ["shubunkin": 42])
     }
 
     /// Every record archived before morphs shipped. `nil` is the correct
-    /// reading - a canonical creature - and it is also what keeps those records
-    /// subject to the free-tier cap, which only exempts purchased ones.
+    /// reading - a canonical creature.
+    ///
+    /// It also covers the retired `purchasedMorphs`, which archived records
+    /// carry and the model no longer declares: the decoder ignores keys it does
+    /// not know, so the read succeeds and the key is dropped on re-encode.
     @Test("a record archived before morphs decodes canonical rather than failing")
     func legacyRecordDecodesCanonical() throws {
         let morphed = GalleryRecord(
@@ -181,15 +182,14 @@ struct GalleryRecordTests {
             daysToComplete: 1,
             totalSteps: 50_000,
             seed: 1,
-            variantID: "shubunkin",
-            purchasedMorphs: ["shubunkin": 42]
+            variantID: "shubunkin"
         )
         var json = try #require(
             try JSONSerialization.jsonObject(with: JSONEncoder().encode(morphed)) as? [String: Any]
         )
         #expect(json["variantID"] != nil, "the field must be encoded, or this proves nothing")
         json.removeValue(forKey: "variantID")
-        json.removeValue(forKey: "purchasedMorphs")
+        json["purchasedMorphs"] = ["shubunkin": 42]
 
         let decoded = try JSONDecoder().decode(
             GalleryRecord.self,
@@ -197,8 +197,12 @@ struct GalleryRecordTests {
         )
 
         #expect(decoded.variantID == nil)
-        #expect(decoded.purchasedMorphs.isEmpty)
         #expect(decoded.totalSteps == 50_000, "the rest of the payload is unaffected")
+
+        let reencoded = try #require(
+            try JSONSerialization.jsonObject(with: JSONEncoder().encode(decoded)) as? [String: Any]
+        )
+        #expect(reencoded["purchasedMorphs"] == nil, "the retired key is dropped on save")
     }
 
 }

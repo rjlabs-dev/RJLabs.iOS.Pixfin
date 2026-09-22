@@ -170,24 +170,8 @@ public enum AppLaunch {
                 // and the suite is isolated from whatever the simulator remembers.
                 $0.subscriptionService = MockSubscriptionServiceFreeTier()
             }
-            // Same argument, same reason, for the morph consumable. The real service
-            // reconciles from `Transaction.unfinished`, which lives in the simulator rather
-            // than in any container this app can reset - so a morph bought by hand in a dev
-            // run would replay into an unrelated test as a free credit. Mocked whether or not
-            // a flag is set; the flag only picks which mock.
-            if UITestLaunchArgument.failingMorphPriceMock.isEnabled {
-                $0.morphPurchaseService = MockMorphPurchaseService(error: StoreKitUnavailable())
-            } else {
-                // Grants in-process, so the offer's purchase path runs end to end with no
-                // payment sheet - and no StoreKit configuration file in the loop.
-                $0.morphPurchaseService = MockMorphPurchaseService()
-            }
         }
     }
-
-    /// Stands in for whatever StoreKit would have thrown when a price cannot be fetched. The
-    /// sheet only reads that a fetch failed, never why, so a bare marker is the whole contract.
-    private struct StoreKitUnavailable: Error {}
 
     /// XCUITest state overrides. Every UI-test launch starts from a clean slate: all persisted
     /// `@Shared` slices are wiped to their defaults (`resetPersistedSharedState`) so nothing leaks
@@ -228,15 +212,17 @@ public enum AppLaunch {
             Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = tank.tankOrdinal }
             deliverFinalStepSoon(for: tank)
         }
+        // Seat a tank nobody has walked and deliver its whole budget in one go a few seconds in -
+        // the app opened after days away, where the bar travels its entire length, crosses every
+        // growth line and completes at the end of the same delivery.
+        if UITestLaunchArgument.seedWholeWalkOnOpen.isEnabled,
+           let tank = seededNearCompleteTank(startedDaysAgo: 14) {
+            Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = tank }
+            Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = tank.tankOrdinal }
+            deliverWholeWalkSoon(for: tank)
+        }
         if UITestLaunchArgument.premiumEntitlement.isEnabled {
             Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .lifetime }
-        }
-        // An unspent morph credit, as a completed purchase leaves one. `variantID` is nil on
-        // purpose: a credit says one morph is free and never which one, so seeding a specific
-        // variety would be a state the app itself never writes.
-        if UITestLaunchArgument.morphCreditInHand.isEnabled {
-            Shared<PendingMorph?>(wrappedValue: nil, .pendingMorph)
-                .withLock { $0 = PendingMorph(variantID: nil, transactionID: 1) }
         }
         seedScreenshotStateIfRequested()
         seedVideoStateIfRequested()
@@ -638,7 +624,6 @@ public enum AppLaunch {
         // behaviour turns on this flag, so a leaked `true` would silently let a
         // run past a gate it was written to meet.
         Shared(wrappedValue: false, .premiumGrace).withLock { $0 = false }
-        Shared<PendingMorph?>(wrappedValue: nil, .pendingMorph).withLock { $0 = nil }
         // Reminders aren't in `SharedKeys.swift` — the key is defined inline in
         // `WaterRemindersFeature` as `.fileStorage(URL.waterReminders)`. Keep this path in sync.
         let remindersURL = AppGroup.containerURL.appending(component: "water-reminders.json")
@@ -731,19 +716,26 @@ public enum AppLaunch {
         )
     }
 
-    /// A freshwater betta, started a few days ago, for the `seedNearCompleteTank` UI-test hook.
-    /// Defaults to tank #1; tests can select later completions to exercise the paywall cadence.
+    /// A freshwater betta, started `startedDaysAgo` days ago, for the two completion UI-test
+    /// hooks - `seedNearCompleteTank` and `seedWholeWalkOnOpen`. Defaults to tank #1; tests can
+    /// select later completions to exercise the paywall cadence.
     ///
-    /// The tank alone - its steps are seeded by `deliverFinalStepSoon(for:)`, which also schedules
-    /// the step that completes it. Started in the past rather than now so the completion archives
-    /// a believable "days to complete" instead of "1 day".
-    private static func seededNearCompleteTank() -> Tank? {
+    /// The tank alone - its steps are seeded by whichever delivery helper the caller pairs it
+    /// with, and each schedules the delivery that completes it. Started in the past rather than
+    /// now so the completion archives a believable "days to complete" instead of "1 day"; a whole
+    /// unwalked budget arriving at once wants a longer past than a single final step does, which
+    /// is what the parameter is for.
+    ///
+    /// The betta's five stages give a four-segment bar, so a delivery spanning the whole budget
+    /// crosses four growth lines - enough for the pacing to be worth watching rather than a
+    /// single flourish at the end.
+    private static func seededNearCompleteTank(startedDaysAgo: Int = 3) -> Tank? {
         guard let species = BundledSpeciesRepository().species(id: "betta") else { return nil }
         let journey = BundledJourneyRepository().defaultJourney(for: .freshwater)
         let now = Date()
         let ordinal = max(1, UITestLaunchValue.nearCompleteTankOrdinal.stringValue.flatMap(Int.init) ?? 1)
         return Tank(
-            startedAt: Calendar.current.date(byAdding: .day, value: -3, to: now) ?? now,
+            startedAt: Calendar.current.date(byAdding: .day, value: -startedDaysAgo, to: now) ?? now,
             tankStartStepsSnapshot: 0,
             tankOrdinal: ordinal,
             companionSpecies: species,
@@ -770,6 +762,35 @@ public enum AppLaunch {
         Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = target - 1 }
         MockHealthKitService.setSteps(target - 1)
         MockHealthKitService.rampSteps(to: target, after: delay, over: .seconds(1))
+    }
+
+    /// Leaves `tank` all but unwalked and delivers its whole budget `delay` later, in one tick.
+    ///
+    /// The counterpart to `deliverFinalStepSoon`, and the difference is the point: that one moves
+    /// the bar by a single step, this one moves it from empty to full. A single delivery rather
+    /// than a climb, because that is what a walk taken while the app was closed actually is - the
+    /// observer's next tick carries the cumulative total. A climb would arrive as twenty
+    /// deliveries a second, each planning its own tiny travel, which is a live walk instead.
+    ///
+    /// **One step rather than none**, and that single step is load-bearing rather than sloppy.
+    /// `stepsReadAccess()` is "did a read return more than zero", so a tank at literally zero
+    /// reads as *no Health access*: HealthSync would leave the step observer unarmed, the
+    /// delivery below would never be picked up, and the connect-Health notice would sit under the
+    /// bar instead. The mock cannot answer that question from its `denyPermissions` flag either -
+    /// onboarding's grant-path tests launch unseeded and depend on an empty step store reading as
+    /// not-connected. One step of a 40,000-step budget is 0.0025% of the bar.
+    ///
+    /// **Six seconds rather than the four a single final step gets**, and the extra two are
+    /// bought deliberately: this seed's test asserts INSIDE the travel - that the bar was drawn
+    /// carrying a moved count before the celebration took the screen - and that assertion is only
+    /// honest if the launch has certainly settled before the delivery lands. A cold simulator can
+    /// spend most of four seconds launching.
+    private static func deliverWholeWalkSoon(for tank: Tank, after delay: Duration = .seconds(6)) {
+        let budget = ProgressionBudgets.stepsBudget(forTankOrdinal: tank.tankOrdinal)
+        let start = tank.tankStartStepsSnapshot + 1
+        Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = start }
+        MockHealthKitService.setSteps(start)
+        MockHealthKitService.deliverSteps(tank.tankStartStepsSnapshot + budget, after: delay)
     }
 
     /// Walks the ACTIVE tank to one step short of completion, then delivers the last step a few

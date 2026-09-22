@@ -90,49 +90,6 @@ public enum PaywallEntryPoint: String, Sendable, Hashable, CaseIterable {
 @Reducer
 public struct PaywallFeature {
 
-    /// Whether this person has ever received a colour morph.
-    ///
-    /// Carried on the two conversion events below so buyers and non-buyers can
-    /// be compared, which is the whole question the $0.99 morph exists to
-    /// answer: does paying once make someone likelier to subscribe. It has to
-    /// ride on the event, because analytics runs with person profiles off and
-    /// there are no person properties to segment by.
-    ///
-    /// Derived from the two slices rather than counted into a third: both are
-    /// already CloudKit-mirrored, so the cohort survives a delete + reinstall
-    /// for free. The one case it misses is someone who bought a credit and
-    /// never spent it - they paid, but never received the creature.
-    ///
-    /// It reads whether a tank was ever *paid for* a morph rather than whether
-    /// one is on it now, because the offer sheet lets a morph be taken back off.
-    /// A buyer who reverts is still a buyer, and dropping them is dropping them
-    /// out of the one comparison this whole purchase exists to make - which is
-    /// why the read is `everPurchasedMorph`, whose map is deliberately left
-    /// standing through a revert, rather than the applied id.
-    ///
-    /// **Deliberately NOT `everCarriedMorph`, which is the wider sibling.** That
-    /// one also counts a subscriber's free apply - premium sets `variantID` and
-    /// records no purchase - so it called people who never paid a morph buyer,
-    /// and the cohort this property exists to isolate was contaminated by
-    /// exactly the users least able to convert again. A device log caught it
-    /// straightforwardly: two morphs applied free after a yearly purchase, both
-    /// leaving the flag true. The wider predicate is still right where it is
-    /// used - the free-tier cap asks whether somebody commissioned a creature,
-    /// and a subscriber's morph counts there.
-    ///
-    /// Read here rather than stored on `State`. It is needed at exactly two
-    /// analytics moments and nowhere in the view, so two whole shared slices in
-    /// State would be plumbing for one Bool - and `Shared` is deliberately not
-    /// `Hashable`, so putting them there would also cost this State a manual
-    /// `hash(into:)`. The picker states pay that price because they are
-    /// navigation-stack path elements and have no choice; this one does.
-    static func hasBoughtMorph() -> Bool {
-        @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
-        @Shared(.currentTank) var currentTank: Tank?
-        return currentTank?.everPurchasedMorph == true
-            || galleryRecords.contains(where: \.everPurchasedMorph)
-    }
-
     /// The tank in hand while the sheet is up, or nothing at all - carried on
     /// every funnel event, not only the impression.
     ///
@@ -156,10 +113,10 @@ public struct PaywallFeature {
     ///
     /// Reading it per event rather than once is safe because it cannot move
     /// while a presentation lasts. Nothing replaces the current tank with the
-    /// sheet up, and the one flow that starts a tank from inside it - subscribing
-    /// from the naming step's morph upsell - does so only after the purchase
-    /// event has been built from the state that action found, which is also the
-    /// last event this presentation sends.
+    /// sheet up, and the one flow that starts a tank from inside it - choosing a
+    /// creature on the guided flow's first page - does so only after the
+    /// purchase event has been built from the state that action found, which is
+    /// also the last event this presentation sends.
     ///
     /// **Two properties, not the five that describe the tank on `tank_created`,
     /// and the cut is the point.** `theme` and `species_id` on a paywall event mean the biome and
@@ -180,8 +137,11 @@ public struct PaywallFeature {
     /// thing that lets every surface in the app present it. `tank_id` reaches
     /// the stage through `tank_viewed` instead.
     ///
-    /// Read at event time rather than stored on `State`, exactly as
-    /// `hasBoughtMorph` above is and for the same reasons.
+    /// Read at event time rather than stored on `State`. It is needed at the
+    /// analytics moments and nowhere in the view, so a shared slice on `State`
+    /// would be plumbing for two values - and `Shared` is deliberately not
+    /// `Hashable`, so putting one there would also cost this State a manual
+    /// `hash(into:)`.
     ///
     /// Absent, never blank, when there is no tank: a fresh install's
     /// `onboarding_completed` has none at all, and a zero ordinal would read as a
@@ -940,7 +900,7 @@ public struct PaywallFeature {
             // `$screen` alone carried no properties, so paywall traffic was a
             // bare count with nothing to segment. This is the impression event:
             // which surface presented it and in which shape, which tank the
-            // person was on, and whether they have ever bought a morph.
+            // person was on.
             //
             // Deliberately NOT `is_premium` or the selected plan - both are
             // still at their initial values on this pass (the entitlement fetch
@@ -953,11 +913,9 @@ public struct PaywallFeature {
                 // funnel there is, and only on one of its entry points, which skews the
                 // comparison between them rather than merely inflating a total.
                 guard !state.didLoad else { return [] }
-                var properties = funnel
-                properties[.hasBoughtMorph] = .bool(Self.hasBoughtMorph())
                 return [
                     .screen(.paywall),
-                    .track(.init(id: .paywallViewed, properties: properties)),
+                    .track(.init(id: .paywallViewed, properties: funnel)),
                 ]
 
             // Guarded on the pre-base set, so the reducer's own bookkeeping is what
@@ -1035,10 +993,7 @@ public struct PaywallFeature {
             // point is gated on *not* being premium, so it would have been
             // ~always `false`.
             case .purchaseComplete(.success):
-                var properties = attributed([
-                    .plan:           .string(state.selectedPlan.rawValue),
-                    .hasBoughtMorph: .bool(Self.hasBoughtMorph()),
-                ])
+                var properties = attributed([.plan: .string(state.selectedPlan.rawValue)])
                 // Revenue rides along only when the price fetch landed. Purchase
                 // works independently of that fetch (it re-reads the product), so
                 // this really can be missing — and an absent property is far

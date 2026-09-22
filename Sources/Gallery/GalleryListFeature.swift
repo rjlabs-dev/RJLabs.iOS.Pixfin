@@ -161,43 +161,20 @@ public struct GalleryListFeature {
         /// roster has, and what any lapsed subscriber has the day their premium
         /// creatures stop being the ones they can open. Filtering first means the
         /// cap can only ever withhold on its own account.
-        /// **A colour morph counts as an ordinary raised creature here.** It
-        /// used not to: a creature that ever carried one was exempt from the cap
-        /// *and* spent no kept slot, on the reasoning that veiling something
-        /// somebody paid $0.99 to commission is a rug-pull landing weeks after
-        /// the purchase.
+        /// **A colour morph counts as an ordinary raised creature here**, and
+        /// the kept set is simply the newest three that are reachable.
         ///
-        /// That reasoning was sound about the creature and wrong about the
-        /// product. A morph is $0.99 and buyable on every tank, so a permanent
-        /// exemption made a stream of consumables into unlimited gallery - the
-        /// headline benefit of a $29.99/yr subscription, bought for a third of
-        /// the price and undercutting the thing it is supposed to advertise. The
-        /// cap is the free tier's whole conversion lever and it had a hole in it
-        /// exactly the width of the cheapest thing in the app.
-        ///
-        /// **So a morph wins a kept slot rather than adding one.** The cap still
-        /// keeps exactly three, which is what closes the hole - no number of
-        /// $0.99 purchases enlarges the free gallery - but within those three a
-        /// commissioned creature is preferred over a canonical one, so nothing
-        /// somebody paid for is veiled until they have bought a fourth. That
-        /// keeps almost all of the anti-rug-pull intent at none of the cost.
-        ///
-        /// A stable partition rather than a sort: `candidates` is already
-        /// newest-first and `filter` preserves order, so each group stays in
-        /// date order and the two concatenate into "commissioned newest-first,
-        /// then canonical newest-first". A comparator would have to re-encode
-        /// the date ordering to say the same thing.
-        ///
-        /// The visible consequence is that **the newest creature is no longer
-        /// always kept**: a canonical creature finished yesterday can be veiled
-        /// in favour of three morph creatures finished weeks ago. That is the
-        /// trade being made rather than a side effect of it.
+        /// It used to prefer a morph creature within those three, so that
+        /// nothing somebody had paid $0.99 to commission was veiled until they
+        /// had commissioned a fourth. Every morph is free now, so a creature
+        /// wearing one is not a creature anybody paid for and the preference
+        /// picks a winner on nothing. Its visible effect was that the newest
+        /// creature was not always kept; it is again.
         var lockedRecordIDs: Set<UUID> {
             guard !unlocksPremium else { return [] }
             let reachable = reachableSpeciesIDs
-            let candidates = sortedRecords.filter { reachable?.contains($0.species.id) ?? true }
-            let kept = (candidates.filter(\.everCarriedMorph)
-                + candidates.filter { !$0.everCarriedMorph })
+            let kept = sortedRecords
+                .filter { reachable?.contains($0.species.id) ?? true }
                 .prefix(Self.freeCapLimit)
                 .map(\.id)
             return Set(sortedRecords.map(\.id)).subtracting(kept)

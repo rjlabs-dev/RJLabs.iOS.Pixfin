@@ -42,6 +42,23 @@ public enum UITestLaunchArgument: String {
     /// asserts what the completion put on screen.
     case seedNearCompleteTank = "uitest-seed-near-complete-tank"
 
+    /// Seed an all-but-**unwalked** tank - started a fortnight ago, one step against it - and have
+    /// the DEBUG HealthKit mock deliver its whole budget in one go a few seconds after launch.
+    /// (One step rather than none because steps-read access is inferred from whether a read
+    /// returns anything; `AppLaunch`'s delivery helper spells that out.)
+    ///
+    /// The app opened after days or weeks away: the walk is all there at once, as a single
+    /// observer tick carrying the cumulative total rather than a climb. So one delivery takes the
+    /// bar from empty to full, crossing every growth line on the way, and the tank completes at
+    /// the end of it. That is the longest travel the bar can make and the one the pacing rules
+    /// are hardest on - four stage-ups spaced along a capped fill, with the celebration held
+    /// until the bar arrives.
+    ///
+    /// Distinct from `seedNearCompleteTank`, which starts one step short and moves the bar by a
+    /// single step: that one proves a completion happens, this one proves what the user watches
+    /// on the way to it.
+    case seedWholeWalkOnOpen = "uitest-seed-whole-walk-on-open"
+
     /// Fill the tank you ALREADY have to one step short of its terminal budget, then deliver that
     /// step a few seconds after launch, keeping its creature, theme, journey, name and ordinal
     /// exactly as they are.
@@ -110,21 +127,6 @@ public enum UITestLaunchArgument: String {
     /// then succeeds — for the paywall price-load failure → retry → recovery path (the retry
     /// control appears, the tap reloads the prices, the control disappears).
     case failingProductLoadSubscriptionMock = "uitest-failing-product-load-subscription-mock"
-
-    /// Start free with an in-process morph mock whose price fetch always throws - for the offer
-    /// sheet's price-load failure path (the CTA becomes a retry, with a line saying why).
-    ///
-    /// The morph service is mocked on **every** UI-test launch, flag or no flag, for the reason
-    /// the subscription service is: the real one reconciles from `Transaction.unfinished`, which
-    /// lives in the *simulator* rather than the app container, so no reset this app performs can
-    /// reach it and a morph bought by hand in a dev run would hand a free credit to an unrelated
-    /// test. This flag only picks *which* mock.
-    case failingMorphPriceMock = "uitest-failing-morph-price-mock"
-
-    /// Seed an unspent morph credit, so the offer sheet opens already free and its CTA reads as
-    /// an apply rather than a purchase. Reaches the state a completed purchase leaves behind
-    /// without going through one.
-    case morphCreditInHand = "uitest-morph-credit-in-hand"
 
     /// Make the DEBUG permission mocks report permissions as denied, surfacing the
     /// denied-permission UI: Stats' "Connect Apple Health" prompt, Settings' "Not connected" /

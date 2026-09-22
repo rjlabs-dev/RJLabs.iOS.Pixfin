@@ -131,65 +131,14 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
     /// always been *editable* - `companionName` is written to a live tank from
     /// the creature-detail sheet. A morph is pigment, so applying one to a
     /// swimming creature costs nothing but a sprite swap, and offering it only
-    /// at creation put the one sale surface behind a screen a user reaches
-    /// about once a fortnight. Frozen at archival, like the name.
+    /// at creation put the one choice behind a screen a user reaches about once
+    /// a fortnight. Frozen at archival, like the name.
     ///
     /// Snapshotted rather than looked up, for the reason `growthSegmentsPerBar`
-    /// is: the bundled variant catalog can ship
-    /// revisions, and an in-flight tank must keep rendering the creature its
-    /// owner paid for whatever the catalog says later.
+    /// is: the bundled variant catalog can ship revisions, and an in-flight
+    /// tank must keep rendering the creature it started with whatever the
+    /// catalog says later.
     public var variantID: String?
-
-    /// Every morph bought for this tank: variant id to the StoreKit
-    /// transaction that paid for it.
-    ///
-    /// **$0.99 buys one morph, not the tank's set.** A second variety is a
-    /// second purchase - but going back to one already bought is free, because
-    /// charging twice for the same thing is not something a switch may cost.
-    /// That is the whole reason this is a map rather than a single id: with one
-    /// id the tank forgets everything but its latest purchase, and the third
-    /// tap would bill for a morph the user already owns.
-    ///
-    /// It also carries the double-grant guard. A morph transaction is
-    /// deliberately left unfinished until the tank that spends it exists, so a
-    /// delete + reinstall replays it - and in RELEASE CloudKit has meanwhile
-    /// restored this tank with its morphs already on it. Without the ids on the
-    /// artifact that replay reads as an unspent credit and grants a free morph.
-    /// With them the reconcile finishes the transaction and credits nothing,
-    /// for every purchase the tank has taken rather than only the last.
-    public var purchasedMorphs: [String: UInt64]
-
-    /// Whether the tank behind this record ever carried a colour morph: one on
-    /// it at archival, or one it bought and had since taken back off.
-    ///
-    /// **"Ever" rather than "now", because a morph can be reverted**, and its
-    /// one reader asks about the money rather than the sprite: the paywall's
-    /// buyer cohort is the whole measurement the $0.99 morph exists for, and
-    /// reading `variantID` alone would drop a payer out of it the moment they
-    /// changed their mind about the colour.
-    ///
-    /// The active tank is not in the gallery yet, so nothing here touches the
-    /// free-tier cap - that reads the archived record's own copy of this. This
-    /// one exists so the cohort still recognises a buyer whose only purchase is
-    /// on the tank they are currently raising.
-    public var everCarriedMorph: Bool { variantID != nil || !purchasedMorphs.isEmpty }
-
-    /// Whether $0.99 was ever actually spent on a morph here.
-    ///
-    /// **The narrower sibling of `everCarriedMorph`, and the difference is a
-    /// subscriber.** Premium makes every morph free, so applying one sets
-    /// `variantID` and records no purchase at all - which means the wider
-    /// predicate calls a subscriber who never paid a morph buyer. That is right
-    /// for the free-tier cap, which is asking "did somebody commission this
-    /// creature" and should prefer a subscriber's morph too, and wrong for the
-    /// analytics cohort, which exists to ask whether **buyers** subscribe more
-    /// than matched non-buyers. One predicate cannot answer both.
-    ///
-    /// `purchasedMorphs` alone is enough for the buyer question, including the
-    /// case the wider one was widened for: taking a morph back off deliberately
-    /// leaves this map standing, so a payer who changed their mind about the
-    /// colour is still here.
-    public var everPurchasedMorph: Bool { !purchasedMorphs.isEmpty }
 
     public init(
         id: UUID = UUID(),
@@ -203,8 +152,7 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         companionName: String = "",
         decorPlacements: [DecorPlacement] = [],
         completedAt: Date? = nil,
-        variantID: String? = nil,
-        purchasedMorphs: [String: UInt64] = [:]
+        variantID: String? = nil
     ) {
         self.id = id
         self.startedAt = startedAt
@@ -218,7 +166,6 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         self.decorPlacements = decorPlacements
         self.completedAt = completedAt
         self.variantID = variantID
-        self.purchasedMorphs = purchasedMorphs
     }
 
     /// The stage index the creature is DRAWN at for a given growth segment (the steps-bar
@@ -284,7 +231,6 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         case decorPlacements
         case completedAt
         case variantID
-        case purchasedMorphs
     }
 
     public init(from decoder: Decoder) throws {
@@ -303,8 +249,6 @@ public struct Tank: Identifiable, Hashable, Codable, Sendable {
         // Absent means the canonical creature, which is every tank started before
         // morphs shipped and every tank whose owner did not buy one.
         self.variantID = try c.decodeIfPresent(String.self, forKey: .variantID)
-        self.purchasedMorphs =
-            try c.decodeIfPresent([String: UInt64].self, forKey: .purchasedMorphs) ?? [:]
     }
 }
 

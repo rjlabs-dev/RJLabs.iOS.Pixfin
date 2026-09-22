@@ -33,23 +33,16 @@ struct TankFeatureTests {
 
     // MARK: - Colour morphs
 
-    /// The purchase's commit seam. The credit is deliberately held open until
-    /// the tank that spends it exists, so this must fire only once the tank is
-    /// written - and from inside the `if let newTank` guard, because outside it
-    /// the credit would be burned with no tank to show for it.
-    ///
-    /// `morph_applied` rides the same creation, and says the morph was paid for:
-    /// `is_premium` is what separates this route from a subscriber's free one
-    /// below, which used to arrive as the identical payload.
-    @Test("a tank confirmed with a morph carries it, and finishes the transaction that paid")
-    func newTankWithMorphCommitsTheTransaction() async throws {
-        let committed = LockIsolated<[UInt64]>([])
+    /// `morph_applied` rides tank creation when the naming step's sheet picked a
+    /// morph. `is_premium` on it is the **cohort** rather than a statement about
+    /// payment - nothing is charged for either tier - which is the one thing
+    /// worth splitting these by while the grace population drains.
+    @Test("a tank confirmed with a morph carries it, and reports the apply")
+    func newTankWithMorphCarriesIt() async throws {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: nil,
             lifetimeTanksStarted: 0,
-            pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
-            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
             recorder: recorder
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -64,8 +57,6 @@ struct TankFeatureTests {
         await store.finish()
 
         #expect(store.state.currentTank?.variantID == "shubunkin")
-        #expect(store.state.currentTank?.purchasedMorphs == ["shubunkin": 42])
-        #expect(committed.value == [42])
 
         let tank = try #require(store.state.currentTank)
         #expect(await recorder.commands.contains(.track(.init(
@@ -81,21 +72,14 @@ struct TankFeatureTests {
         ))))
     }
 
-    /// A subscriber's morph costs nothing, so no transaction is stamped and
-    /// nothing is committed - and an unspent credit they happen to be holding
-    /// from before they subscribed survives for if they ever lapse.
-    ///
-    /// Its `morph_applied` reads premium, which is the only thing on the event
-    /// that tells a free apply from the paid one above.
-    @Test("a subscriber's tank carries the morph but spends no credit")
-    func premiumTankSpendsNoCredit() async throws {
-        let committed = LockIsolated<[UInt64]>([])
+    /// The same creation from the other cohort, which differs only in what the
+    /// event reports.
+    @Test("a subscriber's tank reports the apply as premium")
+    func premiumTankReportsPremiumApply() async throws {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: nil,
             lifetimeTanksStarted: 0,
-            pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
-            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
             recorder: recorder
         ) {
             $0.$entitlement.withLock { $0 = .lifetime }
@@ -111,10 +95,7 @@ struct TankFeatureTests {
         ))
         await store.finish()
 
-        #expect(store.state.currentTank?.variantID == "shubunkin", "they still get the morph")
-        #expect(store.state.currentTank?.purchasedMorphs.isEmpty == true, "nothing paid for it")
-        #expect(committed.value.isEmpty)
-        #expect(store.state.pendingMorph?.transactionID == 42, "the credit is untouched")
+        #expect(store.state.currentTank?.variantID == "shubunkin")
 
         let tank = try #require(store.state.currentTank)
         #expect(await recorder.commands.contains(.track(.init(
@@ -181,7 +162,6 @@ struct TankFeatureTests {
                 .speciesId:        .string("goldfish"),
                 .morphChoiceCount: .int(2),
                 .isPremium:        .bool(false),
-                .hasCredit:        .bool(false),
             ]
         ))))
     }
@@ -223,7 +203,6 @@ struct TankFeatureTests {
                 .variantId:        .string("sarasa"),
                 .morphChoiceCount: .int(2),
                 .isPremium:        .bool(false),
-                .hasCredit:        .bool(false),
             ]
         ))))
     }
@@ -231,14 +210,11 @@ struct TankFeatureTests {
     /// A morph is pigment, so applying one to a creature that is already
     /// swimming costs a sprite swap. Mid-tank abandonment is what the rules
     /// forbid; mutating a live tank is what the rename has always done.
-    @Test("applying a morph mid-tank writes it to the live tank and spends the credit")
-    func midTankApplyWritesAndCommits() async {
-        let committed = LockIsolated<[UInt64]>([])
+    @Test("applying a morph mid-tank writes it to the live tank")
+    func midTankApplyWritesToTheLiveTank() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
-            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
             variantRepository: StubVariantRepository(variants: Self.goldfishMorphs),
             recorder: recorder
         )
@@ -253,13 +229,10 @@ struct TankFeatureTests {
         // the tank - so the apply changes its art and its VoiceOver label with no
         // state of its own to keep in step.
         #expect(store.state.currentTank?.variantID == "sarasa")
-        #expect(store.state.currentTank?.purchasedMorphs == ["sarasa": 42])
-        #expect(committed.value == [42], "the credit is closed only once the tank carries it")
         #expect(store.state.morphOffer == nil)
 
-        // A free user's apply, paid for with the credit just spent - and the
-        // event says so. The subscriber's free switch below arrives with
-        // `is_premium` true and is otherwise the same payload.
+        // `is_premium` is the cohort: the subscriber's switch below is the same
+        // payload with it set, and nothing about either was charged for.
         #expect(await recorder.commands.contains(.track(.init(
             id: .morphApplied,
             properties: [
@@ -273,88 +246,12 @@ struct TankFeatureTests {
         ))))
     }
 
-    /// $0.99 buys ONE morph, so a second variety is a second purchase - and the
-    /// tank has to remember both, or a third tap would bill for something the
-    /// user already owns.
-    @Test("a second variety is a second purchase, and the first stays owned")
-    func secondVarietyIsASecondPurchase() async {
-        let committed = LockIsolated<[UInt64]>([])
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(
-                variantID: "shubunkin",
-                purchasedMorphs: ["shubunkin": 42]
-            ),
-            // The credit a fresh purchase of sarasa has just written.
-            pendingMorph: PendingMorph(variantID: "sarasa", transactionID: 99),
-            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
-            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.onLoad)
-        await store.send(.morphButtonTapped)
-        // The sheet prices per selection, so it has to be told which varieties
-        // are already bought: a free user's credit is spent and gone by the
-        // time they come back, and nothing else on the sheet remembers.
-        #expect(store.state.morphOffer?.ownedVariantIDs == ["shubunkin"])
-        // And it opens on the morph the creature is actually wearing, not on
-        // whichever happens to be first in the catalog.
-        #expect(store.state.morphOffer?.selectedVariantID == "shubunkin")
-
-        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "sarasa")))))
-        await store.finish()
-
-        #expect(store.state.currentTank?.variantID == "sarasa")
-        #expect(
-            store.state.currentTank?.purchasedMorphs == ["shubunkin": 42, "sarasa": 99],
-            "both stay owned - going back to shubunkin must not bill a third time"
-        )
-        #expect(committed.value == [99])
-    }
-
-    /// The other half of that rule, and what keeps it fair: re-selecting a
-    /// variety this tank has already bought costs nothing. Paying twice for the
-    /// same thing is not something an undo may cost.
-    @Test("going back to a morph already bought for this tank spends nothing")
-    func reselectingAnOwnedMorphIsFree() async {
-        let committed = LockIsolated<[UInt64]>([])
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(
-                variantID: "sarasa",
-                purchasedMorphs: ["shubunkin": 42, "sarasa": 99]
-            ),
-            pendingMorph: PendingMorph(variantID: "marble", transactionID: 7),
-            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
-            variantRepository: StubVariantRepository(variants: Self.goldfishMorphs)
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.onLoad)
-        await store.send(.morphButtonTapped)
-        await store.send(.morphOffer(.presented(.delegate(.applied(variantID: "shubunkin")))))
-        await store.finish()
-
-        #expect(store.state.currentTank?.variantID == "shubunkin")
-        #expect(store.state.currentTank?.purchasedMorphs == ["shubunkin": 42, "sarasa": 99])
-        #expect(committed.value.isEmpty)
-        #expect(store.state.pendingMorph?.transactionID == 7, "the unrelated credit is untouched")
-    }
-
-    /// The way back off a morph. Until this existed, $0.99 bought a colour the
-    /// user was then stuck with for the rest of the tank - a fortnight, with no
-    /// undo - which is the one thing a purchase made to be *changed* mid-tank
-    /// could not be.
-    @Test("taking a morph off charges nothing and keeps what the tank has bought")
-    func revertingToCanonicalCostsNothing() async {
-        let committed = LockIsolated<[UInt64]>([])
+    /// The way back off a morph, which the sheet offers over any tank.
+    @Test("taking a morph off leaves the creature canonical and reports its own event")
+    func revertingToCanonical() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
-            currentTank: Self.activeTank(
-                variantID: "sarasa",
-                purchasedMorphs: ["shubunkin": 42, "sarasa": 99]
-            ),
-            pendingMorph: PendingMorph(variantID: "marble", transactionID: 7),
-            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
+            currentTank: Self.activeTank(variantID: "sarasa"),
             variantRepository: StubVariantRepository(variants: Self.goldfishMorphs),
             recorder: recorder
         )
@@ -362,26 +259,20 @@ struct TankFeatureTests {
 
         await store.send(.onLoad)
         await store.send(.morphButtonTapped)
-        // The sheet can only offer the way back if it is told what this tank has
-        // bought, which is also what keeps putting the morph back on free.
+        // Over a tank the way back is always on the strip, so the sheet can
+        // always open on what the creature is actually wearing.
         #expect(store.state.morphOffer?.offersCanonical == true)
 
         await store.send(.morphOffer(.presented(.delegate(.applied(variantID: nil)))))
         await store.finish()
 
         #expect(store.state.currentTank?.variantID == nil)
-        #expect(
-            store.state.currentTank?.purchasedMorphs == ["shubunkin": 42, "sarasa": 99],
-            "the record of what was paid for survives, so putting either back on is free"
-        )
-        #expect(committed.value.isEmpty, "nothing was bought, so no transaction is closed")
-        #expect(store.state.pendingMorph?.transactionID == 7, "and no credit is spent")
 
         let recorded = await recorder.commands
         // Its own id, and it names the morph that came OFF - the funnel's
         // terminal step is not something a change of mind completes. The whole
         // payload, because it is `morph_applied`'s shape on purpose so the two
-        // read against each other, `is_premium` included.
+        // read against each other.
         #expect(recorded.contains(.track(.init(
             id: .morphReverted,
             properties: [
@@ -399,53 +290,13 @@ struct TankFeatureTests {
         })
     }
 
-    /// The cap preference and the buyer cohort both ask about the money rather
-    /// than the sprite, so neither may be revoked by a change of colour.
-    @Test("a tank that has taken its morph off still counts as having carried one")
-    func revertedTankStillCountsAsCommissioned() {
-        let reverted = Self.activeTank(purchasedMorphs: ["shubunkin": 42])
-        #expect(reverted.variantID == nil)
-        #expect(reverted.everCarriedMorph)
-
-        #expect(Self.activeTank(variantID: "sarasa").everCarriedMorph, "a subscriber records no purchase")
-        #expect(!Self.activeTank().everCarriedMorph)
-    }
-
-    /// Where the two predicates part company, which is the whole reason there are two.
-    ///
-    /// `everCarriedMorph` answers "did somebody commission this creature" and counts a
-    /// subscriber's free apply, which is right for the free-tier cap's kept-slot
-    /// preference. `everPurchasedMorph` answers "did money change hands" and does not,
-    /// which is what the `has_bought_morph` cohort needs: counting subscribers as buyers
-    /// contaminated it with exactly the users least able to convert again.
-    @Test("a subscriber's free morph is carried but never bought")
-    func subscriberMorphIsNotAPurchase() {
-        let subscriber = Self.activeTank(variantID: "sarasa")
-        #expect(subscriber.everCarriedMorph)
-        #expect(!subscriber.everPurchasedMorph, "premium records no purchase, so it buys nobody into the cohort")
-
-        // The case the wider predicate was widened for is covered by the narrow one too:
-        // a revert clears the applied id and deliberately leaves the purchase standing.
-        let reverted = Self.activeTank(purchasedMorphs: ["shubunkin": 42])
-        #expect(reverted.everPurchasedMorph, "a payer who changed their mind is still a payer")
-
-        #expect(!Self.activeTank().everPurchasedMorph)
-    }
-
-    /// Premium is free on every tank, on its own account rather than through a
-    /// credit - so a subscriber switching costs nothing and touches nothing.
-    ///
-    /// Its `morph_applied` reads premium. Before that property rode the event, a
-    /// device log held two bought morphs and two subscriber freebies that nothing
-    /// could tell apart, while the funnel heads already split by tier.
-    @Test("a subscriber applying a morph mid-tank stamps no transaction")
-    func midTankApplyForSubscriberStampsNothing() async {
-        let committed = LockIsolated<[UInt64]>([])
+    /// The mid-tank apply from the other cohort, which differs only in what the
+    /// event reports - nothing about the write is tier-dependent.
+    @Test("a subscriber applying a morph mid-tank reports it as premium")
+    func midTankApplyForSubscriberReportsPremium() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
-            pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
-            morphPurchaseService: RecordingMorphPurchaseService(committed: committed),
             variantRepository: StubVariantRepository(variants: Self.goldfishMorphs),
             recorder: recorder
         ) {
@@ -459,9 +310,6 @@ struct TankFeatureTests {
         await store.finish()
 
         #expect(store.state.currentTank?.variantID == "shubunkin")
-        #expect(store.state.currentTank?.purchasedMorphs.isEmpty == true)
-        #expect(committed.value.isEmpty)
-        #expect(store.state.pendingMorph?.transactionID == 42, "the credit is waiting if they lapse")
 
         #expect(await recorder.commands.contains(.track(.init(
             id: .morphApplied,
@@ -529,10 +377,6 @@ struct TankFeatureTests {
         await store.finish()
 
         #expect(store.state.currentTank?.variantID == nil)
-        #expect(
-            store.state.currentTank?.purchasedMorphs.isEmpty == true,
-            "and nothing was charged for the morph it refused"
-        )
         #expect(store.state.morphOffer == nil, "the sheet closes either way")
     }
 
@@ -560,17 +404,12 @@ struct TankFeatureTests {
         #expect(store.state.morphOffer == nil)
     }
 
-    /// A declined offer must not stamp a live credit's transaction onto a
-    /// canonical tank, or the next tank would find its credit already spent.
-    @Test("a tank confirmed without a morph stamps nothing and commits nothing")
-    func newTankWithoutMorphLeavesTheCreditAlone() async {
-        let committed = LockIsolated<[UInt64]>([])
-        let store = Self.makeStore(
-            currentTank: nil,
-            lifetimeTanksStarted: 0,
-            pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 42),
-            morphPurchaseService: RecordingMorphPurchaseService(committed: committed)
-        )
+    /// A declined offer leaves the creature canonical. Being free is not the
+    /// same as being chosen: somebody who never opens the sheet gets the
+    /// species' own colouring.
+    @Test("a tank confirmed without a morph carries none")
+    func newTankWithoutMorphCarriesNone() async {
+        let store = Self.makeStore(currentTank: nil, lifetimeTanksStarted: 0)
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.newTankConfirmed(
@@ -583,21 +422,17 @@ struct TankFeatureTests {
         await store.finish()
 
         #expect(store.state.currentTank?.variantID == nil)
-        #expect(store.state.currentTank?.purchasedMorphs.isEmpty == true)
-        #expect(committed.value.isEmpty, "the credit is still unspent and must survive")
-        #expect(store.state.pendingMorph != nil)
     }
 
     /// The morph has to survive archival, because the gallery record is what
-    /// every later surface draws from - the entry screen, both share cards -
-    /// and it is what exempts the creature from the free-tier cap.
+    /// every later surface draws from - the grid cell, the roster row, the entry
+    /// screen and both share cards.
     @Test("archival freezes the morph onto the gallery record")
     func archivalCarriesTheMorphForward() async {
         let clock = TestClock()
         let store = Self.makeStore(
             currentTank: Self.activeTank(
-                variantID: "shubunkin",
-                purchasedMorphs: ["shubunkin": 42]
+                variantID: "shubunkin"
             ),
             lifetimeTanksStarted: 2,
             continuousClock: clock
@@ -607,7 +442,6 @@ struct TankFeatureTests {
         await store.send(.progression(.delegate(.tankCompleted)))
 
         #expect(store.state.galleryRecords.first?.variantID == "shubunkin")
-        #expect(store.state.galleryRecords.first?.purchasedMorphs == ["shubunkin": 42])
 
         await store.send(.reduceMotionChanged(true))
         await clock.advance(by: StageTransition.duration)
@@ -3475,8 +3309,7 @@ extension TankFeatureTests {
         journeyID: String = "",
         startedAt: Date? = nil,
         completedAt: Date? = nil,
-        variantID: String? = nil,
-        purchasedMorphs: [String: UInt64] = [:]
+        variantID: String? = nil
     ) -> Tank {
         Tank(
             id: tankID,
@@ -3497,8 +3330,7 @@ extension TankFeatureTests {
             companionName: "Goldie",
             decorPlacements: [],
             completedAt: completedAt,
-            variantID: variantID,
-            purchasedMorphs: purchasedMorphs
+            variantID: variantID
         )
     }
 
@@ -3695,7 +3527,6 @@ extension TankFeatureTests {
         // it, so an entitlement left on disk by another run could flip an
         // assertion in a test that says nothing about subscriptions.
         entitlement: Entitlement = .notSubscribed,
-        pendingMorph: PendingMorph? = nil,
         now: Date = fixedNow,
         // Overrides `now` entirely, for the one thing a fixed instant cannot express: a
         // clock that MOVES. The day-scoped chrome's refresh reports a boundary only when
@@ -3725,9 +3556,6 @@ extension TankFeatureTests {
         // completion bloom), and a suspend-forever stub would hang store.finish().
         // Tests that assert which effects fire pass their own recorder.
         soundEffectService: any SoundEffectService & Sendable = RecordingSoundEffectService(),
-        // Unimplemented by default: only a tank carrying a morph should ever
-        // reach it, so any other test touching it is the finding.
-        morphPurchaseService: any MorphPurchaseService & Sendable = UnimplementedMorphPurchaseService(),
         // Empty by default rather than the bundled catalog, mirroring the naming
         // step's own harness: with nothing on offer `.onLoad` populates no
         // offers and no button, so every pre-existing assertion here stays
@@ -3747,8 +3575,7 @@ extension TankFeatureTests {
             daysActive: Shared(value: daysActive),
             reminderSchedule: Shared(value: reminderSchedule),
             soundEnabled: Shared(value: soundEnabled),
-            entitlement: Shared(value: entitlement),
-            pendingMorph: Shared(value: pendingMorph)
+            entitlement: Shared(value: entitlement)
         )
         configureState(&initialState)
         return TestStore(initialState: initialState) {
@@ -3763,7 +3590,6 @@ extension TankFeatureTests {
             $0.sharingService       = sharingService
             $0.ambientAudioService  = ambientAudioService
             $0.soundEffectService   = soundEffectService
-            $0.morphPurchaseService = morphPurchaseService
             $0.variantRepository    = variantRepository
             $0.speciesRepository    = UnimplementedSpeciesRepository()
             // Journey is passed in explicitly via `.newTankConfirmed` (post
@@ -3812,19 +3638,6 @@ private struct StubVariantRepository: VariantRepository {
     func variants(forSpeciesID id: String) -> [CreatureVariant] {
         variants.filter { $0.speciesID == id }
     }
-}
-
-private struct RecordingMorphPurchaseService: MorphPurchaseService {
-    let committed: LockIsolated<[UInt64]>
-
-    func product() async throws -> MorphProductInfo {
-        MorphProductInfo(displayPrice: "$0.99", price: 0.99, currencyCode: "USD")
-    }
-    func purchase(variantID: String) async throws {}
-    func commitSpentMorph(transactionID: UInt64) async {
-        committed.withValue { $0.append(transactionID) }
-    }
-    func reconcileUnfinished() async {}
 }
 
 // MARK: - Completion-handler stubs

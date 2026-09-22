@@ -194,7 +194,6 @@ public struct AppFeature {
 
     public init() {}
 
-    @Dependency(\.morphPurchaseService) var morphPurchaseService
     @Dependency(\.widgetInfoService)   var widgetInfoService
     // Only for the encyclopedia's "use this look" hop: the Tank tab resolves
     // its own morph roster on load, and a user who launched onto the Gallery
@@ -302,25 +301,17 @@ public struct AppFeature {
                         for await redemption in OfferCodeRedemption.redemptions {
                             await send(.offerCodeRedeemed(redemption))
                         }
-                    },
+                    }
                     // The StoreKit entitlement reconcile is not in this list, and
                     // used to be. It runs from `RootFeature.launch` instead, on every
                     // launch including one that opens onto onboarding: from here it
                     // could only start once the tour had already handed over, which
                     // is where the onboarding offer is decided.
                     //
-                    // Morph transactions are deliberately left unfinished until
-                    // a tank spends them, and `SubscriptionServiceImpl` no
-                    // longer touches products it does not own - so this is the
-                    // only thing that picks up an Ask-to-Buy approval, a
-                    // purchase interrupted before its credit was written, or
-                    // one replayed after a reinstall. There is exactly one
-                    // `Transaction.updates` iterator in the app and it is not
-                    // this; `Transaction.unfinished` is the "at any time"
-                    // counterpart to that launch-only replay.
-                    .run { [morphPurchaseService] _ in
-                        await morphPurchaseService.reconcileUnfinished()
-                    }
+                    // A morph reconcile used to sit here too, picking unfinished
+                    // colour-morph transactions off `Transaction.unfinished`. The
+                    // morph is free to anyone who can open the app, so there is no
+                    // transaction to pick up.
                 )
 
             case let .scenePhaseChanged(phase):

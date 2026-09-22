@@ -202,10 +202,12 @@ let package = Package(
                 "SharedUI",
                 "AppDependencies",
                 "Analytics",
-                // The upsell line presents the paywall over this sheet: each
-                // layer is a self-contained leaf, so stacking them is the natural
-                // shape. `Paywall` is a leaf that depends on no feature target,
-                // so anything may present it.
+                // `AppDependencies` is still here despite the sheet reaching no
+                // service any more - its one dependency was `morphPurchaseService`,
+                // and every morph is free, so there is nothing to price or buy.
+                // What keeps the edge is `@Shared(.iapEntitlements)`: the shared
+                // keys live in that target, and the sheet still reads the tier to
+                // report it.
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],

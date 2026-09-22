@@ -22,16 +22,12 @@ struct CreatureNamingFeatureTests {
 
     private static func makeState(
         name: String? = nil,
-        pendingMorph: PendingMorph? = nil,
         entitlement: Entitlement = .notSubscribed
     ) -> CreatureNamingFeature.State {
         var state = CreatureNamingFeature.State(
             theme: .freshwater,
             journey: journey,
             species: goldfish,
-            // Isolated per state, so a credit written by one test cannot leak
-            // into the next through the on-disk slice.
-            pendingMorph: Shared(value: pendingMorph),
             entitlement: Shared(value: entitlement)
         )
         if let name { state.creatureName = name }
@@ -53,15 +49,13 @@ struct CreatureNamingFeatureTests {
     private static func makeStore(
         _ state: CreatureNamingFeature.State,
         recorder: RecordingAnalyticsProvider,
-        variantRepository: any VariantRepository & Sendable = StubVariantRepository(),
-        morphPurchaseService: any MorphPurchaseService & Sendable = UnimplementedMorphPurchaseService()
+        variantRepository: any VariantRepository & Sendable = StubVariantRepository()
     ) -> TestStoreOf<CreatureNamingFeature> {
         TestStore(initialState: state) {
             CreatureNamingFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
             $0.variantRepository = variantRepository
-            $0.morphPurchaseService = morphPurchaseService
         }
     }
 
@@ -343,19 +337,24 @@ struct CreatureNamingFeatureTests {
         await store.finish()
     }
 
-    /// The row is hidden when the price will not load, so someone who came here
-    /// to name a fish is never shown an offer with no price on it.
-    @Test("a price that fails to load hides the row")
-    func offerHiddenWhenPriceFails() async {
+    /// The row's only condition is that this species has a morph whose art has
+    /// shipped. It used to wait on a StoreKit price as well, so a fetch that
+    /// failed hid the row rather than showing an offer with no price on it.
+    @Test("the row shows as soon as there is a morph to show, with nothing to wait for")
+    func rowShowsAssoonAsThereIsAnOffer() async {
         let recorder = RecordingAnalyticsProvider()
-        var state = Self.makeState()
-        state.offers = [CreatureVariant(id: "shubunkin", speciesID: "goldfish")]
-        let store = Self.makeStore(state, recorder: recorder)
+        let variants = [CreatureVariant(id: "shubunkin", speciesID: "goldfish")]
+        let store = Self.makeStore(
+            Self.makeState(),
+            recorder: recorder,
+            variantRepository: StubVariantRepository(variants: variants)
+        )
 
-        await store.send(.morphProductResponse(nil))
+        #expect(!store.state.showsMorphRow, "nothing resolved yet")
+        await store.send(.onLoad) { $0.offers = variants }
+        await store.receive(\.morphRowShown)
 
-        #expect(!store.state.showsMorphRow)
-        #expect(store.state.confirmedVariantID == nil)
+        #expect(store.state.showsMorphRow)
         await store.finish()
     }
 
@@ -380,9 +379,7 @@ struct CreatureNamingFeatureTests {
         // test depend on whatever the ambient store happens to hold.
         let ordinal = store.state.tankOrdinal
 
-        await store.send(.morphProductResponse("$0.99")) {
-            $0.morphPrice = "$0.99"
-        }
+        await store.send(.morphRowShown)
 
         #expect(store.state.showsMorphRow)
         await store.finish()
@@ -399,24 +396,16 @@ struct CreatureNamingFeatureTests {
                     .morphChoiceCount: .int(2),
                     .tankOrdinal: .int(ordinal),
                     .isPremium:   .bool(false),
-                    .hasCredit:   .bool(false),
                 ]
             )),
         ])
     }
 
-    /// A credit makes a morph free, but it does not pick one. With two on offer
-    /// there is nothing to auto-apply, so the choice the user made in the sheet
-    /// is what rides into the confirm - the credit's own `variantID` is only a
-    /// hint and is deliberately ignored here.
-    @Test("the morph chosen in the sheet rides into the confirm, not the credit's hint")
+    /// The choice the user made in the sheet is what rides into the confirm.
+    @Test("the morph chosen in the sheet rides into the confirm")
     func chosenMorphRidesIntoTheConfirm() async {
         let recorder = RecordingAnalyticsProvider()
-        // The credit names a morph belonging to another species entirely.
-        var state = Self.makeState(
-            name: "Goldie",
-            pendingMorph: PendingMorph(variantID: "cambodian", transactionID: 7)
-        )
+        var state = Self.makeState(name: "Goldie")
         state.offers = [
             CreatureVariant(id: "shubunkin", speciesID: "goldfish"),
             CreatureVariant(id: "sarasa", speciesID: "goldfish"),
@@ -425,8 +414,7 @@ struct CreatureNamingFeatureTests {
 
         let store = Self.makeStore(state, recorder: recorder)
 
-        #expect(store.state.hasCredit)
-        #expect(store.state.showsMorphRow, "a credit needs no price to show the row")
+        #expect(store.state.showsMorphRow)
         #expect(store.state.confirmedVariantID == "sarasa")
 
         await store.send(.confirmTapped)
@@ -441,27 +429,26 @@ struct CreatureNamingFeatureTests {
     }
 
     /// Being free is not the same as being chosen. Someone who never opens the
-    /// sheet gets the canonical creature, which is the only honest answer once
-    /// a species offers more than one morph.
-    @Test("a credit with nothing chosen carries no morph into the confirm")
-    func creditWithoutAChoiceCarriesNothing() {
-        var state = Self.makeState(
-            name: "Goldie",
-            pendingMorph: PendingMorph(variantID: "shubunkin", transactionID: 7)
-        )
+    /// sheet gets the canonical creature, which is the only honest answer once a
+    /// species offers more than one morph - and the row being free for everyone
+    /// makes that the rule rather than an edge case.
+    @Test("a row nobody opened carries no morph into the confirm")
+    func rowNotOpenedCarriesNothing() {
+        var state = Self.makeState(name: "Goldie")
         state.offers = [
             CreatureVariant(id: "shubunkin", speciesID: "goldfish"),
             CreatureVariant(id: "sarasa", speciesID: "goldfish"),
         ]
 
-        #expect(state.morphIsFree)
+        #expect(state.showsMorphRow)
         #expect(state.confirmedVariantID == nil)
     }
 
     /// The row asks the parent to present the sheet rather than presenting it
     /// itself: this screen is a navigation-stack element, and confirming a tank
     /// collapses that stack, cancelling the in-flight effects of everything
-    /// removed - which would cancel a purchase after StoreKit had charged.
+    /// removed - which would drop the sheet's `.applied` delegate on the very
+    /// tap that sends it.
     @Test("tapping the row delegates the request upward rather than presenting anything")
     func rowTapDelegatesUpward() async {
         let recorder = RecordingAnalyticsProvider()
@@ -483,11 +470,10 @@ struct CreatureNamingFeatureTests {
         #expect(recorded == [])
     }
 
-    /// A subscriber is never charged: the row reads as included, no price is
-    /// fetched, and the morph they picked rides into the confirm without a
-    /// credit ever existing. Premium makes a morph free; it still does not pick
-    /// one, which is why the choice has to be set here too.
-    @Test("a subscriber gets the morph free, with no price fetch and no credit")
+    /// A subscriber is one of the two tiers that can reach this step - the
+    /// other is somebody inside their grace - and the row behaves identically
+    /// for both, because nothing about it is charged for either.
+    @Test("a subscriber's row behaves exactly as anyone else's")
     func subscriberGetsMorphFree() async {
         let recorder = RecordingAnalyticsProvider()
         var state = Self.makeState(name: "Goldie", entitlement: .lifetime)
@@ -496,16 +482,9 @@ struct CreatureNamingFeatureTests {
             CreatureVariant(id: "sarasa", speciesID: "goldfish"),
         ]
         state.reduce(chosenVariantID: "shubunkin")
-        let store = Self.makeStore(
-            state,
-            recorder: recorder,
-            // A product fetch here would fail the test: nothing to price.
-            morphPurchaseService: UnimplementedMorphPurchaseService()
-        )
+        let store = Self.makeStore(state, recorder: recorder)
 
-        #expect(store.state.morphIsFree)
-        #expect(!store.state.hasCredit, "premium is free on its own account, not via a credit")
-        #expect(store.state.showsMorphRow, "no price needed to show the row")
+        #expect(store.state.showsMorphRow)
         #expect(store.state.confirmedVariantID == "shubunkin")
 
         await store.send(.confirmTapped)
@@ -540,17 +519,6 @@ struct CreatureNamingFeatureTests {
         // previewing a creature that is not on the screen.
         state.reduce(chosenVariantID: "cambodian")
         #expect(state.previewVariant?.id == "shubunkin")
-    }
-
-    /// A free user with no credit gets nothing until they pay, which is the
-    /// whole point of the rung.
-    @Test("a free user without a credit carries no variant into the confirm")
-    func freeUserWithoutCreditGetsNoMorph() {
-        var state = Self.makeState(name: "Goldie")
-        state.offers = [CreatureVariant(id: "shubunkin", speciesID: "goldfish")]
-
-        #expect(!state.morphIsFree)
-        #expect(state.confirmedVariantID == nil)
     }
 
     // MARK: - confirmTapped

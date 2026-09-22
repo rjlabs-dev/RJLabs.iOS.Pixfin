@@ -3,7 +3,6 @@ import AppDependencies
 import AppTesting
 import ComposableArchitecture
 import Models
-import Sharing
 import SnapshotTesting
 import SwiftUI
 import Testing
@@ -69,17 +68,18 @@ struct CreatureNamingFeatureSnapshotTests {
         /// renders the `symbolPlaceholder` SF Symbol fallback. Locks that
         /// branch now that all 14 real species ship heroes.
         case heroMissingFallback
-        /// The colour-morph row, priced. It renders only once the offers are
-        /// resolved and a price has come back, and this suite renders the
-        /// content view directly - which dispatches no `.onLoad` - so the row
-        /// was absent from every baseline until this variant seeded both by
-        /// hand. Its trailing text is where the locale risk sits: a price on one
-        /// side of the row and a species name on the other, in nine languages.
-        case morphRowPriced
-        /// The same row for someone holding an unspent credit, for whom the
-        /// morph is already free: no price at all, only the chevron. The name
-        /// is kept from when the row read "Included", so its baselines stay the
-        /// same files.
+        /// The colour-morph row - sprite, caption, the name or the count of
+        /// choices, and the chevron. It renders once the offers are resolved,
+        /// and this suite renders the content view directly (which dispatches no
+        /// `.onLoad`), so the row was absent from every baseline until this
+        /// variant seeded them by hand.
+        ///
+        /// There were two of these: this one, and a `morphRowPriced` carrying a
+        /// `$0.99` on the trailing edge, which is where the locale risk sat -
+        /// a price on one side of the row and a species name on the other. Every
+        /// morph is free, so the price is gone and the two renderings are one.
+        /// The name is kept from when the row read "Included", so this variant's
+        /// baselines stay the same files.
         case morphRowIncluded
 
         var state: CreatureNamingFeature.State {
@@ -96,28 +96,18 @@ struct CreatureNamingFeatureSnapshotTests {
                     journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
                     species: Self.noHeroSpecies
                 )
-            case .morphRowPriced:
-                var state = Self.goldfishState()
-                state.offers = Self.goldfishMorphs
-                state.morphPrice = "$0.99"
-                return state
             case .morphRowIncluded:
-                // No price needed: `showsMorphRow` accepts either a price or a
-                // morph that is already free, and a credit is the second.
-                var state = Self.goldfishState(
-                    credit: PendingMorph(variantID: nil, transactionID: 1)
-                )
+                var state = Self.goldfishState()
                 state.offers = Self.goldfishMorphs
                 return state
             }
         }
 
-        private static func goldfishState(credit: PendingMorph? = nil) -> CreatureNamingFeature.State {
+        private static func goldfishState() -> CreatureNamingFeature.State {
             CreatureNamingFeature.State(
                 theme: .freshwater,
                 journey: BundledJourneyRepository().defaultJourney(for: .freshwater),
-                species: BundledSpeciesRepository().species(in: .freshwater)[0],
-                pendingMorph: Shared(value: credit)
+                species: BundledSpeciesRepository().species(in: .freshwater)[0]
             )
         }
 

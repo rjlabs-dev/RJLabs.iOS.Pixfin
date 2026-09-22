@@ -6,7 +6,7 @@ import UIKit
 // MARK: - Identity
 
 /// The identity of one growth-stage sprite: `"<species.id>-<stage.id>"`, or
-/// `"<species.id>-<variant.id>-<stage.id>"` for a purchased colour morph.
+/// `"<species.id>-<variant.id>-<stage.id>"` when a colour morph is applied.
 ///
 /// Deliberately the same string `Species.assetName(.stage(_:variant:))` builds,
 /// so the key a phone stamps on a transfer is the asset name the art was
@@ -19,8 +19,8 @@ import UIKit
 /// `CreatureSpriteOutbox.beginSend(key:)` - so a key that ignored the morph
 /// would produce no write at all for a user whose previous tank was the same
 /// species at the same stage. The home screen and the wrist would keep drawing
-/// the un-morphed creature indefinitely, on the most visible surface a paid
-/// cosmetic has.
+/// the un-morphed creature indefinitely, on the two surfaces the creature is
+/// most often seen on.
 public enum CreatureSpriteKey {
 
     public static func make(speciesID: String, stageID: String, variantID: String? = nil) -> String {
