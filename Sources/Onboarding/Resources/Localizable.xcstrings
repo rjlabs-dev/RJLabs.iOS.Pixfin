@@ -242,7 +242,7 @@
       }
     },
     "Onboarding.Concept.Title" : {
-      "comment" : "Onboarding screen 1 - the page's only line, under a betta that grows from hatchling to adult in about a second while the tank's steps bar fills beneath it. There is no subhead: most people leave this page within two seconds, so this line has to say, on its own, that the creature is theirs and that walking is what grows it. \"Companion\" is the app's word for the creature at its emotional moments - the paywall's purchase button later reads \"Bring my companion home\" - so use the word that screen uses. Where that word on its own also means a romantic partner (French, Italian, Spanish, Portuguese), soften it so it reads as a pet: \"petit compagnon\", \"piccolo compagno\", \"pequeño compañero\", \"companheirinho\". \"With every step\" is a natural way to say \"as you walk\" where the literal one is ambiguous: German \"wenn du gehst\" also reads as \"when you leave\".",
+      "comment" : "Onboarding screen 1 - the page's only line, under a betta that grows from a juvenile into an adult over about four seconds while the tank's steps bar fills beneath it. There is no subhead: most people leave this page within two seconds, so this line has to say, on its own, that the creature is theirs and that walking is what grows it. \"Companion\" is the app's word for the creature at its emotional moments - the paywall's purchase button later reads \"Bring my companion home\" - so use the word that screen uses. Where that word on its own also means a romantic partner (French, Italian, Spanish, Portuguese), soften it so it reads as a pet: \"petit compagnon\", \"piccolo compagno\", \"pequeño compañero\", \"companheirinho\". \"With every step\" is a natural way to say \"as you walk\" where the literal one is ambiguous: German \"wenn du gehst\" also reads as \"when you leave\".",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -902,121 +902,121 @@
       }
     },
     "Onboarding.Surface.Subtitle" : {
-      "comment" : "Onboarding screen 2 - subhead, between a home-screen widget above it and an Apple Watch below it, both showing the same creature. Names both. Keep \"Apple Watch\" untranslated, and keep it to two lines on a small iPhone: every line it gains is taken out of the watch below it. The widget and the watch are still pictures, so \"come to life\" has to stay figurative, never \"starts moving\".",
+      "comment" : "Onboarding screen 2 - subhead, under the headline and above an Apple Watch. Says plainly where the creature is: on the home screen, which the widget above shows, and on the Apple Watch below. Keep \"Apple Watch\" untranslated and use your platform's own name for the Home Screen. One line where it fits, and never more than two on a small iPhone: every line it gains is taken out of the watch below it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Aquarium erwacht im Widget und auf deiner Apple Watch zum Leben."
+            "value" : "Auf deinem Home-Bildschirm und deiner Apple Watch."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "See your aquarium come to life in a widget and on your Apple Watch."
+            "value" : "On your home screen and Apple Watch."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mira cómo tu acuario cobra vida en un widget y en tu Apple Watch."
+            "value" : "En tu pantalla de inicio y en tu Apple Watch."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre aquarium prend vie dans un widget et sur votre Apple Watch."
+            "value" : "Sur votre écran d’accueil et sur votre Apple Watch."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Guarda il tuo acquario prendere vita in un widget e sul tuo Apple Watch."
+            "value" : "Sulla schermata Home e sul tuo Apple Watch."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ウィジェットと Apple Watch で、いつでも水槽をのぞけます。"
+            "value" : "ホーム画面でも、Apple Watch でも。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veja seu aquário ganhar vida em um widget e no seu Apple Watch."
+            "value" : "Na tela de início e no seu Apple Watch."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在小组件和 Apple Watch 上，看着你的水族箱活起来。"
+            "value" : "在你的主屏幕和 Apple Watch 上。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在小工具和 Apple Watch 上，看著你的水族箱活起來。"
+            "value" : "在你的主畫面和 Apple Watch 上。"
           }
         }
       }
     },
     "Onboarding.Surface.Title" : {
-      "comment" : "Onboarding screen 2 - headline, under a home-screen widget and above an Apple Watch, both showing the same creature. Says the creature is on the home screen and on the wrist. Keep it to two lines on a small iPhone: every line it gains is taken out of the watch below it.",
+      "comment" : "Onboarding screen 2 - headline, between a home-screen widget above it and an Apple Watch below it. Both show the betta the reader has just watched grow on screen 1, four days on. Says the feeling rather than the places, which the subhead and the two pictures already give: the creature the reader has met stays with them. \"By your side\" is where a companion is, and screen 1 calls the creature the reader's companion, as the paywall's purchase button later does (\"Bring my companion home\"), so use your language's own phrase for someone who is always there beside you. Keep it to two lines on a small iPhone, one where it fits: every line it gains is taken out of the watch below it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Immer im Blick – auch am Handgelenk"
+            "value" : "Immer an deiner Seite"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On your home screen and wrist"
+            "value" : "Always by your side"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En tu pantalla de inicio y en tu muñeca"
+            "value" : "Siempre a tu lado"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sur l’écran d’accueil et au poignet"
+            "value" : "Toujours à vos côtés"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sulla schermata Home e al polso"
+            "value" : "Sempre al tuo fianco"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ホーム画面でも手首でも"
+            "value" : "いつも、そばに"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na tela de início e no pulso"
+            "value" : "Sempre ao seu lado"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "就在主屏幕和手腕上"
+            "value" : "一直陪在你身边"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "就在主畫面和手腕上"
+            "value" : "一直陪在你身邊"
           }
         }
       }

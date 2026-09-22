@@ -33,7 +33,8 @@ import Widgets
 enum OnboardingPitchArt: Hashable, Sendable {
     /// Page one: one creature growing up while the tank's steps bar fills under it.
     case growth
-    /// Page two: the real home-screen widget, and a watch under the copy.
+    /// Page two: page one's creature again, on the real home-screen widget and on a
+    /// watch under the copy.
     case widget
     /// Page three: a lineup of paywalled creatures.
     case roster
@@ -440,9 +441,16 @@ enum OnboardingShowcase {
 
     // MARK: Widget page
 
-    /// The widget page's creature: a paywalled one, and the most recognisable fish the
-    /// catalog has, which is what a widget glanced at on a home screen needs to be.
-    static let widgetSpeciesID = "clownfish"
+    /// The widget page's creature: page one's betta, so the creature the reader has just
+    /// watched grow is the one they find again on the home screen and the wrist. The
+    /// page says it is always by their side, which needs a creature they already know,
+    /// and most people leave the page within two seconds: no time to meet a new one.
+    ///
+    /// **It was a clownfish**, picked as a paywalled creature and the most recognisable
+    /// fish the catalog has, while the free tier kept the betta. The hard paywall took
+    /// the free tier away, so the betta is behind the same door as every other creature,
+    /// and the reason to show a different one here went with it.
+    static let widgetSpeciesID = growthSpeciesID
 
     static var widgetSpecies: Species? { catalog.species(id: widgetSpeciesID) }
 
@@ -453,10 +461,14 @@ enum OnboardingShowcase {
         static let tankOrdinal = 1
         /// Three days ago, so the tile reads Day 4.
         static let startedDaysAgo = 3
-        /// 32,000 of a first tank's 40,000 steps, 8,000 a day: past the third of a
-        /// five-stage creature's four growth lines, so it is a sub-adult rather than a
-        /// larva, and short of full so the tile shows a creature that is still growing.
-        /// 28,000 steps would have drawn a juvenile.
+        /// 32,000 of a first tank's 40,000 steps, 8,000 a day: past the third of the
+        /// betta's four growth lines, so it is the blue and red sub-adult page one turns
+        /// it into at 30,000. A reader who swipes on before that leaves the pale juvenile
+        /// behind and finds it coloured up here.
+        ///
+        /// **Short of the adult, on purpose.** The adult is a full bar, and a full bar is
+        /// a finished tank, whose tile reads "Tank complete!" - an ending, on the page
+        /// that says the creature stays. 28,000 steps would have drawn the juvenile.
         static let lifetimeSteps = 32_000
         static let daysActive = 4
     }

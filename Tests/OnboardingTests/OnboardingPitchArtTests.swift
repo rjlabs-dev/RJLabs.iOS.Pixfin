@@ -17,9 +17,9 @@ import WidgetKit
 /// snapshot baseline would notice being undone.
 ///
 /// A baseline records whatever creature a page draws. What it cannot say is that the
-/// widget was meant to show a paywalled creature, that a renamed species id has quietly
-/// dropped a creature from the lineup, or that the growth page's betta has started
-/// changing size as it grows. Those are the assertions here.
+/// widget was meant to show the growth page's creature, that a renamed species id has
+/// quietly dropped a creature from the lineup, or that the growth page's betta has
+/// started changing size as it grows. Those are the assertions here.
 @MainActor
 struct OnboardingPitchArtTests {
 
@@ -165,11 +165,24 @@ struct OnboardingPitchArtTests {
 
     // MARK: Widget page
 
-    @Test("the widget page shows a paywalled creature, the one it names")
-    func widgetShowsAPaywalledCreature() throws {
+    /// Page two is where the reader finds page one's creature again, on the home screen
+    /// and the wrist. A different species there would be a stranger, on a page most
+    /// people leave within two seconds. The tile draws a look page one grows it through,
+    /// short of the adult: a look page one never shows is one the reader has not met,
+    /// and the adult's full bar would make the tile a completion card.
+    @Test("the widget page shows the growth page's creature, in a look the growth page shows it in")
+    func widgetShowsTheGrowthPagesCreature() throws {
         let species = try #require(OnboardingShowcase.widgetSpecies)
         #expect(species.id == OnboardingShowcase.widgetSpeciesID)
-        #expect(species.theme.isPremium)
+        #expect(species.id == OnboardingShowcase.growthSpeciesID)
+
+        let snapshot = OnboardingShowcase.widgetSnapshot(now: Date(timeIntervalSince1970: 1_800_000_000))
+        let tank = try #require(snapshot.tank)
+        let stage = tank.companionSpecies.growthStage(at: snapshot.stageIndex)
+        #expect(
+            OnboardingShowcase.growthStages.dropLast().contains(stage),
+            "the tile draws the \(stage.id), which is not one of page one's looks short of the adult"
+        )
     }
 
     @Test("the widget page's tile is a tank still in progress, drawn under the species' own name")
@@ -245,9 +258,10 @@ struct OnboardingPitchArtTests {
     /// draws the extra-large one.
     ///
     /// **The Settings replay on an SE-sized phone is left out on purpose.** Its sheet
-    /// leaves an estimated 570 pt, less than the page with even the smallest watch needs,
-    /// so that one page keeps the plain layout, and has too little water left over for
-    /// the missing watch to show as a gap.
+    /// leaves an estimated 570 pt, which holds the smallest watch only where the headline
+    /// and the subhead each take one line, as they should in English. Where either takes
+    /// two, the page keeps the plain layout, with too little water left over for the
+    /// missing watch to show as a gap, so it cannot be held for every language.
     private enum TightPage: CaseIterable, CustomStringConvertible {
         /// Settings → Replay onboarding tour on a 5.4-inch phone (375 × 812): the sheet's
         /// toolbar puts the top of the page at about 121 pt, and it ends above the home
