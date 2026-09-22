@@ -184,6 +184,14 @@ enum PaywallCarousel {
     /// The chosen tank's check, as a fraction of the cell: about 32 pt on a phone.
     static let chosenBadgeFraction: CGFloat = 0.11
 
+    /// How far the check sits in from the tank's bottom and trailing edges, as a
+    /// fraction of the cell: far enough to put its centre on the centre of the
+    /// corner's curve, so the ring runs round it at the same distance all the way
+    /// round the corner - about 19 pt on a phone. It sat at the plaque's inset
+    /// first, where the corner curves in close enough that the ring's white line
+    /// ran into it.
+    static let chosenBadgeInsetFraction: CGFloat = cornerRadiusFraction - chosenBadgeFraction / 2
+
     /// How much the chosen creature lifts, on a spring, when it is picked. Small:
     /// it is the creature answering the tap, not a size the tank grows to.
     static let chosenLift: CGFloat = 1.06
@@ -808,7 +816,7 @@ struct PaywallCarouselCell: View {
         }
         .overlay(alignment: .bottomTrailing) {
             PaywallCarouselChosenBadge(size: side * PaywallCarousel.chosenBadgeFraction)
-                .padding(side * PaywallCarousel.plaqueInsetFraction)
+                .padding(side * PaywallCarousel.chosenBadgeInsetFraction)
                 .scaleEffect(isChosen ? 1 : 0.5)
                 .opacity(isChosen ? 1 : 0)
                 .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.6), value: isChosen)

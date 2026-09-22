@@ -458,6 +458,31 @@ struct PaywallCreatureCarouselTests {
         #expect(abs(waterAbove - waterBelow) < 0.001, "\(waterAbove) above, \(waterBelow) below")
     }
 
+    /// The check sits in the tank's bottom-trailing corner, whose curve is a large
+    /// share of the cell. At the plaque's inset the curve came close enough that the
+    /// ring's white line ran into the check.
+    @Test("the chosen tank's check sits concentric with its corner, with water between it and the ring")
+    func checkClearsTheRing() {
+        // An SE, a 6.3-inch phone and the 13-inch iPad, each at the scale it draws at.
+        let screens: [(height: CGFloat, scale: CGFloat)] = [(667, 2), (874, 3), (1376, 2)]
+        let minimumGap: CGFloat = 8
+        for (height, scale) in screens {
+            let side = PaywallCarouselGeometry.side(forScreenHeight: height, displayScale: scale)
+            let corner = side * PaywallCarousel.cornerRadiusFraction
+            let badgeRadius = side * PaywallCarousel.chosenBadgeFraction / 2
+            let inset = side * PaywallCarousel.chosenBadgeInsetFraction
+            // The accent stroke, and the white line of half its width inside it.
+            let ringWidth = max(PaywallCarousel.chosenRingMinimumWidth, side * PaywallCarousel.chosenRingFraction)
+            let ringDepth = ringWidth * 1.5
+
+            // Its centre is the centre of the corner's curve, so the gap to the ring
+            // is the same along both edges as round the corner.
+            #expect(abs(inset + badgeRadius - corner) < 0.000_1, "\(height) pt")
+            let gap = corner - badgeRadius - ringDepth
+            #expect(gap >= minimumGap, "\(height) pt: \(gap) pt between the check and the ring")
+        }
+    }
+
     @Test("the row is never drawn lower than its page lays it out")
     func liftNeverDrops() {
         let zero: CGFloat = 0
