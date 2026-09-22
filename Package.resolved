@@ -1,5 +1,5 @@
 {
-  "originHash" : "ca727e3c2ce832e7544950789704d22acc9516e685222747d4a24e3ab1f72825",
+  "originHash" : "955c519b19eca74bd0c0bcb7389cdf57069bdd1ef685ad730bcde27e9677b72a",
   "pins" : [
     {
       "identity" : "combine-schedulers",
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/PostHog/posthog-ios",
       "state" : {
-        "revision" : "2a40ee24aebdb4d77525c5f547b61692c8ef87a9",
-        "version" : "3.74.0"
+        "revision" : "2771b92c2e7b5471c196d24d5bc4997e26cafbcd",
+        "version" : "3.81.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/getsentry/sentry-cocoa",
       "state" : {
-        "revision" : "61e8cb02434b26fb34c58126d883e5663cfde238",
-        "version" : "9.28.0"
+        "revision" : "d9df1c4e8d8466c7f8b3c56150378927dadf1b8e",
+        "version" : "9.29.0"
       }
     },
     {
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/pointfreeco/swift-snapshot-testing",
       "state" : {
-        "revision" : "59a99c458de4d2dee580529b61b4f78dca7b7fa6",
-        "version" : "1.19.4"
+        "revision" : "28e5de025e3fd98991791bfbf83023ab3708da03",
+        "version" : "1.19.6"
       }
     },
     {
