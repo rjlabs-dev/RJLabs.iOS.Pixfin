@@ -17,45 +17,13 @@ import UIKit
 @Suite(.serialized, .snapshots(record: .missing))
 struct TankFeatureSnapshotTests {
 
-    /// Empty state — no tank yet. The CTA opens the new-tank flow. Simplest
-    /// surface to snapshot since there's no ScrollView and no @Shared
-    /// dependency for the layout.
-    @Test(arguments: SnapshotLanguage.allCases)
-    func snapshotEmptyState(language: SnapshotLanguage) {
-        for theme in language.themes {
-            for device in language.devices(for: theme) {
-                // reduceMotion: true freezes the CTA's attention pulse to a static
-                // rim so the baseline is deterministic (the repeatForever breath
-                // has no stable frame to capture offscreen).
-                // No corner pill: the Premium crown is retired with the hard
-                // paywall, which removed every paywall entry point inside the app.
-                let view = EmptyStateView(
-                    onCreateTapped: {},
-                    reduceMotion: true
-                )
-                    .frame(width: device.width)
-                    .background(.background)
-                    .snapshotLanguage(language)
-                    .preferredColorScheme(theme.colorScheme)
-                    .snapshotGlassDisabled()
-                    // The Still Water scene's ambient bubbles are a SpriteKit layer
-                    // that doesn't render offscreen — drop it so the gradient-only
-                    // backdrop captures deterministically.
-                    .snapshotTankParticlesDisabled()
-                    .environment(\.colorScheme, theme.colorScheme)
-
-                assertSnapshot(
-                    of: view,
-                    as: .image(
-                        layout: .fixed(width: device.width, height: 600),
-                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
-                    ),
-                    named: "empty-\(theme.label)-\(device.label)",
-                    language: language
-                )
-            }
-        }
-    }
+    // The empty state had a baseline here (`snapshotEmptyState`, named
+    // `empty-<theme>-<device>`). Both it and `EmptyStateView` are gone: the Home
+    // tab's navigation root is the new-tank flow's theme step whenever there is
+    // no tank, so what that surface looked like is now
+    // `ThemePickerFeatureSnapshotTests`' business. **Its 9 baseline PNGs are
+    // orphaned and want pruning by hand** - they are still on disk under
+    // `__Snapshots__/TankFeatureSnapshotTests/*/snapshotEmptyState-*.png`.
 
     /// Active state — a first tank in progress: the full-bleed scene with the
     /// floating quick-stat pills, the day-and-stage line and the glass steps

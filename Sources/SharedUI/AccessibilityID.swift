@@ -62,8 +62,19 @@ public enum AccessibilityID {
     /// Cell selectors are functions (the journey/species lists are catalog-driven, so
     /// they're keyed by the item's stable `.id`); the fixed themes map centrally here.
     public enum CreateTank {
-        /// The empty-state "Create your first tank" CTA on the Tank screen that opens the flow.
-        public static let entry = "create-tank.entry"
+        /// Root anchor for the theme step - assert visible to confirm the flow's
+        /// first screen is showing.
+        ///
+        /// It replaced `create-tank.entry`, the empty state's "Create your first
+        /// tank" CTA, when the Tank tab with no tank became the theme step
+        /// itself: there is no longer a button between the tab and the flow, so
+        /// "the app is reachable and there is no tank" is asserted by this
+        /// screen being up rather than by a CTA offering to open it.
+        ///
+        /// Anchored on the step's `ScrollView` per the codebase's root-anchor
+        /// rule - an identifier on a bare stack propagates down and overrides
+        /// every descendant's, which would rewrite the theme cells' own ids.
+        public static let themeRoot = "create-tank.theme.root"
 
         public static func theme(_ theme: SpeciesTheme) -> String {
             switch theme {
@@ -75,12 +86,19 @@ public enum AccessibilityID {
             }
         }
         public static let themeContinue = "create-tank.theme.continue"
+        /// The line shown when Continue is tapped with no theme chosen. Absent
+        /// until it is, so its presence *is* the assertion.
+        public static let themeValidation = "create-tank.theme.validation"
 
         public static func journey(_ id: String) -> String { "create-tank.journey.\(id)" }
         public static let journeyContinue = "create-tank.journey.continue"
+        /// The line shown when Continue is tapped with no scene chosen.
+        public static let journeyValidation = "create-tank.journey.validation"
 
         public static func species(_ id: String) -> String { "create-tank.species.\(id)" }
         public static let speciesContinue = "create-tank.species.continue"
+        /// The line shown when Continue is tapped with no creature chosen.
+        public static let speciesValidation = "create-tank.species.validation"
 
         public static let nameField = "create-tank.name.field"
         public static let nameConfirm = "create-tank.name.confirm"
@@ -185,7 +203,8 @@ public enum AccessibilityID {
     }
 
     /// `TankFeature` — the Home tab's active-tank layout (scene + bar + actions).
-    /// The empty-state CTA lives under `CreateTank.entry`; these cover the active tank.
+    /// With no tank the tab shows the new-tank flow's theme step instead, which
+    /// is `CreateTank.themeRoot`; these cover the tank itself.
     public enum Tank {
         /// Active-tank scroll container; assert visible to confirm a tank is shown.
         public static let root = "tank.active"

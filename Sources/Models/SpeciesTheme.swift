@@ -38,10 +38,13 @@ import Foundation
 public enum SpeciesTheme: String, Hashable, Codable, Sendable, CaseIterable {
 
     /// The free tier's whole roster, and the only theme that is not premium.
-    /// It leads because a free user must reach a startable tank in one tap;
-    /// `TankNavigationStackFeature` seeds the picker with
-    /// `allCases.first { !$0.isPremium }`, so leading also keeps that seed on
-    /// the card the user is looking at.
+    ///
+    /// It leads on merchandising grounds rather than on mechanical ones now.
+    /// `TankNavigationStackFeature` used to seed the picker with
+    /// `allCases.first { !$0.isPremium }`, which made leading also mean
+    /// "pre-picked" - the free biome chosen on the user's behalf, with its water
+    /// already painted behind the cards, on the screen selling four paid ones.
+    /// Nothing is preselected any more, so position is only position.
     case freshwater
 
     /// The flooded forest, the blackwater channel and the storm-fed main stem -

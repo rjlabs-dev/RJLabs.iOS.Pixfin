@@ -784,7 +784,7 @@ public struct OnboardingView: View {
     }
 }
 
-/// The five-page pager itself - extracted from ``OnboardingView`` so snapshot
+/// The four-page pager itself - extracted from ``OnboardingView`` so snapshot
 /// tests can render it with `reduceMotion: true` and still the water behind it
 /// (`accessibilityReduceMotion` is read-only, so the suite can't inject it
 /// through the environment). The
@@ -842,26 +842,48 @@ struct OnboardingScreenContent: View {
         BundledJourneyRepository().journey(id: id)
     }
 
-    /// The journey whose scene each onboarding page swims in.
+    /// The journey whose scene each onboarding page swims in - `nil` on the
+    /// first page, which draws **Still Water** instead.
     ///
-    /// **`flooded-forest` is the odd one here and it is worth knowing why.** It
-    /// is the only page that draws light rays (`.canopy`), and the background
-    /// suppresses the far-plane depth blob wherever there are rays — rays and
-    /// blobs both say "depth", so stacking them reads busy. So `showsDepthLayer`
-    /// below is opted into for all five pages but only lands on four.
+    /// **Page one has no journey on purpose.** It is the page that introduces
+    /// the creature, and the reader has picked no biome yet, so any journey it
+    /// drew would be showing a scene they have not chosen - the same reason the
+    /// theme step draws Still Water before a theme is picked. It used to draw
+    /// `freshwater-drift`, which additionally made the app's very first screen
+    /// the one biome the paid tier is measured against.
+    ///
+    /// **`flooded-forest` is the odd one among the rest and it is worth knowing
+    /// why.** It is the only page that draws light rays (`.canopy`), and the
+    /// background suppresses the far-plane depth blob wherever there are rays -
+    /// rays and blobs both say "depth", so stacking them reads busy. So
+    /// `showsDepthLayer` below is opted into for all four pages but only lands
+    /// on three.
     ///
     /// It replaced `river-storm`, which was odd for the opposite reason: a
     /// falling band pins both particle ramps to its own constant, so that page
     /// ignored the `progress: 0` below entirely and showed rain at full pace
     /// through the top third of the screen. Every page now renders the calm
     /// straight-rising field that `progress: 0` describes.
-    private func journeyID(for step: OnboardingFeature.Step) -> String {
+    private func journeyID(for step: OnboardingFeature.Step) -> String? {
         switch step {
-        case .concept:       BundledJourneyRepository.JourneyID.freshwaterDrift
+        case .concept:       nil
         case .surface:       BundledJourneyRepository.JourneyID.tropicalReefSwim
         case .depth:         BundledJourneyRepository.JourneyID.floodedForest
         case .healthKit:     BundledJourneyRepository.JourneyID.deepSeaDescent
         }
+    }
+
+    /// Whether a page's water is bright enough in Light mode to need dark
+    /// chrome over it.
+    ///
+    /// A journey page asks the shared rule by id; page one cannot, because it
+    /// has no id - Still Water states its own answer, which is **no**: it is
+    /// saturated in both appearances, so the chrome stays white throughout. That
+    /// is a live change from the `freshwater-drift` it replaced, which *is* on
+    /// the bright list, so page one's text flipped from dark to white with it.
+    private func backdropIsBrightInLight(for step: OnboardingFeature.Step) -> Bool {
+        guard let id = journeyID(for: step) else { return StillWaterScene.isBrightInLightMode }
+        return SceneOverlay.isBrightInLightMode(journeyID: id)
     }
 
     /// The full-screen water background for a page, at `progress: 0` — the
@@ -877,20 +899,27 @@ struct OnboardingScreenContent: View {
     /// reach the screen edges.
     @ViewBuilder
     private func pageBackground(for step: OnboardingFeature.Step) -> some View {
-        if let journey = sceneJourney(journeyID(for: step)) {
-            // `showsDepthLayer` draws the same large soft far-plane "bubble" the
-            // live tank renders behind its creature — the tank gets it from its
-            // creature scene, which onboarding doesn't mount, so we opt the
-            // reusable background into the depth layer here to match. It's opted
-            // in for every page, but the background suppresses it on the one
-            // page with light rays (depth), where the rays are the scene's
-            // signature and the blobs would just read busy.
+        // `showsDepthLayer` draws the same large soft far-plane "bubble" the
+        // live tank renders behind its creature - the tank gets it from its
+        // creature scene, which onboarding doesn't mount, so we opt the
+        // reusable background into the depth layer here to match. It's opted
+        // in for every page, but the background suppresses it on the one
+        // page with light rays (depth), where the rays are the scene's
+        // signature and the blobs would just read busy.
+        if let id = journeyID(for: step), let journey = sceneJourney(id) {
             TankBackgroundView(
                 journey: journey,
                 progress: 0,
                 reduceMotion: reduceMotion,
                 showsDepthLayer: true
             )
+        } else {
+            // Page one: the app's "nothing chosen yet" water, at the scene's own
+            // progress rather than this pager's 0 - Still Water is not a tank
+            // and tracks nothing, so it is composed at one density wherever it
+            // is painted. It keeps the depth layer its three siblings have; what
+            // changed is the water, not the page's treatment.
+            StillWaterBackground(reduceMotion: reduceMotion, showsDepthLayer: true)
         }
     }
 
@@ -959,11 +988,12 @@ struct OnboardingScreenContent: View {
                 .ignoresSafeArea()
         }
         // Declare the current page's scene so its over-water text adapts: dark
-        // in Light mode over the bright pages (concept → freshwater-drift,
-        // surface → tropical-reef-swim), white over the dark pages and in Dark
-        // mode. Keyed to `store.step` like the background, so it re-tints as the
-        // pager swaps scenes.
-        .sceneOverlayBackdrop(journeyID: journeyID(for: store.step))
+        // in Light mode over the bright pages (surface → tropical-reef-swim,
+        // depth → flooded-forest), white over the dark ones and in Dark mode.
+        // Keyed to `store.step` like the background, so it re-tints as the pager
+        // swaps scenes - and read through `backdropIsBrightInLight` rather than a
+        // journey id, because page one has no journey to ask about.
+        .sceneOverlayBackdrop(brightInLightMode: backdropIsBrightInLight(for: store.step))
         .accessibilityIdentifier(AccessibilityID.Onboarding.root)
         .onChange(of: store.step) { _, newStep in
             // Move VoiceOver focus to the newly shown screen's title on page change.

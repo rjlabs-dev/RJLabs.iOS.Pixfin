@@ -4,6 +4,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import Sharing
 import Testing
 
 @testable import ThemePicker
@@ -371,19 +372,86 @@ struct ThemePickerFeatureTests {
         ])
     }
 
-    @Test("continueTapped with no selection is a no-op; does not track")
-    func continueTappedWithoutSelectionIsNoop() async {
+    /// The step opens on no selection now, so this is the state every user
+    /// starts in rather than one only a cleared seed could reach. It raises the
+    /// validation line instead of advancing, and reports the refusal - the only
+    /// measurement of what dropping the preselection costs.
+    @Test(
+        "continueTapped with no selection raises the validation line and reports the refusal",
+        arguments: [false, true]
+    )
+    func continueTappedWithoutSelectionAsksForOne(isPremium: Bool) async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: ThemePickerFeature.State()) {
+        var initial = ThemePickerFeature.State()
+        // Value-backed rather than `$entitlement.withLock`, because this test is
+        // parameterized: every argument case of one `@Test(arguments:)` shares the
+        // Test.ID-scoped dependency cache, so the persisted `.iapEntitlements`
+        // slice would be ONE reference across both cases and the first to write it
+        // would decide the second.
+        initial.$entitlement = Shared(value: isPremium ? .lifetime : .notSubscribed)
+        let store = TestStore(initialState: initial) {
             ThemePickerFeature()
-        } withDependencies: {            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.continueTapped)
+        await store.send(.continueTapped) {
+            $0.selectionMissing = true
+        }
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [])
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerContinueBlocked,
+                properties: [.isPremium: .bool(isPremium)]
+            )),
+        ])
+    }
+
+    /// The message answers the thing it was raised about, so choosing clears it
+    /// - and nothing else does, including a refused tap on a locked theme.
+    @Test("choosing a theme clears the validation line")
+    func choosingAThemeClearsTheValidationLine() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = ThemePickerFeature.State()
+        initial.selectionMissing = true
+        let store = TestStore(initialState: initial) {
+            ThemePickerFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.themeTapped(.freshwater)) {
+            $0.selectedTheme = .freshwater
+            $0.selectionMissing = false
+        }
+
+        await store.finish()
+    }
+
+    /// A locked tap selects nothing, so it leaves the line standing: the user
+    /// still has not chosen anything Continue could act on, and taking the line
+    /// away would be answering a question they did not ask.
+    @Test("a refused tap on a locked theme leaves the validation line up")
+    func lockedTapLeavesTheValidationLineUp() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = ThemePickerFeature.State()
+        initial.selectionMissing = true
+        initial.$entitlement.withLock { $0 = .notSubscribed }
+        let store = TestStore(initialState: initial) {
+            ThemePickerFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.themeTapped(.deepSea))
+        await store.receive(\.delegate.subscribePromptTapped)
+
+        #expect(store.state.selectionMissing)
+        #expect(store.state.selectedTheme == nil)
+
+        await store.finish()
     }
 
     // MARK: - Bindings

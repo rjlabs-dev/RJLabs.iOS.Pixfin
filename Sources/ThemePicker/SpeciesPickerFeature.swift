@@ -38,8 +38,9 @@ public struct SpeciesPickerFeature {
         /// An out-of-theme species is dropped rather than trusted: this screen
         /// lists `species(in: theme)`, so keeping it would check a row that is
         /// not on screen and could hand the naming step a theme and a species
-        /// that do not belong together. Falling through to `nil` restores the
-        /// usual first-row default.
+        /// that do not belong together. Falling through to `nil` leaves the step
+        /// on no selection, which is where it opens for everybody who did not
+        /// arrive carrying a creature.
         public init(
             theme: SpeciesTheme,
             journey: Journey,
@@ -51,7 +52,10 @@ public struct SpeciesPickerFeature {
             self.selectedSpecies = preselectedSpecies.flatMap { $0.theme == theme ? $0 : nil }
         }
 
-        var canContinue: Bool { selectedSpecies != nil }
+        /// Set when Continue is tapped with no creature chosen, cleared by the
+        /// next choice. See `ThemePickerFeature.State.selectionMissing` for why
+        /// this is a message rather than a disabled button.
+        var selectionMissing: Bool = false
 
         // `@Shared` isn't `Hashable`, so the compiler can't synthesize `Hashable` through the
         // wrapper. Hash the wrapped entitlement value (what the synthesized `==` already
@@ -61,6 +65,7 @@ public struct SpeciesPickerFeature {
             hasher.combine(journey)
             hasher.combine(availableSpecies)
             hasher.combine(selectedSpecies)
+            hasher.combine(selectionMissing)
             hasher.combine(entitlement)
         }
     }
@@ -95,27 +100,36 @@ public struct SpeciesPickerFeature {
 
             case let .speciesLoaded(species):
                 state.availableSpecies = species
-                // Preselect so Continue is reachable in one tap: a species
-                // carried in from outside the flow if the catalog actually
-                // ships it, a tap that landed before the list resolved if there
-                // was one, and otherwise the first creature.
+                // **No fallback to the first row.** It used to end `?? species.first`
+                // so Continue was reachable in one tap, and that is the same trade
+                // the theme and scene steps made: an answer the app supplies on the
+                // user's behalf, checked and highlighted, indistinguishable at a
+                // glance from one they chose. It mattered most here - this is the
+                // step where the creature is picked, and the creature is the whole
+                // product. A tap through without reading adopted whichever animal
+                // happens to lead the roster.
                 //
-                // Re-resolving *through* the loaded list is what drops a
-                // preselection the catalog no longer contains - a stale id would
-                // otherwise stay selected with no row on screen to show it - and
-                // normalises the selection to the catalog's own instance rather
-                // than the caller's copy.
+                // What survives is the *re-resolution*, which is a different job:
+                // it drops a preselection the catalog no longer contains (a stale
+                // id would otherwise stay selected with no row on screen to show
+                // it), keeps a tap that landed before the list resolved, and
+                // normalises to the catalog's own instance rather than the
+                // caller's copy.
                 state.selectedSpecies = state.selectedSpecies
                     .flatMap { selected in species.first { $0.id == selected.id } }
-                    ?? species.first
                 return .none
 
             case let .speciesTapped(species):
                 state.selectedSpecies = species
+                state.selectionMissing = false
                 return .none
 
             case .continueTapped:
-                guard let species = state.selectedSpecies else { return .none }
+                guard let species = state.selectedSpecies else {
+                    state.selectionMissing = true
+                    return .none
+                }
+                state.selectionMissing = false
                 return .send(.delegate(.speciesSelected(
                     theme: state.theme,
                     journey: state.journey,
@@ -163,7 +177,20 @@ public struct SpeciesPickerFeature {
                 ))]
 
             case .continueTapped:
-                guard let species = state.selectedSpecies else { return [] }
+                guard let species = state.selectedSpecies else {
+                    // The price of dropping this step's fallback, counted - see the
+                    // theme step's own blocked event. It carries the journey like
+                    // every other step here, so a refusal is readable against the
+                    // scene the reader is looking at.
+                    return [.track(.init(
+                        id: .themePickerSpeciesContinueBlocked,
+                        properties: [
+                            .theme:     .string(state.theme.analyticsName),
+                            .journeyId: journeyID,
+                            .isPremium: isPremium,
+                        ]
+                    ))]
+                }
                 return [.track(.init(
                     id: .themePickerSpeciesContinued,
                     properties: [
@@ -261,39 +288,42 @@ struct SpeciesPickerScreenContent: View {
 }
 
 /// The step's primary action, pinned to the bottom safe area rather than sitting
-/// at the end of the scroll. `ThemePickerContinueBar` carries the reasoning -
-/// why pinned rather than a nav-bar item, why the scroll view ends here instead
-/// of running under it, why the pulse freezes while disabled, and why it is a
-/// view of its own rather than an inline closure.
+/// at the end of the scroll, with the step's validation line above it.
+/// `ThemePickerContinueBar` carries the reasoning - why pinned rather than a
+/// nav-bar item, why the scroll view ends here instead of running under it, why
+/// the message belongs in the bar, and why it is a view of its own rather than
+/// an inline closure.
 struct SpeciesPickerContinueBar: View {
 
     @Bindable var store: StoreOf<SpeciesPickerFeature>
 
-    /// Passed as a value rather than read from the environment:
-    /// `accessibilityReduceMotion` is read-only, so a snapshot suite cannot
-    /// override it, and the pulse has to be freezable for a deterministic
-    /// baseline. Same reason `EmptyStateView` threads it.
-
     var body: some View {
-        // Translucent clear-glass CTA over the water (the style owns the
-        // font / width / padding / white label).
-        Button {
-            store.send(.continueTapped)
-        } label: {
-            Text("ThemePicker.CTA.SpeciesContinue", bundle: .module)
+        VStack(spacing: 10) {
+            if store.selectionMissing {
+                NewTankFlowValidationLabel(
+                    key: "ThemePicker.Step.Species.Validation.NoSpecies",
+                    accessibilityID: AccessibilityID.CreateTank.speciesValidation
+                )
+            }
+            // Translucent clear-glass CTA over the water (the style owns the
+            // font / width / padding / white label).
+            Button {
+                store.send(.continueTapped)
+            } label: {
+                Text("ThemePicker.CTA.SpeciesContinue", bundle: .module)
+            }
+            // Accent-tinted, like every other CTA carrying the attention pulse. A clear
+            // capsule takes its colour from what is behind it, and behind this is the
+            // water - so the one control moving the screen forward ended up with no
+            // colour of its own. The two travel together now: if it pulses, it is tinted.
+            .glassButtonStyle(tint: .accentColor)
+            // Live rather than `.disabled`, for the reason the theme step's is. The
+            // comment here used to call this "the one step that arrives disabled",
+            // which was true for a frame and then not: the load ended
+            // `?? species.first`, so a creature checked itself the moment the roster
+            // resolved. Now nothing does, and the button says what it wants instead.
+            .accessibilityIdentifier(AccessibilityID.CreateTank.speciesContinue)
         }
-        // Accent-tinted, like every other CTA carrying the attention pulse. A clear
-        // capsule takes its colour from what is behind it, and behind this is the
-        // water - so the one control moving the screen forward ended up with no
-        // colour of its own. The two travel together now: if it pulses, it is tinted.
-        //
-        // The one step that arrives disabled - nothing is preselected, since picking
-        // a creature is the whole screen - so this is also the tint's faded state on
-        // arrival. A 40% blue capsule still reads as a button that is not ready yet,
-        // which is more than a 40% clear one managed.
-        .glassButtonStyle(tint: .accentColor)
-        .disabled(!store.canContinue)
-        .accessibilityIdentifier(AccessibilityID.CreateTank.speciesContinue)
         .padding(.horizontal, 20)
         // Asymmetric on purpose: above is the scroll view's clipped edge, which
         // wants only enough of a gap to read as a separation, while below is the

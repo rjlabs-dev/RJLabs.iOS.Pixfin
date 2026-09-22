@@ -34,7 +34,7 @@ import XCTest
 ///   05_Gallery   — the full 32-species roster grid + lifetime-stats header
 ///   06_Stats     - the weekly steps chart (depth, demoted from the lead)
 ///   07_WidgetAndWatch — guppy · Freshwater, on a home-screen widget above an Apple Watch, over
-///                  the empty tank's water (the "widget + watch, both free" wedge)
+///                  the Still Water scene (the "widget + watch, both free" wedge)
 ///
 /// Plus the **watch deck** - its own App Store screenshot slot at its own pixel size, so its one
 /// frame is cropped out of the phone capture rather than filed beside it:
@@ -74,7 +74,7 @@ import XCTest
 /// extension process, the watch a separate watchOS target with no XCUITest/snapshot capture path.
 /// The last two frames get around that by rendering the real views INSIDE the app:
 /// 07_WidgetAndWatch composites the real `TankWidgetView` and the real `TankGlancePage` over the
-/// empty tank's water, and the watch deck mounts the real watch page inside a real watch point
+/// Still Water scene, and the watch deck mounts the real watch page inside a real watch point
 /// canvas. That makes both ordinary members of this suite - captured on every device ×
 /// language pass, never re-added by hand.
 ///
@@ -155,14 +155,17 @@ final class ScreenshotUITests: PixfinUITestCase {
     /// and then prints its hardcoded `$0.99` - a US price sitting in the middle of the German,
     /// Japanese and Chinese frames. No price, and no async fetch racing `snapshot(_:)`.
     ///
-    /// `screenshotMeet` seeds the empty-tank baseline (so the create-tank entry is present to walk
-    /// from), names the creature "Ember" (app-side, DEBUG), AND suppresses the field auto-focus so
-    /// no keyboard crowds the frame. That is 03_Completed's betta's name on purpose - see the
-    /// continuity note on the suite above.
+    /// `screenshotMeet` seeds the no-tank baseline (so the Tank tab is rooted on the flow's theme
+    /// step, which is where the walk starts), names the creature "Ember" (app-side, DEBUG), AND
+    /// suppresses the field auto-focus so no keyboard crowds the frame. That is 03_Completed's
+    /// betta's name on purpose - see the continuity note on the suite above.
     func testScreenshot02Meet() {
         launchScreenshot(.screenshotMeet, .premiumEntitlement)
-        // Walk entry → theme (Freshwater) → journey (Quiet Pond) → species (betta) → name.
-        tapButton(AccessibilityID.CreateTank.entry)
+        // Walk theme (Freshwater) → journey (Quiet Pond) → species (betta) → name. There is no
+        // entry CTA to tap first: with no tank the theme step *is* the tab's root, so the wait
+        // below is what covers a cold launch before the first tap.
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 15),
+                      "theme step never appeared")
         tapButton(AccessibilityID.CreateTank.theme(.freshwater))
         tapButton(AccessibilityID.CreateTank.themeContinue)
         tapButton(AccessibilityID.CreateTank.journey("quiet-pond"))
@@ -274,8 +277,8 @@ final class ScreenshotUITests: PixfinUITestCase {
 
     /// 07_WidgetAndWatch - the two glance surfaces on one frame: a home-screen widget above an
     /// Apple Watch, both starring the same **guppy on Freshwater**, a sub-adult one walk from
-    /// maturing, over the empty tank's Still Water scene. The widget takes the family the capture
-    /// device actually offers - medium on the 6.9" phone, extra-large on the 13" iPad.
+    /// maturing, over the Still Water scene. The widget takes the family the capture device
+    /// actually offers - medium on the 6.9" phone, extra-large on the 13" iPad.
     ///
     /// This is the deck's answer to the benchmark rival's loudest user complaint — it paywalls the
     /// widget and the watch app, which Pixfin ships free — so the frame's whole job is to put both

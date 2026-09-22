@@ -56,6 +56,11 @@ public struct JourneyPickerFeature {
             PremiumGate.unlocksPremium(entitlement: entitlement, graceGranted: premiumGrace)
         }
 
+        /// Set when Continue is tapped with no scene chosen, cleared by the next
+        /// choice. See `ThemePickerFeature.State.selectionMissing` for why this
+        /// is a message rather than a disabled button.
+        var selectionMissing: Bool = false
+
         public init(
             theme: SpeciesTheme,
             selectedJourney: Journey? = nil
@@ -65,8 +70,6 @@ public struct JourneyPickerFeature {
             self.selectedJourney = selectedJourney
         }
 
-        var canContinue: Bool { selectedJourney != nil }
-
         // `@Shared` isn't `Hashable`, so the compiler can't synthesize
         // `Hashable` through the wrapper. Hash the wrapped entitlement value
         // (what the synthesized `==` already compares) with the rest.
@@ -74,6 +77,7 @@ public struct JourneyPickerFeature {
             hasher.combine(theme)
             hasher.combine(availableJourneys)
             hasher.combine(selectedJourney)
+            hasher.combine(selectionMissing)
             hasher.combine(entitlement)
             hasher.combine(premiumGrace)
         }
@@ -115,10 +119,17 @@ public struct JourneyPickerFeature {
                     return .send(.delegate(.subscribePromptTapped(journey: journey)))
                 }
                 state.selectedJourney = journey
+                // A refused tap leaves it standing, for the reason the theme
+                // step's does: nothing Continue could act on has been chosen.
+                state.selectionMissing = false
                 return .none
 
             case .continueTapped:
-                guard let journey = state.selectedJourney else { return .none }
+                guard let journey = state.selectedJourney else {
+                    state.selectionMissing = true
+                    return .none
+                }
+                state.selectionMissing = false
                 return .send(.delegate(.journeySelected(
                     theme: state.theme,
                     journey: journey
@@ -165,7 +176,20 @@ public struct JourneyPickerFeature {
                 ))]
 
             case .continueTapped:
-                guard let journey = state.selectedJourney else { return [] }
+                guard let journey = state.selectedJourney else {
+                    // The price of dropping this step's seed, counted - see the
+                    // theme step's own blocked event. It carries `theme` because
+                    // that is the one thing already decided when it fires, and
+                    // scene rosters differ in size: three journeys to choose from
+                    // is a different ask from eight.
+                    return [.track(.init(
+                        id: .themePickerJourneyContinueBlocked,
+                        properties: [
+                            .theme:     .string(state.theme.analyticsName),
+                            .isPremium: .bool(state.entitlement.isPremium),
+                        ]
+                    ))]
+                }
                 // The tier on the step's exit as well as its entry, so the step's own
                 // drop-off splits by tier (see `ThemePickerFeature`'s continue).
                 return [.track(.init(
@@ -202,8 +226,16 @@ public struct JourneyPickerView: View {
     public var body: some View {
         // The *selected* scene, resolved once for both the backdrop and the
         // text-color decision — tapping a scene swaps the water AND re-tints the
-        // chrome live. Falls back to the theme's default before a selection
-        // resolves (the parent seeds it, so this is defensive).
+        // chrome live.
+        //
+        // **Before a scene is chosen it shows the chosen theme's default water,
+        // deliberately - not the Still Water the theme step falls back to.** The
+        // two steps differ in what the user has actually decided: on the theme
+        // step nothing is settled, so neutral water is the only honest backdrop,
+        // while here a biome *is* settled, so its water is both honest and what
+        // keeps the flow reading as one continuous journey. The rows still
+        // preview each scene individually; the backdrop says which biome you are
+        // in, and the rows say which part of it.
         let journey = store.selectedJourney ?? NewTankFlowScene.journey(forTheme: store.theme)
         return VStack(spacing: 0) {
             ScrollView {
@@ -269,34 +301,38 @@ struct JourneyPickerScreenContent: View {
 }
 
 /// The step's primary action, pinned to the bottom safe area rather than sitting
-/// at the end of the scroll. `ThemePickerContinueBar` carries the reasoning -
-/// why pinned rather than a nav-bar item, why the scroll view ends here instead
-/// of running under it, why the pulse freezes while disabled, and why it is a
-/// view of its own rather than an inline closure.
+/// at the end of the scroll, with the step's validation line above it.
+/// `ThemePickerContinueBar` carries the reasoning - why pinned rather than a
+/// nav-bar item, why the scroll view ends here instead of running under it, why
+/// the message belongs in the bar, and why it is a view of its own rather than
+/// an inline closure.
 struct JourneyPickerContinueBar: View {
 
     @Bindable var store: StoreOf<JourneyPickerFeature>
 
-    /// Passed as a value rather than read from the environment:
-    /// `accessibilityReduceMotion` is read-only, so a snapshot suite cannot
-    /// override it, and the pulse has to be freezable for a deterministic
-    /// baseline. Same reason `EmptyStateView` threads it.
-
     var body: some View {
-        // Translucent clear-glass CTA over the water (the style owns the
-        // font / width / padding / white label).
-        Button {
-            store.send(.continueTapped)
-        } label: {
-            Text("JourneyPicker.CTA.Continue", bundle: .module)
+        VStack(spacing: 10) {
+            if store.selectionMissing {
+                NewTankFlowValidationLabel(
+                    key: "JourneyPicker.Validation.NoScene",
+                    accessibilityID: AccessibilityID.CreateTank.journeyValidation
+                )
+            }
+            // Translucent clear-glass CTA over the water (the style owns the
+            // font / width / padding / white label).
+            Button {
+                store.send(.continueTapped)
+            } label: {
+                Text("JourneyPicker.CTA.Continue", bundle: .module)
+            }
+            // Accent-tinted, like every other CTA carrying the attention pulse. A clear
+            // capsule takes its colour from what is behind it, and behind this is the
+            // water - so the one control moving the screen forward ended up with no
+            // colour of its own. The two travel together now: if it pulses, it is tinted.
+            .glassButtonStyle(tint: .accentColor)
+            // Live rather than `.disabled`, for the reason the theme step's is.
+            .accessibilityIdentifier(AccessibilityID.CreateTank.journeyContinue)
         }
-        // Accent-tinted, like every other CTA carrying the attention pulse. A clear
-        // capsule takes its colour from what is behind it, and behind this is the
-        // water - so the one control moving the screen forward ended up with no
-        // colour of its own. The two travel together now: if it pulses, it is tinted.
-        .glassButtonStyle(tint: .accentColor)
-        .disabled(!store.canContinue)
-        .accessibilityIdentifier(AccessibilityID.CreateTank.journeyContinue)
         .padding(.horizontal, 20)
         // Asymmetric on purpose: above is the scroll view's clipped edge, which
         // wants only enough of a gap to read as a separation, while below is the

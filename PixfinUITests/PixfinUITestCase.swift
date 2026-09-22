@@ -18,7 +18,8 @@ class PixfinUITestCase: XCTestCase {
 
     /// Launches with deterministic state. EVERY launch first wipes all persisted `@Shared` slices
     /// to their defaults (app-side, via the always-on `uiTestRun` flag) so nothing leaks between
-    /// runs — create-tank therefore always starts from the empty Tank without an explicit reset.
+    /// runs - create-tank therefore always starts with no tank, which roots the Tank tab on the
+    /// new-tank flow's theme step, without an explicit reset.
     /// The same flag also swaps the real StoreKit service for a mock on every launch, so the
     /// simulator's persistent transaction store (which no app-side reset can reach) can't decide a
     /// test's entitlement: omit every subscription flag below and the run is free tier, always.

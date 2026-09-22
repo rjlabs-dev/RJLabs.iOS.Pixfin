@@ -65,12 +65,11 @@ public struct GlanceShowcaseView: View {
             let watchTop = size.height - size.height * Layout.bottomInsetFraction - watch.height
 
             ZStack {
-                // The empty tank's own scene, at the same fixed progress and the
-                // same trimmed speed: this frame is not a tank either, and a full
-                // tank's pace behind static content reads as restless.
-                TankBackgroundView(
-                    palette: SceneGradients.stillWater,
-                    particle: ParticleConfig(kind: .driftingCreatures, speed: 0.2),
+                // The Still Water scene, at this frame's own progress: it is not
+                // a tank either, and a full tank's pace behind static content
+                // reads as restless. Composed rather than hand-assembled so it
+                // cannot drift from the other surfaces painting the same water.
+                StillWaterBackground(
                     progress: Layout.sceneProgress,
                     reduceMotion: reduceMotion
                 )

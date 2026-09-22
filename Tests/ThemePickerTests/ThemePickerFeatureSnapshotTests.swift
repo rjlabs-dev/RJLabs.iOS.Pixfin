@@ -61,6 +61,11 @@ struct ThemePickerFeatureSnapshotTests {
         case freeWithFreshwaterSelected
         case premiumNoSelection
         case premiumWithDeepSeaSelected
+        /// Continue tapped with nothing chosen. The state every user now starts
+        /// in - the step stopped preselecting a theme - so the line it raises is
+        /// worth a baseline of its own: it lives in the pinned bar, which is the
+        /// half of this screen these suites compose back in by hand.
+        case premiumSelectionMissing
 
         var state: ThemePickerFeature.State {
             var state = ThemePickerFeature.State()
@@ -75,6 +80,9 @@ struct ThemePickerFeatureSnapshotTests {
             case .premiumWithDeepSeaSelected:
                 state.$entitlement.withLock { $0 = .lifetime }
                 state.selectedTheme = .deepSea
+            case .premiumSelectionMissing:
+                state.$entitlement.withLock { $0 = .lifetime }
+                state.selectionMissing = true
             }
             return state
         }

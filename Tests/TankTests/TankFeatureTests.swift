@@ -23,34 +23,11 @@ struct TankFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
 
-    // MARK: - Empty state
-
-    @Test(
-        "createFirstTankTapped emits .delegate(.openNewTankFlow) for the parent NavigationStack to push; tracks the tap with the tier",
-        arguments: [false, true]
-    )
-    func createFirstTankRequestsPush(isPremium: Bool) async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: nil,
-            lifetimeTanksStarted: 0,
-            // A subscriber meets the empty state too - a lifetime owner on a new device, before
-            // anything is restored - so the tier genuinely varies here.
-            entitlement: isPremium ? .lifetime : .notSubscribed,
-            recorder: recorder
-        )
-
-        await store.send(.createFirstTankTapped)
-        await store.receive(\.delegate.openNewTankFlow)
-
-        await store.finish()
-        // The first step of a funnel read per tier: the empty state's `tank_viewed` splits by
-        // it, and the flow's own first event cannot stand in, since the completed tank's
-        // button leads there as well.
-        #expect(await recorder.commands == [
-            .track(.init(id: .tankCreateFirstTapped, properties: [.isPremium: .bool(isPremium)])),
-        ])
-    }
+    // The empty state's "Create your first tank" was covered here. It and its
+    // event (`tank_create_first_tapped`) are both retired: with no tank the tab
+    // opens on the theme step itself, so there is no tap between the tab and the
+    // flow. The one remaining door into it, the completed tank's "Start a new
+    // tank", is covered by `startNewTankEmitsDelegate` further down.
 
     // MARK: - New-tank confirm
 

@@ -275,13 +275,30 @@ public enum AnalyticsEventId: String, Sendable {
     case themePickerSelected               = "theme_picker_selected"
     case themePickerLocked                 = "theme_picker_locked"
     case themePickerContinued              = "theme_picker_continued"
+    /// Continue tapped on the theme step with nothing chosen.
+    ///
+    /// The price of dropping the preselection, made countable. The step used to open on
+    /// the first non-premium theme so Continue was reachable in one tap; it now demands a
+    /// choice, and this is the only thing that says what that costs. Read it against
+    /// `theme_picker_viewed`, per tier - a free user meeting four locked biomes is the one
+    /// most likely to tap Continue hoping it means "the free one".
+    case themePickerContinueBlocked        = "theme_picker_continue_blocked"
     case themePickerJourneyViewed          = "theme_picker_journey_viewed"
     case themePickerJourneySelected        = "theme_picker_journey_selected"
     case themePickerJourneyLocked          = "theme_picker_journey_locked"
     case themePickerJourneyContinued       = "theme_picker_journey_continued"
+    /// Continue tapped on the scene step with nothing chosen. The theme step's own blocked
+    /// event has the reasoning; this one also carries `theme`, because that is the one thing
+    /// already decided when it fires and scene rosters differ in size - three journeys to
+    /// choose from is a different ask from eight.
+    case themePickerJourneyContinueBlocked = "theme_picker_journey_continue_blocked"
     case themePickerSpeciesViewed          = "theme_picker_species_viewed"
     case themePickerSpeciesSelected        = "theme_picker_species_selected"
     case themePickerSpeciesContinued       = "theme_picker_species_continued"
+    /// Continue tapped on the creature step with nothing chosen. The theme step's own blocked
+    /// event has the reasoning; this one carries `journey` like every other event on that step,
+    /// since the scene is what the reader is looking at while they choose.
+    case themePickerSpeciesContinueBlocked = "theme_picker_species_continue_blocked"
     case themePickerNamingViewed           = "theme_picker_naming_viewed"
     case themePickerConfirmed              = "theme_picker_confirmed"
 
@@ -382,14 +399,16 @@ public enum AnalyticsEventId: String, Sendable {
 
     // MARK: Tank
     case tankViewed                        = "tank_viewed"
-    /// The empty tank's "Create your first tank". With `tank_start_new_tapped`, one of the
-    /// two doors into the new-tank flow, and like every step of that flow it carries
-    /// `is_premium`: its denominator is `tank_viewed`, which splits by tier, and the flow's
-    /// own first event cannot stand in for it, since both doors lead there.
-    case tankCreateFirstTapped             = "tank_create_first_tapped"
-    /// The completed tank's "Start a new tank" - the other door into the new-tank flow,
-    /// carrying `is_premium` for the same reason. The one where a bare count merged the most:
-    /// both tiers finish tanks and come through it.
+    /// The completed tank's "Start a new tank" - the one remaining door into the new-tank
+    /// flow, carrying `is_premium` like every step of the flow behind it: its denominator is
+    /// `tank_viewed`, which splits by tier, and the flow's own first event cannot stand in,
+    /// since the tab's root mount leads there too. The one where a bare count merged the
+    /// most: both tiers finish tanks and come through it.
+    ///
+    /// **`tank_create_first_tapped` was the other and is retired**, with the empty state
+    /// that fired it - a user with no tank now opens straight onto the theme step, so there
+    /// is no tap between the tab and the flow to count. Never reuse the id; rows recorded
+    /// before the retirement keep meaning what they meant.
     case tankStartNewTapped                = "tank_start_new_tapped"
     case tankCreatureTapped                = "tank_creature_tapped"
     case tankCreatureDoubleTapped          = "tank_creature_double_tapped"

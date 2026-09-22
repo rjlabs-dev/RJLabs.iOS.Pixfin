@@ -2,11 +2,12 @@ import Models
 import SharedUI
 import XCTest
 
-/// End-to-end create-tank flows (XCUITest): each starts from the empty Tank (every UI-test launch
-/// resets to a clean slate) and walks theme → journey → species → naming, asserting the tank is
-/// created. Premium
+/// End-to-end create-tank flows (XCUITest): each starts on the flow's theme step - with no tank,
+/// that step *is* the Tank tab's root, and every UI-test launch resets to a clean slate - then
+/// walks theme → journey → species → naming, asserting the tank is created. Premium
 /// themes (Tropical Reef, Deep Sea) require a seeded entitlement; on the free tier they open
-/// the paywall instead of advancing. Each picker step selects a non-default option.
+/// the paywall instead of advancing. Each picker step selects a non-default option: no step
+/// preselects anything any more, so every one of them has to be chosen before Continue advances.
 final class CreateTankUITests: PixfinUITestCase {
 
     /// Freshwater is the free tier - but starting a tank is a premium act under
@@ -25,6 +26,35 @@ final class CreateTankUITests: PixfinUITestCase {
     func testCreateDeepSeaTank() {
         launch(onboardingSeen: true)
         createTank(theme: .deepSea, journeyID: "bioluminescent-drift", speciesID: "giant-squid")
+    }
+
+    /// **Continue with nothing chosen asks for a choice rather than doing nothing.** None of
+    /// the three picker steps preselects any more, so this is the state every user starts in
+    /// - and since the Continue buttons stopped being `.disabled`, the line is the only thing
+    /// standing between the user and a control that appears not to work.
+    ///
+    /// The theme step, because it is the tab's root with no tank, so this costs no navigation
+    /// at all. Its two siblings raise the same shared label from the same flag; a species-step
+    /// version would need the full walk to reach the same assertion.
+    func testContinueWithNoThemeChosenAsksForOne() {
+        launch(onboardingSeen: true)
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
+                      "Theme step not showing")
+        XCTAssertFalse(element(AccessibilityID.CreateTank.themeValidation).exists,
+                       "The line must not be up before Continue has refused anything")
+
+        tapButton(AccessibilityID.CreateTank.themeContinue)
+
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeValidation).waitForExistence(timeout: 5),
+                      "Continue with no theme chosen should say what it is waiting for")
+        // And it did not advance: the scene step's Continue would be here if it had.
+        XCTAssertFalse(app.buttons[AccessibilityID.CreateTank.journeyContinue].exists,
+                       "A refused Continue must not push the next step")
+
+        // Choosing answers it.
+        tapButton(AccessibilityID.CreateTank.theme(.freshwater))
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeValidation).waitForNonExistence(timeout: 5),
+                      "Choosing a theme should clear the line")
     }
 
     /// Naming step auto-focuses the field, so the keyboard is up on open with no tap; clear the
@@ -77,23 +107,31 @@ final class CreateTankUITests: PixfinUITestCase {
 
 
     /// The flow is premium-only now, and this is where the hard paywall says so:
-    /// "Create your first tank" from a free user opens the gate instead of the
-    /// theme step. Requirement 1.2 is the same tap on a finished tank.
+    /// a free user with no tank gets the gate rather than the theme step the tab
+    /// would otherwise be rooted on. Requirement 1.2 is the same for a free user
+    /// who taps "Start a new tank" on a finished one.
     ///
     /// The two cases this replaces were a locked *theme* opening the paywall and
     /// buying from it. Neither is reachable: a free user never sees the theme
     /// step, and a subscriber has every biome.
     func testStartingATankOnTheFreeTierOpensTheGate() {
         launch(onboardingSeen: true, premium: false)
-        // The gate is already up at launch - a free user with no tank never sees
-        // the empty state for long - so this waits on the paywall rather than
-        // tapping the CTA behind it.
+        // The gate is already up at launch - the tab's theme step is behind the
+        // cover rather than in front of it - so this waits on the paywall
+        // rather than walking anything.
         // `Paywall.guided`, not `.root`: the gate seats the guided pager, and
         // `.root` is the standard sheet's scroll view, which no entry point
         // constructs any more.
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
                       "A free user with no tank should be behind the hard paywall")
-        XCTAssertFalse(app.buttons[AccessibilityID.CreateTank.themeContinue].exists,
+        // `isHittable`, not `exists` - the same predicate the other two gate assertions use
+        // (`OnboardingUITests`, `PaywallUITests`). It used to be safe to ask whether the flow's
+        // Continue button existed at all, because a free user with no tank got the empty state
+        // and the theme step was never built. That step is the tab's root now, and while it
+        // happens to be withheld from the hierarchy under the cover as well, "unreachable" is
+        // the thing this test actually means - and the one that stays true if the mount rule
+        // ever changes.
+        XCTAssertFalse(app.buttons[AccessibilityID.CreateTank.themeContinue].isHittable,
                        "The new-tank flow must not be reachable past the gate")
     }
 
@@ -111,11 +149,15 @@ final class CreateTankUITests: PixfinUITestCase {
 
     // MARK: - Helpers
 
-    /// Walks entry → theme → journey → species (selecting `journeyID` + `speciesID`), leaving the
+    /// Walks theme → journey → species (selecting `journeyID` + `speciesID`), leaving the
     /// naming step showing.
+    ///
+    /// It opens *on* the theme step rather than tapping into it: with no tank, that step is the
+    /// Tank tab's root, so waiting for its anchor is what the entry CTA's tap used to do here.
     private func walkToNaming(theme: SpeciesTheme, journeyID: String, speciesID: String,
                               file: StaticString = #filePath, line: UInt = #line) {
-        tapButton(AccessibilityID.CreateTank.entry)
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
+                      "Theme step not showing", file: file, line: line)
         tapButton(AccessibilityID.CreateTank.theme(theme))
         tapButton(AccessibilityID.CreateTank.themeContinue)
         tapButton(AccessibilityID.CreateTank.journey(journeyID))
@@ -134,11 +176,13 @@ final class CreateTankUITests: PixfinUITestCase {
         assertTankCreated(file: file, line: line)
     }
 
-    /// The empty-state entry CTA disappears once a tank exists.
+    /// The tank is up once the flow confirms: the tab's root switches from the theme step to the
+    /// tank itself, so the tank's own anchor is the positive assertion. (It used to be the entry
+    /// CTA's disappearance, which is no longer a thing that can happen.)
     private func assertTankCreated(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(
-            app.buttons[AccessibilityID.CreateTank.entry].waitForNonExistence(timeout: 5),
-            "Tank was not created — entry CTA still present", file: file, line: line
+            element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
+            "Tank was not created - the active tank never appeared", file: file, line: line
         )
     }
 }

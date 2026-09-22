@@ -12,15 +12,16 @@ import XCTest
 /// and a step delivery that moves them is driven end to end in `TankCompletionUITests`.
 final class TankUITests: PixfinUITestCase {
 
-    /// The seeded active tank shows its scene and its steps bar - and not the empty-state CTA.
+    /// The seeded active tank shows its scene and its steps bar - and not the new-tank flow,
+    /// which is what the tab is rooted on while no tank exists.
     func testActiveTankShowsSceneAndStepsBar() {
         launchActiveTank()
         XCTAssertTrue(element(AccessibilityID.Tank.creatureScene).waitForExistence(timeout: 5),
                       "Creature scene missing on the active tank")
         XCTAssertTrue(element(AccessibilityID.Tank.stepsBar).waitForExistence(timeout: 5),
                       "Steps bar missing on the active tank")
-        XCTAssertFalse(app.buttons[AccessibilityID.CreateTank.entry].exists,
-                       "Empty-state entry CTA should be gone once a tank exists")
+        XCTAssertFalse(element(AccessibilityID.CreateTank.themeRoot).exists,
+                       "The new-tank flow's theme step should be gone once a tank exists")
     }
 
     /// The active tank carries its own Share pill (the day-N progress card), distinct from the

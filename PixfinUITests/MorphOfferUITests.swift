@@ -191,14 +191,20 @@ final class MorphOfferUITests: PixfinUITestCase {
 
     // MARK: - Helpers
 
-    /// Freshwater, default journey, named species, stopping at the naming step.
+    /// Freshwater, its canonical drift scene, named species, stopping at the naming step.
     /// A local copy rather than a shared one: `CreateTankUITests` keeps its
     /// equivalent private, and this suite only ever needs the free theme.
+    ///
+    /// It opens *on* the theme step - with no tank that step is the Tank tab's root - and it
+    /// taps a scene cell rather than letting Continue carry a seeded one: no step preselects
+    /// any more, so Continue on an untouched scene step only surfaces its validation line.
     private func walkToNaming(speciesID: String,
                               file: StaticString = #filePath, line: UInt = #line) {
-        tapButton(AccessibilityID.CreateTank.entry)
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
+                      "Theme step not showing", file: file, line: line)
         tapButton(AccessibilityID.CreateTank.theme(.freshwater))
         tapButton(AccessibilityID.CreateTank.themeContinue)
+        tapButton(AccessibilityID.CreateTank.journey("freshwater-drift"))
         tapButton(AccessibilityID.CreateTank.journeyContinue)
         tapButton(AccessibilityID.CreateTank.species(speciesID))
         tapButton(AccessibilityID.CreateTank.speciesContinue)
@@ -206,11 +212,12 @@ final class MorphOfferUITests: PixfinUITestCase {
                       "Name field not shown", file: file, line: line)
     }
 
-    /// The empty-state entry CTA disappears once a tank exists.
+    /// The tank is up once the flow confirms: the tab's root switches from the theme step to
+    /// the tank itself, so the tank's own anchor is the positive assertion.
     private func assertTankCreated(file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(
-            app.buttons[AccessibilityID.CreateTank.entry].waitForNonExistence(timeout: 5),
-            "Tank was not created - entry CTA still present", file: file, line: line
+            element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
+            "Tank was not created - the active tank never appeared", file: file, line: line
         )
     }
 }

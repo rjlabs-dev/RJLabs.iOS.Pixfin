@@ -134,6 +134,27 @@ public struct TankFeature {
         /// a covered load reporting.
         var launchReportOwed: Bool
 
+        /// A tank has just been seated, and the report for it is already made -
+        /// so the load that follows owes nothing.
+        ///
+        /// **This exists because `TankView` is no longer mounted when there is
+        /// no tank.** The Home tab's root is the new-tank flow's theme step in
+        /// that state, so the moment a tank appears SwiftUI builds this view
+        /// *fresh* - and `.onLoad` is `@State`-backed per view identity, so it
+        /// fires again mid-session where it used to fire once at launch. Two
+        /// things already report that exact moment: `newTankConfirmed`, through
+        /// the `tankStarted` delegate beside `tank_created`, and a CloudKit
+        /// restore, through `cloudRestoreCompleted`. Without this the first tank
+        /// of every install recorded `$screen: tank` and `tank_viewed` twice -
+        /// and `tank_viewed` is the denominator every other tank-tab number is
+        /// divided by.
+        ///
+        /// Set by whichever of those two seated the tank, consumed by the next
+        /// `.onLoad`. It is deliberately *not* `launchReportOwed` inverted:
+        /// that one defers a report nobody has made yet, while this one cancels
+        /// one already made.
+        var tankReportAlreadyMade: Bool = false
+
         /// Whether the tank scene is actually on screen and drawing. Both halves
         /// are needed and neither implies the other: backgrounding the app does
         /// not fire the view's `onDisappear`, so `isSceneVisible` stays true with
@@ -229,6 +250,12 @@ public struct TankFeature {
         ///
         /// Seated only by `TankNavigationStackFeature.State.evaluateHardGate`,
         /// which is the single place the gate's policy lives.
+        ///
+        /// **The slot is here; the cover is not.** `TankNavigationStack`
+        /// presents it, because this view is not mounted at all when there is no
+        /// tank - and a fresh install straight out of onboarding has none, which
+        /// is the gate's single most important moment. The state stays here for
+        /// the reason above: the guards that read it are Tank's.
         @Presents public var paywall: PaywallFeature.State?
 
         /// The colour-morph sheet, opened from the new-tank flow's naming step.
@@ -474,7 +501,6 @@ public struct TankFeature {
         case completedSceneAppeared
 
         // User-initiated
-        case createFirstTankTapped
         case startNewTankTapped
         /// The screen behind a sheet is showing again, so it announces itself.
         ///
@@ -594,9 +620,9 @@ public struct TankFeature {
         case tankCompleted(Tank)
         /// Parent (TankNavigationStack) should push the new-tank flow
         /// (`ThemePickerFeature` → `SpeciesPickerFeature` → `CreatureNamingFeature`)
-        /// onto its path, starting with the theme step. Emitted by both the
-        /// empty-state "create first tank" CTA and the completed-scene
-        /// "Start a new tank" CTA.
+        /// onto its path, starting with the theme step. Emitted by the
+        /// completed-scene "Start a new tank" CTA - the only one left, since a
+        /// user with no tank is already looking at the theme step.
         case openNewTankFlow
         /// A fresh tank was just created (`newTankConfirmed`). AppRoot forwards
         /// this to HealthSync's `.reanchor` so the step observer re-anchors at
@@ -764,6 +790,10 @@ extension TankFeature {
             // The analytics map reports a load only while the app is in the foreground; one
             // out of sight leaves the report to the first activation, which this records.
             state.launchReportOwed = !state.isForeground
+            // Consumed here, read pre-base by the analytics map: a load that
+            // follows a tank being seated is this view remounting, not a new
+            // open, and the thing that seated the tank reported it already.
+            state.tankReportAlreadyMade = false
             state.resolveMorphOffers(using: variantRepository)
             if state.currentTank != nil {
                 return .send(.progression(.start))
@@ -815,11 +845,13 @@ extension TankFeature {
 
         // MARK: New-tank flow entry points
 
-        case .createFirstTankTapped, .startNewTankTapped:
-            // Parent (TankNavigationStack) intercepts this delegate and
-            // pushes the ThemePicker (newTank mode) onto its stack path.
-            // Both the empty-state CTA and the completed-scene "Start a new
-            // tank" CTA funnel through the same new-tank flow.
+        case .startNewTankTapped:
+            // Parent (TankNavigationStack) intercepts this delegate and pushes
+            // the theme step onto its stack path, over the completed tank so
+            // back returns to the creature just finished. The empty state's
+            // "Create your first tank" used to funnel through here too; with no
+            // tank the tab now opens on the theme step itself, so there is no
+            // CTA left to ask for the flow.
             return .send(.delegate(.openNewTankFlow))
 
         case let .newTankConfirmed(_, journey, species, name, variantID):
@@ -857,6 +889,11 @@ extension TankFeature {
             // re-derived before the tank screen draws one for the wrong fish.
             state.resolveMorphOffers(using: variantRepository)
             if let newTank = state.currentTank {
+                // The tab's root switches from the flow's theme step to this
+                // tank the instant the slice is written, so `TankView` mounts
+                // fresh and its `.onLoad` fires. `tankStarted` below reports
+                // this moment already; the load must not report it again.
+                state.tankReportAlreadyMade = true
                 var effects: [Effect<Action>] = [
                     .send(.progression(.tankStarted(newTank))),
                     // Re-anchor HealthSync's step observer at this tank's
@@ -889,7 +926,15 @@ extension TankFeature {
         case .waterReminders(.dismiss), .stats(.dismiss):
             return .send(.screenReappeared)
 
-        case .screenReappeared, .cloudRestoreCompleted, .tabReappeared:
+        case .cloudRestoreCompleted:
+            // A restore seats a tank the tab did not have, so the root switches
+            // from the flow's theme step to this view and `.onLoad` fires again.
+            // The analytics map reports the restored creature from this action;
+            // the remount must not report it a second time.
+            state.tankReportAlreadyMade = true
+            return .none
+
+        case .screenReappeared, .tabReappeared:
             return .none
 
         // MARK: WaterReminders sheet
@@ -1694,6 +1739,15 @@ extension TankFeature {
             // by the activation, so the reveal carries the report instead.
             guard state.isForeground else { return [] }
 
+            // And nothing when this load is the view remounting around a tank
+            // that was just seated. `TankView` is not built while the tab is
+            // rooted on the flow's theme step, so the first tank of an install
+            // makes SwiftUI build it fresh - and whichever action seated that
+            // tank (`newTankConfirmed`, or a CloudKit restore) has already
+            // reported the moment. Read pre-base and cleared by this action's
+            // own reducer branch, so it suppresses exactly one load.
+            guard !state.tankReportAlreadyMade else { return [] }
+
             // This is the denominator every other tank-tab number is divided
             // by, so it carries the full creature context: without it "opens
             // per day" cannot be split by creature, by how grown that creature
@@ -1818,17 +1872,17 @@ extension TankFeature {
             guard state.paywall == nil, !state.launchReportOwed else { return [] }
             return Self.tankViewedCommands(state: state)
 
-        // The two doors into the new-tank flow, carrying the tier like every step of the flow
-        // behind them. Their denominator is `tank_viewed`, which splits by it, so a bare tap
-        // left the first step of a per-tier funnel with a split denominator and a merged
-        // numerator - and the flow's own first event cannot stand in, since both doors lead
-        // there. Pre-base is the right read: a tap changes nothing about who is tapping.
-        case .createFirstTankTapped:
-            return [.track(.init(
-                id: .tankCreateFirstTapped,
-                properties: [.isPremium: .bool(state.entitlement.isPremium)]
-            ))]
-
+        // The one remaining door into the new-tank flow, carrying the tier like every step
+        // of the flow behind it. Its denominator is `tank_viewed`, which splits by it, so a
+        // bare tap left the first step of a per-tier funnel with a split denominator and a
+        // merged numerator - and the flow's own first event cannot stand in, since the root
+        // mount leads there too. Pre-base is the right read: a tap changes nothing about who
+        // is tapping.
+        //
+        // `tank_create_first_tapped` was the other and is retired with the empty state that
+        // fired it. Nothing replaces it: a user with no tank now arrives at
+        // `theme_picker_viewed` with no tap in between, so that event is the top of the
+        // funnel on that side.
         case .startNewTankTapped:
             return [.track(.init(
                 id: .tankStartNewTapped,
@@ -2456,10 +2510,14 @@ public struct TankView: View {
             Group {
                 switch store.phase {
                 case .empty:
-                    EmptyStateView(
-                        onCreateTapped: { store.send(.createFirstTankTapped) },
-                        reduceMotion: store.reduceMotion
-                    )
+                    // Unreachable in the app: the Home tab's navigation root is
+                    // the new-tank flow's theme step whenever there is no tank,
+                    // so this view is only ever built with one. It draws nothing
+                    // rather than being removed from the enum, because `phase` is
+                    // also read by the analytics builder and by three `.active`
+                    // guards, and a `nil`-phase rewrite of those buys nothing a
+                    // comment does not.
+                    Color.clear
                 case .active:
                     if let tank = store.currentTank {
                         ActiveTankContent(store: store, tank: tank)
@@ -2477,19 +2535,19 @@ public struct TankView: View {
         // phase content now sits ABOVE the scene layer, so left where it was it
         // would paint the system background straight over the water. Down here
         // it is the floor under everything, which is the only role it ever had:
-        // it was reachable solely through the empty state, and that supplies its
-        // own Still Water scene anyway.
+        // it was reachable solely through the empty state, which is gone - the
+        // tab shows the flow's theme step instead, and that draws its own water.
         .background(.background)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $store.scope(\.waterReminders, action: \.waterReminders)) { childStore in
             WaterRemindersView(store: childStore)
         }
-        // A full-screen cover, not a sheet, and that is the "hard" in hard
-        // paywall: a sheet can be swiped away, and a cover has no dismissal
-        // gesture at all. The only thing that takes it down is a purchase.
-        .fullScreenCover(item: $store.scope(\.paywall, action: \.paywall)) { childStore in
-            PaywallView(store: childStore)
-        }
+        // The hard paywall's cover is NOT here. It is presented by
+        // `TankNavigationStack`, over whichever root the tab is showing, because
+        // this view is not mounted at all when there is no tank - and a fresh
+        // install after onboarding, which is the gate's single most important
+        // moment, has none. The state slot is still Tank's (`paywall`); only the
+        // presentation moved.
         .sheet(item: $store.scope(\.morphOffer, action: \.morphOffer)) { childStore in
             MorphOfferView(store: childStore)
         }

@@ -4,6 +4,7 @@ import AppTesting
 import ComposableArchitecture
 import Foundation
 import Models
+import Sharing
 import Testing
 
 @testable import ThemePicker
@@ -320,20 +321,67 @@ struct JourneyPickerFeatureTests {
         ])
     }
 
-    @Test("continueTapped with no selection is a no-op; does not track")
-    func continueTappedWithoutSelectionIsNoop() async {
+    /// The step opens on no selection now - it used to be seeded with the
+    /// theme's default journey - so this is the state every user starts in. It
+    /// raises the validation line instead of advancing, and reports the refusal.
+    @Test(
+        "continueTapped with no selection raises the validation line and reports the refusal",
+        arguments: [false, true]
+    )
+    func continueTappedWithoutSelectionAsksForOne(isPremium: Bool) async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: JourneyPickerFeature.State(theme: .freshwater)) {
+        var initial = JourneyPickerFeature.State(theme: .freshwater)
+        // Value-backed rather than `$entitlement.withLock`, because this test is
+        // parameterized: every argument case of one `@Test(arguments:)` shares the
+        // Test.ID-scoped dependency cache, so the persisted `.iapEntitlements`
+        // slice would be ONE reference across both cases and the first to write it
+        // would decide the second.
+        initial.$entitlement = Shared(value: isPremium ? .lifetime : .notSubscribed)
+        let store = TestStore(initialState: initial) {
             JourneyPickerFeature()
         } withDependencies: {
             $0.journeyRepository    = UnimplementedJourneyRepository()
             $0.analyticsService     = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.continueTapped)
+        await store.send(.continueTapped) {
+            $0.selectionMissing = true
+        }
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [])
+        // `theme` rides along because it is the one thing already decided when this
+        // fires, and scene rosters differ in size: three to choose from is a
+        // different ask from eight.
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerJourneyContinueBlocked,
+                properties: [
+                    .theme:     .string("freshwater"),
+                    .isPremium: .bool(isPremium),
+                ]
+            )),
+        ])
+    }
+
+    @Test("choosing a scene clears the validation line")
+    func choosingASceneClearsTheValidationLine() async {
+        let recorder = RecordingAnalyticsProvider()
+        let drift = BundledJourneyRepository().defaultJourney(for: .freshwater)
+        var initial = JourneyPickerFeature.State(theme: .freshwater)
+        initial.selectionMissing = true
+        let store = TestStore(initialState: initial) {
+            JourneyPickerFeature()
+        } withDependencies: {
+            $0.journeyRepository    = UnimplementedJourneyRepository()
+            $0.analyticsService     = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.journeyTapped(drift)) {
+            $0.selectedJourney = drift
+            $0.selectionMissing = false
+        }
+
+        await store.finish()
     }
 }

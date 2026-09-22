@@ -1274,7 +1274,7 @@ public struct PaywallView: View {
     // pager, which own every animated control on the sheet. The
     // accessibilityReduceMotion environment value is read-only, so passing it as a
     // value (rather than having the child read the environment) is what lets snapshot
-    // tests inject it — mirrors EmptyStateView.
+    // tests inject it - mirrors the tank's own pulsed CTA.
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(store: StoreOf<PaywallFeature>) {

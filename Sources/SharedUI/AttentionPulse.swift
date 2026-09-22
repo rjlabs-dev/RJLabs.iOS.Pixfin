@@ -119,14 +119,19 @@ private struct AttentionPulseModifier<RingShape: Shape>: ViewModifier {
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
                 .onAppear { syncAnimation() }
-                // `reduceMotion` is a value the caller can flip mid-life, not
-                // just a launch-time trait: the new-tank flow's CTAs freeze
-                // their pulse while the button is disabled, and the species step
-                // arrives disabled (nothing is preselected - picking a creature
-                // is the whole screen). Starting only `onAppear` meant that
-                // step's ring never animated at all, and the naming step's died
-                // permanently the first time the name field was cleared. So the
-                // animation follows the value rather than the appearance.
+                // `reduceMotion` is a value the caller can flip mid-life rather
+                // than a launch-time trait, so the animation follows the value
+                // rather than the appearance. Starting it only `onAppear` meant a
+                // ring that was frozen when its view first appeared never
+                // animated again.
+                //
+                // The case that found it is gone: the new-tank flow's CTAs used
+                // to freeze their pulse while disabled, and its creature step
+                // arrived disabled, so that step's ring never animated at all.
+                // No step in that flow pulses now, and none of them disables its
+                // Continue either - the pulse is down to one call site, the
+                // paywall's subscribe button. The rule still holds there and is
+                // cheaper than the bug it prevents.
                 .onChange(of: reduceMotion) { _, _ in syncAnimation() }
         }
     }

@@ -75,9 +75,23 @@ struct SpeciesPickerFeatureSnapshotTests {
         /// real hero art, which the other two art-less variants cannot cover
         /// because they are uniformly one or the other.
         case amazonWithSelection
+        /// Continue tapped with nothing chosen. The state every user now starts
+        /// in - the roster resolving stopped checking the first creature - so
+        /// the line it raises is worth a baseline of its own: it lives in the
+        /// pinned bar, which is the half of this screen these suites compose
+        /// back in by hand.
+        case freshwaterSelectionMissing
 
         var state: SpeciesPickerFeature.State {
             switch self {
+            case .freshwaterSelectionMissing:
+                var state = SpeciesPickerFeature.State(
+                    theme: .freshwater,
+                    journey: Self.journey(.freshwater)
+                )
+                state.availableSpecies = Self.species(.freshwater)
+                state.selectionMissing = true
+                return state
             case .freshwaterNoSelection:
                 var state = SpeciesPickerFeature.State(
                     theme: .freshwater,

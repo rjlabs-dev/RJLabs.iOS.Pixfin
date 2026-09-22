@@ -37,7 +37,9 @@ final class OnboardingUITests: PixfinUITestCase {
         assertHardGatePresented()
         // The gate is what the tour hands over to, and nothing but a purchase takes
         // it down: the cover has no dismissal gesture and the sheet draws no ✕.
-        XCTAssertFalse(element(AccessibilityID.CreateTank.entry).isHittable,
+        // The theme step is the Tank tab's root with no tank, so it is what sits
+        // behind the cover - and must not be reachable through it.
+        XCTAssertFalse(element(AccessibilityID.CreateTank.themeRoot).isHittable,
                        "The app must not be reachable behind the gate")
     }
 
@@ -65,7 +67,9 @@ final class OnboardingUITests: PixfinUITestCase {
 
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForNonExistence(timeout: 10),
                       "A successful purchase must take the gate down")
-        tapButton(AccessibilityID.CreateTank.entry)
+        // The cover is off, so the tab's root - the flow's theme step - is what is revealed.
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
+                      "The gate came down on nothing - the new-tank flow should be showing")
         tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))
         tapButton(AccessibilityID.CreateTank.themeContinue)
         XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.journeyContinue].waitForExistence(timeout: 5),
@@ -76,7 +80,7 @@ final class OnboardingUITests: PixfinUITestCase {
         launch(onboardingSeen: false, premium: true)
         completeByProceeding()
         assertOnboardingDismissed()
-        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.entry].waitForExistence(timeout: 5))
+        assertAppReachable()
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
                        "Existing premium users must go straight to the app")
     }
@@ -85,7 +89,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// reaches the app - `launch` defaults to one for that reason.
     func testReturningLaunchDoesNotPresentTheGate() {
         launch(onboardingSeen: true)
-        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.entry].waitForExistence(timeout: 5))
+        assertAppReachable()
         XCTAssertFalse(element(AccessibilityID.Onboarding.root).exists)
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
                        "A returning launch must not repeat the initial guided paywall")
@@ -103,7 +107,7 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
                        "Completing the Settings replay must not repeat the fresh-install offer")
         openTab(AccessibilityID.Tab.tank, label: "Tank")
-        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.entry].waitForExistence(timeout: 5))
+        assertAppReachable()
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists)
     }
 
@@ -221,6 +225,18 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(
             element(AccessibilityID.Onboarding.root).waitForNonExistence(timeout: 5),
             "Onboarding did not dismiss after completion", file: file, line: line
+        )
+    }
+
+    /// The app itself is on screen with nothing covering it. These launches all reach a clean
+    /// slate, so the Tank tab is rooted on the new-tank flow's theme step rather than on a tank -
+    /// that step's anchor is what "the gate is not up" looks like now the entry CTA is gone.
+    /// Queried with `element` rather than `app.buttons`: the anchor sits on a `ScrollView`.
+    private func assertAppReachable(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(
+            element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
+            "The app was not reachable - the new-tank flow's theme step never appeared",
+            file: file, line: line
         )
     }
 }

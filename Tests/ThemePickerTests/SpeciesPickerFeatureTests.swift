@@ -19,10 +19,13 @@ struct SpeciesPickerFeatureTests {
     private static let freshwaterSpecies = BundledSpeciesRepository()
         .species(in: .freshwater)
 
-    // MARK: - onLoad: loads species AND preselects the first one
+    // MARK: - onLoad: loads the roster and selects nothing
 
-    @Test("onLoad loads the theme's species and preselects the first; tracks screen + viewed")
-    func onLoadLoadsAndPreselectsFirstSpecies() async {
+    /// **Nothing is preselected.** The load used to end `?? species.first`, so the roster
+    /// resolving checked a creature on the user's behalf - the animal that happens to lead
+    /// its theme - on the one step where the choice *is* the product.
+    @Test("onLoad loads the theme's species and selects none; tracks screen + viewed")
+    func onLoadLoadsWithoutPreselecting() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
             initialState: SpeciesPickerFeature.State(
@@ -43,8 +46,8 @@ struct SpeciesPickerFeatureTests {
         await store.send(.onLoad)
         await store.receive(\.speciesLoaded) {
             $0.availableSpecies = species
-            $0.selectedSpecies = species.first
         }
+        #expect(store.state.selectedSpecies == nil, "the roster resolving must not choose for the user")
 
         await store.finish()
         let recorded = await recorder.commands
@@ -236,8 +239,10 @@ struct SpeciesPickerFeatureTests {
         ])
     }
 
-    @Test("continueTapped with no selection is a no-op; does not track")
-    func continueTappedWithoutSelectionIsNoop() async {
+    /// The state every user now starts in - the roster resolving no longer checks a creature
+    /// for them - so Continue raises the validation line and reports the refusal.
+    @Test("continueTapped with no selection raises the validation line and reports the refusal")
+    func continueTappedWithoutSelectionAsksForOne() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(
             initialState: SpeciesPickerFeature.State(
@@ -251,11 +256,46 @@ struct SpeciesPickerFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.continueTapped)
+        await store.send(.continueTapped) {
+            $0.selectionMissing = true
+        }
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [])
+        #expect(recorded == [
+            .track(.init(
+                id: .themePickerSpeciesContinueBlocked,
+                properties: [
+                    .theme:     .string("freshwater"),
+                    .journeyId: .string(Self.freshwaterJourney.id),
+                    .isPremium: .bool(false),
+                ]
+            )),
+        ])
+    }
+
+    @Test("choosing a creature clears the validation line")
+    func choosingACreatureClearsTheValidationLine() async {
+        let goldfish = Self.freshwaterSpecies[0]
+        var initial = SpeciesPickerFeature.State(
+            theme: .freshwater,
+            journey: Self.freshwaterJourney
+        )
+        initial.availableSpecies = Self.freshwaterSpecies
+        initial.selectionMissing = true
+        let store = TestStore(initialState: initial) {
+            SpeciesPickerFeature()
+        } withDependencies: {
+            $0.speciesRepository = UnimplementedSpeciesRepository()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.speciesTapped(goldfish)) {
+            $0.selectedSpecies = goldfish
+            $0.selectionMissing = false
+        }
+
+        await store.finish()
     }
 
     // MARK: - Preselection carried in from outside the flow
@@ -288,7 +328,7 @@ struct SpeciesPickerFeatureTests {
         await store.finish()
     }
 
-    @Test("an out-of-theme preselection is dropped, restoring the first-row default")
+    @Test("an out-of-theme preselection is dropped, leaving the step on no selection")
     func outOfThemePreselectionIsDropped() async {
         let octopus = BundledSpeciesRepository().species(id: "octopus")!
         let store = TestStore(
@@ -311,8 +351,8 @@ struct SpeciesPickerFeatureTests {
         await store.send(.onLoad)
         await store.receive(\.speciesLoaded) {
             $0.availableSpecies = Self.freshwaterSpecies
-            $0.selectedSpecies = Self.freshwaterSpecies.first
         }
+        #expect(store.state.selectedSpecies == nil)
         await store.finish()
     }
 
@@ -346,8 +386,10 @@ struct SpeciesPickerFeatureTests {
         await store.send(.onLoad)
         await store.receive(\.speciesLoaded) {
             $0.availableSpecies = Self.freshwaterSpecies
-            // A stale id would otherwise stay selected with no row on screen.
-            $0.selectedSpecies = Self.freshwaterSpecies.first
+            // A stale id would otherwise stay selected with no row on screen. It
+            // clears to nothing rather than to the first row: the re-resolution
+            // survives, the fallback that followed it does not.
+            $0.selectedSpecies = nil
         }
         await store.finish()
     }

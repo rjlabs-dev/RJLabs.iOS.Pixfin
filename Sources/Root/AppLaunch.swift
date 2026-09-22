@@ -399,9 +399,9 @@ public enum AppLaunch {
         }
 
         // 02_Meet — Meet your fish: the CreatureNaming step of the new-tank flow. The test walks
-        // entry → Freshwater → Quiet Pond → betta → naming, so `currentTank` is intentionally
-        // left nil (the reset default) - that's what makes the Home tab show the create-tank entry
-        // the walk starts from. Only the experienced-user lifetime baseline is seeded (invisible on
+        // Freshwater → Quiet Pond → betta → naming, so `currentTank` is intentionally left nil
+        // (the reset default) - that's what roots the Home tab on the theme step the walk starts
+        // from. There is no CTA in front of it: the empty state is gone. Only the experienced-user lifetime baseline is seeded (invisible on
         // the pushed naming screen, but keeps the framing consistent with the other captures).
         //
         // The test's `premiumEntitlement` flag does two jobs here. Starting a tank needs premium,

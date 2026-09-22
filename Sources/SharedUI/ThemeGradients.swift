@@ -188,10 +188,13 @@ public enum SceneGradients {
     /// creature silhouette read on either, without `particleColor` having to
     /// become appearance-aware.
     ///
-    /// Lives here rather than on its one screen because a second surface now
-    /// paints it: `EmptyStateView` is the empty tank, and the App Store
-    /// screenshot deck's glance-showcase frame reuses the same water so the two
-    /// can't drift into different "empty tank" scenes.
+    /// Lives here rather than on one screen because four surfaces paint it, and
+    /// the whole point is that they cannot drift into different "nothing chosen
+    /// yet" scenes: the first onboarding page, the new-tank flow's theme step
+    /// before a theme is picked, and the App Store deck's glance-showcase frame.
+    /// They compose it through `TankBackground.StillWaterBackground` rather than
+    /// reaching for these stops directly. (The empty tank was the original; the
+    /// Tank tab with no tank is the theme step now.)
     public static var stillWater: [Color] {
         stillWaterColorIDs.map { Color($0, bundle: .module) }
     }

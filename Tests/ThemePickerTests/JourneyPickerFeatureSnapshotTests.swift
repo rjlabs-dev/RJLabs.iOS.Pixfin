@@ -67,9 +67,21 @@ struct JourneyPickerFeatureSnapshotTests {
         /// so this is the variant that shows the picker holding a rose, a
         /// purple and a near-greyscale card side by side.
         case satoyamaPremiumWithDragonGateSelected
+        /// Continue tapped with nothing chosen. The state every user now starts
+        /// in - the step stopped being seeded with the theme's default journey -
+        /// so the line it raises is worth a baseline of its own: it lives in the
+        /// pinned bar, which is the half of this screen these suites compose back
+        /// in by hand.
+        case freshwaterPremiumSelectionMissing
 
         var state: JourneyPickerFeature.State {
             switch self {
+            case .freshwaterPremiumSelectionMissing:
+                var state = JourneyPickerFeature.State(theme: .freshwater)
+                state.availableJourneys = BundledJourneyRepository().journeys(in: .freshwater)
+                state.$entitlement.withLock { $0 = .lifetime }
+                state.selectionMissing = true
+                return state
             case .freshwaterFreeNoSelection:
                 var state = JourneyPickerFeature.State(theme: .freshwater)
                 state.availableJourneys = BundledJourneyRepository().journeys(in: .freshwater)

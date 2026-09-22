@@ -56,17 +56,29 @@ public struct ThemePickerFeature {
             PremiumGate.unlocksPremium(entitlement: entitlement, graceGranted: premiumGrace)
         }
 
+        /// Set when Continue is tapped with nothing chosen, cleared by the next
+        /// choice. The step opens on no selection, so this is the only thing
+        /// standing between the user and a screen whose one control appears to
+        /// do nothing.
+        ///
+        /// **A flag rather than a disabled button, and that is the reversal.**
+        /// Every step of this flow used to arrive preselected so Continue was
+        /// reachable in one tap, with `.disabled` covering the case that could
+        /// then only happen if something cleared the seed. With the seed gone,
+        /// "nothing chosen" is where every user starts, and a dead grey button
+        /// is a worse answer there than a button that tells you what it wants.
+        var selectionMissing: Bool = false
+
         public init(selectedTheme: SpeciesTheme? = nil) {
             self.selectedTheme = selectedTheme
         }
-
-        var canContinue: Bool { selectedTheme != nil }
 
         // `@Shared` isn't `Hashable`, so the compiler can't synthesize
         // `Hashable` through the wrapper. Hash the wrapped entitlement value
         // (what the synthesized `==` already compares) with the rest.
         public func hash(into hasher: inout Hasher) {
             hasher.combine(selectedTheme)
+            hasher.combine(selectionMissing)
             hasher.combine(entitlement)
             hasher.combine(premiumGrace)
         }
@@ -104,10 +116,18 @@ public struct ThemePickerFeature {
                     return .send(.delegate(.subscribePromptTapped(theme)))
                 }
                 state.selectedTheme = theme
+                // A refused tap leaves it standing, deliberately: the user has
+                // still not chosen anything Continue could act on, so taking the
+                // line away would be answering a question they did not ask.
+                state.selectionMissing = false
                 return .none
 
             case .continueTapped:
-                guard let theme = state.selectedTheme else { return .none }
+                guard let theme = state.selectedTheme else {
+                    state.selectionMissing = true
+                    return .none
+                }
+                state.selectionMissing = false
                 return .send(.delegate(.themeSelected(theme)))
 
             case .delegate:
@@ -147,7 +167,20 @@ public struct ThemePickerFeature {
                 ))]
 
             case .continueTapped:
-                guard let theme = state.selectedTheme else { return [] }
+                guard let theme = state.selectedTheme else {
+                    // The price of dropping the preselection, counted. The step
+                    // used to arrive with Freshwater already chosen so Continue
+                    // was reachable in one tap; it now demands a choice, and the
+                    // only way to know whether that costs starts is to count the
+                    // taps it refuses. Read it against `theme_picker_viewed`, per
+                    // tier - a free user meeting four locked biomes is exactly
+                    // who is most likely to tap Continue hoping it means "the
+                    // free one".
+                    return [.track(.init(
+                        id: .themePickerContinueBlocked,
+                        properties: [.isPremium: .bool(state.entitlement.isPremium)]
+                    ))]
+                }
                 // `is_premium` on every step, not only the view and the tap above: the flow
                 // is a funnel read per tier - does a free user who meets four locked biomes
                 // still start a tank? - and a step without the tier leaves that funnel with a
@@ -184,15 +217,25 @@ public struct ThemePickerView: View {
     }
 
     public var body: some View {
-        // The theme's chosen scene (Freshwater → freshwater-drift, Tropical Reef
+        // The chosen theme's scene (Freshwater → freshwater-drift, Tropical Reef
         // → tropical-reef-swim, Deep Sea → deep-sea-descent), resolved once and
         // used for both the backdrop and the over-water text-color decision, so
         // tapping a theme swaps the water AND re-tints the chrome live.
-        let journey = NewTankFlowScene.journey(forTheme: store.selectedTheme)
+        //
+        // `nil` until one is chosen, which draws Still Water - the app's
+        // "nothing picked yet" water, and the same scene the first onboarding
+        // page opens on. The step used to fall back to Freshwater's, which meant
+        // a screen selling four paid biomes arrived painted in the free one's.
+        let journey = NewTankFlowScene.journey(forSelectedTheme: store.selectedTheme)
         return VStack(spacing: 0) {
             ScrollView {
                 ThemePickerScreenContent(store: store)
             }
+            // The step's root anchor. On the `ScrollView` rather than the
+            // surrounding stack: an identifier on a bare container propagates
+            // down and overrides every descendant's, which would rewrite the
+            // theme cells' ids to this one.
+            .accessibilityIdentifier(AccessibilityID.CreateTank.themeRoot)
             ThemePickerContinueBar(store: store)
         }
         .background {
@@ -210,7 +253,7 @@ public struct ThemePickerView: View {
         .sceneOverlayNavigationBarStyle()
         // Outside the nav-style modifier so the chevron reads the same backdrop
         // as the content.
-        .sceneOverlayBackdrop(journeyID: journey.id)
+        .sceneOverlayBackdrop(brightInLightMode: NewTankFlowScene.isBrightInLightMode(journey: journey))
         .onLoad { store.send(.onLoad) }
     }
 }
@@ -293,14 +336,12 @@ struct ThemePickerScreenContent: View {
 /// bar begins. The second keeps the water unbroken and costs only that the last
 /// row can no longer peek under the button.
 ///
-/// **The pulse is the tank's own CTA cue**, borrowed deliberately: the empty
-/// tank's "Create your first tank" and the completed tank's "Start a new tank"
-/// both carry it, and a step whose whole job is to collect one tap wants the
-/// same "tap me" ring. It **freezes to its static rim while the button is
-/// disabled** - the ring is the thing saying "tap this", so it must not keep
-/// saying it about a control that would do nothing. Frozen rather than removed,
-/// because removing the modifier changes the view's identity, and on the naming
-/// step the field can empty and refill on every keystroke.
+/// **It carries the step's validation line too**, above the button, which is
+/// what makes this view rather than the screen content the right home for it: a
+/// message raised by a control the user cannot scroll away from must not itself
+/// be scrollable. The bar is also what the snapshot suites compose against, so
+/// anything here has a baseline and anything between the scroll view and the bar
+/// does not.
 ///
 /// It is a view of its own rather than an inline closure so the snapshot suites
 /// can still render it: they render `*ScreenContent` directly, because a
@@ -309,27 +350,35 @@ struct ThemePickerContinueBar: View {
 
     @Bindable var store: StoreOf<ThemePickerFeature>
 
-    /// Passed as a value rather than read from the environment:
-    /// `accessibilityReduceMotion` is read-only, so a snapshot suite cannot
-    /// override it, and the pulse has to be freezable for a deterministic
-    /// baseline. Same reason `EmptyStateView` threads it.
-
     var body: some View {
-        // Translucent clear-glass CTA over the water (the style owns the
-        // font / width / padding / white label), matching the tank bars and the
-        // completed-tank / onboarding CTAs.
-        Button {
-            store.send(.continueTapped)
-        } label: {
-            Text("ThemePicker.CTA.Continue", bundle: .module)
+        VStack(spacing: 10) {
+            if store.selectionMissing {
+                NewTankFlowValidationLabel(
+                    key: "ThemePicker.Validation.NoTheme",
+                    accessibilityID: AccessibilityID.CreateTank.themeValidation
+                )
+            }
+            // Translucent clear-glass CTA over the water (the style owns the
+            // font / width / padding / white label), matching the tank bars and the
+            // completed-tank / onboarding CTAs.
+            Button {
+                store.send(.continueTapped)
+            } label: {
+                Text("ThemePicker.CTA.Continue", bundle: .module)
+            }
+            // Accent-tinted, like every other CTA carrying the attention pulse. A clear
+            // capsule takes its colour from what is behind it, and behind this is the
+            // water - so the one control moving the screen forward ended up with no
+            // colour of its own. The two travel together now: if it pulses, it is tinted.
+            .glassButtonStyle(tint: .accentColor)
+            // **Deliberately not `.disabled` any more.** The step used to arrive
+            // preselected, so a dead button meant "something cleared the seed",
+            // which nobody ever saw. Now that nothing is preselected, it would be
+            // the state every user starts in - and a grey control that does not
+            // answer a tap is the least informative way to ask for a choice. It
+            // stays live and says what it wants instead.
+            .accessibilityIdentifier(AccessibilityID.CreateTank.themeContinue)
         }
-        // Accent-tinted, like every other CTA carrying the attention pulse. A clear
-        // capsule takes its colour from what is behind it, and behind this is the
-        // water - so the one control moving the screen forward ended up with no
-        // colour of its own. The two travel together now: if it pulses, it is tinted.
-        .glassButtonStyle(tint: .accentColor)
-        .disabled(!store.canContinue)
-        .accessibilityIdentifier(AccessibilityID.CreateTank.themeContinue)
         .padding(.horizontal, 20)
         // Asymmetric on purpose: above is the scroll view's clipped edge, which
         // wants only enough of a gap to read as a separation, while below is the

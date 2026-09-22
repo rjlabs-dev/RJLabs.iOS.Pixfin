@@ -35,7 +35,9 @@ final class PaywallUITests: PixfinUITestCase {
         forEachPresentation { presentation in
             let paywall = reachPaywall(presentation)
             XCTAssertTrue(paywall.exists, "The gate is the only thing on screen")
-            XCTAssertFalse(element(AccessibilityID.CreateTank.entry).isHittable,
+            // With no tank the Tank tab is rooted on the new-tank flow's theme step, so that
+            // step is what sits behind the cover - and must stay unreachable through it.
+            XCTAssertFalse(element(AccessibilityID.CreateTank.themeRoot).isHittable,
                            "The app must not be reachable behind the gate")
         }
     }
@@ -325,8 +327,11 @@ final class PaywallUITests: PixfinUITestCase {
 
     private func assertPremiumThemeUnlocked(_ presentation: Presentation,
                                             file: StaticString = #filePath, line: UInt = #line) {
-        // The gate is down, so the app is reachable and the new-tank flow opens.
-        tapButton(AccessibilityID.CreateTank.entry, file: file, line: line)
+        // The gate is down, so the app is reachable - and with no tank that means the Tank tab
+        // is already rooted on the flow's theme step, with nothing left to tap to open it.
+        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
+                      "The gate came down on nothing - the new-tank flow should be showing",
+                      file: file, line: line)
         tapButton(AccessibilityID.CreateTank.theme(.tropicalReef), file: file, line: line)
         tapButton(AccessibilityID.CreateTank.themeContinue, file: file, line: line)
         XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.journeyContinue].waitForExistence(timeout: 5),

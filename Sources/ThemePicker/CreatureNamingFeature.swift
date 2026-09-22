@@ -682,11 +682,6 @@ struct CreatureNamingConfirmBar: View {
 
     @Bindable var store: StoreOf<CreatureNamingFeature>
 
-    /// Passed as a value rather than read from the environment:
-    /// `accessibilityReduceMotion` is read-only, so a snapshot suite cannot
-    /// override it, and the pulse has to be freezable for a deterministic
-    /// baseline. Same reason `EmptyStateView` threads it.
-
     var body: some View {
         // Translucent clear-glass CTA over the water (the style owns the
         // font / width / padding / white label).

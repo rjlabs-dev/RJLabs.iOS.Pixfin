@@ -204,9 +204,8 @@ public enum UITestLaunchArgument: String {
     case screenshotStats = "uitest-screenshot-stats"
 
     /// Seed the "meet your fish" naming baseline: an experienced-user lifetime baseline (340 days
-    /// active) with NO active tank, so the Home tab shows the create-tank entry and
-    /// `ScreenshotUITests.testScreenshot02Meet` can walk the new-tank flow to the CreatureNaming
-    /// step. Also read (DEBUG) by `CreatureNamingScreenContent` to suppress the field auto-focus,
+    /// active) with NO active tank, so the Home tab opens on the new-tank flow's theme step and
+    /// `ScreenshotUITests.testScreenshot02Meet` can walk it to the CreatureNaming step. Also read (DEBUG) by `CreatureNamingScreenContent` to suppress the field auto-focus,
     /// so the captured frame is keyboard-free — a clean hero + name + Confirm shot.
     case screenshotMeet = "uitest-screenshot-meet"
 

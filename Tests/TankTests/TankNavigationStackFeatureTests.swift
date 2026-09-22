@@ -63,27 +63,85 @@ struct TankNavigationStackFeatureTests {
 
     // MARK: - Opening the flow
 
-    @Test("tank .openNewTankFlow → appends theme step preselected to the first non-premium theme")
-    func openNewTankFlowAppendsPreselectedThemePicker() async {
-        let initial = TankNavigationStackFeature.State()
+    /// Over a completed tank - the only tank that admits a new flow, and now the
+    /// only thing that can send this delegate: the empty state's CTA is gone, so
+    /// a user with no tank is already looking at the theme step.
+    @Test("tank .openNewTankFlow → pushes the theme step over the completed tank, with nothing preselected")
+    func openNewTankFlowAppendsThemePicker() async {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         // Starting a tank is a premium act under the hard paywall, so every
         // flow case in this suite is a subscriber's.
         initial.tank.$entitlement.withLock { $0 = .lifetime }
         let store = Self.makeStore(initial)
 
         await store.send(.tank(.delegate(.openNewTankFlow))) {
-            $0.path.append(.themePicker(ThemePickerFeature.State(selectedTheme: .freshwater)))
+            $0.path.append(.themePicker(ThemePickerFeature.State()))
         }
+        // The step opens on no theme: the seed used to be the first non-premium
+        // one, which is Freshwater - the free biome, pre-picked on the screen
+        // selling four paid ones.
+        #expect(store.state.path[id: store.state.path.ids[0], case: \.themePicker]?.selectedTheme == nil)
         // Opened from Tank's own CTA, so nothing is carried in from elsewhere.
         #expect(store.state.pendingPreferredSpecies == nil)
 
         await store.finish()
     }
 
+    /// With no tank the tab's root already *is* the theme step, so there is
+    /// nothing to push: the cross-tab hop resets that root instead. Pushing
+    /// would put the same screen over itself.
+    @Test("openNewTankFlow with no tank seeds the root theme step rather than pushing one")
+    func openNewTankFlowSeedsRootWhenThereIsNoTank() {
+        var state = TankNavigationStackFeature.State()
+        state.tank.$entitlement.withLock { $0 = .lifetime }
+
+        state.openNewTankFlow(preferredSpecies: Self.octopus)
+
+        #expect(state.path.isEmpty)
+        #expect(state.showsNewTankRoot)
+        #expect(state.newTankRoot.selectedTheme == .tropicalReef)
+        #expect(state.pendingPreferredSpecies == Self.octopus)
+    }
+
+    /// The gate the pushed mount gets from `openNewTankFlow`. With no CTA
+    /// between the tab and the flow there is no tap left to gate on, so the
+    /// first step that actually moves the flow forward is where the door has to
+    /// be - otherwise the fresh-install window before StoreKit answers would let
+    /// a whole tank be started for free.
+    @Test("root theme step's Continue gates on premium instead of advancing")
+    func rootThemeSelectedGatesWithoutPremium() async {
+        let store = Self.makeStore(Self.gateState(entitlement: .notSubscribed, resolved: true))
+
+        await store.send(.newTankRoot(.delegate(.themeSelected(.freshwater))))
+
+        #expect(store.state.path.isEmpty, "the gate went up instead of the scene step")
+        #expect(store.state.tank.paywall?.entryPoint == .newTankGate)
+
+        await store.finish()
+    }
+
+    @Test("root theme step's Continue pushes the scene step for a subscriber")
+    func rootThemeSelectedPushesJourneyStep() async {
+        let store = Self.makeStore(Self.gateState(entitlement: .lifetime, resolved: true))
+
+        await store.send(.newTankRoot(.delegate(.themeSelected(.freshwater)))) {
+            $0.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .freshwater)))
+        }
+
+        await store.finish()
+    }
+
     // MARK: - Theme step
 
-    @Test("themePicker .themeSelected → appends journey step seeded with the theme's default journey")
-    func themeSelectedAppendsJourneyPickerSeededWithDefault() async {
+    /// The scene step opens on nothing chosen, like the theme step before it. It
+    /// used to be seeded with the theme's canonical default so Continue was
+    /// reachable in one tap - a scene the app picked, rendered as the step's own
+    /// backdrop, indistinguishable at a glance from one the user picked. The
+    /// backdrop still shows that default, which is honest because a biome *has*
+    /// been chosen; only the selection is withheld.
+    @Test("themePicker .themeSelected → appends the journey step with nothing selected")
+    func themeSelectedAppendsUnseededJourneyPicker() async {
         var initial = TankNavigationStackFeature.State()
         initial.path.append(.themePicker(ThemePickerFeature.State(selectedTheme: .freshwater)))
         let store = Self.makeStore(initial)
@@ -93,11 +151,9 @@ struct TankNavigationStackFeatureTests {
             id: id,
             action: .themePicker(.delegate(.themeSelected(.freshwater)))
         ))) {
-            $0.path.append(.journeyPicker(JourneyPickerFeature.State(
-                theme: .freshwater,
-                selectedJourney: Self.freshwaterDrift
-            )))
+            $0.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .freshwater)))
         }
+        #expect(store.state.path[id: store.state.path.ids[1], case: \.journeyPicker]?.selectedJourney == nil)
 
         await store.finish()
     }
@@ -446,13 +502,20 @@ struct TankNavigationStackFeatureTests {
     }
 
     /// Choosing is optional, and a purchase without a choice is exactly what it was: the
-    /// cover comes down on the tank, which reports itself through the reveal.
+    /// cover comes down on whatever the tab was showing, which the reveal reports.
+    ///
+    /// **A tank, here, because that is the case the reveal has to carry.** A launch gate
+    /// over a finished tank is the shape: the tab loaded under the cover and reported
+    /// nothing, so the reveal owes both the screen and the view event. The tankless shape -
+    /// a fresh install, where the cover comes off the flow's theme step instead - is
+    /// `onboardingPaywallRevealAnnouncesNothingWithNoTank`, and the two answer differently
+    /// on purpose: that step announces itself on mount, so the reveal stays silent for it.
     @Test("a purchase without a choice leaves them on the tank, which the reveal reports")
     func paywallWithoutAChoiceRevealsTheTank() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = TankNavigationStackFeature.State()
-        initial.tank.$currentTank.withLock { $0 = nil }
-        initial.tank.paywall = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
+        initial.tank.paywall = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
         initial.tank.$entitlement.withLock { $0 = .lifetime }
         let store = Self.makeStore(initial, recorder: recorder)
 
@@ -709,6 +772,10 @@ struct TankNavigationStackFeatureTests {
     func popAnnouncesTheRevealedScreen(depth: PopDepth) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = TankNavigationStackFeature.State()
+        // A completed tank, because that is the only thing the theme step is ever
+        // *pushed* over: with no tank it is the tab's root instead, and popping to
+        // the root would then reveal the picker rather than a tank.
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         initial.path.append(.themePicker(ThemePickerFeature.State()))
         if depth == .toPushedPicker {
             initial.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .freshwater)))
@@ -740,17 +807,23 @@ struct TankNavigationStackFeatureTests {
         )
     }
 
-    /// The fresh-install shape end to end. Finishing onboarding seats the guided paywall on the
-    /// tank before the tab mounts, so the tab's own load happens under the sheet and the reveal
-    /// is the first moment the tab is in front of anyone. The load used to report itself as
-    /// well, so every fresh install counted its empty state - and the Premium crown impression
-    /// `tank_viewed` stands for - twice.
+    /// The fresh-install shape end to end, and **the case the empty state's removal changed
+    /// most**. Finishing onboarding seats the guided paywall before the tab mounts, so the
+    /// tab's own load happens under the sheet and the reveal is the first moment it is in
+    /// front of anyone.
     ///
-    /// Every route the sheet closes by, because the reveal now carries the tab's whole report:
-    /// a route that stopped revealing would leave a fresh install with no view event at all.
-    @Test("the onboarding paywall's empty state is reported once, on the reveal",
+    /// A fresh install has no tank, so what the cover comes off is the flow's **theme step**,
+    /// not a tank - and that step is withheld from the hierarchy while the paywall is up, so
+    /// it mounts on the way out and announces itself from its own `.onLoad`. Hence: no
+    /// `tank_viewed` at all (there is no tank to view), and **no screen announced from the
+    /// reveal either**, because the step speaks for itself and two announcements for one
+    /// reveal is the defect this whole family of tests exists to catch.
+    ///
+    /// Every route the sheet closes by, because a route that behaved differently would be the
+    /// one that leaked.
+    @Test("a fresh install's reveal announces nothing: the theme step it uncovers speaks for itself",
           arguments: PaywallDismissal.allCases)
-    func onboardingPaywallReportsTheTankOnce(dismissal: PaywallDismissal) async {
+    func onboardingPaywallRevealAnnouncesNothingWithNoTank(dismissal: PaywallDismissal) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = TankNavigationStackFeature.State()
         // Pinned rather than read off the shared slices: the gate is open for a
@@ -775,15 +848,9 @@ struct TankNavigationStackFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(
-            recorded.filter { $0 == .screen(.tank) }.count == 1,
-            "closing the sheet reveals the tank exactly once (\(dismissal))"
-        )
-        #expect(
-            recorded.filter { command in
-                if case let .track(event) = command { return event.id == .tankViewed }
-                return false
-            }.count == 1,
-            "and reports its view once, so the empty state counts one Premium crown impression (\(dismissal))"
+            recorded == [],
+            "the theme step mounts on the way out and announces itself, so the reveal adds nothing - \
+            neither a screen nor a `tank_viewed` there is no tank for (\(dismissal))"
         )
     }
 
@@ -988,6 +1055,62 @@ struct TankNavigationStackFeatureTests {
         }
     }
 
+    /// **The remount, and the regression it caused.** `TankView` is not mounted while the tab
+    /// is rooted on the flow's theme step, so the instant a tank is seated SwiftUI builds it
+    /// fresh and `.onLoad` fires - mid-session, where it used to fire once at launch. The
+    /// confirm above already reports that moment (screen from the stack, `tank_created` and
+    /// `tank_viewed` from Tank's `tankStarted`), so an unguarded load reported the first tank
+    /// of every install twice. `tank_viewed` is the denominator every other tank-tab number
+    /// is divided by, so a double there is not cosmetic.
+    ///
+    /// The store has no view, so the remount is simulated by sending the load the view would.
+    @Test("the load that follows a confirm is the view remounting, and reports nothing")
+    func loadAfterConfirmIsSilent() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        initial.path.append(.creatureNaming(CreatureNamingFeature.State(
+            theme: .freshwater,
+            journey: Self.freshwaterDrift,
+            species: Self.goldfish
+        )))
+        let store = Self.makeStore(initial, recorder: recorder)
+        let id = store.state.path.ids[0]
+
+        // Foreground first, or the load would be withheld for the background-relaunch
+        // reason instead and the test would pass without exercising anything.
+        await store.send(.tank(.foregroundChanged(true)))
+        await store.send(.path(.element(
+            id: id,
+            action: .creatureNaming(.delegate(.confirmed(
+                theme: .freshwater,
+                journey: Self.freshwaterDrift,
+                species: Self.goldfish,
+                name: "Goldie",
+                variantID: nil
+            )))
+        )))
+        await store.finish()
+        // Sliced from a baseline rather than reset: `RecordingAnalyticsProvider` is a shared
+        // helper and records cumulatively.
+        let afterConfirm = await recorder.commands.count
+
+        await store.send(.tank(.onLoad))
+        await store.finish()
+        #expect(
+            await recorder.commands.count == afterConfirm,
+            "the tank was reported by the confirm; the remount owes nothing"
+        )
+
+        // And the suppression is spent, not sticky: a later load - a tab return, a relaunch -
+        // reports normally.
+        await store.send(.tank(.onLoad))
+        await store.finish()
+        #expect(
+            await recorder.commands.dropFirst(afterConfirm).contains(.screen(.tank)),
+            "only the one load is suppressed"
+        )
+    }
+
     @Test("creatureNaming .confirmed → collapses the entire flow off the path")
     func creatureNamingConfirmedCollapsesPath() async {
         var initial = TankNavigationStackFeature.State()
@@ -1042,9 +1165,13 @@ struct TankNavigationStackFeatureTests {
         )
     }
 
+    /// Over a completed tank, so this exercises the *pushed* mount. The
+    /// preselection survives the general "nothing is preselected" rule because
+    /// the user really did choose it, on the Gallery screen they came from.
     @Test("openNewTankFlow(preferredSpecies:) opens on that species' theme and remembers it")
     func openNewTankFlowSeedsPreferredSpecies() {
         var state = TankNavigationStackFeature.State()
+        state.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         state.tank.$entitlement.withLock { $0 = .lifetime }
 
         state.openNewTankFlow(preferredSpecies: Self.octopus)
@@ -1057,6 +1184,7 @@ struct TankNavigationStackFeatureTests {
     @Test("openNewTankFlow restarts the flow rather than stacking a second theme step on it")
     func openNewTankFlowRestartsAnOpenFlow() {
         var state = TankNavigationStackFeature.State()
+        state.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         state.tank.$entitlement.withLock { $0 = .lifetime }
         // Mid-flow: the user walked to the species step and then jumped in from
         // the Gallery.
@@ -1083,6 +1211,9 @@ struct TankNavigationStackFeatureTests {
         // The naming step's confirm writes `currentTank` unconditionally, so a
         // flow opened here would end by destroying the tank the user is on.
         #expect(state.path.isEmpty)
+        // And the root mount is untouched too. `path.isEmpty` alone stopped being
+        // the whole story once a flow could open without pushing anything.
+        #expect(state.newTankRoot.selectedTheme == nil)
         #expect(state.pendingPreferredSpecies == nil)
     }
 
@@ -1118,6 +1249,9 @@ struct TankNavigationStackFeatureTests {
         state.openNewTankFlow(preferredSpecies: Self.octopus)
 
         #expect(state.path.isEmpty, "no flow: the gate takes the tap instead")
+        // This one has no tank, so the flow it was refused would have been the
+        // root mount rather than a push - which `path.isEmpty` cannot see.
+        #expect(state.newTankRoot.selectedTheme == nil)
         #expect(state.tank.paywall == Self.newTankPaywall)
         #expect(state.pendingPreferredSpecies == nil,
                 "and nothing is left seeded for a flow that never opened")
@@ -1126,6 +1260,11 @@ struct TankNavigationStackFeatureTests {
     @Test("confirming the flow clears the seed along with the path")
     func confirmClearsSeed() async {
         var initial = TankNavigationStackFeature.State()
+        // A completed tank, because the cross-tab hop PUSHES the flow only when
+        // there is one to push it over. With no tank the tab's root already is
+        // the theme step, so `openNewTankFlow` reseeds that root and leaves the
+        // path empty - covered by `openNewTankFlowSeedsRootWhenThereIsNoTank`.
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         initial.tank.$entitlement.withLock { $0 = .lifetime }
         initial.openNewTankFlow(preferredSpecies: Self.octopus)
         initial.path.append(.creatureNaming(CreatureNamingFeature.State(
@@ -1157,6 +1296,11 @@ struct TankNavigationStackFeatureTests {
     @Test("themeSelected keeps the seed when the committed theme matches it")
     func themeSelectedKeepsMatchingSeed() async {
         var initial = TankNavigationStackFeature.State()
+        // A completed tank, because the cross-tab hop PUSHES the flow only when
+        // there is one to push it over. With no tank the tab's root already is
+        // the theme step, so `openNewTankFlow` reseeds that root and leaves the
+        // path empty - covered by `openNewTankFlowSeedsRootWhenThereIsNoTank`.
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         initial.tank.$entitlement.withLock { $0 = .lifetime }
         initial.openNewTankFlow(preferredSpecies: Self.octopus)
         let store = Self.makeStore(initial)
@@ -1174,6 +1318,11 @@ struct TankNavigationStackFeatureTests {
     @Test("themeSelected drops the seed when the user commits to a different theme")
     func themeSelectedDropsMismatchedSeed() async {
         var initial = TankNavigationStackFeature.State()
+        // A completed tank, because the cross-tab hop PUSHES the flow only when
+        // there is one to push it over. With no tank the tab's root already is
+        // the theme step, so `openNewTankFlow` reseeds that root and leaves the
+        // path empty - covered by `openNewTankFlowSeedsRootWhenThereIsNoTank`.
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         initial.tank.$entitlement.withLock { $0 = .lifetime }
         initial.openNewTankFlow(preferredSpecies: Self.octopus)
         let store = Self.makeStore(initial)
@@ -1194,6 +1343,11 @@ struct TankNavigationStackFeatureTests {
     @Test("journeySelected hands the seed to the species step and keeps it for a re-entry")
     func journeySelectedPassesSeedToSpeciesPicker() async {
         var initial = TankNavigationStackFeature.State()
+        // A completed tank, because the cross-tab hop PUSHES the flow only when
+        // there is one to push it over. With no tank the tab's root already is
+        // the theme step, so `openNewTankFlow` reseeds that root and leaves the
+        // path empty - covered by `openNewTankFlowSeedsRootWhenThereIsNoTank`.
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         initial.tank.$entitlement.withLock { $0 = .lifetime }
         initial.openNewTankFlow(preferredSpecies: Self.octopus)
         initial.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .tropicalReef)))
@@ -1223,6 +1377,11 @@ struct TankNavigationStackFeatureTests {
     @Test("popping the theme step drops the seed with the flow it seeded")
     func popFromThemeStepClearsSeed() async {
         var initial = TankNavigationStackFeature.State()
+        // A completed tank, because the cross-tab hop PUSHES the flow only when
+        // there is one to push it over. With no tank the tab's root already is
+        // the theme step, so `openNewTankFlow` reseeds that root and leaves the
+        // path empty - covered by `openNewTankFlowSeedsRootWhenThereIsNoTank`.
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         initial.tank.$entitlement.withLock { $0 = .lifetime }
         initial.openNewTankFlow(preferredSpecies: Self.octopus)
         let store = Self.makeStore(initial)
@@ -1238,6 +1397,11 @@ struct TankNavigationStackFeatureTests {
     @Test("popping a step above the theme step leaves the seed alone")
     func popFromInnerStepKeepsSeed() async {
         var initial = TankNavigationStackFeature.State()
+        // A completed tank, because the cross-tab hop PUSHES the flow only when
+        // there is one to push it over. With no tank the tab's root already is
+        // the theme step, so `openNewTankFlow` reseeds that root and leaves the
+        // path empty - covered by `openNewTankFlowSeedsRootWhenThereIsNoTank`.
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         initial.tank.$entitlement.withLock { $0 = .lifetime }
         initial.openNewTankFlow(preferredSpecies: Self.octopus)
         initial.path.append(.journeyPicker(JourneyPickerFeature.State(theme: .tropicalReef)))

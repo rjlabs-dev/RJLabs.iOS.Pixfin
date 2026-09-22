@@ -17,8 +17,15 @@ import ThemePicker
 /// four separate pushed destinations — `ThemePickerFeature`,
 /// `JourneyPickerFeature`, `SpeciesPickerFeature`, `CreatureNamingFeature` —
 /// so the system back chevron handles step-to-step navigation between them
-/// naturally. Other Tank surfaces (water reminders, stats, creature detail,
-/// paywall) stay as sheet presentations on the root `TankFeature`.
+/// naturally. The other Tank surfaces (water reminders, stats, creature detail,
+/// morph offer) stay as sheet presentations on the root `TankFeature`.
+///
+/// **Two things are this feature's rather than Tank's, and both for the same
+/// reason: `TankView` is not mounted when there is no tank.** The tab's *root*
+/// is the flow's theme step in that state (`newTankRoot`), and the **hard
+/// paywall's cover** is presented from here so it can appear over either root -
+/// a fresh install out of onboarding has no tank, and that is the gate's single
+/// most important moment.
 @Reducer
 public struct TankNavigationStackFeature {
 
@@ -34,6 +41,32 @@ public struct TankNavigationStackFeature {
     public struct State: Equatable {
         public var path = StackState<Path.State>()
         public var tank = TankFeature.State()
+
+        /// The theme step, mounted as the **tab's root** for anybody with no
+        /// tank - which is what the Tank tab shows instead of an empty room.
+        ///
+        /// The tab used to open on an empty state: a hero glyph, two lines of
+        /// copy and a "Create your first tank" button whose only job was to push
+        /// this exact screen. That is a screen asking permission to show a
+        /// screen, and the only person who ever saw it was a subscriber who had
+        /// just declined the paywall's creature carousel. The tab's job with no
+        /// tank is to get you one, so it now *is* the first step of getting one.
+        ///
+        /// **Always present rather than an optional seated on demand**, and the
+        /// view picks between this and `tank` on whether a tank exists. Seating
+        /// it lazily would mean reacting to `@Shared(.currentTank)` going nil,
+        /// which a reducer cannot observe - it only sees actions, and nothing
+        /// sends one when a tank is cleared from elsewhere. Held and reset
+        /// instead, which costs one struct and can never be out of step with
+        /// what the tab is showing.
+        ///
+        /// The same screen is *also* a `Path` element, pushed over a completed
+        /// tank by "Start a new tank" so the user can back out and keep looking
+        /// at the creature they finished. One reducer, two mounts - the
+        /// conventions' "design the screen for both contexts and let each caller
+        /// wrap it" rule, with the root getting no back chevron because a root
+        /// has nothing behind it.
+        public var newTankRoot = ThemePickerFeature.State()
 
         /// A species the user asked to raise from outside the flow: the "raise
         /// this one next" CTA on a Gallery species detail. (The creature chosen on
@@ -145,18 +178,31 @@ public struct TankNavigationStackFeature {
 
         /// Opens - or restarts - the new-tank flow at its theme step.
         ///
-        /// With no `preferredSpecies` the theme step opens on the first
-        /// non-premium theme so Continue is reachable in one tap; free themes
-        /// are usable on every entitlement, so that is always a valid default.
-        /// With one, the theme step opens on that species' theme and the
-        /// species step will open with it already selected.
+        /// **With no `preferredSpecies` the theme step opens on nothing chosen.**
+        /// It used to open on the first non-premium theme so Continue was
+        /// reachable in one tap, which is a real cost to give up - but a seed is
+        /// also an answer the app supplies on the user's behalf, and the one it
+        /// supplied was Freshwater: the free biome, pre-picked on the screen
+        /// selling four paid ones, with its water already painted behind the
+        /// cards. A tap through without reading chose it. With one, the theme
+        /// step opens on that species' theme and the species step will open with
+        /// it already selected - that seed survives because the user really did
+        /// choose it, on the Gallery screen they came from.
         ///
-        /// Shared by all three entries into the flow: the empty-state CTA, the
-        /// completed-scene "Start a new tank" CTA (both arriving as
+        /// **Where it opens depends on whether there is a tank.** With one - a
+        /// completed tank, the only kind that admits a new flow - the step is
+        /// pushed, so back returns to the creature they just finished. With none
+        /// the tab's root already *is* the theme step, so there is nothing to
+        /// push: it resets that root instead, and clearing the path is what
+        /// brings it back into view if the flow was left part-way.
+        ///
+        /// Shared by the two remaining entries into the flow: the completed-scene
+        /// "Start a new tank" CTA (arriving as
         /// `TankFeature.Delegate.openNewTankFlow`), and the cross-tab hop from a
-        /// Gallery species detail's "Raise this one next". A purchase made with a
-        /// creature chosen on the paywall's first page used to be a fourth; it
-        /// skips the flow now and starts that creature's tank (`startChosenTank`).
+        /// Gallery species detail's "Raise this one next". The empty-state CTA
+        /// used to be a third and is gone with the empty state. A purchase made
+        /// with a creature chosen on the paywall's first page was a fourth; it
+        /// skips the flow and starts that creature's tank (`startChosenTank`).
         public mutating func openNewTankFlow(preferredSpecies: Species? = nil) {
             // Pixfin forbids mid-tank abandonment. Guarded here rather than only
             // at the call sites because the naming step's confirm writes
@@ -179,21 +225,69 @@ public struct TankNavigationStackFeature {
                 return
             }
 
-            // Every theme is reachable past the guard above, so the preselection
-            // needs no filtering of its own any more - the flow only opens for a
-            // subscriber, and a subscriber has the lot.
             let preferred = preferredSpecies
-            let defaultTheme = SpeciesTheme.allCases.first { !$0.isPremium } ?? .freshwater
-
             pendingPreferredSpecies = preferred
+
             // Restart rather than append: the flow may already be part-way open
             // (left mid-way, re-entered from the Gallery), and a second theme
-            // step pushed onto a live flow would corrupt the stack. A no-op for
-            // the two Tank CTAs, which can only fire from the root screen.
+            // step pushed onto a live flow would corrupt the stack. Clearing is
+            // also what reveals the root picker again in the no-tank case below.
             path = StackState()
+
+            guard tank.currentTank != nil else {
+                // No tank, so the tab's root is the theme step already. Seating
+                // a second one on the path would push the same screen over
+                // itself, which is what the Gallery hop did the moment the empty
+                // state stopped standing between the tab and the flow.
+                newTankRoot = ThemePickerFeature.State(selectedTheme: preferred?.theme)
+                return
+            }
+
+            // Every theme is reachable past the guard above, so a preselection
+            // needs no filtering of its own - the flow only opens for a
+            // subscriber, and a subscriber has the lot.
             path.append(.themePicker(ThemePickerFeature.State(
-                selectedTheme: preferred?.theme ?? defaultTheme
+                selectedTheme: preferred?.theme
             )))
+        }
+
+        /// Whether the tab is showing the new-tank flow's theme step in place of
+        /// a tank. The view's root switch, and the reason `newTankRoot` is held
+        /// rather than seated on demand.
+        var showsNewTankRoot: Bool { tank.currentTank == nil }
+
+        /// What the tab announces when nothing is pushed - which is no longer a
+        /// constant. It is the tank when there is one and the flow's theme step
+        /// when there is not, so a reveal names the screen actually revealed and
+        /// `tank_viewed` cannot fire for a tab showing a picker.
+        var rootScreen: AnalyticsScreen { showsNewTankRoot ? .themePicker : .tank }
+
+        /// Commits a theme and pushes the scene step.
+        ///
+        /// A helper rather than two copies because the theme step has two mounts
+        /// - the tab's root with no tank, and a pushed element over a completed
+        /// one - and everything that happens when a theme is committed is the
+        /// same from either.
+        ///
+        /// **The scene step opens on nothing chosen.** It used to be seeded with
+        /// the theme's canonical default so Continue was reachable in one tap,
+        /// which is the same trade the theme step's own seed was: a scene the app
+        /// picked, rendered as the step's backdrop, indistinguishable at a glance
+        /// from one the user picked. The backdrop still shows that default, which
+        /// is honest - a biome *has* been chosen - and the rows still preview
+        /// each scene, so nothing about the step got quieter except the answer it
+        /// was putting in the user's mouth.
+        mutating func pushJourneyStep(theme: SpeciesTheme) {
+            // A pre-seeded species survives only while the committed theme
+            // still matches it: the species step lists `species(in: theme)`,
+            // so a species from another theme could never be among the rows
+            // it would preselect. This is the moment the theme choice is
+            // *committed* - tapping a theme cell emits no delegate - so it
+            // is the only place the mismatch can be detected.
+            if pendingPreferredSpecies?.theme != theme {
+                pendingPreferredSpecies = nil
+            }
+            path.append(.journeyPicker(JourneyPickerFeature.State(theme: theme)))
         }
 
         /// Whether a new tank may be started right now, rather than declined (a
@@ -319,6 +413,10 @@ public struct TankNavigationStackFeature {
     public enum Action {
         case path(StackAction<Path.State, Path.Action>)
         case tank(TankFeature.Action)
+        /// The theme step mounted as the tab's root, for a user with no tank.
+        /// Its delegates are handled exactly as the pushed step's are - see
+        /// `pushJourneyStep`.
+        case newTankRoot(ThemePickerFeature.Action)
         /// This tab came back on screen, so whatever it is showing re-reports itself.
         ///
         /// Routed here rather than decided in `AppFeature`, because a tab keeps its
@@ -341,16 +439,19 @@ public struct TankNavigationStackFeature {
 
     public var body: some ReducerOf<Self> {
         Scope(\.tank, action: \.tank, TankFeature.init)
+        Scope(\.newTankRoot, action: \.newTankRoot, ThemePickerFeature.init)
         Reduce { state, action in
             switch action {
 
             // Tank requested the new-tank flow be opened - push the theme
-            // step (see `State.openNewTankFlow` for the preselection and
-            // mid-tank rules).
+            // step (see `State.openNewTankFlow` for the selection and mid-tank
+            // rules).
             //
-            // Both CTAs that arrive here - "Create your first tank" on the empty
-            // state and "Start a new tank" on the celebration - go through
-            // `openNewTankFlow`, which is where the premium act is gated.
+            // One CTA arrives here now: "Start a new tank" on the celebration.
+            // It goes through `openNewTankFlow`, which is where the premium act
+            // is gated. The empty state's "Create your first tank" was the other
+            // and is gone with it - a user with no tank is already looking at
+            // the theme step.
             case .tank(.delegate(.openNewTankFlow)):
                 state.openNewTankFlow()
                 return .none
@@ -378,25 +479,49 @@ public struct TankNavigationStackFeature {
                     )
                     .map(Action.tank)
 
-            // Theme step Continue → push the journey step. The journey picker
-            // is seeded with the theme's canonical default so the Continue
-            // button is reachable in one tap; the user can override before
-            // confirming.
+            // Theme step Continue → push the journey step, from whichever mount
+            // the step was on. Both cases do the same thing and say so by
+            // calling the same helper: the pushed step and the root step are one
+            // screen, and a rule that held for one of them only would be a bug
+            // waiting on whichever mount somebody forgot.
             case let .path(.element(_, action: .themePicker(.delegate(.themeSelected(theme))))):
-                // A pre-seeded species survives only while the committed theme
-                // still matches it: the species step lists `species(in: theme)`,
-                // so a species from another theme could never be among the rows
-                // it would preselect. This is the moment the theme choice is
-                // *committed* - tapping a theme cell emits no delegate - so it
-                // is the only place the mismatch can be detected.
-                if state.pendingPreferredSpecies?.theme != theme {
-                    state.pendingPreferredSpecies = nil
+                state.pushJourneyStep(theme: theme)
+                return .none
+
+            // The root mount - the tab with no tank. It carries the gate the
+            // pushed mount gets from `openNewTankFlow`: with no CTA between the
+            // tab and the flow there is no tap left to gate on, so the first
+            // step that actually moves the flow forward is where the door has to
+            // be. In practice a non-premium user with no tank is stopped at
+            // launch and never reaches this screen; the window this covers is
+            // the seconds on a fresh install before StoreKit has answered, which
+            // is the one state in which a lock renders anywhere in the app.
+            case let .newTankRoot(.delegate(.themeSelected(theme))):
+                // **A held gate swallows this tap, and that is accepted rather
+                // than unnoticed.** `evaluateHardGate` presents nothing while
+                // the launch reconcile has not answered - it holds, because
+                // `.notSubscribed` is also what a reinstalling subscriber reads
+                // - so for those seconds Continue does nothing visible. It is
+                // the same hole the empty state's CTA had, since that tap ran
+                // the identical guard through `openNewTankFlow`; what changed is
+                // that it now sits on the tab's root rather than behind a button.
+                // It self-heals: `settleHardGate` either opens the flow or puts
+                // the paywall up, and a second tap works. It is also rare, since
+                // the entitlement slice is persisted - a returning subscriber
+                // reads premium immediately and never reaches this branch. Worth
+                // a pending affordance if it is ever seen in the wild; not worth
+                // the state to carry one before that.
+                guard state.canStartNewTank else {
+                    state.evaluateHardGate(.newTankGate)
+                    return .none
                 }
-                let defaultJourney = journeyRepository.defaultJourney(for: theme)
-                state.path.append(.journeyPicker(JourneyPickerFeature.State(
-                    theme: theme,
-                    selectedJourney: defaultJourney
-                )))
+                state.pushJourneyStep(theme: theme)
+                return .none
+
+            // A locked theme tapped on the root mount reports itself and goes
+            // nowhere, exactly as it does on the pushed one - there is no
+            // in-app paywall left to hand off to.
+            case .newTankRoot:
                 return .none
 
             // A locked theme cannot be tapped by anyone who reaches this step:
@@ -512,7 +637,7 @@ public struct TankNavigationStackFeature {
             // deliberately does NOT re-report its view event - see the pop case in the
             // analytics map below for why those four are different from a browse surface.
             case .tabReappeared:
-                guard Self.revealedScreen(surviving: state.path.ids, in: state.path) == .tank else {
+                guard Self.revealedScreen(surviving: state.path.ids, in: state.path, root: state.rootScreen) == .tank else {
                     return .none
                 }
                 return .send(.tank(.tabReappeared))
@@ -554,8 +679,8 @@ public struct TankNavigationStackFeature {
                 // the screen already showing just double counts it - which is what browsing
                 // the encyclopedia did, once per species opened.
                 let surviving = Self.idsSurviving(popFrom: id, in: state.path)
-                let before = Self.revealedScreen(surviving: state.path.ids, in: state.path)
-                let after = Self.revealedScreen(surviving: surviving, in: state.path)
+                let before = Self.revealedScreen(surviving: state.path.ids, in: state.path, root: state.rootScreen)
+                let after = Self.revealedScreen(surviving: surviving, in: state.path, root: state.rootScreen)
                 return before == after ? [] : Self.revealCommands(after, tank: state.tank)
 
             // Confirming a name collapses the whole flow and reveals the tank underneath.
@@ -580,7 +705,7 @@ public struct TankNavigationStackFeature {
             case .tank(.morphOffer(.presented(.delegate(.dismissed)))),
                  .tank(.morphOffer(.dismiss)):
                 return Self.revealCommands(
-                    Self.revealedScreen(surviving: state.path.ids, in: state.path),
+                    Self.revealedScreen(surviving: state.path.ids, in: state.path, root: state.rootScreen),
                     tank: state.tank
                 )
 
@@ -600,8 +725,18 @@ public struct TankNavigationStackFeature {
             // moves on this action.
             case let .tank(.paywall(.presented(.delegate(.subscribed(outcome))))):
                 if outcome.chosenSpecies != nil, state.canStartNewTank { return [.screen(.tank)] }
+                // **With no tank the cover comes off the theme step, and that
+                // step announces itself.** It is withheld from the hierarchy
+                // while the paywall is up (see `TankNavigationStack`), so it
+                // mounts on the way out and its own `.onLoad` carries both the
+                // screen and `theme_picker_viewed`. Announcing here as well
+                // would put the screen on record twice for one reveal. This is
+                // the one revealed screen that reports itself - a *pushed*
+                // picker is already on screen and deliberately silent, which is
+                // exactly why the reveal has to speak for that one.
+                if state.showsNewTankRoot, state.path.isEmpty { return [] }
                 return Self.revealCommands(
-                    Self.revealedScreen(surviving: state.path.ids, in: state.path),
+                    Self.revealedScreen(surviving: state.path.ids, in: state.path, root: state.rootScreen),
                     tank: state.tank
                 )
 
@@ -660,12 +795,18 @@ extension TankNavigationStackFeature {
     /// none, which was wrong in both directions - it announced nothing when a paywall
     /// dismissed over a screenless destination (leaving `$screen_name` reading `paywall`),
     /// and it made every caller handle an optional that could not usefully be handled.
+    /// `root` is what the tab shows under the stack, which is no longer always
+    /// the tank: with none, the root is the flow's theme step. Passed rather
+    /// than assumed, because the walk bottoms out on it and an assumed `.tank`
+    /// would announce a tank screen for a screen showing a picker - and, worse,
+    /// would hand `revealCommands` a `tank_viewed` for a tank that is not there.
     static func revealedScreen(surviving ids: some Sequence<StackElementID>,
-                               in path: StackState<Path.State>) -> AnalyticsScreen {
+                               in path: StackState<Path.State>,
+                               root: AnalyticsScreen) -> AnalyticsScreen {
         for id in Array(ids).reversed() {
             if let screen = path[id: id]?.analyticsScreen { return screen }
         }
-        return .tank
+        return root
     }
 
     /// The commands for revealing `screen`: the screen always, plus the tab root's own
@@ -707,7 +848,7 @@ extension TankNavigationStackFeature.State {
     /// guessing the root is wrong in precisely the case the user was in the middle of
     /// something.
     public var currentScreen: AnalyticsScreen {
-        TankNavigationStackFeature.revealedScreen(surviving: path.ids, in: path)
+        TankNavigationStackFeature.revealedScreen(surviving: path.ids, in: path, root: rootScreen)
     }
 }
 
@@ -738,7 +879,35 @@ public struct TankNavigationStack: View {
 
     public var body: some View {
         NavigationStack(path: $store.scope(\.path, action: \.path)) {
-            TankView(store: store.scope(\.tank, action: \.tank))
+            // The tab's root is the tank when there is one and the new-tank
+            // flow's theme step when there is not. It used to be `TankView`
+            // unconditionally, with a `.empty` phase drawing a hero glyph and a
+            // CTA whose only job was to push that same theme step.
+            //
+            // The branch flips in the same frame the tank is committed: the
+            // naming step's confirm clears the path and returns a `.send`, which
+            // the store delivers inside the same send, so the stack pops and
+            // reveals a tank rather than a flash of the picker it left.
+            if store.showsNewTankRoot {
+                // **It does not mount while the hard paywall covers the tab**,
+                // which is this stack's version of a rule Tank applies inside
+                // its own analytics: a screen that arrives covered reports
+                // nothing until it is revealed. `ThemePickerView` announces
+                // itself from `.onLoad`, and a parent cannot suppress that -
+                // `Scope` runs the child, analytics and all, before this
+                // feature's own `Reduce` ever sees the action. Withholding the
+                // *mount* is the only lever left, and it puts the step's
+                // `theme_picker_viewed` on the moment the cover comes off
+                // rather than on every fresh install that reaches the gate and
+                // never buys.
+                if store.tank.paywall == nil {
+                    ThemePickerView(store: store.scope(\.newTankRoot, action: \.newTankRoot))
+                } else {
+                    Color.clear
+                }
+            } else {
+                TankView(store: store.scope(\.tank, action: \.tank))
+            }
         } destination: { childStore in
             switch childStore.case {
             case let .themePicker(themePickerStore):
@@ -750,6 +919,21 @@ public struct TankNavigationStack: View {
             case let .creatureNaming(creatureNamingStore):
                 CreatureNamingView(store: creatureNamingStore)
             }
+        }
+        // **The hard paywall is presented here, not on `TankView`, and that is
+        // load-bearing rather than tidy.** The state slot is still Tank's
+        // (`TankFeature.State.paywall`, seated by `evaluateHardGate`) - only the
+        // presentation lives up here, because `TankView` is not mounted at all
+        // when there is no tank, and the gate's single most important moment is a
+        // fresh install straight out of onboarding, which has none. Left on
+        // `TankView` the cover would simply never appear for exactly the users it
+        // exists to stop.
+        //
+        // A full-screen cover, not a sheet, and that is the "hard" in hard
+        // paywall: a sheet can be swiped away, and a cover has no dismissal
+        // gesture at all. The only thing that takes it down is a purchase.
+        .fullScreenCover(item: $store.scope(\.tank.paywall, action: \.tank.paywall)) { childStore in
+            PaywallView(store: childStore)
         }
     }
 }
