@@ -89,7 +89,7 @@ struct OnboardingFeatureTests {
 
     // MARK: - Page one's growth
 
-    @Test("page one's betta grows once: a hold at its start, a beat to the sub-adult, a beat to the adult, one stage-up haptic and one event")
+    @Test("page one's betta grows once: a hold at its start, a beat to the sub-adult, a stop for its stage-up, a beat to the adult, one stage-up haptic and one event")
     func conceptGrowthRunsOnce() async throws {
         let recorder = RecordingAnalyticsProvider()
         let haptics = RecordingHapticsService()
@@ -112,6 +112,8 @@ struct OnboardingFeatureTests {
         await clock.advance(by: OnboardingFeature.ConceptGrowth.hold)
         await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToMiddle }
         await clock.advance(by: OnboardingFeature.ConceptGrowth.beat)
+        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .growingAtMiddle }
+        await clock.advance(by: OnboardingFeature.ConceptGrowth.stageUpHold)
         await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToFull }
         await clock.advance(by: OnboardingFeature.ConceptGrowth.beat)
         await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .grown }
@@ -152,6 +154,8 @@ struct OnboardingFeatureTests {
         await clock.advance(by: OnboardingFeature.ConceptGrowth.hold)
         await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToMiddle }
         await clock.advance(by: OnboardingFeature.ConceptGrowth.beat)
+        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .growingAtMiddle }
+        await clock.advance(by: OnboardingFeature.ConceptGrowth.stageUpHold)
         await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToFull }
         await clock.advance(by: OnboardingFeature.ConceptGrowth.beat)
         // Still grows, so the page shows the adult if they swipe back.
@@ -162,6 +166,59 @@ struct OnboardingFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
+        ])
+    }
+
+    /// The bar stops at its middle line for the whole of the betta's stage-up there, the
+    /// way the tank's bar stops at every line it reaches, and sets off for the full bar
+    /// only once the stage-up has played. It used to set off on the very beat that
+    /// turned the betta into a sub-adult, so the stage-up played under a bar that was
+    /// already moving on.
+    @Test("page one's bar waits at its middle line until the betta's stage-up there has played")
+    func conceptGrowthWaitsOutTheMiddleStageUp() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        let store = TestStore(initialState: OnboardingFeature.State()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.hapticsService = RecordingHapticsService()
+            $0.continuousClock = clock
+        }
+        let growth = OnboardingFeature.ConceptGrowth.self
+        let betta = try #require(OnboardingShowcase.growthSpecies)
+        let adult = try #require(betta.growthStages.last)
+
+        await store.send(.conceptGrowthBegan) { $0.conceptGrowth = .holding }
+        await clock.advance(by: growth.hold)
+        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToMiddle }
+        // The bar reaches its middle line, and the betta starts turning into a
+        // sub-adult there.
+        await clock.advance(by: growth.beat)
+        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .growingAtMiddle }
+
+        // A moment short of the stage-up's end, nothing has set the bar moving again.
+        // The store is exhaustive, so this send fails if an advance has already
+        // arrived; otherwise a second begin changes nothing.
+        await clock.advance(by: growth.stageUpHold - .milliseconds(1))
+        await store.send(.conceptGrowthBegan)
+
+        // Once it has played, the bar climbs on.
+        await clock.advance(by: .milliseconds(1))
+        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToFull }
+        await clock.advance(by: growth.beat)
+        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .grown }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingCreatureGrown, properties: [
+                .step: .string("concept"),
+                .speciesId: .string(betta.id),
+                .creatureStage: .string(adult.id),
+                .creatureStageIndex: .int(betta.growthStages.count - 1),
+                .isReplay: .bool(false),
+            ])),
         ])
     }
 

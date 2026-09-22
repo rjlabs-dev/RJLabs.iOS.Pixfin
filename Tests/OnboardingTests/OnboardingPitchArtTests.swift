@@ -95,10 +95,11 @@ struct OnboardingPitchArtTests {
         }
     }
 
-    /// The bar takes three and a half seconds, by product call, and each stage-up has to finish
-    /// before the next beat starts another, or the sub-adult's arrival is cut off by the
-    /// adult's. At that length the page plays the tank's own pace.
-    @Test("the growth page's bar fills in three and a half seconds, and each stage-up fits inside its beat at the tank's pace")
+    /// The bar climbs for three and a half seconds, by product call, and stops at its
+    /// middle line until the stage-up there has played, or the reader watches the bar
+    /// leave while the new look is still fading in. At the tank's pace the stop is the
+    /// tank's own: as long as its bar waits at a line.
+    @Test("the growth page's bar climbs for three and a half seconds and stops for its stage-up as long as the tank's bar does")
     func growthTiming() {
         let growth = OnboardingFeature.ConceptGrowth.self
         #expect(abs(2 * growth.beatSeconds - 3.5) < 0.000_1)
@@ -106,7 +107,26 @@ struct OnboardingPitchArtTests {
         #expect(growth.holdSeconds > 0.0)
         #expect(abs(growth.stageUpTimeScale - 1) < 0.000_1)
         let stageUp = CreatureStageTransitionAnimation.duration(timeScale: growth.stageUpTimeScale)
-        #expect(stageUp <= growth.beatSeconds)
+        #expect(growth.stageUpHoldSeconds >= stageUp, "the bar sets off before the stage-up has played")
+        #expect(growth.stageUpHold == StageTransition.duration)
+    }
+
+    /// A stage-up plays with the bar stopped at the line that bought it, the tank's rule:
+    /// no beat of the growth sets the bar climbing in the same state change that gives
+    /// the betta a new look. One did, and the sub-adult's stage-up played under a bar
+    /// that had already set off for the full bar. `allCases` is the order the growth
+    /// runs in.
+    @Test("no beat of the growth sets the bar climbing as it changes the betta's look")
+    func growthStopsTheBarForEachStageUp() {
+        let beats = OnboardingFeature.ConceptGrowth.allCases
+        for (before, after) in zip(beats, beats.dropFirst()) {
+            let barMoves = after.barSteps != before.barSteps
+            let lookChanges = after.lookIndex != before.lookIndex
+            #expect(!(barMoves && lookChanges), "\(before) to \(after) sets the bar climbing as the betta changes")
+        }
+        // The sub-adult arrives at the middle line, with the bar stopped on it.
+        #expect(OnboardingFeature.ConceptGrowth.growingAtMiddle.barSteps == OnboardingShowcase.growthSteps[1])
+        #expect(OnboardingFeature.ConceptGrowth.growingAtMiddle.lookIndex == 1)
     }
 
     /// The stage-up's ring starts just clear of the creature and blooms well past it,

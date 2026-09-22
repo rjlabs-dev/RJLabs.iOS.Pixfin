@@ -715,11 +715,12 @@ private struct OnboardingWidgetTile: View {
 /// a first tank's budget as the betta above it grows.
 ///
 /// **The count runs rather than jumps**, because `AnimatedStepsBarView` interpolates
-/// it: the reducer moves the bar's target once a beat, inside an animation, and SwiftUI
-/// hands that view every value in between, frame by frame. The step count is read off
-/// that value, so it ticks up with the fill rather than landing on 30,000 and then
-/// 40,000. The tank fills its own bar through the same view - this page is where that
-/// shape was worked out, and the tank is where it earns its keep.
+/// it: the reducer moves the bar's target at the start of each climb, inside an
+/// animation, and SwiftUI hands that view every value in between, frame by frame. The
+/// step count is read off that value, so it ticks up with the fill rather than landing
+/// on 30,000 and then 40,000, and it holds at 30,000 while the betta grows there. The
+/// tank fills its own bar through the same view - this page is where that shape was
+/// worked out, and the tank is where it earns its keep.
 ///
 /// **Without the glass panel the tank draws it in.** That panel keeps the bar legible
 /// over the busiest part of the tank; here the bar sits on open water, as legible as

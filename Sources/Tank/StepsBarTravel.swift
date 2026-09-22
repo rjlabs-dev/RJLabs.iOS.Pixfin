@@ -79,10 +79,11 @@ public struct StepsBarTravel: Equatable, Sendable {
     /// octopus and a 7-stage moray both take this long per stage, on the same
     /// per-ordinal step budget.
     ///
-    /// Slower than onboarding's first page, which climbs 1.75 seconds a line without
-    /// stopping: that page is paced for a reader who is gone within seconds, where the
-    /// tank is paced for someone who has come to see what their walk grew. Nothing
-    /// shares the constant, so the two are free to differ.
+    /// Slower than onboarding's first page, which climbs 1.75 seconds a line: that page
+    /// is paced for a reader who is gone within seconds, where the tank is paced for
+    /// someone who has come to see what their walk grew. Nothing shares the constant, so
+    /// the two are free to differ. What they share is the stop: the page's bar waits at
+    /// its line for a stage-up exactly as long as this one does.
     public static let segmentSeconds: Double = 2.0
 
     /// The least time a whole travel spends moving the bar, so a delivery of a couple of

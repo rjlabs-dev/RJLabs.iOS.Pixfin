@@ -121,8 +121,9 @@ public struct OnboardingFeature {
         /// `ConceptGrowth.hold`, and every fill after that comes from the growth's own
         /// clock.
         case conceptGrowthBegan
-        /// Page one's growth took its next step: the bar starting to climb, then
-        /// crossing its middle line, then full. Sent by the growth's own clock.
+        /// Page one's growth took its next step: the bar starting to climb, reaching
+        /// its middle line, setting off again once the stage-up there has played, then
+        /// full. Sent by the growth's own clock.
         case conceptGrowthAdvanced
         case nextTapped
         /// Forward from the Health screen when access is already granted — completes
@@ -250,13 +251,16 @@ public struct OnboardingFeature {
                 // pager is swiped afterwards.
                 guard state.conceptGrowth == .waiting else { return .none }
                 state.conceptGrowth = .holding
-                // Both climbs are sent from here with the bar's animation, so the bar
-                // fills at one pace from its starting steps; the last beat moves no bar
-                // and needs none.
+                // Both climbs are sent from here with the bar's animation, so each
+                // fills at one pace. The two beats that change the betta move no bar
+                // and need none: the bar stops at its middle line for the whole
+                // stage-up there, the tank's rule, and only then sets off again.
                 return .run { [clock] send in
                     try await clock.sleep(for: ConceptGrowth.hold)
                     await send(.conceptGrowthAdvanced, animation: ConceptGrowth.barAnimation)
                     try await clock.sleep(for: ConceptGrowth.beat)
+                    await send(.conceptGrowthAdvanced)
+                    try await clock.sleep(for: ConceptGrowth.stageUpHold)
                     await send(.conceptGrowthAdvanced, animation: ConceptGrowth.barAnimation)
                     try await clock.sleep(for: ConceptGrowth.beat)
                     await send(.conceptGrowthAdvanced)
@@ -270,6 +274,9 @@ public struct OnboardingFeature {
                     state.conceptGrowth = .fillingToMiddle
                     return .none
                 case .fillingToMiddle:
+                    state.conceptGrowth = .growingAtMiddle
+                    return .none
+                case .growingAtMiddle:
                     state.conceptGrowth = .fillingToFull
                     return .none
                 case .fillingToFull:
@@ -607,9 +614,10 @@ extension OnboardingFeature {
     static let healthKitErrorMessage = TextState("Onboarding.Error.HealthKit", bundle: .module)
 
     /// Page one's betta growing up while the tank's steps bar fills under it: a
-    /// juvenile over a bar at 20,000 of a first tank's 40,000 steps, a sub-adult as the
-    /// bar crosses 30,000, an adult as it fills. The bar holds its start for half a
-    /// second, then takes three and a half.
+    /// juvenile over a bar at 20,000 of a first tank's 40,000 steps, a sub-adult when
+    /// the bar reaches 30,000, an adult when it fills. The bar holds its start for half
+    /// a second, climbs for three and a half, and stops at 30,000 on the way while the
+    /// betta's stage-up there plays.
     ///
     /// **Three and a half seconds, by product call, and it costs something.** The first
     /// cut took about a second, because across a week of real installs half the people
@@ -618,9 +626,17 @@ extension OnboardingFeature {
     /// watching it there. Now each look can be seen and each stage-up plays at the
     /// tank's own pace, but the adult arrives well after the point most people had left
     /// the old, static page - 17 of those 24 within three seconds - so fewer are there
-    /// for it.
+    /// for it, and the stop at the middle line pushes it more than a second later again.
     /// `onboarding_creature_grown` says how many, and whether a page that moves holds
     /// people longer than one that did not.
+    ///
+    /// **The bar stops at its middle line for the stage-up, the tank's rule.** It used
+    /// to set off for 40,000 in the same state change that turned the betta into a
+    /// sub-adult, so the stage-up played under a bar that was already moving on, and the
+    /// bar was halfway to its next line by the time the new look had faded in. The
+    /// tank's bar stops at every line it crosses and waits out the stage-up there, and
+    /// this page exists to show the reader that reward first, so it shows it the same
+    /// way, for as long as the tank stops (`stageUpHold`).
     ///
     /// **It matches the tank, stage for stage.** The bar starts at 20,000 steps, where
     /// the tank draws the betta as a juvenile, and crosses the tank's two remaining
@@ -638,12 +654,12 @@ extension OnboardingFeature {
     ///
     /// **Here rather than in the scene, because two things have to move together**: the
     /// bar, which is SwiftUI, and the creature, which is SpriteKit. One clock drives
-    /// both - each beat moves the bar's target and the creature's stage in the same
-    /// state change - so neither can run ahead of the other. It starts on the scene's
-    /// first frame rather than when the page loads, because on a cold launch the scene
-    /// can arrive a few hundred milliseconds late, and a creature that turned up a stage
-    /// on, over a bar already past its line, would have skipped the one thing the page
-    /// is for.
+    /// both - a beat either sets the bar climbing or changes the creature's stage, never
+    /// both, and the stage changes on the beat the bar reaches its line - so neither can
+    /// run ahead of the other. It starts on the scene's first frame rather than when the
+    /// page loads, because on a cold launch the scene can arrive a few hundred
+    /// milliseconds late, and a creature that turned up a stage on, over a bar already
+    /// past its line, would have skipped the one thing the page is for.
     enum ConceptGrowth: Int, Hashable, Sendable, CaseIterable {
         /// The first look over the bar's starting steps, until the page's creature is on
         /// screen.
@@ -653,14 +669,17 @@ extension OnboardingFeature {
         case holding
         /// The bar filling toward its middle line, under the first look.
         case fillingToMiddle
-        /// The bar crossed its middle line, so the betta has its middle look; the rest
-        /// of the bar fills.
+        /// The bar at its middle line, stopped there for `stageUpHold` while the betta
+        /// turns into its middle look.
+        case growingAtMiddle
+        /// The stage-up at the middle line has played; the rest of the bar fills under
+        /// the middle look.
         case fillingToFull
         /// The bar is full and the betta an adult, for good.
         case grown
 
-        /// How long the bar takes to get from one line to the next, and so the gap
-        /// between the beats: the whole climb in three and a half seconds.
+        /// How long the bar takes to get from one line to the next: the two climbs in
+        /// three and a half seconds, not counting the stop between them.
         static let beatSeconds: Double = 1.75
 
         static var beat: Duration { .seconds(beatSeconds) }
@@ -677,19 +696,34 @@ extension OnboardingFeature {
 
         /// How long each stage-up takes, as a share of the tank's: the tank's own pace,
         /// so the page plays exactly the stage-up the reader's creature will give them.
-        /// The flourish runs just under a second, well inside its beat, and the adult's
-        /// sprite swaps in about 3.9 seconds after the bar starts. It ran at 0.45 while
-        /// the whole growth had about a second.
+        /// The flourish runs just under a second, inside the bar's stop at its middle
+        /// line, and the adult's sprite swaps in about 5.1 seconds after the bar starts.
+        /// It ran at 0.45 while the whole growth had about a second.
         static let stageUpTimeScale: Double = 1
+
+        /// How long the bar stays at its middle line while the betta grows there: the
+        /// stage-up at `stageUpTimeScale`, plus the margin the tank's reducer holds past
+        /// its own, because the scene starts the flourish a frame after the state that
+        /// asks for it. At the tank's pace that is `StageTransition.duration` exactly,
+        /// which is how long the tank's bar stops at a line.
+        ///
+        /// Derived from the flourish's beats rather than written down, so a longer
+        /// stage-up cannot have the bar set off under it again.
+        static var stageUpHoldSeconds: Double {
+            StageTransition.Beat.total * stageUpTimeScale + StageTransition.settleMargin
+        }
+
+        static var stageUpHold: Duration { .seconds(stageUpHoldSeconds) }
 
         /// The steps the bar is heading to in this beat (`OnboardingShowcase.growthSteps`).
         /// The view animates toward it, which is what fills the bar between beats; the
-        /// betta changes when the bar arrives, a beat later.
+        /// betta changes when the bar arrives, a beat later, and at the middle line the
+        /// bar stays there until that change has played.
         var barSteps: Int {
             let steps = OnboardingShowcase.growthSteps
             switch self {
             case .waiting, .holding: return steps[0]
-            case .fillingToMiddle: return steps[1]
+            case .fillingToMiddle, .growingAtMiddle: return steps[1]
             case .fillingToFull, .grown: return steps[2]
             }
         }
@@ -699,7 +733,7 @@ extension OnboardingFeature {
         var lookIndex: Int {
             switch self {
             case .waiting, .holding, .fillingToMiddle: 0
-            case .fillingToFull: 1
+            case .growingAtMiddle, .fillingToFull: 1
             case .grown: 2
             }
         }
