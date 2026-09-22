@@ -714,26 +714,21 @@ private struct OnboardingWidgetTile: View {
 /// The growth page's steps bar: the tank's own `StepsBarView`, counting from 20,000 to
 /// a first tank's budget as the betta above it grows.
 ///
-/// **Animatable, so the count runs rather than jumps.** The reducer moves the bar's
-/// target once a beat, inside an animation, and SwiftUI hands this view every value in
-/// between, frame by frame. The step count is read off that value, so it ticks up
-/// with the fill rather than landing on 30,000 and then 40,000.
+/// **The count runs rather than jumps**, because `AnimatedStepsBarView` interpolates
+/// it: the reducer moves the bar's target once a beat, inside an animation, and SwiftUI
+/// hands that view every value in between, frame by frame. The step count is read off
+/// that value, so it ticks up with the fill rather than landing on 30,000 and then
+/// 40,000. The tank fills its own bar through the same view - this page is where that
+/// shape was worked out, and the tank is where it earns its keep.
 ///
 /// **Without the glass panel the tank draws it in.** That panel keeps the bar legible
 /// over the busiest part of the tank; here the bar sits on open water, as legible as
 /// the headline under it, and the panel's 32 pt are what let the page fit the
 /// Settings replay on an SE-sized phone.
-private struct OnboardingGrowthBar: View, Animatable {
+private struct OnboardingGrowthBar: View {
 
     /// The steps the bar shows, fractional while it animates between beats.
     var steps: Double
-
-    /// `nonisolated` because `Animatable` is not main-actor-bound and this view is.
-    /// It only reads and writes a `Double`.
-    nonisolated var animatableData: Double {
-        get { steps }
-        set { steps = newValue }
-    }
 
     /// The same flag the headline's colour follows, so the bar's empty track goes
     /// dark over the page's bright water in Light mode, as the headline does.
@@ -746,8 +741,8 @@ private struct OnboardingGrowthBar: View, Animatable {
     }
 
     var body: some View {
-        StepsBarView(
-            stepDelta: Int(steps.rounded()),
+        AnimatedStepsBarView(
+            steps: steps,
             stepBudget: OnboardingShowcase.growthStepBudget,
             segmentsPerBar: OnboardingShowcase.growthSegments,
             backdropIsBright: backdropIsBright

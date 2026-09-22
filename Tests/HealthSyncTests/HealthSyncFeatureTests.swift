@@ -106,6 +106,97 @@ struct HealthSyncFeatureTests {
         #expect(recorded == [])
     }
 
+    // MARK: - Refreshing the count on a return
+
+    /// The stall this closes. The observer reports when HealthKit *writes a batch of
+    /// samples* - minutes apart at best, and capped at hourly while the app is away - so
+    /// a user who walked and came back saw the number the bar showed before they left.
+    /// The probe that runs beside this asks about access and throws its count away, so
+    /// it was never going to cover it.
+    @Test("refreshSteps reads the count once and pushes it on")
+    func refreshStepsReadsTheCountOnce() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = HealthSyncFeature.State(
+            lifetimeSteps: Shared(value: 8_000),
+            currentTank: Shared<Tank?>(value: Self.tank)
+        )
+        initial.canReadSteps = true
+        initial.isObserving = true
+        let store = TestStore(initialState: initial) {
+            HealthSyncFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(cumulativeSteps: 11_500)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshSteps)
+        await store.receive(\.stepCountReceived) {
+            $0.$lifetimeSteps.withLock { $0 = 11_500 }
+        }
+        await store.receive(\.delegate.stepsUpdated, 11_500)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// A return with nothing walked is most of them. `stepCountReceived` drops a count
+    /// that repeats the one it holds, so the read costs a query and nothing downstream -
+    /// no delegate, no progression pass, and no bar travel toward a number it is on.
+    @Test("refreshSteps on a return with no new steps sends nothing on")
+    func refreshStepsWithNoNewStepsIsQuiet() async {
+        var initial = HealthSyncFeature.State(
+            lifetimeSteps: Shared(value: 11_500),
+            currentTank: Shared<Tank?>(value: Self.tank)
+        )
+        initial.canReadSteps = true
+        initial.isObserving = true
+        let store = TestStore(initialState: initial) {
+            HealthSyncFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(cumulativeSteps: 11_500)
+        }
+
+        await store.send(.refreshSteps)
+        await store.receive(\.stepCountReceived)   // same count → no delegate behind it
+        await store.finish()
+    }
+
+    /// Without a tank the anchor falls back to `.distantPast`, which would pull the whole
+    /// device-lifetime total into the slice - the same trap `.reanchor` guards.
+    @Test("refreshSteps without a tank reads nothing")
+    func refreshStepsWithoutATankReadsNothing() async {
+        var initial = HealthSyncFeature.State(
+            lifetimeSteps: Shared(value: 0),
+            currentTank: Shared<Tank?>(value: nil)
+        )
+        initial.canReadSteps = true
+        let store = TestStore(initialState: initial) {
+            HealthSyncFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+        }
+
+        await store.send(.refreshSteps)
+        await store.finish()
+    }
+
+    @Test("refreshSteps without steps access reads nothing")
+    func refreshStepsWithoutAccessReadsNothing() async {
+        let store = TestStore(
+            initialState: HealthSyncFeature.State(
+                lifetimeSteps: Shared(value: 0),
+                currentTank: Shared<Tank?>(value: Self.tank)
+            )
+        ) {
+            HealthSyncFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+        }
+
+        await store.send(.refreshSteps)   // canReadSteps == false → guarded no-op
+        await store.finish()
+    }
+
     @Test("reanchor: access granted but no active tank -> no-op (never observe tankless)")
     func reanchorWithAccessButNoTankNoOp() async {
         let recorder = RecordingAnalyticsProvider()

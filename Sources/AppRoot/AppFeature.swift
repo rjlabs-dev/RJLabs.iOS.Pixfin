@@ -354,14 +354,21 @@ public struct AppFeature {
                     // so its own inactive → active hop does not double the launch probe.
                     // A presented Stats sheet is the tank's to refresh, off its own
                     // foreground signal.
-                    let reprobe: Effect<Action> = returned ? Self.reprobePermissions() : .none
-                    guard isFirstActivation else { return reprobe }
+                    // A return is also where a *walk* lands. The step observer reports
+                    // when HealthKit writes a batch of samples - minutes apart at best,
+                    // and capped at hourly while the app is away - so without a read of
+                    // its own the bar keeps showing what it showed before the user left.
+                    // Deduped downstream: a return with no new steps sends nothing on.
+                    let onReturn: Effect<Action> = returned
+                        ? .merge(Self.reprobePermissions(), .send(.healthSync(.refreshSteps)))
+                        : .none
+                    guard isFirstActivation else { return onReturn }
 
                     // Once per process, now that someone is looking. Sequenced ahead of
                     // the merge: it takes `&state`, which the merge must not overlap.
                     let whatsNew = Self.decideWhatsNew(state: &state)
                     return .merge(
-                        reprobe,
+                        onReturn,
                         whatsNew,
                         // Widget adoption, asked at the first activation rather than at
                         // launch. Asked at launch, a background relaunch nobody opened

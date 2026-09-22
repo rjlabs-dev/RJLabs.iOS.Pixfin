@@ -87,6 +87,17 @@ public struct HealthSyncFeature {
         /// which ends on the first unlock or on any probe that gets a real
         /// answer, so an unlock re-probes only while the answer is actually open.
         case protectedDataBecameAvailable
+        /// Read the step count once, now, rather than waiting for the observer to
+        /// fire. Sent by the parent on every return to the foreground.
+        ///
+        /// `HKObserverQuery` reports when HealthKit *writes a batch of samples*, which
+        /// is minutes apart at best and, for a backgrounded app, capped at hourly by
+        /// `enableBackgroundDelivery`. Nothing re-read the count on a return, so the
+        /// walk a user had just finished did not reach the bar until the observer
+        /// happened to fire - they opened the app to the number it showed an hour ago.
+        /// The probe that runs beside this asks about *access* and throws its count
+        /// away, so it was never going to cover it.
+        case refreshSteps
         case reanchor
         case authorizationResult(stepsAccess: StepsReadAccess)
         case stepObservationStarted
@@ -162,6 +173,21 @@ public struct HealthSyncFeature {
                 return .run { [healthKitService] send in
                     let stepsAccess = await healthKitService.stepsReadAccess()
                     await send(.authorizationResult(stepsAccess: stepsAccess))
+                }
+
+            case .refreshSteps:
+                // Nothing to read against without access, and nothing to anchor at
+                // without a tank - `observationStartDate` falls back to `.distantPast`,
+                // which would pull the whole device-lifetime total into the slice.
+                guard state.canReadSteps, state.currentTank != nil else { return .none }
+                let since = state.observationStartDate
+                return .run { [healthKitService] send in
+                    // A failed read - a locked store, a permission since revoked -
+                    // leaves the count where it was. The observer is still armed and
+                    // the next return asks again.
+                    guard let count = try? await healthKitService.cumulativeSteps(since: since)
+                    else { return }
+                    await send(.stepCountReceived(count))
                 }
 
             case .reanchor:

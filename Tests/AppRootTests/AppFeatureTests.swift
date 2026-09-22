@@ -737,6 +737,10 @@ struct AppFeatureTests {
     /// A normal launch passes through `.inactive` only, and its launch probe has just run,
     /// so a re-probe on its activation would only double it. The activation still asks for
     /// widget adoption, once - it is the first moment anyone is looking.
+    ///
+    /// Exhaustive, so it covers the step re-read that rides the same edge: a stray
+    /// `refreshSteps` here would be an unasserted received action, and the observer arming
+    /// at launch delivers the count on its own anyway.
     @Test("a normal launch's inactive → active hop re-probes nothing, and asks for widget adoption once")
     func normalLaunchActivationDoesNotReprobe() async {
         let recorder = RecordingAnalyticsProvider()
@@ -814,6 +818,41 @@ struct AppFeatureTests {
 
         await store.finish()
         #expect(widgets.queries.value == 1)
+    }
+
+    /// A return is also where a *walk* lands, and nothing used to read it. The step
+    /// observer reports when HealthKit writes a batch of samples - minutes apart at best,
+    /// and capped at hourly while the app is away - so a user who walked three thousand
+    /// steps and opened the app met the number it showed before they left. The permission
+    /// probe beside this one reads a 60-day window and throws its count away, so it was
+    /// never going to cover it.
+    @Test("a return re-reads the step count, so a walk taken away from the app reaches the bar")
+    func returnRereadsTheStepCount() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            Self.seedActiveTank(&state)
+            // What any return is already in: the launch probe answered long ago and the
+            // observer has been armed since. Without it the read is guarded off, which is
+            // correct at launch and would make this case prove nothing.
+            state.healthSync.canReadSteps = true
+            state.healthSync.isObserving = true
+        }, dependencies: {
+            // The walk: 24,000 against the seeded tank's 20,000.
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 24_000)
+            $0.notificationsService = StubNotificationsService(authorized: true)
+            $0.widgetInfoService = StubWidgetInfoService(families: [])
+        })
+
+        await store.send(.scenePhaseChanged(.background))
+        await store.send(.scenePhaseChanged(.active))
+        await store.receive(\.healthSync.refreshSteps)
+        await store.receive(\.healthSync.stepCountReceived)
+        await store.receive(\.healthSync.delegate.stepsUpdated)
+        await store.receive(\.tank.tank.progression.stepsChanged)
+        await store.finish()
+        await store.skipReceivedActions()
+
+        #expect(store.state.healthSync.lifetimeSteps == 24_000)
     }
 
     /// The other moment a permission changes under a running process, and the one the scene

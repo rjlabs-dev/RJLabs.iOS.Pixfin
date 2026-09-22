@@ -75,7 +75,9 @@ public struct StepsBarView: View {
 /// the travel between them visible.
 ///
 /// No animation of its own - segment fills update with the underlying state,
-/// snap-style. Onboarding's first page animates the value it is handed.
+/// snap-style. Travel is the caller's: both surfaces that fill a bar hand it
+/// through `AnimatedStepsBarView`, which interpolates the count so the number
+/// and the fill arrive together.
 struct SegmentedBarView: View {
 
     /// Progress across the whole bar, `0...1` (renderer clamps). Segment `i` is
@@ -148,5 +150,53 @@ struct SegmentedBarView: View {
             .clipShape(shape)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// `StepsBarView` that **travels** between two step counts rather than cutting to
+/// the new one.
+///
+/// The segment fills are animatable on their own - they are widths - but the count
+/// beside them is text, so a plain `.animation` on the value slides the bar while the
+/// number jumps to the end of it. Conforming to `Animatable` over a `Double` makes
+/// SwiftUI hand this view every value in between and the count is read off that, so the
+/// two arrive together.
+///
+/// **Both surfaces that draw a filling bar use it**, which is the point of it living
+/// here: onboarding's first page, which scripts its own climb, and the tank, where a
+/// step delivery is what moves it. A step delivery is a lump - a few hundred steps, or a
+/// few thousand after a walk - and drawn straight it lands as a cut, with the creature's
+/// stage-up firing against a bar that had not visibly got there yet. Travelling instead
+/// is what lets the tank pace those stage-ups along the fill.
+public struct AnimatedStepsBarView: View, Animatable {
+
+    /// The steps the bar shows, fractional while it travels between values.
+    public var steps: Double
+
+    let stepBudget: Int
+    let segmentsPerBar: Int
+    let backdropIsBright: Bool
+
+    /// `nonisolated` because `Animatable` is not main-actor-bound and this view is.
+    /// It only reads and writes a `Double`.
+    public nonisolated var animatableData: Double {
+        get { steps }
+        set { steps = newValue }
+    }
+
+    public init(steps: Double, stepBudget: Int, segmentsPerBar: Int, backdropIsBright: Bool) {
+        self.steps = steps
+        self.stepBudget = stepBudget
+        self.segmentsPerBar = segmentsPerBar
+        self.backdropIsBright = backdropIsBright
+    }
+
+    public var body: some View {
+        StepsBarView(
+            stepDelta: Int(steps.rounded()),
+            stepBudget: stepBudget,
+            segmentsPerBar: segmentsPerBar,
+            backdropIsBright: backdropIsBright
+        )
     }
 }
