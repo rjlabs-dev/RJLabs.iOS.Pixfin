@@ -181,14 +181,15 @@ final class TankCompletionUITests: PixfinUITestCase {
     /// Waits until `element` is **still on screen** and carrying a label other than `old`.
     ///
     /// Both halves are load-bearing, which is why this is not `assertLabelChanges`: that one
-    /// predicates on the label alone, and XCUITest reports a vanished element's label as the
-    /// empty string - so a bar that was replaced by the celebration would satisfy it, which is
-    /// precisely the failure this test exists to catch.
+    /// predicates on the label alone and never asks whether the bar is still there, so a bar
+    /// that had been replaced by the celebration could satisfy it - precisely the failure this
+    /// test exists to catch. Both are answered by one snapshot (`labelIfOnScreen`), so the bar
+    /// cannot leave between the two.
     private func waitForMovedLabel(_ element: XCUIElement, from old: String,
                                    timeout: TimeInterval) -> Bool {
         let moved = NSPredicate { object, _ in
-            guard let candidate = object as? XCUIElement else { return false }
-            return candidate.exists && candidate.label != old
+            guard let label = (object as? XCUIElement)?.labelIfOnScreen else { return false }
+            return label != old
         }
         let expectation = XCTNSPredicateExpectation(predicate: moved, object: element)
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
@@ -199,17 +200,23 @@ final class TankCompletionUITests: PixfinUITestCase {
     ///
     /// Polled rather than waited on, because the question is how many values it passed through,
     /// which no single predicate can answer. A value held for seconds cannot be stepped over by a
-    /// quarter-second poll. An empty label is skipped: it is what XCUITest reports for an element
-    /// that has just vanished, not a caption.
+    /// quarter-second poll.
+    ///
+    /// **The replacement happens mid-poll, so each read is one snapshot.** This used to ask
+    /// `exists` and then read `label`, and the celebration taking the screen between the two
+    /// failed the whole test on the second read ("Failed to get matching snapshot") - reading the
+    /// label of an element that has left is a test failure, not an empty string. Whether a run
+    /// hit it depended only on where the swap fell between two reads, so it passed on one run
+    /// and failed on the next. A blank read is still skipped rather than counted, so it can never
+    /// pass for a stage.
     private func captionsUntilCompletion(_ element: XCUIElement, openingOn opening: String,
                                          timeout: TimeInterval) -> [String] {
         var seen = [opening]
         let completed = self.element(AccessibilityID.Tank.completedRoot)
         let deadline = Date().addingTimeInterval(timeout)
         while Date() < deadline, !completed.exists {
-            if element.exists {
-                let label = element.label
-                if !label.isEmpty, label != seen.last { seen.append(label) }
+            if let label = element.labelIfOnScreen, !label.isEmpty, label != seen.last {
+                seen.append(label)
             }
             RunLoop.current.run(until: Date().addingTimeInterval(0.25))
         }

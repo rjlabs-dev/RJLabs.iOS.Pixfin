@@ -266,3 +266,18 @@ class PixfinUITestCase: XCTestCase {
                        file: file, line: line)
     }
 }
+
+extension XCUIElement {
+
+    /// The label, or nil when the element is not on screen - resolved once, from one snapshot.
+    ///
+    /// For an element that can leave while a test is reading it. `exists` followed by `label`
+    /// resolves the element twice, and one that leaves between the two fails the test on the
+    /// second read ("Failed to get matching snapshot") instead of reading as gone: XCUITest
+    /// answers the label of an element it cannot find with a test failure, not an empty string.
+    /// `snapshot()` reports a missing element by throwing, which is an answer rather than a
+    /// failure.
+    var labelIfOnScreen: String? {
+        (try? snapshot())?.label
+    }
+}
