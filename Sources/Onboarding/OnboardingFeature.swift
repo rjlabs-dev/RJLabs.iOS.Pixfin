@@ -795,14 +795,15 @@ struct OnboardingScreenContent: View {
 
     @Bindable var store: StoreOf<OnboardingFeature>
 
-    /// Stills the water backdrop's particle layer and its parallax, and calms the
-    /// crackle around the roster page's electric eel. Threaded from
+    /// Stills the water backdrop's particle layer and its parallax. Threaded from
     /// ``OnboardingView`` per the codebase's observe-in-view / pass-as-a-value
-    /// convention.
+    /// convention, and on into the pitch pages' creature showcase, where it would
+    /// calm a crackling creature's sparks. None has crackled there since the roster
+    /// page's electric eel became a dolphin.
     ///
     /// It used to freeze the forward CTAs' attention pulse too. The pulse is gone
     /// from this flow - five screens each ringing their one button read as nagging
-    /// rather than guiding - so the backdrop and the eel are what it still governs.
+    /// rather than guiding - so the backdrop is what it still governs.
     let reduceMotion: Bool
 
     /// Moves VoiceOver focus to the current page's title when the step changes, so

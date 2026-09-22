@@ -302,121 +302,121 @@
       }
     },
     "Onboarding.Depth.Subtitle" : {
-      "comment" : "Onboarding screen 3 - subhead, under a floating school of paywalled creatures. Points at the creature's name because the name is what opens its species sheet; tapping the creature itself plays a reaction. \"Your creature\" is the user's own named creature: use the app's usual word for it, not a generic word for an organism.",
+      "comment" : "Onboarding screen 3 - subhead, under the headline and the four creatures. Two true facts about two of them, told without naming either, so the reader matches them to the picture: the octopus, which has three hearts, and the Amazon river dolphin, which is born grey and turns pink as it grows up - the pink one at the bottom. Use the words your language's Encyclopedia uses for these facts. Keep it to two lines on a small iPhone.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf den Namen deines Tiers, um mehr über die Art und ihre Welt zu erfahren."
+            "value" : "Eines hat drei Herzen. Ein anderes wird rosa, wenn es groß wird."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap your creature's name to learn its species and the world it lives in."
+            "value" : "One has three hearts. One turns pink as it grows up."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca el nombre de tu criatura para conocer su especie y el mundo en el que vive."
+            "value" : "Uno tiene tres corazones. Otro se vuelve rosa al crecer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Touchez le nom de votre créature pour découvrir son espèce et le monde où elle vit."
+            "value" : "L’un a trois cœurs. Un autre devient rose en grandissant."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca il nome della tua creatura per scoprire la sua specie e il mondo in cui vive."
+            "value" : "Uno ha tre cuori. Un altro diventa rosa crescendo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "生き物の名前をタップすると、その種類や暮らしている世界を知ることができます。"
+            "value" : "心臓が三つある子もいれば、育つにつれて桃色になる子もいます。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque no nome da sua criatura para conhecer a espécie dela e o mundo em que ela vive."
+            "value" : "Um tem três corações. Outro fica rosa ao crescer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻点伙伴的名字，了解它所属的物种和它生活的世界。"
+            "value" : "有的有三颗心脏，有的会越长越粉。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "點一下夥伴的名字，瞭解牠所屬的物種和牠生活的世界。"
+            "value" : "有的有三顆心臟，有的會越長越粉。"
           }
         }
       }
     },
     "Onboarding.Depth.Title" : {
-      "comment" : "Onboarding screen 3 - headline",
+      "comment" : "Onboarding screen 3 - headline, under four very different creatures: an octopus, a seahorse and a jellyfish, with an Amazon river dolphin beneath them. It asks the question the paywall answers two screens later, where the reader chooses a creature of their own under \"Look who's waiting for you\", so use the same word for \"who\" as that line does. \"Who\", because the creatures are characters rather than products; \"raise\" is the app's own verb for bringing a creature up, so use the one your language's other screens use; \"first\", because there will be more after it. Keep it to two lines on a small iPhone.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Echte Arten, echte Geschichten"
+            "value" : "Wen ziehst du zuerst groß?"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Real species, real stories"
+            "value" : "Who will you raise first?"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Especies reales, historias reales"
+            "value" : "¿A quién criarás primero?"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vraies espèces, vraies histoires"
+            "value" : "Qui allez-vous élever en premier ?"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Specie vere, storie vere"
+            "value" : "Chi crescerai per primo?"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "実在の種類、本当の物語"
+            "value" : "最初に育てるのは、どの子？"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Espécies reais, histórias reais"
+            "value" : "Quem você vai criar primeiro?"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "真实物种，真实故事"
+            "value" : "你想先养哪一只？"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "真實物種，真實故事"
+            "value" : "你想先養哪一隻？"
           }
         }
       }

@@ -4,7 +4,6 @@ import GlanceShowcase
 import Models
 import Progression
 import SharedUI
-import SpriteKit
 import SwiftUI
 import Testing
 import UIKit
@@ -336,30 +335,21 @@ struct OnboardingPitchArtTests {
         }
     }
 
-    /// The eel carries the tank's electric crackle, whose field reaches well past its
-    /// body on every side. No snapshot draws a spark, so nothing else would notice the
-    /// eel being moved or grown until its field landed on the rest of the school, ran
-    /// past the room the scene draws into and was cut off square at its edge, or ran
-    /// down over the headline under the picture.
+    /// Each creature on the roster page swims in place around the spot it rests at, and
+    /// no snapshot draws the swim, so nothing else would notice a frame edit that let
+    /// one bob onto a neighbour, past the room the scene draws into, or down over the
+    /// headline under the picture.
     ///
     /// Checked at both ends of the picture's size: the nominal canvas a phone draws, and
-    /// the cap no page grows it past, which is above any iPad's. Every frame grows with
-    /// the canvas and so does the field, and so does the gap above the copy, while the
-    /// room around the scene does not. So the copy is tightest at the phone's size,
-    /// where the gap was tuned, and the scene's edge at the largest. A phone narrower
-    /// than the canvas shrinks everything but the gap and the room, which only leaves
-    /// the sparks more of both. And checked where the page lays the picture out, which
-    /// is the lowest it is ever drawn: `creatureLift` only moves it up, away from the
-    /// copy.
-    ///
-    /// The copy gets the strictest check, because a spark over the headline costs
-    /// legibility rather than tidiness: the field has to end short of it by as far as
-    /// the eel's idle bob carries the field down, plus the furthest a spark drifts.
+    /// the cap no page grows it past, which is above any iPad's. The creatures and the
+    /// gap above the copy grow with the canvas while the swim does not, so the phone's
+    /// size is the tight one. And checked where the page lays the picture out, which is
+    /// the lowest it is ever drawn: `creatureLift` only moves it up, away from the copy.
     @Test(
-        "the roster page's eel sheds its sparks clear of the school, above the copy, and inside the scene",
+        "the roster page's creatures swim clear of each other, inside the scene, and above the copy",
         arguments: [CGFloat(1), OnboardingPitchArt.Metrics.maximumPictureScale]
     )
-    func eelSparksStayClear(pictureScale: CGFloat) throws {
+    func rosterCreaturesSwimClear(pictureScale: CGFloat) throws {
         let roster = OnboardingPitchArt.roster
         let canvas = roster.canvasSize(forAvailableWidth: nil, pictureScale: pictureScale)
         let room = OnboardingPitchArt.Metrics.motionRoom
@@ -372,47 +362,26 @@ struct OnboardingPitchArtTests {
         )
         let copyTop = canvas.height + roster.gapBelow(forCanvasWidth: canvas.width)
 
-        var rests: [(species: Species, rect: CGRect)] = []
+        // Each creature's resting rect, swept by as far as its idle carries it.
+        var swims: [(id: String, rect: CGRect)] = []
         for creature in OnboardingShowcase.lineupCreatures {
             let sprite = try #require(CreatureSpriteAtlas.spriteImage(for: creature.species, stage: creature.stage))
-            let rect = CreatureShowcaseLayout.restingRect(for: sprite.size, frame: creature.frame, in: content)
-            rests.append((creature.species, rect))
-        }
-
-        let sparking = rests.filter { TankScene.emitsElectricAura(species: $0.species) }
-        #expect(sparking.count == 1, "the roster page is meant to show the eel's crackle")
-        for eel in sparking {
-            let field = TankScene.electricAuraField(around: eel.rect.size)
-            let fieldRect = CGRect(
-                x: eel.rect.midX - field.dx / 2,
-                y: eel.rect.midY - field.dy / 2,
-                width: field.dx,
-                height: field.dy
-            )
-            #expect(scene.contains(fieldRect), "the eel's sparks run past the scene's edge and are cut off")
-            for other in rests where other.species.id != eel.species.id {
-                #expect(!fieldRect.intersects(other.rect), "the eel's sparks land on the \(other.species.id)")
-            }
-            let bob = SwimParams.interpolated(
+            let rest = CreatureShowcaseLayout.restingRect(for: sprite.size, frame: creature.frame, in: content)
+            let swim = SwimParams.interpolated(
                 fraction: 0,
-                archetype: MotionArchetype.archetype(for: eel.species),
+                archetype: MotionArchetype.archetype(for: creature.species),
                 reduceMotion: false
-            ).amplitudeY
-            #expect(fieldRect.maxY + bob + Self.longestSparkDrift <= copyTop, "the eel's sparks run into the headline")
+            )
+            swims.append((creature.species.id, rest.insetBy(dx: -swim.amplitudeX, dy: -swim.amplitudeY)))
         }
-    }
 
-    /// The furthest a spark can travel from where it was born: its top speed for its
-    /// longest life, in whichever crackle reaches further, the ordinary one or the calm
-    /// one Reduce Motion swaps in. An emitter's range spreads its value half the range
-    /// either side.
-    private static var longestSparkDrift: CGFloat {
-        [false, true].map { reduceMotion in
-            let spark = ParticleEmitterFactory.makeElectricSpark(reduceMotion: reduceMotion)
-            let speed = spark.particleSpeed + spark.particleSpeedRange / 2
-            let life = spark.particleLifetime + spark.particleLifetimeRange / 2
-            return speed * life
-        }.max() ?? 0
+        for (index, creature) in swims.enumerated() {
+            #expect(scene.contains(creature.rect), "the \(creature.id) swims past the scene's edge and is cut off")
+            #expect(creature.rect.maxY <= copyTop, "the \(creature.id) swims down into the headline")
+            for other in swims.dropFirst(index + 1) {
+                #expect(!creature.rect.intersects(other.rect), "the \(creature.id) swims into the \(other.id)")
+            }
+        }
     }
 
     // MARK: Centring
@@ -449,9 +418,9 @@ struct OnboardingPitchArtTests {
         #expect(abs(top - (copyTop - bottom)) < 0.000_1)
     }
 
-    /// Centred on the creatures rather than the canvas: the roster canvas keeps the
-    /// eel's spark room under the animals, so the two answers differ, and centring the
-    /// canvas would leave the creatures high.
+    /// Centred on the creatures rather than the canvas: a canvas can keep water under
+    /// its animals, as the roster canvas did while it held the eel's spark room, so the
+    /// two answers differ, and centring the canvas would leave the creatures high.
     @Test("the lift centres the creatures, not the empty room in their canvas")
     func liftIgnoresEmptyCanvas() {
         let canvas = CGRect(x: 38, y: 160, width: 364, height: 284)
@@ -472,23 +441,24 @@ struct OnboardingPitchArtTests {
     }
 
     /// The bounds the lift centres are where the lineup's sprites actually rest: from
-    /// the top row down to the eel, stopping short of the room its sparks take under it.
-    @Test("the roster's creatures rest from the top of its canvas down to the eel, above its spark room")
+    /// the top row down to the dolphin, which the canvas ends just under. Water under the
+    /// lowest creature would be height the page spends on nothing.
+    @Test("the roster's creatures rest from the top of its canvas down to the dolphin, at its foot")
     func rosterRestingBounds() throws {
         let canvas = OnboardingPitchArt.Metrics.rosterCanvas
         let bounds = CreatureShowcaseView.restingBounds(of: OnboardingShowcase.lineupCreatures, in: canvas)
-        let eel = try #require(OnboardingShowcase.lineupCreatures.first { TankScene.emitsElectricAura(species: $0.species) })
-        let eelSprite = try #require(CreatureSpriteAtlas.spriteImage(for: eel.species, stage: eel.stage))
-        let eelRest = CreatureShowcaseLayout.restingRect(
-            for: eelSprite.size,
-            frame: eel.frame,
+        let dolphin = try #require(OnboardingShowcase.lineupCreatures.first { $0.species.id == "river-dolphin" })
+        let sprite = try #require(CreatureSpriteAtlas.spriteImage(for: dolphin.species, stage: dolphin.stage))
+        let rest = CreatureShowcaseLayout.restingRect(
+            for: sprite.size,
+            frame: dolphin.frame,
             in: CGRect(origin: .zero, size: canvas)
         )
 
         #expect(!bounds.isNull)
         #expect(abs(bounds.minY) < 0.5, "the top row starts at the top of the canvas")
-        #expect(abs(bounds.maxY - eelRest.maxY) < 0.000_1, "the eel is the lowest creature")
-        #expect(bounds.maxY < canvas.height, "the canvas keeps room under the eel for its sparks")
+        #expect(abs(bounds.maxY - rest.maxY) < 0.000_1, "the dolphin is the lowest creature")
+        #expect(canvas.height - bounds.maxY < 4.0, "the canvas keeps empty water under the dolphin")
     }
 
     @Test("every creature on every page rests inside its picture's canvas")
@@ -566,7 +536,7 @@ struct OnboardingPitchArtTests {
         #expect(abs(iPad - (1 + 2 * (1332 / metrics.largestPhonePageHeight - 1))) < 0.000_1)
         #expect(iPad > 2.0)
 
-        // A window taller than any iPad's stops at the cap the eel is checked at.
+        // A window taller than any iPad's stops at the cap the pictures are checked at.
         #expect(metrics.pictureScale(forPageHeight: 4000) == metrics.maximumPictureScale)
 
         // No height to go by.

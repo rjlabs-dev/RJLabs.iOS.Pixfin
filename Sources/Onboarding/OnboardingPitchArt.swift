@@ -77,12 +77,12 @@ extension OnboardingPitchArt {
         /// The roster page's canvas: the same width, and taller, because four creatures
         /// in a medium widget's height would each be too small to read as an animal.
         ///
-        /// **Taller again for the eel under the other three.** Its spark field reaches
-        /// past its body on every side, and the copy starts `pageSpacing` below the
-        /// canvas, so the canvas holds the part of the field under the eel rather than
-        /// letting it crackle over the headline. It was 226 pt tall while the eel swam
-        /// along the top, where its field spent the empty water above the picture.
-        static let rosterCanvas = CGSize(width: 364, height: 284)
+        /// **226 pt again, back from the 284 the electric eel needed.** The eel's spark
+        /// field reached past its body on every side, so while it swam under the other
+        /// three the canvas held the part of the field below it, clear of the headline.
+        /// The dolphin that replaced it carries no field, so the canvas ends just under
+        /// it, and the three along the top keep the size they had.
+        static let rosterCanvas = CGSize(width: 364, height: 226)
 
         /// The widget page's tile on an iPad-sized page: the extra-large family, at the
         /// canvas that family has on a 13-inch iPad, which is the tile the App Store
@@ -97,25 +97,27 @@ extension OnboardingPitchArt {
 
         /// The most a creature picture grows past its nominal canvas. A 13-inch iPad's
         /// page asks for about 2.1, so this binds only on a window taller than any
-        /// iPad's, such as a Mac's. It is the size the roster page's eel is checked
-        /// at, because its spark field grows with it and `motionRoom` does not.
+        /// iPad's, such as a Mac's. It is the largest size the pitch pictures are
+        /// checked at: the growth page's stage-up ring grows with its picture, and the
+        /// roster page's creatures grow while their swim does not.
         static let maximumPictureScale: CGFloat = 2.5
 
         /// How much bigger than its nominal canvas a creature picture is drawn on a page
         /// `height` points tall, past the tallest phone's: enough that the water around
         /// the page's content keeps the share of the page it has on that phone.
         ///
-        /// **Twice as fast as the page, because the copy and the button do not grow.** On
-        /// the tallest phone the roster picture and the rest of the page's content - the
-        /// copy, the button and the gaps between them - are about the same height, 284
+        /// **Twice as fast as the page, because the copy and the button do not grow.** It
+        /// was worked out when the roster picture and the rest of its page's content - the
+        /// copy, the button and the gaps between them - were about the same height, 284
         /// and 300 pt. For the water to keep its share of a page some fraction taller,
         /// the content has to grow by that fraction, and with half of it fixed the picture
         /// has to grow by twice it. Grown only in step with the page, which is where this
         /// began, the picture kept its own share and every point the copy and the button
         /// did not take went to the water: a 13-inch iPad drew it at 1.55× in a page that
-        /// still read as mostly empty. This draws it at about 2.1×. The growth page, whose
-        /// picture is shorter, takes the same scale, so the two creature pages grow
-        /// together.
+        /// still read as mostly empty. This draws it at about 2.1×. Both creature pictures
+        /// are shorter than that now, the roster's 226 pt since its eel left and the growth
+        /// page's 200 pt, and they take the same scale, so the two creature pages grow
+        /// together and keep a little more water on an iPad than the rule was tuned for.
         ///
         /// **By the height, not the width.** An iPad's page is more than twice as wide
         /// as a phone's but only about half again as tall, and the height is what the
@@ -147,19 +149,17 @@ extension OnboardingPitchArt {
         static let widgetCornerRadius: CGFloat = 24
 
         /// Room around the creatures' canvas that their scene draws into but the page
-        /// does not lay out. A dart travels 80 pt, a plume rises well above its
-        /// creature, and the roster page's eel sheds sparks well past its body, and a
-        /// `SpriteView` clips to its own bounds, so the scene is this much bigger than
-        /// the space it takes. The top is the tallest because bubbles rise, into the
-        /// empty water above the picture, which the page's spacer holds anyway. The
-        /// bottom is short because the copy sits right under the picture: it holds a
-        /// creature's idle swim and the few points of the eel's sparks that run past the
-        /// roster canvas, which that canvas keeps within `pageSpacing`.
+        /// does not lay out. A dart travels 80 pt and a plume rises well above its
+        /// creature, and a `SpriteView` clips to its own bounds, so the scene is this
+        /// much bigger than the space it takes. The top is the tallest because bubbles
+        /// rise, into the empty water above the picture, which the page's spacer holds
+        /// anyway. The bottom is short because the copy sits right under the picture:
+        /// it holds a creature's idle swim.
         ///
-        /// **It does not grow with the picture.** A dart, a plume, an idle bob and a
-        /// spark's drift are all measured in points, so a bigger creature needs no more
-        /// room for them. The one thing that does grow is the eel's spark field, and
-        /// even at `maximumPictureScale` it ends inside the bottom of this room.
+        /// **It does not grow with the picture.** A dart, a plume and an idle bob are
+        /// all measured in points, so a bigger creature needs no more room for them. The
+        /// growth page's stage-up ring does grow with its creature, which is why that
+        /// page works its room out on its own (`growthMotionRoom`).
         static let motionRoom = EdgeInsets(top: 150, leading: 96, bottom: 44, trailing: 96)
 
         /// Room around the growth page's canvas: `motionRoom`, and more wherever the
@@ -288,13 +288,9 @@ extension OnboardingPitchArt {
     /// The space between this picture, drawn on a canvas `width` points wide, and the
     /// copy under it.
     ///
-    /// **It grows with a creature picture, and on the roster page it has to.** The
-    /// eel's spark field grows with the eel, and on a phone its bottom already runs
-    /// past the canvas into this gap. Grow the picture and keep the gap, and the sparks
-    /// reach the headline. Grown with the picture, the gap keeps at least the room the
-    /// phone leaves them, since the eel's bob and a spark's drift stay the same number
-    /// of points. The growth page takes the same gap under its steps bar, so the two
-    /// creature pages keep one rhythm at every size.
+    /// **It grows with a creature picture**, so a picture keeps the distance from its
+    /// headline it has on a phone, in proportion, at every size. The growth page takes
+    /// the same gap under its steps bar, so the two creature pages keep one rhythm.
     ///
     /// The widget tile draws nothing past its canvas, so its gap stays the page's.
     func gapBelow(forCanvasWidth width: CGFloat) -> CGFloat {
@@ -337,12 +333,12 @@ extension OnboardingPitchArt {
     /// the copy stays exactly where the stack puts it, and the picture floats up into
     /// the water the stack's top spacer holds.
     ///
-    /// **Centred on the creatures, not on the canvas.** A canvas is rarely filled
-    /// evenly: the roster page's holds the eel's room for its sparks under the animals,
-    /// so a centred canvas would leave its creatures visibly high.
+    /// **Centred on the creatures, not on the canvas.** A canvas can hold water its
+    /// creatures do not fill, and centring that would leave them off-centre. The roster
+    /// canvas once held a spark field's worth of it under the animals.
     ///
     /// **Never down.** The page lays the picture out directly on the copy, so a picture
-    /// drawn lower would reach into it, and on the roster page the eel's sparks would.
+    /// drawn lower would reach into it.
     /// A page with too little water to centre in, on a small phone or under copy that
     /// runs long, keeps its picture where it is laid out.
     ///
@@ -505,29 +501,28 @@ enum OnboardingShowcase {
     // MARK: Roster page
 
     /// The roster page's lineup: paywalled creatures, each an adult - three along the
-    /// top, and an electric eel crackling beneath them.
+    /// top, and an Amazon river dolphin beneath them.
     ///
     /// **Picked to be as different from each other as the catalog allows.** Four body
-    /// plans - a cephalopod, an upright fish, a cnidarian and a long knifefish - from
-    /// three themes, and four of the tank's motion archetypes, so the page shows the swim
-    /// at its most varied: the octopus undulates, the seahorse hovers, the jellyfish
-    /// bell-pulses and the eel swims like a fish. The octopus was also among the
+    /// plans - a cephalopod, an upright fish, a cnidarian and a cetacean - from three
+    /// themes, and four of the tank's motion archetypes, so the page shows the swim at
+    /// its most varied: the octopus undulates, the seahorse hovers, the jellyfish
+    /// bell-pulses and the dolphin swims like a fish. The octopus was also among the
     /// creatures real users reached for most on the gallery's locked biomes.
     ///
-    /// **The eel takes the bottom row on its own, for its sparks.** It carries the tank's
-    /// electric crackle, a field reaching four tenths of its length past it on every
-    /// side, so beside the others that field would land on them. Its row sits low
-    /// enough for the field to clear the three above, and high enough for it to end
-    /// before the copy under the picture, idle bob and drifting sparks included, which
-    /// is what `Metrics.rosterCanvas` is sized for. It is also the one creature thin
-    /// enough to need the width: its sprite is nearly seven times as long as it is tall.
+    /// **The dolphin replaced the electric eel, by product call, and takes its row.**
+    /// At nearly three times as long as it is tall it is the one creature that needs
+    /// the width, and its pink is what the page's second fact points at. The eel's row
+    /// sat low, over room for the spark field it carried; the dolphin carries none, so
+    /// it sits about a page gap under the top row and the canvas ends just under it.
+    /// The page's water is the flooded forest, where it lives.
     ///
     /// The seahorse, the narrowest of the three above, stands between the two widest.
     static let lineup: [(speciesID: String, frame: CGRect)] = [
-        ("octopus", CGRect(x: 0.00, y: 0.00, width: 0.38, height: 0.39)),
-        ("seahorse", CGRect(x: 0.42, y: 0.00, width: 0.16, height: 0.39)),
-        ("jellyfish", CGRect(x: 0.62, y: 0.00, width: 0.38, height: 0.39)),
-        ("electric-eel", CGRect(x: 0.24, y: 0.65, width: 0.52, height: 0.15)),
+        ("octopus", CGRect(x: 0.00, y: 0.00, width: 0.38, height: 0.49)),
+        ("seahorse", CGRect(x: 0.42, y: 0.00, width: 0.16, height: 0.49)),
+        ("jellyfish", CGRect(x: 0.62, y: 0.00, width: 0.38, height: 0.49)),
+        ("river-dolphin", CGRect(x: 0.15, y: 0.60, width: 0.70, height: 0.40)),
     ]
 
     @MainActor
@@ -562,8 +557,9 @@ struct OnboardingPitchArtView: View {
     /// What the page's height asks the picture to grow by, from
     /// `OnboardingPitchArt.Metrics.pictureScale`: 1 on every phone.
     let pictureScale: CGFloat
-    /// Reduce Motion, passed down from the pager. It calms the roster page's electric
-    /// eel to the tank's quiet crackle: fewer, slower sparks that fade rather than flash.
+    /// Reduce Motion, passed down from the pager to the showcase, which calms a
+    /// crackling creature's sparks with it. No pitch page has drawn one since the roster
+    /// page's eel became a dolphin, so for now it changes nothing on screen.
     let reduceMotion: Bool
     /// Where the growth page's betta and bar are. The other pages ignore it.
     let growth: OnboardingFeature.ConceptGrowth
