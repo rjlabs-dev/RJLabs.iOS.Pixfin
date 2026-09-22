@@ -205,6 +205,17 @@ enum PaywallCarousel {
         entries.firstIndex { $0.species.id == speciesID }.map { $0 + 1 }
     }
 
+    /// The journey a creature's tank swims in on the loop, or `nil` for one it
+    /// does not carry.
+    ///
+    /// Handed back with a choice, so the tank a purchase starts is the tank the
+    /// reader tapped - the creature and its water - rather than the creature
+    /// moved into its theme's default scene. Read off the resolved entries, like
+    /// `position(of:)`, so it only ever names a journey the catalog has.
+    static func journeyID(of speciesID: Species.ID) -> Journey.ID? {
+        entries.first { $0.species.id == speciesID }?.journeyID
+    }
+
     /// The width of the invisible content the scroll view scrolls. It starts in
     /// the middle, so a million points each way is a reader's lifetime of flicking:
     /// the loop is endless because a cell's creature is its index modulo the

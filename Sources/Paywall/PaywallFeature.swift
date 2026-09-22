@@ -308,7 +308,7 @@ public struct PaywallFeature {
         /// It exists so the purchase is about someone in particular. The CTA
         /// draws it beside "Bring my companion home", every funnel event after
         /// the choice carries it, and a presentation that ends premium hands it
-        /// back in `Outcome`, so the presenter can open the new-tank flow on it.
+        /// back in `Outcome`, so the presenter can start that creature's tank.
         /// Before this, choosing a creature came only after paying, and the
         /// button named a companion the person did not have yet.
         var chosenSpecies: Species?
@@ -495,6 +495,18 @@ public struct PaywallFeature {
         var attribution: [AnalyticsParameterId: AnalyticsValue] {
             [.entryPoint: .string(entryPoint.rawValue)]
         }
+
+        /// What this presentation hands back once `entitlement` has made the
+        /// person premium. One builder for the three ways that happens - a
+        /// purchase, a restore and a redeemed code - so none of them can hand
+        /// back a creature without the water it was chosen in.
+        func outcome(_ entitlement: Entitlement) -> Outcome {
+            Outcome(
+                entitlement: entitlement,
+                chosenSpecies: chosenSpecies,
+                chosenJourneyID: chosenSpecies.flatMap { PaywallCarousel.journeyID(of: $0.id) }
+            )
+        }
     }
 
     /// Purchase / restore failure as a case rather than resolved copy — see the
@@ -580,19 +592,30 @@ public struct PaywallFeature {
 
     /// What a presentation hands back when it ends with the person premium.
     ///
-    /// A struct rather than two associated values so a test can still assert the
+    /// A struct rather than associated values so a test can still assert the
     /// whole payload at once.
     public struct Outcome: Equatable, Sendable {
         /// The entitlement that ended it.
         public let entitlement: Entitlement
         /// The creature chosen on the guided flow's first page, if one was. The
-        /// presenter opens the new-tank flow on it, so the creature the person
-        /// picked before paying is the one they go on to name.
+        /// presenter starts its tank, so the creature the person picked before
+        /// paying is already swimming when the cover comes down.
         public let chosenSpecies: Species?
+        /// The journey that creature's tank swam in on the carousel, so the tank
+        /// the presenter starts is the one the person tapped rather than the
+        /// creature moved into its theme's default scene. `nil` whenever
+        /// `chosenSpecies` is, and the presenter falls back to that default when
+        /// it cannot resolve this.
+        public let chosenJourneyID: Journey.ID?
 
-        public init(entitlement: Entitlement, chosenSpecies: Species? = nil) {
+        public init(
+            entitlement: Entitlement,
+            chosenSpecies: Species? = nil,
+            chosenJourneyID: Journey.ID? = nil
+        ) {
             self.entitlement = entitlement
             self.chosenSpecies = chosenSpecies
+            self.chosenJourneyID = chosenJourneyID
         }
     }
 
@@ -752,10 +775,7 @@ public struct PaywallFeature {
             case let .redeemCodeResolved(entitlement):
                 state.entitlement = entitlement
                 guard entitlement.isPremium else { return .none }
-                return .send(.delegate(.subscribed(Outcome(
-                    entitlement: entitlement,
-                    chosenSpecies: state.chosenSpecies
-                ))))
+                return .send(.delegate(.subscribed(state.outcome(entitlement))))
 
             case .termsTapped:
                 state.legalDocument = .terms
@@ -795,10 +815,7 @@ public struct PaywallFeature {
                 state.isLoading = false
                 state.entitlement = entitlement
                 if entitlement.isPremium {
-                    return .send(.delegate(.subscribed(Outcome(
-                        entitlement: entitlement,
-                        chosenSpecies: state.chosenSpecies
-                    ))))
+                    return .send(.delegate(.subscribed(state.outcome(entitlement))))
                 }
                 return .none
 
@@ -858,10 +875,7 @@ public struct PaywallFeature {
                 state.isRestoring = false
                 state.entitlement = entitlement
                 if entitlement.isPremium {
-                    return .send(.delegate(.subscribed(Outcome(
-                        entitlement: entitlement,
-                        chosenSpecies: state.chosenSpecies
-                    ))))
+                    return .send(.delegate(.subscribed(state.outcome(entitlement))))
                 }
                 state.restoreMessage = .nothingToRestore
                 return .none

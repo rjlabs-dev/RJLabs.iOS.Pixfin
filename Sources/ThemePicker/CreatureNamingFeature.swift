@@ -16,8 +16,8 @@ import SwiftUI
 /// tank.
 ///
 /// The creature name defaults to the species display name verbatim (e.g.
-/// "Goldfish", "Giant squid") so the Confirm button is reachable in one tap.
-/// The user is free to edit before tapping.
+/// "Goldfish", "Giant squid" - `Species.defaultCompanionName`) so the Confirm
+/// button is reachable in one tap. The user is free to edit before tapping.
 ///
 /// `journey` is threaded through state (not currently rendered on the
 /// screen) so a future scene-preview header can read it without re-wiring.
@@ -83,19 +83,11 @@ public struct CreatureNamingFeature {
             self.theme = theme
             self.journey = journey
             self.species = species
-            // Verbatim, not re-cased. The catalog stores each locale's own
-            // correct casing - English common names are sentence case
-            // ("Goldfish", "Giant squid"), and capitalizing per word here
-            // would mangle the other eight locales rather than help them.
-            // The first letter is already capital in every catalog that
-            // capitalizes at all, which is all the prefill needs.
-            //
-            // Clamped for the same reason a typed name is. Today no localized
-            // species name comes close - the longest is 25 Characters against a
-            // 32 limit - so this never fires; it is here so a future species
-            // with a long name in some locale can't hand the user a prefill the
-            // field would then refuse to extend.
-            self.creatureName = String(species.displayName.prefix(Tank.companionNameMaxLength))
+            // The same default the tank started from the paywall's choice is
+            // given outright, so a creature nobody named carries one name
+            // whichever way it arrived. Its doc has the casing and clamping
+            // rules.
+            self.creatureName = species.defaultCompanionName
             #if DEBUG
             // App Store "meet your fish" capture (02_Meet): show a chosen name rather than the
             // species default, so the frame reads as a personalized creature. The naming

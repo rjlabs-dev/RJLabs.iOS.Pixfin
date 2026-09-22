@@ -135,6 +135,28 @@ extension Species {
         return Bundle.module.localizedString(forKey: displayNameKey, value: fallback, table: nil)
     }
 
+    /// The name a creature carries when nobody has typed one: its display name,
+    /// made into something a creature name is allowed to be.
+    ///
+    /// Two callers, which is why it lives here rather than in either. The naming
+    /// step prefills its field with it, and the tank started straight from the
+    /// paywall's choice - which has no naming step - is given it outright, to be
+    /// renamed from the tank's name button like any other.
+    ///
+    /// Eager, like `displayName`, because a name is data the tank persists rather
+    /// than copy drawn on screen. And verbatim rather than re-cased: each catalog
+    /// already carries its own locale's casing (English common names are
+    /// sentence case, "Giant squid"), so capitalizing per word would mangle the
+    /// other eight rather than help them.
+    ///
+    /// Clamped for the reason a typed name is. No localized species name comes
+    /// close today - the longest is 25 Characters against a limit of 32 - so this
+    /// never fires; it is here so a future species with a long name in some locale
+    /// cannot be handed a name the rename field would then refuse to extend.
+    public var defaultCompanionName: String {
+        Tank.sanitizedCompanionName(displayName)
+    }
+
     /// The asset-catalog name for one of this creature's images, per the
     /// project image-naming convention. Pure function of `id` (plus the
     /// stage id for `.stage`, and the variant id when one is passed).

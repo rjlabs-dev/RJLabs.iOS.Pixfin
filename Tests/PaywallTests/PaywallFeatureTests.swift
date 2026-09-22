@@ -1760,7 +1760,8 @@ extension PaywallFeatureTests {
     /// Whether people who choose convert more than people who do not is the question the
     /// choice exists to answer, and it is a rate: the choice has to be on the steps after
     /// it and on the purchase alike, and on the dismissal a presenter builds. And the
-    /// purchase hands it back, which is what opens the new-tank flow on it.
+    /// purchase hands it back with the water its tank swam in, which is what the presenter
+    /// starts that tank in.
     @Test("once chosen, the creature rides every later step, and a purchase hands it back")
     func chosenCreatureRidesTheFunnelAndTheOutcome() async {
         let recorder = RecordingAnalyticsProvider()
@@ -1784,7 +1785,8 @@ extension PaywallFeatureTests {
         }
         await store.receive(\.delegate.subscribed, .init(
             entitlement: Self.trialEntitlement,
-            chosenSpecies: Self.jellyfish
+            chosenSpecies: Self.jellyfish,
+            chosenJourneyID: PaywallCarousel.journeyID(of: "jellyfish")
         ))
 
         await store.finish()
@@ -1812,7 +1814,7 @@ extension PaywallFeatureTests {
     }
 
     /// A restore and a redeemed code end a presentation premium exactly as a purchase does,
-    /// so a creature chosen before either still opens the flow.
+    /// so a creature chosen before either still has its tank started.
     @Test("a restore after a choice hands the creature back too")
     func restoreHandsBackTheChoice() async {
         let recorder = RecordingAnalyticsProvider()
@@ -1829,7 +1831,11 @@ extension PaywallFeatureTests {
             $0.isRestoring = false
             $0.entitlement = .lifetime
         }
-        await store.receive(\.delegate.subscribed, .init(entitlement: .lifetime, chosenSpecies: Self.betta))
+        await store.receive(\.delegate.subscribed, .init(
+            entitlement: .lifetime,
+            chosenSpecies: Self.betta,
+            chosenJourneyID: PaywallCarousel.journeyID(of: "betta")
+        ))
 
         await store.finish()
         let funnel: [AnalyticsParameterId: AnalyticsValue] = [
@@ -1863,7 +1869,11 @@ extension PaywallFeatureTests {
         }
 
         await store.send(.redeemCodeResolved(.lifetime)) { $0.entitlement = .lifetime }
-        await store.receive(\.delegate.subscribed, .init(entitlement: .lifetime, chosenSpecies: Self.jellyfish))
+        await store.receive(\.delegate.subscribed, .init(
+            entitlement: .lifetime,
+            chosenSpecies: Self.jellyfish,
+            chosenJourneyID: PaywallCarousel.journeyID(of: "jellyfish")
+        ))
 
         await store.finish()
         let recorded = await recorder.commands

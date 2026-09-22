@@ -62,14 +62,34 @@ struct SpeciesDisplayNameTests {
     /// that would keep passing after a refactor broke the lookup.
     @Test("the sentinel probe reports a genuinely absent key as missing")
     func probeDetectsAMissingKey() {
-        let absent = Species(
-            id: "not-a-species",
+        #expect(!hasLocalizedName(Self.unnamed(id: "not-a-species")))
+    }
+
+    /// The name a creature carries when nobody typed one: the naming step's prefill, and
+    /// the whole name of a tank started from the paywall's choice, which has no naming
+    /// step. Every shipped name fits the cap, so it is the display name verbatim; the clamp
+    /// is for one that does not, which an absent key's title-cased fallback stands in for.
+    @Test("a creature nobody named carries its display name, clamped to the name cap")
+    func defaultCompanionNameIsTheClampedDisplayName() {
+        for species in BundledSpeciesRepository().allSpecies() {
+            #expect(species.defaultCompanionName == species.displayName, "\(species.id)")
+        }
+
+        let long = Self.unnamed(id: "extraordinarily-long-hypothetical-creature-name")
+        #expect(long.displayName.count > Tank.companionNameMaxLength, "the fixture has to overrun the cap to test it")
+        #expect(long.defaultCompanionName == String(long.displayName.prefix(Tank.companionNameMaxLength)))
+    }
+
+    /// A species with no `Species.<id>.Name` in the catalog, so `displayName` falls back to
+    /// its title-cased id.
+    private static func unnamed(id: String) -> Species {
+        Species(
+            id: id,
             theme: .freshwater,
             scientificName: "",
             conservationStatus: .dataDeficient,
             growthStages: [GrowthStage(id: "adult", nameKey: "GrowthStage.Adult")],
             symbolPlaceholder: "fish.fill"
         )
-        #expect(!hasLocalizedName(absent))
     }
 }

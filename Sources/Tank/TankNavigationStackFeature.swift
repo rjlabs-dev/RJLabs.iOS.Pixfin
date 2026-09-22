@@ -7,6 +7,9 @@ import MorphOffer
 // is the one that knows WHICH locked card the user tapped, so it names the
 // entry point when asking Tank to present.
 import Paywall
+// For `Species.defaultCompanionName`, the name a tank started from the paywall's
+// choice is given.
+import SharedUI
 import SwiftUI
 import ThemePicker
 
@@ -33,8 +36,9 @@ public struct TankNavigationStackFeature {
         public var tank = TankFeature.State()
 
         /// A species the user asked to raise from outside the flow: the "raise
-        /// this one next" CTA on a Gallery species detail, or the creature chosen
-        /// on the paywall's first page before a purchase.
+        /// this one next" CTA on a Gallery species detail. (The creature chosen on
+        /// the paywall's first page does not come through here: its tank is
+        /// started outright, with no flow to seed - see `startChosenTank`.)
         ///
         /// Held here - on the feature that owns the flow - rather than threaded
         /// through the theme and journey steps' delegate payloads: neither step
@@ -147,11 +151,12 @@ public struct TankNavigationStackFeature {
         /// With one, the theme step opens on that species' theme and the
         /// species step will open with it already selected.
         ///
-        /// Shared by all four entries into the flow: the empty-state CTA, the
+        /// Shared by all three entries into the flow: the empty-state CTA, the
         /// completed-scene "Start a new tank" CTA (both arriving as
-        /// `TankFeature.Delegate.openNewTankFlow`), the cross-tab hop from a
-        /// Gallery species detail's "Raise this one next", and a purchase made
-        /// with a creature chosen on the paywall's first page.
+        /// `TankFeature.Delegate.openNewTankFlow`), and the cross-tab hop from a
+        /// Gallery species detail's "Raise this one next". A purchase made with a
+        /// creature chosen on the paywall's first page used to be a fourth; it
+        /// skips the flow now and starts that creature's tank (`startChosenTank`).
         public mutating func openNewTankFlow(preferredSpecies: Species? = nil) {
             // Pixfin forbids mid-tank abandonment. Guarded here rather than only
             // at the call sites because the naming step's confirm writes
@@ -191,18 +196,65 @@ public struct TankNavigationStackFeature {
             )))
         }
 
-        /// Whether `openNewTankFlow` would open the flow right now, rather than
-        /// decline (a tank is still running) or put the gate up (nobody is paying).
+        /// Whether a new tank may be started right now, rather than declined (a
+        /// tank is still running) or gated (nobody is paying).
         ///
-        /// Asked by the one caller that must never reach the gate branch: a
-        /// purchase on the paywall, which opens the flow on the creature chosen in
-        /// it. An entitlement slice that had not yet caught up with that purchase
-        /// would otherwise put the paywall straight back up over somebody who has
-        /// just paid; with this, they land on the tank and start from its own CTA.
-        /// The analytics map reads it too, to know whether the purchase revealed the
-        /// tank or went straight on into the flow.
-        var opensNewTankFlow: Bool {
+        /// The question `openNewTankFlow` answers before it opens anything, asked
+        /// on its own by the one caller that must never reach the gate branch: a
+        /// purchase on the paywall, which starts the tank of the creature chosen
+        /// in it. An entitlement slice that had not yet caught up with that
+        /// purchase would otherwise put the paywall straight back up over somebody
+        /// who has just paid; with this, they land on the tank and start from its
+        /// own CTA. The analytics map reads it too, to know whether the purchase
+        /// revealed the tank that was there or started a new one.
+        var canStartNewTank: Bool {
             PremiumGate.allowsNewTank(currentTank: tank.currentTank, entitlement: tank.entitlement)
+        }
+
+        /// Starts the tank of the creature chosen on the paywall's first page, in
+        /// the water its tank swam in there, so the cover comes down on it
+        /// already swimming.
+        ///
+        /// **It skips the new-tank flow on purpose.** The person picked a tank
+        /// before paying - a creature in a scene - so walking them back through
+        /// theme, scene, creature and name would ask four questions they have
+        /// already answered or never needed to: they land on the creature they
+        /// chose rather than on a picker offering it again. It carries its species
+        /// name (`Species.defaultCompanionName`, the naming step's own prefill)
+        /// and the canonical colouring, and both stay open for the tank's whole
+        /// life - the name button renames it and the morph button recolours it.
+        ///
+        /// Committed through `confirmNewTank`, the path the naming step's confirm
+        /// takes, so the tank is built, anchored, counted and reported exactly as
+        /// one started from the flow is - `tank_created` and `tank_viewed` both
+        /// come from Tank's `tankStarted` delegate once it exists.
+        ///
+        /// Guarded like `openNewTankFlow`, and on the same predicate, because the
+        /// commit writes `@Shared(.currentTank)` unconditionally: a running tank is
+        /// never replaced and a free user is never handed one. Declining is silent,
+        /// and the cover still comes down, on whatever the tank tab already shows.
+        public mutating func startChosenTank(
+            species: Species,
+            journeyID: Journey.ID?,
+            using repository: any JourneyRepository
+        ) -> Effect<TankFeature.Action> {
+            guard canStartNewTank else { return .none }
+            let journey = TankNavigationStackFeature.journey(
+                for: species,
+                chosenJourneyID: journeyID,
+                in: repository
+            )
+            // Nothing is pushed while the hard paywall is up - the flow needs premium
+            // to open - so this is insurance rather than a pop anyone sees, and it
+            // keeps the seed from outliving a flow that will never finish.
+            path = StackState()
+            pendingPreferredSpecies = nil
+            return tank.confirmNewTank(
+                theme: species.theme,
+                journey: journey,
+                species: species,
+                name: species.defaultCompanionName
+            )
         }
 
         /// Opens the colour-morph sheet on one particular variety, for the
@@ -304,21 +356,27 @@ public struct TankNavigationStackFeature {
                 return .none
 
             // A purchase made with a creature chosen on the paywall's first page
-            // goes straight on into the new-tank flow, with that creature's theme
-            // opened and the creature already selected at the species step - the
-            // same preselection a Gallery species detail's "Raise this one next"
-            // uses. The person picked someone before paying; the next thing they
-            // see is where they name them, not an empty tank and a second CTA.
+            // starts that creature's tank, in the water its tank swam in there. The
+            // person picked someone before paying, so the cover comes down on that
+            // creature already swimming - not on an empty tank and a second CTA, and
+            // not on a picker asking the question again. `startChosenTank` has the
+            // reasons.
             //
-            // Tank sees the action first and has already taken the sheet down; this
-            // runs after it, in the same turn, so the cover sliding away and the
-            // flow arriving are one transition. Guarded on `opensNewTankFlow`, so a
-            // slice that lags the purchase leaves them on the tank rather than
-            // putting the gate back up.
+            // Tank sees the action first and has already taken the sheet down; the
+            // tank is committed by the `.send` this returns, which the store
+            // delivers synchronously inside the same send, so the cover slides away
+            // onto the creature rather than a frame of the empty state. Guarded on
+            // `canStartNewTank` inside the helper, so a slice that lags the purchase
+            // leaves them on the tank tab rather than putting the gate back up.
             case let .tank(.paywall(.presented(.delegate(.subscribed(outcome))))):
-                guard let species = outcome.chosenSpecies, state.opensNewTankFlow else { return .none }
-                state.openNewTankFlow(preferredSpecies: species)
-                return .none
+                guard let species = outcome.chosenSpecies else { return .none }
+                return state
+                    .startChosenTank(
+                        species: species,
+                        journeyID: outcome.chosenJourneyID,
+                        using: journeyRepository
+                    )
+                    .map(Action.tank)
 
             // Theme step Continue → push the journey step. The journey picker
             // is seeded with the theme's canonical default so the Continue
@@ -531,14 +589,17 @@ public struct TankNavigationStackFeature {
             // so this carries its whole report.
             //
             // **Unless a creature was chosen on the paywall**, in which case the same
-            // action opens the new-tank flow and the tank is never what the person
-            // lands on: the theme step it pushes announces itself on its own load,
-            // and a tank report here would put an empty-state impression on record
-            // for a screen nobody saw. Read off the same predicate the reducer
-            // opens the flow on, so the two cannot disagree; pre-base is fine,
-            // because nothing the predicate reads moves on this action.
+            // action starts that creature's tank, and the tank revealed is the new
+            // one - which does not exist yet while this closure runs, since it runs
+            // before the base reducer. So the screen only, exactly as the naming
+            // step's confirm announces it: a `tank_viewed` built here would describe
+            // the empty state nobody saw, and Tank emits the real one, beside
+            // `tank_created`, from its `tankStarted` delegate once the tank is real.
+            // Read off the same predicate the reducer starts the tank on, so the two
+            // cannot disagree; pre-base is fine, because nothing the predicate reads
+            // moves on this action.
             case let .tank(.paywall(.presented(.delegate(.subscribed(outcome))))):
-                if outcome.chosenSpecies != nil, state.opensNewTankFlow { return [] }
+                if outcome.chosenSpecies != nil, state.canStartNewTank { return [.screen(.tank)] }
                 return Self.revealCommands(
                     Self.revealedScreen(surviving: state.path.ids, in: state.path),
                     tank: state.tank
@@ -565,6 +626,28 @@ public struct TankNavigationStackFeature {
 }
 
 extension TankNavigationStackFeature {
+
+    /// The journey a tank started from the paywall's choice swims in: the one its
+    /// tank swam in on the carousel, when that resolves to a scene of the
+    /// creature's own biome, and the theme's default otherwise.
+    ///
+    /// The biome check is the product rule every tank keeps - a poison frog in
+    /// deep-sea water is not a tank anyone could raise - applied here because the
+    /// id arrives from another module, and a presenter that could not name a
+    /// journey at all hands back `nil`. Falling back to the default mirrors what
+    /// every render path does with an id it cannot resolve.
+    static func journey(
+        for species: Species,
+        chosenJourneyID: Journey.ID?,
+        in repository: any JourneyRepository
+    ) -> Journey {
+        if let chosenJourneyID,
+           let chosen = repository.journey(id: chosenJourneyID),
+           chosen.theme == species.theme {
+            return chosen
+        }
+        return repository.defaultJourney(for: species.theme)
+    }
 
     /// The screen a user is looking at once the stack settles to `ids`.
     ///

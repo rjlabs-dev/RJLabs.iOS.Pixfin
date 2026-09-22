@@ -565,7 +565,8 @@ public struct TankFeature {
         case dailyEffortComputed(tankID: UUID, Result<[DayEffort], Error>)
 
         // Parent-driven new-tank commit (dispatched from TankNavigationStack
-        // when the naming step emits `.delegate(.confirmed(...))`).
+        // when the naming step emits `.delegate(.confirmed(...))`, or when a
+        // purchase hands back a creature chosen on the paywall's first page).
         case newTankConfirmed(
             theme: SpeciesTheme,
             journey: Journey,
@@ -823,7 +824,8 @@ extension TankFeature {
 
         case let .newTankConfirmed(_, journey, species, name, variantID):
             // Journey is now explicit — picked by the user in the
-            // JourneyPickerFeature step between theme and species. The
+            // JourneyPickerFeature step between theme and species, or the scene
+            // a creature chosen on the paywall was drawn in there. The
             // repository default is still the seed for the picker's
             // initial selection; render paths fall back to it if a tank's
             // journey id ever fails to resolve at render time.
@@ -2278,10 +2280,11 @@ extension TankFeature.State {
         $daysActive.withLock { _ = $0.insert(key) }
     }
 
-    /// Public entry point for the parent (TankNavigationStack) to commit a
-    /// confirmed new-tank flow. Returns an effect that re-enters this feature
-    /// via `.newTankConfirmed`, where the actual mutation runs with access
-    /// to `@Dependency(\.date.now)` and `@Dependency(\.uuid)`.
+    /// Public entry point for the parent (TankNavigationStack) to commit a new
+    /// tank: a confirmed new-tank flow, or the creature chosen on the paywall's
+    /// first page, whose tank starts with no flow at all. Returns an effect that
+    /// re-enters this feature via `.newTankConfirmed`, where the actual mutation
+    /// runs with access to `@Dependency(\.date.now)` and `@Dependency(\.uuid)`.
     public func confirmNewTank(
         theme: SpeciesTheme,
         journey: Journey,

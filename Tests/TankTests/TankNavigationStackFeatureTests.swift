@@ -6,6 +6,7 @@ import Foundation
 import Models
 import MorphOffer
 import Paywall
+import SharedUI
 import Testing
 
 @testable import Tank
@@ -353,16 +354,16 @@ struct TankNavigationStackFeatureTests {
 
     // MARK: - A creature chosen on the paywall
 
-    /// The whole point of the choice: the person picked someone before paying, so the next
-    /// thing they see is where they name them - the flow open on that creature's theme,
-    /// with it already selected at the species step, the preselection "Raise this one
-    /// next" uses.
+    /// The whole point of the choice: the person picked a tank before paying - a creature
+    /// in its water - so the cover comes down on that tank, already running. No picker
+    /// offering the same creature again, and no naming step: it carries its species name,
+    /// renameable from the tank like any other.
     ///
-    /// And the tank the cover slid off is never what they land on, so nothing reports it:
-    /// the theme step announces itself on its own load, and a reveal report here would put
-    /// an empty-state impression on record for a screen nobody saw.
-    @Test("a purchase made with a creature chosen opens the new-tank flow on it, and reports no tank")
-    func paywallChoiceOpensTheFlowOnIt() async {
+    /// And it is reported as the tank a finished flow reveals: the screen from here, then
+    /// `tank_created` and `tank_viewed` from Tank once the tank exists - never an
+    /// empty-state `tank_viewed` for the moment in between, which nobody saw.
+    @Test("a purchase made with a creature chosen starts its tank, in the water it was chosen in")
+    func paywallChoiceStartsItsTank() async throws {
         let recorder = RecordingAnalyticsProvider()
         var initial = TankNavigationStackFeature.State()
         initial.tank.$currentTank.withLock { $0 = nil }
@@ -373,20 +374,75 @@ struct TankNavigationStackFeatureTests {
 
         await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.init(
             entitlement: .lifetime,
-            chosenSpecies: Self.octopus
+            chosenSpecies: Self.octopus,
+            // Not the reef's default scene, so this can tell the chosen water from it.
+            chosenJourneyID: Self.moonlitReef
         ))))))) {
             $0.tank.paywall = nil
-            $0.pendingPreferredSpecies = Self.octopus
-            $0.path.append(.themePicker(ThemePickerFeature.State(selectedTheme: .tropicalReef)))
         }
 
         await store.finish()
+        // Drained so the state below is the tank the chain committed: the stack sends
+        // `newTankConfirmed`, and Tank builds the tank off it.
+        await store.skipReceivedActions()
+        #expect(store.state.path.isEmpty, "no picker: the creature was chosen, so the tank is started, not offered")
+        #expect(store.state.pendingPreferredSpecies == nil)
+        let tank = try #require(store.state.tank.currentTank, "the tank is running when the cover comes down")
+        #expect(tank.companionSpecies == Self.octopus)
+        #expect(tank.journeyID == Self.moonlitReef, "the water its tank swam in on the carousel, not the theme's default")
+        #expect(tank.companionName == Self.octopus.defaultCompanionName, "the naming step's own prefill, since there is no naming step")
+        #expect(tank.variantID == nil, "the choice is a species, so the creature starts in its own colouring")
+        #expect(!tank.isCompleted)
+
         let recorded = await recorder.commands
-        #expect(!recorded.contains(.screen(.tank)))
-        #expect(!recorded.contains { command in
+        #expect(recorded.filter { $0 == .screen(.tank) }.count == 1)
+        #expect(!recorded.contains(.screen(.themePicker)))
+        let created = recorded.compactMap { command -> AnalyticsEvent? in
+            guard case let .track(event) = command, event.id == .tankCreated else { return nil }
+            return event
+        }
+        #expect(created.count == 1)
+        #expect(created.first?.properties[.speciesId] == .string("octopus"))
+        #expect(created.first?.properties[.journeyId] == .string(Self.moonlitReef))
+        let views = recorded.enumerated().filter { _, command in
             if case let .track(event) = command { return event.id == .tankViewed }
             return false
-        })
+        }
+        #expect(views.count == 1, "one view, of the new tank - none for the empty state the cover came off")
+        if let screenIndex = recorded.firstIndex(of: .screen(.tank)), let viewIndex = views.first?.offset {
+            #expect(screenIndex < viewIndex, "the screen has to land first or PostHog stamps the view with the paywall")
+        }
+    }
+
+    /// Where the started tank swims. The carousel's scene when it is a real scene of the
+    /// creature's own biome; the theme's default when the presenter named none, named one
+    /// the catalog does not have, or named another biome's - a poison frog in deep-sea
+    /// water is not a tank anyone could raise.
+    @Test("a chosen tank swims in its carousel water when that fits, and in the theme's default otherwise")
+    func chosenTankJourneyFallsBackToTheDefault() {
+        let repository = BundledJourneyRepository()
+        let reefDefault = repository.defaultJourney(for: .tropicalReef)
+
+        #expect(
+            TankNavigationStackFeature.journey(for: Self.octopus, chosenJourneyID: Self.moonlitReef, in: repository).id
+                == Self.moonlitReef
+        )
+        #expect(
+            TankNavigationStackFeature.journey(for: Self.octopus, chosenJourneyID: nil, in: repository) == reefDefault,
+            "no journey named"
+        )
+        #expect(
+            TankNavigationStackFeature.journey(for: Self.octopus, chosenJourneyID: "not-a-journey", in: repository) == reefDefault,
+            "a journey the catalog does not have"
+        )
+        #expect(
+            TankNavigationStackFeature.journey(
+                for: Self.octopus,
+                chosenJourneyID: BundledJourneyRepository.JourneyID.deepSeaDescent,
+                in: repository
+            ) == reefDefault,
+            "another biome's water"
+        )
     }
 
     /// Choosing is optional, and a purchase without a choice is exactly what it was: the
@@ -412,10 +468,11 @@ struct TankNavigationStackFeatureTests {
     }
 
     /// The service publishes the entitlement before the paywall reports success, so this
-    /// should never happen - but if the slice ever lagged the purchase, opening the flow
-    /// would put the gate straight back up over somebody who had just paid. They land on
-    /// the tank instead, and start from its own CTA.
-    @Test("a choice whose entitlement has not caught up leaves them on the tank, never back behind the gate")
+    /// should never happen - but if the slice ever lagged the purchase, starting a tank
+    /// would go through the premium gate and put the paywall straight back up over
+    /// somebody who had just paid. They land on the tank tab instead, and start from its
+    /// own CTA.
+    @Test("a choice whose entitlement has not caught up starts nothing, and never puts the gate back up")
     func paywallChoiceWithALaggingSliceStaysOnTheTank() async {
         var initial = TankNavigationStackFeature.State()
         initial.tank.$currentTank.withLock { $0 = nil }
@@ -427,36 +484,47 @@ struct TankNavigationStackFeatureTests {
 
         await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.init(
             entitlement: .lifetime,
-            chosenSpecies: Self.octopus
+            chosenSpecies: Self.octopus,
+            chosenJourneyID: Self.moonlitReef
         ))))))) {
             $0.tank.paywall = nil
         }
-        #expect(store.state.path.isEmpty)
-        #expect(store.state.tank.paywall == nil)
 
         await store.finish()
+        // Drained, so a tank started by an effect would be visible here rather than
+        // leaving the nil below to pass for the wrong reason.
+        await store.skipReceivedActions()
+        #expect(store.state.path.isEmpty)
+        #expect(store.state.tank.paywall == nil)
+        #expect(store.state.tank.currentTank == nil, "a free user is never handed a tank")
     }
 
     /// Mid-tank abandonment is forbidden, whatever was chosen. The hard gate lets anyone with
-    /// a running tank past, so this is a guard rather than a path anyone takes.
-    @Test("a choice never opens the flow over a tank that is still running")
+    /// a running tank past, so this is a guard rather than a path anyone takes - but the
+    /// commit writes `currentTank` unconditionally, so without it a choice would silently
+    /// destroy the creature somebody is raising.
+    @Test("a choice never replaces a tank that is still running")
     func paywallChoiceNeverAbandonsARunningTank() async {
         var initial = TankNavigationStackFeature.State()
-        initial.tank.$currentTank.withLock { $0 = Self.activeTank() }
+        let running = Self.activeTank()
+        initial.tank.$currentTank.withLock { $0 = running }
         initial.tank.paywall = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
         initial.tank.$entitlement.withLock { $0 = .lifetime }
         let store = Self.makeStore(initial)
 
         await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.init(
             entitlement: .lifetime,
-            chosenSpecies: Self.octopus
+            chosenSpecies: Self.octopus,
+            chosenJourneyID: Self.moonlitReef
         ))))))) {
             $0.tank.paywall = nil
         }
-        #expect(store.state.path.isEmpty)
-        #expect(store.state.pendingPreferredSpecies == nil)
 
         await store.finish()
+        await store.skipReceivedActions()
+        #expect(store.state.path.isEmpty)
+        #expect(store.state.pendingPreferredSpecies == nil)
+        #expect(store.state.tank.currentTank == running, "the goldfish they are raising, untouched")
     }
 
     // MARK: - The hard gate
@@ -954,6 +1022,9 @@ struct TankNavigationStackFeatureTests {
     // MARK: - Cross-tab seeding ("raise this one next")
 
     private static let octopus = BundledSpeciesRepository().species(id: "octopus")!
+    /// A reef scene that is not the reef's default, so a test can tell the water a creature
+    /// was chosen in from the one its theme would have given it.
+    private static let moonlitReef = BundledJourneyRepository.JourneyID.moonlitReef
 
     /// A day after `startedAt`, and after the stores' fixed `date.now` (the
     /// reference date itself), so a finished tank never reads as having completed

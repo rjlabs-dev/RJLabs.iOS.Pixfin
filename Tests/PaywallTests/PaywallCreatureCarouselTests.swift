@@ -435,6 +435,18 @@ struct PaywallCreatureCarouselTests {
         #expect(PaywallCarousel.position(of: "not-a-creature") == nil)
     }
 
+    /// Handed back with a choice so the tank a purchase starts is the tank the reader tapped,
+    /// so it has to name exactly the water that tank is drawn in - and nothing for a creature
+    /// the loop does not carry, which leaves the presenter on the theme's default.
+    @Test("a creature's water is the journey its tank is drawn in, and a creature it does not carry has none")
+    func journeyOfACreature() {
+        for entry in Self.entries {
+            #expect(PaywallCarousel.journeyID(of: entry.species.id) == entry.journeyID, "\(entry.species.id)")
+        }
+        #expect(PaywallCarousel.journeyID(of: "poison-frog") == BundledJourneyRepository.JourneyID.floodedForest)
+        #expect(PaywallCarousel.journeyID(of: "not-a-creature") == nil)
+    }
+
     @Test("the index wraps as a true modulo, so scrolling right walks the roster backwards")
     func wrapIsAModulo() {
         #expect(PaywallCarousel.wrap(-1, 32) == 31)
