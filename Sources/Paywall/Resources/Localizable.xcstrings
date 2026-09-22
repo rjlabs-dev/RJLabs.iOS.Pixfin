@@ -1,122 +1,122 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Paywall.Benefit.Encyclopedias.Body %lld": {
-      "comment": "Benefit row body - Encyclopedias. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence. The count is interpolated from the bundled catalog so it can never drift from its source; it only ever grows, so `one` is unreachable and no plural variation is needed.",
+    "Paywall.Benefit.Encyclopedias.Body": {
+      "comment": "Benefit row body - Encyclopedias. One row of the paywall's benefit list: a preview tile, the title above ('Get to know your companion'), and this body. Three real facts, then the reader's own creature: the giant squid's eyes the size of dinner plates (the squid is the tile beside this row), the octopus's three hearts and male seahorses that carry and give birth to the young. Each one is stated in the species' own encyclopedia entry, so the line promises nothing the app does not show - keep any replacement fact to that rule. 'Yours' is the reader's companion from the title, so it takes the gender of the companion word there.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle %lld, mit echtem Lebensraum, Nahrung und Verhalten jeder Art."
+            "value": "Augen so groß wie Teller, drei Herzen, Papas, die schwanger werden: Finde heraus, was deinen so besonders macht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All %lld, with real habitat, diet and behavior for every species."
+            "value": "Eyes as big as dinner plates, three hearts, dads who give birth: find out what makes yours special."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las %lld, con hábitat, dieta y comportamiento reales de cada especie."
+            "value": "Ojos grandes como platos, tres corazones, papás que dan a luz: descubre qué hace especial al tuyo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les %lld, avec l’habitat, le régime et le comportement réels de chaque espèce."
+            "value": "Des yeux grands comme des assiettes, trois cœurs, des papas qui accouchent : découvrez ce qui rend le vôtre unique."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutte e %lld, con habitat, dieta e comportamento reali di ogni specie."
+            "value": "Occhi grandi come piatti, tre cuori, papà che partoriscono: scopri cosa rende speciale il tuo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "全%lld冊。すべての種の生息地・食性・行動を収録。"
+            "value": "お皿ほどの大きな目、3つの心臓、出産するお父さん。あなたの相棒には、どんな秘密があるかな？"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "As %lld, com habitat, dieta e comportamento reais de cada espécie."
+            "value": "Olhos do tamanho de pratos, três corações, papais que dão à luz: descubra o que torna o seu especial."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部 %lld 部，收录每个物种真实的栖息地、食性与行为。"
+            "value": "像餐盘一样大的眼睛、三颗心脏、会生宝宝的爸爸：来看看你的伙伴有什么特别之处。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部 %lld 部，收錄每個物種真實的棲息地、食性與行為。"
+            "value": "像餐盤一樣大的眼睛、三顆心臟、會生寶寶的爸爸：來看看你的夥伴有什麼特別之處。"
           }
         }
       }
     },
     "Paywall.Benefit.Encyclopedias.Title": {
-      "comment": "Benefit row title - Encyclopedias. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "comment": "Benefit row title - Encyclopedias. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It frames the encyclopedias as getting to know the creature you are raising - tapping its name on the tank opens its species entry - and repeats the companion word from `Paywall.Benefit.Species.Title` on purpose, so the two rows bookend each other; use the same word here. Never shorten it to 'them': the nearest plural above is 'worlds', so it would read as getting to know the worlds.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle Lexika"
+            "value": "Lerne deinen Begleiter kennen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every encyclopedia"
+            "value": "Get to know your companion"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas las enciclopedias"
+            "value": "Conoce a tu compañero"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toutes les encyclopédies"
+            "value": "Apprenez à connaître votre compagnon"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutte le enciclopedie"
+            "value": "Conosci meglio il tuo compagno"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべての図鑑"
+            "value": "相棒のことをもっと知ろう"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas as enciclopédias"
+            "value": "Conheça seu companheiro"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部百科"
+            "value": "更了解你的伙伴"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部百科"
+            "value": "更了解你的夥伴"
           }
         }
       }
@@ -241,482 +241,122 @@
         }
       }
     },
-    "Paywall.Benefit.Journeys.Body": {
-      "comment": "Benefit row body - Journeys. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Szenen, die sich beim Gehen rund um dein Tier verändern."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scenes that shift around your creature as you walk."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escenas que cambian alrededor de tu criatura mientras caminas."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Des décors qui évoluent autour de votre créature au fil de vos pas."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scene che cambiano intorno alla tua creatura mentre cammini."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歩くほどに、生き物のまわりの景色が移り変わります。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cenários que mudam ao redor da sua criatura conforme você caminha."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "随着你的步数，伙伴周围的景色不断变化。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "隨著你的步數，夥伴周圍的景色不斷變化。"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Journeys.Title": {
-      "comment": "Benefit row title - Journeys. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium-Reisen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Premium journeys"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escenas premium"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scènes premium"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scene premium"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "プレミアムシーン"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cenários premium"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "高级场景"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "進階場景"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Morphs.Body": {
-      "comment": "Benefit row body - Morphs. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Echte Zuchtvarianten deines Tiers, in jedem Becken kostenlos."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Real bred varieties of your creature, free on every tank."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variedades reales de cría de tu criatura, gratis en cada acuario."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De vraies variétés d’élevage de votre créature, offertes dans chaque aquarium."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vere varietà d’allevamento della tua creatura, gratis in ogni acquario."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "実在する品種の色彩変異を、どの水槽でも無料で。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variedades reais de criação da sua criatura, grátis em cada aquário."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "真实存在的培育品种，每个鱼缸都免费。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "真實存在的培育品種，每個魚缸都免費。"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Morphs.Title": {
-      "comment": "Benefit row title - Morphs. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle Farbschläge"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Every color morph"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todas las variedades de color"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toutes les variétés de couleur"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tutte le varietà di colore"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべての色彩変異"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todas as variedades de cor"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "全部色彩变异"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "全部色彩變異"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Roster.Body": {
-      "comment": "Benefit row body - Roster. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jedes großgezogene Tier bleibt dir dauerhaft erhalten."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Keep every creature you raise, for good."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conserva para siempre todas las criaturas que críes."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gardez pour toujours chaque créature que vous élevez."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conservi per sempre ogni creatura che allevi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "育てた生き物はすべて、ずっと残ります。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guarde para sempre cada criatura que você criar."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你养育的每个伙伴都永久保留。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你養育的每個夥伴都永久保留。"
-          }
-        }
-      }
-    },
-    "Paywall.Benefit.Roster.Title": {
-      "comment": "Benefit row title - Roster. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unbegrenzte Sammlung"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unlimited roster"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Colección ilimitada"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collection illimitée"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collezione illimitata"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コレクション無制限"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coleção ilimitada"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无限图鉴"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無限圖鑑"
-          }
-        }
-      }
-    },
     "Paywall.Benefit.Species.Body %lld": {
-      "comment": "Benefit row body - Species. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence. The count is interpolated from the bundled catalog so it can never drift from its source; it only ever grows, so `one` is unreachable and no plural variation is needed.",
+      "comment": "Benefit row body - Species. Under the title 'Your walking companion': the three moments people get attached to a creature - choosing one, naming it, watching it grow up as they walk. All three are real: the species is picked when a tank starts, named on the next step, and every stretch of walking advances it a growth stage. The count is interpolated from the bundled catalog so it can never drift from its source; it only ever grows, so `one` is unreachable and no plural variation is needed. Refer to the creature in the singular - with the count in the same sentence, a plural pronoun would read as all of them - and where the language genders it, agree with the companion word in `Paywall.Benefit.Species.Title`.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle %lld Arten zum Großziehen, vom Oktopus bis zum Flussdelfin."
+            "value": "Wähle einen von %lld, gib ihm einen Namen und sieh zu, wie er mit jedem deiner Schritte heranwächst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All %lld species to raise, from the octopus to the river dolphin."
+            "value": "Pick one of %lld, give it a name, and watch it grow up with every step you take."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las %lld especies para criar, del pulpo al delfín rosado."
+            "value": "Elige uno de los %lld, ponle nombre y míralo crecer con cada paso que das."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les %lld espèces à élever, du poulpe au dauphin rose."
+            "value": "Choisissez-en un parmi %lld, donnez-lui un nom et regardez-le grandir à chaque pas que vous faites."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutte e %lld le specie da allevare, dal polpo al delfino rosa."
+            "value": "Scegline uno tra %lld, dagli un nome e guardalo crescere a ogni passo che fai."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "タコからアマゾンカワイルカまで、全%lld種類を育てられます。"
+            "value": "%lld種類から相棒を選んで名前をつけ、あなたが歩くたびに育っていく姿を見守ろう。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas as %lld espécies para criar, do polvo ao boto."
+            "value": "Escolha um entre %lld, dê um nome a ele e veja-o crescer a cada passo que você dá."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部 %lld 个物种任你养育，从章鱼到亚马逊河豚。"
+            "value": "从 %lld 种中挑一个，给它起个名字，看它随着你的每一步长大。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部 %lld 個物種任你養育，從章魚到亞馬遜河豚。"
+            "value": "從 %lld 種中挑一個，給牠起個名字，看牠隨著你的每一步長大。"
           }
         }
       }
     },
     "Paywall.Benefit.Species.Title": {
-      "comment": "Benefit row title - Species. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "comment": "Benefit row title - Species. The first row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It names the creature as the companion that walks with you, not as a collection; the body below carries the species count. Use the language's usual verb for walking, the one the rest of the app uses.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle Tiere"
+            "value": "Dein Begleiter beim Gehen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every creature"
+            "value": "Your walking companion"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas las criaturas"
+            "value": "Tu compañero de caminata"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toutes les créatures"
+            "value": "Votre compagnon de marche"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutte le creature"
+            "value": "Il tuo compagno di camminate"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべての生き物"
+            "value": "あなたと歩く相棒"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todas as criaturas"
+            "value": "Seu companheiro de caminhada"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部伙伴"
+            "value": "陪你走路的伙伴"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部夥伴"
+            "value": "陪你走路的夥伴"
           }
         }
       }
@@ -841,122 +481,122 @@
         }
       }
     },
-    "Paywall.Benefit.Themes.Body %lld": {
-      "comment": "Benefit row body - Themes. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence. The count is interpolated from the bundled catalog so it can never drift from its source; it only ever grows, so `one` is unreachable and no plural variation is needed. List the biomes in the order of the colour bands on the tile beside this text, top to bottom: Amazon, Tropical Reef, Satoyama, Deep Sea. The bands come from the theme order in code and this sentence does not, so reorder it by hand if that order changes. Satoyama is marked as Japanese because outside Japan the word explains nothing, and this row, unlike the theme picker and the section headers, shows it without the kanji or a 'Japanese countryside' subtitle. en and de give Deep Sea its own article so the genitive on Satoyama cannot read as covering it too, and es uses the adjective (`Satoyama japonés`) rather than its App Store listing's `de Japón` for the same reason.",
+    "Paywall.Benefit.Themes.Body": {
+      "comment": "Benefit row body - Themes. One row of the paywall's benefit list: a preview tile, the title above ('Worlds to explore together'), and this body. The five biomes and nothing else - no count in front: the list is the count, and 'All 5' read as inventory under the title. Freshwater is on the list because the subscription unlocks it too - nothing in the app is free any more. List the biomes in the order of the colour bands on the tile beside this text, top to bottom: Freshwater, Amazon, Tropical Reef, Satoyama, Deep Sea. The bands come from the theme order in code and this sentence does not, so reorder it by hand if that order changes, and add a name by hand if a biome is added. Name each biome as the theme picker does (`ThemePicker.Theme.<Biome>.Name`). Satoyama is marked as Japanese because outside Japan the word explains nothing, and this row, unlike the theme picker and the section headers, shows it without the kanji or a 'Japanese countryside' subtitle. en and de give Deep Sea its own article so the genitive on Satoyama cannot read as covering it too, and es uses the adjective (`Satoyama japonés`) rather than its App Store listing's `de Japón` for the same reason.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle %lld: Amazonas, Tropisches Riff, Japans Satoyama-Landschaft und die Tiefsee."
+            "value": "Süßwasser, Amazonas, Tropisches Riff, Japans Satoyama-Landschaft und die Tiefsee."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All %lld: the Amazon, Tropical Reef, Japan's Satoyama countryside and the Deep Sea."
+            "value": "Freshwater, the Amazon, Tropical Reef, Japan's Satoyama countryside and the Deep Sea."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los %lld: Amazonas, Arrecife tropical, Satoyama japonés y Abismo."
+            "value": "Agua dulce, Amazonas, Arrecife tropical, Satoyama japonés y Abismo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les %lld : Amazonie, Récif tropical, Satoyama japonais et Abysses."
+            "value": "Eau douce, Amazonie, Récif tropical, Satoyama japonais et Abysses."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutti e %lld: Amazzonia, Barriera corallina, Satoyama giapponese e Abissi."
+            "value": "Acqua dolce, Amazzonia, Barriera corallina, Satoyama giapponese e Abissi."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アマゾン川、サンゴ礁、日本の里山、深海の%lldつすべて。"
+            "value": "淡水、アマゾン川、サンゴ礁、日本の里山、そして深海。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os %lld: Amazônia, Recife Tropical, Satoyama japonês e Mar Profundo."
+            "value": "Água Doce, Amazônia, Recife Tropical, Satoyama japonês e Mar Profundo."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部 %lld 个：亚马逊河、热带珊瑚礁、日本的里山、深海。"
+            "value": "淡水、亚马逊河、热带珊瑚礁、日本的里山与深海。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部 %lld 個：亞馬遜河、熱帶珊瑚礁、日本的里山、深海。"
+            "value": "淡水、亞馬遜河、熱帶珊瑚礁、日本的里山與深海。"
           }
         }
       }
     },
     "Paywall.Benefit.Themes.Title": {
-      "comment": "Benefit row title - Themes. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide - and keep the body to one sentence.",
+      "comment": "Benefit row title - Themes. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It follows the 'Your walking companion' row: who comes with you, then the worlds you explore together; the body lists the biomes themselves. Say worlds rather than biomes, and never name a premium set - nothing in the app is free any more, so a premium title would imply a free set that does not exist. Use the verb the language already uses for exploring a biome (`Encyclopedia.Locked.<Biome>.Title`).",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premium-Lebensräume"
+            "value": "Gemeinsam Welten entdecken"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Premium biomes"
+            "value": "Worlds to explore together"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Biomas premium"
+            "value": "Mundos para explorar juntos"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Biomes premium"
+            "value": "Des mondes à explorer ensemble"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Biomi premium"
+            "value": "Mondi da esplorare insieme"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プレミアムの生息地"
+            "value": "いっしょに探検する世界"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Biomas premium"
+            "value": "Mundos para explorar juntos"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "高级生境"
+            "value": "一起探索的世界"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "進階生境"
+            "value": "一起探索的世界"
           }
         }
       }
@@ -1322,121 +962,121 @@
       }
     },
     "Paywall.CTA.Subscribe.Lifetime": {
-      "comment": "Primary CTA when the Lifetime plan is selected - the recurring CTA plus the one word a lifetime buyer is paying for",
+      "comment": "The paywall's purchase button when the one-time Lifetime plan is selected. The recurring button's adoption becomes 'a forever home' - the pet-adoption phrase for a home that lasts, which is what a one-time purchase buys. Use the language's own adoption phrase where it has one (ein Zuhause für immer, un hogar para siempre, un foyer pour toujours, una casa per sempre, um lar para sempre); dropping 'my companion' to fit is fine. Keep it to one line on a phone (about 33 Latin characters).",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle Tiere für immer freischalten"
+            "value": "Ein Zuhause für immer schenken"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock every creature forever"
+            "value": "Give my companion a forever home"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquear todas las criaturas para siempre"
+            "value": "Darle un hogar para siempre"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Débloquer toutes les créatures à vie"
+            "value": "Lui offrir un foyer pour toujours"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sblocca tutte le creature per sempre"
+            "value": "Dagli una casa per sempre"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべての生き物をずっとアンロック"
+            "value": "相棒を一生の家族に迎えよう"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquear todas as criaturas para sempre"
+            "value": "Dar a ele um lar para sempre"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "永久解锁所有伙伴"
+            "value": "给伙伴一个永远的家"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "永久解鎖所有夥伴"
+            "value": "給夥伴一個永遠的家"
           }
         }
       }
     },
     "Paywall.CTA.Subscribe.Recurring": {
-      "comment": "Primary CTA when a recurring plan (yearly or monthly) is selected - names what the tap buys; the trial and commitment relief sit on the line beneath",
+      "comment": "The paywall's purchase button when a recurring plan (yearly or monthly) is selected - the most important button in the app. It speaks in the reader's own voice ('my') and names the moment of adoption, taking a companion home, rather than the transaction. The terms sit around it: the selected plan row above states the price, the line beneath says there is a free trial and no commitment, and Apple's sheet confirms both. Use the language's usual phrasing for bringing a new pet home, and the companion word from `Paywall.Benefit.Species.Title`. Keep it to one line on a phone (about 33 Latin characters): the button wraps a longer label rather than truncating it.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle Tiere freischalten"
+            "value": "Meinen Begleiter nach Hause holen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlock every creature"
+            "value": "Bring my companion home"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquear todas las criaturas"
+            "value": "Llevar a mi compañero a casa"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Débloquer toutes les créatures"
+            "value": "Ramener mon compagnon à la maison"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sblocca tutte le creature"
+            "value": "Porta a casa il mio compagno"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべての生き物をアンロック"
+            "value": "相棒を家族に迎えよう"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquear todas as criaturas"
+            "value": "Levar meu companheiro para casa"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "解锁所有伙伴"
+            "value": "带我的伙伴回家"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "解鎖所有夥伴"
+            "value": "帶我的夥伴回家"
           }
         }
       }
@@ -1802,7 +1442,7 @@
       }
     },
     "Paywall.Guided.Continue": {
-      "comment": "Continue button on the guided flow's value and trial pages",
+      "comment": "Continue button on the guided flow's opening page - it moves the reader on to the prices",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1861,608 +1501,8 @@
         }
       }
     },
-    "Paywall.Guided.Trial.Day7.Body %@": {
-      "comment": "Last row of the trial timeline, with StoreKit's localized yearly price interpolated",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Jahresabo startet und kostet %@. Kündige vorher – dann bleibt es gratis."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your yearly plan starts at %@. Cancel before then and it's free."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empieza tu plan anual por %@. Cancela antes y no pagas nada."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre abonnement annuel démarre à %@. Résiliez avant cette date et vous ne payez rien."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si attiva il tuo piano annuale da %@. Se annulli prima, non paghi nulla."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年額プラン（%@）が始まります。それまでに解約すれば無料です。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seu plano anual começa por %@. Cancele antes e é grátis."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年度订阅开始，费用为 %@。在此之前取消即完全免费。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年度訂閱開始，費用為 %@。在此之前取消即完全免費。"
-          }
-        }
-      }
-    },
-    "Paywall.Guided.Trial.Day7.Body.NoPrice": {
-      "comment": "Last row of the trial timeline when the StoreKit price fetch failed and no yearly price is available",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Jahresabo startet. Kündige vorher – dann bleibt es gratis."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your yearly plan starts. Cancel before then and it's free."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Empieza tu plan anual. Cancela antes y no pagas nada."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre abonnement annuel démarre. Résiliez avant cette date et vous ne payez rien."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si attiva il tuo piano annuale. Se annulli prima, non paghi nulla."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年額プランが始まります。それまでに解約すれば無料です。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seu plano anual começa. Cancele antes e é grátis."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年度订阅开始。在此之前取消即完全免费。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年度訂閱開始。在此之前取消即完全免費。"
-          }
-        }
-      }
-    },
-    "Paywall.Guided.Trial.Day7.Title": {
-      "comment": "Last row of the trial timeline",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tag 7"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Day 7"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Día 7"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jour 7"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giorno 7"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7日目"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dia 7"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第 7 天"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第 7 天"
-          }
-        }
-      }
-    },
-    "Paywall.Guided.Trial.Footer": {
-      "comment": "Line under the trial timeline card - the whole offer in one sentence, and another mention of the trial",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 Tage gratis, dann jährlich. Keine Bindung – jederzeit kündbar."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 days free, then yearly. No commitment - cancel anytime."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 días gratis y después anual. Sin compromiso: cancela cuando quieras."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 jours gratuits, puis abonnement annuel. Sans engagement, résiliable à tout moment."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 giorni gratis, poi annuale. Nessun vincolo: annulla quando vuoi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7日間無料、その後は年額プラン。契約の縛りなし、いつでも解約できます。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 dias grátis, depois anual. Sem compromisso - cancele quando quiser."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前 7 天免费，之后按年订阅。无需承诺，随时取消。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "前 7 天免費，之後按年訂閱。不綁約，隨時取消。"
-          }
-        }
-      }
-    },
-    "Paywall.Guided.Trial.Middle.Body": {
-      "comment": "Middle row of the trial timeline - how to cancel, and that cancelling costs nothing; promises no reminder, because none is sent",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zieh groß, was du möchtest. Kündige jederzeit mit zwei Fingertipps in den Einstellungen im App Store – dann wird nichts abgebucht."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Raise whatever you like. Cancel in two taps from your App Store settings, any time, and you won't be charged."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cría lo que quieras. Cancela con dos toques en los ajustes del App Store, cuando quieras, y no se te cobrará nada."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Élevez ce que vous voulez. Résiliez à tout moment, en deux clics depuis les réglages de votre compte App Store, et rien ne vous sera facturé."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alleva quello che vuoi. Annulla con due tocchi dalle impostazioni dell’App Store, quando vuoi, e non ti verrà addebitato nulla."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "好きな生き物を育ててください。App Store のアカウント設定から2タップでいつでも解約でき、料金はかかりません。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crie o que quiser. Cancele com dois toques nos ajustes da App Store, quando quiser, e nada será cobrado."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "想养什么就养什么。随时在 App Store 设置中两步即可取消，不会产生任何费用。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "想養什麼就養什麼。隨時在 App Store 設定中兩步即可取消，不會產生任何費用。"
-          }
-        }
-      }
-    },
-    "Paywall.Guided.Trial.Middle.Title": {
-      "comment": "Middle row of the trial timeline - the days between unlock and the first charge",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tag 1–6"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Days 1-6"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Días 1-6"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jours 1 à 6"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giorni 1-6"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1〜6日目"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dias 1-6"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第 1-6 天"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第 1-6 天"
-          }
-        }
-      }
-    },
-    "Paywall.Guided.Trial.Title": {
-      "comment": "Title of the guided flow's trial-timeline page",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So funktioniert deine Gratis-Testphase"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "How your free trial works"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Así funciona tu prueba gratis"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comment fonctionne votre essai gratuit"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Come funziona la prova gratuita"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無料トライアルの仕組み"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como funciona o seu teste grátis"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免费试用是这样的"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免費試用是這樣的"
-          }
-        }
-      }
-    },
-    "Paywall.Guided.Trial.Today.Body %lld": {
-      "comment": "First row of the trial timeline - what unlocks on day one; %lld is the bundled species count",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alles wird freigeschaltet. Jedes Thema, jede Reise, alle %lld Tiere – gratis."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Everything unlocks. Every theme, every journey, all %lld creatures - free."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se desbloquea todo. Todos los temas, todas las escenas, las %lld criaturas. Gratis."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tout se débloque. Chaque thème, chaque scène, toutes les %lld créatures. Gratuitement."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si sblocca tutto. Ogni tema, ogni scena, tutte e %lld le creature. Gratis."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "すべてがアンロックされます。すべてのテーマ、すべてのシーン、%lld種類すべての生き物を無料で。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tudo é desbloqueado. Todos os temas, todos os cenários, as %lld criaturas. Grátis."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "全部解锁。所有主题、所有场景、全部 %lld 位伙伴，统统免费。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "全部解鎖。所有主題、所有場景、全部 %lld 位夥伴，通通免費。"
-          }
-        }
-      }
-    },
-    "Paywall.Guided.Trial.Today.Title": {
-      "comment": "First row of the trial timeline",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heute"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Today"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoy"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aujourd’hui"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oggi"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今日"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoje"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今天"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今天"
-          }
-        }
-      }
-    },
-    "Paywall.Guided.Value.Trial": {
-      "comment": "Trial line on the guided flow's opening page, under the hero - the first of the flow's several mentions; hidden when the trial is used up",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 Tage alles gratis testen"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try everything free for 7 days"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pruébalo todo gratis durante 7 días"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Essayez tout gratuitement pendant 7 jours"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prova tutto gratis per 7 giorni"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7日間、すべて無料でお試しいただけます"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Experimente tudo grátis por 7 dias"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "全部内容免费试用 7 天"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "全部內容免費試用 7 天"
-          }
-        }
-      }
-    },
     "Paywall.NavTitle": {
-      "comment": "Inline navigation title of the standard paywall sheet - the only framing text on it since the hero block came out. It names the product, not the benefit: a 17pt inline title beside a close button has about 278pt on a phone, which no value proposition survives. The VERB is the one the CTA already uses in that locale (unlock / freischalten / desbloquear / sblocca / アンロック / 解锁), so the screen speaks with one action word. Keep every translation under ~28 characters or it truncates.",
+      "comment": "Inline navigation title of the standard paywall sheet - the only framing text on it since the hero block came out. It names the product, not the benefit: a 17pt inline title beside a close button has about 278pt on a phone, which no value proposition survives. Keep every translation under ~28 characters or it truncates.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -3721,122 +2761,62 @@
         }
       }
     },
-    "Paywall.Subtitle": {
-      "comment": "Hero subtitle under Paywall.Title - the mechanic in one line, ending on the collection",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lass einen Fisch heranwachsen, während du spazieren gehst – und sammle jedes Tier, das du großziehst."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Grow a fish as you walk - then collect every creature you raise."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cría un pez mientras caminas y colecciona cada criatura que críes."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Faites grandir un poisson en marchant, puis collectionnez chaque créature que vous élevez."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fai crescere un pesce camminando, poi colleziona ogni creatura che allevi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歩いて、魚を育てる。育てた生き物はすべてコレクションに。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crie um peixe enquanto caminha - e colecione cada criatura que criar."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "走走路，养大一条鱼，然后收集你养育的每一位伙伴。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "走走路，養大一條魚，然後收集你養育的每一位夥伴。"
-          }
-        }
-      }
-    },
     "Paywall.Title": {
-      "comment": "Hero title on the standard sheet and the guided flow's opening page - leads with the self-care reframe, never the mechanic or the catalogue",
+      "comment": "The guided paywall's opening line, and the only text on that page: it sits directly under a carousel of every creature in the app, each labelled with its name, and points at them. Keep it one short line - everyone who reaches this page already knows how the app works, and the fewer words there are, the more of them get read. 'Who' treats the creatures as characters; do not turn it into a count of them.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Selbstfürsorge, die sich endlich lohnt"
+            "value": "Schau, wer auf dich wartet"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Self-care that finally feels rewarding"
+            "value": "Look who's waiting for you"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuidarte por fin se siente gratificante"
+            "value": "Mira quién te espera"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prendre soin de soi, enfin gratifiant"
+            "value": "Regardez qui vous attend"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prendersi cura di sé, finalmente gratificante"
+            "value": "Guarda chi ti aspetta"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "自分を大切にすることが、ようやく報われる"
+            "value": "ほら、あなたを待っている仲間たち"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuidar de você finalmente vale a pena"
+            "value": "Veja quem espera por você"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "照顾好自己，终于有了回报"
+            "value": "看看谁在等你"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "照顧好自己，終於有了回報"
+            "value": "看看誰在等你"
           }
         }
       }

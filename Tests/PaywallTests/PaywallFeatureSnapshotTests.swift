@@ -141,13 +141,12 @@ struct PaywallFeatureSnapshotTests {
         var label: String { rawValue }
     }
 
-    /// The guided flow's first two pages are viewport-sized (a `.page` TabView, as in
-    /// onboarding), so they render through a hosting controller at device size rather
+    /// The guided flow's opening page is viewport-sized (a `.page` TabView, as in
+    /// onboarding), so it renders through a hosting controller at device size rather
     /// than `.sizeThatFits`, composed behind the same backdrop `PaywallView` uses.
-    /// Only those two are here: the third page is `PaywallScreenContent` under the
-    /// pinned bar, which is what every `Variant` above already renders at full
-    /// height. Inert services keep `.onLoad`'s fetch suspended, so the seeded prices
-    /// and eligibility drive the pages.
+    /// Only that page is here: the second is `PaywallScreenContent` under the pinned
+    /// bar, which is what every `Variant` above already renders at full height. Inert
+    /// services keep `.onLoad`'s fetch suspended, so the seeded prices drive the page.
     ///
     /// `displayScale` is pinned to the device the axis models because the opening
     /// page's carousel rounds its cells to whole device pixels, so an unpinned one
@@ -188,26 +187,18 @@ struct PaywallFeatureSnapshotTests {
         }
     }
 
+    /// The guided flow's opening page. Its second page is the standard sheet's content
+    /// under the same purchase bar, which the standard suite already covers. There were
+    /// `trial` and `valueTrialUsed` variants too, until the trial page was removed and
+    /// the flow stopped depending on whether a trial is on offer.
     enum GuidedVariant: String, CaseIterable, Sendable {
         case value
-        case trial
-        case valueTrialUsed
 
         var state: PaywallFeature.State {
             var state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
             state.productInfos = SubscriptionProductInfo.mocksByPlan
             state.priceLoadState = .loaded
-            switch self {
-            case .value:
-                state.step = .value
-            case .trial:
-                state.step = .trial
-            case .valueTrialUsed:
-                // StoreKit reported the trial used up: the opening page drops its
-                // trial line, and the trial page no longer exists in the pager.
-                state.step = .value
-                state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
-            }
+            state.step = .value
             return state
         }
 

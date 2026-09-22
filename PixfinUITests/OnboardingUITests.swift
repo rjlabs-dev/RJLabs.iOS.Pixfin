@@ -61,7 +61,6 @@ final class OnboardingUITests: PixfinUITestCase {
         assertHardGatePresented()
 
         tapButton(AccessibilityID.Paywall.guidedValueNext)
-        tapButton(AccessibilityID.Paywall.guidedTrialNext)
         tapButton(AccessibilityID.Paywall.subscribe)
 
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForNonExistence(timeout: 10),

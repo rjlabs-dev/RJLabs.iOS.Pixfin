@@ -11,28 +11,33 @@ import TankBackground
 ///
 /// The order is the case order, so there is exactly one place it lives: the list
 /// is built by mapping `allCases`, and `position` on the analytics event is the
-/// index. It has moved twice already (the morph row from fifth to fourth, and the
-/// whole set reordered when it replaced the comparison cards), which is why
-/// nothing gets to keep a second copy of it.
+/// index. It has moved three times already (the morph row from fifth to fourth,
+/// the whole set reordered when it replaced the comparison cards, and every row
+/// below the biomes up three when the journeys, colour-morph and unlimited-roster
+/// rows went), which is why nothing gets to keep a second copy of it.
 ///
-/// **Species leads and morphs may not climb past fourth.** The named-creature
-/// collection is the product's moat and has to be what the list opens with;
-/// morphs justify the subscription and never the other way round, so the three
-/// content rows above them stay above them.
+/// **`journeys`, `morphs` and `roster` are retired rather than free.** The roster
+/// row sold an uncapped gallery against the free tier's three-creature cap, and
+/// the hard paywall left no free tier for a cap to exist in - so it was a benefit
+/// measured against nothing a reader could have. The journeys and colour-morph
+/// rows went by product call. Their analytics values stay in the rows recorded
+/// before; nothing reuses the names.
+///
+/// **Species leads.** The named-creature collection is the product's moat and has
+/// to be what the list opens with. A colour-morph row, if one ever comes back,
+/// sits below species and biomes: morphs justify the subscription and never the
+/// other way round.
 ///
 /// **The indie-developer row closes the list, and nothing goes below it.** It is
 /// the one row that is not something the subscription unlocks: everything above
 /// it is what the money buys, and this is who it goes to. Last is the only place
-/// that reads as a sign-off rather than as an eighth feature.
+/// that reads as a sign-off rather than as a fifth feature.
 ///
 /// Raw values are the analytics `benefit` property, so they are frozen once
 /// shipped - the same rule `PaywallEntryPoint` is under.
 public enum PaywallBenefit: String, Sendable, Hashable, CaseIterable {
     case species
     case themes
-    case journeys
-    case morphs
-    case roster
     case encyclopedias
     case stats
     case indieDeveloper = "indie_developer"
@@ -209,8 +214,8 @@ public struct PaywallFeature {
     /// showed what that left: the one event that could be split by presentation
     /// was the depth profile, while the impression, the plan pick, the purchase
     /// and the dismissal it would be compared against could not. The two shapes
-    /// are different sales - the guided flow walks a reader through a roster and
-    /// a trial timeline before any price, the standard sheet opens on the
+    /// are different sales - the guided flow walks a reader past the roster
+    /// before any price, the standard sheet opens on the
     /// prices - so their conversion rates are different quantities, and summing
     /// them hides whichever is the weaker. The entry point separates them
     /// perfectly today, but only through which call site passes `.guided`,
@@ -238,8 +243,8 @@ public struct PaywallFeature {
         case failed
     }
 
-    /// Which shape the sheet takes. `.guided` is the three-page flow -
-    /// creatures, then the trial timeline, then prices - and it is what all
+    /// Which shape the sheet takes. `.guided` is the two-page flow -
+    /// creatures, then prices - and it is what all
     /// three of the hard gate's moments use: value before price is the whole
     /// design of a screen somebody cannot walk past, and there is no longer a
     /// reader who arrived already knowing what they were being sold.
@@ -261,12 +266,16 @@ public struct PaywallFeature {
         case guided
     }
 
-    /// The pages of the guided flow, in order. `.trial` exists only while a
-    /// trial is on offer - a page explaining a free week the account cannot
-    /// have would be a lie with a diagram - so an ineligible account goes
-    /// value -> plans. Raw values are the analytics `step` property.
+    /// The pages of the guided flow, in order: the carousel, then the prices.
+    /// Raw values are the analytics `step` property.
+    ///
+    /// **There was a third page, `trial`, between them** - a Today / Days 1-6 /
+    /// Day 7 timeline of the free week - removed by product call. The prices
+    /// page still promises the trial, on the yearly plan's row and in the line
+    /// under the purchase button. Its analytics value stays in the rows recorded
+    /// before; nothing reuses the name.
     public enum GuidedStep: String, Hashable, CaseIterable, Sendable {
-        case value, trial, plans
+        case value, plans
     }
 
     @ObservableState
@@ -307,10 +316,12 @@ public struct PaywallFeature {
         /// A paged `TabView` lays its neighbouring pages out off-screen, and
         /// `onScrollVisibilityChange` measures against the scroll view's own bounds rather
         /// than the screen - so on the guided flow the top rows of the plans page report
-        /// themselves while the reader is still two pages away. A device log caught it
-        /// exactly: two guided presentations fired `species` and `themes` *before*
-        /// `paywall_step_viewed { trial }`, and two more fired them after, which is what a
-        /// pre-render race looks like.
+        /// themselves while the reader is still on the page before. A device log caught it
+        /// exactly, back when a trial page sat between the two: two guided presentations
+        /// fired `species` and `themes` *before* `paywall_step_viewed { trial }`, and two
+        /// more fired them after, which is what a pre-render race looks like. The prices
+        /// now follow the opening page directly, so the page laid out beside the reader
+        /// is the plans page itself, and the hold is needed as much as ever.
         ///
         /// Dropping those sends outright would have been the obvious fix and is the wrong
         /// one: the row never transitions again, because it was already "visible" when the
@@ -389,17 +400,9 @@ public struct PaywallFeature {
         /// they never touch species would have had to stop asserting it.
         let speciesCount: Int
 
-        /// How many themes the paid tier unlocks, and how many encyclopedias
-        /// exist in total. Derived rather than stored: `SpeciesTheme` is a
-        /// `CaseIterable` enum, so unlike `speciesCount` there is no catalog to
-        /// read and nothing to override. They are on `State` anyway so the
-        /// feature list reads all three counts the same way.
-        var premiumThemeCount: Int { SpeciesTheme.allCases.filter(\.isPremium).count }
-        var encyclopediaCount: Int { SpeciesTheme.allCases.count }
-
         /// Whether the yearly plan's free-trial copy renders: the plan row's
-        /// caption, the CTA's relief line, and the guided flow's value and trial
-        /// pages. Every mention withdraws together.
+        /// caption and the CTA's relief line.
+        /// Every mention withdraws together.
         ///
         /// Optimistic until the product fetch lands. The trial is the shipped
         /// offer, so the only thing that can take it away is a positive answer
@@ -415,20 +418,12 @@ public struct PaywallFeature {
             return yearly.isTrialAvailable
         }
 
-        /// The guided pages this presentation can actually show. The trial
-        /// page rides `showsTrial`, so it is on the list exactly when the
-        /// plan row and the CTA are promising a trial too.
-        var guidedSteps: [GuidedStep] {
-            showsTrial ? GuidedStep.allCases : [.value, .plans]
-        }
-
-        /// The page after the current one, or `nil` on the last. A current
-        /// page that is no longer on the list (the trial page, withdrawn
-        /// under the user) resolves to the prices rather than nowhere.
+        /// The page after the current one, or `nil` on the last.
         var nextGuidedStep: GuidedStep? {
-            guard let index = guidedSteps.firstIndex(of: step) else { return .plans }
-            let next = guidedSteps.index(after: index)
-            return next < guidedSteps.endIndex ? guidedSteps[next] : nil
+            let steps = GuidedStep.allCases
+            guard let index = steps.firstIndex(of: step) else { return nil }
+            let next = steps.index(after: index)
+            return next < steps.endIndex ? steps[next] : nil
         }
 
         /// `speciesCount` is defaulted rather than fixed so a test can still
@@ -627,14 +622,6 @@ public struct PaywallFeature {
                 // An empty result is a soft failure (StoreKit returned nothing) —
                 // surface retry rather than stranding the cards on skeletons.
                 state.priceLoadState = infos.isEmpty ? .failed : .loaded
-                // The trial page can be withdrawn under the user: the flow
-                // opens optimistic, and this is the moment StoreKit can say
-                // the trial is used up. A selection pointing at a page that
-                // no longer exists is the one thing a paged TabView cannot
-                // recover from on its own.
-                if state.step == .trial, !state.showsTrial {
-                    state.step = .plans
-                }
                 return .none
 
             case .productsResponse(.failure):
@@ -1224,7 +1211,7 @@ public struct PaywallView: View {
                     // benefit, because a 17pt inline title beside a close button
                     // has about 278pt on a phone and no value proposition
                     // survives that in the long locales - the benefit is on the
-                    // button, in the same verb.
+                    // button.
                     .navigationTitle(Text("Paywall.NavTitle", bundle: .module))
                     .navigationBarTitleDisplayMode(.inline)
                     // Resolves to the default adaptive chrome in both appearances
@@ -1439,12 +1426,11 @@ struct PaywallScreenContent: View {
         // means a row added to the enum is a compile error until it is drawn.
         //
         // Each row's art is a real preview - creature sprites, the theme palettes,
-        // a composed journey scene, a chart motif - rather than an SF Symbol,
-        // because "show, don't tell" is the strongest thing this screen has and
-        // the creatures are the product's moat. The indie-developer row is the one
-        // exception, and its case says why. The tile is small, so a row's art
-        // is either **one** sprite or a 2x2: a 3x3 renders at eleven points a cell
-        // and is mush.
+        // a chart motif - rather than an SF Symbol, because "show, don't tell" is
+        // the strongest thing this screen has and the creatures are the product's
+        // moat. The indie-developer row is the one exception, and its case says
+        // why. The tile is small, so a row's art is **one** sprite, or at most a
+        // 2x2: a 3x3 renders at eleven points a cell and is mush.
         return PaywallBenefit.allCases.map { benefit in
             switch benefit {
             case .species:
@@ -1455,54 +1441,23 @@ struct PaywallScreenContent: View {
                     detail: Text("Paywall.Benefit.Species.Body \(store.speciesCount)", bundle: .module)
                 )
 
+            // Every biome, Freshwater included: nothing is free any more, so the
+            // strip draws one band per theme, in the order the sentence beside it
+            // lists them.
             case .themes:
                 return .init(
                     id: benefit,
-                    content: .gradientBands(
-                        SpeciesTheme.allCases.filter(\.isPremium).map(\.galleryGradientColors)
-                    ),
+                    content: .gradientBands(SpeciesTheme.allCases.map(\.galleryGradientColors)),
                     titleKey: "Paywall.Benefit.Themes.Title",
-                    detail: Text("Paywall.Benefit.Themes.Body \(store.premiumThemeCount)", bundle: .module)
-                )
-
-            case .journeys:
-                return .init(
-                    id: benefit,
-                    content: .journeyScene(
-                        colors: JourneyGradients.tropicalReefSwim,
-                        creature: PaywallShowcase.speciesRepo.species(id: "clownfish")
-                    ),
-                    titleKey: "Paywall.Benefit.Journeys.Title",
-                    detail: Text("Paywall.Benefit.Journeys.Body", bundle: .module)
-                )
-
-            // One fish in four colourings - the only way to state what a morph is
-            // without a paragraph, and the reason this row keeps a grid.
-            case .morphs:
-                return .init(
-                    id: benefit,
-                    content: .creatures(PaywallShowcase.morphs, columns: 2),
-                    titleKey: "Paywall.Benefit.Morphs.Title",
-                    detail: Text("Paywall.Benefit.Morphs.Body", bundle: .module)
-                )
-
-            // Four different creatures from the species row's one, so the two
-            // rows cannot read as the same picture twice - and a handful of them
-            // at once is what "unlimited" looks like.
-            case .roster:
-                return .init(
-                    id: benefit,
-                    content: .creatures(Array(creatures.dropFirst().prefix(4)), columns: 2),
-                    titleKey: "Paywall.Benefit.Roster.Title",
-                    detail: Text("Paywall.Benefit.Roster.Body", bundle: .module)
+                    detail: Text("Paywall.Benefit.Themes.Body", bundle: .module)
                 )
 
             case .encyclopedias:
                 return .init(
                     id: benefit,
-                    content: .creatures(Array(creatures.dropFirst(5).prefix(1)), columns: 1),
+                    content: .creatures(Array(creatures.dropFirst().prefix(1)), columns: 1),
                     titleKey: "Paywall.Benefit.Encyclopedias.Title",
-                    detail: Text("Paywall.Benefit.Encyclopedias.Body \(store.encyclopediaCount)", bundle: .module)
+                    detail: Text("Paywall.Benefit.Encyclopedias.Body", bundle: .module)
                 )
 
             case .stats:
@@ -1680,7 +1635,7 @@ struct PaywallPurchaseBar: View {
 
     /// Extra clearance below the bar. The guided flow's pager draws its page
     /// dots over the bottom of every page, so its plans page pays the same 56pt
-    /// the value and trial pages already pay their own buttons; the standard
+    /// the value page already pays its own button; the standard
     /// sheet needs none and the safe area handles the home indicator.
     var bottomInset: CGFloat = 0
 
@@ -1811,7 +1766,7 @@ struct PaywallPurchaseBar: View {
             //
             // **The boundary for the tint is the screen, not the button's role.**
             // Every primary control inside the paywall presentation takes it,
-            // including the guided flow's two Continue buttons - a flow whose
+            // including the guided flow's Continue button - a flow whose
             // pages disagreed about what a primary button looks like is worse
             // than either answer on its own. Outside it nothing does: onboarding's
             // Next, the empty tank's Create and the new-tank flow's steps sit on
@@ -1842,12 +1797,17 @@ struct PaywallPurchaseBar: View {
         }
     }
 
-    /// The button names what the tap buys, in the product's own noun, rather
-    /// than what the tap costs. "Start free trial" left the free week to do
-    /// the selling alone and said nothing about what was on the other side of
-    /// it. The trial now leads the relief line directly beneath, so the
-    /// benefit and its safety read as one unit - and the yearly plan row still
-    /// carries the trial on its own caption line.
+    /// The button speaks in the reader's own voice and names the moment rather
+    /// than the transaction: "Bring my companion home", and on Lifetime "Give my
+    /// companion a forever home", the pet-adoption phrase for a home that lasts,
+    /// which is what a one-time purchase buys. The terms stay around it - the
+    /// selected plan row above states the price, the relief line directly beneath
+    /// leads with the trial, and Apple's sheet confirms both - so the button can
+    /// carry the feeling.
+    ///
+    /// It said "Unlock every creature" before, which named what the tap buys, and
+    /// "Start free trial" before that, which left the free week to do the selling
+    /// alone and said nothing about what was on the other side of it.
     private var primaryCTAKey: LocalizedStringKey {
         store.selectedPlan.isRecurring
             ? "Paywall.CTA.Subscribe.Recurring"
@@ -1879,42 +1839,24 @@ struct PaywallPurchaseBar: View {
 private enum PaywallShowcase {
 
     /// One bundled-catalog instance for resolving the benefit rows' fixed
-    /// showcase content (not dynamic user data) — shared by the creature tiles,
-    /// the morph tile and the journey scene.
+    /// showcase creatures (not dynamic user data).
     static let speciesRepo = BundledSpeciesRepository()
 
     /// The creatures the benefit rows' tiles show, sliced by position: the first
-    /// is the species row's single sprite, the next four the roster row's 2×2,
-    /// and the sixth the encyclopedias row's. Chosen for square-cell fit -
-    /// compact, round shapes, measured by hero aspect ratio; a long body like the
-    /// viperfish's (2.6:1) shrinks to nothing in a 48pt tile - and so the roster
-    /// tile spans four themes.
+    /// is the species row's single sprite and the second the encyclopedias
+    /// row's. Chosen for square-cell fit - compact, round shapes, measured by
+    /// hero aspect ratio; a long body like the viperfish's (2.6:1) shrinks to
+    /// nothing in a 48pt tile.
     static let species: [Species] = [
         "octopus",
-        "jellyfish", "angelfish", "japanese-pond-turtle", "clownfish",
         "giant-squid",
     ].compactMap { speciesRepo.species(id: $0) }
 
     /// `species` as tile cells, which the benefit rows slice.
     static let speciesSprites: [PaywallSpriteSpec] = species.map { PaywallSpriteSpec(species: $0) }
-
-    /// The colour-morph row's tile: one betta in its own colouring plus three of its
-    /// varieties, so the cell reads as *the same fish, recoloured* rather than
-    /// as four more creatures. The canonical leads for exactly that reason - it
-    /// is the anchor the other three are read against.
-    ///
-    /// Marble, Nemo and Mustard Gas over Cambodian and Butterfly on contrast:
-    /// the tile sits on a `.tertiary` fill, which is mid-grey in both
-    /// appearances, and both of those two are largely white.
-    static let morphs: [PaywallSpriteSpec] = {
-        guard let betta = speciesRepo.species(id: "betta") else { return [] }
-        let variants: [String?] = [nil, "marble", "nemo", "mustard-gas"]
-        return variants.map { PaywallSpriteSpec(species: betta, variant: $0) }
-    }()
 }
 
-/// The three-page shape of the sheet: sell the creature, explain the trial,
-/// then show the prices. The paging mirrors onboarding - a `.page` TabView
+/// The two-page shape of the sheet: sell the creature, then show the prices. The paging mirrors onboarding - a `.page` TabView
 /// driven by `store.step`, VoiceOver focus moved to each page's title as it
 /// arrives - because it is the same kind of screen: a short linear pitch
 /// inside one presentation, not a navigation stack. The `.plans` page is the
@@ -1944,17 +1886,9 @@ struct PaywallGuidedContent: View {
                 )
                 .tag(PaywallFeature.GuidedStep.value)
 
-                // Present exactly when the plan row and the CTA are promising a
-                // trial too; the reducer moves a selection off this page if the
-                // product fetch withdraws it.
-                if store.showsTrial {
-                    PaywallGuidedTrialPage(store: store, focusedStep: $focusedStep)
-                        .tag(PaywallFeature.GuidedStep.trial)
-                }
-
                 // The standard sheet exactly, under the same pinned bar, plus the
-                // pager's own 56pt of clearance - which is what the value and trial
-                // pages already pay their buttons so the page dots never sit on a
+                // pager's own 56pt of clearance - which is what the value page
+                // already pays its button so the page dots never sit on a
                 // control. The scroll view stops at the bar rather than running under
                 // it, for the reason the standard sheet composes a VStack.
                 VStack(spacing: 0) {
@@ -2010,9 +1944,15 @@ private struct PaywallRedeemCodeButton: View {
 }
 
 /// Page one: the roster is the pitch. Every creature in the catalog drifting past
-/// in its own tank (`PaywallCreatureCarousel`), the emotional reframe under them,
-/// and the first of the flow's several mentions of the trial - the flow's whole
-/// job is that a user reaches the prices already knowing there is nothing to lose.
+/// in its own tank (`PaywallCreatureCarousel`), and one line under them pointing at
+/// them - "Look who's waiting for you".
+///
+/// **One line, on purpose.** It used to carry a headline, a subtitle explaining
+/// the mechanic and a trial line. Everyone who reaches this page has been through
+/// onboarding or has raised a creature already, so the mechanic was news to
+/// nobody, and the fewer words there are, the more of them get read. The trial is
+/// promised on the prices page, on the yearly plan's row and in the line under
+/// the purchase button.
 private struct PaywallGuidedValuePage: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
@@ -2056,30 +1996,12 @@ private struct PaywallGuidedValuePage: View {
             }
             .frame(height: PaywallCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale))
 
-            VStack(spacing: 12) {
-                Text("Paywall.Title", bundle: .module)
-                    .font(.largeTitle.bold())
-                    .sceneOverlayForegroundStyle()
-                    .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused(focusedStep, equals: .value)
-
-                Text("Paywall.Subtitle", bundle: .module)
-                    .font(.body)
-                    .sceneOverlayForegroundStyle(secondary: true)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-
-                // Withheld, like every other mention, when StoreKit says the
-                // trial is used up.
-                if store.showsTrial {
-                    Text("Paywall.Guided.Value.Trial", bundle: .module)
-                        .font(.subheadline.weight(.semibold))
-                        .sceneOverlayForegroundStyle()
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 32)
-                }
-            }
+            Text("Paywall.Title", bundle: .module)
+                .font(.largeTitle.bold())
+                .sceneOverlayForegroundStyle()
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused(focusedStep, equals: .value)
 
             Spacer()
 
@@ -2088,7 +2010,7 @@ private struct PaywallGuidedValuePage: View {
             // everything inside the paywall presentation takes it, and the rest
             // of the app's over-water CTAs stay clear. Untinted, this was the
             // same washed-out capsule the purchase button was - clear glass takes
-            // its colour from the reef behind it - and a flow whose three pages
+            // its colour from the reef behind it - and a flow whose pages
             // disagreed about what a primary button looks like is worse than
             // either answer.
             VStack(spacing: 16) {
@@ -2118,124 +2040,11 @@ private struct PaywallGuidedValuePage: View {
     }
 }
 
-/// Page two: how the trial works, as a timeline rather than a badge. Today
-/// everything unlocks; until day seven cancelling is two taps and costs
-/// nothing; on day seven the yearly plan starts at the real price. Every row
-/// is something the app can actually stand behind - there is no reminder
-/// promised here, because none is sent.
-private struct PaywallGuidedTrialPage: View {
-
-    @Bindable var store: StoreOf<PaywallFeature>
-    var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding
-
-    var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
-
-            Text("Paywall.Guided.Trial.Title", bundle: .module)
-                .font(.largeTitle.bold())
-                .sceneOverlayForegroundStyle()
-                .multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityFocused(focusedStep, equals: .trial)
-                .padding(.horizontal, 32)
-
-            VStack(alignment: .leading, spacing: 0) {
-                timelineRow(
-                    titleKey: "Paywall.Guided.Trial.Today.Title",
-                    body: Text("Paywall.Guided.Trial.Today.Body \(store.speciesCount)", bundle: .module),
-                    isLast: false
-                )
-                timelineRow(
-                    titleKey: "Paywall.Guided.Trial.Middle.Title",
-                    body: Text("Paywall.Guided.Trial.Middle.Body", bundle: .module),
-                    isLast: false
-                )
-                timelineRow(
-                    titleKey: "Paywall.Guided.Trial.Day7.Title",
-                    body: day7Body,
-                    isLast: true
-                )
-            }
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            // Display only, so plain `.regular` glass like the benefit rows.
-            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .padding(.horizontal, 24)
-
-            Text("Paywall.Guided.Trial.Footer", bundle: .module)
-                .font(.subheadline)
-                .sceneOverlayForegroundStyle(secondary: true)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
-
-            Spacer()
-
-            // Accent-tinted, like the purchase CTA the flow ends on. The
-            // boundary for the tint is the **screen**, not the button's role:
-            // everything inside the paywall presentation takes it, and the rest
-            // of the app's over-water CTAs stay clear. Untinted, this was the
-            // same washed-out capsule the purchase button was - clear glass takes
-            // its colour from the reef behind it - and a flow whose three pages
-            // disagreed about what a primary button looks like is worse than
-            // either answer.
-            Button {
-                store.send(.nextTapped)
-            } label: {
-                // Bare Text — the style owns the font / width / padding / label color.
-                Text("Paywall.Guided.Continue", bundle: .module)
-            }
-            .glassButtonStyle(tint: .accentColor)
-            .accessibilityIdentifier(AccessibilityID.Paywall.guidedTrialNext)
-            .padding(.horizontal, 24)
-            .padding(.bottom, 56)
-        }
-    }
-
-    /// Names the real yearly price when StoreKit has supplied it, so the last
-    /// row is the exact sentence Apple's sheet will show; falls back to the
-    /// same row without a figure when the fetch failed.
-    private var day7Body: Text {
-        if let price = store.productInfos[.yearly]?.displayPrice {
-            return Text("Paywall.Guided.Trial.Day7.Body \(price)", bundle: .module)
-        }
-        return Text("Paywall.Guided.Trial.Day7.Body.NoPrice", bundle: .module)
-    }
-
-    private func timelineRow(titleKey: LocalizedStringKey, body: Text, isLast: Bool) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(spacing: 0) {
-                Circle()
-                    .fill(.tint)
-                    .frame(width: 10, height: 10)
-                    .padding(.top, 5)
-                if !isLast {
-                    Rectangle()
-                        .fill(.tint.opacity(0.35))
-                        .frame(width: 2)
-                        .frame(maxHeight: .infinity)
-                }
-            }
-            .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(titleKey, bundle: .module)
-                    .font(.headline)
-                body
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.bottom, isLast ? 0 : 16)
-        }
-    }
-}
-
 // MARK: - Subviews
 
 /// Soft depth wash behind the whole paywall. The paywall is the one screen
 /// deliberately *not* over the live water scene, so this is a lightweight bespoke
-/// backdrop in the same spirit as `PaywallJourneyScene`: an opaque system-background
+/// backdrop: an opaque system-background
 /// floor with a gentle reef-tinted glow up top that fades out before the dense
 /// comparison + legal copy. It stays light enough that the existing dark/white
 /// content text reads unchanged in both appearances, and it gives the glass cards
@@ -2291,14 +2100,11 @@ struct PaywallBackdrop: View {
 }
 
 private enum PaywallTileContent {
-    /// A grid of creature hero sprites (species roster 2×2, unlimited gallery
-    /// 3×3, one fish in four of its colour morphs 2×2).
+    /// A grid of creature hero sprites. Every row that draws creatures today
+    /// draws one; a grid is capped at 2×2.
     case creatures([PaywallSpriteSpec], columns: Int)
-    /// Stacked lit theme bands (the premium biomes).
+    /// Stacked lit theme bands, one per biome.
     case gradientBands([[Color]])
-    /// A composed underwater scene — a creature swimming through god rays — for
-    /// the journeys tile.
-    case journeyScene(colors: [Color], creature: Species?)
     /// A decorative bar motif for the advanced-stats tile.
     case miniBars
     /// A heart, for the indie-developer row - the only row with nothing in the app
@@ -2306,27 +2112,20 @@ private enum PaywallTileContent {
     case heart
 }
 
-/// One cell of a `PaywallCreatureGrid`: a species, optionally drawn in one of
-/// its colour morphs. The morph tile draws the *same* species four times, so a
-/// cell cannot be identified by its species the way the roster grids were - the
-/// four ids would collide and `ForEach` would render one fish.
+/// One cell of a `PaywallCreatureGrid`: a species, in its own colouring.
 private struct PaywallSpriteSpec: Identifiable {
     let species: Species
-    /// `nil` is the species' own colouring; otherwise a `CreatureVariant.id`.
-    /// Declared `var` purely so the memberwise init can default it - every
-    /// roster cell is canonical and only the morph tile passes one.
-    var variant: String? = nil
 
-    var id: String { variant.map { "\(species.id)-\($0)" } ?? species.id }
+    var id: String { species.id }
 }
 
 private struct PaywallBenefitSpec: Identifiable {
     let id: PaywallBenefit
     let content: PaywallTileContent
     let titleKey: LocalizedStringKey
-    /// Already a `Text` rather than a key, because three of the rows interpolate
-    /// a catalog count - the counts are read from the bundled catalogs so no
-    /// number on this screen can drift from its source.
+    /// Already a `Text` rather than a key, because the species row interpolates
+    /// a catalog count - read from the bundled catalog so no number on this
+    /// screen can drift from its source.
     let detail: Text
 }
 
@@ -2385,8 +2184,6 @@ private struct PaywallBenefitRow: View {
             PaywallCreatureGrid(sprites: sprites, columns: columns)
         case let .gradientBands(bands):
             PaywallGradientBands(bands: bands)
-        case let .journeyScene(colors, creature):
-            PaywallJourneyScene(colors: colors, creature: creature)
         case .miniBars:
             PaywallMiniBars()
         case .heart:
@@ -2401,8 +2198,8 @@ private struct PaywallBenefitRow: View {
     }
 }
 
-/// A grid of creature hero sprites — the "show, don't tell" preview of the
-/// species roster, the unlimited gallery and the colour morphs. Falls back to a
+/// A grid of creature hero sprites - the "show, don't tell" preview of the
+/// species roster and the encyclopedias. Falls back to a
 /// species' SF Symbol when its hero imageset hasn't shipped.
 private struct PaywallCreatureGrid: View {
 
@@ -2431,14 +2228,14 @@ private struct PaywallCreatureGrid: View {
         // either.
         //
         // The ratio ignores the 4pt gutters, which is exact only while the grid
-        // is square - every shipped one is (1×1 and 2×2), and the error is
+        // is square - every shipped one is (1×1), and the error is
         // sub-pixel for anything close to it.
         .aspectRatio(CGFloat(columns) / CGFloat(rows), contentMode: .fit)
     }
 
     @ViewBuilder
     private func sprite(for spec: PaywallSpriteSpec) -> some View {
-        if let art = spec.species.image(.hero, variant: spec.variant) {
+        if let art = spec.species.image(.hero) {
             art.resizable().scaledToFit()
         } else {
             Image(systemName: spec.species.symbolPlaceholder)
@@ -2450,16 +2247,18 @@ private struct PaywallCreatureGrid: View {
     }
 }
 
-/// Stacked underwater-scene bands — previews the premium themes (two bands) and
-/// the flagship journey (one vivid band). Each band lifts a real palette out of a
-/// flat swatch with a surface light + drifting bubbles, so it reads as a lit
-/// scene rather than a dull rectangle.
+/// Stacked underwater-scene bands, one per biome - the biomes row's tile. Each
+/// band lifts a real palette out of a flat swatch with a surface light + drifting
+/// bubbles, so it reads as a lit scene rather than a dull rectangle.
 private struct PaywallGradientBands: View {
 
     let bands: [[Color]]
 
     var body: some View {
-        VStack(spacing: 4) {
+        // 3pt gaps where the four-band strip had 4pt. Five bands at 4pt would be
+        // 6.4pt each in the tile's 48pt; at 3pt they are 7.2pt, which keeps the
+        // band-to-gap proportion the strip had with four.
+        VStack(spacing: 3) {
             ForEach(Array(bands.enumerated()), id: \.offset) { _, colors in
                 PaywallEnvironmentBand(colors: colors)
             }
@@ -2510,76 +2309,6 @@ private struct PaywallEnvironmentBand: View {
         .init(id: 3, x: 0.84, y: 0.74, size: 3, opacity: 0.50),
         .init(id: 4, x: 0.34, y: 0.82, size: 4, opacity: 0.35),
     ]
-}
-
-/// A composed underwater scene for the journeys tile — a creature swimming
-/// through god rays over the vivid reef-swim water, with a soft seabed below. The
-/// row set's third visual language (grids = collection, bands = biomes, scene =
-/// journey), so journeys reads as a *place you travel*, not a flat swatch.
-private struct PaywallJourneyScene: View {
-
-    let colors: [Color]
-    let creature: Species?
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: 8, style: .continuous)
-            .fill(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom))
-            .overlay(alignment: .top) { surfaceLight }
-            .overlay { lightRays }
-            .overlay(alignment: .bottom) { seabed }
-            .overlay { swimmer }
-            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-    }
-
-    private var surfaceLight: some View {
-        LinearGradient(
-            colors: [.white.opacity(0.28), .clear],
-            startPoint: .top,
-            endPoint: .center
-        )
-    }
-
-    /// Diagonal light shafts from the surface — the "god rays" that turn the
-    /// water into a scene.
-    private var lightRays: some View {
-        GeometryReader { geo in
-            ForEach(Self.rayOffsets, id: \.self) { offset in
-                Rectangle()
-                    .fill(LinearGradient(
-                        colors: [.white.opacity(0.30), .white.opacity(0.03)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    ))
-                    .frame(width: geo.size.width * 0.14, height: geo.size.height * 1.6)
-                    .rotationEffect(.degrees(18))
-                    .position(x: geo.size.width * offset, y: geo.size.height * 0.4)
-            }
-        }
-    }
-
-    private static let rayOffsets: [CGFloat] = [0.24, 0.54, 0.82]
-
-    /// A soft, blurred mound suggesting the seabed/scenery and adding depth.
-    private var seabed: some View {
-        Ellipse()
-            .fill(Color.black.opacity(0.22))
-            .frame(height: 44)
-            .blur(radius: 10)
-            .offset(y: 20)
-    }
-
-    @ViewBuilder
-    private var swimmer: some View {
-        if let art = creature?.image(.hero) {
-            art
-                .resizable()
-                .scaledToFit()
-                .frame(width: 60)
-                .rotationEffect(.degrees(-8))   // a gentle swim tilt
-                .shadow(color: .black.opacity(0.25), radius: 5, y: 2)
-                .offset(x: -4, y: 6)
-        }
-    }
 }
 
 /// A small bar motif evoking the premium Stats charts. Decorative — not real data.

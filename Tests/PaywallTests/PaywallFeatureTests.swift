@@ -537,7 +537,7 @@ struct PaywallFeatureTests {
                 properties: [
                     .entryPoint:   .string("launch_gate"),
                     .benefit:      .string("indie_developer"),
-                    .position:     .int(8),
+                    .position:     .int(5),
                     .presentation: .string("standard"),
                 ]
             )),
@@ -547,7 +547,7 @@ struct PaywallFeatureTests {
     @Test("benefitViewed from the guided flow reports its own presentation")
     func benefitViewedCarriesGuidedPresentation() async {
         // The rows render on the guided flow's last page too, and a reader arrives
-        // at them there having already been through the roster and trial pages - so
+        // at them there having already been past the roster page - so
         // the depth curves are not comparable summed and the event has to say which
         // it came from.
         let recorder = RecordingAnalyticsProvider()
@@ -562,8 +562,8 @@ struct PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.benefitViewed(.morphs)) {
-            $0.viewedBenefits = [.morphs]
+        await store.send(.benefitViewed(.stats)) {
+            $0.viewedBenefits = [.stats]
         }
 
         await store.finish()
@@ -573,7 +573,7 @@ struct PaywallFeatureTests {
                 id: .paywallBenefitViewed,
                 properties: [
                     .entryPoint:   .string("onboarding_completed"),
-                    .benefit:      .string("morphs"),
+                    .benefit:      .string("stats"),
                     .position:     .int(4),
                     .presentation: .string("guided"),
                 ]
@@ -611,11 +611,12 @@ struct PaywallFeatureTests {
             $0.deferredBenefits = [.themes, .species]
         }
 
-        // Paging through the trial page reports the step and nothing else: the rows are
-        // still not the page in front of the reader. Asserted by the ORDER of the final
-        // list rather than by reading the recorder mid-test, which would race the
+        // Arriving anywhere but the plans page reports the step and nothing else: the
+        // rows are still not the page in front of the reader. The value page is the only
+        // other page, so this is a reader paging back to it. Asserted by the ORDER of the
+        // final list rather than by reading the recorder mid-test, which would race the
         // analytics effect and pass for the wrong reason.
-        await store.send(.stepAppeared(.trial))
+        await store.send(.stepAppeared(.value))
 
         await store.send(.stepAppeared(.plans)) {
             $0.viewedBenefits = [.species, .themes]
@@ -628,7 +629,7 @@ struct PaywallFeatureTests {
                 id: .paywallStepViewed,
                 properties: [
                     .entryPoint:   .string("onboarding_completed"),
-                    .step:         .string("trial"),
+                    .step:         .string("value"),
                     .presentation: .string("guided"),
                 ]
             )),
@@ -709,8 +710,8 @@ struct PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.benefitViewed(.roster)) {
-            $0.viewedBenefits = [.roster]
+        await store.send(.benefitViewed(.encyclopedias)) {
+            $0.viewedBenefits = [.encyclopedias]
         }
 
         await store.finish()
@@ -725,13 +726,18 @@ struct PaywallFeatureTests {
         // row is inserted without the README's ordering rule being revisited.
         #expect(PaywallBenefit.allCases.map(\.position) == Array(1...PaywallBenefit.allCases.count))
         #expect(PaywallBenefit.allCases.first == .species)
-        #expect(PaywallBenefit.morphs.position == 4)
         // The one row that is not something the subscription unlocks closes the
         // list, so nothing may be appended below it.
         #expect(PaywallBenefit.allCases.last == .indieDeveloper)
         // Snake case, like every other analytics value; the case name alone would
         // have sent "indieDeveloper".
         #expect(PaywallBenefit.indieDeveloper.rawValue == "indie_developer")
+        // The journeys, colour-morph and unlimited-roster rows are retired, not
+        // free: older depth profiles carry them at positions 3 to 5, so no later row
+        // may report under any of those names.
+        for retired in ["journeys", "morphs", "roster"] {
+            #expect(PaywallBenefit(rawValue: retired) == nil, "\(retired)")
+        }
     }
 
     @Test("retryProductsTapped after a failure re-fetches and populates prices; tracks the retry")
@@ -1577,23 +1583,6 @@ struct PaywallFeatureTests {
         #expect(store.state.speciesCount == BundledSpeciesRepository().allSpecies().count)
         #expect(store.state.speciesCount > 0)
     }
-
-    // The theme counts derive from SpeciesTheme rather than from a catalog, so
-    // there is nothing to stub — what these pin is that they track allCases,
-    // which is what a sixth theme would move.
-    @Test("premium theme and encyclopedia counts track SpeciesTheme, not a literal")
-    func themeCountsTrackTheEnum() {
-        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-        }
-        #expect(store.state.encyclopediaCount == SpeciesTheme.allCases.count)
-        #expect(store.state.premiumThemeCount == SpeciesTheme.allCases.filter(\.isPremium).count)
-        // Exactly one free theme, so the paid count is always one short of the total.
-        #expect(store.state.premiumThemeCount == store.state.encyclopediaCount - 1)
-        #expect(store.state.premiumThemeCount > 0)
-    }
 }
 
 // MARK: - Stub services
@@ -1633,79 +1622,26 @@ extension PaywallFeatureTests {
 
     /// Continue is untracked on purpose: the arrival it causes reports through
     /// `stepAppeared`, the same as a swipe, so the two routes are one number.
-    @Test("guided: Continue walks value → trial → plans, then stops")
-    func guidedContinueWalksThePages() async {
+    ///
+    /// Run with and without a trial on offer, because the pages used to depend on it:
+    /// a trial page sat between these two and was dropped for an account that had used
+    /// its trial up. There is no trial page now, so every account sees the same two.
+    @Test("guided: Continue walks value → plans, then stops", arguments: [true, false])
+    func guidedContinueWalksThePages(trialAvailable: Bool) async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: Self.guided()) {
+        let store = TestStore(initialState: Self.guided(trialAvailable: trialAvailable)) {
             PaywallFeature()
         } withDependencies: {
             $0.subscriptionService = UnimplementedSubscriptionService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.nextTapped) { $0.step = .trial }
         await store.send(.nextTapped) { $0.step = .plans }
         await store.send(.nextTapped)
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [])
-    }
-
-    /// A page explaining a free week the account cannot have would be a lie with a
-    /// diagram, so an ineligible account goes straight from the pitch to the prices.
-    @Test("guided with the trial used up: Continue skips the trial page")
-    func guidedSkipsTrialWhenIneligible() async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: Self.guided(trialAvailable: false)) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = UnimplementedSubscriptionService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-        #expect(store.state.guidedSteps == [.value, .plans])
-
-        await store.send(.nextTapped) { $0.step = .plans }
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [])
-    }
-
-    /// The flow opens optimistic, so a user can be reading the trial page when StoreKit
-    /// answers that the trial is used up. The page then no longer exists, and a paged
-    /// TabView cannot recover a selection that points at nothing.
-    @Test("a fetch that withdraws the trial moves a user off the trial page")
-    func productsFetchCollapsesTrialPage() async {
-        let recorder = RecordingAnalyticsProvider()
-        let usedTrial = SubscriptionProductInfo.mocks.map { $0.withTrialAvailable(false) }
-        var initial = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
-        initial.step = .trial
-        let store = TestStore(initialState: initial) {
-            PaywallFeature()
-        } withDependencies: {
-            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: usedTrial)
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.onLoad) { $0.didLoad = true }
-        await store.receive(\.productsResponse.success) {
-            $0.productInfos = Dictionary(usedTrial.map { ($0.plan, $0) }, uniquingKeysWith: { first, _ in first })
-            $0.priceLoadState = .loaded
-            $0.step = .plans
-        }
-        await store.receive(\.entitlementResolved, .notSubscribed)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .screen(.paywall),
-            .track(.init(id: .paywallViewed, properties: [
-                .entryPoint:     Self.entryPoint,
-                .presentation:   .string("guided"),
-                .hasBoughtMorph: .bool(false),
-            ])),
-        ])
     }
 
     @Test("stepAppeared reports the page with the entry point and changes nothing")
@@ -1718,13 +1654,13 @@ extension PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.stepAppeared(.trial))
+        await store.send(.stepAppeared(.plans))
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .paywallStepViewed, properties: [
-                .step:         .string("trial"),
+                .step:         .string("plans"),
                 .entryPoint:   Self.entryPoint,
                 // Constant on this event in practice - only the guided flow has steps - and
                 // carried anyway: a reader should not need to know that to read it.

@@ -5,11 +5,11 @@ import Foundation
 /// collection sections and the paywall's gradient strip all iterate
 /// `allCases`, so they cannot disagree about the order.
 ///
-/// **One surface names that order without iterating it.** The paywall's
-/// premium-biomes sentence (`Paywall.Benefit.Themes.Body`) sits right beside
-/// the gradient strip as hand-written copy in all nine catalogs, so reordering
-/// the cases means rewriting it by hand. It has drifted once already, listing
-/// the biomes in release order next to bands in this one.
+/// **One surface names that order without iterating it.** The paywall's biomes
+/// sentence (`Paywall.Benefit.Themes.Body`) sits right beside the gradient strip
+/// as hand-written copy in all nine catalogs, so reordering the cases means
+/// rewriting it by hand. It has drifted once already, listing the biomes in
+/// release order next to bands in this one.
 ///
 /// **Declaration order is display order, and it is a merchandising decision
 /// rather than a shipping log.** The first four cases were declared in the

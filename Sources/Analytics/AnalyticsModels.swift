@@ -167,7 +167,7 @@ public enum AnalyticsEventId: String, Sendable {
     /// The offer's button was tapped. `plan` is the plan taken (monthly); the
     /// `paywall_subscribe_tapped` that follows carries the same plan.
     case paywallRecoveryAccepted           = "paywall_recovery_accepted"
-    /// A page of the guided (three-page) paywall came on screen, by Continue
+    /// A page of the guided (two-page) paywall came on screen, by Continue
     /// or by swipe. `paywall_viewed` covers the opening page; this reports
     /// the arrivals after it, with `step` naming the page.
     case paywallStepViewed                 = "paywall_step_viewed"
@@ -175,28 +175,28 @@ public enum AnalyticsEventId: String, Sendable {
     /// row and `position` is its 1-based place in the list.
     ///
     /// It exists because the standard sheet is long and its order was rebuilt
-    /// around that: prices at the top, seven benefit rows below them, the fine
+    /// around that: prices at the top, five benefit rows below them, the fine
     /// print last, and the CTA pinned outside the scroll so it cannot be missed.
     /// How far down a reader travels is the thing none of the other events can
     /// answer - `paywall_viewed` counts arrivals and `paywall_subscribe_tapped`
     /// counts the tap, and somebody can do the second without ever passing the
     /// first screenful.
     ///
-    /// **Read it as a depth profile, not as seven separate events.** The share of
+    /// **Read it as a depth profile, not as five separate events.** The share of
     /// impressions reaching each `position` is the drop-off curve down the sheet;
     /// the last row arriving is as close to "read the whole thing" as this screen
     /// can report, since only the disclosure and the legal links sit below it.
     /// `position` rides along so that curve needs no hardcoded copy of the order -
-    /// which has already changed twice.
+    /// which has already changed three times.
     ///
     /// **Once per row per presentation.** Scrolling back up and down again is the
     /// same reader seeing the same row, so it emits nothing further.
     ///
     /// Carries `presentation`, because the rows exist on both and the two are not
     /// comparable summed: the standard sheet's reader is deciding, while the
-    /// guided flow's page-three reader has already been through a roster and a
-    /// trial timeline. Today the entry point separates them perfectly - three of
-    /// them only ever open guided and the rest only ever open standard - but that
+    /// guided flow's page-two reader has already been past the roster. Today the
+    /// entry point separates them perfectly - three of them only ever open guided
+    /// and the rest only ever open standard - but that
     /// is the current wiring rather than a contract, and an event that needs a
     /// hidden mapping to be read is an event that rots.
     ///
@@ -687,7 +687,7 @@ public enum AnalyticsParameterId: String, Sendable {
     case fromVersion                = "from_version"
     case step                  = "step"
     /// Which shape of a screen an event came from, where one reducer drives two -
-    /// today the paywall's `standard` sheet against its `guided` three-page flow.
+    /// today the paywall's `standard` sheet against its `guided` two-page flow.
     /// They are the same content reached in different frames of mind, so an event
     /// that fires on either is uninterpretable summed across them.
     ///

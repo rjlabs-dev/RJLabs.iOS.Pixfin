@@ -383,8 +383,8 @@ final class PaywallUITests: PixfinUITestCase {
         return presentPaywall(presentation, file: file, line: line)
     }
 
-    /// Use the real entry points and walk the guided value/trial pages before
-    /// querying plans; those controls are not on the guided flow's first page.
+    /// Use the real entry points and walk past the guided flow's opening page before
+    /// querying plans; those controls are not on it.
     @discardableResult
     private func presentPaywall(_ presentation: Presentation,
                                 file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
@@ -394,9 +394,6 @@ final class PaywallUITests: PixfinUITestCase {
         // shown it by mistake.
         XCTAssertTrue(paywall.waitForExistence(timeout: 10), "The gate did not shut", file: file, line: line)
         tapButton(AccessibilityID.Paywall.guidedValueNext, file: file, line: line)
-        // These mocks all offer the yearly trial (including the optimistic
-        // price-failure state), so skipping this page would be a regression.
-        tapButton(AccessibilityID.Paywall.guidedTrialNext, file: file, line: line)
         XCTAssertTrue(app.buttons[AccessibilityID.Paywall.subscribe].waitForExistence(timeout: 5),
                       "Paywall did not reach the plans", file: file, line: line)
         return paywall

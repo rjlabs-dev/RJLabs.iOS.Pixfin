@@ -130,7 +130,7 @@ public enum AccessibilityID {
         public static let recovery = "paywall.recovery"
         /// The offer card's button - switches to monthly and opens the payment sheet.
         public static let recoveryAccept = "paywall.recovery.accept"
-        /// Root anchor of the guided (three-page) presentation the day-zero placement
+        /// Root anchor of the guided (two-page) presentation the day-zero placement
         /// opens - the paged container, not the standard `root` scroll view.
         public static let guided = "paywall.guided"
         /// Continue on the guided flow's opening (value) page.
@@ -139,8 +139,6 @@ public enum AccessibilityID {
         /// own identifier rather than `redeemCode`'s, because the plans page carries that
         /// one and a paged `TabView` keeps both pages in the tree at once.
         public static let guidedRedeemCode = "paywall.guided.value.redeem-code"
-        /// Continue on the guided flow's trial-timeline page.
-        public static let guidedTrialNext = "paywall.guided.trial.next"
         /// "Already subscribed? Restore purchase" - directly under the plan rows, so a
         /// returning user reaches it without reading a pitch aimed at somebody who has
         /// never paid. Assert it is hittable on arrival: above the fold is the whole
