@@ -1983,9 +1983,14 @@ private struct PaywallChosenCreatureLabel: View {
 /// so a Continue button that grew on the tap would move the row the reader just
 /// tapped.
 ///
-/// The creature is its hero art, the simplified card drawn to read at this size;
-/// the water is the journey the creature swam in on the carousel, so the disc is
-/// recognisably the tank the reader tapped.
+/// The creature is its adult-stage sprite, the art its tank on the carousel draws,
+/// and the water is the journey it swam in there, so the disc is the tank the reader
+/// tapped, in small. **It took the hero art first**, the simplified card the app's
+/// other small circles use because a fish in profile reads as a thin band in a
+/// circle; it is the sprite by product call, so the creature on the button is the
+/// one the reader tapped rather than a second drawing of it. Always the creature's
+/// own colouring: the choice is a species, whichever colour morph the carousel's
+/// goldfish, betta or guppy happened to be wearing when it was tapped.
 private struct PaywallChosenCreatureDisc: View {
 
     let species: Species
@@ -2022,8 +2027,9 @@ private struct PaywallChosenCreatureDisc: View {
 
     @ViewBuilder
     private var creature: some View {
-        if let hero = species.image(.hero) {
-            hero
+        if let adult = species.growthStages.last,
+           let sprite = species.image(.stage(adult)) {
+            sprite
                 .resizable()
                 .scaledToFit()
         } else {
