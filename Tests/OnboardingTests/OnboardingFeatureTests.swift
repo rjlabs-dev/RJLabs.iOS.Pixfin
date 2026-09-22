@@ -87,6 +87,99 @@ struct OnboardingFeatureTests {
         ])
     }
 
+    // MARK: - Page one's growth
+
+    @Test("page one's betta grows once: a hold at its start, a beat to the sub-adult, a beat to the adult, one stage-up haptic and one event")
+    func conceptGrowthRunsOnce() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let haptics = RecordingHapticsService()
+        let clock = TestClock()
+        let store = TestStore(initialState: OnboardingFeature.State()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.hapticsService = haptics
+            $0.continuousClock = clock
+        }
+        let betta = try #require(OnboardingShowcase.growthSpecies)
+        let adult = try #require(betta.growthStages.last)
+
+        // Nothing moves yet: the bar holds its starting steps.
+        await store.send(.conceptGrowthBegan) { $0.conceptGrowth = .holding }
+        // The scene reporting ready again, or a second page view, starts nothing.
+        await store.send(.conceptGrowthBegan)
+
+        await clock.advance(by: OnboardingFeature.ConceptGrowth.hold)
+        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToMiddle }
+        await clock.advance(by: OnboardingFeature.ConceptGrowth.beat)
+        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToFull }
+        await clock.advance(by: OnboardingFeature.ConceptGrowth.beat)
+        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .grown }
+
+        // A stray advance after it has grown changes nothing: it never goes back.
+        await store.send(.conceptGrowthAdvanced)
+
+        await store.finish()
+        #expect(await haptics.calls == [.stageAdvanced])
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingCreatureGrown, properties: [
+                .step: .string("concept"),
+                .speciesId: .string(betta.id),
+                .creatureStage: .string(adult.id),
+                .creatureStageIndex: .int(betta.growthStages.count - 1),
+                .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    @Test("a betta that finishes growing after the page was left gives no haptic and reports nothing")
+    func conceptGrowthOffThePageIsSilent() async {
+        let recorder = RecordingAnalyticsProvider()
+        let haptics = RecordingHapticsService()
+        let clock = TestClock()
+        let store = TestStore(initialState: OnboardingFeature.State()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.hapticsService = haptics
+            $0.continuousClock = clock
+        }
+
+        await store.send(.conceptGrowthBegan) { $0.conceptGrowth = .holding }
+        await store.send(.nextTapped) { $0.step = .surface; $0.stepChangedByControl = true }
+
+        await clock.advance(by: OnboardingFeature.ConceptGrowth.hold)
+        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToMiddle }
+        await clock.advance(by: OnboardingFeature.ConceptGrowth.beat)
+        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToFull }
+        await clock.advance(by: OnboardingFeature.ConceptGrowth.beat)
+        // Still grows, so the page shows the adult if they swipe back.
+        await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .grown }
+
+        await store.finish()
+        #expect(await haptics.calls.isEmpty)
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
+        ])
+    }
+
+    @Test("an advance before the growth has started changes nothing; not tracked")
+    func conceptGrowthWaitsForItsStart() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        await store.send(.conceptGrowthAdvanced)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
     // MARK: - HealthKit screen
 
     @Test("connectHealthTapped → steps readable: marks connected and completes the tour; tracks prompted, resolved(true), completed")

@@ -53,6 +53,9 @@ public struct OnboardingFeature {
         /// Set by `setStep` and cleared by the arrival that reads it, so it describes the
         /// change currently being reported and nothing else.
         var stepChangedByControl: Bool = false
+        /// Where page one's betta is in growing up while its steps bar fills. See
+        /// `ConceptGrowth`.
+        var conceptGrowth: ConceptGrowth = .waiting
         var healthKitConnected: Bool
         /// True when Health access is already decided but steps still aren't readable (i.e. the
         /// Connect sheet won't show — denied, or the rare granted-but-no-data case). Drives the
@@ -112,6 +115,15 @@ public struct OnboardingFeature {
         /// exists so the touch can be counted: whether anyone plays with the creatures
         /// before they have a tank is the question the living pictures raise.
         case pitchCreatureTouched(species: Species, stage: GrowthStage, gesture: CreatureShowcaseView.Gesture)
+        /// Page one's creature is on screen, so its growth can start: sent by the
+        /// page's showcase on its scene's first frame, and only the first counts. It
+        /// moves nothing itself - the bar holds its starting steps for
+        /// `ConceptGrowth.hold`, and every fill after that comes from the growth's own
+        /// clock.
+        case conceptGrowthBegan
+        /// Page one's growth took its next step: the bar starting to climb, then
+        /// crossing its middle line, then full. Sent by the growth's own clock.
+        case conceptGrowthAdvanced
         case nextTapped
         /// Forward from the Health screen when access is already granted — completes
         /// the tour, with no system sheet and without the "skip" connotation.
@@ -138,6 +150,8 @@ public struct OnboardingFeature {
 
     @Dependency(\.healthKitService)     var healthKitService
     @Dependency(\.openURL)              var openURL
+    @Dependency(\.continuousClock)      var clock
+    @Dependency(\.hapticsService)       var hapticsService
 
     /// Which way the pager moved to reach a step. Raw values are the analytics strings.
     private enum StepDirection: String {
@@ -230,6 +244,43 @@ public struct OnboardingFeature {
 
             case .pitchCreatureTouched:
                 return .none
+
+            case .conceptGrowthBegan:
+                // Once per tour: the betta never grows back down, whichever way the
+                // pager is swiped afterwards.
+                guard state.conceptGrowth == .waiting else { return .none }
+                state.conceptGrowth = .holding
+                // Both climbs are sent from here with the bar's animation, so the bar
+                // fills at one pace from its starting steps; the last beat moves no bar
+                // and needs none.
+                return .run { [clock] send in
+                    try await clock.sleep(for: ConceptGrowth.hold)
+                    await send(.conceptGrowthAdvanced, animation: ConceptGrowth.barAnimation)
+                    try await clock.sleep(for: ConceptGrowth.beat)
+                    await send(.conceptGrowthAdvanced, animation: ConceptGrowth.barAnimation)
+                    try await clock.sleep(for: ConceptGrowth.beat)
+                    await send(.conceptGrowthAdvanced)
+                }
+
+            case .conceptGrowthAdvanced:
+                switch state.conceptGrowth {
+                case .waiting, .grown:
+                    return .none
+                case .holding:
+                    state.conceptGrowth = .fillingToMiddle
+                    return .none
+                case .fillingToMiddle:
+                    state.conceptGrowth = .fillingToFull
+                    return .none
+                case .fillingToFull:
+                    state.conceptGrowth = .grown
+                    // One haptic, the tank's own for a stage-up, so the first one
+                    // anybody feels is the one their creature will give them. Only for
+                    // someone on the page: the growth runs on if they swipe away, and
+                    // a buzz for a fish they cannot see explains nothing.
+                    guard state.step == .concept else { return .none }
+                    return .run { [hapticsService] _ in await hapticsService.stageAdvanced() }
+                }
 
             case .stepAppeared:
                 // Cleared by the arrival that reports it, so the flag always describes the
@@ -473,6 +524,23 @@ public struct OnboardingFeature {
                     .creatureStageIndex: .int(species.growthStages.firstIndex(of: stage) ?? 0),
                 ])]
 
+            case .conceptGrowthAdvanced:
+                // Read pre-base, where the advance that makes the betta an adult is the
+                // one arriving from `fillingToFull`. Only while page one is on screen,
+                // which is the whole question: whether anybody is still there for it.
+                guard
+                    state.conceptGrowth == .fillingToFull,
+                    state.step == .concept,
+                    let species = OnboardingShowcase.growthSpecies,
+                    let adult = OnboardingShowcase.growthStages.last
+                else { return [] }
+                return [Self.event(.onboardingCreatureGrown, state: state, [
+                    .step:               .string(state.step.analyticsName),
+                    .speciesId:          .string(species.id),
+                    .creatureStage:      .string(adult.id),
+                    .creatureStageIndex: .int(species.growthStages.firstIndex(of: adult) ?? 0),
+                ])]
+
             case .nextTapped:
                 return [Self.event(.onboardingNextTapped, state: state, [
                     .step: .string(state.step.analyticsName),
@@ -537,6 +605,105 @@ extension OnboardingFeature {
 
     static let errorTitle = TextState("Onboarding.Error.Title", bundle: .module)
     static let healthKitErrorMessage = TextState("Onboarding.Error.HealthKit", bundle: .module)
+
+    /// Page one's betta growing up while the tank's steps bar fills under it: a
+    /// juvenile over a bar at 20,000 of a first tank's 40,000 steps, a sub-adult as the
+    /// bar crosses 30,000, an adult as it fills. The bar holds its start for half a
+    /// second, then takes three and a half.
+    ///
+    /// **Three and a half seconds, by product call, and it costs something.** The first
+    /// cut took about a second, because across a week of real installs half the people
+    /// on this page had left it within 1.5 seconds; on device it grew too fast to
+    /// follow, and it went to three seconds and then to three and a half, each from
+    /// watching it there. Now each look can be seen and each stage-up plays at the
+    /// tank's own pace, but the adult arrives well after the point most people had left
+    /// the old, static page - 17 of those 24 within three seconds - so fewer are there
+    /// for it.
+    /// `onboarding_creature_grown` says how many, and whether a page that moves holds
+    /// people longer than one that did not.
+    ///
+    /// **It matches the tank, stage for stage.** The bar starts at 20,000 steps, where
+    /// the tank draws the betta as a juvenile, and crosses the tank's two remaining
+    /// lines: 30,000, where it turns into a sub-adult, and 40,000, where it matures.
+    /// Starting there rather than at nothing is what lets two stage-ups skip nothing -
+    /// from an empty bar, two would have jumped over the fry and the sub-adult - and it
+    /// opens the page on a fish rather than a see-through larva.
+    ///
+    /// **It holds its starting steps for a moment before the bar moves.** The first cut
+    /// began filling on the scene's first frame, and on device that fill never
+    /// animated: the page arrived already reading 30,000 and sat there until the next
+    /// beat, so nobody saw where the bar started. The hold lets the page show 20,000
+    /// first, and it means every fill is sent from the growth's own clock, the path
+    /// that animated all along.
+    ///
+    /// **Here rather than in the scene, because two things have to move together**: the
+    /// bar, which is SwiftUI, and the creature, which is SpriteKit. One clock drives
+    /// both - each beat moves the bar's target and the creature's stage in the same
+    /// state change - so neither can run ahead of the other. It starts on the scene's
+    /// first frame rather than when the page loads, because on a cold launch the scene
+    /// can arrive a few hundred milliseconds late, and a creature that turned up a stage
+    /// on, over a bar already past its line, would have skipped the one thing the page
+    /// is for.
+    enum ConceptGrowth: Int, Hashable, Sendable, CaseIterable {
+        /// The first look over the bar's starting steps, until the page's creature is on
+        /// screen.
+        case waiting
+        /// On screen, and still at the starting steps for `hold`, so the reader sees
+        /// where the bar starts before it moves.
+        case holding
+        /// The bar filling toward its middle line, under the first look.
+        case fillingToMiddle
+        /// The bar crossed its middle line, so the betta has its middle look; the rest
+        /// of the bar fills.
+        case fillingToFull
+        /// The bar is full and the betta an adult, for good.
+        case grown
+
+        /// How long the bar takes to get from one line to the next, and so the gap
+        /// between the beats: the whole climb in three and a half seconds.
+        static let beatSeconds: Double = 1.75
+
+        static var beat: Duration { .seconds(beatSeconds) }
+
+        /// How long the page shows its starting steps before the bar moves: long
+        /// enough to read 20,000 as the page settles in, short of feeling like a pause.
+        static let holdSeconds: Double = 0.5
+
+        static var hold: Duration { .seconds(holdSeconds) }
+
+        /// The animation that fills the bar across one beat. Linear, so the bar fills at
+        /// one steady pace, the way steps arrive.
+        static var barAnimation: Animation { .linear(duration: beatSeconds) }
+
+        /// How long each stage-up takes, as a share of the tank's: the tank's own pace,
+        /// so the page plays exactly the stage-up the reader's creature will give them.
+        /// The flourish runs just under a second, well inside its beat, and the adult's
+        /// sprite swaps in about 3.9 seconds after the bar starts. It ran at 0.45 while
+        /// the whole growth had about a second.
+        static let stageUpTimeScale: Double = 1
+
+        /// The steps the bar is heading to in this beat (`OnboardingShowcase.growthSteps`).
+        /// The view animates toward it, which is what fills the bar between beats; the
+        /// betta changes when the bar arrives, a beat later.
+        var barSteps: Int {
+            let steps = OnboardingShowcase.growthSteps
+            switch self {
+            case .waiting, .holding: return steps[0]
+            case .fillingToMiddle: return steps[1]
+            case .fillingToFull, .grown: return steps[2]
+            }
+        }
+
+        /// Which of the betta's three looks is on screen: 0 the juvenile, 1 the
+        /// sub-adult, 2 the adult (`OnboardingShowcase.growthStages`).
+        var lookIndex: Int {
+            switch self {
+            case .waiting, .holding, .fillingToMiddle: 0
+            case .fillingToFull: 1
+            case .grown: 2
+            }
+        }
+    }
 }
 
 extension OnboardingFeature.State {
@@ -732,8 +899,15 @@ struct OnboardingScreenContent: View {
                 art: .growth,
                 reduceMotion: reduceMotion,
                 onCreatureGesture: creatureGestureHandler,
+                growth: store.conceptGrowth,
+                // Starts the growth. Not animated: the bar holds its starting steps
+                // first, and the reducer animates every fill from its own clock.
+                onGrowthReady: { store.send(.conceptGrowthBegan) },
                 titleKey: "Onboarding.Concept.Title",
-                subtitleKey: "Onboarding.Concept.Subtitle",
+                // No subhead. People on this page watch a bar fill and a fish grow,
+                // and skip a sentence, on a page half of them leave within 1.5
+                // seconds.
+                subtitleKey: nil,
                 primaryKey: "Onboarding.Common.Next",
                 primaryID: AccessibilityID.Onboarding.conceptNext,
                 step: .concept,
@@ -824,8 +998,14 @@ struct OnboardingPitchScreen: View {
     let art: OnboardingPitchArt
     let reduceMotion: Bool
     let onCreatureGesture: @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
+    /// The growth page's betta and bar, which only that page draws.
+    var growth: OnboardingFeature.ConceptGrowth = .waiting
+    /// Called when the growth page's creature is first on screen, to start it growing.
+    var onGrowthReady: @MainActor () -> Void = {}
     let titleKey: LocalizedStringKey
-    let subtitleKey: LocalizedStringKey
+    /// Nil for a page whose picture says it alone - the growth page, where people
+    /// watch the bar fill rather than read.
+    let subtitleKey: LocalizedStringKey?
     let primaryKey: LocalizedStringKey
     let primaryID: String
     let step: OnboardingFeature.Step
@@ -927,6 +1107,8 @@ struct OnboardingPitchScreen: View {
             art: art,
             pictureScale: pictureScale,
             reduceMotion: reduceMotion,
+            growth: growth,
+            onGrowthReady: onGrowthReady,
             onCreatureGesture: onCreatureGesture
         )
     }
@@ -962,11 +1144,13 @@ struct OnboardingPitchScreen: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused(focusedStep, equals: step)
 
-            Text(subtitleKey, bundle: .module)
-                .font(.body)
-                .sceneOverlayForegroundStyle(secondary: true)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 32)
+            if let subtitleKey {
+                Text(subtitleKey, bundle: .module)
+                    .font(.body)
+                    .sceneOverlayForegroundStyle(secondary: true)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+            }
         }
     }
 }

@@ -47,11 +47,19 @@ public enum AnalyticsEventId: String, Sendable {
     /// Carries `step` (which page), `species_id`, and the stage as both `creature_stage`
     /// and `creature_stage_index`, the shape `tank_creature_tapped` carries. A tap on a
     /// creature already mid-reaction still counts, as it does in the tank: the reaction is
-    /// dropped, the touch was not.
+    /// dropped, the touch was not. So does one on page one's betta while it is growing,
+    /// and its stage is whichever look the page is on at that moment.
     case onboardingCreatureTapped          = "onboarding_creature_tapped"
     /// The double-tap counterpart. Its own id rather than a `gesture` property, matching the
     /// tank's split between `tank_creature_tapped` and `tank_creature_double_tapped`.
     case onboardingCreatureDoubleTapped    = "onboarding_creature_double_tapped"
+    /// Page one's betta became an adult with page one still on screen: the bar filled
+    /// and the last stage-up started while the person was looking. It carries the
+    /// page and the creature context the touch events do. Against the tour's starts it
+    /// is the page's own number - how many people were still there when the payoff
+    /// came - which time on the page cannot give, since the growth starts on the
+    /// scene's first frame and a cold launch moves that.
+    case onboardingCreatureGrown           = "onboarding_creature_grown"
     case onboardingHealthKitPrompted       = "onboarding_health_kit_prompted"
     case onboardingHealthKitResolved       = "onboarding_health_kit_resolved"
     case onboardingHealthKitFailed         = "onboarding_health_kit_failed"

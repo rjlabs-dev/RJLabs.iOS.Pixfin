@@ -2,10 +2,12 @@ import AppTesting
 import Foundation
 import GlanceShowcase
 import Models
+import Progression
 import SharedUI
 import SpriteKit
 import SwiftUI
 import Testing
+import UIKit
 import WidgetKit
 
 @testable import CreatureSimulation
@@ -16,32 +18,149 @@ import WidgetKit
 ///
 /// A baseline records whatever creature a page draws. What it cannot say is that the
 /// widget was meant to show a paywalled creature, that a renamed species id has quietly
-/// dropped a creature from the lineup, or that the growth page's two stages have stopped
-/// being drawn at one width. Those are the assertions here.
+/// dropped a creature from the lineup, or that the growth page's betta has started
+/// changing size as it grows. Those are the assertions here.
 @MainActor
 struct OnboardingPitchArtTests {
 
     // MARK: Growth page
 
-    @Test("the growth page draws one creature at its first stage and its last")
-    func growthPageSpansTheLadder() throws {
-        let creatures = OnboardingShowcase.growthCreatures
-        #expect(creatures.count == 2, "a single-stage creature, or a missing species, draws no growth")
+    /// The page shows what the tank does, stage for stage: its bar starts at 20,000
+    /// steps, half a first tank's budget, and each of the betta's looks is the stage the
+    /// tank draws at that point on its own bar, counted in the tank's own segments.
+    @Test("the growth page starts at 20,000 steps and shows the stage the tank draws at each of its lines")
+    func growthPageWalksTheTanksLadder() throws {
         let species = try #require(OnboardingShowcase.growthSpecies)
-        #expect(creatures.allSatisfy { $0.species.id == species.id })
-        #expect(creatures.first?.stage == species.growthStages.first)
-        #expect(creatures.last?.stage == species.growthStages.last)
+        let budget = OnboardingShowcase.growthStepBudget
+        let segments = OnboardingShowcase.growthSegments
+        #expect(budget == ProgressionBudgets.stepsBudget(forTankOrdinal: 1))
+        #expect(segments == species.stageCount - 1)
+        #expect(OnboardingShowcase.growthSteps == [20_000, 30_000, budget])
+
+        let stages = OnboardingShowcase.growthStages
+        #expect(stages.count == 3)
+        for (steps, stage) in zip(OnboardingShowcase.growthSteps, stages) {
+            let segment = ProgressionBudgets.stepsSegment(stepDelta: steps, tankOrdinal: 1, segmentsPerBar: segments)
+            #expect(stage == species.growthStage(at: segment), "at \(steps) steps the tank draws another stage")
+        }
+        #expect(stages.first != species.growthStages.first, "the page opens on the see-through larva")
+        #expect(stages.last == species.growthStages.last)
+
+        // Two stage-ups that skip nothing: the three looks are neighbours on the ladder.
+        let indices = stages.compactMap { species.growthStages.firstIndex(of: $0) }
+        #expect(indices.count == 3)
+        #expect(zip(indices, indices.dropFirst()).allSatisfy { $1 == $0 + 1 }, "a stage-up jumps a stage: \(indices)")
     }
 
-    /// The tank draws every growth stage at one longest edge; a picture that grew the
-    /// creature would promise a size change the tank never makes. Both betta sprites are
-    /// wider than tall, so equal frame widths are what gives them equal widths.
-    @Test("the growth page's two stages float in frames of the same width")
-    func growthStagesShareAWidth() {
-        let hatchling = OnboardingShowcase.hatchlingFrame
-        let adult = OnboardingShowcase.adultFrame
-        #expect(abs(hatchling.width - adult.width) < 0.000_1)
-        #expect(!hatchling.intersects(adult), "the arrow sits in the gap between them")
+    /// The bar leads and the creature follows: a look is only drawn once the bar has
+    /// reached the steps the tank grows it at.
+    @Test("each beat of the growth draws the look its bar has reached")
+    func growthBeatsFollowTheBar() {
+        let stages = OnboardingShowcase.growthStages
+        let steps = OnboardingShowcase.growthSteps
+        for growth in OnboardingFeature.ConceptGrowth.allCases {
+            let creatures = OnboardingShowcase.growthCreatures(for: growth)
+            #expect(creatures.count == 1, "\(growth)")
+            #expect(creatures.first?.stage == stages[growth.lookIndex], "\(growth)")
+            #expect(growth.barSteps >= steps[growth.lookIndex], "\(growth) draws a look its bar has not reached")
+        }
+        #expect(OnboardingFeature.ConceptGrowth.waiting.barSteps == OnboardingShowcase.growthStartSteps)
+        // Started, and still showing where the bar starts: the page is seen at 20,000.
+        #expect(OnboardingFeature.ConceptGrowth.holding.barSteps == OnboardingShowcase.growthStartSteps)
+        #expect(OnboardingFeature.ConceptGrowth.holding.lookIndex == 0)
+        #expect(OnboardingFeature.ConceptGrowth.grown.barSteps == OnboardingShowcase.growthStepBudget)
+        #expect(OnboardingFeature.ConceptGrowth.grown.lookIndex == stages.count - 1)
+    }
+
+    /// The tank draws every growth stage at one longest edge; a creature that grew as it
+    /// changed would promise a size change the tank never makes. Every betta sprite is
+    /// wider in proportion than the slot, so each is bound by the slot's width - on the
+    /// tallest phone's canvas and on an SE's narrower one.
+    @Test(
+        "every look of the growth page's betta is drawn at the same width, in the same place",
+        arguments: [CGFloat(364), 327]
+    )
+    func growthLooksShareAWidth(canvasWidth: CGFloat) throws {
+        let margins = 2 * OnboardingPitchArt.Metrics.horizontalMargin
+        let canvas = OnboardingPitchArt.growth.canvasSize(forAvailableWidth: canvasWidth + margins)
+        let content = CGRect(origin: .zero, size: canvas)
+        let frame = OnboardingShowcase.growthFrame
+        let slot = CreatureShowcaseLayout.slot(for: frame, in: content)
+        let species = try #require(OnboardingShowcase.growthSpecies)
+        for stage in OnboardingShowcase.growthStages {
+            let sprite = try #require(CreatureSpriteAtlas.spriteImage(for: species, stage: stage))
+            let rest = CreatureShowcaseLayout.restingRect(for: sprite.size, frame: frame, in: content)
+            #expect(abs(rest.width - slot.width) < 0.001, "the \(stage.id) is held by the slot's height, so it is drawn narrower")
+            #expect(abs(rest.midX - slot.midX) < 0.001)
+            #expect(abs(rest.midY - slot.midY) < 0.001)
+        }
+    }
+
+    /// The bar takes three and a half seconds, by product call, and each stage-up has to finish
+    /// before the next beat starts another, or the sub-adult's arrival is cut off by the
+    /// adult's. At that length the page plays the tank's own pace.
+    @Test("the growth page's bar fills in three and a half seconds, and each stage-up fits inside its beat at the tank's pace")
+    func growthTiming() {
+        let growth = OnboardingFeature.ConceptGrowth.self
+        #expect(abs(2 * growth.beatSeconds - 3.5) < 0.000_1)
+        // The bar waits at its start before it moves, so the start is seen.
+        #expect(growth.holdSeconds > 0.0)
+        #expect(abs(growth.stageUpTimeScale - 1) < 0.000_1)
+        let stageUp = CreatureStageTransitionAnimation.duration(timeScale: growth.stageUpTimeScale)
+        #expect(stageUp <= growth.beatSeconds)
+    }
+
+    /// The stage-up's ring starts just clear of the creature and blooms well past it,
+    /// and a `SpriteView` clips at its bounds, so a ring that met the edge would be cut
+    /// off square while still bright. The growth page's scene holds the whole bloom - on
+    /// a phone, on a 13-inch iPad, and at the cap no page grows past.
+    @Test(
+        "the growth page's scene holds the stage-up ring's whole bloom",
+        arguments: [CGFloat(1), 2.1, OnboardingPitchArt.Metrics.maximumPictureScale]
+    )
+    func growthSceneHoldsTheRing(pictureScale: CGFloat) throws {
+        let canvas = OnboardingPitchArt.growth.canvasSize(forAvailableWidth: nil, pictureScale: pictureScale)
+        let room = OnboardingPitchArt.Metrics.growthMotionRoom(forCanvas: canvas)
+        let scene = CGRect(
+            x: -room.leading,
+            y: -room.top,
+            width: canvas.width + room.leading + room.trailing,
+            height: canvas.height + room.top + room.bottom
+        )
+        let adult = CreatureShowcaseView.restingBounds(of: OnboardingShowcase.growthCreatures(for: .grown), in: canvas)
+        #expect(!adult.isNull)
+        let reach = CreatureShowcaseView.stageUpReach(
+            forCreatureSize: adult.size,
+            bloom: OnboardingPitchArt.Metrics.growthRingBloom
+        )
+        let ring = CGRect(x: adult.midX - reach, y: adult.midY - reach, width: 2 * reach, height: 2 * reach)
+        #expect(scene.insetBy(dx: -0.001, dy: -0.001).contains(ring), "the ring is cut off at the scene's edge")
+        // The scene never has less room than every creature page gets for its swim.
+        let minimum = OnboardingPitchArt.Metrics.motionRoom
+        #expect(room.top >= minimum.top && room.bottom >= minimum.bottom)
+        #expect(room.leading >= minimum.leading && room.trailing >= minimum.trailing)
+    }
+
+    /// The room under the growth page's canvas runs down over its bar and its headline,
+    /// which take no taps. It has to stop above the Next button, or the scene would take
+    /// the button's taps: on any phone the button is at least the bar, a two-line
+    /// headline and two of the page's gaps below the canvas, at the default text size.
+    @Test("the growth page's scene stops above the Next button on a phone", arguments: [CGFloat(375), 402, 440])
+    func growthSceneStopsAboveTheButton(pageWidth: CGFloat) {
+        let art = OnboardingPitchArt.growth
+        let canvas = art.canvasSize(forAvailableWidth: pageWidth)
+        let room = OnboardingPitchArt.Metrics.growthMotionRoom(forCanvas: canvas)
+        let defaultSize = UITraitCollection(preferredContentSizeCategory: .large)
+        let label = UIFont.preferredFont(forTextStyle: .subheadline, compatibleWith: defaultSize).lineHeight
+        let headline = UIFont.preferredFont(forTextStyle: .largeTitle, compatibleWith: defaultSize).lineHeight
+        // The bar's label row, the space under it and its segments.
+        let bar = label + 4 + 14
+        let button = art.growthBarGap(forCanvasWidth: canvas.width)
+            + bar
+            + art.gapBelow(forCanvasWidth: canvas.width)
+            + 2 * headline
+            + OnboardingPitchArt.Metrics.pageSpacing
+        #expect(room.bottom < button, "the scene reaches \(room.bottom) pt below the canvas, and the button can start \(button) pt below it")
     }
 
     // MARK: Widget page
@@ -362,7 +481,7 @@ struct OnboardingPitchArtTests {
     func framesStayInsideTheCanvas() {
         let unit = CGRect(x: 0, y: 0, width: 1, height: 1)
         let frames = OnboardingShowcase.lineup.map { $0.frame }
-            + [OnboardingShowcase.hatchlingFrame, OnboardingShowcase.adultFrame]
+            + [OnboardingShowcase.growthFrame]
         for frame in frames {
             #expect(unit.contains(frame), "\(frame) spills out of the canvas the page lays out")
         }
@@ -376,7 +495,7 @@ struct OnboardingPitchArtTests {
         let phoneWidth: CGFloat = 375
 
         let pictures: [(art: OnboardingPitchArt, nominal: CGSize)] = [
-            (.growth, metrics.widgetCanvas),
+            (.growth, metrics.growthCanvas),
             (.widget, metrics.widgetCanvas),
             (.roster, metrics.rosterCanvas),
         ]
@@ -453,7 +572,7 @@ struct OnboardingPitchArtTests {
         #expect(scale > 2.0)
 
         let creaturePictures: [(art: OnboardingPitchArt, nominal: CGSize)] = [
-            (.growth, metrics.widgetCanvas),
+            (.growth, metrics.growthCanvas),
             (.roster, metrics.rosterCanvas),
         ]
         for (art, nominal) in creaturePictures {

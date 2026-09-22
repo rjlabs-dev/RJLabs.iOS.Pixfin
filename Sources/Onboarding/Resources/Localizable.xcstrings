@@ -241,122 +241,62 @@
         }
       }
     },
-    "Onboarding.Concept.Subtitle" : {
-      "comment" : "Onboarding screen 1 - subhead, under one betta floating as a hatchling and as an adult. \"It\" is the headline's fish. Walking is the only thing that grows it: steps fill the tank's bar, and every segment of the bar is a growth stage. Where the verb of \"It thrives\" could read as a command to the user (it looks like the imperative after \"Walk\"), give that sentence an explicit subject.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geh spazieren, und dein Tier wächst heran und erkundet die Welt. Es gedeiht, wenn du gut auf dich achtest."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Walk, and it grows and explores somewhere new. It thrives when you take care of yourself."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Camina y crecerá mientras explora lugares nuevos. Tu pez prospera cuando te cuidas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Marchez et il grandit, en explorant de nouveaux lieux. Il s’épanouit quand vous prenez soin de vous."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cammina e crescerà, esplorando posti nuovi. Il tuo pesce prospera quando ti prendi cura di te."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歩くと育って、新しい場所へ冒険に出かけます。あなたが自分を大切にするほど、この子も元気になります。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ele cresce e explora quando você caminha, e prospera quando você se cuida."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "走路，它就会长大，还会去新的地方探索。你照顾好自己，它就会茁壮成长。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "走路，牠就會長大，還會去新的地方探索。你照顧好自己，牠就會茁壯成長。"
-          }
-        }
-      }
-    },
     "Onboarding.Concept.Title" : {
-      "comment" : "Onboarding screen 1 - headline",
+      "comment" : "Onboarding screen 1 - the page's only line, under a betta that grows from hatchling to adult in about a second while the tank's steps bar fills beneath it. There is no subhead: most people leave this page within two seconds, so this line has to say, on its own, that the creature is theirs and that walking is what grows it. \"Companion\" is the app's word for the creature at its emotional moments - the paywall's purchase button later reads \"Bring my companion home\" - so use the word that screen uses. Where that word on its own also means a romantic partner (French, Italian, Spanish, Portuguese), soften it so it reads as a pet: \"petit compagnon\", \"piccolo compagno\", \"pequeño compañero\", \"companheirinho\". \"With every step\" is a natural way to say \"as you walk\" where the literal one is ambiguous: German \"wenn du gehst\" also reads as \"when you leave\".",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Fisch, der mit dir wächst"
+            "value" : "Dein Begleiter wächst mit jedem Schritt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A fish that grows when you do"
+            "value" : "Your companion grows as you walk"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un pez que crece contigo"
+            "value" : "Tu pequeño compañero crece con cada paso"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un poisson qui grandit avec vous"
+            "value" : "Votre petit compagnon grandit à chaque pas"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un pesce che cresce con te"
+            "value" : "Il tuo piccolo compagno cresce a ogni passo"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "あなたと一緒に育つ魚"
+            "value" : "歩くほど、あなたの相棒が育つ"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um peixe que cresce junto com você"
+            "value" : "Seu companheirinho cresce a cada passo"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一条随你一起成长的鱼"
+            "value" : "每走一步，你的伙伴就长大一点"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一條隨你一起成長的魚"
+            "value" : "每走一步，你的夥伴就長大一點"
           }
         }
       }

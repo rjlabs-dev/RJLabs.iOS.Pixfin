@@ -1166,129 +1166,38 @@ final class TankScene: SKScene {
     /// bubble burst around the creature, the old sprite fading behind the
     /// glow, then the next stage's sprite cross-fading in at the **same
     /// resting size** (a ~1.1x scale-pop is a pure flourish that returns to
-    /// scale 1.0 — never a per-stage size change). Scheduled once per
-    /// advance (keyed `"stageTransition"` on the creature, and gated by
-    /// `lastStageTransitionRunKey` per non-nil edge); the whole sequence
-    /// fits inside `StageTransition.duration`, after which the reducer
-    /// clears the flag and per-frame swim resumes.
+    /// scale 1.0 - never a per-stage size change). Scheduled once per
+    /// advance (gated by `lastStageTransitionRunKey` per non-nil edge); the
+    /// whole sequence fits inside `StageTransition.duration`, after which the
+    /// reducer clears the flag and per-frame swim resumes.
     ///
-    /// The sequence animates alpha and scale only, never position, so the
-    /// creature can glide to a new rest point while it transforms - which is
-    /// why the glow ring and the bubble burst are kept on it every tick by
+    /// The flourish itself is `CreatureStageTransitionAnimation`, shared with
+    /// onboarding's showcase so the first stage-up anybody sees is this one.
+    /// It animates alpha and scale only, never position, so the creature can
+    /// glide to a new rest point while it transforms - which is why the glow
+    /// ring and the bubble burst are kept on it every tick by
     /// `pinTransitionFlourish` rather than left where they start.
     private func runStageTransition(texture: SKTexture, baseSize: CGSize, theme: SpeciesTheme) {
-        let center = creatureNode.position
-        let tint = Self.transitionTint(for: theme)
         // Scale the incoming stage sprite to the current tank size (the same
         // factor the resting creature uses) so the glow ring frames it at its
         // true on-screen size on a larger iPad tank.
         let scale = Self.creatureSceneScale(for: size)
         let displaySize = CGSize(width: baseSize.width * scale, height: baseSize.height * scale)
-        let radius = max(displaySize.width, displaySize.height) * 0.55
-
-        // Beat 1 — soft glow ring (expands + fades) behind the creature.
-        let glow = SKShapeNode(circleOfRadius: radius)
-        glow.position = center
-        glow.zPosition = creatureNode.zPosition - 1
-        glow.strokeColor = tint
-        glow.lineWidth = 5
-        glow.glowWidth = 14
-        glow.fillColor = .clear
-        glow.blendMode = .add
-        glow.alpha = 0
-        addChild(glow)
-        transitionGlowNode = glow
-        glow.run(.sequence([
-            .group([
-                .sequence([
-                    .fadeAlpha(to: 0.9, duration: 0.20),
-                    .fadeOut(withDuration: 1.05),
-                ]),
-                .scale(to: 2.4, duration: 1.25),
-            ]),
-            .removeFromParent(),
-        ]))
-
-        // Beat 1 (cont.) — one-shot bubble burst rising past the creature.
-        let burst = makeBubbleBurst()
-        burst.position = center
-        burst.zPosition = creatureNode.zPosition - 1
-        // Each bubble is handed to scene space as it is born, so the ones already
-        // released keep rising through the water instead of being dragged along
-        // as the emitter follows the creature.
-        burst.targetNode = self
-        addChild(burst)
-        transitionBurstNode = burst
-        let burstLife = Double(burst.particleLifetime + burst.particleLifetimeRange) + 0.3
-        burst.run(.sequence([.wait(forDuration: burstLife), .removeFromParent()]))
-
-        // Beats 2→3 — old sprite fades behind the glow; at the trough the
-        // texture swaps to the next stage, which then fades back in with a
-        // brief scale-pop that settles to the constant resting scale.
-        creatureNode.removeAction(forKey: "stageTransition")
         let swap = SKAction.run { [weak self] in
             guard let self else { return }
             self.creatureNode.texture = texture
             self.creatureIntrinsicSize = baseSize
             self.applyCreatureDisplaySize()
         }
-        // Beat lengths come from `StageTransition.Beat` rather than being
-        // written here, because the reducer sizes its freeze window from the
-        // same numbers. Held apart, the window was half a second longer than
-        // the animation and every morph ended on a frozen creature.
-        creatureNode.run(.sequence([
-            .fadeAlpha(to: 0.15, duration: StageTransition.Beat.fadeOut),
-            swap,
-            .group([
-                .fadeAlpha(to: 1.0, duration: StageTransition.Beat.fadeIn),
-                .sequence([
-                    .scale(to: 1.10, duration: StageTransition.Beat.popOut),
-                    .scale(to: 1.00, duration: StageTransition.Beat.popBack),
-                ]),
-            ]),
-        ]), withKey: "stageTransition")
-    }
-
-    /// One-shot bubble emitter for the stage-transition burst — reuses the
-    /// shared `.bubbles` configuration but tightens the spawn area around
-    /// the creature and emits a finite count fast (rather than the
-    /// continuous ambient stream the journey layer uses).
-    private func makeBubbleBurst() -> SKEmitterNode {
-        let e = ParticleEmitterFactory.make(kind: .bubbles)
-        e.particlePositionRange = CGVector(dx: 70, dy: 70)
-        e.numParticlesToEmit = 28
-        e.particleBirthRate = 240
-        return e
-    }
-
-    /// Theme-tinted glow color for the transition ring: soft cyan
-    /// (Freshwater), warm gold (Tropical Reef), cool indigo (Deep Sea), warm
-    /// green-gold (Satoyama). Inline `UIColor` literals match the
-    /// scene/particle layer's existing convention (see
-    /// `SharedUI.ParticleEmitterFactory`) — the cartoon scene tints are
-    /// mode-invariant and live outside the asset-catalog chrome layer.
-    ///
-    /// Satoyama's tint is a warm green-gold rather than the moss of its
-    /// gradient: this ring is drawn *over* the scene, and a moss ring on
-    /// moss-to-rose water would read as a smudge on four of its five
-    /// journeys. Warm-gold is the one hue that stays legible across all five,
-    /// and it doubles as the colour the `dragon-gate` hue ramp lands on at
-    /// the crest — so the completion flourish and the myth's payoff agree.
-    private static func transitionTint(for theme: SpeciesTheme) -> UIColor {
-        switch theme {
-        case .freshwater:   return UIColor(red: 0.45, green: 0.85, blue: 0.95, alpha: 1)
-        case .tropicalReef: return UIColor(red: 1.00, green: 0.82, blue: 0.35, alpha: 1)
-        case .deepSea:      return UIColor(red: 0.58, green: 0.56, blue: 0.96, alpha: 1)
-        case .satoyama:     return UIColor(red: 0.85, green: 0.90, blue: 0.45, alpha: 1)
-        // Amber, for the same reason Satoyama's ring is gold: the ring is drawn
-        // *over* the scene, and Amazon's water runs jungle green on two journeys,
-        // indigo on one and violet on the last, so a ring in any of those hues
-        // would smudge into at least one of them. Amber sits at least 90° from
-        // all three. It is also the exact tint of the `.eyeshine` particle, so
-        // the completion flourish and the theme's most distinctive layer agree —
-        // Satoyama's ring makes the same bargain with dragon-gate's crest.
-        case .amazon:       return UIColor(red: 1.00, green: 0.62, blue: 0.24, alpha: 1)
-        }
+        let flourish = CreatureStageTransitionAnimation.play(
+            on: creatureNode,
+            in: self,
+            ringRadius: CreatureStageTransitionAnimation.ringRadius(for: displaySize),
+            tint: CreatureStageTransitionAnimation.tint(for: theme),
+            swap: swap
+        )
+        transitionGlowNode = flourish.glow
+        transitionBurstNode = flourish.burst
     }
 
     // MARK: - Touch dispatch

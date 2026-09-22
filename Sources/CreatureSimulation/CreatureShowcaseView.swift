@@ -25,10 +25,18 @@ import UIKit
 /// tank's calm variant: a permanent crackle is a flashing light, so what drops is the
 /// flicker, not the field.
 ///
+/// **It grows the way the tank grows.** Hand it the same creatures with a later stage
+/// and it plays the tank's stage-up on that creature - the glow ring, the bubble
+/// burst and the cross-fade, through the same `CreatureStageTransitionAnimation` the
+/// tank runs - instead of rebuilding the scene. `stageTransitionTimeScale` shortens
+/// the beats for a surface that cannot wait the tank's second. Anything else changing
+/// rebuilds the scene, and a creature built at a stage simply appears at it.
+///
 /// **What the tank has that this does not.** No reducer: the reaction lifecycle is
-/// scene-local, because nothing here is state anything else reads. No stage
-/// transitions, no far-plane depth layer and no long-press detail sheet. No sound
-/// either - the tank's reaction cues play only once someone has turned sound on.
+/// scene-local, because nothing here is state anything else reads - the stage it is
+/// handed is the caller's. No far-plane depth layer and no long-press detail sheet.
+/// No sound either - the tank's reaction cues play only once someone has turned
+/// sound on.
 ///
 /// **It has no pause, deliberately.** It had one, and a scene paused before it had
 /// drawn stayed blank: onboarding paused its pages more than one from the screen, and
@@ -77,6 +85,8 @@ public struct CreatureShowcaseView: View {
     private let creatures: [Creature]
     private let contentInsets: EdgeInsets
     private let reduceMotion: Bool
+    private let stageTransitionTimeScale: Double
+    private let onReady: @MainActor () -> Void
     private let onGesture: @MainActor (Creature, Gesture) -> Void
 
     /// Held across redraws so the SpriteKit world is not rebuilt on every SwiftUI
@@ -92,17 +102,29 @@ public struct CreatureShowcaseView: View {
     ///   - reduceMotion: The Reduce Motion setting, observed by the caller and passed
     ///     as a value, the way the tank's scene is handed it. It calms the electric
     ///     crackle of a creature that carries one.
+    ///   - stageTransitionTimeScale: How long a stage-up takes, as a share of the
+    ///     tank's. 1 plays it at the tank's pace.
+    ///   - onReady: Called once, on the scene's first frame with its creatures laid
+    ///     out, so a caller timing something against them starts when they are on
+    ///     screen rather than when the view was built. A cold launch can put a few
+    ///     hundred milliseconds between the two. Never called on the snapshot path,
+    ///     which has no scene.
     ///   - onGesture: Told about every tap and double tap that lands on a creature,
-    ///     including one dropped because that creature was already reacting.
+    ///     including one dropped because that creature was already reacting or
+    ///     growing.
     public init(
         creatures: [Creature],
         contentInsets: EdgeInsets = EdgeInsets(),
         reduceMotion: Bool,
+        stageTransitionTimeScale: Double = 1,
+        onReady: @escaping @MainActor () -> Void = {},
         onGesture: @escaping @MainActor (Creature, Gesture) -> Void = { _, _ in }
     ) {
         self.creatures = creatures
         self.contentInsets = contentInsets
         self.reduceMotion = reduceMotion
+        self.stageTransitionTimeScale = stageTransitionTimeScale
+        self.onReady = onReady
         self.onGesture = onGesture
     }
 
@@ -117,6 +139,9 @@ public struct CreatureShowcaseView: View {
             )
             .onAppear { configureScene() }
             .onChange(of: creatures) { configureScene() }
+            // A caller can size the room from its own layout, as onboarding's growth
+            // page does, so the insets can settle after the scene first appears.
+            .onChange(of: contentInsets) { configureScene() }
             .onChange(of: reduceMotion) { configureScene() }
         } else {
             restingPose
@@ -126,7 +151,13 @@ public struct CreatureShowcaseView: View {
     private func configureScene() {
         let creatures = creatures
         let onGesture = onGesture
-        scene.configure(creatures: creatures, contentInsets: contentInsets, reduceMotion: reduceMotion) { index, gesture in
+        scene.configure(
+            creatures: creatures,
+            contentInsets: contentInsets,
+            reduceMotion: reduceMotion,
+            stageTransitionTimeScale: stageTransitionTimeScale,
+            onReady: onReady
+        ) { index, gesture in
             guard creatures.indices.contains(index) else { return }
             onGesture(creatures[index], gesture)
         }
@@ -147,6 +178,15 @@ public struct CreatureShowcaseView: View {
                 }
             }
         }
+    }
+
+    /// How far from a creature's centre its stage-up ring reaches, glow included, when
+    /// it blooms to `bloom` times its starting radius around a creature resting at
+    /// `size`. What a caller sizes `contentInsets` against, since the scene clips at its
+    /// edges and the ring blooms only as far as they leave room for.
+    public static func stageUpReach(forCreatureSize size: CGSize, bloom: CGFloat) -> CGFloat {
+        CreatureStageTransitionAnimation.ringRadius(for: size) * bloom
+            + CreatureStageTransitionAnimation.ringOverhang
     }
 
     /// The smallest rect holding every creature at rest in a layout of `size` with no
@@ -226,7 +266,11 @@ final class CreatureShowcaseScene: SKScene {
     private var creatures: [CreatureShowcaseView.Creature] = []
     private var contentInsets = EdgeInsets()
     private var reduceMotion = false
+    private var stageTransitionTimeScale: Double = 1
     private var onGesture: GestureHandler?
+    private var onReady: (@MainActor () -> Void)?
+    /// Set once `onReady` has been called, which is once per scene.
+    private var didReportReady = false
 
     private var swimmers: [Swimmer] = []
     private var needsRebuild = false
@@ -252,18 +296,22 @@ final class CreatureShowcaseScene: SKScene {
         /// A scene child rather than the node's, as in the tank, so it never takes on
         /// the swim's rotation or its scale pulse.
         let aura: SKEmitterNode?
-        let imageSize: CGSize
+        /// The current stage's sprite size, and where that sprite vents its plume.
+        /// Both change when the creature grows.
+        var imageSize: CGSize
         let frame: CGRect
         let swim: SwimParams
-        let vent: TankScene.FartVent
+        var vent: TankScene.FartVent
         /// An offset into the swim cycle, so neighbours do not bob in lockstep.
         let phase: TimeInterval
 
         var rest: CGPoint = .zero
-        /// Held still while a reaction owns the node, the tank's rule.
+        /// Held still while a reaction or a stage-up owns the node, the tank's rule.
         var swimClock: TimeInterval = 0
         var reaction: Reaction?
         var reactionEndsAt: TimeInterval = 0
+        /// When the stage-up playing on the node ends; in the past when none is.
+        var growthEndsAt: TimeInterval = 0
         var wasFrozen = false
         var residual = TankScene.SwimPose(position: .zero, rotation: 0, scale: 0)
 
@@ -295,14 +343,33 @@ final class CreatureShowcaseScene: SKScene {
         creatures: [CreatureShowcaseView.Creature],
         contentInsets: EdgeInsets,
         reduceMotion: Bool,
+        stageTransitionTimeScale: Double,
+        onReady: @escaping @MainActor () -> Void,
         onGesture: @escaping GestureHandler
     ) {
         self.onGesture = onGesture
+        self.onReady = onReady
+        self.stageTransitionTimeScale = stageTransitionTimeScale
         guard
             creatures != self.creatures
                 || contentInsets != self.contentInsets
                 || reduceMotion != self.reduceMotion
         else { return }
+
+        // Only stages changed, on creatures already on screen: grow them in place, as
+        // the tank does. A creature that has not been built yet is simply built at
+        // its new stage - nobody saw the old one to watch it change.
+        if !needsRebuild,
+           contentInsets == self.contentInsets,
+           reduceMotion == self.reduceMotion,
+           let changes = Self.stageChanges(from: self.creatures, to: creatures) {
+            self.creatures = creatures
+            for change in changes {
+                grow(creatureAt: change.index, to: change.stage)
+            }
+            return
+        }
+
         self.creatures = creatures
         self.contentInsets = contentInsets
         // A Reduce Motion change swaps an aura for its calm variant, which is a
@@ -310,6 +377,25 @@ final class CreatureShowcaseScene: SKScene {
         // that restarting the swim clocks with it costs nothing anyone sees.
         self.reduceMotion = reduceMotion
         needsRebuild = true
+    }
+
+    /// The creatures whose stage moved between `old` and `new`, or nil when anything
+    /// else moved - a creature added, removed, reordered, swapped for another species
+    /// or given another frame - which the scene answers by rebuilding. An empty list
+    /// means nothing changed at all.
+    static func stageChanges(
+        from old: [CreatureShowcaseView.Creature],
+        to new: [CreatureShowcaseView.Creature]
+    ) -> [(index: Int, stage: GrowthStage)]? {
+        guard old.count == new.count else { return nil }
+        var changes: [(index: Int, stage: GrowthStage)] = []
+        for (index, (before, after)) in zip(old, new).enumerated() {
+            guard before.species.id == after.species.id, before.frame == after.frame else { return nil }
+            if before.stage != after.stage {
+                changes.append((index, after.stage))
+            }
+        }
+        return changes
     }
 
     // MARK: Lifecycle
@@ -351,6 +437,11 @@ final class CreatureShowcaseScene: SKScene {
             // frame's position, and keeps tracking through a reaction, while an
             // `SKAction` moves the creature and the swim math is frozen.
             pinElectricAura(of: swimmer)
+        }
+        // Last, once this frame has laid the creatures out where they will be drawn.
+        if !didReportReady, laidOutSize == size, size.width > 0, size.height > 0 {
+            didReportReady = true
+            onReady?()
         }
     }
 
@@ -408,8 +499,8 @@ final class CreatureShowcaseScene: SKScene {
 
     // MARK: Motion
 
-    /// One creature's frame: the tank's swim, frozen while a reaction owns the node and
-    /// eased back onto its path afterwards.
+    /// One creature's frame: the tank's swim, frozen while a reaction or a stage-up
+    /// owns the node and eased back onto its path afterwards.
     private func advance(_ swimmer: Swimmer, by delta: TimeInterval) {
         // The tank's reducer clears its reaction after `reaction.duration`; this is that,
         // with the leftover action removed for the same reason the tank removes it.
@@ -418,7 +509,10 @@ final class CreatureShowcaseScene: SKScene {
             swimmer.reaction = nil
         }
 
-        let frozen = swimmer.reaction != nil
+        // A stage-up holds the creature where it is, as the tank's does: its action
+        // owns the scale for the pop, and a swimming creature would carry the old
+        // sprite's fade out from under its own glow ring.
+        let frozen = swimmer.reaction != nil || sceneClock < swimmer.growthEndsAt
         swimmer.swimClock = TankScene.advanced(swimmer.swimClock, by: delta, frozen: frozen)
         if frozen {
             swimmer.wasFrozen = true
@@ -466,7 +560,9 @@ final class CreatureShowcaseScene: SKScene {
 
     private func react(_ swimmer: Swimmer, with reaction: Reaction, gesture: CreatureShowcaseView.Gesture) {
         onGesture?(swimmer.index, gesture)
-        guard swimmer.reaction == nil else { return }
+        // Dropped while it reacts, the tank reducer's rule, and while it grows, which
+        // is the one thing on screen worth not interrupting.
+        guard swimmer.reaction == nil, sceneClock >= swimmer.growthEndsAt else { return }
         swimmer.reaction = reaction
         swimmer.reactionEndsAt = sceneClock + reaction.duration.timeInterval
         swimmer.node.removeAction(forKey: CreatureReactionAnimation.actionKey)
@@ -477,6 +573,59 @@ final class CreatureShowcaseScene: SKScene {
             CreatureReactionAnimation.action(for: reaction, vent: swimmer.vent),
             withKey: CreatureReactionAnimation.actionKey
         )
+    }
+
+    /// Plays the tank's stage-up on the creature at `index`, ending on `stage`: the old
+    /// sprite fades behind a glow ring and a bubble burst, and the new one fades in at
+    /// its own resting size in the same slot, so the creature changes form and not
+    /// size.
+    ///
+    /// A reaction in progress gives way, because the stage-up is what the caller timed
+    /// something against. The ring blooms only as far as this scene's edges allow
+    /// (`CreatureStageTransitionAnimation.ringEndScale`): the tank's scene is the whole
+    /// screen, and this one ends a little past its picture.
+    private func grow(creatureAt index: Int, to stage: GrowthStage) {
+        guard
+            creatures.indices.contains(index),
+            let swimmer = swimmers.first(where: { $0.index == index })
+        else { return }
+        let species = creatures[index].species
+        guard let sprite = CreatureSpriteAtlas.spriteImage(for: species, stage: stage) else { return }
+
+        swimmer.node.removeAction(forKey: CreatureReactionAnimation.actionKey)
+        swimmer.reaction = nil
+        swimmer.imageSize = sprite.size
+        swimmer.vent = TankScene.fartVent(species: species, stage: stage)
+
+        let texture = SKTexture(image: sprite)
+        texture.filteringMode = .linear
+        let content = CreatureShowcaseLayout.contentRect(in: size, insets: contentInsets)
+        let slot = CreatureShowcaseLayout.slot(for: swimmer.frame, in: content)
+        let restingSize = CreatureShowcaseLayout.restingSize(for: sprite.size, in: slot.size)
+
+        let node = swimmer.node
+        let swap = SKAction.run { [weak node] in
+            node?.texture = texture
+            node?.size = restingSize
+        }
+        let radius = CreatureStageTransitionAnimation.ringRadius(for: restingSize)
+        // The scene is centre-anchored.
+        let bounds = CGRect(x: -size.width / 2, y: -size.height / 2, width: size.width, height: size.height)
+        CreatureStageTransitionAnimation.play(
+            on: node,
+            in: self,
+            ringRadius: radius,
+            tint: CreatureStageTransitionAnimation.tint(for: species.theme),
+            timeScale: stageTransitionTimeScale,
+            ringEndScale: CreatureStageTransitionAnimation.ringEndScale(
+                radius: radius,
+                center: node.position,
+                bounds: bounds
+            ),
+            swap: swap
+        )
+        swimmer.growthEndsAt = sceneClock
+            + CreatureStageTransitionAnimation.duration(timeScale: stageTransitionTimeScale)
     }
 
     // MARK: Touch

@@ -2,6 +2,7 @@ import AppDependencies
 import CreatureSimulation
 import GlanceShowcase
 import Models
+import Progression
 import SharedUI
 import SwiftUI
 import WidgetKit
@@ -24,13 +25,13 @@ import Widgets
 /// shares that code with the tank rather than imitating it. There is no frame behind
 /// them: they swim in the page's water, the way they swim in the tank's.
 ///
-/// **One idea per page, whatever the creature count.** The growth page draws two
-/// creatures and the roster page four, but each says a single thing: a creature
-/// grows, and there are real species worth raising.
+/// **One idea per page, whatever the creature count.** The growth page draws one
+/// creature growing up and the roster page four, but each says a single thing: a
+/// creature grows as you walk, and there are real species worth raising.
 ///
 /// The two permission pages keep their glyphs: their button is the whole job.
 enum OnboardingPitchArt: Hashable, Sendable {
-    /// Page one: one creature at its first growth stage and at its last.
+    /// Page one: one creature growing up while the tank's steps bar fills under it.
     case growth
     /// Page two: the real home-screen widget, and a watch under the copy.
     case widget
@@ -45,9 +46,32 @@ extension OnboardingPitchArt {
     enum Metrics {
 
         /// A medium widget's canvas on a large phone. The widget page draws the real
-        /// medium family, so it takes these proportions exactly, and the growth page
-        /// shares them.
+        /// medium family, so it takes these proportions exactly.
         static let widgetCanvas = CGSize(width: 364, height: 170)
+
+        /// The growth page's canvas, which holds its creature alone: the width the
+        /// other two pages take, and tall enough that the adult fits at the width its
+        /// slot gives every stage (`OnboardingShowcase.growthFrame`). The steps bar goes
+        /// under it, `growthBarGap` below.
+        ///
+        /// **200 pt rather than a roomier creature, for the smallest page.** The
+        /// Settings replay on an SE-sized phone leaves an estimated 570 pt. There this
+        /// canvas narrows to about 180 pt tall, and with the bar, a three-line headline,
+        /// the button and the page's gaps it comes to about 563 pt, by the same
+        /// estimate. The headline runs to three lines in the languages whose line is
+        /// longest, German, French, Spanish, Italian and Portuguese among them.
+        static let growthCanvas = CGSize(width: 364, height: 200)
+
+        /// The space between the growth page's creature and its steps bar, grown with
+        /// the picture on an iPad the way the gap under the picture is.
+        static let growthBarGap: CGFloat = 16
+
+        /// How far the growth page's stage-up ring blooms, as a multiple of its
+        /// starting radius. The tank blooms its ring 2.4 times, across a scene the size
+        /// of the screen. The growth page's betta is drawn a little wider than the tank
+        /// draws a creature on a phone, so its ring starts about 160 pt out, and at half
+        /// again it is already wider than the phone.
+        static let growthRingBloom: CGFloat = 1.5
 
         /// The roster page's canvas: the same width, and taller, because four creatures
         /// in a medium widget's height would each be too small to read as an animal.
@@ -137,6 +161,35 @@ extension OnboardingPitchArt {
         /// even at `maximumPictureScale` it ends inside the bottom of this room.
         static let motionRoom = EdgeInsets(top: 150, leading: 96, bottom: 44, trailing: 96)
 
+        /// Room around the growth page's canvas: `motionRoom`, and more wherever the
+        /// stage-up's ring needs it to bloom `growthRingBloom` times without meeting
+        /// the scene's edge, where it would be cut off square while still bright. The
+        /// ring is sized off the creature and the creature off the canvas, so unlike
+        /// `motionRoom` this grows with the picture.
+        ///
+        /// **The extra room runs down over the steps bar and the headline**, and that is
+        /// safe: the scene is transparent and draws nothing there but the passing ring,
+        /// nothing it covers takes a tap, and a pager swipe that starts on it still turns
+        /// the page. It stops short of the Next button, which is always the bar, a
+        /// headline of at least two lines and two of the page's gaps further down.
+        @MainActor
+        static func growthMotionRoom(forCanvas canvas: CGSize) -> EdgeInsets {
+            let creature = CreatureShowcaseView.restingBounds(
+                of: OnboardingShowcase.growthCreatures(for: .grown),
+                in: canvas
+            )
+            let size = creature.isNull ? CGSize.zero : creature.size
+            let reach = CreatureShowcaseView.stageUpReach(forCreatureSize: size, bloom: growthRingBloom)
+            let sideways = max(motionRoom.leading, reach - canvas.width / 2)
+            let upAndDown = reach - canvas.height / 2
+            return EdgeInsets(
+                top: max(motionRoom.top, upAndDown),
+                leading: sideways,
+                bottom: max(motionRoom.bottom, upAndDown),
+                trailing: sideways
+            )
+        }
+
         /// The smallest the watch's glance is drawn, as a share of the size it was
         /// authored at. At a third the creature, its name and both rings are still
         /// distinct, even at 2x on an SE-sized phone. Below it the caption blurs first
@@ -176,7 +229,11 @@ extension OnboardingPitchArt {
 
     /// The canvas this picture was drawn for, on the tallest phone.
     private var nominalCanvas: CGSize {
-        self == .roster ? Metrics.rosterCanvas : Metrics.widgetCanvas
+        switch self {
+        case .growth: Metrics.growthCanvas
+        case .widget: Metrics.widgetCanvas
+        case .roster: Metrics.rosterCanvas
+        }
     }
 
     /// The canvas this picture lays out at on a page `available` points wide, whose
@@ -235,12 +292,26 @@ extension OnboardingPitchArt {
     /// past the canvas into this gap. Grow the picture and keep the gap, and the sparks
     /// reach the headline. Grown with the picture, the gap keeps at least the room the
     /// phone leaves them, since the eel's bob and a spark's drift stay the same number
-    /// of points. The growth page takes the same gap, so the two creature pages keep
-    /// one layout at every size.
+    /// of points. The growth page takes the same gap under its steps bar, so the two
+    /// creature pages keep one rhythm at every size.
     ///
     /// The widget tile draws nothing past its canvas, so its gap stays the page's.
     func gapBelow(forCanvasWidth width: CGFloat) -> CGFloat {
         Metrics.pageSpacing * drawnScale(forCanvasWidth: width)
+    }
+
+    /// How wide the growth page's steps bar is under a canvas `width` points wide: as
+    /// wide as the creature above it, so it reads as that creature's bar rather than
+    /// as the page's.
+    static func growthBarWidth(forCanvasWidth width: CGFloat) -> CGFloat {
+        width * OnboardingShowcase.growthFrame.width
+    }
+
+    /// The space between the growth page's creature and its bar on a canvas `width`
+    /// points wide: `Metrics.growthBarGap` on a phone, grown with the picture on an
+    /// iPad.
+    func growthBarGap(forCanvasWidth width: CGFloat) -> CGFloat {
+        Metrics.growthBarGap * drawnScale(forCanvasWidth: width)
     }
 
     /// The family the widget page's tile draws on a canvas `width` points wide.
@@ -252,13 +323,14 @@ extension OnboardingPitchArt {
     }
 
     /// The coordinate space a pitch page lays itself out in. Its origin is the top of
-    /// the page, under the status bar, which is what a creature picture centres its
+    /// the page, under the status bar, which is what the roster page centres its
     /// creatures against.
     static let pageCoordinateSpace = "OnboardingPitchPage"
 
-    /// How far a creature picture is drawn from where the page lays it out, so its
-    /// creatures sit centred in the water between the top of the page and the top of
-    /// the copy under them. Negative is up.
+    /// How far the roster page's picture is drawn from where the page lays it out, so
+    /// its creatures sit centred in the water between the top of the page and the top
+    /// of the copy under them. Negative is up. The growth page's creature is not lifted:
+    /// it stands on its steps bar, which the lift would pull it away from.
     ///
     /// **Only the drawing moves.** The canvas keeps its place in the page's stack, so
     /// the copy stays exactly where the stack puts it, and the picture floats up into
@@ -302,32 +374,69 @@ enum OnboardingShowcase {
 
     // MARK: Growth page
 
-    /// The growth page's creature. The betta, because a see-through larva still on its
-    /// yolk sac becoming a blue and red adult is the change that reads fastest, and
-    /// because it is the creature real users pick most often.
+    /// The growth page's creature. The betta, because its last three stages change the
+    /// most at a glance - a pale, barred juvenile colours up blue and red, then grows
+    /// the long fins it is known for - and because it is the creature real users pick
+    /// most often.
     static let growthSpeciesID = "betta"
 
-    /// Where the two stages float. **The same width**, which is the tank's own rule:
-    /// every growth stage draws at one longest edge and the creature changes form,
-    /// never size. Both sprites are wider than they are tall, so equal widths are what
-    /// aspect-fit gives them, and the arrow between them sits in the gap.
-    static let hatchlingFrame = CGRect(x: 0.00, y: 0.20, width: 0.42, height: 0.60)
-    static let adultFrame = CGRect(x: 0.58, y: 0.00, width: 0.42, height: 1.00)
+    /// Where the betta floats: centred, across most of the canvas. The page used to
+    /// draw its first stage and its last side by side with an arrow between them; the
+    /// one creature it draws now is about twice the size that adult was, because it is
+    /// the whole picture.
+    ///
+    /// **Every stage is drawn at this width**, which is the tank's own rule: the
+    /// creature changes form, never size. Each of the betta's sprites is wider in
+    /// proportion than this slot, so aspect-fit binds on the width for all three of
+    /// its looks, and `OnboardingPitchArtTests` holds that.
+    static let growthFrame = CGRect(x: 0.10, y: 0.00, width: 0.80, height: 1.00)
 
     static var growthSpecies: Species? { catalog.species(id: growthSpeciesID) }
 
+    /// Where the page's bar starts: 20,000 steps, half a first tank's budget. The tank
+    /// draws the betta there as a juvenile, so the page opens on a fish rather than a
+    /// see-through larva, with the bar already on its way.
+    static let growthStartSteps = 20_000
+
+    /// The steps the bar shows at each of the betta's three looks: where it starts,
+    /// half-way from there to a full bar, and the full bar.
+    static var growthSteps: [Int] {
+        [growthStartSteps, (growthStartSteps + growthStepBudget) / 2, growthStepBudget]
+    }
+
+    /// The betta's three looks, in order: the stage the tank draws at each of
+    /// `growthSteps`, read off the tank's own rule rather than written down. From
+    /// 20,000 steps that is the juvenile, the sub-adult at 30,000 and the adult at
+    /// 40,000 - the last two lines the tank's bar crosses, so the page skips no stage
+    /// (`OnboardingFeature.ConceptGrowth`).
+    static var growthStages: [GrowthStage] {
+        guard let species = growthSpecies else { return [] }
+        return growthSteps.map { steps in
+            species.growthStage(at: ProgressionBudgets.stepsSegment(
+                stepDelta: steps,
+                tankOrdinal: 1,
+                segmentsPerBar: growthSegments
+            ))
+        }
+    }
+
+    /// The creature to draw for `growth`: the betta in whichever look it has reached.
+    /// Empty when the species or its stages stop resolving, which draws no creature
+    /// rather than a placeholder.
     @MainActor
-    static let growthCreatures: [CreatureShowcaseView.Creature] = {
-        guard
-            let species = catalog.species(id: growthSpeciesID),
-            let first = species.growthStages.first,
-            let last = species.growthStages.last
-        else { return [] }
-        return [
-            CreatureShowcaseView.Creature(species: species, stage: first, frame: hatchlingFrame),
-            CreatureShowcaseView.Creature(species: species, stage: last, frame: adultFrame),
-        ]
-    }()
+    static func growthCreatures(for growth: OnboardingFeature.ConceptGrowth) -> [CreatureShowcaseView.Creature] {
+        let stages = growthStages
+        guard let species = growthSpecies, stages.indices.contains(growth.lookIndex) else { return [] }
+        return [CreatureShowcaseView.Creature(species: species, stage: stages[growth.lookIndex], frame: growthFrame)]
+    }
+
+    /// What the page's bar counts to: a first tank's budget, which is what the tank will
+    /// ask of the person reading this.
+    static let growthStepBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: 1)
+
+    /// The bar's segments: one per stage transition, as the tank's bar has for this
+    /// creature.
+    static var growthSegments: Int { max(1, (growthSpecies?.stageCount ?? 2) - 1) }
 
     // MARK: Widget page
 
@@ -421,8 +530,8 @@ enum OnboardingShowcase {
 
 // MARK: - Views
 
-/// A pitch page's picture: floating creatures on the growth and roster pages, the
-/// widget tile on the widget page.
+/// A pitch page's picture: a creature growing over the tank's steps bar on the growth
+/// page, floating creatures on the roster page, the widget tile on the widget page.
 ///
 /// **Bigger on an iPad.** A creature picture grows with a page taller than any
 /// phone's (`Metrics.pictureScale`), and the widget page swaps its medium tile for
@@ -444,6 +553,10 @@ struct OnboardingPitchArtView: View {
     /// Reduce Motion, passed down from the pager. It calms the roster page's electric
     /// eel to the tank's quiet crackle: fewer, slower sparks that fade rather than flash.
     let reduceMotion: Bool
+    /// Where the growth page's betta and bar are. The other pages ignore it.
+    let growth: OnboardingFeature.ConceptGrowth
+    /// Called when the growth page's creature is first on screen.
+    let onGrowthReady: @MainActor () -> Void
     let onCreatureGesture: @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -454,11 +567,15 @@ struct OnboardingPitchArtView: View {
         art: OnboardingPitchArt,
         pictureScale: CGFloat,
         reduceMotion: Bool,
+        growth: OnboardingFeature.ConceptGrowth = .waiting,
+        onGrowthReady: @escaping @MainActor () -> Void = {},
         onCreatureGesture: @escaping @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
     ) {
         self.art = art
         self.pictureScale = pictureScale
         self.reduceMotion = reduceMotion
+        self.growth = growth
+        self.onGrowthReady = onGrowthReady
         self.onCreatureGesture = onCreatureGesture
     }
 
@@ -466,9 +583,14 @@ struct OnboardingPitchArtView: View {
         if !dynamicTypeSize.isAccessibilitySize {
             OnboardingArtCanvasLayout(art: art, pictureScale: pictureScale) {
                 picture
+                // Under the creature, as wide as it: the canvas layout places a
+                // second view there.
+                if art == .growth {
+                    OnboardingGrowthBar(steps: Double(growth.barSteps))
+                }
             }
-            // Held to the default type size, so the widget tile's text cannot
-            // overflow its fixed canvas and the growth arrow stays a glyph.
+            // Held to the default type size, so neither the widget tile's text nor
+            // the growth page's bar can outgrow the space their pictures keep.
             .dynamicTypeSize(...DynamicTypeSize.large)
             .accessibilityHidden(true)
         }
@@ -478,10 +600,16 @@ struct OnboardingPitchArtView: View {
     private var picture: some View {
         switch art {
         case .growth:
-            liftedToCentre(OnboardingShowcase.growthCreatures) { scale in
-                creatures(OnboardingShowcase.growthCreatures)
-                    // Behind the scene, so a creature swimming across it passes in front.
-                    .background { GrowthArrow(scale: scale) }
+            // Not lifted, unlike the roster page. The creature stands on its steps
+            // bar, and floating it up into the water would pull it away from the bar
+            // that is growing it; the page centres the two with the headline instead.
+            GeometryReader { proxy in
+                creatures(
+                    OnboardingShowcase.growthCreatures(for: growth),
+                    room: OnboardingPitchArt.Metrics.growthMotionRoom(forCanvas: proxy.size),
+                    stageTransitionTimeScale: OnboardingFeature.ConceptGrowth.stageUpTimeScale,
+                    onReady: onGrowthReady
+                )
             }
         case .widget:
             // The canvas says which family: extra-large on an iPad-sized page, medium
@@ -495,7 +623,7 @@ struct OnboardingPitchArtView: View {
             // pinned dark stops.
             .environment(\.colorScheme, .dark)
         case .roster:
-            liftedToCentre(OnboardingShowcase.lineupCreatures) { _ in
+            liftedToCentre(OnboardingShowcase.lineupCreatures) {
                 creatures(OnboardingShowcase.lineupCreatures)
             }
         }
@@ -504,20 +632,18 @@ struct OnboardingPitchArtView: View {
     /// Draws a creature picture lifted to centre its creatures in the water above the
     /// copy, by `OnboardingPitchArt.creatureLift`. The widget page is not lifted: its
     /// tile is one object with the copy under it, not animals floating in the water.
+    /// Nor is the growth page, whose creature stands on its bar.
     ///
     /// The geometry is read in the same pass it is drawn in, so the picture never shows
     /// a frame at its laid-out height first, and read in the page's own coordinate space,
     /// so it stays still while the pager slides the page sideways.
-    ///
-    /// `picture` is handed how much bigger than its nominal canvas it is drawn, for
-    /// anything in it that is not a creature and has to grow with them.
     private func liftedToCentre<Picture: View>(
         _ creatures: [CreatureShowcaseView.Creature],
-        @ViewBuilder picture: @escaping (_ scale: CGFloat) -> Picture
+        @ViewBuilder picture: @escaping () -> Picture
     ) -> some View {
         GeometryReader { proxy in
             let width = proxy.size.width
-            picture(art.drawnScale(forCanvasWidth: width)).offset(y: OnboardingPitchArt.creatureLift(
+            picture().offset(y: OnboardingPitchArt.creatureLift(
                 canvasFrame: proxy.frame(in: .named(OnboardingPitchArt.pageCoordinateSpace)),
                 creatureBounds: CreatureShowcaseView.restingBounds(of: creatures, in: proxy.size),
                 gapBelow: art.gapBelow(forCanvasWidth: width)
@@ -525,18 +651,23 @@ struct OnboardingPitchArtView: View {
         }
     }
 
-    /// The canvas stays the laid-out footprint; the scene spills past it by
-    /// `motionRoom`, and lays the creatures out inside the footprint again, so they
-    /// rest where the page reserved space for them, wherever `liftedToCentre` then
-    /// draws that space.
-    private func creatures(_ creatures: [CreatureShowcaseView.Creature]) -> some View {
-        let room = OnboardingPitchArt.Metrics.motionRoom
-        return Color.clear
+    /// The canvas stays the laid-out footprint; the scene spills past it by `room`, and
+    /// lays the creatures out inside the footprint again, so they rest where the page
+    /// reserved space for them, wherever `liftedToCentre` then draws that space.
+    private func creatures(
+        _ creatures: [CreatureShowcaseView.Creature],
+        room: EdgeInsets = OnboardingPitchArt.Metrics.motionRoom,
+        stageTransitionTimeScale: Double = 1,
+        onReady: @escaping @MainActor () -> Void = {}
+    ) -> some View {
+        Color.clear
             .overlay {
                 CreatureShowcaseView(
                     creatures: creatures,
                     contentInsets: room,
                     reduceMotion: reduceMotion,
+                    stageTransitionTimeScale: stageTransitionTimeScale,
+                    onReady: onReady,
                     onGesture: onCreatureGesture
                 )
                 .padding(EdgeInsets(top: -room.top, leading: -room.leading, bottom: -room.bottom, trailing: -room.trailing))
@@ -572,28 +703,47 @@ private struct OnboardingWidgetTile: View {
     }
 }
 
-/// The growth page's arrow, between the two stages, grown with the picture it sits in.
+/// The growth page's steps bar: the tank's own `StepsBarView`, counting from 20,000 to
+/// a first tank's budget as the betta above it grows.
 ///
-/// Title 2's size, as it always was, times the picture's `scale`: 1 on every phone,
-/// and on an iPad whatever the two fish either side of it grew by, so it keeps the
-/// place it has between them rather than shrinking to a speck in a wider gap.
-private struct GrowthArrow: View {
+/// **Animatable, so the count runs rather than jumps.** The reducer moves the bar's
+/// target once a beat, inside an animation, and SwiftUI hands this view every value in
+/// between, frame by frame. The step count is read off that value, so it ticks up
+/// with the fill rather than landing on 30,000 and then 40,000.
+///
+/// **Without the glass panel the tank draws it in.** That panel keeps the bar legible
+/// over the busiest part of the tank; here the bar sits on open water, as legible as
+/// the headline under it, and the panel's 32 pt are what let the page fit the
+/// Settings replay on an SE-sized phone.
+private struct OnboardingGrowthBar: View, Animatable {
 
-    let scale: CGFloat
+    /// The steps the bar shows, fractional while it animates between beats.
+    var steps: Double
 
-    /// Title 2 at the picture's text size, which the picture holds at the default.
-    @ScaledMetric(relativeTo: .title2) private var pointSize: CGFloat = 22
+    /// `nonisolated` because `Animatable` is not main-actor-bound and this view is.
+    /// It only reads and writes a `Double`.
+    nonisolated var animatableData: Double {
+        get { steps }
+        set { steps = newValue }
+    }
 
-    /// Spelled out for the tile's reason: the private metric above would otherwise
+    /// The same flag the headline's colour follows, so the bar's empty track goes
+    /// dark over the page's bright water in Light mode, as the headline does.
+    @Environment(\.sceneOverlayBackdropIsBrightInLight) private var backdropIsBright
+
+    /// Spelled out because the private environment property above would otherwise
     /// make the memberwise initializer private.
-    init(scale: CGFloat) {
-        self.scale = scale
+    init(steps: Double) {
+        self.steps = steps
     }
 
     var body: some View {
-        Image(systemName: "arrow.forward")
-            .font(.system(size: pointSize * scale, weight: .semibold))
-            .sceneOverlayForegroundStyle(secondary: true)
+        StepsBarView(
+            stepDelta: Int(steps.rounded()),
+            stepBudget: OnboardingShowcase.growthStepBudget,
+            segmentsPerBar: OnboardingShowcase.growthSegments,
+            backdropIsBright: backdropIsBright
+        )
     }
 }
 
@@ -648,6 +798,10 @@ struct OnboardingWatchArtView: View {
 /// picture in the canvas at its top, which is how a creature picture that grows on an
 /// iPad moves the copy down by the room its scene needs. On a phone that is nothing,
 /// and it reports the canvas alone.
+///
+/// **A second view goes under the canvas**, which is how the growth page's steps bar
+/// sits beneath its creature: centred, `growthBarGap` below, as wide as the creature
+/// (`growthBarWidth`) and as tall as it asks to be. The first view is the picture.
 private struct OnboardingArtCanvasLayout: Layout {
 
     let art: OnboardingPitchArt
@@ -659,7 +813,12 @@ private struct OnboardingArtCanvasLayout: Layout {
         cache: inout Void
     ) -> CGSize {
         let canvas = art.canvasSize(forAvailableWidth: proposal.width, pictureScale: pictureScale)
-        return CGSize(width: canvas.width, height: canvas.height + extraGap(forCanvasWidth: canvas.width))
+        return CGSize(
+            width: canvas.width,
+            height: canvas.height
+                + footerSpace(of: subviews, canvasWidth: canvas.width)
+                + extraGap(forCanvasWidth: canvas.width)
+        )
     }
 
     /// Reads the canvas back off `bounds` rather than the proposal, which a parent is
@@ -672,10 +831,21 @@ private struct OnboardingArtCanvasLayout: Layout {
     ) {
         let canvas = CGSize(
             width: bounds.width,
-            height: max(0, bounds.height - extraGap(forCanvasWidth: bounds.width))
+            height: max(
+                0,
+                bounds.height
+                    - extraGap(forCanvasWidth: bounds.width)
+                    - footerSpace(of: subviews, canvasWidth: bounds.width)
+            )
         )
-        for subview in subviews {
-            subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(canvas))
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(canvas))
+        if let footer = footer(of: subviews) {
+            let size = footerSize(of: footer, canvasWidth: bounds.width)
+            footer.place(
+                at: CGPoint(x: bounds.midX, y: bounds.minY + canvas.height + art.growthBarGap(forCanvasWidth: bounds.width)),
+                anchor: .top,
+                proposal: ProposedViewSize(size)
+            )
         }
     }
 
@@ -683,5 +853,21 @@ private struct OnboardingArtCanvasLayout: Layout {
     /// already.
     private func extraGap(forCanvasWidth width: CGFloat) -> CGFloat {
         art.gapBelow(forCanvasWidth: width) - OnboardingPitchArt.Metrics.pageSpacing
+    }
+
+    private func footer(of subviews: Subviews) -> LayoutSubview? {
+        subviews.count > 1 ? subviews[1] : nil
+    }
+
+    private func footerSize(of footer: LayoutSubview, canvasWidth: CGFloat) -> CGSize {
+        let width = OnboardingPitchArt.growthBarWidth(forCanvasWidth: canvasWidth)
+        let height = footer.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+        return CGSize(width: width, height: height)
+    }
+
+    /// The height the view under the canvas takes, gap included: nothing without one.
+    private func footerSpace(of subviews: Subviews, canvasWidth: CGFloat) -> CGFloat {
+        guard let footer = footer(of: subviews) else { return 0 }
+        return art.growthBarGap(forCanvasWidth: canvasWidth) + footerSize(of: footer, canvasWidth: canvasWidth).height
     }
 }

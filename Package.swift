@@ -165,6 +165,10 @@ let package = Package(
                 // draw different watches. Its one resource, the bezel artwork, only
                 // lands in the app, which `Root` already carried it into.
                 "GlanceShowcase",
+                // The growth page's steps bar counts to a first tank's real budget,
+                // `ProgressionBudgets.stepsBudget(forTankOrdinal: 1)`, so the page
+                // cannot promise a number the tank does not ask for.
+                "Progression",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -611,6 +615,9 @@ let package = Package(
                 "CreatureSimulation",
                 // The home-screen page's watch is sized against the mock-up's glance.
                 "GlanceShowcase",
+                // The growth page's juvenile is checked against the stage the tank
+                // reaches at half a first tank's bar.
+                "Progression",
                 "Models",
                 "SharedUI",
                 "AppDependencies",
