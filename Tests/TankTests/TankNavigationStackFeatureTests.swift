@@ -339,7 +339,7 @@ struct TankNavigationStackFeatureTests {
         let themeID = store.state.path.ids[0]
         let journeyID = store.state.path.ids[1]
 
-        await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.lifetime)))))) {
+        await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.init(entitlement: .lifetime))))))) {
             $0.tank.paywall = nil
         }
         // No fan-out exists anymore: every picker reads the same shared
@@ -347,6 +347,114 @@ struct TankNavigationStackFeatureTests {
         // unlocked in place without the nav feature touching them.
         #expect(store.state.path[id: themeID, case: \.themePicker]?.entitlement == .lifetime)
         #expect(store.state.path[id: journeyID, case: \.journeyPicker]?.entitlement == .lifetime)
+
+        await store.finish()
+    }
+
+    // MARK: - A creature chosen on the paywall
+
+    /// The whole point of the choice: the person picked someone before paying, so the next
+    /// thing they see is where they name them - the flow open on that creature's theme,
+    /// with it already selected at the species step, the preselection "Raise this one
+    /// next" uses.
+    ///
+    /// And the tank the cover slid off is never what they land on, so nothing reports it:
+    /// the theme step announces itself on its own load, and a reveal report here would put
+    /// an empty-state impression on record for a screen nobody saw.
+    @Test("a purchase made with a creature chosen opens the new-tank flow on it, and reports no tank")
+    func paywallChoiceOpensTheFlowOnIt() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$currentTank.withLock { $0 = nil }
+        initial.tank.paywall = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        // The service publishes the fresh entitlement before the paywall reports success.
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.init(
+            entitlement: .lifetime,
+            chosenSpecies: Self.octopus
+        ))))))) {
+            $0.tank.paywall = nil
+            $0.pendingPreferredSpecies = Self.octopus
+            $0.path.append(.themePicker(ThemePickerFeature.State(selectedTheme: .tropicalReef)))
+        }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(!recorded.contains(.screen(.tank)))
+        #expect(!recorded.contains { command in
+            if case let .track(event) = command { return event.id == .tankViewed }
+            return false
+        })
+    }
+
+    /// Choosing is optional, and a purchase without a choice is exactly what it was: the
+    /// cover comes down on the tank, which reports itself through the reveal.
+    @Test("a purchase without a choice leaves them on the tank, which the reveal reports")
+    func paywallWithoutAChoiceRevealsTheTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$currentTank.withLock { $0 = nil }
+        initial.tank.paywall = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.init(entitlement: .lifetime))))))) {
+            $0.tank.paywall = nil
+        }
+        #expect(store.state.path.isEmpty)
+        #expect(store.state.pendingPreferredSpecies == nil)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded.filter { $0 == .screen(.tank) }.count == 1)
+    }
+
+    /// The service publishes the entitlement before the paywall reports success, so this
+    /// should never happen - but if the slice ever lagged the purchase, opening the flow
+    /// would put the gate straight back up over somebody who had just paid. They land on
+    /// the tank instead, and start from its own CTA.
+    @Test("a choice whose entitlement has not caught up leaves them on the tank, never back behind the gate")
+    func paywallChoiceWithALaggingSliceStaysOnTheTank() async {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$currentTank.withLock { $0 = nil }
+        initial.tank.paywall = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        initial.tank.$entitlement.withLock { $0 = .notSubscribed }
+        initial.$entitlementResolved.withLock { $0 = true }
+        initial.$premiumGrace.withLock { $0 = false }
+        let store = Self.makeStore(initial)
+
+        await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.init(
+            entitlement: .lifetime,
+            chosenSpecies: Self.octopus
+        ))))))) {
+            $0.tank.paywall = nil
+        }
+        #expect(store.state.path.isEmpty)
+        #expect(store.state.tank.paywall == nil)
+
+        await store.finish()
+    }
+
+    /// Mid-tank abandonment is forbidden, whatever was chosen. The hard gate lets anyone with
+    /// a running tank past, so this is a guard rather than a path anyone takes.
+    @Test("a choice never opens the flow over a tank that is still running")
+    func paywallChoiceNeverAbandonsARunningTank() async {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank() }
+        initial.tank.paywall = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        let store = Self.makeStore(initial)
+
+        await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.init(
+            entitlement: .lifetime,
+            chosenSpecies: Self.octopus
+        ))))))) {
+            $0.tank.paywall = nil
+        }
+        #expect(store.state.path.isEmpty)
+        #expect(store.state.pendingPreferredSpecies == nil)
 
         await store.finish()
     }
@@ -1121,7 +1229,7 @@ enum PaywallDismissal: CaseIterable, Sendable {
 
     var action: TankNavigationStackFeature.Action {
         switch self {
-        case .subscribed: return .tank(.paywall(.presented(.delegate(.subscribed(.lifetime)))))
+        case .subscribed: return .tank(.paywall(.presented(.delegate(.subscribed(.init(entitlement: .lifetime))))))
         }
     }
 }

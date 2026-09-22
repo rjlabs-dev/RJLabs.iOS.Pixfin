@@ -32,8 +32,9 @@ public struct TankNavigationStackFeature {
         public var path = StackState<Path.State>()
         public var tank = TankFeature.State()
 
-        /// A species the user asked to raise from outside this tab (the
-        /// "raise this one next" CTA on a Gallery species detail).
+        /// A species the user asked to raise from outside the flow: the "raise
+        /// this one next" CTA on a Gallery species detail, or the creature chosen
+        /// on the paywall's first page before a purchase.
         ///
         /// Held here - on the feature that owns the flow - rather than threaded
         /// through the theme and journey steps' delegate payloads: neither step
@@ -146,10 +147,11 @@ public struct TankNavigationStackFeature {
         /// With one, the theme step opens on that species' theme and the
         /// species step will open with it already selected.
         ///
-        /// Shared by all three entries into the flow: the empty-state CTA, the
+        /// Shared by all four entries into the flow: the empty-state CTA, the
         /// completed-scene "Start a new tank" CTA (both arriving as
-        /// `TankFeature.Delegate.openNewTankFlow`), and the cross-tab hop from a
-        /// Gallery species detail's "Raise this one next".
+        /// `TankFeature.Delegate.openNewTankFlow`), the cross-tab hop from a
+        /// Gallery species detail's "Raise this one next", and a purchase made
+        /// with a creature chosen on the paywall's first page.
         public mutating func openNewTankFlow(preferredSpecies: Species? = nil) {
             // Pixfin forbids mid-tank abandonment. Guarded here rather than only
             // at the call sites because the naming step's confirm writes
@@ -187,6 +189,20 @@ public struct TankNavigationStackFeature {
             path.append(.themePicker(ThemePickerFeature.State(
                 selectedTheme: preferred?.theme ?? defaultTheme
             )))
+        }
+
+        /// Whether `openNewTankFlow` would open the flow right now, rather than
+        /// decline (a tank is still running) or put the gate up (nobody is paying).
+        ///
+        /// Asked by the one caller that must never reach the gate branch: a
+        /// purchase on the paywall, which opens the flow on the creature chosen in
+        /// it. An entitlement slice that had not yet caught up with that purchase
+        /// would otherwise put the paywall straight back up over somebody who has
+        /// just paid; with this, they land on the tank and start from its own CTA.
+        /// The analytics map reads it too, to know whether the purchase revealed the
+        /// tank or went straight on into the flow.
+        var opensNewTankFlow: Bool {
+            PremiumGate.allowsNewTank(currentTank: tank.currentTank, entitlement: tank.entitlement)
         }
 
         /// Opens the colour-morph sheet on one particular variety, for the
@@ -285,6 +301,23 @@ public struct TankNavigationStackFeature {
             // `openNewTankFlow`, which is where the premium act is gated.
             case .tank(.delegate(.openNewTankFlow)):
                 state.openNewTankFlow()
+                return .none
+
+            // A purchase made with a creature chosen on the paywall's first page
+            // goes straight on into the new-tank flow, with that creature's theme
+            // opened and the creature already selected at the species step - the
+            // same preselection a Gallery species detail's "Raise this one next"
+            // uses. The person picked someone before paying; the next thing they
+            // see is where they name them, not an empty tank and a second CTA.
+            //
+            // Tank sees the action first and has already taken the sheet down; this
+            // runs after it, in the same turn, so the cover sliding away and the
+            // flow arriving are one transition. Guarded on `opensNewTankFlow`, so a
+            // slice that lags the purchase leaves them on the tank rather than
+            // putting the gate back up.
+            case let .tank(.paywall(.presented(.delegate(.subscribed(outcome))))):
+                guard let species = outcome.chosenSpecies, state.opensNewTankFlow else { return .none }
+                state.openNewTankFlow(preferredSpecies: species)
                 return .none
 
             // Theme step Continue → push the journey step. The journey picker
@@ -486,14 +519,26 @@ public struct TankNavigationStackFeature {
             // screen, which every other reveal in the app does - so `$screen_name` kept
             // reading `morph_offer` for everything that followed. A device log recorded
             // eight events that way in one session.
-            //
-            // The paywall used to be in this list. It is not any more, because it
-            // no longer *reveals* anything: the hard gate is only ever closed by a
-            // purchase, and a purchase leaves the user somewhere the tab's own
-            // report describes.
-            case .tank(.paywall(.presented(.delegate(.subscribed)))),
-                 .tank(.morphOffer(.presented(.delegate(.dismissed)))),
+            case .tank(.morphOffer(.presented(.delegate(.dismissed)))),
                  .tank(.morphOffer(.dismiss)):
+                return Self.revealCommands(
+                    Self.revealedScreen(surviving: state.path.ids, in: state.path),
+                    tank: state.tank
+                )
+
+            // The hard paywall closes only on a purchase, and a purchase reveals the
+            // tank underneath - the tab loaded under the sheet and reported nothing,
+            // so this carries its whole report.
+            //
+            // **Unless a creature was chosen on the paywall**, in which case the same
+            // action opens the new-tank flow and the tank is never what the person
+            // lands on: the theme step it pushes announces itself on its own load,
+            // and a tank report here would put an empty-state impression on record
+            // for a screen nobody saw. Read off the same predicate the reducer
+            // opens the flow on, so the two cannot disagree; pre-base is fine,
+            // because nothing the predicate reads moves on this action.
+            case let .tank(.paywall(.presented(.delegate(.subscribed(outcome))))):
+                if outcome.chosenSpecies != nil, state.opensNewTankFlow { return [] }
                 return Self.revealCommands(
                     Self.revealedScreen(surviving: state.path.ids, in: state.path),
                     tank: state.tank

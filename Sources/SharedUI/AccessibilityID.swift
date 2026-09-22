@@ -135,6 +135,12 @@ public enum AccessibilityID {
         public static let guided = "paywall.guided"
         /// Continue on the guided flow's opening (value) page.
         public static let guidedValueNext = "paywall.guided.value.next"
+        /// The opening page's carousel of creatures. A tap on a tank chooses its
+        /// creature; to VoiceOver it is one adjustable element - swipe up or down to
+        /// move through the creatures, double-tap to choose. A UI test that taps it
+        /// chooses whatever tank is under the middle of the row at that moment, since
+        /// the row drifts.
+        public static let carousel = "paywall.guided.value.carousel"
         /// "Have a code? Redeem it" under Continue on the guided flow's opening page. Its
         /// own identifier rather than `redeemCode`'s, because the plans page carries that
         /// one and a paged `TabView` keeps both pages in the tree at once.

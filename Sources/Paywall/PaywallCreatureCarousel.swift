@@ -175,6 +175,27 @@ enum PaywallCarousel {
     /// creature - which starts `creatureInsetFraction` down - rather than on it.
     static let plaqueInsetFraction: CGFloat = 0.035
 
+    /// The chosen tank's ring, as a fraction of the cell, and never thinner than
+    /// `chosenRingMinimumWidth`. About 4 pt on a phone's tank.
+    static let chosenRingFraction: CGFloat = 0.013
+    static let chosenRingMinimumWidth: CGFloat = 3
+
+    /// The chosen tank's check, as a fraction of the cell: about 32 pt on a phone.
+    static let chosenBadgeFraction: CGFloat = 0.11
+
+    /// How much the chosen creature lifts, on a spring, when it is picked. Small:
+    /// it is the creature answering the tap, not a size the tank grows to.
+    static let chosenLift: CGFloat = 1.06
+
+    /// A creature's place in the loop, 1-based, or `nil` for one it does not carry.
+    ///
+    /// Reported beside a choice, so which creatures get picked can be read against
+    /// how soon each drifts past: the first few are on screen before anyone
+    /// touches the row, and a pick there says less than one scrolled to.
+    static func position(of speciesID: Species.ID) -> Int? {
+        entries.firstIndex { $0.species.id == speciesID }.map { $0 + 1 }
+    }
+
     /// The width of the invisible content the scroll view scrolls. It starts in
     /// the middle, so a million points each way is a reader's lifetime of flicking:
     /// the loop is endless because a cell's creature is its index modulo the
@@ -321,6 +342,21 @@ struct PaywallCarouselGeometry: Equatable, Sendable {
     /// flush against the leading edge at position zero.
     func x(of index: Int, position: Double) -> CGFloat {
         CGFloat(Double(index) - position) * pitch
+    }
+
+    /// The cell drawn under the point `x` points from the row's leading edge at
+    /// `position`, or `nil` when `x` falls in the gap between two cells.
+    ///
+    /// The inverse of `x(of:position:)`, and what a tap needs: the scroll view that
+    /// takes the touch scrolls nothing visible, so all it can report is where the
+    /// finger landed, and this turns that into the tank drawn there. A tap in the
+    /// gap chooses nothing rather than guessing a neighbour.
+    func index(atX x: CGFloat, position: Double) -> Int? {
+        guard side > 0 else { return nil }
+        let cells = position + Double(x / pitch)
+        let index = Int(cells.rounded(.down))
+        let intoCell = CGFloat(cells - Double(index)) * pitch
+        return intoCell <= side ? index : nil
     }
 }
 
@@ -519,7 +555,14 @@ struct PaywallCarouselMorphSchedule: TimelineSchedule, Sendable {
 /// sliding across the screen is coherent, full-width optical flow, which is what
 /// the setting exists to remove; the row still scrolls by hand, the creatures
 /// still change colour (a cross-fade, not motion), and each tank's own water goes
-/// to its calm Reduce Motion floor.
+/// to its calm Reduce Motion floor. The chosen creature's lift goes with the
+/// drift; its ring and check stay.
+///
+/// **A tap on a tank chooses its creature.** The reader is picking who comes home
+/// with them, before they have seen a price, and the plans page and the new-tank
+/// flow after the purchase both carry that pick. A tap anywhere on the row still
+/// stops the drift, as it always did; a tap on a tank now also chooses, and a tap
+/// in the gap between two tanks only stops it.
 struct PaywallCreatureCarousel: View {
 
     /// The height of the screen the paywall fills. A cell is a third of it,
@@ -528,6 +571,11 @@ struct PaywallCreatureCarousel: View {
     let reduceMotion: Bool
     /// Whether the carousel's page is the one showing.
     let isActive: Bool
+    /// The creature the reader has chosen, whose tank wears the ring - `nil`
+    /// until they choose one, which they need never do.
+    var chosenSpeciesID: Species.ID? = nil
+    /// A tank was tapped, or activated under VoiceOver, choosing its creature.
+    var onChoose: @MainActor (Species) -> Void = { _ in }
 
     @Environment(\.scenePhase) private var scenePhase
     /// What a cell's side is rounded to - see `PaywallCarouselGeometry.side`.
@@ -537,9 +585,32 @@ struct PaywallCreatureCarousel: View {
     /// so every presentation - and every snapshot - opens on the creatures' own
     /// colourings.
     @State private var morphEpoch = Date.now
+    /// The creature VoiceOver is on, as an index into the loop. A sighted reader's
+    /// row drifts and scrolls under a finger; VoiceOver walks the loop one
+    /// creature at a time instead, so it keeps a place of its own.
+    @State private var accessibilityIndex = 0
+
+    /// The space a tap is read in: the row itself, whose leading edge is where
+    /// cell positions are measured from.
+    private static let coordinateSpace = "PaywallCreatureCarousel"
 
     private var drifts: Bool {
         motion.shouldDrift(pageShowing: isActive, appActive: scenePhase == .active, reduceMotion: reduceMotion)
+    }
+
+    /// The creature VoiceOver is on, or `nil` for an empty loop, which the
+    /// catalog tests fail on first.
+    private var accessibilityEntry: PaywallCarouselEntry? {
+        let entries = PaywallCarousel.entries
+        guard !entries.isEmpty else { return nil }
+        return entries[PaywallCarousel.wrap(accessibilityIndex, entries.count)]
+    }
+
+    /// Whether the creature VoiceOver is on is the one chosen, so it reads as
+    /// selected.
+    private var accessibilityEntryIsChosen: Bool {
+        guard let entry = accessibilityEntry, let chosenSpeciesID else { return false }
+        return entry.species.id == chosenSpeciesID
     }
 
     var body: some View {
@@ -553,12 +624,32 @@ struct PaywallCreatureCarousel: View {
 
                 scrollEngine(geometry)
             }
+            .coordinateSpace(.named(Self.coordinateSpace))
         }
         .frame(height: side)
-        // Decorative, like the grid it replaced: the title and subtitle under it
-        // carry the page's meaning, and a row of animals that scrolls itself is
-        // not something to put VoiceOver's cursor on.
-        .accessibilityHidden(true)
+        // **One adjustable element, now that the tanks are choices.** It was
+        // hidden from VoiceOver while it was only a picture, and a control only a
+        // sighted reader can use is not one to add. The drifting row is no place
+        // for VoiceOver's cursor, so the loop is read out one creature at a time
+        // instead: swipe up or down to move through it, double-tap to choose.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Paywall.Carousel.Accessibility.Label", bundle: .module))
+        .accessibilityValue(accessibilityEntry?.species.displayNameText ?? Text(verbatim: ""))
+        .accessibilityHint(Text("Paywall.Carousel.Accessibility.Hint", bundle: .module))
+        .accessibilityAddTraits(accessibilityEntryIsChosen ? .isSelected : [])
+        .accessibilityAdjustableAction { direction in
+            let count = PaywallCarousel.entries.count
+            switch direction {
+            case .increment: accessibilityIndex = PaywallCarousel.wrap(accessibilityIndex + 1, count)
+            case .decrement: accessibilityIndex = PaywallCarousel.wrap(accessibilityIndex - 1, count)
+            @unknown default: break
+            }
+        }
+        .accessibilityAction {
+            guard let entry = accessibilityEntry else { return }
+            onChoose(entry.species)
+        }
+        .accessibilityIdentifier(AccessibilityID.Paywall.carousel)
         .onChange(of: drifts, initial: true) { _, shouldDrift in
             if shouldDrift {
                 motion.startDrifting(at: .now)
@@ -569,19 +660,21 @@ struct PaywallCreatureCarousel: View {
     }
 
     private func strip(_ geometry: PaywallCarouselGeometry, position: Double) -> some View {
-        let count = PaywallCarousel.entries.count
+        let entries = PaywallCarousel.entries
         return ZStack(alignment: .topLeading) {
-            if count > 0 {
+            if !entries.isEmpty {
                 // Identified by slot, not by creature: see `poolSize`. A slot's
                 // cell keeps its particle scene and is handed a new creature and
                 // new water when its old one leaves the row.
                 ForEach(0..<geometry.poolSize, id: \.self) { slot in
                     let index = geometry.index(slot: slot, position: position)
+                    let entryIndex = PaywallCarousel.wrap(index, entries.count)
                     PaywallCarouselCell(
-                        entryIndex: PaywallCarousel.wrap(index, count),
+                        entryIndex: entryIndex,
                         side: geometry.side,
                         reduceMotion: reduceMotion,
-                        morphEpoch: morphEpoch
+                        morphEpoch: morphEpoch,
+                        isChosen: entries[entryIndex].species.id == chosenSpeciesID
                     )
                     .offset(x: geometry.x(of: index, position: position))
                 }
@@ -594,13 +687,35 @@ struct PaywallCreatureCarousel: View {
         .clipped()
     }
 
+    /// Chooses the creature whose tank is under `x`, read against where the row is
+    /// now. Called after `handOver` has stopped the drift, so the tank chosen is
+    /// the one the finger landed on rather than one that drifted there a frame
+    /// later. A tap in the gap between two tanks chooses nothing.
+    private func chooseTank(atX x: CGFloat, geometry: PaywallCarouselGeometry) {
+        let entries = PaywallCarousel.entries
+        guard !entries.isEmpty,
+              let index = geometry.index(atX: x, position: motion.position(at: .now, pitch: geometry.pitch))
+        else { return }
+        let entryIndex = PaywallCarousel.wrap(index, entries.count)
+        // VoiceOver, if it is turned on later, picks up at the creature last
+        // chosen rather than back at the start of the loop.
+        accessibilityIndex = entryIndex
+        onChoose(entries[entryIndex].species)
+    }
+
     private func scrollEngine(_ geometry: PaywallCarouselGeometry) -> some View {
         ScrollView(.horizontal) {
             Color.clear
                 .frame(width: PaywallCarousel.scrollExtent, height: geometry.side)
                 .contentShape(Rectangle())
-                // A tap that never becomes a scroll is still a touch.
-                .onTapGesture { motion.handOver(at: .now) }
+                // A tap that never becomes a scroll is still a touch - and on a
+                // tank, a choice. Read in the row's own space, since the content
+                // this sits on is two million points wide and says nothing about
+                // which tank is under the finger.
+                .onTapGesture(coordinateSpace: .named(Self.coordinateSpace)) { location in
+                    motion.handOver(at: .now)
+                    chooseTank(atX: location.x, geometry: geometry)
+                }
         }
         .scrollIndicators(.hidden)
         // Room to scroll both ways from the start.
@@ -632,9 +747,13 @@ struct PaywallCarouselCell: View {
     let side: CGFloat
     let reduceMotion: Bool
     let morphEpoch: Date
+    /// The reader chose this creature: the tank wears the accent ring and a check,
+    /// and the creature lifts.
+    var isChosen: Bool = false
 
     var body: some View {
         let entry = PaywallCarousel.entries[entryIndex]
+        let cornerRadius = side * PaywallCarousel.cornerRadiusFraction
         ZStack {
             TankBackgroundView(
                 palette: entry.palette,
@@ -647,16 +766,37 @@ struct PaywallCarouselCell: View {
 
             creature(entry)
                 .padding(side * PaywallCarousel.creatureInsetFraction)
+                // The creature answering the tap: a small lift on a spring, and down
+                // again when another is chosen. Scoped to `isChosen`, so the row's
+                // own movement is never animated by it. Gone under Reduce Motion,
+                // where the ring and the check alone say which one it is.
+                .scaleEffect(isChosen && !reduceMotion ? PaywallCarousel.chosenLift : 1)
+                .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.5), value: isChosen)
         }
         .frame(width: side, height: side)
         .overlay(alignment: .top) {
             PaywallCarouselNamePlaque(species: entry.species)
                 .padding(side * PaywallCarousel.plaqueInsetFraction)
         }
+        .overlay(alignment: .bottomTrailing) {
+            PaywallCarouselChosenBadge(size: side * PaywallCarousel.chosenBadgeFraction)
+                .padding(side * PaywallCarousel.plaqueInsetFraction)
+                .scaleEffect(isChosen ? 1 : 0.5)
+                .opacity(isChosen ? 1 : 0)
+                .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.6), value: isChosen)
+        }
+        .overlay {
+            PaywallCarouselChosenRing(
+                cornerRadius: cornerRadius,
+                width: max(PaywallCarousel.chosenRingMinimumWidth, side * PaywallCarousel.chosenRingFraction)
+            )
+            .opacity(isChosen ? 1 : 0)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: isChosen)
+        }
         // The tank's own water decides the plaque's ink, as a tank's water decides
         // the ink of any chrome over it.
         .sceneOverlayBackdrop(journeyID: entry.journeyID)
-        .clipShape(RoundedRectangle(cornerRadius: side * PaywallCarousel.cornerRadiusFraction, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
     }
 
     @ViewBuilder
@@ -689,6 +829,49 @@ struct PaywallCarouselCell: View {
         } else {
             PaywallCarouselSprite(species: entry.species, variant: nil, reduceMotion: reduceMotion)
         }
+    }
+}
+
+/// The chosen tank's ring: an accent stroke at the tank's edge with a thin white
+/// line inside it.
+///
+/// Two strokes because the tanks' water runs from near-white snow to the blue of
+/// the reef and the near-black of the deep: the accent alone disappears on the blue
+/// tanks and white alone on the pale ones, and together one of them always shows.
+/// Drawn inside the tank's rounded clip, so it follows the corners exactly.
+private struct PaywallCarouselChosenRing: View {
+
+    let cornerRadius: CGFloat
+    let width: CGFloat
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                .strokeBorder(Color.accentColor, lineWidth: width)
+            RoundedRectangle(cornerRadius: max(0, cornerRadius - width), style: .continuous)
+                .strokeBorder(Color.white.opacity(0.9), lineWidth: width / 2)
+                .padding(width)
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// The chosen tank's check: a white tick on an accent disc in the tank's corner,
+/// the badge iOS itself puts on a picked photo. It carries the choice on its own
+/// shape as well as the ring's colour.
+private struct PaywallCarouselChosenBadge: View {
+
+    let size: CGFloat
+
+    var body: some View {
+        Image(systemName: "checkmark.circle.fill")
+            .resizable()
+            .scaledToFit()
+            .symbolRenderingMode(.palette)
+            .foregroundStyle(.white, Color.accentColor)
+            .frame(width: size, height: size)
+            .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+            .allowsHitTesting(false)
     }
 }
 
@@ -867,5 +1050,20 @@ private final class PaywallElectricAuraScene: SKScene {
     }
     .ignoresSafeArea()
     .preferredColorScheme(.dark)
+}
+
+#Preview("Carousel · a creature chosen") {
+    @Previewable @State var chosen: Species.ID? = "jellyfish"
+    GeometryReader { proxy in
+        PaywallCreatureCarousel(
+            screenHeight: proxy.size.height,
+            reduceMotion: false,
+            isActive: true,
+            chosenSpeciesID: chosen,
+            onChoose: { chosen = $0.id }
+        )
+        .frame(maxHeight: .infinity)
+    }
+    .ignoresSafeArea()
 }
 #endif

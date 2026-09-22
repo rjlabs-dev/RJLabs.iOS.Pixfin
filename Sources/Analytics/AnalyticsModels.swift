@@ -171,6 +171,18 @@ public enum AnalyticsEventId: String, Sendable {
     /// or by swipe. `paywall_viewed` covers the opening page; this reports
     /// the arrivals after it, with `step` naming the page.
     case paywallStepViewed                 = "paywall_step_viewed"
+    /// A creature was chosen on the guided paywall's first page, by tapping its
+    /// tank in the carousel (or activating it under VoiceOver). `chosen_species_id`
+    /// names it and `position` is its 1-based place in the carousel's loop, which
+    /// is what says whether a pick was the tank on screen at arrival or one
+    /// scrolled to.
+    ///
+    /// Every change of mind fires one; re-tapping the chosen tank fires nothing.
+    /// From the first choice on, every later step of the funnel carries
+    /// `chosen_species_id` too, so the question the choice exists for - do people
+    /// who pick someone convert more than people who do not - is a split of the
+    /// funnel rather than a join.
+    case paywallCreatureChosen             = "paywall_creature_chosen"
     /// One of the paywall's benefit rows scrolled into view. `benefit` names the
     /// row and `position` is its 1-based place in the list.
     ///
@@ -746,6 +758,14 @@ public enum AnalyticsParameterId: String, Sendable {
     /// the four themed entry points; the rest leave it absent rather than blank.
     case theme                 = "theme"
     case speciesId             = "species_id"
+    /// The creature a reader chose on the guided paywall's first page. On
+    /// `paywall_creature_chosen`, and on every later `paywall_*` event of the same
+    /// presentation once a choice exists; absent before one.
+    ///
+    /// Its own name rather than `species_id`, which on the paywall funnel means the
+    /// creature that *gated* the user in the rows recorded before the hard paywall -
+    /// so one breakdown never mixes the two.
+    case chosenSpeciesId       = "chosen_species_id"
     case journeyId             = "journey_id"
     /// Which surface presented the paywall - one of the thirteen `PaywallEntryPoint`
     /// cases. Seven are a tap on something gated (a locked theme, journey, biome,

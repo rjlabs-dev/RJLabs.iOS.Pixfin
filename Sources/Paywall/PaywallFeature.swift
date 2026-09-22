@@ -224,11 +224,24 @@ public struct PaywallFeature {
     ///
     /// Shared with `dismissedCommand(state:)`, which presenters call for a
     /// dismissal this sheet never sees, so every route reports the same shape.
+    ///
+    /// **And the creature the reader chose, once they have chosen one**, as
+    /// `chosen_species_id`. The choice exists to make a subscription feel like
+    /// bringing someone home, so the question it has to answer is whether people
+    /// who choose convert more than people who do not - a rate, needing the choice
+    /// on the impression's successors and on the purchase alike. Absent rather than
+    /// blank before a choice, which is every event on the standard sheet and every
+    /// one on the guided flow until a tank is tapped. Its own name rather than
+    /// `species_id`, which on this funnel still means the creature that *gated* the
+    /// user in the rows recorded before the hard paywall.
     static func funnelProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
         // Disjoint keys today. The gate wins a collision anyway, because the gate
         // is the one thing on this funnel that nothing else can recover.
         var properties = state.attribution.merging(tankContext()) { gate, _ in gate }
         properties[.presentation] = .string(state.presentation.rawValue)
+        if let chosen = state.chosenSpecies {
+            properties[.chosenSpeciesId] = .string(chosen.id)
+        }
         return properties
     }
 
@@ -289,6 +302,16 @@ public struct PaywallFeature {
         /// The guided flow's current page. Meaningless under `.standard`,
         /// where it stays at `.value` and nothing reads it.
         var step: GuidedStep = .value
+        /// The creature the reader chose on the guided flow's first page, by
+        /// tapping its tank - `nil` until they do, which they need never do.
+        ///
+        /// It exists so the purchase is about someone in particular. The CTA
+        /// draws it beside "Bring my companion home", every funnel event after
+        /// the choice carries it, and a presentation that ends premium hands it
+        /// back in `Outcome`, so the presenter can open the new-tank flow on it.
+        /// Before this, choosing a creature came only after paying, and the
+        /// button named a companion the person did not have yet.
+        var chosenSpecies: Species?
         var selectedPlan: SubscriptionPlan
         /// Whether `.onLoad` has already run for this presentation.
         ///
@@ -538,6 +561,10 @@ public struct PaywallFeature {
         /// Sent from the view's `onChange(of: step)` so both routes report,
         /// the way onboarding's step arrival does. Analytics only.
         case stepAppeared(GuidedStep)
+        /// Guided flow only: a tank on the first page was tapped, or activated
+        /// under VoiceOver, choosing its creature. Tapping another changes the
+        /// choice; tapping the chosen one again changes nothing.
+        case creatureChosen(Species)
         case purchaseComplete(Result<Entitlement, Error>)
         case restoreComplete(Result<Entitlement, Error>)
         case delegate(Delegate)
@@ -545,8 +572,28 @@ public struct PaywallFeature {
 
     @CasePathable
     public enum Delegate: Equatable, Sendable {
-        case subscribed(Entitlement)
+        /// The presentation ended with the person premium - a purchase, a
+        /// restore or a redeemed code - carrying what the presenter needs next.
+        case subscribed(Outcome)
         case dismissed
+    }
+
+    /// What a presentation hands back when it ends with the person premium.
+    ///
+    /// A struct rather than two associated values so a test can still assert the
+    /// whole payload at once.
+    public struct Outcome: Equatable, Sendable {
+        /// The entitlement that ended it.
+        public let entitlement: Entitlement
+        /// The creature chosen on the guided flow's first page, if one was. The
+        /// presenter opens the new-tank flow on it, so the creature the person
+        /// picked before paying is the one they go on to name.
+        public let chosenSpecies: Species?
+
+        public init(entitlement: Entitlement, chosenSpecies: Species? = nil) {
+            self.entitlement = entitlement
+            self.chosenSpecies = chosenSpecies
+        }
     }
 
     @Dependency(\.subscriptionService) var subscriptionService
@@ -705,7 +752,10 @@ public struct PaywallFeature {
             case let .redeemCodeResolved(entitlement):
                 state.entitlement = entitlement
                 guard entitlement.isPremium else { return .none }
-                return .send(.delegate(.subscribed(entitlement)))
+                return .send(.delegate(.subscribed(Outcome(
+                    entitlement: entitlement,
+                    chosenSpecies: state.chosenSpecies
+                ))))
 
             case .termsTapped:
                 state.legalDocument = .terms
@@ -730,11 +780,25 @@ public struct PaywallFeature {
                 state.deferredBenefits.removeAll()
                 return .none
 
+            case let .creatureChosen(species):
+                // Only the guided flow draws the carousel. The creature already
+                // chosen, tapped again, is not a second choice - the ring is already
+                // on it - so it changes nothing and the analytics map records
+                // nothing, on the same guard.
+                guard state.presentation == .guided, state.chosenSpecies?.id != species.id else {
+                    return .none
+                }
+                state.chosenSpecies = species
+                return .none
+
             case .purchaseComplete(.success(let entitlement)):
                 state.isLoading = false
                 state.entitlement = entitlement
                 if entitlement.isPremium {
-                    return .send(.delegate(.subscribed(entitlement)))
+                    return .send(.delegate(.subscribed(Outcome(
+                        entitlement: entitlement,
+                        chosenSpecies: state.chosenSpecies
+                    ))))
                 }
                 return .none
 
@@ -794,7 +858,10 @@ public struct PaywallFeature {
                 state.isRestoring = false
                 state.entitlement = entitlement
                 if entitlement.isPremium {
-                    return .send(.delegate(.subscribed(entitlement)))
+                    return .send(.delegate(.subscribed(Outcome(
+                        entitlement: entitlement,
+                        chosenSpecies: state.chosenSpecies
+                    ))))
                 }
                 state.restoreMessage = .nothingToRestore
                 return .none
@@ -1022,6 +1089,24 @@ public struct PaywallFeature {
                 guard step == .plans else { return commands }
                 commands.append(contentsOf: state.benefitsToFlush.map(benefitCommand))
                 return commands
+
+            // Every choice, changes of mind included - a reader who tries three tanks
+            // before settling reports three, and the last one before a purchase is
+            // the one the purchase carries. The pre-base funnel still names the
+            // previous choice, if there was one; the event's own id wins that
+            // collision, since it is the choice this event is about. `position` is
+            // the creature's place in the loop, so a pick can be read against how
+            // soon that tank drifts past. Guarded like the reducer, so re-tapping the
+            // chosen tank records nothing.
+            case let .creatureChosen(species):
+                guard state.presentation == .guided, state.chosenSpecies?.id != species.id else {
+                    return []
+                }
+                var properties: [AnalyticsParameterId: AnalyticsValue] = [.chosenSpeciesId: .string(species.id)]
+                if let position = PaywallCarousel.position(of: species.id) {
+                    properties[.position] = .int(position)
+                }
+                return [.track(.init(id: .paywallCreatureChosen, properties: attributed(properties)))]
 
             // The plan carried is the one being taken, not the one cancelled from - the
             // `paywall_recovery_shown` a moment earlier already named that, and this is
@@ -1775,8 +1860,14 @@ struct PaywallPurchaseBar: View {
             Button {
                 store.send(.subscribeTapped)
             } label: {
-                // Bare Text — the style owns the font / width / padding / label color.
-                Text(primaryCTAKey, bundle: .module)
+                // "Bring my companion home" beside the companion chosen on the first
+                // page, so the sentence is about someone in particular without naming
+                // them in it - see `PaywallChosenCreatureLabel`.
+                PaywallChosenCreatureLabel(
+                    species: store.chosenSpecies,
+                    titleKey: primaryCTAKey,
+                    reduceMotion: reduceMotion
+                )
             }
             .glassButtonStyle(tint: .accentColor)
             // Green over accent-blue, which is the contrast a pulse wants. Tinting
@@ -1784,6 +1875,9 @@ struct PaywallPurchaseBar: View {
             // leave it invisible, and this is the app-wide standard preset besides.
             .attentionPulse(reduceMotion: reduceMotion)
             .disabled(store.isLoading || store.isRestoring)
+            // The creature the button carries, in words, for VoiceOver: the disc is
+            // decorative. Empty, and so silent, when nothing was chosen.
+            .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
             .accessibilityIdentifier(AccessibilityID.Paywall.subscribe)
 
             Text(reliefKey, bundle: .module)
@@ -1826,6 +1920,117 @@ struct PaywallPurchaseBar: View {
         case .yearly:   return store.showsTrial ? "Paywall.CTA.Relief.Trial" : "Paywall.CTA.Relief.Recurring"
         case .monthly:  return "Paywall.CTA.Relief.Recurring"
         case .lifetime: return "Paywall.CTA.Relief.Lifetime"
+        }
+    }
+}
+
+/// A primary button's label, led by the creature chosen on the guided flow's first
+/// page once there is one. Two buttons draw it: the Continue that leaves that page
+/// and the purchase button the flow ends on. The same disc in both, so the creature
+/// visibly comes along from the choice to the price.
+///
+/// **The words never change, on either button.** "Continue with the jellyfish" was
+/// the obvious label and costs three things. A species name is a common noun, so it
+/// needs an article - gendered in German, French, Spanish, Italian and Portuguese,
+/// and in the dative in German - which is a new string per species per language.
+/// The long names do not fit: measured at the label's size, "Weiter mit dem
+/// Pfauen-Fangschreckenkrebs" is 354pt and the Portuguese and Spanish ones 349pt and
+/// 337pt, against 327pt of button on a 375pt phone, so the button would wrap, grow,
+/// and push the carousel above it up the page just after the tap. And the name is
+/// already on screen, on the plaque of the tank that was tapped. The purchase button
+/// keeps "Bring my companion home" unchanged for the same reason.
+///
+/// **One stack in both states**, the disc an optional first child, so the title
+/// keeps its identity when the disc arrives: it slides aside while the disc springs
+/// in, rather than one "Continue" fading out while another fades in beside it.
+private struct PaywallChosenCreatureLabel: View {
+
+    let species: Species?
+    let titleKey: LocalizedStringKey
+    let reduceMotion: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            if let species {
+                PaywallChosenCreatureDisc(species: species)
+                    .transition(.scale(scale: 0.5).combined(with: .opacity))
+            }
+            // Bare Text beside it - the style owns the font / width / padding /
+            // label colour.
+            Text(titleKey, bundle: .module)
+        }
+        .animation(
+            reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.7),
+            value: species?.id
+        )
+    }
+}
+
+/// The creature chosen on the guided flow's first page, small, inside the flow's
+/// two primary buttons: its tank's water in a disc, with the creature on it.
+///
+/// **Inside the button rather than beside or above it.** Beside the purchase
+/// button, its attention pulse would bloom over the disc; above it, the pinned bar
+/// would grow and the scroll view over the prices would shrink with it. In the label
+/// it costs neither, and the button is the one thing on the page everybody looks at
+/// before they tap.
+///
+/// **It keeps the button's height.** The disc is taller than a line of the label's
+/// headline text, so it draws into the button's vertical padding rather than making
+/// the capsule taller: each button is the same size whether or not anyone chose, and
+/// the disc still sits well inside the capsule. On the first page that is
+/// load-bearing rather than tidy - the page centres its content between two spacers,
+/// so a Continue button that grew on the tap would move the row the reader just
+/// tapped.
+///
+/// The creature is its hero art, the simplified card drawn to read at this size;
+/// the water is the journey the creature swam in on the carousel, so the disc is
+/// recognisably the tank the reader tapped.
+private struct PaywallChosenCreatureDisc: View {
+
+    let species: Species
+
+    static let diameter: CGFloat = 34
+
+    /// The line height of the button's headline label, which the disc's layout
+    /// height is trimmed to - see the type's doc.
+    @ScaledMetric(relativeTo: .headline) private var lineHeight: CGFloat = 22
+
+    /// Spelled out because the private metric above would otherwise make the
+    /// memberwise initializer private, out of reach of the label that draws it.
+    init(species: Species) {
+        self.species = species
+    }
+
+    var body: some View {
+        let entry = PaywallCarousel.entries.first { $0.species.id == species.id }
+        ZStack {
+            if let entry {
+                TankWaterGradient(palette: entry.palette, hueShiftDegrees: entry.hueShiftDegrees)
+            } else {
+                Color.accentColor.opacity(0.35)
+            }
+            creature
+                .padding(Self.diameter * 0.14)
+        }
+        .frame(width: Self.diameter, height: Self.diameter)
+        .clipShape(Circle())
+        .overlay { Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 1.5) }
+        .padding(.vertical, min(0, (lineHeight - Self.diameter) / 2))
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var creature: some View {
+        if let hero = species.image(.hero) {
+            hero
+                .resizable()
+                .scaledToFit()
+        } else {
+            Image(systemName: species.symbolPlaceholder)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(.white)
         }
     }
 }
@@ -1944,15 +2149,21 @@ private struct PaywallRedeemCodeButton: View {
 }
 
 /// Page one: the roster is the pitch. Every creature in the catalog drifting past
-/// in its own tank (`PaywallCreatureCarousel`), and one line under them pointing at
-/// them - "Look who's waiting for you".
+/// in its own tank (`PaywallCreatureCarousel`), the line "Look who's waiting for
+/// you" pointing at them, and a short second line saying they can be chosen.
 ///
-/// **One line, on purpose.** It used to carry a headline, a subtitle explaining
+/// **One headline, on purpose.** It used to carry a headline, a subtitle explaining
 /// the mechanic and a trial line. Everyone who reaches this page has been through
 /// onboarding or has raised a creature already, so the mechanic was news to
 /// nobody, and the fewer words there are, the more of them get read. The trial is
 /// promised on the prices page, on the yearly plan's row and in the line under
 /// the purchase button.
+///
+/// **The second line is not a subtitle creeping back.** The tanks became choices -
+/// tap one and it is the creature the purchase brings home - and a control nobody
+/// is told about is one nobody uses: this app has found that three times over, with
+/// the creature long-press, the reminders bell and the Encyclopedia's browse row.
+/// So the line says what to do, in six words, and nothing about the mechanic.
 private struct PaywallGuidedValuePage: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
@@ -1987,7 +2198,9 @@ private struct PaywallGuidedValuePage: View {
                 PaywallCreatureCarousel(
                     screenHeight: screenHeight,
                     reduceMotion: reduceMotion,
-                    isActive: store.step == .value
+                    isActive: store.step == .value,
+                    chosenSpeciesID: store.chosenSpecies?.id,
+                    onChoose: { store.send(.creatureChosen($0)) }
                 )
                 .offset(y: PaywallCarousel.lift(
                     laidOutAt: proxy.frame(in: .named(Self.coordinateSpace)),
@@ -1996,12 +2209,26 @@ private struct PaywallGuidedValuePage: View {
             }
             .frame(height: PaywallCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale))
 
-            Text("Paywall.Title", bundle: .module)
-                .font(.largeTitle.bold())
-                .sceneOverlayForegroundStyle()
-                .multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityFocused(focusedStep, equals: .value)
+            // One block, so the carousel's lift still centres against the headline:
+            // the gap the stack leaves above this is the one the lift measures.
+            VStack(spacing: 8) {
+                Text("Paywall.Title", bundle: .module)
+                    .font(.largeTitle.bold())
+                    .sceneOverlayForegroundStyle()
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused(focusedStep, equals: .value)
+
+                // Says the tanks can be chosen - see the page's doc. Hidden from
+                // VoiceOver, which is told how to choose by the carousel itself:
+                // "tap" is the wrong instruction for someone who double-taps.
+                Text("Paywall.Choose.Hint", bundle: .module)
+                    .font(.body)
+                    .sceneOverlayForegroundStyle(secondary: true)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 32)
+                    .accessibilityHidden(true)
+            }
 
             Spacer()
 
@@ -2017,10 +2244,19 @@ private struct PaywallGuidedValuePage: View {
                 Button {
                     store.send(.nextTapped)
                 } label: {
-                    // Bare Text — the style owns the font / width / padding / label color.
-                    Text("Paywall.Guided.Continue", bundle: .module)
+                    // The creature chosen above arrives on this button the moment it
+                    // is chosen, and rides on the purchase button on the next page -
+                    // see `PaywallChosenCreatureLabel`.
+                    PaywallChosenCreatureLabel(
+                        species: store.chosenSpecies,
+                        titleKey: "Paywall.Guided.Continue",
+                        reduceMotion: reduceMotion
+                    )
                 }
                 .glassButtonStyle(tint: .accentColor)
+                // The chosen creature in words, for VoiceOver, as on the purchase
+                // button. Empty, and so silent, when nothing was chosen.
+                .accessibilityValue(store.chosenSpecies?.displayNameText ?? Text(verbatim: ""))
                 .accessibilityIdentifier(AccessibilityID.Paywall.guidedValueNext)
 
                 // On this page as well as under Restore, because this page is where most

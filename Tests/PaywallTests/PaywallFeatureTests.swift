@@ -234,7 +234,7 @@ struct PaywallFeatureTests {
             $0.isLoading = false
             $0.entitlement = Self.trialEntitlement
         }
-        await store.receive(\.delegate.subscribed, Self.trialEntitlement)
+        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
 
         await store.finish()
         let recorded = await recorder.commands
@@ -809,7 +809,7 @@ struct PaywallFeatureTests {
             $0.isLoading = false
             $0.entitlement = Self.trialEntitlement
         }
-        await store.receive(\.delegate.subscribed, Self.trialEntitlement)
+        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
 
         await store.finish()
         let recorded = await recorder.commands
@@ -1108,7 +1108,7 @@ struct PaywallFeatureTests {
             $0.isLoading = false
             $0.entitlement = .lifetime
         }
-        await store.receive(\.delegate.subscribed, .lifetime)
+        await store.receive(\.delegate.subscribed, .init(entitlement: .lifetime))
 
         await store.finish()
         let recorded = await recorder.commands
@@ -1145,7 +1145,7 @@ struct PaywallFeatureTests {
             $0.isRestoring = false
             $0.entitlement = Self.trialEntitlement
         }
-        await store.receive(\.delegate.subscribed, Self.trialEntitlement)
+        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
 
         await store.finish()
         let recorded = await recorder.commands
@@ -1357,7 +1357,7 @@ struct PaywallFeatureTests {
         await store.receive(\.redeemCodeResolved, .lifetime) {
             $0.entitlement = .lifetime
         }
-        await store.receive(\.delegate.subscribed, .lifetime)
+        await store.receive(\.delegate.subscribed, .init(entitlement: .lifetime))
 
         await store.finish()
         #expect(service.reads.value == 1)
@@ -1393,7 +1393,7 @@ struct PaywallFeatureTests {
         await store.receive(\.redeemCodeResolved, Self.trialEntitlement) {
             $0.entitlement = Self.trialEntitlement
         }
-        await store.receive(\.delegate.subscribed, Self.trialEntitlement)
+        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
 
         await store.finish()
         #expect(service.reads.value == 2)
@@ -1539,7 +1539,7 @@ struct PaywallFeatureTests {
             $0.isLoading = false
             $0.entitlement = Self.trialEntitlement
         }
-        await store.receive(\.delegate.subscribed, Self.trialEntitlement)
+        await store.receive(\.delegate.subscribed, .init(entitlement: Self.trialEntitlement))
 
         await store.finish()
         let recorded = await recorder.commands
@@ -1665,6 +1665,213 @@ extension PaywallFeatureTests {
                 // Constant on this event in practice - only the guided flow has steps - and
                 // carried anyway: a reader should not need to know that to read it.
                 .presentation: .string("guided"),
+            ])),
+        ])
+    }
+}
+
+// MARK: - Choosing a creature
+
+extension PaywallFeatureTests {
+
+    /// Resolved from the bundled catalog rather than built by hand, so a choice's
+    /// `position` is the place the carousel's loop really gives the creature: the
+    /// jellyfish opens the loop and the betta follows it.
+    private static let jellyfish = BundledSpeciesRepository().species(id: "jellyfish")!
+    private static let betta = BundledSpeciesRepository().species(id: "betta")!
+
+    @Test("tapping a tank chooses its creature, and reports it with its place in the loop")
+    func creatureChosenRecordsTheChoice() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.guided()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureChosen(Self.jellyfish)) { $0.chosenSpecies = Self.jellyfish }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallCreatureChosen, properties: [
+                .chosenSpeciesId: .string("jellyfish"),
+                // The first tank in the loop - on screen before anyone touches the row.
+                .position:        .int(1),
+                .entryPoint:      Self.entryPoint,
+                .presentation:    .string("guided"),
+            ])),
+        ])
+    }
+
+    /// A change of mind is a choice, so it reports; the chosen tank tapped again is not, so
+    /// it reports nothing and changes nothing. The second event carries the new creature,
+    /// not the one the funnel still named when it was built.
+    @Test("tapping the chosen tank again changes nothing; tapping another changes the choice")
+    func choosingAgain() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.guided()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureChosen(Self.jellyfish)) { $0.chosenSpecies = Self.jellyfish }
+        await store.send(.creatureChosen(Self.jellyfish))
+        await store.send(.creatureChosen(Self.betta)) { $0.chosenSpecies = Self.betta }
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallCreatureChosen, properties: [
+                .chosenSpeciesId: .string("jellyfish"),
+                .position:        .int(1),
+                .entryPoint:      Self.entryPoint,
+                .presentation:    .string("guided"),
+            ])),
+            .track(.init(id: .paywallCreatureChosen, properties: [
+                .chosenSpeciesId: .string("betta"),
+                .position:        .int(2),
+                .entryPoint:      Self.entryPoint,
+                .presentation:    .string("guided"),
+            ])),
+        ])
+    }
+
+    @Test("the standard sheet draws no carousel, so a choice arriving there is ignored")
+    func standardIgnoresAChoice() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureChosen(Self.jellyfish))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [])
+    }
+
+    /// Whether people who choose convert more than people who do not is the question the
+    /// choice exists to answer, and it is a rate: the choice has to be on the steps after
+    /// it and on the purchase alike, and on the dismissal a presenter builds. And the
+    /// purchase hands it back, which is what opens the new-tank flow on it.
+    @Test("once chosen, the creature rides every later step, and a purchase hands it back")
+    func chosenCreatureRidesTheFunnelAndTheOutcome() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.guided()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(
+                current: .notSubscribed,
+                purchase: .success(Self.trialEntitlement)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureChosen(Self.jellyfish)) { $0.chosenSpecies = Self.jellyfish }
+        await store.send(.stepAppeared(.plans))
+        await store.send(.planSelected(.monthly)) { $0.selectedPlan = .monthly }
+        await store.send(.subscribeTapped) { $0.isLoading = true }
+        await store.receive(\.purchaseComplete.success) {
+            $0.isLoading = false
+            $0.entitlement = Self.trialEntitlement
+        }
+        await store.receive(\.delegate.subscribed, .init(
+            entitlement: Self.trialEntitlement,
+            chosenSpecies: Self.jellyfish
+        ))
+
+        await store.finish()
+        let chosen = AnalyticsValue.string("jellyfish")
+        let recorded = await recorder.commands
+        let tracked = recorded.compactMap { command -> AnalyticsEvent? in
+            guard case let .track(event) = command else { return nil }
+            return event
+        }
+        #expect(tracked.map(\.id) == [
+            .paywallCreatureChosen, .paywallStepViewed, .paywallPlanSelected,
+            .paywallSubscribeTapped, .paywallPurchaseSucceeded,
+        ])
+        for event in tracked {
+            #expect(event.properties[.chosenSpeciesId] == chosen, "\(event.id.rawValue) should carry the choice")
+        }
+        #expect(PaywallFeature.dismissedCommand(state: store.state) == .track(.init(
+            id: .paywallDismissed,
+            properties: [
+                .entryPoint:      Self.entryPoint,
+                .presentation:    .string("guided"),
+                .chosenSpeciesId: chosen,
+            ]
+        )))
+    }
+
+    /// A restore and a redeemed code end a presentation premium exactly as a purchase does,
+    /// so a creature chosen before either still opens the flow.
+    @Test("a restore after a choice hands the creature back too")
+    func restoreHandsBackTheChoice() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.guided()) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(restore: .success(.lifetime))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.creatureChosen(Self.betta)) { $0.chosenSpecies = Self.betta }
+        await store.send(.restoreTapped) { $0.isRestoring = true }
+        await store.receive(\.restoreComplete.success) {
+            $0.isRestoring = false
+            $0.entitlement = .lifetime
+        }
+        await store.receive(\.delegate.subscribed, .init(entitlement: .lifetime, chosenSpecies: Self.betta))
+
+        await store.finish()
+        let funnel: [AnalyticsParameterId: AnalyticsValue] = [
+            .entryPoint:      Self.entryPoint,
+            .presentation:    .string("guided"),
+            .chosenSpeciesId: .string("betta"),
+        ]
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallCreatureChosen, properties: [
+                .chosenSpeciesId: .string("betta"),
+                .position:        .int(2),
+                .entryPoint:      Self.entryPoint,
+                .presentation:    .string("guided"),
+            ])),
+            .track(.init(id: .paywallRestoreTapped, properties: funnel)),
+            .track(.init(id: .paywallRestoreSucceeded, properties: funnel)),
+        ])
+    }
+
+    @Test("a redeemed code after a choice hands the creature back too")
+    func redeemedCodeHandsBackTheChoice() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.guided()
+        initial.chosenSpecies = Self.jellyfish
+        let store = TestStore(initialState: initial) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.redeemCodeResolved(.lifetime)) { $0.entitlement = .lifetime }
+        await store.receive(\.delegate.subscribed, .init(entitlement: .lifetime, chosenSpecies: Self.jellyfish))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .paywallRedeemCodeSucceeded, properties: [
+                .entryPoint:      Self.entryPoint,
+                .presentation:    .string("guided"),
+                .chosenSpeciesId: .string("jellyfish"),
             ])),
         ])
     }
@@ -1851,7 +2058,7 @@ extension PaywallFeatureTests {
             $0.isLoading = false
             $0.entitlement = monthly
         }
-        await store.receive(\.delegate.subscribed, monthly)
+        await store.receive(\.delegate.subscribed, .init(entitlement: monthly))
 
         await store.finish()
         let recorded = await recorder.commands

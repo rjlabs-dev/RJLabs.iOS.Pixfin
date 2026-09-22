@@ -378,6 +378,55 @@ struct PaywallCreatureCarouselTests {
         #expect(changed.first.map { $0.1 - $0.0 } == geometry.poolSize)
     }
 
+    /// The scroll view that takes the touch scrolls nothing visible, so a tap arrives as a
+    /// point on the row and has to be turned back into the tank drawn there - the inverse of
+    /// `x(of:position:)`, wherever the row has drifted or been scrolled to.
+    @Test("a tap lands on the tank drawn under it, and on nothing in the gap between two")
+    func tapFindsTheTankUnderIt() {
+        // 100 pt tanks, 8 pt apart.
+        let geometry = PaywallCarouselGeometry(width: 402, side: 100)
+        let pitch: CGFloat = 108
+        #expect(geometry.pitch == pitch)
+
+        // At rest: the first tank, near its far edge, the gap after it, the second tank.
+        #expect(geometry.index(atX: 50, position: 0) == 0)
+        #expect(geometry.index(atX: 99, position: 0) == 0)
+        #expect(geometry.index(atX: 104, position: 0) == nil)
+        #expect(geometry.index(atX: 120, position: 0) == 1)
+
+        // Drifted two and a half tanks along: half of tank 2 has gone past the leading
+        // edge, so the edge itself is the middle of tank 2.
+        #expect(geometry.index(atX: 0, position: 2.5) == 2)
+        #expect(geometry.index(atX: 60, position: 2.5) == 3)
+
+        // Scrolled right past the start, into the indices below zero the loop wraps.
+        #expect(geometry.index(atX: 10, position: -1.5) == -2)
+
+        // Every tank the row draws is found at its own middle, wherever the row stops.
+        var position = -12.0
+        while position < 12 {
+            for index in (Int(position.rounded(.down)) - 1)...(Int(position.rounded(.down)) + 4) {
+                let middle = geometry.x(of: index, position: position) + geometry.side / 2
+                #expect(geometry.index(atX: middle, position: position) == index, "\(index) at \(position)")
+            }
+            position += 0.37
+        }
+    }
+
+    @Test("a tank with no size is never tapped")
+    func tapOnAnEmptyRowFindsNothing() {
+        let geometry = PaywallCarouselGeometry(width: 402, side: 0)
+        #expect(geometry.index(atX: 4, position: 0) == nil)
+    }
+
+    @Test("a creature's place in the loop is 1-based, and a creature it does not carry has none")
+    func positionInTheLoop() {
+        #expect(PaywallCarousel.position(of: "jellyfish") == 1)
+        #expect(PaywallCarousel.position(of: "betta") == 2)
+        #expect(PaywallCarousel.position(of: "angelfish") == PaywallCarousel.roster.count)
+        #expect(PaywallCarousel.position(of: "not-a-creature") == nil)
+    }
+
     @Test("the index wraps as a true modulo, so scrolling right walks the roster backwards")
     func wrapIsAModulo() {
         #expect(PaywallCarousel.wrap(-1, 32) == 31)
