@@ -321,13 +321,18 @@ struct PaywallCreatureCarouselTests {
         }
     }
 
-    @Test("the loop's first creature opens flush against the leading edge")
-    func opensFlush() {
+    @Test("the loop's first creature opens one gap in from the leading edge, with its last just past it")
+    func opensOneGapIn() {
         let geometry = Self.phone
-        let zero: CGFloat = 0
-        #expect(geometry.x(of: 0, position: 0) == zero)
-        #expect(geometry.x(of: 1, position: 0) == geometry.pitch)
-        #expect(geometry.x(of: 0, position: 0.5) == -geometry.pitch / 2)
+        let inset = PaywallCarouselGeometry.leadingInset
+        #expect(inset == PaywallCarouselGeometry.spacing)
+        #expect(geometry.x(of: 0, position: 0) == inset)
+        #expect(geometry.x(of: 1, position: 0) == inset + geometry.pitch)
+        #expect(geometry.x(of: 0, position: 0.5) == inset - geometry.pitch / 2)
+        // The loop's last creature, the tank before the first, ends exactly at the
+        // edge: the inset shows water, not a sliver of tank.
+        let lastTrailingEdge = geometry.x(of: -1, position: 0) + geometry.side
+        #expect(abs(lastTrailingEdge) < 0.000_1, "\(lastTrailingEdge)")
         #expect((0..<geometry.poolSize).map { geometry.index(slot: $0, position: 0) }.contains(0))
     }
 
@@ -381,23 +386,26 @@ struct PaywallCreatureCarouselTests {
     /// The scroll view that takes the touch scrolls nothing visible, so a tap arrives as a
     /// point on the row and has to be turned back into the tank drawn there - the inverse of
     /// `x(of:position:)`, wherever the row has drifted or been scrolled to.
-    @Test("a tap lands on the tank drawn under it, and on nothing in the gap between two")
+    @Test("a tap lands on the tank drawn under it, and on nothing in the water between or before them")
     func tapFindsTheTankUnderIt() {
-        // 100 pt tanks, 8 pt apart.
+        // 100 pt tanks, 8 pt apart, the first one gap in from the leading edge.
         let geometry = PaywallCarouselGeometry(width: 402, side: 100)
         let pitch: CGFloat = 108
         #expect(geometry.pitch == pitch)
 
-        // At rest: the first tank, near its far edge, the gap after it, the second tank.
-        #expect(geometry.index(atX: 50, position: 0) == 0)
-        #expect(geometry.index(atX: 99, position: 0) == 0)
-        #expect(geometry.index(atX: 104, position: 0) == nil)
+        // At rest: the water before the first tank, the first tank near each of its
+        // edges, the gap after it, the second tank.
+        #expect(geometry.index(atX: 4, position: 0) == nil)
+        #expect(geometry.index(atX: 10, position: 0) == 0)
+        #expect(geometry.index(atX: 107, position: 0) == 0)
+        #expect(geometry.index(atX: 112, position: 0) == nil)
         #expect(geometry.index(atX: 120, position: 0) == 1)
 
-        // Drifted two and a half tanks along: half of tank 2 has gone past the leading
-        // edge, so the edge itself is the middle of tank 2.
+        // Drifted two and a half tanks along: tank 2 straddles the leading edge, and
+        // tank 3 starts after the gap that follows it.
         #expect(geometry.index(atX: 0, position: 2.5) == 2)
-        #expect(geometry.index(atX: 60, position: 2.5) == 3)
+        #expect(geometry.index(atX: 58, position: 2.5) == nil)
+        #expect(geometry.index(atX: 70, position: 2.5) == 3)
 
         // Scrolled right past the start, into the indices below zero the loop wraps.
         #expect(geometry.index(atX: 10, position: -1.5) == -2)
@@ -465,6 +473,10 @@ struct PaywallCreatureCarouselTests {
     private static let pitch: CGFloat = 142
     /// How many cells the row drifts in ten seconds.
     private static let tenSeconds = PaywallCarouselMotion.driftRate * 10
+    /// How long a drift holds the row still before it moves.
+    private static let hold = PaywallCarouselMotion.startDelay
+    /// Ten seconds of movement into a drift started at `start`, past its hold.
+    private static let tenSecondsIn = start.addingTimeInterval(hold + 10)
 
     private func isClose(_ value: Double, _ expected: Double) -> Bool {
         abs(value - expected) < 0.000_001
@@ -485,17 +497,56 @@ struct PaywallCreatureCarouselTests {
     func driftAndPause() {
         var motion = PaywallCarouselMotion()
         motion.startDrifting(at: Self.start)
-        let drifted = motion.position(at: Self.start.addingTimeInterval(10), pitch: Self.pitch)
+        let drifted = motion.position(at: Self.tenSecondsIn, pitch: Self.pitch)
         #expect(isClose(drifted, Self.tenSeconds), "\(drifted)")
 
-        motion.stopDrifting(at: Self.start.addingTimeInterval(10))
+        motion.stopDrifting(at: Self.tenSecondsIn)
         #expect(!motion.isDrifting)
         let paused = motion.position(at: Self.start.addingTimeInterval(60), pitch: Self.pitch)
         #expect(isClose(paused, Self.tenSeconds), "\(paused)")
 
-        motion.startDrifting(at: Self.start.addingTimeInterval(60))
-        let resumed = motion.position(at: Self.start.addingTimeInterval(70), pitch: Self.pitch)
+        let resume = Self.start.addingTimeInterval(60)
+        motion.startDrifting(at: resume)
+        let resumed = motion.position(at: resume.addingTimeInterval(Self.hold + 10), pitch: Self.pitch)
         #expect(isClose(resumed, 2 * Self.tenSeconds), "\(resumed)")
+    }
+
+    @Test("the row holds still for a second before it drifts, on a resume as on the first start")
+    func holdBeforeDrifting() {
+        var motion = PaywallCarouselMotion()
+        motion.startDrifting(at: Self.start)
+        #expect(motion.isDrifting, "the row's timeline has to run through the hold to see it end")
+        for elapsed in [0, Self.hold / 2, Self.hold] {
+            let held = motion.position(at: Self.start.addingTimeInterval(elapsed), pitch: Self.pitch)
+            #expect(isClose(held, 0), "\(elapsed) s in: \(held)")
+        }
+        // Moving at the drift rate from the moment the hold ends.
+        let moved = motion.position(at: Self.start.addingTimeInterval(Self.hold + 1), pitch: Self.pitch)
+        #expect(isClose(moved, PaywallCarouselMotion.driftRate), "\(moved)")
+
+        // Paused and resumed, it holds again, where it stopped.
+        motion.stopDrifting(at: Self.tenSecondsIn)
+        let resume = Self.tenSecondsIn.addingTimeInterval(5)
+        motion.startDrifting(at: resume)
+        let heldAgain = motion.position(at: resume.addingTimeInterval(Self.hold), pitch: Self.pitch)
+        #expect(isClose(heldAgain, Self.tenSeconds), "\(heldAgain)")
+    }
+
+    @Test("a stop or a touch inside the hold leaves the row where it rested")
+    func interruptedHold() {
+        var stopped = PaywallCarouselMotion()
+        stopped.startDrifting(at: Self.start)
+        stopped.stopDrifting(at: Self.start.addingTimeInterval(Self.hold / 2))
+        #expect(!stopped.isDrifting)
+        let afterStop = stopped.position(at: Self.start.addingTimeInterval(30), pitch: Self.pitch)
+        #expect(isClose(afterStop, 0), "\(afterStop)")
+
+        var touched = PaywallCarouselMotion()
+        touched.startDrifting(at: Self.start)
+        touched.handOver(at: Self.start.addingTimeInterval(Self.hold / 2))
+        #expect(!touched.isDrifting)
+        let afterTouch = touched.position(at: Self.start.addingTimeInterval(30), pitch: Self.pitch)
+        #expect(isClose(afterTouch, 0), "\(afterTouch)")
     }
 
     @Test("a touch stops the drift for good, and from then the row follows the scroll view")
@@ -504,23 +555,23 @@ struct PaywallCreatureCarouselTests {
         // The scroll view centring itself on its first layout is not the reader.
         motion.scrolled(from: 0, to: 999_799)
         motion.startDrifting(at: Self.start)
-        let beforeTouch = motion.position(at: Self.start.addingTimeInterval(10), pitch: Self.pitch)
+        let beforeTouch = motion.position(at: Self.tenSecondsIn, pitch: Self.pitch)
         #expect(isClose(beforeTouch, Self.tenSeconds), "\(beforeTouch)")
 
-        motion.handOver(at: Self.start.addingTimeInterval(10))
+        motion.handOver(at: Self.tenSecondsIn)
         #expect(motion.isHandedOver)
         #expect(!motion.isDrifting)
-        motion.startDrifting(at: Self.start.addingTimeInterval(11))
+        motion.startDrifting(at: Self.tenSecondsIn.addingTimeInterval(1))
         #expect(!motion.isDrifting)
 
         // Scrolling a cell's width moves the row a cell on...
         motion.scrolled(from: 999_799, to: 999_941)
-        let forward = motion.position(at: Self.start.addingTimeInterval(20), pitch: Self.pitch)
+        let forward = motion.position(at: Self.tenSecondsIn.addingTimeInterval(10), pitch: Self.pitch)
         #expect(isClose(forward, Self.tenSeconds + 1), "\(forward)")
 
         // ...and scrolling back past where the reader took over walks it backwards.
         motion.scrolled(from: 999_941, to: 999_515)
-        let back = motion.position(at: Self.start.addingTimeInterval(30), pitch: Self.pitch)
+        let back = motion.position(at: Self.tenSecondsIn.addingTimeInterval(20), pitch: Self.pitch)
         #expect(isClose(back, Self.tenSeconds - 2), "\(back)")
     }
 
@@ -528,9 +579,9 @@ struct PaywallCreatureCarouselTests {
     func handOverBeforeAnyReport() {
         var motion = PaywallCarouselMotion()
         motion.startDrifting(at: Self.start)
-        motion.handOver(at: Self.start.addingTimeInterval(10))
+        motion.handOver(at: Self.tenSecondsIn)
         motion.scrolled(from: 500_000, to: 500_071)
-        let position = motion.position(at: Self.start.addingTimeInterval(11), pitch: Self.pitch)
+        let position = motion.position(at: Self.tenSecondsIn.addingTimeInterval(1), pitch: Self.pitch)
         #expect(isClose(position, Self.tenSeconds + 0.5), "\(position)")
     }
 

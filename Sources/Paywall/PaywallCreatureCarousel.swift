@@ -65,7 +65,8 @@ struct PaywallCarouselEntry: Identifiable, Sendable {
 }
 
 /// The guided paywall's opening carousel: every creature in the catalog, one row,
-/// drifting left until the reader touches it, then theirs to scroll. It loops.
+/// holding still for a second and then drifting left until the reader touches it,
+/// then theirs to scroll. It loops.
 enum PaywallCarousel {
 
     /// The loop, in order, each creature paired with the journey it swims in.
@@ -287,6 +288,17 @@ struct PaywallCarouselGeometry: Equatable, Sendable {
 
     static let spacing: CGFloat = 8
 
+    /// How far in from the row's leading edge the loop's first tank opens: the gap
+    /// between any two tanks, so the row reads as a row from its first frame. It
+    /// opened flush against the edge first, the tank pressed against the side of
+    /// the screen.
+    ///
+    /// **No wider than the gap, and that is the loop's doing.** The tank before the
+    /// first is the loop's last creature, and at this inset it sits exactly past the
+    /// edge. Any wider and a sliver of it would show on the left - a cut-off tank
+    /// where the inset is meant to leave water.
+    static let leadingInset: CGFloat = spacing
+
     /// Cells kept past each edge. The strip learns the scroll view's offset from a
     /// geometry callback, so under a fast fling it can draw a frame behind; the
     /// spare cell is what enters in that frame instead of blank water.
@@ -339,9 +351,9 @@ struct PaywallCarouselGeometry: Equatable, Sendable {
     }
 
     /// The leading edge of cell `index` at `position`, in points. Cell zero sits
-    /// flush against the leading edge at position zero.
+    /// `leadingInset` in from the row's leading edge at position zero.
     func x(of index: Int, position: Double) -> CGFloat {
-        CGFloat(Double(index) - position) * pitch
+        Self.leadingInset + CGFloat(Double(index) - position) * pitch
     }
 
     /// The cell drawn under the point `x` points from the row's leading edge at
@@ -350,10 +362,11 @@ struct PaywallCarouselGeometry: Equatable, Sendable {
     /// The inverse of `x(of:position:)`, and what a tap needs: the scroll view that
     /// takes the touch scrolls nothing visible, so all it can report is where the
     /// finger landed, and this turns that into the tank drawn there. A tap in the
-    /// gap chooses nothing rather than guessing a neighbour.
+    /// gap chooses nothing rather than guessing a neighbour, and neither does a tap
+    /// in the water left of the first tank.
     func index(atX x: CGFloat, position: Double) -> Int? {
         guard side > 0 else { return nil }
-        let cells = position + Double(x / pitch)
+        let cells = position + Double((x - Self.leadingInset) / pitch)
         let index = Int(cells.rounded(.down))
         let intoCell = CGFloat(cells - Double(index)) * pitch
         return intoCell <= side ? index : nil
@@ -376,11 +389,18 @@ struct PaywallCarouselMotion: Equatable, Sendable {
     /// screen's bigger cells move at the same pace relative to themselves.
     static let driftRate = 0.1
 
+    /// How long the row holds still once a drift starts, before it moves: a second,
+    /// by product call. It holds on every start, a resume included, so the row is
+    /// still whenever its page arrives - on the first open, back from the plans
+    /// page, or back from outside the app - and only then moves off.
+    static let startDelay: TimeInterval = 1
+
     /// The position the row rests at while nothing moves it. Advanced whenever a
     /// drift stops, so a pause and a resume continue from where the row was.
     private(set) var resting: Double = 0
 
-    /// When the current drift began, while the row is drifting.
+    /// When the current drift starts moving the row, while the row is drifting:
+    /// `startDelay` after the drift was started. Until then the row rests.
     private(set) var driftStart: Date?
 
     /// Whether the reader has touched the row. Permanent: the drift never resumes.
@@ -392,6 +412,9 @@ struct PaywallCarouselMotion: Equatable, Sendable {
     /// The latest offset the scroll view reported.
     private(set) var scrollOffset: CGFloat?
 
+    /// Whether a drift is running, its hold included: the timeline that draws the
+    /// row runs through the hold, redrawing a row that has not moved, so nothing has
+    /// to wake it when the hold ends.
     var isDrifting: Bool { driftStart != nil }
 
     /// Whether the row should be drifting: its page is the one showing, the app is
@@ -403,6 +426,7 @@ struct PaywallCarouselMotion: Equatable, Sendable {
     /// The row's position in cells: how far it has moved left since it appeared.
     func position(at date: Date, pitch: CGFloat) -> Double {
         if let driftStart {
+            // Before `driftStart` is the hold, where the row rests.
             return resting + Self.driftRate * max(0, date.timeIntervalSince(driftStart))
         }
         if isHandedOver, let scrollOrigin, let scrollOffset, pitch > 0 {
@@ -413,9 +437,11 @@ struct PaywallCarouselMotion: Equatable, Sendable {
 
     mutating func startDrifting(at date: Date) {
         guard !isHandedOver, driftStart == nil else { return }
-        driftStart = date
+        driftStart = date.addingTimeInterval(Self.startDelay)
     }
 
+    /// Stops the row where it is. A stop inside the hold leaves it where it rested,
+    /// and the next start holds again.
     mutating func stopDrifting(at date: Date) {
         guard driftStart != nil else { return }
         // The pitch is not consulted while drifting.
@@ -550,6 +576,8 @@ struct PaywallCarouselMorphSchedule: TimelineSchedule, Sendable {
 /// the scroll view starting to track or scroll, or a tap. The drift also pauses -
 /// and picks up where it stopped - while the page is not the one showing or the
 /// app is not active, so it is never spending frames on a row nobody can see.
+/// Every start, a resume included, holds the row still for a second before it
+/// moves (`PaywallCarouselMotion.startDelay`).
 ///
 /// **Reduce Motion stops the drift and keeps everything else.** A row of tanks
 /// sliding across the screen is coherent, full-width optical flow, which is what
