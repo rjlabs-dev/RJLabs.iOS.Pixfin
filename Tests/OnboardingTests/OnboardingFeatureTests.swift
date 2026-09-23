@@ -5,6 +5,7 @@ import ComposableArchitecture
 import CreatureSimulation
 import Foundation
 import Models
+import Progression
 import SharedUI
 import Testing
 
@@ -24,6 +25,13 @@ import Testing
 struct OnboardingFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
+
+    /// Any fixed moment - the pace page reads the week before it.
+    fileprivate static let fixedNow = Date(timeIntervalSince1970: 1_789_000_000)
+
+    /// Six recorded days averaging 4,300 and one with nothing on it: about nine days
+    /// to a first tank's 40,000 steps.
+    fileprivate static let ordinaryWeek = stepWeek([4_200, 4_400, 0, 4_300, 4_250, 4_350, 4_300])
 
     // MARK: - Linear advancement (screens 1-4)
 
@@ -239,16 +247,22 @@ struct OnboardingFeatureTests {
 
     // MARK: - HealthKit screen
 
-    @Test("connectHealthTapped → steps readable: marks connected and completes the tour; tracks prompted, resolved(true), completed")
-    func connectHealthGrantedAdvances() async {
+    /// The sheet resolving no longer ends the tour: the pace page is next. Nothing the
+    /// Health page draws moves on the answer itself - the spinner and the connected flag
+    /// change with the pager, in `paceLoaded` - so the page does not swap its buttons in
+    /// the moment before it slides away.
+    @Test("connectHealthTapped → steps readable but no week to speak of: lands on the pace page, connected; tracks prompted, resolved(true)")
+    func connectHealthGrantedOpensThePacePage() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             // Sheet completes (result) AND steps are readable (cumulativeSteps>0)
             // → healthKitConnected = true. Readable steps are the connection
-            // signal, not the request's own return value.
+            // signal, not the request's own return value. No week of steps, so the
+            // page says the reader is all set rather than quoting a pace.
             $0.healthKitService = StubHealthKitService(result: .success(true), cumulativeStepsValue: 5_000)
+            $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -256,30 +270,126 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = true
         }
         await store.receive(\.healthAuthResponse.success) {
-            $0.isRequestingPermission = false
-            $0.healthKitConnected = true
+            $0.showsPacePage = true
+            $0.isLoadingPace = true
         }
-        // Health is the last page, so the sheet resolving is what ends the tour.
-        await store.receive(\.delegate.completed)
+        await store.receive(\.paceLoaded) {
+            $0.isRequestingPermission = false
+            $0.isLoadingPace = false
+            $0.healthKitConnected = true
+            $0.step = .pace
+            $0.stepChangedByControl = true
+        }
+        #expect(store.state.paceContent == .connected)
 
         await store.finish()
+        let recorded = await recorder.commands
+        // No completion: the tour ends on the pace page now, not on the sheet.
+        #expect(recorded == [
+            .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
+        ])
+    }
+
+    /// The reason the page exists: the reader's own week, projected onto the tank they
+    /// start next, on the screen before the paywall. And the one thing it must not do is
+    /// report any of it - a step average is a HealthKit-derived measurement of the user.
+    @Test("a week of steps comes back: the pace page shows the reader's average and days, and reports none of it")
+    func connectHealthGrantedWithAWeekShowsThePace() async {
+        let recorder = RecordingAnalyticsProvider()
+        let history = StubHealthKitService(
+            result: .success(true),
+            cumulativeStepsValue: 5_000,
+            dailyStepsValue: Self.ordinaryWeek
+        )
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = history
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.connectHealthTapped) {
+            $0.isRequestingPermission = true
+        }
+        await store.receive(\.healthAuthResponse.success) {
+            $0.showsPacePage = true
+            $0.isLoadingPace = true
+        }
+        // 25,800 steps over the six days that recorded any is 4,300 a day, and a first
+        // tank's 40,000 steps at that pace is about nine days.
+        let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+        await store.receive(\.paceLoaded) {
+            $0.isRequestingPermission = false
+            $0.isLoadingPace = false
+            $0.healthKitConnected = true
+            $0.stepPace = pace
+            $0.step = .pace
+            $0.stepChangedByControl = true
+        }
+        #expect(store.state.paceContent == .numbers(pace))
+
+        await store.finish()
+        // The seven whole days before today, read once: today is only partway through.
+        let window = StepPace.window(endingBefore: Self.fixedNow, calendar: .current)
+        #expect(history.requestedWindows.value.map { $0.from } == [window.from])
+        #expect(history.requestedWindows.value.map { $0.to } == [window.to])
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
-            .track(.init(id: .onboardingCompleted, properties: [
-                .healthKitGranted: .bool(true), .isReplay: .bool(false),
-            ])),
         ])
     }
 
-    @Test("connectHealthTapped → declined (granted=false): still completes, connected stays false; tracks prompted, resolved(false), completed")
-    func connectHealthDeclinedStillAdvances() async {
+    /// Somebody who has raised creatures before is about to start a later tank, and a
+    /// later tank asks for more steps - so the days the page promises have to be that
+    /// tank's, exactly as the paywall's card beside the price will say a moment later.
+    ///
+    /// One test walking the cases in turn rather than a parameterized one: the budget is
+    /// read from a persisted counter, and the cases of a parameterized test share
+    /// persisted references, so they would race each other for it.
+    @Test("the pace page projects onto the budget of the tank the reader starts next")
+    func paceUsesTheNextTanksBudget() async {
+        @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
+        // 40,000, 50,000 and then 60,000 steps for every tank from the third on, at
+        // 4,300 a day.
+        for (tanksStarted, days) in [(0, 9), (1, 12), (2, 14), (7, 14)] {
+            $lifetimeTanksStarted.withLock { $0 = tanksStarted }
+            var initial = OnboardingFeature.State(startingOn: .healthKit)
+            initial.healthKitConnected = true
+            let store = TestStore(initialState: initial) {
+                OnboardingFeature()
+            } withDependencies: {
+                $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
+                $0.date.now = Self.fixedNow
+                // A real service over no providers rather than the inert one, whose flush
+                // never returns and would hold `finish()` for its whole timeout per case.
+                $0.analyticsService = AnalyticsServiceImpl(providers: [])
+            }
+            store.exhaustivity = .off(showSkippedAssertions: false)
+
+            await store.send(.continueTapped)
+            await store.receive(\.paceLoaded)
+            #expect(store.state.stepPace == StepPace(dailyAverage: 4_300, daysToGrowUp: days))
+            await store.finish()
+        }
+    }
+
+    /// Declining is a valid choice and still never blocks the tour - but it no longer
+    /// goes straight to the paywall either. It lands on the pace page's ask, which says
+    /// what the reader is missing and offers the Health app, with "Not now" beside it.
+    @Test("connectHealthTapped → declined: lands on the pace page's Open Health ask, marked blocked; tracks prompted, resolved(false)")
+    func connectHealthDeclinedLandsOnTheAsk() async {
         let recorder = RecordingAnalyticsProvider()
+        // `dailySteps` would answer, but a declined read has nothing to read: the stub
+        // records the window if asked, and the assertion below says it was not.
+        let history = StubHealthKitService(result: .success(false), dailyStepsValue: Self.ordinaryWeek)
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
-            $0.healthKitService = StubHealthKitService(result: .success(false))
+            $0.healthKitService = history
+            $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -287,19 +397,26 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = true
         }
         await store.receive(\.healthAuthResponse.success) {
-            $0.isRequestingPermission = false
+            $0.showsPacePage = true
+            $0.isLoadingPace = true
         }
-        // Declining is a valid choice and never blocks the tour.
-        await store.receive(\.delegate.completed)
+        await store.receive(\.paceLoaded) {
+            $0.isRequestingPermission = false
+            $0.isLoadingPace = false
+            // Decided and not readable: a swipe back to the Health page finds the Open
+            // Health route rather than a request that would return without a sheet.
+            $0.healthKitAccessBlocked = true
+            $0.step = .pace
+            $0.stepChangedByControl = true
+        }
+        #expect(store.state.paceContent == .noSteps)
 
         await store.finish()
+        #expect(history.requestedWindows.value.isEmpty)
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(false), .isReplay: .bool(false)])),
-            .track(.init(id: .onboardingCompleted, properties: [
-                .healthKitGranted: .bool(false), .isReplay: .bool(false),
-            ])),
         ])
     }
 
@@ -399,13 +516,16 @@ struct OnboardingFeatureTests {
 
         // ...and the whole point of the regression: acknowledging the alert is what
         // moves them on. `.healthKit` is the one step with no skip affordance, so a
-        // dismissal that left them here would be a dead end. Health is the last page
-        // now, so what the dismissal owes is the completion itself.
+        // dismissal that left them here would be a dead end. A failed request has
+        // nothing for the pace page to show - and this is the path App Review's managed
+        // devices take - so what the dismissal owes is the completion itself, with the
+        // pace page never added to the pager.
         await store.send(.errorAlert(.alert(.presented(.ok)))) {
             $0.errorAlert.alert = nil
             $0.advancesAfterErrorAlert = false
         }
         await store.receive(\.delegate.completed)
+        #expect(store.state.showsPacePage == false)
         // Health is reported ungranted rather than quietly assumed - moving on is
         // about not stranding the user, never about pretending the grant happened.
         #expect(store.state.healthKitConnected == false)
@@ -429,10 +549,14 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    @Test("skipTapped on healthKit: completes without calling the service; tracks onboarding_health_kit_skipped then completed")
-    func skipFromHealthKitDoesNotCallService() async {
+    /// "Not now" beside Open Health, on either screen that offers the pair. Both finish
+    /// the tour - the pace page would only ask again - and `step` says which screen the
+    /// reader turned the Health app down from.
+    @Test("skipTapped on the Health page or the pace page: completes without calling the service; tracks skipped with the step, then completed",
+          arguments: [OnboardingFeature.Step.healthKit, .pace])
+    func skipCompletesWithoutCallingTheService(step: OnboardingFeature.Step) async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: step)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
@@ -445,7 +569,9 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingHealthKitSkipped, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingHealthKitSkipped, properties: [
+                .step: .string(step.analyticsName), .isReplay: .bool(false),
+            ])),
             .track(.init(id: .onboardingCompleted, properties: [
                 .healthKitGranted: .bool(false), .isReplay: .bool(false),
             ])),
@@ -549,7 +675,7 @@ struct OnboardingFeatureTests {
     ///
     /// Every step with a page after it, read off the enum. The Health page lost its
     /// successor when the notifications page went, and the list written out by hand here
-    /// kept it anyway.
+    /// kept it anyway; it has one again, the pace page, which the enum already says.
     @Test("a backward arrival says so, so a back-swipe is not read as a funnel stage",
           arguments: OnboardingFeature.Step.allCases.dropLast())
     func backwardStepArrivalIsMarked(step: OnboardingFeature.Step) async throws {
@@ -592,9 +718,10 @@ struct OnboardingFeatureTests {
     /// The pager moves one page at a time, so this arrival names the screen that was left:
     /// a forward arrival at `health_kit` IS a depth screen crossed.
     ///
-    /// Note what this can no longer catch. Health is the last page now, so a swipe *past*
-    /// it has no arrival to report - a tour abandoned there emits no completion at all,
-    /// which is its own readable signal but a different one.
+    /// Note what this can no longer catch. A swipe past Health's *request* has no arrival
+    /// to report: the pace page after it is only in the pager once Health has answered,
+    /// so the pager cannot reach it by swiping - a tour abandoned on the Health page emits
+    /// no completion at all, which is its own readable signal but a different one.
     @Test("a screen crossed by swipe reports itself as a swipe")
     func swipingPastAScreenIsCountable() async {
         let recorder = RecordingAnalyticsProvider()
@@ -821,7 +948,10 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    @Test("refreshPermissionStatus clears healthKitAccessBlocked once steps become readable (granted in Health, returned)")
+    /// A return from the Health app with Steps on, to the blocked Health page. That page
+    /// had offered the Health app, so this is a change of mind and is counted as one -
+    /// but the pace page is not in the pager yet, so there is no week to read.
+    @Test("refreshPermissionStatus on the blocked Health page: steps readable now clears the block and counts a recovery")
     func refreshClearsBlockedWhenHealthReadable() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = OnboardingFeature.State(startingOn: .healthKit)
@@ -843,14 +973,87 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [])
+        #expect(recorded == [
+            .track(.init(id: .onboardingHealthKitRecovered, properties: [
+                .step: .string("health_kit"), .isReplay: .bool(false),
+            ])),
+        ])
     }
 
-    @Test("openHealthSettingsTapped (blocked state) opens the Health app and tracks the event; does not complete the tour")
-    func openHealthSettingsOpensHealthApp() async {
+    /// The pace page's reason for asking: the reader went to the Health app, turned Steps
+    /// on and came back. The page reads their week then and there, trading its ask for the
+    /// numbers it promised - and stays put, since the reader is already on it.
+    @Test("refreshPermissionStatus on the pace page: steps readable now reads the week into the page; counts a recovery")
+    func recoveryOnThePacePageReadsTheWeek() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(startingOn: .pace)
+        initial.healthKitAccessBlocked = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(
+                cumulativeStepsValue: 5_000,
+                requestStatus: .unnecessary,
+                dailyStepsValue: Self.ordinaryWeek
+            )
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        #expect(store.state.paceContent == .noSteps)
+
+        await store.send(.refreshPermissionStatus)
+        await store.receive(\.permissionStatusResolved) {
+            $0.healthKitConnected = true
+            $0.healthKitAccessBlocked = false
+            $0.isLoadingPace = true
+        }
+        // Mid-read, the page keeps its ask rather than flashing "you're all set" for the
+        // moment before the numbers replace it.
+        #expect(store.state.paceContent == .noSteps)
+        let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+        await store.receive(\.paceLoaded) {
+            $0.isLoadingPace = false
+            $0.stepPace = pace
+        }
+        #expect(store.state.step == .pace)
+        #expect(store.state.paceContent == .numbers(pace))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingHealthKitRecovered, properties: [
+                .step: .string("pace"), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// A return that finds Steps still off changes nothing and counts nothing: the reader
+    /// came back without turning anything on.
+    @Test("refreshPermissionStatus on the pace page with steps still unreadable: no read, no recovery")
+    func refreshWithoutStepsLeavesThePageAsItWas() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(startingOn: .pace)
+        initial.healthKitAccessBlocked = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(requestStatus: .unnecessary)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshPermissionStatus)
+        await store.receive(\.permissionStatusResolved)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    @Test("openHealthSettingsTapped opens the Health app and tracks the event with the step; does not complete the tour",
+          arguments: [OnboardingFeature.Step.healthKit, .pace])
+    func openHealthSettingsOpensHealthApp(step: OnboardingFeature.Step) async {
         let recorder = RecordingAnalyticsProvider()
         let captured = LockIsolated<[URL]>([])
-        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: step)) {
             OnboardingFeature()
         } withDependencies: {
             $0.openURL = OpenURLEffect { url in
@@ -865,15 +1068,18 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(captured.value == [URL(string: "x-apple-health://")!])
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .onboardingHealthKitSettingsOpened, properties: [.isReplay: .bool(false)]))])
+        #expect(recorded == [.track(.init(id: .onboardingHealthKitSettingsOpened, properties: [
+            .step: .string(step.analyticsName), .isReplay: .bool(false),
+        ]))])
     }
 
-    @Test("refreshPermissionStatus re-probes and clears the blocked state (granted in the Health app, then returned); not tracked")
+    /// The first probe on load is not a recovery, even when it finds steps readable: the
+    /// tour has offered the Health app to nobody yet, so a replay that finds access
+    /// already on reports no change of mind.
+    @Test("refreshPermissionStatus re-probes (granted in the Health app, then returned); the first probe of a tour that offered nothing is not a recovery")
     func refreshUpdatesHealthStatus() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = OnboardingFeature.State(startingOn: .healthKit)
-        initial.healthKitAccessBlocked = true
-        let store = TestStore(initialState: initial) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             // Readable now - the user turned Steps on in the Health app and came back.
@@ -884,7 +1090,6 @@ struct OnboardingFeatureTests {
         await store.send(.refreshPermissionStatus)
         await store.receive(\.permissionStatusResolved) {
             $0.healthKitConnected = true
-            $0.healthKitAccessBlocked = false
         }
 
         await store.finish()
@@ -892,21 +1097,32 @@ struct OnboardingFeatureTests {
         #expect(recorded == []) // refresh, unlike onLoad, does not emit screen(.onboarding)
     }
 
-    @Test("continueTapped on healthKit (already connected) completes; tracks the already-granted advance then the completion")
-    func continueFromHealthKitCompletes() async {
+    /// The route a returning user takes - a Settings replay, or a reinstall that kept its
+    /// grant. There is no sheet to show, so Continue goes straight to the pace page with
+    /// the reader's week.
+    @Test("continueTapped on healthKit (already connected) opens the pace page with the reader's week; tracks the already-granted advance")
+    func continueFromHealthKitOpensThePacePage() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = OnboardingFeature.State(startingOn: .healthKit)
         initial.healthKitConnected = true
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
+            $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
+            $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        let expectedResult = OnboardingFeature.OnboardingResult(healthKitGranted: true)
-
-        await store.send(.continueTapped)
-        await store.receive(\.delegate.completed, expectedResult)
+        await store.send(.continueTapped) {
+            $0.showsPacePage = true
+            $0.isLoadingPace = true
+        }
+        await store.receive(\.paceLoaded) {
+            $0.isLoadingPace = false
+            $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+            $0.step = .pace
+            $0.stepChangedByControl = true
+        }
 
         await store.finish()
         let recorded = await recorder.commands
@@ -914,14 +1130,117 @@ struct OnboardingFeatureTests {
         // returning user takes. Without it they pass the screen leaving no trace.
         #expect(recorded == [
             .track(.init(id: .onboardingHealthKitContinued, properties: [.isReplay: .bool(false)])),
-            .track(.init(
-                id: .onboardingCompleted,
-                properties: [
-                    .isReplay: .bool(false),
-                    .healthKitGranted: .bool(true),
-                ]
-            )),
         ])
+    }
+
+    /// The button shows a spinner and is disabled while the week is read, but the reducer
+    /// holds the line too, so a second tap cannot start a second read.
+    @Test("continueTapped on healthKit while the week is being read changes nothing; the tap still reports itself")
+    func continueWhileReadingDoesNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(startingOn: .healthKit)
+        initial.healthKitConnected = true
+        initial.showsPacePage = true
+        initial.isLoadingPace = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingHealthKitContinued, properties: [.isReplay: .bool(false)])),
+        ])
+    }
+
+    /// Done on the pace page is the tour's last control. It reports nothing of its own;
+    /// the completion says everything, including whether steps were readable by the end.
+    @Test("continueTapped on the pace page (Done) completes the tour; tracks only the completion")
+    func doneOnThePacePageCompletes() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(startingOn: .pace)
+        initial.healthKitConnected = true
+        initial.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped)
+        await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: true))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingCompleted, properties: [
+                .healthKitGranted: .bool(true), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// A reader who swiped back while the week was being read is not pulled forward when
+    /// it arrives: the numbers wait on the pace page, which is in the pager for a swipe.
+    @Test("paceLoaded after the reader swiped back keeps the pager where they are; not tracked")
+    func paceLoadedDoesNotPullASwipedBackReaderForward() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(startingOn: .depth)
+        initial.showsPacePage = true
+        initial.isRequestingPermission = true
+        initial.isLoadingPace = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+        await store.send(.paceLoaded(stepsReadable: true, pace: pace)) {
+            $0.isRequestingPermission = false
+            $0.isLoadingPace = false
+            $0.healthKitConnected = true
+            $0.stepPace = pace
+        }
+        #expect(store.state.step == .depth)
+
+        await store.finish()
+        // The week never leaves the device, on its way in or anywhere else.
+        #expect(await recorder.commands == [])
+    }
+
+    /// What the page says follows from what is known - and never claims access is off,
+    /// since a reader who allowed access on a device with no steps looks the same.
+    @Test("paceContent: numbers when a week came back, all set when connected without one, the ask otherwise")
+    func paceContentFollowsWhatIsKnown() {
+        var state = OnboardingFeature.State(startingOn: .pace)
+        #expect(state.paceContent == .noSteps)
+
+        state.healthKitConnected = true
+        #expect(state.paceContent == .connected)
+
+        // Reading the week after a return: keep the ask until the numbers land.
+        state.isLoadingPace = true
+        #expect(state.paceContent == .noSteps)
+
+        state.isLoadingPace = false
+        let pace = StepPace(dailyAverage: 1_500, daysToGrowUp: nil)
+        state.stepPace = pace
+        #expect(state.paceContent == .numbers(pace))
+    }
+
+    /// A tour opened on the pace page has to have it in the pager, or the pager would be
+    /// selecting a page it does not draw. Every other page starts without it.
+    @Test("a tour opened on the pace page has it in the pager; no other page does")
+    func startingOnThePacePageShowsIt() {
+        for step in OnboardingFeature.Step.allCases {
+            #expect(OnboardingFeature.State(startingOn: step).showsPacePage == (step == .pace))
+        }
+        #expect(OnboardingFeature.State().showsPacePage == false)
     }
 
     @Test("continueTapped on a pitch screen is a no-op (the button only appears on granted permission screens); not tracked")
@@ -942,13 +1261,18 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 4 screens with Health granted ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 5 screens with Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
         } withDependencies: {
-            $0.healthKitService = StubHealthKitService(result: .success(true), cumulativeStepsValue: 5_000)
+            $0.healthKitService = StubHealthKitService(
+                result: .success(true),
+                cumulativeStepsValue: 5_000,
+                dailyStepsValue: Self.ordinaryWeek
+            )
+            $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -961,9 +1285,17 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = true
         }
         await store.receive(\.healthAuthResponse.success) {
-            $0.isRequestingPermission = false
-            $0.healthKitConnected = true
+            $0.showsPacePage = true
+            $0.isLoadingPace = true
         }
+        await store.receive(\.paceLoaded) {
+            $0.isRequestingPermission = false
+            $0.isLoadingPace = false
+            $0.healthKitConnected = true
+            $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+            $0.step = .pace
+        }
+        await store.send(.continueTapped)
         await store.receive(\.delegate.completed, expectedResult)
 
         await store.finish()
@@ -1067,6 +1399,12 @@ private struct StubHealthKitService: HealthKitService {
     /// `any Error & Sendable` (that composition doesn't self-conform), and the
     /// stub has to stay `Sendable` to satisfy `HealthKitService`.
     var authorizationError: (any Error & Sendable)?
+    /// The week the pace page reads. Empty by default, which says nothing honest, so a
+    /// test that wants the reader's pace on the page names the week it walked.
+    var dailyStepsValue: [DayCount] = []
+    /// Every window the pace page asked for, so a test can pin the week it reads - and
+    /// that a declined read asks for nothing at all.
+    let requestedWindows = LockIsolated<[(from: Date, to: Date)]>([])
     func requestAuthorization() async throws -> Bool {
         if let authorizationError { throw authorizationError }
         switch result {
@@ -1076,8 +1414,21 @@ private struct StubHealthKitService: HealthKitService {
     }
     func requestStatusForAuthorization() async -> HealthAuthorizationRequestStatus { requestStatus }
     func cumulativeSteps(since startDate: Date) async throws -> Int { cumulativeStepsValue }
-    func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
+    func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
+        requestedWindows.withValue { $0.append((from: from, to: to)) }
+        return dailyStepsValue
+    }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
 }
 
+/// A week of step counts, oldest first. Only the counts matter to the reducer; the days
+/// are there because `DayCount` carries one. At file scope rather than on the suite so a
+/// static stored on it can be built from one.
+private func stepWeek(_ counts: [Int]) -> [DayCount] {
+    let end = Date(timeIntervalSince1970: 1_789_000_000)
+    return counts.enumerated().map { offset, count in
+        let day = end.addingTimeInterval(Double(offset - counts.count) * 86_400)
+        return DayCount(day: DayKey(day), count: count)
+    }
+}

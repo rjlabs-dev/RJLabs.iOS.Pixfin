@@ -167,7 +167,9 @@ let package = Package(
                 "GlanceShowcase",
                 // The growth page's steps bar counts to a first tank's real budget,
                 // `ProgressionBudgets.stepsBudget(forTankOrdinal: 1)`, so the page
-                // cannot promise a number the tank does not ask for.
+                // cannot promise a number the tank does not ask for. The pace page
+                // after Health projects the reader's week the same way, through
+                // `StepPace`, which the paywall's walking card shares.
                 "Progression",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
@@ -639,6 +641,9 @@ let package = Package(
             name: "PaywallTests",
             dependencies: [
                 "Paywall",
+                // The walking card's `StepPace` lives in `Progression`, which the
+                // reducer and snapshot suites build to seed and expect it.
+                "Progression",
                 "Models",
                 "SharedUI",
                 "AppDependencies",

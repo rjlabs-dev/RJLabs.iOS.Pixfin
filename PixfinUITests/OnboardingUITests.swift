@@ -2,14 +2,16 @@ import Models
 import SharedUI
 import XCTest
 
-/// End-to-end onboarding tests (XCUITest): the first-launch scene and the skip and grant
-/// completion paths. (The Settings → Replay entry is covered by `SettingsUITests`.)
+/// End-to-end onboarding tests (XCUITest): the first-launch scene, the Health page and the
+/// pace page after it, and every way the tour completes. (The Settings → Replay entry is
+/// covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
 /// appStorage to a wiped, UITest-only `UserDefaults` suite, so `hasSeenOnboarding` starts `false`
 /// and onboarding shows; `launch(onboardingSeen: true)` flips it via the app-side
-/// `completeOnboarding` hook. The HealthKit service is mocked in DEBUG, so the grant path
-/// completes without an OS dialog.
+/// `completeOnboarding` hook. The HealthKit service is mocked in DEBUG, so Apple's sheet
+/// resolves without an OS dialog - and with no seed the mock has no steps to give, which is
+/// what a reader who declined looks like to the pace page.
 final class OnboardingUITests: PixfinUITestCase {
 
     // MARK: - Tests
@@ -28,8 +30,8 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
     /// pre-request screen (App Store Guideline 5.1.1(iv) — the user must always reach the
-    /// system sheet), so Health proceeds via "Continue" (mocked grant in DEBUG), and since
-    /// it is the last page that tap is what completes the tour.
+    /// system sheet), so Health proceeds via "Continue", and the pace page's "Not now" is
+    /// what completes the tour when no steps came back.
     func testOnboardingSkipPath() {
         launch(onboardingSeen: false, premium: false)
         completeByProceeding()
@@ -43,17 +45,49 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The app must not be reachable behind the gate")
     }
 
-    /// First-launch onboarding completed by granting Health (mocked in DEBUG). The sheet
-    /// resolving on the last page is what ends the tour.
-    func testOnboardingGrantPath() {
+    /// The sheet resolving no longer ends the tour: it lands on the pace page. With no steps
+    /// coming back (the unseeded mock has none, which is what a decline looks like), the page
+    /// asks for Health - and offers a way past, since a page that locked the reader in would
+    /// trap everyone the steps check is wrong about, App Review among them.
+    func testPacePageWithoutStepsAsksForHealthWithAWayPast() {
         launch(onboardingSeen: false, premium: false)
         walkPitchScreens()
 
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
         healthKitConnect.tap()
 
+        // The ask, not the paywall. (Open Health isn't tapped: it would background the app
+        // to the Health app.)
+        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.paceOpenHealth].waitForExistence(timeout: 5),
+                      "Health resolving without steps should land on the pace page's Open Health ask")
+        XCTAssertTrue(element(AccessibilityID.Onboarding.root).exists,
+                      "The tour must not end on the sheet any more - the pace page is next")
+        XCTAssertFalse(element(AccessibilityID.Onboarding.paceAverage).exists,
+                       "No steps came back, so there is no pace to show")
+
+        tapButton(AccessibilityID.Onboarding.paceNotNow)
+
         assertOnboardingDismissed()
         assertHardGatePresented()
+    }
+
+    /// The page the tour now builds toward: a week of steps comes back, and the reader sees
+    /// their own daily average and how long it would take to raise a companion, on the
+    /// screen before the paywall. `screenshotStats` gives the HealthKit mock readable steps
+    /// and a varied week, so the Health page opens already connected.
+    func testPacePageShowsTheReadersWeek() {
+        launch(onboardingSeen: false, screenshotStats: true)
+        walkPitchScreens()
+
+        tapButton(AccessibilityID.Onboarding.healthKitContinue)
+
+        XCTAssertTrue(element(AccessibilityID.Onboarding.paceAverage).waitForExistence(timeout: 5),
+                      "A week of steps should put the reader's daily average on the pace page")
+        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.paceOpenHealth].exists,
+                       "Steps came back, so the page has nothing to ask for")
+
+        tapButton(AccessibilityID.Onboarding.paceDone)
+        assertOnboardingDismissed()
     }
 
     /// The one way past the gate. Buying opens the app, and with it every biome.
@@ -157,9 +191,12 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(healthKitConnect.exists, "The alert must be read against the Health screen, not a screen the flow already moved to")
 
         // Dismissing is what moves them on - and it has to, because this step has no skip.
-        // Health is the last page, so moving on IS completing: not being trapped is only
-        // worth anything if the user actually reaches the app.
+        // A failed request skips the pace page - it has no answer to show - so moving on IS
+        // completing: not being trapped is only worth anything if the user actually reaches
+        // the app. This is the path App Review's managed devices take.
         alertOK.tap()
+        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.paceNotNow].exists,
+                       "A failed request has nothing for the pace page to show")
         assertOnboardingDismissed()
     }
 
@@ -167,13 +204,14 @@ final class OnboardingUITests: PixfinUITestCase {
     /// access and offers a forward button instead of the request CTA. `seedNearCompleteTank`
     /// seeds the HealthKit step mock (one step short of a 40,000-step tank, so the Health
     /// probe finds steps and reads connected), landing the screen in the "already granted"
-    /// state.
+    /// state. The mock's steps all sit on today, so the week before it holds nothing - the
+    /// pace page says the reader is all set rather than quoting a pace.
     func testPermissionsAlreadyGrantedShowContinue() {
         launch(onboardingSeen: false, seedNearCompleteTank: true)
         walkPitchScreens()
 
-        // HealthKit already connected → Done, not Connect / Not now. It is the last page,
-        // so that button ends the tour.
+        // HealthKit already connected → Continue, not Connect / Not now. The pace page
+        // follows it, and that page's Done ends the tour.
         let healthKitContinue = app.buttons[AccessibilityID.Onboarding.healthKitContinue]
         XCTAssertTrue(healthKitContinue.waitForExistence(timeout: 5),
                       "HealthKit screen should confirm the connection with a forward button")
@@ -181,6 +219,7 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The Connect CTA must not show when Health is already connected")
         healthKitContinue.tap()
 
+        tapButton(AccessibilityID.Onboarding.paceDone)
         assertOnboardingDismissed()
     }
 
@@ -199,13 +238,15 @@ final class OnboardingUITests: PixfinUITestCase {
         tapButton(AccessibilityID.Onboarding.depthNext)
     }
 
-    /// From the first onboarding screen, proceeds through HealthKit via "Continue" — its
-    /// pre-request screen has no in-app skip (the system sheet always shows, mocked as a
-    /// grant in DEBUG), and it is the last page, so that tap ends the tour.
+    /// From the first onboarding screen, proceeds through HealthKit via "Continue" - its
+    /// pre-request screen has no in-app skip (the system sheet always shows, mocked in
+    /// DEBUG) - then past the pace page. With no seed the mock has no steps to give, so the
+    /// page asks for Health, and "Not now" is what ends the tour.
     private func completeByProceeding() {
         walkPitchScreens()
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
         healthKitConnect.tap()
+        tapButton(AccessibilityID.Onboarding.paceNotNow)
     }
 
     // MARK: - Assertions

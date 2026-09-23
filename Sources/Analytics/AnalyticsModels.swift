@@ -63,8 +63,18 @@ public enum AnalyticsEventId: String, Sendable {
     case onboardingHealthKitPrompted       = "onboarding_health_kit_prompted"
     case onboardingHealthKitResolved       = "onboarding_health_kit_resolved"
     case onboardingHealthKitFailed         = "onboarding_health_kit_failed"
+    /// "Not now" on a screen offering the Health app: the Health page when access was
+    /// decided before the tour, or the pace page after it. `step` says which, and has
+    /// from the first row - neither had fired in production when the pace page arrived.
     case onboardingHealthKitSkipped        = "onboarding_health_kit_skipped"
+    /// "Open Health" on the same two screens, carrying `step` for the same reason.
     case onboardingHealthKitSettingsOpened = "onboarding_health_kit_settings_opened"
+    /// Steps became readable on a return to the tour, after it had offered the Health
+    /// app: the reader went, turned Steps on and came back. The number the pace page
+    /// exists to raise - against `settings_opened` it says whether the route works,
+    /// and against `resolved { granted: false }` how many who declined changed their
+    /// mind. Carries `step`, the screen they came back to.
+    case onboardingHealthKitRecovered      = "onboarding_health_kit_recovered"
     case onboardingCompleted               = "onboarding_completed"
 
     // Six ids retired with the hard paywall (2.4.0), and never to be reused -

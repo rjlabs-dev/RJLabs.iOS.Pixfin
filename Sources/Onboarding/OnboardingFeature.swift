@@ -4,6 +4,7 @@ import ComposableArchitecture
 import CreatureSimulation
 import Foundation
 import Models
+import Progression
 import SharedUI
 import SwiftUI
 import TankBackground
@@ -16,8 +17,10 @@ public struct OnboardingFeature {
 
     public init() {}
 
+    /// The tour's pages, in order. `pace` is only in the pager once Health has
+    /// answered - see `State.showsPacePage`.
     public enum Step: Int, Hashable, CaseIterable, Sendable {
-        case concept, surface, depth, healthKit
+        case concept, surface, depth, healthKit, pace
     }
 
     public struct OnboardingResult: Hashable, Sendable {
@@ -64,6 +67,23 @@ public struct OnboardingFeature {
         /// `requestStatusForAuthorization` reports whether the sheet would appear).
         var healthKitAccessBlocked: Bool
         var isRequestingPermission: Bool
+        /// Whether the pace page is in the pager. Set when Health answers - the sheet
+        /// resolving, or Continue on an already-connected Health page - and never unset.
+        ///
+        /// **Not in the pager from the start, because a swipe must not reach it.** The
+        /// Health page has no in-app skip (Guideline 5.1.1(iv)), and a page after it
+        /// would be the pager's own way round that: swiped to before the request, it
+        /// would offer Open Health for an app that Health does not list yet, since an
+        /// app appears there only once it has asked. Added once Health has answered, it
+        /// can only be reached by answering.
+        var showsPacePage: Bool = false
+        /// The reader's last week of walking, once read. `nil` until then, and after a
+        /// read with nothing honest to say (see `StepPace`). Never reported.
+        var stepPace: StepPace?
+        /// True while that week is being read: on the way from the Health page, where
+        /// the pager waits for it rather than show the page without its numbers, and
+        /// on a return from the Health app with Steps turned on.
+        var isLoadingPace: Bool = false
         var errorAlert: ErrorAlert.State
         /// Set when a Health request threw, so dismissing the resulting alert completes
         /// the tour. The completion is deferred rather than immediate because the alert has
@@ -126,16 +146,25 @@ public struct OnboardingFeature {
         /// full. Sent by the growth's own clock.
         case conceptGrowthAdvanced
         case nextTapped
-        /// Forward from the Health screen when access is already granted — completes
-        /// the tour, with no system sheet and without the "skip" connotation.
+        /// Forward without a request. On the Health screen, when access is already
+        /// granted, it opens the pace page with no system sheet and without the "skip"
+        /// connotation; on the pace page it is Done, and completes the tour.
         case continueTapped
+        /// "Not now" beside Open Health - on the Health screen when access was decided
+        /// before the tour, and on the pace page when no steps came back. Completes the
+        /// tour either way; it is the way past that keeps both from being a lock.
         case skipTapped
         case closeTapped
         case connectHealthTapped
         case healthAuthResponse(Result<Bool, Error>)
+        /// The reader's week of steps has been read, on the way to the pace page or on a
+        /// return from the Health app while it is up. `stepsReadable` is the Health
+        /// answer the read started from; `pace` is `nil` for a read with nothing honest
+        /// to say, or no read at all because no steps were readable.
+        case paceLoaded(stepsReadable: Bool, pace: StepPace?)
         /// Health access was previously decided, so `requestAuthorization()` can't re-prompt —
         /// open the Health app (the only place to re-enable; iOS Settings has no Health pane).
-        /// Sent from the blocked-state CTA.
+        /// Sent from the blocked Health screen and from the pace page when no steps came back.
         case openHealthSettingsTapped
         case errorAlert(ErrorAlert.Action)
         case delegate(Delegate)
@@ -153,6 +182,7 @@ public struct OnboardingFeature {
     @Dependency(\.openURL)              var openURL
     @Dependency(\.continuousClock)      var clock
     @Dependency(\.hapticsService)       var hapticsService
+    @Dependency(\.date.now)             var now
 
     /// Which way the pager moved to reach a step. Raw values are the analytics strings.
     private enum StepDirection: String {
@@ -239,9 +269,20 @@ public struct OnboardingFeature {
                 // Only upgrade false → true (never downgrade a grant the user just completed
                 // in-session). Blocked only applies while not connected — a readable grant
                 // clears it.
+                let wasConnected = state.healthKitConnected
                 state.healthKitConnected = state.healthKitConnected || healthKitConnected
                 state.healthKitAccessBlocked = state.healthKitConnected ? false : healthBlocked
-                return .none
+                // Back from the Health app with Steps on while the pace page is up: read
+                // the week, so the page trades its Open Health ask for the numbers it
+                // promised. The page stays where it is - the reader is already on it.
+                guard
+                    state.showsPacePage,
+                    !wasConnected,
+                    state.healthKitConnected,
+                    !state.isLoadingPace
+                else { return .none }
+                state.isLoadingPace = true
+                return loadPace(readable: true)
 
             case .pitchCreatureTouched:
                 return .none
@@ -300,30 +341,38 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .concept, .surface, .depth:
                     state.advanceStep()
-                case .healthKit:
+                case .healthKit, .pace:
                     break
                 }
                 return .none
 
             case .continueTapped:
-                // Reached only from the Health screen when access is already granted (a
-                // Settings → Replay run) — never the system sheet, never a skip. Health is
-                // the last page, so this finishes the tour.
                 switch state.step {
                 case .healthKit:
+                    // Reached only when access is already granted - a Settings replay, or
+                    // a reinstall that kept its grant - so there is no sheet to show and
+                    // no request to make. The pace page is next, with the reader's week.
+                    // Not while a read or the request is already under way: either one
+                    // ends on the pace page by itself.
+                    guard !state.isLoadingPace, !state.isRequestingPermission else { return .none }
+                    return openPacePage(&state, readable: state.healthKitConnected)
+                case .pace:
+                    // Done: the pace page is the last page, so this finishes the tour.
                     return .send(.delegate(.completed(state.makeResult())))
                 case .concept, .surface, .depth:
                     return .none
                 }
 
             case .skipTapped:
-                // The Health screen's post-request "Not now", shown only in the blocked
-                // recovery state. It is not the pre-request skip Guideline 5.1.1(iv)
-                // forbids: access is already decided by the time it renders.
+                // "Not now" beside Open Health: on the Health screen in its blocked state,
+                // and on the pace page when no steps came back. Neither is the pre-request
+                // skip Guideline 5.1.1(iv) forbids - access is already decided by the time
+                // either renders - and both finish the tour: the pace page would only ask
+                // again, and a way past is what keeps the ask from being a lock.
                 switch state.step {
-                case .healthKit:
+                case .healthKit, .pace:
                     return .send(.delegate(.completed(state.makeResult())))
-                default:
+                case .concept, .surface, .depth:
                     return .none
                 }
 
@@ -348,12 +397,38 @@ public struct OnboardingFeature {
                 }
 
             case .healthAuthResponse(.success(let granted)):
+                // Apple's sheet resolving - granted or declined - moves the tour on to the
+                // pace page, which shows the reader's week, or asks for Steps with a way
+                // past. Declining is still a valid choice and is never punished: the pace
+                // page's "Not now" finishes the tour, and the tank says the same thing
+                // under its bar later.
+                //
+                // Nothing this page draws changes yet - not the spinner, not the connected
+                // or blocked flags. They move in `paceLoaded`, in the same update that
+                // moves the pager, so this page does not swap its buttons in front of the
+                // reader in the moment before it slides away.
+                return openPacePage(&state, readable: granted)
+
+            case let .paceLoaded(stepsReadable, pace):
                 state.isRequestingPermission = false
-                state.healthKitConnected = granted
-                // Health is the last page, so Apple's sheet resolving - granted or declined -
-                // is what ends the tour. Declining is a valid choice and is never punished;
-                // the tank says so under its bar and points at the Health app.
-                return .send(.delegate(.completed(state.makeResult())))
+                state.isLoadingPace = false
+                state.stepPace = pace
+                if stepsReadable {
+                    state.healthKitConnected = true
+                    state.healthKitAccessBlocked = false
+                } else if !state.healthKitConnected {
+                    // Decided now, and not readable, so a return to the Health page offers
+                    // the Health app rather than a request that would come straight back
+                    // without a sheet - the blocked state's own definition.
+                    state.healthKitAccessBlocked = true
+                }
+                // Only moves the pager if the reader is still on the page the read started
+                // from. A return from the Health app reads the week while the pace page is
+                // already up, and a reader who swiped back mid-read is not pulled forward.
+                if state.step == .healthKit {
+                    state.setStep(.pace)
+                }
+                return .none
 
             case .healthAuthResponse(.failure):
                 // Hold the user here, show the alert, and advance when they dismiss it.
@@ -375,11 +450,18 @@ public struct OnboardingFeature {
                 // notifications page followed this one, the alert explaining the failure
                 // appeared over *that* screen, so the backdrop and page dots changed behind
                 // the modal and the transition the alert was announcing happened where
-                // nobody could see it. Health is the last page now, so what the dismissal
-                // owes is the completion itself - and the same reasoning holds, since
-                // completing first would tear the tour down behind the modal. Acknowledging
-                // the message is also the more honest trigger - the user moves on when they
-                // have read why, not while they are still reading it.
+                // nobody could see it. What the dismissal owes is the completion itself -
+                // and the same reasoning holds, since completing first would tear the tour
+                // down behind the modal. Acknowledging the message is also the more honest
+                // trigger - the user moves on when they have read why, not while they are
+                // still reading it.
+                //
+                // **It skips the pace page, on purpose.** The request never happened, so
+                // there is no answer for that page to show, and its Open Health route
+                // cannot help where the usual cause is Health being restricted on the
+                // device. It is also the path App Review's managed devices take - 18 of
+                // their 23 passes on record - so it must go straight to the paywall they
+                // are there to review.
                 //
                 // This does not weaken the review rule the missing skip exists to satisfy.
                 // That rule governs the *pre-request* message - the app must put the user in
@@ -405,8 +487,8 @@ public struct OnboardingFeature {
                 // the current step, so an error alert raised anywhere else in the flow - now
                 // or added later - dismisses without moving the user. `ErrorAlert` has already
                 // cleared its own alert state by the time this runs; all that is left is what
-                // the dismissal owes, which since Health became the last page is the
-                // completion itself rather than a step advance.
+                // the dismissal owes, which is the completion itself rather than a step
+                // advance - a failed request has nothing for the pace page to show.
                 guard state.advancesAfterErrorAlert else { return .none }
                 state.advancesAfterErrorAlert = false
                 return .send(.delegate(.completed(state.makeResult())))
@@ -477,9 +559,12 @@ public struct OnboardingFeature {
                 // The pager moves one page at a time, so a forward arrival names the screen
                 // that was left: `{ step: health_kit, direction: forward, via: swipe }` IS a
                 // depth screen crossed by swipe, and needs no second property to say which
-                // step it came from. Health is the last page now, so a swipe past it is no
-                // longer expressible as an arrival - a tour left there emits no completion
-                // at all, which is its own readable signal.
+                // step it came from. A swipe past Health's *request* is not expressible at
+                // all: the pace page after it is only in the pager once Health has answered
+                // (`State.showsPacePage`), so a `{ step: pace, via: swipe }` is always a
+                // reader moving back and forth after answering, never one who skipped the
+                // question. A tour left on the Health page emits no completion at all,
+                // which is its own readable signal.
                 let via: StepArrival = state.stepChangedByControl ? .control : .swipe
                 return [Self.event(.onboardingStepViewed, state: state, [
                     .step:      .string(to.analyticsName),
@@ -511,10 +596,29 @@ public struct OnboardingFeature {
                 // event added later silently breaks it, and one lost in delivery turns a
                 // deliberate exit into a false swipe. A property on the arrival is a plain
                 // filter, and neither can happen to it.
+                //
+                // Done on the pace page reports nothing of its own: it can only finish the
+                // tour, and `onboarding_completed` says so.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
-                case .concept, .surface, .depth: return []
+                case .concept, .surface, .depth, .pace: return []
                 }
+
+            case let .permissionStatusResolved(healthKitConnected, _):
+                // A recovery: steps readable on a return, after the tour had offered the
+                // Health app - which is what `healthKitAccessBlocked` records, whether the
+                // blocked Health page offered it or the pace page did. Read pre-base, where
+                // the flags still describe the screen the reader left for the Health app.
+                // The first probe on load is not one: it has offered nothing yet, so a
+                // replay that finds access already on reports no change of mind.
+                guard
+                    healthKitConnected,
+                    state.healthKitAccessBlocked,
+                    !state.healthKitConnected
+                else { return [] }
+                return [Self.event(.onboardingHealthKitRecovered, state: state, [
+                    .step: .string(state.step.analyticsName),
+                ])]
 
             case let .pitchCreatureTouched(species, stage, gesture):
                 // Two ids rather than a `gesture` property, the way the tank splits
@@ -569,13 +673,21 @@ public struct OnboardingFeature {
                 ])]
 
             case .skipTapped:
+                // `step` because two screens offer this pair now. Neither had fired in
+                // production when the pace page arrived, so the property is on every row.
                 switch state.step {
-                case .healthKit: return [Self.event(.onboardingHealthKitSkipped, state: state)]
-                default:         return []
+                case .healthKit, .pace:
+                    return [Self.event(.onboardingHealthKitSkipped, state: state, [
+                        .step: .string(state.step.analyticsName),
+                    ])]
+                case .concept, .surface, .depth:
+                    return []
                 }
 
             case .openHealthSettingsTapped:
-                return [Self.event(.onboardingHealthKitSettingsOpened, state: state)]
+                return [Self.event(.onboardingHealthKitSettingsOpened, state: state, [
+                    .step: .string(state.step.analyticsName),
+                ])]
 
             case let .delegate(.completed(result)):
                 // `notifications_granted` went with the notifications page: the tour no
@@ -591,6 +703,65 @@ public struct OnboardingFeature {
             }
         }
     }
+
+    /// Puts the pace page into the pager and reads the reader's week for it. The pager
+    /// moves onto the page when the read comes back (`paceLoaded`), so the page never
+    /// arrives without its numbers and then changes under the reader.
+    private func openPacePage(_ state: inout State, readable: Bool) -> Effect<Action> {
+        state.showsPacePage = true
+        state.isLoadingPace = true
+        return loadPace(readable: readable)
+    }
+
+    /// Reads the week before today and projects it onto the tank the reader starts
+    /// next, exactly as the paywall's walking card does, so the two cannot disagree.
+    ///
+    /// **Always an effect, even with nothing to read.** The page has just been added to
+    /// the pager, and answering inline would select it in the same update that inserts
+    /// it; the hop gives the pager its new page before it is asked to scroll to it.
+    /// With no steps readable there is nothing to read - a denied read returns zeros -
+    /// so it answers `nil` without asking Health.
+    private func loadPace(readable: Bool) -> Effect<Action> {
+        @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
+        let stepsBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: lifetimeTanksStarted + 1)
+        let window = StepPace.window(endingBefore: now, calendar: .current)
+        return .run { [healthKitService] send in
+            guard
+                readable,
+                let days = try? await healthKitService.dailySteps(from: window.from, to: window.to)
+            else {
+                await send(.paceLoaded(stepsReadable: readable, pace: nil))
+                return
+            }
+            await send(.paceLoaded(
+                stepsReadable: true,
+                pace: StepPace(dailyCounts: days, stepsBudget: stepsBudget)
+            ))
+        }
+    }
+}
+
+extension OnboardingFeature.State {
+
+    /// What the pace page says, from what is known when it is drawn.
+    enum PaceContent: Hashable {
+        /// A week came back: the daily average, and how long it would take.
+        case numbers(StepPace)
+        /// Steps are readable, but the last week holds too little to say anything
+        /// honest - a phone that stayed on a desk, or a new one.
+        case connected
+        /// No steps came back: declined, or granted on a device with none to give.
+        /// The page cannot tell those apart, and says so in words that are true of both.
+        case noSteps
+    }
+
+    /// Mid-read after a return from the Health app, the page keeps its Open Health ask
+    /// rather than showing "you're all set" for the moment before the numbers replace
+    /// it - one change of copy, not two.
+    var paceContent: PaceContent {
+        if let stepPace { return .numbers(stepPace) }
+        return healthKitConnected && !isLoadingPace ? .connected : .noSteps
+    }
 }
 
 extension OnboardingFeature.Step {
@@ -604,6 +775,7 @@ extension OnboardingFeature.Step {
         case .surface:       "surface"
         case .depth:         "depth"
         case .healthKit:     "health_kit"
+        case .pace:          "pace"
         }
     }
 }
@@ -745,6 +917,9 @@ extension OnboardingFeature.State {
     init(startingOn step: OnboardingFeature.Step) {
         self.init()
         self.step = step
+        // A tour opened on the pace page has to have it in the pager, or the pager
+        // would be selecting a page it does not draw.
+        self.showsPacePage = step == .pace
     }
 
     /// Move to `step` from a control, so the arrival it triggers can say it was not a
@@ -818,7 +993,8 @@ public struct OnboardingView: View {
     }
 }
 
-/// The four-page pager itself - extracted from ``OnboardingView`` so snapshot
+/// The pager itself - four pages, and a fifth, the pace page, once Health has
+/// answered - extracted from ``OnboardingView`` so snapshot
 /// tests can render it with `reduceMotion: true` and still the water behind it
 /// (`accessibilityReduceMotion` is read-only, so the suite can't inject it
 /// through the environment). The
@@ -840,20 +1016,27 @@ struct OnboardingScreenContent: View {
     /// rather than guiding - so the backdrop is what it still governs.
     let reduceMotion: Bool
 
+    /// Forces the pace page's iPad wording in snapshots. `nil` reads the real device,
+    /// which is what ships - the simulator running the suite must not decide which
+    /// string is under test.
+    let forcedIsPad: Bool?
+
     /// Moves VoiceOver focus to the current page's title when the step changes, so
     /// advancing the pager announces the new screen instead of leaving focus behind.
     @AccessibilityFocusState private var focusedStep: OnboardingFeature.Step?
 
     /// Re-probe permission status when the app returns to the foreground, so a user who
-    /// granted access in the Health app (from the blocked-state CTA) sees the screen update.
+    /// granted access in the Health app (from the blocked Health page, or the pace page)
+    /// sees the screen update - on the pace page, into their numbers.
     @Environment(\.scenePhase) private var scenePhase
 
     /// Spelled out rather than left to the memberwise init: Swift makes that one
     /// `private` when any stored property is, and the two wrappers above are - so
     /// without this the snapshot suite (a different module) couldn't construct it.
-    init(store: StoreOf<OnboardingFeature>, reduceMotion: Bool) {
+    init(store: StoreOf<OnboardingFeature>, reduceMotion: Bool, forcedIsPad: Bool? = nil) {
         self.store = store
         self.reduceMotion = reduceMotion
+        self.forcedIsPad = forcedIsPad
     }
 
     var body: some View {
@@ -890,20 +1073,25 @@ struct OnboardingScreenContent: View {
     /// why.** It is the only page that draws light rays (`.canopy`), and the
     /// background suppresses the far-plane depth blob wherever there are rays -
     /// rays and blobs both say "depth", so stacking them reads busy. So
-    /// `showsDepthLayer` below is opted into for all four pages but only lands
-    /// on three.
+    /// `showsDepthLayer` below is opted into for every page but lands on all but
+    /// that one.
     ///
     /// It replaced `river-storm`, which was odd for the opposite reason: a
     /// falling band pins both particle ramps to its own constant, so that page
     /// ignored the `progress: 0` below entirely and showed rain at full pace
     /// through the top third of the screen. Every page now renders the calm
     /// straight-rising field that `progress: 0` describes.
+    ///
+    /// **The pace page keeps the Health page's water.** It is that page's answer
+    /// rather than a new subject, so the water staying put as the pager moves on
+    /// says as much, and the dark scene keeps the reader's number in white.
     private func journeyID(for step: OnboardingFeature.Step) -> String? {
         switch step {
         case .concept:       nil
         case .surface:       BundledJourneyRepository.JourneyID.tropicalReefSwim
         case .depth:         BundledJourneyRepository.JourneyID.floodedForest
-        case .healthKit:     BundledJourneyRepository.JourneyID.deepSeaDescent
+        case .healthKit,
+             .pace:          BundledJourneyRepository.JourneyID.deepSeaDescent
         }
     }
 
@@ -1010,6 +1198,13 @@ struct OnboardingScreenContent: View {
 
             OnboardingHealthKitScreen(store: store, focusedStep: $focusedStep)
                 .tag(OnboardingFeature.Step.healthKit)
+
+            // Only once Health has answered, so the pager cannot swipe past the
+            // request to reach it (`State.showsPacePage`).
+            if store.showsPacePage {
+                OnboardingPaceScreen(store: store, focusedStep: $focusedStep, forcedIsPad: forcedIsPad)
+                    .tag(OnboardingFeature.Step.pace)
+            }
         }
         .tabViewStyle(.page(indexDisplayMode: .always))
         .indexViewStyle(.page(backgroundDisplayMode: .always))
@@ -1190,9 +1385,10 @@ struct OnboardingPitchScreen: View {
         // whole job is to collect one tap each, on water busy enough to swallow
         // a capsule that carries no colour of its own.
         //
-        // **Scoped to the control that moves the page forward, which is the same
-        // set that carries the attention pulse.** The two recovery buttons stay
-        // clear for the reason they stay unpulsed - see them below.
+        // **Every forward control in the tour takes it, and so do the two Open
+        // Health buttons** - on the blocked Health page and the pace page - since
+        // the numbers showed a declined Health is rarely undone. None of them
+        // carries the attention pulse; see the blocked Health page's button.
         .glassButtonStyle(tint: .accentColor)
         .controlSize(.large)
         .accessibilityIdentifier(primaryID)
@@ -1257,13 +1453,16 @@ private struct OnboardingHealthKitScreen: View {
                     // Already granted (e.g. a Settings → Replay run): confirm the
                     // connection and offer a plain forward button instead of a Connect CTA.
                     //
-                    // "Done" rather than "Continue" because Health is the last page - the
-                    // request path below keeps "Continue", which is correct there since it
-                    // leads to Apple's sheet rather than out of the tour.
+                    // "Continue" rather than "Done" now that Health is not the last page:
+                    // the pace page follows, with the reader's week on it. It says "Done".
                     OnboardingGrantedControls(
                         statusKey: "Onboarding.HealthKit.Connected",
-                        continueKey: "Onboarding.Common.Done",
+                        continueKey: "Onboarding.Common.Continue",
                         continueID: AccessibilityID.Onboarding.healthKitContinue,
+                        // The request too: a foreground re-probe can report the grant
+                        // while Apple's sheet is still answering, and this button must
+                        // not start a second read on top of the one that answer starts.
+                        isBusy: store.isLoadingPace || store.isRequestingPermission,
                         action: { store.send(.continueTapped) }
                     )
                 } else if store.healthKitAccessBlocked {
@@ -1279,12 +1478,6 @@ private struct OnboardingHealthKitScreen: View {
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
 
-                        // Deliberately unpulsed, unlike every forward CTA above. This
-                        // one routes out of the app to reverse a permission the user
-                        // already declined, and it sits directly over an equally valid
-                        // "Not now" - a green "go" ring pointing at it would read as
-                        // pressure rather than as a cue. Same reason the paywall pulses
-                        // Subscribe and not Restore Purchases.
                         Button {
                             store.send(.openHealthSettingsTapped)
                         } label: {
@@ -1292,12 +1485,16 @@ private struct OnboardingHealthKitScreen: View {
                                 .font(.headline)
                                 .frame(maxWidth: .infinity)
                         }
-                        // Stays CLEAR while the forward CTAs are tinted, for the reason it stays
-                        // unpulsed: it routes out of the app to reverse a permission the user has
-                        // already declined, and it sits directly above an equally valid "Not now".
-                        // Giving one of two equally valid choices the accent is pressure, which is
-                        // the one thing this flow cannot afford after the 5.1.1(iv) rejection.
-                        .glassButtonStyle()
+                        // Tinted, like the pace page's own Open Health. It was kept clear on
+                        // the argument that of two equally valid choices the accent is
+                        // pressure, with tint to follow only on evidence the route was being
+                        // missed. The evidence came: 22 of the first 60 real users finished
+                        // the tour without readable steps, and 5 of them ever fixed it. The
+                        // choices are not equal for this app - nothing grows without steps -
+                        // and "Not now" stays beside it, so this is emphasis rather than a
+                        // lock. Still unpulsed: the pulse marks where to begin, and nothing
+                        // in the tour carries it.
+                        .glassButtonStyle(tint: .accentColor)
                         .controlSize(.large)
                         .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitOpenHealth)
 
@@ -1317,9 +1514,10 @@ private struct OnboardingHealthKitScreen: View {
                     // skip/exit affordance on this pre-request message, so the user always
                     // reaches the system request (App Store Review Guideline 5.1.1(iv)).
                     // Declining still happens — in Apple's own sheet ("Don't Allow") — and
-                    // the tour completes on every outcome, so Health stays optional without
+                    // the tour moves on from every outcome, so Health stays optional without
                     // an in-app skip. Do NOT re-add a "Not now" button here: it was the
-                    // exact thing App Review rejected.
+                    // exact thing App Review rejected. The sheet resolving leads to the pace
+                    // page, which carries the post-request "Not now".
                     //
                     // "Every outcome" includes a throw, and that half is load-bearing
                     // rather than incidental: this is the one screen with no skip, so a
@@ -1329,10 +1527,15 @@ private struct OnboardingHealthKitScreen: View {
                     // the alert is read against this screen; the tap is still what moves
                     // them on, just via OK instead of the sheet. If that path is ever
                     // narrowed, this button needs a fallback affordance in the same change.
+                    //
+                    // The spinner holds through the read of the reader's week, after the
+                    // sheet has answered, so the button cannot be tapped again while the
+                    // pace page is on its way.
+                    let isBusy = store.isRequestingPermission || store.isLoadingPace
                     Button {
                         store.send(.connectHealthTapped)
                     } label: {
-                        if store.isRequestingPermission {
+                        if isBusy {
                             ProgressView().frame(maxWidth: .infinity)
                         } else {
                             Text("Onboarding.Common.Continue", bundle: .module)
@@ -1342,7 +1545,7 @@ private struct OnboardingHealthKitScreen: View {
                     }
                     .glassButtonStyle(tint: .accentColor)
                     .controlSize(.large)
-                    .disabled(store.isRequestingPermission)
+                    .disabled(isBusy)
                     .accessibilityLabel(Text("Onboarding.Common.Continue", bundle: .module))
                     .accessibilityIdentifier(AccessibilityID.Onboarding.healthKitConnect)
                 }
@@ -1363,6 +1566,9 @@ private struct OnboardingGrantedControls: View {
     let statusKey: LocalizedStringKey
     let continueKey: LocalizedStringKey
     let continueID: String
+    /// While the reader's week is read on the way to the pace page. The label stays
+    /// underneath the spinner, so VoiceOver and XCUITest keep a named button.
+    var isBusy: Bool = false
     let action: () -> Void
 
     var body: some View {
@@ -1380,9 +1586,14 @@ private struct OnboardingGrantedControls: View {
                 Text(continueKey, bundle: .module)
                     .font(.headline)
                     .frame(maxWidth: .infinity)
+                    .opacity(isBusy ? 0 : 1)
+                    .overlay {
+                        if isBusy { ProgressView() }
+                    }
             }
             .glassButtonStyle(tint: .accentColor)
             .controlSize(.large)
+            .disabled(isBusy)
             .accessibilityIdentifier(continueID)
         }
     }

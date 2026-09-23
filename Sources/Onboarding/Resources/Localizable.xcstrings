@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "Onboarding.Common.Continue" : {
-      "comment" : "Forward CTA on a permission screen whose access is already granted (replayed tour) - advances to the next screen",
+      "comment" : "Forward CTA on the Health screen. Before a request it always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the pace page. Use the language's standard word for continuing.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -62,7 +62,7 @@
       }
     },
     "Onboarding.Common.Done" : {
-      "comment" : "Forward CTA on the final (notifications) permission screen whose access is already granted - completes the tour",
+      "comment" : "Forward CTA on the pace page, the tour's last page, once it shows the reader's week or says they are all set - completes the tour.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -182,7 +182,7 @@
       }
     },
     "Onboarding.Common.NotNow" : {
-      "comment" : "Secondary CTA on permission screens - advances without invoking the system sheet. Use Apple's own wording for \"Not Now\" in the language.",
+      "comment" : "The quiet way past beside 'Open Health' - on the Health screen when access was already decided, and on the pace page when no steps came back. Finishes the tour without turning anything on. Use Apple's own wording for \"Not Now\" in the language.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -722,7 +722,7 @@
       }
     },
     "Onboarding.HealthKit.OpenHealth" : {
-      "comment" : "CTA on the HealthKit screen shown when access was denied - opens the Health app so the user can re-enable Pixfin's access",
+      "comment" : "Opens the Health app so the user can turn on Pixfin's access to Steps - on the Health screen when access was already decided, and on the pace page when no steps came back.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -897,6 +897,558 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "連接「健康」"
+          }
+        }
+      }
+    },
+    "Onboarding.Pace.Average %@" : {
+      "comment" : "Onboarding's last page (the pace page), headline, when Apple Health returned a week of steps: the reader's own daily steps, averaged over the days with any steps in the last week and rounded to the nearest hundred. %@ is that number, already formatted with the language's digit grouping (4,300). The paywall shows the same sentence beside the price a moment later (Paywall.Pace.Average), so keep the two identical. A fact about the reader, never a judgement of it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du machst im Schnitt %@ Schritte am Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You average %@ steps a day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das unos %@ pasos al día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous faites en moyenne %@ pas par jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai in media %@ passi al giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日の平均歩数は%@歩です"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você dá em média %@ passos por dia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你平均每天走 %@ 步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你平均每天走 %@ 步"
+          }
+        }
+      }
+    },
+    "Onboarding.Pace.Connected.Subtitle" : {
+      "comment" : "The pace page, under 'You're all set': from here on, the reader's steps are what grows their creature. Use the companion word from Paywall.Benefit.Species.Title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab jetzt lässt jeder Schritt deinen Begleiter wachsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every step you take from now on grows your companion."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de ahora, cada paso que des hará crecer a tu compañero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désormais, chaque pas que vous faites fait grandir votre compagnon."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da ora in poi, ogni passo che fai fa crescere il tuo compagno."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これからは、歩くたびに相棒が育っていきます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de agora, cada passo que você dá faz seu companheiro crescer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从现在起，你走的每一步都会让伙伴成长。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從現在起，你走的每一步都會讓夥伴成長。"
+          }
+        }
+      }
+    },
+    "Onboarding.Pace.Connected.Title" : {
+      "comment" : "The pace page, headline, when Apple Health is connected but the last week holds too few days of steps to say anything about the reader's pace (a new phone, or one that stayed on a desk). A short, warm confirmation that everything is ready - nothing about numbers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles bereit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're all set"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todo listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout est prêt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto pronto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備ができました"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo pronto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一切就绪"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一切就緒"
+          }
+        }
+      }
+    },
+    "Onboarding.Pace.Days %lld" : {
+      "comment" : "The pace page, under the reader's daily average ('You average 4,300 steps a day'): how many days, at that pace, the creature they are about to raise would take to grow up. %lld is 1 to 14; beyond two weeks Onboarding.Pace.Encouragement is shown instead. 'About' because the pace is an average. Identical to Paywall.Pace.Days, which repeats it beside the price - keep the two the same, including the companion word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In diesem Tempo ist dein Begleiter in etwa %lld Tag ausgewachsen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In diesem Tempo ist dein Begleiter in etwa %lld Tagen ausgewachsen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At that pace, your companion grows up in about %lld day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "At that pace, your companion grows up in about %lld days."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A ese ritmo, tu compañero se hace adulto en %lld día, más o menos."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A ese ritmo, tu compañero se hace adulto en unos %lld días."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "À ce rythme, votre compagnon devient adulte en %lld jour environ."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "À ce rythme, votre compagnon devient adulte en %lld jours environ."
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A questo ritmo, il tuo compagno diventa adulto in circa %lld giorno."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A questo ritmo, il tuo compagno diventa adulto in circa %lld giorni."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このペースなら、約%lld日で相棒が大人になります。"
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nesse ritmo, seu companheiro fica adulto em cerca de %lld dia."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Nesse ritmo, seu companheiro fica adulto em cerca de %lld dias."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按这个速度，你的伙伴大约 %lld 天就能长大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照這個速度，你的夥伴大約 %lld 天就能長大。"
+          }
+        }
+      }
+    },
+    "Onboarding.Pace.Encouragement" : {
+      "comment" : "The pace page, shown instead of a number of days when the reader walks so little that the number would be more than two weeks. It must encourage, never judge: every walk counts, and walking more makes the creature grow up sooner - both true, since the creature grows only with steps. Identical to Paywall.Pace.Encouragement; keep the two the same.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Spaziergang zählt: Je mehr Schritte du machst, desto früher ist dein Begleiter ausgewachsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every walk counts: the more you walk, the sooner your companion grows up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada paseo cuenta: cuanto más camines, antes se hará adulto tu compañero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque marche compte : plus vous marchez, plus vite votre compagnon devient adulte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni camminata conta: più cammini, prima il tuo compagno diventa adulto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一歩一歩が力になります。たくさん歩くほど、相棒は早く大人になります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada caminhada conta: quanto mais você caminha, mais cedo seu companheiro fica adulto."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都算数：走得越多，伙伴就长大得越快。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都算數：走得越多，夥伴就長大得越快。"
+          }
+        }
+      }
+    },
+    "Onboarding.Pace.NoSteps.Pad" : {
+      "comment" : "The pace page on iPad, under 'Pixfin can't see your steps yet'. An iPad has no step counter, so there is no switch on it that would help: its steps can only arrive from an iPhone or Apple Watch, synced through the Health app. Say that plainly, and why it matters. Matches Tank.Steps.NoAccess.Pad in wording where the two overlap.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Begleiter wächst nur mit deinen Schritten, und das iPad hat keinen Schrittzähler. Deine Schritte kommen von einem iPhone oder einer Apple Watch, synchronisiert über die Health-App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your companion only grows as you walk, and iPad has no step counter. Your steps come from an iPhone or Apple Watch, synced through the Health app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero solo crece cuando caminas, y el iPad no tiene contador de pasos. Tus pasos llegan desde un iPhone o un Apple Watch, sincronizados a través de la app Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon ne grandit que lorsque vous marchez, et l’iPad n’a pas de compteur de pas. Vos pas proviennent d’un iPhone ou d’une Apple Watch, synchronisés via l’app Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo compagno cresce solo quando cammini, e l’iPad non ha un contapassi. I tuoi passi arrivano da un iPhone o da un Apple Watch, sincronizzati tramite l’app Salute."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相棒は歩いた分だけ育ちますが、iPad には歩数計がありません。歩数は iPhone または Apple Watch から「ヘルスケア」App 経由で同期されます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu companheiro só cresce quando você caminha, e o iPad não tem contador de passos. Seus passos vêm de um iPhone ou Apple Watch, sincronizados pelo app Saúde."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的伙伴只会随着你走路而成长，但 iPad 没有计步器。你的步数来自 iPhone 或 Apple Watch，通过「健康」App 同步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的夥伴只會隨著你走路而成長，但 iPad 沒有計步器。你的步數來自 iPhone 或 Apple Watch，透過「健康」App 同步。"
+          }
+        }
+      }
+    },
+    "Onboarding.Pace.NoSteps.Subtitle" : {
+      "comment" : "The pace page on iPhone, under 'Pixfin can't see your steps yet'. First why it matters - the creature grows only with steps - then the exact place to turn Steps on in the Health app, then the reward: the page will show how fast their creature would grow at the pace they walk. Use each locale's own names for the Health app and its Profile > Apps screens, as Onboarding.HealthKit.Disabled does, and the companion word from Paywall.Benefit.Species.Title. An 'Open Health' button and a quiet 'Not now' follow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Begleiter wächst nur mit deinen Schritten. Aktiviere Schritte unter Health > Profil > Apps > Pixfin, dann zeigen wir dir, wie schnell er in deinem Tempo wachsen würde."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your companion only grows as you walk. Turn on Steps in Health > Profile > Apps > Pixfin, and we'll show you how fast it would grow at your pace."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero solo crece cuando caminas. Activa Pasos en Salud > Perfil > Apps > Pixfin y te mostraremos lo rápido que crecería a tu ritmo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon ne grandit que lorsque vous marchez. Activez les pas dans Santé > Profil > Apps > Pixfin, et nous vous montrerons à quelle vitesse il grandirait à votre rythme."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo compagno cresce solo quando cammini. Attiva i passi in Salute > Profilo > App > Pixfin e ti mostreremo quanto velocemente crescerebbe al tuo ritmo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相棒は歩いた分だけ育ちます。「ヘルスケア」＞「プロフィール」＞「App」＞「Pixfin」で歩数をオンにすると、あなたのペースで相棒がどれくらいで大人になるかをお見せします。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu companheiro só cresce quando você caminha. Ative Passos em Saúde > Perfil > Apps > Pixfin e mostraremos com que rapidez ele cresceria no seu ritmo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的伙伴只会随着你走路而成长。在「健康」>「个人资料」>「App」>「Pixfin」中打开步数，我们就会告诉你，按你的节奏，伙伴多久能长大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的夥伴只會隨著你走路而成長。在「健康」>「個人資料」>「App」>「Pixfin」中開啟步數，我們就會告訴你，照你的節奏，夥伴多久能長大。"
+          }
+        }
+      }
+    },
+    "Onboarding.Pace.NoSteps.Title" : {
+      "comment" : "The pace page, headline, when no steps came back from Apple Health: the reader either declined access or allowed it on a device with no steps to give, and the app cannot tell which. So state only what is true of both - Pixfin is not seeing their steps yet - never 'access is off'. 'Yet' matters: the page offers the fix directly below.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin sieht deine Schritte noch nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin can't see your steps yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin aún no ve tus pasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin ne voit pas encore vos pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin non vede ancora i tuoi passi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数がまだ Pixfin に届いていません"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pixfin ainda não vê seus passos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 还看不到你的步数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 還看不到你的步數"
           }
         }
       }

@@ -3,6 +3,7 @@ import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
+import Progression
 import SharedUI
 import SnapshotTesting
 import SwiftUI
@@ -34,8 +35,10 @@ struct OnboardingFeatureSnapshotTests {
                 // than `OnboardingView` and passes the flag as a value. (It used to
                 // freeze the CTAs' attention pulse as well; that pulse is gone from
                 // this flow.)
+                // `forcedIsPad` so the iPad capture draws the pace page's iPad wording
+                // rather than whatever idiom the simulator running the suite has.
                 let host = UIHostingController(
-                    rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                    rootView: OnboardingScreenContent(store: store, reduceMotion: true, forcedIsPad: device == .iPad)
                         .snapshotLanguage(language)
                         .preferredColorScheme(theme.colorScheme)
                         .snapshotGlassDisabled()
@@ -57,9 +60,10 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
-    /// The non-default Health states: already connected (a confirmation + Done), blocked
-    /// (the "Open Health" route), and a request that threw - still on the Health step, with
-    /// the failure alert over it. Inert services keep `.onLoad`'s probe suspended, so the
+    /// The non-default Health states: already connected (a confirmation + Continue, now
+    /// that the pace page follows), blocked (the "Open Health" route, tinted since the pace
+    /// page arrived), and a request that threw - still on the Health step, with the failure
+    /// alert over it. Inert services keep `.onLoad`'s probe suspended, so the
     /// seeded `healthKitConnected` / `healthKitAccessBlocked` drive the view.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotPermissionStates(language: SnapshotLanguage) {
@@ -104,6 +108,75 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// The pace page's other states. The step-by-step test above already draws its
+    /// Open Health ask - a tour opened on the page has no steps - so these are the
+    /// answers a week of steps can give: the reader's pace, the encouragement that
+    /// replaces a number past two weeks, and "all set" when there is too little to say.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotPaceStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in PaceVariant.allCases {
+                    var state = OnboardingFeature.State(startingOn: .pace)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true, forcedIsPad: device == .iPad)
+                            .snapshotLanguage(language)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
+}
+
+private enum PaceVariant: CaseIterable, Sendable {
+    /// A week came back: 4,300 a day, about nine days to a first tank.
+    case numbers
+    /// A week that walks so little the days would pass two weeks, so the page keeps the
+    /// average and encourages instead of naming a number that tells them to give up.
+    case encouragement
+    /// Connected, but the week holds too little to say anything honest.
+    case connected
+
+    func apply(to state: inout OnboardingFeature.State) {
+        state.healthKitConnected = true
+        switch self {
+        case .numbers:       state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+        case .encouragement: state.stepPace = StepPace(dailyAverage: 1_500, daysToGrowUp: nil)
+        case .connected:     break
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .numbers:       return "pace-numbers"
+        case .encouragement: return "pace-encouragement"
+        case .connected:     return "pace-connected"
+        }
+    }
 }
 
 private enum PermissionVariant: CaseIterable, Sendable {
@@ -157,6 +230,7 @@ extension OnboardingFeature.Step {
         case .surface:       return "surface"
         case .depth:         return "depth"
         case .healthKit:     return "healthKit"
+        case .pace:          return "pace"
         }
     }
 }

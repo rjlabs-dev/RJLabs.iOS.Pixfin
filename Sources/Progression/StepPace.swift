@@ -1,0 +1,86 @@
+import Foundation
+import Models
+
+/// The reader's own walking over the last week, and what it would mean for the
+/// creature they are about to raise.
+///
+/// **Two surfaces show it, and they show the same numbers on purpose.** Onboarding's
+/// last page opens on it, the moment after Apple's Health sheet, and the paywall's
+/// prices page carries it again as the walking card. Both read it the same way and
+/// project it onto the same tank, so the page a reader has just seen and the card
+/// beside the price cannot disagree.
+///
+/// **It exists because the paywall used to sell a pet and nothing else.** Every
+/// line on it was about the creature - who is waiting, which world, what it knows -
+/// and none said what the reader gets out of it. A hard paywall is the worst place
+/// for that gap, because nobody sees the app work before deciding. So the reader is
+/// shown the one practical fact the app can state without a claim: this is how much
+/// you walk now, and this is how long that would take to raise a companion.
+///
+/// **Here rather than in either feature**, because both need it and neither may
+/// import the other. `Progression` already owns the step budgets it projects onto.
+///
+/// **Read from the week before today**, because today is still partway through
+/// and would drag the average down whenever the page opens in the morning.
+///
+/// **Averaged over the days that recorded any steps**, not over seven. A day with
+/// nothing recorded is usually a day the phone stayed on a desk rather than a
+/// day of no walking, and counting it as zero would understate the person
+/// reading.
+///
+/// **Nothing at all rather than a shaky number.** Fewer than three recorded days,
+/// Health declined (a denied read returns zeros, so it lands here too) or a read
+/// that failed all leave the numbers off the page.
+///
+/// **It never leaves the device.** A step average is a HealthKit-derived measurement
+/// of the user, so it rides no analytics event, not even bucketed.
+public struct StepPace: Hashable, Sendable {
+
+    /// Steps per recorded day, rounded to the nearest hundred - a round number reads
+    /// as a pace, where an exact one reads as surveillance.
+    public let dailyAverage: Int
+    /// How many days the next tank would take at that pace, or `nil` when that is
+    /// more than `longestPromisedDays`. The surfaces say something encouraging
+    /// instead, because "about 27 days" tells someone who walks very little to give up.
+    public let daysToGrowUp: Int?
+
+    /// Days read, all before today.
+    public static let windowDays = 7
+    /// Days with any steps needed before anything is said.
+    public static let minimumRecordedDays = 3
+    /// The longest projection stated as a number of days.
+    public static let longestPromisedDays = 14
+
+    public init(dailyAverage: Int, daysToGrowUp: Int?) {
+        self.dailyAverage = dailyAverage
+        self.daysToGrowUp = daysToGrowUp
+    }
+
+    /// `nil` when there is nothing honest to say - see the type's doc.
+    ///
+    /// `stepsBudget` is the next tank's, so a projection shown to someone about to
+    /// start their third tank uses that tank's budget rather than a first tank's.
+    /// The days come from the rounded average, so the two numbers agree with each
+    /// other.
+    public init?(dailyCounts: [DayCount], stepsBudget: Int) {
+        let recorded = dailyCounts.map(\.count).filter { $0 > 0 }
+        guard recorded.count >= Self.minimumRecordedDays, stepsBudget > 0 else { return nil }
+        let mean = Double(recorded.reduce(0, +)) / Double(recorded.count)
+        let average = Int((mean / 100).rounded()) * 100
+        guard average > 0 else { return nil }
+        let days = max(1, Int((Double(stepsBudget) / Double(average)).rounded()))
+        self.init(
+            dailyAverage: average,
+            daysToGrowUp: days <= Self.longestPromisedDays ? days : nil
+        )
+    }
+
+    /// The `windowDays` whole days before `now`, as the half-open window
+    /// `HealthKitService.dailySteps(from:to:)` reads. Both ends are day starts, which
+    /// that read requires of `from`.
+    public static func window(endingBefore now: Date, calendar: Calendar) -> (from: Date, to: Date) {
+        let today = calendar.startOfDay(for: now)
+        let from = calendar.date(byAdding: .day, value: -windowDays, to: today) ?? today
+        return (from, today)
+    }
+}

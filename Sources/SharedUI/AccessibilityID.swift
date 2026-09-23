@@ -53,6 +53,16 @@ public enum AccessibilityID {
         public static let healthKitContinue = "onboarding.health-kit.continue"
         public static let healthKitOpenHealth = "onboarding.health-kit.open-health"
 
+        /// The pace page after Health. `paceAverage` is the reader's daily average,
+        /// present only when a week of steps came back; `paceDone` ends the tour from
+        /// it (or from the "you're all set" state); `paceOpenHealth` / `paceNotNow` are
+        /// the pair offered when no steps came back. Distinct from the Health page's
+        /// own pair, since a paged `TabView` keeps both pages in the hierarchy.
+        public static let paceAverage = "onboarding.pace.average"
+        public static let paceDone = "onboarding.pace.done"
+        public static let paceOpenHealth = "onboarding.pace.open-health"
+        public static let paceNotNow = "onboarding.pace.not-now"
+
         /// Close button — present only when the tour is replayed from Settings; first-launch
         /// onboarding gates app entry and shows no close.
         public static let close = "onboarding.close"

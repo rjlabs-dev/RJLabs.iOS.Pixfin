@@ -46,7 +46,10 @@ class PixfinUITestCase: XCTestCase {
     /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized, surfacing the
     /// denied-permission UI (Stats' "Connect Apple Health" prompt, Settings' "Not connected" rows,
     /// the reminders card's "Open Settings" route); `notificationsNotDetermined` makes the
-    /// Notifications mock report never-asked instead, so that card offers "Allow".
+    /// Notifications mock report never-asked instead, so that card offers "Allow";
+    /// `screenshotStats` seats the Stats screenshot's active tank and gives the HealthKit
+    /// mock a readable, varied step history, so a week of steps comes back wherever the
+    /// app reads one (onboarding's pace page among them).
     /// All via the DEBUG launch hooks. The subscription-mock flags are mutually exclusive — pass at
     /// most one.
     ///
@@ -70,7 +73,8 @@ class PixfinUITestCase: XCTestCase {
                 seedWholeWalkOnOpen: Bool = false,
                 denyPermissions: Bool = false,
                 notificationsNotDetermined: Bool = false,
-                healthRequestFails: Bool = false) -> XCUIApplication {
+                healthRequestFails: Bool = false,
+                screenshotStats: Bool = false) -> XCUIApplication {
         // Always on: marks the run so the app resets every persisted @Shared slice to its default
         // before applying the seeds below — no e2e test depends on a prior run's state.
         var arguments: [String] = UITestLaunchArgument.uiTestRun.launchArguments
@@ -136,6 +140,9 @@ class PixfinUITestCase: XCTestCase {
         }
         if healthRequestFails {
             arguments += UITestLaunchArgument.healthRequestFails.launchArguments
+        }
+        if screenshotStats {
+            arguments += UITestLaunchArgument.screenshotStats.launchArguments
         }
         app.launchArguments = arguments
         app.launch()
