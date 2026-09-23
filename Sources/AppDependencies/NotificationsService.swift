@@ -4,7 +4,7 @@ import Models
 import UserNotifications
 
 /// The app-facing notification authorization state, collapsed to the three cases
-/// the water-reminders card needs to pick a CTA: prompt (`.notDetermined`), route the
+/// the walk-reminders card needs to pick a CTA: prompt (`.notDetermined`), route the
 /// user to iOS Settings (`.denied` - the system silently no-ops `requestAuthorization()`
 /// once denied), or get out of the way (`.authorized`).
 public enum NotificationAuthorization: Sendable, Hashable {
@@ -21,7 +21,7 @@ public protocol NotificationsService: Sendable {
     /// (must send the user to iOS Settings — `requestAuthorization()` would no-op).
     func authorizationStatus() async -> NotificationAuthorization
     func scheduleReminders(
-        _ reminders: [WaterReminder],
+        _ reminders: [WalkReminder],
         title: String,
         body: String
     ) async throws
@@ -41,10 +41,22 @@ public extension NotificationsService {
 
 public struct NotificationsServiceImpl: NotificationsService {
 
-    /// Prefix used on every water-reminder request identifier so we only clear
+    /// Prefix used on every walk-reminder request identifier so we only clear
     /// our own pending requests on re-schedule, never anything else the app
     /// might queue up later.
-    public static let reminderIdentifierPrefix = "pixfin.water-reminder."
+    ///
+    /// New with walk reminders rather than inherited from the water reminders they
+    /// replaced, because the prefix is also how a tap is classified
+    /// (`PushNotificationKind`): a walk reminder stamped with the water prefix would be
+    /// reported as a water reminder being opened.
+    public static let reminderIdentifierPrefix = "pixfin.walk-reminder."
+
+    /// Prefixes this app has stamped reminders with before, which a re-schedule still
+    /// clears. A water reminder queued by an older build repeats forever on its own
+    /// calendar trigger, so without this the first launch after the update would add the
+    /// walk reminder beside it and the user would get both, at the same minute, for as
+    /// long as the app is installed.
+    public static let legacyReminderIdentifierPrefixes = ["pixfin.water-reminder."]
 
     public init() {}
 
@@ -72,7 +84,7 @@ public struct NotificationsServiceImpl: NotificationsService {
     }
 
     public func scheduleReminders(
-        _ reminders: [WaterReminder],
+        _ reminders: [WalkReminder],
         title: String,
         body: String
     ) async throws {
@@ -106,9 +118,10 @@ public struct NotificationsServiceImpl: NotificationsService {
     public func cancelAllReminders() async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests()
+        let prefixes = [Self.reminderIdentifierPrefix] + Self.legacyReminderIdentifierPrefixes
         let ids = pending
             .map(\.identifier)
-            .filter { $0.hasPrefix(Self.reminderIdentifierPrefix) }
+            .filter { identifier in prefixes.contains { identifier.hasPrefix($0) } }
         center.removePendingNotificationRequests(withIdentifiers: ids)
     }
 }
@@ -119,7 +132,7 @@ public struct NotificationsServiceImpl: NotificationsService {
 /// `UNUserNotificationCenter`, so `requestAuthorization()` returns `true`
 /// immediately with no system permission dialog, and scheduling is a no-op.
 /// Used as the DEBUG `liveValue` (mirroring `MockHealthKitService`) so the
-/// water-reminders permission flow is deterministic in dev + UI tests - the real
+/// walk-reminders permission flow is deterministic in dev + UI tests - the real
 /// dialog's outcome otherwise depends on system TCC state that `clearState`
 /// can't reset. Release compiles the real `UNUserNotificationCenter`-backed impl.
 public struct MockNotificationsService: NotificationsService {
@@ -133,13 +146,13 @@ public struct MockNotificationsService: NotificationsService {
     }
 
     /// Three-state for UI tests. `.denied` when the `denyPermissions` flag is set (the
-    /// Settings "Disabled" row and the water-reminders "Open Settings" card);
+    /// Settings "Disabled" row and the walk-reminders "Open Settings" card);
     /// `.notDetermined` when the `notificationsNotDetermined` flag is set (the
-    /// water-reminders "Allow" prompt path); `.authorized` by default (dev + the
+    /// walk-reminders "Allow" prompt path); `.authorized` by default (dev + the
     /// Settings "Enabled" row). Raw keys mirror `UITestLaunchArgument` (this target
     /// can't import `SharedUI`), so keep the strings in sync.
     ///
-    /// The water-reminders schedule is the only surface that still requests this
+    /// The walk-reminders schedule is the only surface that still requests this
     /// permission: onboarding's notifications page went with the tank-completion push.
     public func authorizationStatus() async -> NotificationAuthorization {
         if UserDefaults.standard.bool(forKey: "uitest-deny-permissions") { return .denied }
@@ -148,7 +161,7 @@ public struct MockNotificationsService: NotificationsService {
     }
 
     public func scheduleReminders(
-        _ reminders: [WaterReminder],
+        _ reminders: [WalkReminder],
         title: String,
         body: String
     ) async throws {}
@@ -166,7 +179,7 @@ extension DependencyValues {
     public enum NotificationsServiceKey: DependencyKey {
         #if DEBUG
         // Dev: fully in-memory, no UNUserNotificationCenter, no system permission
-        // dialog. Mirrors the HealthKit mock so the water-reminders permission flow is
+        // dialog. Mirrors the HealthKit mock so the walk-reminders permission flow is
         // deterministic in dev + UI tests. Release builds compile the real impl.
         public static let liveValue: any NotificationsService & Sendable = MockNotificationsService()
         #else

@@ -294,7 +294,7 @@ struct OnboardingFeatureTests {
     /// The reason the page exists: the reader's own week, projected onto the tank they
     /// start next, on the screen before the paywall. And the one thing it must not do is
     /// report any of it - a step average is a HealthKit-derived measurement of the user.
-    @Test("a week of steps comes back: the pace page shows the reader's average and days, and reports none of it")
+    @Test("a week of steps comes back: the pace page shows the reader's plan, average and days, and reports none of it")
     func connectHealthGrantedWithAWeekShowsThePace() async {
         let recorder = RecordingAnalyticsProvider()
         let history = StubHealthKitService(
@@ -317,9 +317,9 @@ struct OnboardingFeatureTests {
             $0.showsPacePage = true
             $0.isLoadingPace = true
         }
-        // 25,800 steps over the six days that recorded any is 4,300 a day, and a first
-        // tank's 40,000 steps at that pace is about nine days.
-        let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+        // 25,800 steps over the six days that recorded any is 4,300 a day, which plans
+        // 4,800; a first tank's 40,000 steps at that plan is about eight days.
+        let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
         await store.receive(\.paceLoaded) {
             $0.isRequestingPermission = false
             $0.isLoadingPace = false
@@ -352,9 +352,9 @@ struct OnboardingFeatureTests {
     @Test("the pace page projects onto the budget of the tank the reader starts next")
     func paceUsesTheNextTanksBudget() async {
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
-        // 40,000, 50,000 and then 60,000 steps for every tank from the third on, at
-        // 4,300 a day.
-        for (tanksStarted, days) in [(0, 9), (1, 12), (2, 14), (7, 14)] {
+        // 40,000, 50,000 and then 60,000 steps for every tank from the third on, at the
+        // 4,800 a day that a 4,300 average plans.
+        for (tanksStarted, days) in [(0, 8), (1, 10), (2, 13), (7, 13)] {
             $lifetimeTanksStarted.withLock { $0 = tanksStarted }
             var initial = OnboardingFeature.State(startingOn: .healthKit)
             initial.healthKitConnected = true
@@ -1010,7 +1010,7 @@ struct OnboardingFeatureTests {
         // Mid-read, the page keeps its ask rather than flashing "you're all set" for the
         // moment before the numbers replace it.
         #expect(store.state.paceContent == .noSteps)
-        let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+        let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
         await store.receive(\.paceLoaded) {
             $0.isLoadingPace = false
             $0.stepPace = pace
@@ -1119,7 +1119,7 @@ struct OnboardingFeatureTests {
         }
         await store.receive(\.paceLoaded) {
             $0.isLoadingPace = false
-            $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+            $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
             $0.step = .pace
             $0.stepChangedByControl = true
         }
@@ -1164,7 +1164,7 @@ struct OnboardingFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         var initial = OnboardingFeature.State(startingOn: .pace)
         initial.healthKitConnected = true
-        initial.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+        initial.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
@@ -1199,7 +1199,7 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+        let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
         await store.send(.paceLoaded(stepsReadable: true, pace: pace)) {
             $0.isRequestingPermission = false
             $0.isLoadingPace = false
@@ -1292,7 +1292,7 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = false
             $0.isLoadingPace = false
             $0.healthKitConnected = true
-            $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+            $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
             $0.step = .pace
         }
         await store.send(.continueTapped)

@@ -53,12 +53,14 @@ public enum AccessibilityID {
         public static let healthKitContinue = "onboarding.health-kit.continue"
         public static let healthKitOpenHealth = "onboarding.health-kit.open-health"
 
-        /// The pace page after Health. `paceAverage` is the reader's daily average,
-        /// present only when a week of steps came back; `paceDone` ends the tour from
-        /// it (or from the "you're all set" state); `paceOpenHealth` / `paceNotNow` are
-        /// the pair offered when no steps came back. Distinct from the Health page's
-        /// own pair, since a paged `TabView` keeps both pages in the hierarchy.
-        public static let paceAverage = "onboarding.pace.average"
+        /// The pace page after Health. `pacePlan` is the reader's daily plan, set from their
+        /// average and present only when a week of steps came back - its value still says
+        /// average, which is what the headline showed before it became a plan, and a shipped
+        /// id stays frozen. `paceDone` ends the tour from it (or from the "you're all set"
+        /// state); `paceOpenHealth` / `paceNotNow` are the pair offered when no steps came
+        /// back. Distinct from the Health page's own pair, since a paged `TabView` keeps both
+        /// pages in the hierarchy.
+        public static let pacePlan = "onboarding.pace.average"
         public static let paceDone = "onboarding.pace.done"
         public static let paceOpenHealth = "onboarding.pace.open-health"
         public static let paceNotNow = "onboarding.pace.not-now"
@@ -228,13 +230,17 @@ public enum AccessibilityID {
         /// The connect-Health prompt shown under the steps bar when steps are
         /// unreadable. Opens the Health app.
         public static let connectHealth = "tank.connect-health"
+        /// Today's walk, under the steps bar when steps are readable: today's steps against
+        /// the day's goal and the time left, and what keeping it up buys the creature. A
+        /// combined element whose label carries the numbers, so a test reads `.label`.
+        public static let dailyWalk = "tank.daily-walk"
         /// The Stats quick-stat pill - a chart icon, no count - which opens the Stats
         /// sheet. Its name and value both still say "days" because it carried the
         /// days-active count until that number moved into the screen it opens; the id is
         /// a shipped test contract, and renaming it would buy nothing but churn.
         public static let daysPill = "tank.pill.days"
         /// The reminders quick-stat pill: a bell icon plus the count of enabled
-        /// reminders, opening the water-reminders sheet straight from the tank - its
+        /// reminders, opening the walk-reminders sheet straight from the tank - its
         /// only entry point now. A combined a11y element, so query it with `tapAny`,
         /// not `tapButton`.
         public static let remindersPill = "tank.pill.reminders"
@@ -260,8 +266,13 @@ public enum AccessibilityID {
         public static let shareProgress = "tank.share-progress"
     }
 
-    /// `WaterRemindersFeature` — the reminders sheet opened from the tank's Reminders pill.
-    public enum WaterReminders {
+    /// `WalkRemindersFeature` — the reminders sheet opened from the tank's Reminders pill.
+    ///
+    /// **The values still say water, deliberately.** These were water reminders, and the
+    /// sheet is the same sheet with the same controls; an id is an on-screen contract that
+    /// is frozen once shipped, and only what the reminders say changed. The Swift name
+    /// moved, because that is the layer every reader of this code actually meets.
+    public enum WalkReminders {
         public static let root = "water-reminders"
         /// Toolbar add (+) button.
         public static let add = "water-reminders.add"

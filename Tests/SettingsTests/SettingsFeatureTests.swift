@@ -1610,7 +1610,7 @@ private struct StubNotificationsService: NotificationsService {
 
     func requestAuthorization() async throws -> Bool { authorized }
     func isAuthorized() async -> Bool { authorized }
-    func scheduleReminders(_ reminders: [WaterReminder], title: String, body: String) async throws {}
+    func scheduleReminders(_ reminders: [WalkReminder], title: String, body: String) async throws {}
     func cancelAllReminders() async {}
 }
 

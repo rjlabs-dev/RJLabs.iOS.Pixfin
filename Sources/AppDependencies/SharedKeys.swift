@@ -240,6 +240,31 @@ extension SharedReaderKey where Self == AppStorageKey<String>.Default {
     }
 }
 
+// Identical in both configs (no DEBUG/#else split): today's walk is re-derived
+// from Health every day, so both of these are device-local bookkeeping about it
+// rather than progress. Neither is CloudKit-mirrored - a goal is read from the
+// steps of the device that shows it, and "the cheer already played today" is a
+// fact about this screen, not about the user.
+extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
+
+    /// The daily walking goal the tank last worked out, in steps; `0` until it has
+    /// worked one out. Written only by the tank, which reads it from the last week in
+    /// Health (`DailyWalkGoal`). Read by the walk reminders, whose text states it and
+    /// is fixed when they are queued - so this is what a reminder queued at launch,
+    /// before the tank has read anything, says.
+    public static var dailyWalkGoal: Self {
+        Self[.appStorage("dailyWalkGoal"), default: 0]
+    }
+
+    /// The last day the met goal was cheered on screen, as `DayKey.compactValue`
+    /// (`20260924`); `0` when it never has been. Persisted rather than held in the
+    /// tank's state so a goal met while the app was closed is cheered once, on the
+    /// first look at it that day, and not again on every relaunch after that.
+    public static var dailyWalkCheeredDay: Self {
+        Self[.appStorage("dailyWalkCheeredDay"), default: 0]
+    }
+}
+
 // `iapEntitlements` is a *cache of StoreKit's truth*, not primary progress: the
 // launch reconcile re-derives it from `Transaction.currentEntitlements` every
 // launch, so it never needs CloudKit (StoreKit restores purchases across

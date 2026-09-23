@@ -34,14 +34,24 @@ import Models
 ///
 /// **It never leaves the device.** A step average is a HealthKit-derived measurement
 /// of the user, so it rides no analytics event, not even bucketed.
+///
+/// **It carries a plan, not only a description.** The average alone told the reader
+/// what they already do; the tank now sets a daily goal from that same average
+/// (`DailyWalkGoal`), so both surfaces lead with the goal - "your plan: 4,800 steps a
+/// day" - and project the creature onto walking *that*. It is honest because it is the
+/// goal the tank will actually set, read from the same week.
 public struct StepPace: Hashable, Sendable {
 
     /// Steps per recorded day, rounded to the nearest hundred - a round number reads
     /// as a pace, where an exact one reads as surveillance.
     public let dailyAverage: Int
-    /// How many days the next tank would take at that pace, or `nil` when that is
-    /// more than `longestPromisedDays`. The surfaces say something encouraging
-    /// instead, because "about 27 days" tells someone who walks very little to give up.
+    /// The daily goal that average sets (`DailyWalkGoal.steps(forAverage:)`): the plan
+    /// both surfaces lead with, and the goal the tank draws under its steps bar.
+    public let dailyGoal: Int
+    /// How many days the next tank would take walking `dailyGoal` every day, or `nil`
+    /// when that is more than `longestPromisedDays`. The surfaces say something
+    /// encouraging instead, because "about 27 days" tells someone who walks very
+    /// little to give up.
     public let daysToGrowUp: Int?
 
     /// Days read, all before today.
@@ -51,8 +61,11 @@ public struct StepPace: Hashable, Sendable {
     /// The longest projection stated as a number of days.
     public static let longestPromisedDays = 14
 
-    public init(dailyAverage: Int, daysToGrowUp: Int?) {
+    /// `dailyGoal` defaults to the goal `dailyAverage` sets, so a fixture only has to
+    /// name the average - and cannot name a goal the app would never set by accident.
+    public init(dailyAverage: Int, dailyGoal: Int? = nil, daysToGrowUp: Int?) {
         self.dailyAverage = dailyAverage
+        self.dailyGoal = dailyGoal ?? DailyWalkGoal.steps(forAverage: dailyAverage)
         self.daysToGrowUp = daysToGrowUp
     }
 
@@ -60,19 +73,30 @@ public struct StepPace: Hashable, Sendable {
     ///
     /// `stepsBudget` is the next tank's, so a projection shown to someone about to
     /// start their third tank uses that tank's budget rather than a first tank's.
-    /// The days come from the rounded average, so the two numbers agree with each
-    /// other.
+    /// The days come from the goal, which comes from the rounded average, so the
+    /// numbers on the page agree with each other.
     public init?(dailyCounts: [DayCount], stepsBudget: Int) {
-        let recorded = dailyCounts.map(\.count).filter { $0 > 0 }
-        guard recorded.count >= Self.minimumRecordedDays, stepsBudget > 0 else { return nil }
-        let mean = Double(recorded.reduce(0, +)) / Double(recorded.count)
-        let average = Int((mean / 100).rounded()) * 100
-        guard average > 0 else { return nil }
-        let days = max(1, Int((Double(stepsBudget) / Double(average)).rounded()))
+        guard stepsBudget > 0, let average = Self.averageSteps(dailyCounts: dailyCounts) else {
+            return nil
+        }
+        let goal = DailyWalkGoal.steps(forAverage: average)
+        let days = max(1, Int((Double(stepsBudget) / Double(goal)).rounded()))
         self.init(
             dailyAverage: average,
+            dailyGoal: goal,
             daysToGrowUp: days <= Self.longestPromisedDays ? days : nil
         )
+    }
+
+    /// The reader's rounded daily average over the days that recorded any steps, or `nil`
+    /// with fewer than `minimumRecordedDays` of them - the one reading of a week that the
+    /// pace and the tank's daily goal both use.
+    public static func averageSteps(dailyCounts: [DayCount]) -> Int? {
+        let recorded = dailyCounts.map(\.count).filter { $0 > 0 }
+        guard recorded.count >= minimumRecordedDays else { return nil }
+        let mean = Double(recorded.reduce(0, +)) / Double(recorded.count)
+        let average = Int((mean / 100).rounded()) * 100
+        return average > 0 ? average : nil
     }
 
     /// The `windowDays` whole days before `now`, as the half-open window

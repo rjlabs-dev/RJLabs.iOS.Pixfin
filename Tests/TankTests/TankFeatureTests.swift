@@ -13,8 +13,9 @@ import SharedUI
 import Sharing
 import Stats
 import Testing
-// For the water-reminders sheet the Reminders pill opens.
-import WaterReminders
+// For the walk-reminders sheet the Reminders pill opens, and the goal-bearing copy the
+// tank re-queues it with.
+import WalkReminders
 
 @testable import Tank
 
@@ -2035,7 +2036,7 @@ struct TankFeatureTests {
     /// The pill is the reminders screen's only door, so the two things asserted here are
     /// the two that matter - the tank presents the screen directly, and the tap is counted
     /// under an id of its own.
-    @Test("remindersPillTapped presents the water-reminders sheet; tracks tankPillRemindersTapped")
+    @Test("remindersPillTapped presents the walk-reminders sheet; tracks tankPillRemindersTapped")
     func remindersPillPresentsReminders() async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(
@@ -2044,12 +2045,12 @@ struct TankFeatureTests {
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        #expect(store.state.waterReminders == nil)
+        #expect(store.state.walkReminders == nil)
         await store.send(.remindersPillTapped)
         // Seated with this feature's own schedule, not one the child built for itself:
         // the pill's count and the sheet's list are the same store, so they cannot
         // disagree about what the user has set.
-        #expect(store.state.waterReminders?.reminders == store.state.reminderSchedule)
+        #expect(store.state.walkReminders?.reminders == store.state.reminderSchedule)
 
         await store.finish()
         let recorded = await recorder.commands
@@ -2066,7 +2067,7 @@ struct TankFeatureTests {
     /// reporting "3" to them would be worse than no pill at all.
     @Test("the reminders pill counts enabled reminders, not the whole schedule")
     func reminderPillCountsOnlyEnabled() {
-        func count(_ schedule: [WaterReminder]) -> Int {
+        func count(_ schedule: [WalkReminder]) -> Int {
             TankFeature.State(
                 currentTank: Shared(value: Self.activeTank()),
                 lifetimeSteps: Shared(value: 0),
@@ -2078,9 +2079,9 @@ struct TankFeatureTests {
         }
 
         let three = [
-            WaterReminder(hour: 8, minute: 0, isEnabled: true),
-            WaterReminder(hour: 12, minute: 30, isEnabled: true),
-            WaterReminder(hour: 18, minute: 0, isEnabled: false),
+            WalkReminder(hour: 8, minute: 0, isEnabled: true),
+            WalkReminder(hour: 12, minute: 30, isEnabled: true),
+            WalkReminder(hour: 18, minute: 0, isEnabled: false),
         ]
         #expect(count(three) == 2)
         // Three on the list, none of them firing: the user gets no reminders, so the
@@ -2113,13 +2114,13 @@ struct TankFeatureTests {
         let store = Self.makeStore(
             currentTank: Self.activeTank(),
             configureState: {
-                $0.waterReminders = WaterRemindersFeature.State(reminders: Shared(value: []))
+                $0.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
             }
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.foregroundChanged(true))
-        await store.receive(\.waterReminders.presented.refreshAuthStatus)
+        await store.receive(\.walkReminders.presented.refreshAuthStatus)
         await store.finish()
     }
 
@@ -3540,6 +3541,316 @@ struct TankFeatureTests {
 
 }
 
+// MARK: - Today's walk
+
+extension TankFeatureTests {
+
+    /// Today, as the reducer keys it.
+    fileprivate static var walkToday: DayKey { DayKey(fixedNow) }
+
+    /// The read the tank makes, in the shape `dailySteps` answers it: the seven days before
+    /// `fixedNow` at `usual` steps each, then today at `today`.
+    fileprivate static func walkWeek(today: Int, usual: Int = 4_300) -> [DayCount] {
+        let calendar = Calendar.current
+        let window = DailyWalk.window(endingAt: fixedNow, calendar: calendar)
+        var days: [DayCount] = []
+        var cursor = window.from
+        while cursor < window.to {
+            let isToday = calendar.isDate(cursor, inSameDayAs: fixedNow)
+            days.append(DayCount(day: DayKey(cursor, calendar: calendar), count: isToday ? today : usual))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+        return days
+    }
+
+    /// The event the cheer reports, carrying the connect prompt's shape - the tank and the
+    /// day of it, never a number of steps.
+    fileprivate static func tracked(
+        _ id: AnalyticsEventId,
+        in recorder: RecordingAnalyticsProvider
+    ) async -> [AnalyticsCommand] {
+        await recorder.commands.filter { command in
+            if case let .track(event) = command { return event.id == id }
+            return false
+        }
+    }
+
+    /// The answer the whole feature waits for. A week at 4,300 sets a 4,800 goal, and today's
+    /// count comes out of the same read - which is also why the goal lands in the shared slice
+    /// the reminders read.
+    @Test("a read of today's walk takes today's steps and sets the goal from the week before")
+    func readSetsTodaysWalk() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 2_900)),
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.refreshDailyWalk)
+        let walk = DailyWalk(day: Self.walkToday, steps: 2_900, goal: 4_800)
+        await store.receive(\.dailyWalkLoaded, walk)
+        await store.finish()
+
+        #expect(store.state.dailyWalk == walk)
+        #expect(store.state.dailyWalkGoal == 4_800)
+        // Not met, so nothing to cheer.
+        #expect(store.state.dailyWalkCheeredDay == 0)
+    }
+
+    /// `canReadSteps` starts true so the connect prompt never flashes, and reading the walk on
+    /// that optimism would draw "Today 0 / 5,000" to somebody with no access at all. So no
+    /// trigger reads until HealthSync's answer has arrived, and a denial reads nothing either.
+    @Test(
+        "nothing reads today's walk before the access answer, or after a denial",
+        arguments: [nil, false] as [Bool?]
+    )
+    func noReadWithoutReadableSteps(answer: Bool?) async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            healthKitService: UnimplementedHealthKitService(),
+            configureState: { state in
+                if let answer { _ = state.reduce(canReadSteps: answer) }
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.refreshDailyWalk)
+        await store.send(.foregroundChanged(true))
+        await store.send(.dayChanged)
+        await store.finish()
+
+        #expect(store.state.dailyWalk == nil)
+    }
+
+    /// A delivery is new steps, and today's count is the one number it moves that the tank does
+    /// not already hold - so it reads the walk as well as moving the bar.
+    @Test("a step delivery reads today's walk again")
+    func stepDeliveryReadsTodaysWalk() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 3_400)),
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.stepsChanged))
+        await store.receive(\.dailyWalkLoaded, DailyWalk(day: Self.walkToday, steps: 3_400, goal: 4_800))
+        await store.finish()
+    }
+
+    /// Met, in front of somebody: the creature loops, the payoff buzz plays, the cheer is
+    /// reported - and all of it once, because a second read of the same met walk is the
+    /// ordinary case (every delivery re-reads it) and must cheer nothing.
+    @Test("a goal met on screen is cheered once: the loop, the payoff buzz and tank_daily_walk_met")
+    func metGoalIsCheeredOnce() async {
+        let recorder = RecordingAnalyticsProvider()
+        let haptics = RecordingHapticsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            dailyWalkGoal: 4_800,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 5_200)),
+            hapticsService: haptics,
+            recorder: recorder,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded)
+        await store.receive(\.simulation.dailyWalkMet)
+        #expect(store.state.simulation.activeReaction == .loop)
+        #expect(store.state.dailyWalkCheeredDay == Self.walkToday.compactValue)
+        await store.receive(\.simulation.reactionFinished)
+
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded)
+        await store.finish()
+
+        #expect(await haptics.calls == [.dailyWalkMet])
+        #expect(await Self.tracked(.tankDailyWalkMet, in: recorder) == [
+            .track(.init(id: .tankDailyWalkMet, properties: Self.stepsConnectPromptPayload)),
+        ])
+    }
+
+    /// A goal met while nobody is looking is owed, not spent: the cheer waits for the tab to
+    /// come back rather than playing to a screen nobody can see - and it is not written down as
+    /// played until it does, so the return still gets it.
+    @Test("a goal met with the tank out of sight is cheered when the tank is back")
+    func metGoalOutOfSightWaitsForTheTank() async {
+        let haptics = RecordingHapticsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            dailyWalkGoal: 4_800,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 5_200)),
+            hapticsService: haptics,
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = false
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded)
+        #expect(store.state.dailyWalkCheeredDay == 0)
+
+        await store.send(.sceneVisibilityChanged(true))
+        await store.receive(\.simulation.dailyWalkMet)
+        #expect(store.state.dailyWalkCheeredDay == Self.walkToday.compactValue)
+        await store.finish()
+
+        #expect(await haptics.calls == [.dailyWalkMet])
+    }
+
+    /// A sheet over the tank hides the creature, so the loop waits for it to close.
+    @Test("a goal met under a sheet is cheered when the sheet closes")
+    func metGoalUnderASheetWaitsForIt() async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            dailyWalkGoal: 4_800,
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 5_200)),
+            configureState: { state in
+                _ = state.reduce(canReadSteps: true)
+                state.isSceneVisible = true
+                state.stats = StatsFeature.State()
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded)
+        #expect(store.state.dailyWalkCheeredDay == 0)
+
+        await store.send(.stats(.presented(.delegate(.dismissed))))
+        await store.receive(\.simulation.dailyWalkMet)
+        await store.finish()
+    }
+
+    /// Two ways a met walk is not today's news: it was already cheered today - the persisted day
+    /// is what stops a relaunch cheering it again - or it was read before midnight and the new
+    /// day's read has not landed yet. Neither may play. Landed directly rather than read, so the
+    /// walk the cheer is asked about is exactly the one named here.
+    @Test("a walk already cheered today, or read yesterday, is not cheered")
+    func noCheerForAnOldWalk() async {
+        let yesterday = DayKey(Self.fixedNow.addingTimeInterval(-86_400))
+        for (walk, cheered) in [
+            (DailyWalk(day: Self.walkToday, steps: 6_000, goal: 4_800), Self.walkToday.compactValue),
+            (DailyWalk(day: yesterday, steps: 6_000, goal: 4_800), 0),
+        ] {
+            let haptics = RecordingHapticsService()
+            let store = Self.makeStore(
+                currentTank: Self.activeTank(),
+                // The goal the walk carries, so landing it re-queues nothing.
+                dailyWalkGoal: 4_800,
+                dailyWalkCheeredDay: cheered,
+                hapticsService: haptics,
+                configureState: { state in
+                    _ = state.reduce(canReadSteps: true)
+                    state.isSceneVisible = true
+                }
+            )
+            store.exhaustivity = .off(showSkippedAssertions: false)
+
+            await store.send(.dailyWalkLoaded(walk))
+            await store.finish()
+
+            #expect(store.state.dailyWalkCheeredDay == cheered)
+            #expect(store.state.simulation.activeReaction == nil)
+            #expect(await haptics.calls == [])
+        }
+    }
+
+    /// The reminders state the goal in text fixed when they are queued, so a goal that moved
+    /// re-queues them with the new one - and an unchanged goal, the usual answer, queues nothing.
+    @Test("a moved goal re-queues the walk reminders stating it; an unchanged one queues nothing")
+    func movedGoalRequeuesReminders() async {
+        for (storedGoal, expectsRequeue) in [(0, true), (4_800, false)] {
+            let notifications = CapturingReminderNotificationsService()
+            let store = Self.makeStore(
+                currentTank: Self.activeTank(),
+                dailyWalkGoal: storedGoal,
+                healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_200)),
+                notificationsService: notifications,
+                configureState: { _ = $0.reduce(canReadSteps: true) }
+            )
+            store.exhaustivity = .off(showSkippedAssertions: false)
+
+            await store.send(.refreshDailyWalk)
+            await store.receive(\.dailyWalkLoaded)
+            await store.finish()
+
+            let body = await notifications.lastBody
+            if expectsRequeue {
+                #expect(body == WalkRemindersFeature.notificationBody(goal: 4_800))
+                // The whole schedule, switched-off reminders included: the service is what
+                // drops those, exactly as it does for the sheet.
+                #expect(await notifications.lastCount == 3)
+            } else {
+                #expect(body == nil)
+            }
+        }
+    }
+
+    /// Nothing to re-queue without a reminder that fires.
+    @Test("a moved goal queues nothing when no reminder is switched on")
+    func movedGoalWithNoEnabledRemindersQueuesNothing() async {
+        let notifications = CapturingReminderNotificationsService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            reminderSchedule: [WalkReminder(hour: 8, minute: 0, isEnabled: false)],
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_200)),
+            notificationsService: notifications,
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded)
+        await store.finish()
+
+        #expect(store.state.dailyWalkGoal == 4_800)
+        #expect(await notifications.lastBody == nil)
+    }
+
+    /// The sheet is handed the goal the tank keeps, so a reminder added there states the same
+    /// goal the tank shows.
+    @Test("the reminders sheet is seated with the tank's goal")
+    func remindersSheetGetsTheGoal() async {
+        let store = Self.makeStore(currentTank: Self.activeTank(), dailyWalkGoal: 4_800)
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.remindersPillTapped)
+        #expect(store.state.walkReminders?.dailyWalkGoal == 4_800)
+        await store.finish()
+    }
+
+    /// What keeping the walk up buys, read off the LIVE count: tank #1's goldfish has its first
+    /// line at 10,000 steps, 9,000 are walked, and 1,000 of today's 1,900 remaining cross it -
+    /// so today. At 2,000 walked the same walk leaves 8,000 to go, 1,900 of them today and the
+    /// rest at 4,800 a day: two days out.
+    @Test("the projection counts from the tank's live steps and today's walk")
+    func projectionReadsTheLiveCount() {
+        let walk = DailyWalk(day: Self.walkToday, steps: 2_900, goal: 4_800)
+
+        var near = Self.makeStore(currentTank: Self.activeTank(), lifetimeSteps: 9_000).state
+        near.dailyWalk = walk
+        #expect(near.dailyWalkProjection == DailyWalkProjection(milestone: .nextStage, daysFromToday: 0))
+
+        var far = Self.makeStore(currentTank: Self.activeTank(), lifetimeSteps: 2_000).state
+        far.dailyWalk = walk
+        #expect(far.dailyWalkProjection == DailyWalkProjection(milestone: .nextStage, daysFromToday: 2))
+
+        var completed = Self.makeStore(currentTank: Self.activeTank(completedAt: Self.fixedNow)).state
+        completed.dailyWalk = walk
+        #expect(completed.dailyWalkProjection == nil)
+    }
+}
+
 // MARK: - Fixtures
 
 extension TankFeatureTests {
@@ -3685,7 +3996,7 @@ extension TankFeatureTests {
     /// it is the Home tab, so in ordinary use a good share of Tank events are recorded
     /// after a sheet has closed over them.
     ///
-    /// Both of Tank's own sheets are covered - water reminders and stats - and both routes
+    /// Both of Tank's own sheets are covered - walk reminders and stats - and both routes
     /// each closes by: they arrive as different actions, and a fix that handles
     /// only some leaves the bug in place. A close button reaches the parent as a child
     /// delegate, while an interactive swipe-down nils the presentation without the child
@@ -3741,7 +4052,7 @@ extension TankFeatureTests {
         // owes an event records exactly it, and a route that owes none records none of
         // them - which is what stops a close button double-counting alongside its child,
         // and what keeps the stats sheet (which has no dismissal event at all) honest.
-        let dismissalEventIDs: Set<AnalyticsEventId> = [.waterRemindersDismissed]
+        let dismissalEventIDs: Set<AnalyticsEventId> = [.walkRemindersDismissed]
         let recordedDismissals: [AnalyticsCommand] = recorded.filter { command in
             if case let .track(event) = command { return dismissalEventIDs.contains(event.id) }
             return false
@@ -3800,14 +4111,14 @@ extension TankFeatureTests {
         lifetimeTanksStarted: Int = 0,
         galleryRecords: [GalleryRecord] = [],
         daysActive: Set<DayKey> = [],
-        // Injected rather than left to the production `.fileStorage(URL.waterReminders)`
+        // Injected rather than left to the production `.fileStorage(URL.walkReminders)`
         // default, so every store gets its own schedule. Three reminders with two of them
         // enabled: the pill's count and the schedule's length are DIFFERENT numbers, so a
         // test asserting on either can't pass by reading the other.
-        reminderSchedule: [WaterReminder] = [
-            WaterReminder(hour: 8, minute: 0, isEnabled: true),
-            WaterReminder(hour: 12, minute: 30, isEnabled: true),
-            WaterReminder(hour: 18, minute: 0, isEnabled: false),
+        reminderSchedule: [WalkReminder] = [
+            WalkReminder(hour: 8, minute: 0, isEnabled: true),
+            WalkReminder(hour: 12, minute: 30, isEnabled: true),
+            WalkReminder(hour: 18, minute: 0, isEnabled: false),
         ],
         soundEnabled: Bool = false,
         // Value-backed rather than left to `State.init`'s `.iapEntitlements`
@@ -3817,6 +4128,10 @@ extension TankFeatureTests {
         // it, so an entitlement left on disk by another run could flip an
         // assertion in a test that says nothing about subscriptions.
         entitlement: Entitlement = .notSubscribed,
+        // Value-backed for the same reason: both are persisted app-storage keys, and a goal
+        // or a cheered day left behind by another run would move today's-walk assertions.
+        dailyWalkGoal: Int = 0,
+        dailyWalkCheeredDay: Int = 0,
         now: Date = fixedNow,
         // Overrides `now` entirely, for the one thing a fixed instant cannot express: a
         // clock that MOVES. The day-scoped chrome's refresh reports a boundary only when
@@ -3865,7 +4180,9 @@ extension TankFeatureTests {
             daysActive: Shared(value: daysActive),
             reminderSchedule: Shared(value: reminderSchedule),
             soundEnabled: Shared(value: soundEnabled),
-            entitlement: Shared(value: entitlement)
+            entitlement: Shared(value: entitlement),
+            dailyWalkGoal: Shared(value: dailyWalkGoal),
+            dailyWalkCheeredDay: Shared(value: dailyWalkCheeredDay)
         )
         configureState(&initialState)
         return TestStore(initialState: initialState) {
@@ -3937,13 +4254,13 @@ private struct StubVariantRepository: VariantRepository {
 ///
 /// It was introduced for the tank-completion push, whose effect would otherwise
 /// hang on the inert stub. That push is gone; what keeps this here is the
-/// water-reminders sheet, the one thing under Tank that still reads notification
-/// authorization.
+/// walk-reminders sheet, the one thing under Tank that still reads notification
+/// authorization, and the re-queue that follows a moved goal.
 private struct PassthroughNotificationsService: NotificationsService {
     func requestAuthorization() async throws -> Bool { true }
     func isAuthorized() async -> Bool { true }
     func scheduleReminders(
-        _ reminders: [WaterReminder],
+        _ reminders: [WalkReminder],
         title: String,
         body: String
     ) async throws {}
@@ -3967,6 +4284,38 @@ private struct StubTodayStepsHealthKitService: HealthKitService, Sendable {
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { $0.finish() } }
+}
+
+/// Today's walk as Health would answer it: a fixed day series for `dailySteps`, which is the
+/// only member the walk reads. `cumulativeSteps` answers too, so an incidental probe finds steps
+/// rather than a denial; everything else is unreachable here and returns a neutral value.
+private struct StubWalkHealthKitService: HealthKitService, Sendable {
+    let days: [DayCount]
+
+    func requestAuthorization() async throws -> Bool { true }
+    func cumulativeSteps(since startDate: Date) async throws -> Int { days.last?.count ?? 0 }
+    func dailySteps(from: Date, to: Date) async throws -> [DayCount] { days }
+    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
+    func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { $0.finish() } }
+}
+
+/// Records the last schedule it was asked to queue, so a test can assert what a re-queued
+/// reminder says and that one was queued at all.
+private actor CapturingReminderNotificationsService: NotificationsService {
+    private(set) var lastBody: String?
+    private(set) var lastCount = 0
+
+    func requestAuthorization() async throws -> Bool { true }
+    func isAuthorized() async -> Bool { true }
+    func scheduleReminders(
+        _ reminders: [WalkReminder],
+        title: String,
+        body: String
+    ) async throws {
+        lastBody = body
+        lastCount = reminders.count
+    }
+    func cancelAllReminders() async {}
 }
 
 /// An ambient service that models the ENGINE - what is actually sounding - rather than recording
@@ -4021,8 +4370,10 @@ private actor QueuedAmbientAudioService: AmbientAudioService {
 private actor SpyHapticsService: HapticsService {
     private(set) var celebrateCount = 0
     private(set) var stageAdvancedCount = 0
+    private(set) var dailyWalkMetCount = 0
     func celebrate() async { celebrateCount += 1 }
     func stageAdvanced() async { stageAdvancedCount += 1 }
+    func dailyWalkMet() async { dailyWalkMetCount += 1 }
 }
 
 /// Every way a sheet presented over the Tank can close, as the actions they reach the parent
@@ -4048,8 +4399,8 @@ enum TankSheetDismissal: CaseIterable, Sendable {
 
     var action: TankFeature.Action {
         switch self {
-        case .remindersCloseButton: return .waterReminders(.presented(.delegate(.dismissed)))
-        case .remindersSwipeDown:   return .waterReminders(.dismiss)
+        case .remindersCloseButton: return .walkReminders(.presented(.delegate(.dismissed)))
+        case .remindersSwipeDown:   return .walkReminders(.dismiss)
         case .statsCloseButton:     return .stats(.presented(.delegate(.dismissed)))
         case .statsSwipeDown:       return .stats(.dismiss)
         }
@@ -4065,13 +4416,13 @@ enum TankSheetDismissal: CaseIterable, Sendable {
     ///
     /// The payload reads empty because the reminders schedule is seeded deliberately empty
     /// by `present(on:)`. The number is not the point - what those counts MEAN is pinned
-    /// where they are produced, in `WaterRemindersFeatureTests`. What this owns is that the
+    /// where they are produced, in `WalkRemindersFeatureTests`. What this owns is that the
     /// event fires on this route at all, carrying its payload rather than nothing.
     var expectedDismissalEvent: AnalyticsCommand? {
         switch self {
         case .remindersSwipeDown:
             return .track(.init(
-                id: .waterRemindersDismissed,
+                id: .walkRemindersDismissed,
                 properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
             ))
         case .remindersCloseButton, .statsCloseButton, .statsSwipeDown:
@@ -4086,7 +4437,7 @@ enum TankSheetDismissal: CaseIterable, Sendable {
         case .remindersCloseButton, .remindersSwipeDown:
             // In-memory rather than the production fileStorage default, so this suite
             // gets an isolated schedule instead of sharing one across cases.
-            state.waterReminders = WaterRemindersFeature.State(reminders: Shared(value: []))
+            state.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
         case .statsCloseButton, .statsSwipeDown:
             state.stats = StatsFeature.State()
         }
@@ -4094,7 +4445,7 @@ enum TankSheetDismissal: CaseIterable, Sendable {
 
     func clear(on state: inout TankFeature.State) {
         switch self {
-        case .remindersCloseButton, .remindersSwipeDown: state.waterReminders = nil
+        case .remindersCloseButton, .remindersSwipeDown: state.walkReminders = nil
         case .statsCloseButton, .statsSwipeDown:         state.stats = nil
         }
     }

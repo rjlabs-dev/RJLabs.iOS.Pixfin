@@ -11,10 +11,10 @@ import Testing
 import UIKit
 #endif
 
-@testable import WaterReminders
+@testable import WalkReminders
 
 @MainActor
-struct WaterRemindersFeatureTests {
+struct WalkRemindersFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
 
@@ -24,7 +24,7 @@ struct WaterRemindersFeatureTests {
     func onLoadAuthorized() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -41,9 +41,9 @@ struct WaterRemindersFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .screen(.waterReminders),
+            .screen(.walkReminders),
             .track(.init(
-                id: .waterRemindersViewed,
+                id: .walkRemindersViewed,
                 properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
             )),
         ])
@@ -53,7 +53,7 @@ struct WaterRemindersFeatureTests {
     func onLoadNotDetermined() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(status: .notDetermined)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -69,9 +69,9 @@ struct WaterRemindersFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .screen(.waterReminders),
+            .screen(.walkReminders),
             .track(.init(
-                id: .waterRemindersViewed,
+                id: .walkRemindersViewed,
                 properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
             )),
         ])
@@ -88,7 +88,7 @@ struct WaterRemindersFeatureTests {
     func onLoadDenied() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(status: .denied)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -105,13 +105,13 @@ struct WaterRemindersFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .screen(.waterReminders),
+            .screen(.walkReminders),
             .track(.init(
-                id: .waterRemindersViewed,
+                id: .walkRemindersViewed,
                 properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
             )),
             .track(.init(
-                id: .waterRemindersOpenSettingsViewed,
+                id: .walkRemindersOpenSettingsViewed,
                 properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
             )),
         ])
@@ -135,7 +135,7 @@ struct WaterRemindersFeatureTests {
                 authorization: .authorized
             )
         ) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -148,9 +148,9 @@ struct WaterRemindersFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .screen(.waterReminders),
+            .screen(.walkReminders),
             .track(.init(
-                id: .waterRemindersViewed,
+                id: .walkRemindersViewed,
                 properties: [.reminderCount: .int(3), .enabledCount: .int(2)]
             )),
         ])
@@ -162,7 +162,7 @@ struct WaterRemindersFeatureTests {
     func requestAuthGrantedSchedules() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState(reminders: [Fixtures.reminder1])) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(
                 status: .notDetermined,
@@ -183,9 +183,9 @@ struct WaterRemindersFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .waterRemindersAuthRequested)),
+            .track(.init(id: .walkRemindersAuthRequested)),
             .track(.init(
-                id: .waterRemindersAuthResolved,
+                id: .walkRemindersAuthResolved,
                 properties: [.granted: .bool(true)]
             )),
         ])
@@ -198,7 +198,7 @@ struct WaterRemindersFeatureTests {
     func requestAuthDeniedDoesNotSchedule() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(
                 status: .notDetermined,
@@ -218,13 +218,13 @@ struct WaterRemindersFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .waterRemindersAuthRequested)),
+            .track(.init(id: .walkRemindersAuthRequested)),
             .track(.init(
-                id: .waterRemindersAuthResolved,
+                id: .walkRemindersAuthResolved,
                 properties: [.granted: .bool(false)]
             )),
             .track(.init(
-                id: .waterRemindersOpenSettingsViewed,
+                id: .walkRemindersOpenSettingsViewed,
                 properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
             )),
         ])
@@ -234,7 +234,7 @@ struct WaterRemindersFeatureTests {
     func requestAuthFailureSurfacesError() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(
                 status: .notDetermined,
@@ -251,16 +251,16 @@ struct WaterRemindersFeatureTests {
         }
         await store.receive(\.errorAlert.show) {
             $0.errorAlert.alert = expectedErrorAlert(
-                title: WaterRemindersFeature.errorTitle,
-                message: WaterRemindersFeature.authFailedMessage
+                title: WalkRemindersFeature.errorTitle,
+                message: WalkRemindersFeature.authFailedMessage
             )
         }
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .waterRemindersAuthRequested)),
-            .track(.init(id: .waterRemindersAuthFailed)),
+            .track(.init(id: .walkRemindersAuthRequested)),
+            .track(.init(id: .walkRemindersAuthFailed)),
         ])
     }
 
@@ -268,7 +268,7 @@ struct WaterRemindersFeatureTests {
     func requestAuthInFlightNoOp() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState(isRequestingAuth: true)) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -300,7 +300,7 @@ struct WaterRemindersFeatureTests {
                 authorization: .denied
             )
         ) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -313,14 +313,14 @@ struct WaterRemindersFeatureTests {
         await store.send(.openSettingsTapped)
 
         await store.finish()
-        let expected = try #require(WaterRemindersFeature.notificationSettingsURL)
+        let expected = try #require(WalkRemindersFeature.notificationSettingsURL)
         #expect(opened.value == [expected])
         #if os(iOS)
         #expect(expected.absoluteString == UIApplication.openNotificationSettingsURLString)
         #endif
         let recorded = await recorder.commands
         #expect(recorded == [.track(.init(
-            id: .waterRemindersOpenSettingsTapped,
+            id: .walkRemindersOpenSettingsTapped,
             properties: [.reminderCount: .int(2), .enabledCount: .int(1)]
         ))])
     }
@@ -337,7 +337,7 @@ struct WaterRemindersFeatureTests {
         let store = TestStore(
             initialState: makeState(reminders: [Fixtures.reminder1], authorization: .denied)
         ) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -352,7 +352,7 @@ struct WaterRemindersFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [.track(.init(
-            id: .waterRemindersAuthChanged,
+            id: .walkRemindersAuthChanged,
             properties: [.reminderCount: .int(1), .enabledCount: .int(1), .granted: .bool(true)]
         ))])
     }
@@ -364,7 +364,7 @@ struct WaterRemindersFeatureTests {
     func refreshFindsNoChangeIsQuiet() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState(authorization: .denied)) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(status: .denied)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -391,7 +391,7 @@ struct WaterRemindersFeatureTests {
                 authorization: .authorized
             )
         ) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(status: .denied)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -406,11 +406,11 @@ struct WaterRemindersFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(
-                id: .waterRemindersAuthChanged,
+                id: .walkRemindersAuthChanged,
                 properties: [.reminderCount: .int(3), .enabledCount: .int(2), .granted: .bool(false)]
             )),
             .track(.init(
-                id: .waterRemindersOpenSettingsViewed,
+                id: .walkRemindersOpenSettingsViewed,
                 properties: [.reminderCount: .int(3), .enabledCount: .int(2)]
             )),
         ])
@@ -422,7 +422,7 @@ struct WaterRemindersFeatureTests {
     func refreshDuringLoadIsIgnored() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState(isCheckingAuth: true)) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -443,7 +443,7 @@ struct WaterRemindersFeatureTests {
     func refreshDuringPromptIsIgnored() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState(isRequestingAuth: true)) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -463,7 +463,7 @@ struct WaterRemindersFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let service = CapturingNotificationsService()
         let store = TestStore(initialState: makeState(authorization: .authorized)) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = service
             $0.uuid = UUIDGenerator { Fixtures.id1 }
@@ -473,7 +473,7 @@ struct WaterRemindersFeatureTests {
 
         await store.send(.addReminderTapped) {
             $0.$reminders.withLock {
-                $0 = [WaterReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
+                $0 = [WalkReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
             }
         }
         await store.receive(\.scheduleSucceeded)
@@ -484,14 +484,76 @@ struct WaterRemindersFeatureTests {
         // The schedule the add LANDS ON: 1 / 1, not the 0 / 0 the schedule it was made
         // against would report. A first add is the case that makes the difference visible -
         // pre-base it could only ever emit zeros.
-        #expect(recorded == [.track(.init(id: .waterRemindersAdded, properties: [.reminderCount: .int(1), .enabledCount: .int(1)]))])
+        #expect(recorded == [.track(.init(id: .walkRemindersAdded, properties: [.reminderCount: .int(1), .enabledCount: .int(1)]))])
+    }
+
+    /// The reason these are walk reminders rather than water ones: each states the day's goal,
+    /// and the goal is the tank's, read from the shared slice it writes. The text is fixed when
+    /// the reminder is queued, so what a reminder says is decided here, at the add.
+    @Test("a reminder queued from the sheet states the day's goal the tank worked out")
+    func addedReminderStatesTheGoal() async {
+        let service = CapturingNotificationsService()
+        let store = TestStore(initialState: makeState(dailyWalkGoal: 4_800, authorization: .authorized)) {
+            WalkRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = service
+            $0.uuid = UUIDGenerator { Fixtures.id1 }
+            $0.date = .constant(Fixtures.now)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.addReminderTapped) {
+            $0.$reminders.withLock {
+                $0 = [WalkReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
+            }
+        }
+        await store.receive(\.scheduleSucceeded)
+        await store.finish()
+
+        #expect(await service.lastTitle == WalkRemindersFeature.notificationTitle)
+        #expect(await service.lastBody == WalkRemindersFeature.notificationBody(goal: 4_800))
+    }
+
+    /// Before the tank has read a week of steps there is no goal to state, and the reminder
+    /// says what every step does instead - never a goal of zero.
+    @Test("with no goal yet, a reminder carries the goal-free body")
+    func addedReminderWithoutAGoalSaysWhatStepsDo() async {
+        let service = CapturingNotificationsService()
+        let store = TestStore(initialState: makeState(authorization: .authorized)) {
+            WalkRemindersFeature()
+        } withDependencies: {
+            $0.notificationsService = service
+            $0.uuid = UUIDGenerator { Fixtures.id1 }
+            $0.date = .constant(Fixtures.now)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.addReminderTapped) {
+            $0.$reminders.withLock {
+                $0 = [WalkReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
+            }
+        }
+        await store.receive(\.scheduleSucceeded)
+        await store.finish()
+
+        #expect(await service.lastBody == WalkRemindersFeature.notificationBody(goal: 0))
+    }
+
+    /// The body is resolved into plain text at schedule time, so the number in it is the one
+    /// thing that has to be there. Formatted by the process locale, the one the reminder is
+    /// resolved in - so the comparison is against that formatting, not a literal.
+    @Test("the goal body carries the formatted goal, and the goal-free body carries no number")
+    func notificationBodyStatesTheGoal() {
+        #expect(WalkRemindersFeature.notificationBody(goal: 4_800).contains(4_800.formatted()))
+        #expect(WalkRemindersFeature.notificationBody(goal: 4_800) != WalkRemindersFeature.notificationBody(goal: 0))
+        #expect(!WalkRemindersFeature.notificationBody(goal: 0).contains { $0.isNumber })
     }
 
     @Test("addReminderTapped (not authorized): no-op")
     func addReminderUnauthorizedNoOp() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -510,7 +572,7 @@ struct WaterRemindersFeatureTests {
         let store = TestStore(
             initialState: makeState(reminders: [Fixtures.reminder1], authorization: .authorized)
         ) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -518,14 +580,14 @@ struct WaterRemindersFeatureTests {
 
         await store.send(.timeChanged(id: Fixtures.id1, hour: 14, minute: 30)) {
             $0.$reminders.withLock {
-                $0 = [WaterReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
+                $0 = [WalkReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
             }
         }
         await store.receive(\.scheduleSucceeded)
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .waterRemindersTimeChanged, properties: [.hour: .int(14)]))])
+        #expect(recorded == [.track(.init(id: .walkRemindersTimeChanged, properties: [.hour: .int(14)]))])
     }
 
     /// The schedule is three reminders with two switched on, so the three asserted values
@@ -548,7 +610,7 @@ struct WaterRemindersFeatureTests {
                 authorization: .authorized
             )
         ) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -557,7 +619,7 @@ struct WaterRemindersFeatureTests {
         await store.send(.toggleTapped(id: Fixtures.id1)) {
             $0.$reminders.withLock {
                 $0 = [
-                    WaterReminder(id: Fixtures.id1, hour: 9, minute: 0, isEnabled: false),
+                    WalkReminder(id: Fixtures.id1, hour: 9, minute: 0, isEnabled: false),
                     Fixtures.reminder2,
                     Fixtures.reminder3,
                 ]
@@ -568,7 +630,7 @@ struct WaterRemindersFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [.track(.init(
-            id: .waterRemindersToggled,
+            id: .walkRemindersToggled,
             properties: [
                 .reminderCount: .int(3),
                 // The count the flip LANDS ON, so it agrees with `enabled` rather than
@@ -589,7 +651,7 @@ struct WaterRemindersFeatureTests {
                 authorization: .authorized
             )
         ) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -606,7 +668,7 @@ struct WaterRemindersFeatureTests {
         let recorded = await recorder.commands
         // The schedule the delete LEAVES. Pre-base this read 2 / 2 - the schedule
         // including the reminder being removed - which walked the count the wrong way.
-        #expect(recorded == [.track(.init(id: .waterRemindersDeleted, properties: [.reminderCount: .int(1), .enabledCount: .int(1)]))])
+        #expect(recorded == [.track(.init(id: .walkRemindersDeleted, properties: [.reminderCount: .int(1), .enabledCount: .int(1)]))])
     }
 
     @Test("toggleTapped (off -> on): enabled_count counts UP to the state the tap lands on")
@@ -618,7 +680,7 @@ struct WaterRemindersFeatureTests {
                 authorization: .authorized
             )
         ) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -631,7 +693,7 @@ struct WaterRemindersFeatureTests {
                 $0 = [
                     Fixtures.reminder1,
                     Fixtures.reminder2,
-                    WaterReminder(id: Fixtures.id3, hour: 21, minute: 0, isEnabled: true),
+                    WalkReminder(id: Fixtures.id3, hour: 21, minute: 0, isEnabled: true),
                 ]
             }
         }
@@ -640,7 +702,7 @@ struct WaterRemindersFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [.track(.init(
-            id: .waterRemindersToggled,
+            id: .walkRemindersToggled,
             properties: [
                 .reminderCount: .int(3),
                 .enabledCount:  .int(3),
@@ -658,7 +720,7 @@ struct WaterRemindersFeatureTests {
                 authorization: .authorized
             )
         ) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -676,7 +738,7 @@ struct WaterRemindersFeatureTests {
         // Deleting a switched-off reminder must not move `enabled_count`. A flat
         // decrement would read as the user turning one off as well as removing it,
         // which is the exact confusion the two properties exist to prevent.
-        #expect(recorded == [.track(.init(id: .waterRemindersDeleted, properties: [.reminderCount: .int(1), .enabledCount: .int(1)]))])
+        #expect(recorded == [.track(.init(id: .walkRemindersDeleted, properties: [.reminderCount: .int(1), .enabledCount: .int(1)]))])
     }
 
     @Test("deleteSwiped (unknown id): removes nothing and tracks nothing")
@@ -688,7 +750,7 @@ struct WaterRemindersFeatureTests {
                 authorization: .authorized
             )
         ) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(status: .authorized)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -711,7 +773,7 @@ struct WaterRemindersFeatureTests {
     func scheduleFailureSurfacesError() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState(authorization: .authorized)) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = StubNotificationsService(
                 status: .authorized,
@@ -724,26 +786,26 @@ struct WaterRemindersFeatureTests {
 
         await store.send(.addReminderTapped) {
             $0.$reminders.withLock {
-                $0 = [WaterReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
+                $0 = [WalkReminder(id: Fixtures.id1, hour: 14, minute: 30, isEnabled: true)]
             }
         }
         await store.receive(\.scheduleFailed)
         await store.receive(\.errorAlert.show) {
             $0.errorAlert.alert = expectedErrorAlert(
-                title: WaterRemindersFeature.errorTitle,
-                message: WaterRemindersFeature.scheduleFailedMessage
+                title: WalkRemindersFeature.errorTitle,
+                message: WalkRemindersFeature.scheduleFailedMessage
             )
         }
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .waterRemindersAdded, properties: [.reminderCount: .int(1), .enabledCount: .int(1)])),
+            .track(.init(id: .walkRemindersAdded, properties: [.reminderCount: .int(1), .enabledCount: .int(1)])),
             // Same 1 / 1 as the add above, from the other direction: the add reports the
             // schedule it produces and the schedule attempt reports the one that failed,
             // which is the same schedule. `scheduleFailed` mutates nothing, so it reads
             // state as it stands and needs no delta.
-            .track(.init(id: .waterRemindersScheduleFailed, properties: [.reminderCount: .int(1), .enabledCount: .int(1)])),
+            .track(.init(id: .walkRemindersScheduleFailed, properties: [.reminderCount: .int(1), .enabledCount: .int(1)])),
         ])
     }
 
@@ -753,7 +815,7 @@ struct WaterRemindersFeatureTests {
     func closeEmitsDismissed() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: makeState()) {
-            WaterRemindersFeature()
+            WalkRemindersFeature()
         } withDependencies: {
             $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -764,7 +826,7 @@ struct WaterRemindersFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        #expect(recorded == [.track(.init(id: .waterRemindersDismissed, properties: [.reminderCount: .int(0), .enabledCount: .int(0)]))])
+        #expect(recorded == [.track(.init(id: .walkRemindersDismissed, properties: [.reminderCount: .int(0), .enabledCount: .int(0)]))])
     }
 }
 
@@ -781,34 +843,36 @@ private enum Fixtures {
         from: DateComponents(year: 2026, month: 6, day: 15, hour: 14, minute: 30)
     )!
 
-    static let reminder1 = WaterReminder(
+    static let reminder1 = WalkReminder(
         id: id1, hour: 9, minute: 0, isEnabled: true
     )
-    static let reminder2 = WaterReminder(
+    static let reminder2 = WalkReminder(
         id: id2, hour: 18, minute: 0, isEnabled: true
     )
     /// Switched OFF, so a schedule built from all three has a `reminder_count` and an
     /// `enabled_count` that differ. The toggle test needs that: with one enabled reminder
     /// the two properties read the same number and could both be wired to one source
     /// without any assertion noticing.
-    static let reminder3 = WaterReminder(
+    static let reminder3 = WalkReminder(
         id: id3, hour: 21, minute: 0, isEnabled: false
     )
 }
 
-extension WaterRemindersFeatureTests {
+extension WalkRemindersFeatureTests {
 
     /// Builds a fresh State with an in-memory `Shared` so each test sees an
     /// isolated reminders list and TCA's expected-state diff matches the
     /// `reminders:` argument.
     fileprivate func makeState(
-        reminders: [WaterReminder] = [],
+        reminders: [WalkReminder] = [],
+        dailyWalkGoal: Int = 0,
         authorization: NotificationAuthorization = .notDetermined,
         isCheckingAuth: Bool = false,
         isRequestingAuth: Bool = false
-    ) -> WaterRemindersFeature.State {
-        WaterRemindersFeature.State(
+    ) -> WalkRemindersFeature.State {
+        WalkRemindersFeature.State(
             reminders: Shared(value: reminders),
+            dailyWalkGoal: Shared(value: dailyWalkGoal),
             authorization: authorization,
             isCheckingAuth: isCheckingAuth,
             isRequestingAuth: isRequestingAuth
@@ -849,7 +913,7 @@ private struct StubNotificationsService: NotificationsService {
     func authorizationStatus() async -> NotificationAuthorization { status }
 
     func scheduleReminders(
-        _ reminders: [WaterReminder],
+        _ reminders: [WalkReminder],
         title: String,
         body: String
     ) async throws {
@@ -865,17 +929,21 @@ private struct StubNotificationsService: NotificationsService {
 private actor CapturingNotificationsService: NotificationsService {
 
     private(set) var lastScheduledIDs: [UUID] = []
+    private(set) var lastTitle: String?
+    private(set) var lastBody: String?
 
     func requestAuthorization() async throws -> Bool { true }
 
     func isAuthorized() async -> Bool { true }
 
     func scheduleReminders(
-        _ reminders: [WaterReminder],
+        _ reminders: [WalkReminder],
         title: String,
         body: String
     ) async throws {
         lastScheduledIDs = reminders.map(\.id)
+        lastTitle = title
+        lastBody = body
     }
 
     func cancelAllReminders() async {

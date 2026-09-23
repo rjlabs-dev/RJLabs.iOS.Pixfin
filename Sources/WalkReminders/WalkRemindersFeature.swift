@@ -10,14 +10,35 @@ import SwiftUI
 import UIKit
 #endif
 
+/// The walk-reminder schedule: times of day at which Pixfin sends a push notification
+/// reminding the user to take today's walk.
+///
+/// **These were water reminders**, and the sheet, its schedule file and its analytics are
+/// the same ones - what changed is what the notification says. Water stopped counting
+/// toward anything when the tank became steps-only, which left the one habit prompt the app
+/// sends nudging a habit the app no longer rewards. A walk reminder delivers the day's goal
+/// at the moment the user can act on it.
+///
+/// **Each reminder states the day's goal, and it is fixed when it is queued.** A repeating
+/// calendar notification carries plain text, so it cannot say how many steps are left - it
+/// says the goal ("Today's goal is 4,800 steps"), read from `@Shared(.dailyWalkGoal)`, which
+/// the tank keeps current and re-queues the reminders against when it moves.
+///
+/// **A scheduled notification is not the one the app removed.** The tank-completion push
+/// could only fire from a process iOS had to relaunch in the background, and never reliably
+/// did. These are queued ahead of time and owned by the notification daemon once `add()`
+/// returns, so they fire whether or not the app is running.
 @Reducer
-public struct WaterRemindersFeature {
+public struct WalkRemindersFeature {
 
     public init() {}
 
     @ObservableState
     public struct State: Equatable {
-        @Shared public var reminders: [WaterReminder]
+        @Shared public var reminders: [WalkReminder]
+        /// The day's walking goal the tank last worked out, `0` before it has one. Read
+        /// only to put it in the text of the reminders this sheet queues.
+        @Shared public var dailyWalkGoal: Int
         /// Three-valued because the card has two different jobs. `.notDetermined` can
         /// still be asked, so it offers "Allow". `.denied` cannot: once a user has
         /// declined, iOS silently no-ops `requestAuthorization()`, so an "Allow" there is
@@ -33,15 +54,17 @@ public struct WaterRemindersFeature {
         /// each `TestStore` gets isolated state and TCA's expected-state diff
         /// captures the initial value correctly.
         public init(
-            reminders: Shared<[WaterReminder]> = Shared(
+            reminders: Shared<[WalkReminder]> = Shared(
                 wrappedValue: [],
-                .fileStorage(URL.waterReminders)
+                .fileStorage(URL.walkReminders)
             ),
+            dailyWalkGoal: Shared<Int> = Shared(wrappedValue: 0, .dailyWalkGoal),
             authorization: NotificationAuthorization = .notDetermined,
             isCheckingAuth: Bool = false,
             isRequestingAuth: Bool = false
         ) {
             self._reminders = reminders
+            self._dailyWalkGoal = dailyWalkGoal
             self.authorization = authorization
             self.isCheckingAuth = isCheckingAuth
             self.isRequestingAuth = isRequestingAuth
@@ -136,7 +159,7 @@ public struct WaterRemindersFeature {
     /// from `TankFeature`, so that is where the swipe's event has to be emitted.
     public static func dismissedCommand(state: State) -> AnalyticsCommand {
         .track(.init(
-            id: .waterRemindersDismissed,
+            id: .walkRemindersDismissed,
             properties: scheduleProperties(state: state)
         ))
     }
@@ -150,7 +173,7 @@ public struct WaterRemindersFeature {
     /// schedule exists only if they once were.
     static func openSettingsViewedCommand(state: State) -> AnalyticsCommand {
         .track(.init(
-            id: .waterRemindersOpenSettingsViewed,
+            id: .walkRemindersOpenSettingsViewed,
             properties: scheduleProperties(state: state)
         ))
     }
@@ -197,7 +220,7 @@ public struct WaterRemindersFeature {
                 // prompt does, so the reminders the user already has start firing now
                 // rather than on the next launch.
                 if status == .authorized {
-                    return scheduleEffect(reminders: state.reminders)
+                    return scheduleEffect(state: state)
                 }
                 return .none
 
@@ -217,22 +240,22 @@ public struct WaterRemindersFeature {
                 // leaving an "Allow" that would now do nothing.
                 state.authorization = granted ? .authorized : .denied
                 if granted {
-                    return scheduleEffect(reminders: state.reminders)
+                    return scheduleEffect(state: state)
                 }
                 return .none
 
             case .authResponse(.failure):
                 state.isRequestingAuth = false
                 return .send(.errorAlert(.show(
-                    title: WaterRemindersFeature.errorTitle,
-                    message: WaterRemindersFeature.authFailedMessage
+                    title: WalkRemindersFeature.errorTitle,
+                    message: WalkRemindersFeature.authFailedMessage
                 )))
 
             case .openSettingsTapped:
                 // Nothing to settle here: whatever the user does in Settings comes back
                 // through `refreshAuthStatus` when they return to the app.
                 return .run { [openURL] _ in
-                    guard let url = WaterRemindersFeature.notificationSettingsURL else { return }
+                    guard let url = WalkRemindersFeature.notificationSettingsURL else { return }
                     await openURL(url)
                 }
 
@@ -241,14 +264,14 @@ public struct WaterRemindersFeature {
                 // Default a new reminder to the current time, not a fixed 09:00 — the user
                 // adjusts from "now" far more often. `now` is the testable date dependency.
                 let components = Calendar.current.dateComponents([.hour, .minute], from: now)
-                let next = WaterReminder(
+                let next = WalkReminder(
                     id: uuid(),
                     hour: components.hour ?? 9,
                     minute: components.minute ?? 0,
                     isEnabled: true
                 )
                 state.$reminders.withLock { $0.append(next) }
-                return scheduleEffect(reminders: state.reminders)
+                return scheduleEffect(state: state)
 
             case .timeChanged(let id, let hour, let minute):
                 state.$reminders.withLock { reminders in
@@ -256,28 +279,28 @@ public struct WaterRemindersFeature {
                     reminders[index].hour = hour
                     reminders[index].minute = minute
                 }
-                return scheduleEffect(reminders: state.reminders)
+                return scheduleEffect(state: state)
 
             case .toggleTapped(let id):
                 state.$reminders.withLock { reminders in
                     guard let index = reminders.firstIndex(where: { $0.id == id }) else { return }
                     reminders[index].isEnabled.toggle()
                 }
-                return scheduleEffect(reminders: state.reminders)
+                return scheduleEffect(state: state)
 
             case .deleteSwiped(let id):
                 state.$reminders.withLock { reminders in
                     reminders.removeAll { $0.id == id }
                 }
-                return scheduleEffect(reminders: state.reminders)
+                return scheduleEffect(state: state)
 
             case .scheduleSucceeded:
                 return .none
 
             case .scheduleFailed:
                 return .send(.errorAlert(.show(
-                    title: WaterRemindersFeature.errorTitle,
-                    message: WaterRemindersFeature.scheduleFailedMessage
+                    title: WalkRemindersFeature.errorTitle,
+                    message: WalkRemindersFeature.scheduleFailedMessage
                 )))
 
             case .closeTapped:
@@ -304,9 +327,9 @@ public struct WaterRemindersFeature {
             // the same reasoning that keeps steps access off `tank_viewed`.
             case .onLoad:
                 return [
-                    .screen(.waterReminders),
+                    .screen(.walkReminders),
                     .track(.init(
-                        id: .waterRemindersViewed,
+                        id: .walkRemindersViewed,
                         properties: Self.scheduleProperties(state: state)
                     )),
                 ]
@@ -331,7 +354,7 @@ public struct WaterRemindersFeature {
                 var properties = Self.scheduleProperties(state: state)
                 properties[.granted] = .bool(status == .authorized)
                 var commands: [AnalyticsCommand] = [.track(.init(
-                    id: .waterRemindersAuthChanged,
+                    id: .walkRemindersAuthChanged,
                     properties: properties
                 ))]
                 if status == .denied {
@@ -341,13 +364,13 @@ public struct WaterRemindersFeature {
 
             case .requestAuthTapped:
                 guard !state.isRequestingAuth else { return [] }
-                return [.track(.init(id: .waterRemindersAuthRequested))]
+                return [.track(.init(id: .walkRemindersAuthRequested))]
 
             // A decline puts the denied card up in the same step, so its impression follows
             // the answer that produced it.
             case let .authResponse(.success(granted)):
                 var commands: [AnalyticsCommand] = [.track(.init(
-                    id: .waterRemindersAuthResolved,
+                    id: .walkRemindersAuthResolved,
                     properties: [.granted: .bool(granted)]
                 ))]
                 if !granted, state.authorization != .denied {
@@ -356,11 +379,11 @@ public struct WaterRemindersFeature {
                 return commands
 
             case .authResponse(.failure):
-                return [.track(.init(id: .waterRemindersAuthFailed))]
+                return [.track(.init(id: .walkRemindersAuthFailed))]
 
             case .openSettingsTapped:
                 return [.track(.init(
-                    id: .waterRemindersOpenSettingsTapped,
+                    id: .walkRemindersOpenSettingsTapped,
                     properties: Self.scheduleProperties(state: state)
                 ))]
 
@@ -371,7 +394,7 @@ public struct WaterRemindersFeature {
             case .addReminderTapped:
                 guard state.isAuthorized else { return [] }
                 return [.track(.init(
-                    id: .waterRemindersAdded,
+                    id: .walkRemindersAdded,
                     properties: Self.scheduleProperties(
                         count: state.reminders.count + 1,
                         enabled: state.enabledCount + 1
@@ -385,7 +408,7 @@ public struct WaterRemindersFeature {
             // readable distribution into sixty.
             case let .timeChanged(_, hour, _):
                 return [.track(.init(
-                    id: .waterRemindersTimeChanged,
+                    id: .walkRemindersTimeChanged,
                     properties: [.hour: .int(hour)]
                 ))]
 
@@ -412,7 +435,7 @@ public struct WaterRemindersFeature {
                     enabled: state.enabledCount + (reminder.isEnabled ? -1 : 1)
                 )
                 properties[.enabled] = .bool(!reminder.isEnabled)
-                return [.track(.init(id: .waterRemindersToggled, properties: properties))]
+                return [.track(.init(id: .walkRemindersToggled, properties: properties))]
 
             // The schedule the delete LEAVES, so deleting a lone reminder reports the empty
             // one it produces rather than the single one it removed. The guard matches
@@ -422,7 +445,7 @@ public struct WaterRemindersFeature {
             case let .deleteSwiped(id):
                 guard let reminder = state.reminders.first(where: { $0.id == id }) else { return [] }
                 return [.track(.init(
-                    id: .waterRemindersDeleted,
+                    id: .walkRemindersDeleted,
                     properties: Self.scheduleProperties(
                         count: state.reminders.count - 1,
                         enabled: state.enabledCount - (reminder.isEnabled ? 1 : 0)
@@ -434,7 +457,7 @@ public struct WaterRemindersFeature {
             // large schedule behind it is a different bug from one that arrives with three.
             case .scheduleFailed:
                 return [.track(.init(
-                    id: .waterRemindersScheduleFailed,
+                    id: .walkRemindersScheduleFailed,
                     properties: Self.scheduleProperties(state: state)
                 ))]
 
@@ -457,14 +480,10 @@ public struct WaterRemindersFeature {
         }
     }
 
-    private func scheduleEffect(reminders: [WaterReminder]) -> Effect<Action> {
-        .run { [notificationsService] send in
+    private func scheduleEffect(state: State) -> Effect<Action> {
+        .run { [reminders = state.reminders, goal = state.dailyWalkGoal, notificationsService] send in
             do {
-                try await notificationsService.scheduleReminders(
-                    reminders,
-                    title: WaterRemindersFeature.notificationTitle,
-                    body: WaterRemindersFeature.notificationBody
-                )
+                try await Self.schedule(reminders, goal: goal, using: notificationsService)
                 await send(.scheduleSucceeded)
             } catch {
                 await send(.scheduleFailed)
@@ -475,11 +494,11 @@ public struct WaterRemindersFeature {
 
 // MARK: - Localized strings
 
-extension WaterRemindersFeature {
+extension WalkRemindersFeature {
 
-    static let errorTitle = TextState("WaterReminders.Error.Title", bundle: .module)
-    static let authFailedMessage = TextState("WaterReminders.Error.AuthFailed", bundle: .module)
-    static let scheduleFailedMessage = TextState("WaterReminders.Error.ScheduleFailed", bundle: .module)
+    static let errorTitle = TextState("WalkReminders.Error.Title", bundle: .module)
+    static let authFailedMessage = TextState("WalkReminders.Error.AuthFailed", bundle: .module)
+    static let scheduleFailedMessage = TextState("WalkReminders.Error.ScheduleFailed", bundle: .module)
     /// Resolved here, in the app's language, and baked into the request.
     ///
     /// `NSString.localizedUserNotificationString(forKey:)` looks like the right
@@ -493,16 +512,46 @@ extension WaterRemindersFeature {
     /// rescheduling at launch (`AppLaunch`), which a language change always
     /// triggers because iOS restarts the app.
     public static var notificationTitle: String {
-        String(localized: "WaterReminders.Notification.Title", bundle: .module)
+        String(localized: "WalkReminders.Notification.Title", bundle: .module)
     }
-    public static var notificationBody: String {
-        String(localized: "WaterReminders.Notification.Body", bundle: .module)
+
+    /// The body, stating the day's goal when there is one.
+    ///
+    /// The number is formatted here, in the app's language, for the reason the title is
+    /// resolved here: the text is baked into the request. Without a goal - before the tank
+    /// has read a week of steps, or with no step access at all - it says what every step
+    /// does instead, which is true whatever the numbers are.
+    public static func notificationBody(goal: Int) -> String {
+        guard goal > 0 else {
+            return String(localized: "WalkReminders.Notification.Body", bundle: .module)
+        }
+        return String(
+            localized: "WalkReminders.Notification.Body.Goal \(goal.formatted())",
+            bundle: .module
+        )
+    }
+
+    /// Queues `reminders` with the copy they should carry for `goal`.
+    ///
+    /// The one way a reminder is scheduled, so the three places that do it - this sheet,
+    /// the tank when the goal moves, and launch - cannot queue different text for the same
+    /// schedule.
+    public static func schedule(
+        _ reminders: [WalkReminder],
+        goal: Int,
+        using notificationsService: any NotificationsService
+    ) async throws {
+        try await notificationsService.scheduleReminders(
+            reminders,
+            title: notificationTitle,
+            body: notificationBody(goal: goal)
+        )
     }
 }
 
 // MARK: - Settings route
 
-extension WaterRemindersFeature {
+extension WalkRemindersFeature {
 
     /// Pixfin's own notification settings, one level deeper than the app's page in
     /// iOS Settings that the Settings tab's notifications row opens. That row serves
@@ -525,10 +574,13 @@ extension WaterRemindersFeature {
 
 extension URL {
 
-    /// Shared App Group file backing the user's water-reminder schedule. Living
-    /// in the App Group container lets the watch app read the same list without
-    /// a migration step when it ships.
-    public static let waterReminders: URL = AppGroup.containerURL
+    /// Shared App Group file backing the user's walk-reminder schedule.
+    ///
+    /// **The file keeps its water-reminders name, and must.** It holds the schedule people
+    /// set up when these were water reminders, and keeping the name is what carries it
+    /// over: the same times, now reminding them to walk, with nothing to migrate. Renaming
+    /// it would quietly empty every existing schedule.
+    public static let walkReminders: URL = AppGroup.containerURL
         .appending(component: "water-reminders.json")
 }
 
@@ -539,16 +591,16 @@ extension URL {
 // doesn't exist on watchOS.
 #if os(iOS)
 
-public struct WaterRemindersView: View {
+public struct WalkRemindersView: View {
 
-    @Bindable var store: StoreOf<WaterRemindersFeature>
+    @Bindable var store: StoreOf<WalkRemindersFeature>
 
-    public init(store: StoreOf<WaterRemindersFeature>) {
+    public init(store: StoreOf<WalkRemindersFeature>) {
         self.store = store
     }
 
     public var body: some View {
-        WaterRemindersContent(store: store)
+        WalkRemindersContent(store: store)
             .onLoad { store.send(.onLoad) }
             // iPad: full-page card instead of the small default sheet (iPhone unaffected).
             .presentationSizing(.page)
@@ -557,24 +609,24 @@ public struct WaterRemindersView: View {
 
 /// Inner content view — separated so snapshot tests can render it against any
 /// pre-set State without `.onLoad` racing with the inert dependency
-/// stub. `internal` so `@testable import WaterReminders` exposes it.
-struct WaterRemindersContent: View {
+/// stub. `internal` so `@testable import WalkReminders` exposes it.
+struct WalkRemindersContent: View {
 
-    @Bindable var store: StoreOf<WaterRemindersFeature>
+    @Bindable var store: StoreOf<WalkRemindersFeature>
 
     var body: some View {
         NavigationStack {
             list
                 .background(.background)
-                .accessibilityIdentifier(AccessibilityID.WaterReminders.root)
-                .navigationTitle(Text("WaterReminders.Title", bundle: .module))
+                .accessibilityIdentifier(AccessibilityID.WalkReminders.root)
+                .navigationTitle(Text("WalkReminders.Title", bundle: .module))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button(role: .close) {
                             store.send(.closeTapped)
                         }
-                        .accessibilityIdentifier(AccessibilityID.WaterReminders.close)
+                        .accessibilityIdentifier(AccessibilityID.WalkReminders.close)
                     }
                     ToolbarItem(placement: .topBarLeading) {
                         Button {
@@ -582,8 +634,8 @@ struct WaterRemindersContent: View {
                         } label: {
                             Image(systemName: "plus")
                         }
-                        .accessibilityLabel(Text("WaterReminders.Add", bundle: .module))
-                        .accessibilityIdentifier(AccessibilityID.WaterReminders.add)
+                        .accessibilityLabel(Text("WalkReminders.Add", bundle: .module))
+                        .accessibilityIdentifier(AccessibilityID.WalkReminders.add)
                         .disabled(!store.isAuthorized)
                     }
                 }
@@ -596,13 +648,13 @@ struct WaterRemindersContent: View {
         List {
             // What the screen is for, said before anything else on it. Without this the
             // sheet opens on a heading over a "No reminders scheduled" placeholder, which
-            // names neither the push notification nor the water it nudges - the one thing
+            // names neither the push notification nor the walk it nudges - the one thing
             // a first-time visitor needs, and the one thing an empty schedule cannot
             // demonstrate for itself. It stays up once reminders exist rather than being
             // an empty state: the premise of a list belongs above it in both states, and a
             // description that comes and goes reads as a warning rather than as a caption.
             Section {
-                Text("WaterReminders.Intro", bundle: .module)
+                Text("WalkReminders.Intro", bundle: .module)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     // Two lines in English and three in German; without this it collapses
@@ -628,7 +680,7 @@ struct WaterRemindersContent: View {
             Section {
                 if store.reminders.isEmpty {
                     VStack(spacing: 6) {
-                        Text("WaterReminders.Empty", bundle: .module)
+                        Text("WalkReminders.Empty", bundle: .module)
 
                         // The + sits in the LEADING toolbar slot, where an add button is
                         // not conventionally looked for, so an empty schedule needs to say
@@ -636,7 +688,7 @@ struct WaterRemindersContent: View {
                         // disabled until notifications are granted, and pointing at a dead
                         // control is worse than pointing at nothing.
                         if store.isAuthorized {
-                            Text("WaterReminders.Empty.Hint", bundle: .module)
+                            Text("WalkReminders.Empty.Hint", bundle: .module)
                                 .font(.footnote)
                         }
                     }
@@ -660,20 +712,20 @@ struct WaterRemindersContent: View {
                                 store.send(.deleteSwiped(id: reminder.id))
                             } label: {
                                 Label {
-                                    Text("WaterReminders.Delete", bundle: .module)
+                                    Text("WalkReminders.Delete", bundle: .module)
                                 } icon: {
                                     Image(systemName: "trash")
                                 }
                             }
-                            .accessibilityIdentifier(AccessibilityID.WaterReminders.deleteReminder)
+                            .accessibilityIdentifier(AccessibilityID.WalkReminders.deleteReminder)
                         }
                     }
                 }
             } header: {
-                Text("WaterReminders.List.Heading", bundle: .module)
+                Text("WalkReminders.List.Heading", bundle: .module)
             } footer: {
                 if store.showsSoftCapWarning {
-                    Text("WaterReminders.SoftCap.Footer", bundle: .module)
+                    Text("WalkReminders.SoftCap.Footer", bundle: .module)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -700,13 +752,13 @@ struct WaterRemindersContent: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 8) {
-                Text("WaterReminders.AuthRequired.Title", bundle: .module)
+                Text("WalkReminders.AuthRequired.Title", bundle: .module)
                     .font(.headline)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
 
                 Text(
-                    isDenied ? "WaterReminders.AuthDenied.Subtitle" : "WaterReminders.AuthRequired.Subtitle",
+                    isDenied ? "WalkReminders.AuthDenied.Subtitle" : "WalkReminders.AuthRequired.Subtitle",
                     bundle: .module
                 )
                 .font(.subheadline)
@@ -718,7 +770,7 @@ struct WaterRemindersContent: View {
                 Button {
                     store.send(.openSettingsTapped)
                 } label: {
-                    Text("WaterReminders.AuthDenied.CTA", bundle: .module)
+                    Text("WalkReminders.AuthDenied.CTA", bundle: .module)
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                 }
@@ -727,7 +779,7 @@ struct WaterRemindersContent: View {
                 // against, which is what kept onboarding's recovery button quiet.
                 .glassProminentButtonStyle()
                 .controlSize(.large)
-                .accessibilityIdentifier(AccessibilityID.WaterReminders.openSettings)
+                .accessibilityIdentifier(AccessibilityID.WalkReminders.openSettings)
             } else {
                 Button {
                     store.send(.requestAuthTapped)
@@ -735,7 +787,7 @@ struct WaterRemindersContent: View {
                     // Keep the label present (hidden, not removed) while requesting, with the spinner
                     // overlaid - a conditional ProgressView/Text label goes nameless for VoiceOver
                     // mid-request.
-                    Text("WaterReminders.AuthRequired.CTA", bundle: .module)
+                    Text("WalkReminders.AuthRequired.CTA", bundle: .module)
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .opacity(store.isRequestingAuth ? 0 : 1)
@@ -749,7 +801,7 @@ struct WaterRemindersContent: View {
                 .glassProminentButtonStyle()
                 .controlSize(.large)
                 .disabled(store.isRequestingAuth)
-                .accessibilityIdentifier(AccessibilityID.WaterReminders.allowNotifications)
+                .accessibilityIdentifier(AccessibilityID.WalkReminders.allowNotifications)
             }
         }
         .padding(20)
@@ -765,7 +817,7 @@ struct WaterRemindersContent: View {
 
 private struct ReminderRow: View {
 
-    let reminder: WaterReminder
+    let reminder: WalkReminder
     let isEnabled: Bool
     let onTimeChange: (Int, Int) -> Void
     let onToggle: () -> Void
@@ -795,7 +847,7 @@ private struct ReminderRow: View {
             .labelsHidden()
             // .labelsHidden() strips the accessibility name too; restore one so VoiceOver
             // doesn't read a bare "Time Picker".
-            .accessibilityLabel(Text("WaterReminders.Row.Time", bundle: .module))
+            .accessibilityLabel(Text("WalkReminders.Row.Time", bundle: .module))
             .disabled(!isEnabled || !reminder.isEnabled)
 
             Spacer()
@@ -810,7 +862,7 @@ private struct ReminderRow: View {
             .labelsHidden()
             // Without a label the toggle is an unnamed switch to VoiceOver ("on"/"off" with no
             // context); name what it controls so its state reads as "Reminder enabled, on".
-            .accessibilityLabel(Text("WaterReminders.Row.Toggle", bundle: .module))
+            .accessibilityLabel(Text("WalkReminders.Row.Toggle", bundle: .module))
             .disabled(!isEnabled)
         }
     }

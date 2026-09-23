@@ -17,7 +17,7 @@ import ThemePicker
 /// four separate pushed destinations — `ThemePickerFeature`,
 /// `JourneyPickerFeature`, `SpeciesPickerFeature`, `CreatureNamingFeature` —
 /// so the system back chevron handles step-to-step navigation between them
-/// naturally. The other Tank surfaces (water reminders, stats, creature detail,
+/// naturally. The other Tank surfaces (walk reminders, stats, creature detail,
 /// morph offer) stay as sheet presentations on the root `TankFeature`.
 ///
 /// **Two things are this feature's rather than Tank's, and both for the same

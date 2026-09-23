@@ -559,8 +559,11 @@ public struct StatsFeature {
 
     // MARK: Personal bests
 
-    /// Steps at/above which a day counts toward the steps streak — the daily
-    /// target pace, so a streak reads as "days in a row you hit your goal".
+    /// Steps at/above which a day counts toward the steps streak: a fixed 10,000, and
+    /// deliberately never called a goal on screen. The tank sets each person a daily goal
+    /// of their own from their recent week (`DailyWalkGoal`), which moves every day, so a
+    /// streak against it would be a record of a moving line - and a footnote calling this
+    /// threshold "your goal" would contradict the goal drawn under the steps bar.
     static let stepsStreakThreshold = 10_000
 
     /// All-time daily-steps fetch for the personal-bests card.

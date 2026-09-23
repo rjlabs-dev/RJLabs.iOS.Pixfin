@@ -24,7 +24,7 @@ let package = Package(
         .library(name: "Settings",            targets: ["Settings"]),
         .library(name: "Feedback",            targets: ["Feedback"]),
         .library(name: "WhatsNew",            targets: ["WhatsNew"]),
-        .library(name: "WaterReminders",      targets: ["WaterReminders"]),
+        .library(name: "WalkReminders",       targets: ["WalkReminders"]),
         .library(name: "Stats",               targets: ["Stats"]),
         .library(name: "HealthSync",          targets: ["HealthSync"]),
         .library(name: "Progression",         targets: ["Progression"]),
@@ -310,7 +310,7 @@ let package = Package(
         ),
 
         .target(
-            name: "WaterReminders",
+            name: "WalkReminders",
             dependencies: [
                 "Models",
                 "SharedUI",
@@ -406,7 +406,7 @@ let package = Package(
                 "Analytics",
                 "Progression",
                 "ThemePicker",
-                "WaterReminders",
+                "WalkReminders",
                 "Stats",
                 "Paywall",
                 // The morph offer is a sheet on Tank rather than on the naming
@@ -464,7 +464,7 @@ let package = Package(
                 "AppRoot",
                 "Paywall",
                 "Progression",
-                "WaterReminders",
+                "WalkReminders",
                 // Named directly, not leaned on transitively through Settings:
                 // launch records the current changelog version, so it reads
                 // `Changelog.latestVersion`.
@@ -484,7 +484,7 @@ let package = Package(
         // Consumed only by the thin `Watch/` Xcode target (which mounts
         // `WatchAppView`), mirroring how the iOS app mounts `Root`.
         //
-        // It does **not** reuse the phone's WaterReminders or HealthSync reducers,
+        // It does **not** reuse the phone's WalkReminders or HealthSync reducers,
         // though it listed both for a long time without importing either. The
         // watch is a glance: every value it renders arrives in the synced
         // snapshot, so beyond the shared layers all it needs is the pure
@@ -741,9 +741,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "WaterRemindersTests",
+            name: "WalkRemindersTests",
             dependencies: [
-                "WaterReminders",
+                "WalkReminders",
                 "Models",
                 "SharedUI",
                 "AppDependencies",
@@ -852,7 +852,7 @@ let package = Package(
                 "Analytics",
                 "Progression",
                 "ThemePicker",
-                "WaterReminders",
+                "WalkReminders",
                 "Paywall",
                 "MorphOffer",
                 "Stats",

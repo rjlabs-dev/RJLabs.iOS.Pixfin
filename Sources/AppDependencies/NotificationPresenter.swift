@@ -7,7 +7,7 @@ import UserNotifications
 /// one was tapped.
 ///
 /// Without a `UNUserNotificationCenterDelegate`, iOS silently drops any
-/// notification that fires while the app is active — so a water reminder due at
+/// notification that fires while the app is active — so a walk reminder due at
 /// 14:00 simply never appears if the user happens to have Pixfin open, and
 /// nothing surfaces the miss. Installing this delegate opts delivered
 /// notifications into a banner regardless of app state.
@@ -16,7 +16,7 @@ import UserNotifications
 /// time on the app being backgrounded, so it is never queued while the app is
 /// active — a milestone the user is watching gets the in-scene bloom instead of
 /// a banner. This delegate only changes what happens to notifications that were
-/// already scheduled and come due, which in practice means water reminders.
+/// already scheduled and come due, which in practice means walk reminders.
 ///
 /// Not `@MainActor`: `UNUserNotificationCenterDelegate`'s requirements are
 /// `@objc` and nonisolated, so a main-actor class cannot witness them. Neither
@@ -74,21 +74,31 @@ public final class NotificationPresenter: NSObject, UNUserNotificationCenterDele
 /// Which of Pixfin's notifications a tap came from, derived from the request
 /// identifier the scheduler stamped it with.
 ///
-/// Water reminders are the only thing Pixfin schedules. The `milestone` case
+/// Walk reminders are the only thing Pixfin schedules. The `milestone` case
 /// went with the tank-completion push: that push could only ever fire from a
 /// backgrounded process, and the case it existed for - a tank finishing while
 /// the app is dead - is the one iOS is least willing to relaunch for, so it was
 /// removed rather than left promising something it could not deliver. Historical
 /// `push_kind: milestone` rows keep their meaning; nothing emits that value now.
 public enum PushNotificationKind: String, Sendable, Hashable, CaseIterable {
+    case walkReminder = "walk_reminder"
+    /// A water reminder, which walk reminders replaced. Nothing schedules one any
+    /// more - the first launch after the update clears them - but one already
+    /// delivered can still sit in Notification Centre and be tapped days later,
+    /// and it should be counted as what it was rather than as a walk reminder or
+    /// as `other`. Older rows carry this value and mean exactly this.
     case waterReminder = "water_reminder"
-    /// Something scheduled outside the known prefix. Should not occur today;
+    /// Something scheduled outside the known prefixes. Should not occur today;
     /// exists so an unrecognised identifier is visible as its own bucket rather
     /// than silently counted as a reminder.
     case other
 
     public init(identifier: String) {
         if identifier.hasPrefix(NotificationsServiceImpl.reminderIdentifierPrefix) {
+            self = .walkReminder
+        } else if NotificationsServiceImpl.legacyReminderIdentifierPrefixes.contains(where: {
+            identifier.hasPrefix($0)
+        }) {
             self = .waterReminder
         } else {
             self = .other

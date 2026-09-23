@@ -1235,3 +1235,77 @@ extension CreatureSimulationFeatureTests {
         return tank
     }
 }
+
+// MARK: - .dailyWalkMet
+
+extension CreatureSimulationFeatureTests {
+
+    /// The goal's cheer is always the loop, never a random pick: the one reaction the user did
+    /// not start has to read as the goal's rather than as a tap somebody forgot making. It
+    /// reuses the reaction lifecycle, so it clears the same way a tap does - and is not
+    /// reported from here, since the tank that sends it reports the cheer.
+    @Test("dailyWalkMet plays the loop, sleeps its duration and clears via reactionFinished, tracking nothing")
+    func dailyWalkMetPlaysTheLoop() async {
+        let recorder = RecordingAnalyticsProvider()
+        let clock = TestClock()
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            growthSegment: 0,
+            stepsSegment: 0,
+            journey: Self.freshwaterDrift,
+            reduceMotion: false
+        )
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = clock
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.dailyWalkMet) {
+            $0.activeReaction = .loop
+        }
+        await clock.advance(by: Reaction.loop.duration)
+        await store.receive(\.reactionFinished) {
+            $0.activeReaction = nil
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// Unprompted motion, so Reduce Motion drops it - the line under the steps bar turning to
+    /// "Goal met" carries the same news - and like a tap it never interrupts something already
+    /// playing.
+    @Test(
+        "dailyWalkMet does nothing under Reduce Motion, mid-reaction or mid-transformation",
+        arguments: ["reduceMotion", "reaction", "transformation"]
+    )
+    func dailyWalkMetStandsAside(blocker: String) async {
+        var initial = CreatureSimulationFeature.State()
+        initial.reduce(
+            tank: Self.activeTank(species: Self.goldfish),
+            growthSegment: 0,
+            stepsSegment: 0,
+            journey: Self.freshwaterDrift,
+            reduceMotion: blocker == "reduceMotion"
+        )
+        if blocker == "reaction" { initial.activeReaction = .bob }
+        if blocker == "transformation" {
+            initial.activeStageTransition = StageTransition(
+                stage: Self.goldfish.growthStage(at: 1),
+                index: 1
+            )
+        }
+        let store = TestStore(initialState: initial) {
+            CreatureSimulationFeature()
+        } withDependencies: {
+            $0.continuousClock = TestClock()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.dailyWalkMet)
+        await store.finish()
+    }
+}

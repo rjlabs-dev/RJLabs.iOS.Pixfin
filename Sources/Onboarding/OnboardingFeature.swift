@@ -692,7 +692,7 @@ public struct OnboardingFeature {
             case let .delegate(.completed(result)):
                 // `notifications_granted` went with the notifications page: the tour no
                 // longer touches that permission, so reporting it here would describe
-                // something onboarding did not do. The water-reminders schedule asks for
+                // something onboarding did not do. The walk-reminders schedule asks for
                 // it at the point of use, and Settings reports its standing state.
                 return [Self.event(.onboardingCompleted, state: state, [
                     .healthKitGranted: .bool(result.healthKitGranted),

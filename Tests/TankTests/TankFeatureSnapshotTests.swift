@@ -5,6 +5,7 @@ import AppTesting
 import AudioServices
 import ComposableArchitecture
 import Models
+import Progression
 import SnapshotTesting
 import Sharing
 import SwiftUI
@@ -157,6 +158,61 @@ struct TankFeatureSnapshotTests {
                         traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
                     ),
                     named: "active-no-steps-\(theme.label)-\(device.label)",
+                    language: language
+                )
+            }
+        }
+    }
+
+    /// Today's walk under the steps bar, in both of its states: under way, with the time
+    /// left and a projection far enough out to name a weekday, and met, with the check and
+    /// "tomorrow".
+    ///
+    /// What the baselines pin is the fit. The count and the time left share one line where
+    /// they fit and stack where they do not, and the longest time-left strings ("noch etwa
+    /// 20 Min.", "environ 20 min restantes") beside a grouped count are exactly the pair
+    /// that decides which - on the narrowest canvas, in the glass panel the bar sits in,
+    /// where every extra line grows the panel into the creature.
+    ///
+    /// The numbers are a first tank at 20,000 and 26,000 steps of 40,000: the next line is
+    /// at 30,000, so 2,900 of a 4,800 goal leaves it two days out (a Tuesday, from
+    /// `fixedNow`'s Sunday) and a met 5,200 leaves it one.
+    @Test(arguments: SnapshotLanguage.allCases, [false, true])
+    func snapshotActiveStateDailyWalk(language: SnapshotLanguage, met: Bool) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                let height: CGFloat = device.width > 500 ? 1366 : 844
+                let tank = Self.activeTank()
+                let store = Self.store(
+                    currentTank: tank,
+                    lifetimeSteps: met ? 26_000 : 20_000,
+                    dailyWalk: DailyWalk(
+                        day: DayKey(Self.fixedNow),
+                        steps: met ? 5_200 : 2_900,
+                        goal: 4_800
+                    )
+                )
+                let view = ActiveTankScreenContent(
+                    store: store,
+                    tank: tank,
+                    now: Self.fixedNow,
+                    minContentHeight: height
+                ) {
+                    ScenePlaceholder()
+                }
+                .frame(width: device.width)
+                .background(.background)
+                .snapshotLanguage(language)
+                .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                .environment(\.colorScheme, theme.colorScheme)
+
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .fixed(width: device.width, height: height),
+                        traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                    ),
+                    named: "daily-walk-\(met ? "met" : "under-way")-\(theme.label)-\(device.label)",
                     language: language
                 )
             }
@@ -350,11 +406,18 @@ extension TankFeatureSnapshotTests {
         /// Value-backed rather than left to `State.init`'s `.iapEntitlements`
         /// default, which resolves the real persisted key - a baseline that
         /// depends on what the recording machine has on disk is not a baseline.
-        entitlement: Entitlement = .notSubscribed
+        entitlement: Entitlement = .notSubscribed,
+        /// The tank's live count. A full first tank by default, which is what every
+        /// pre-existing baseline was recorded against; today's walk passes a count part way
+        /// up the bar, since a full bar has no next stage to project.
+        lifetimeSteps: Int = 40_000,
+        /// Today's walk under the bar. `nil` by default, so every pre-existing baseline keeps
+        /// the bars panel it was recorded with - the line has its own variant.
+        dailyWalk: DailyWalk? = nil
     ) -> StoreOf<TankFeature> {
         var state = TankFeature.State(
             currentTank: Shared(value: currentTank),
-            lifetimeSteps: Shared(value: 40_000),
+            lifetimeSteps: Shared(value: lifetimeSteps),
             lifetimeTanksStarted: Shared(value: 1),
             galleryRecords: Shared(value: galleryRecords),
             daysActive: Shared(value: Set([
@@ -367,9 +430,9 @@ extension TankFeatureSnapshotTests {
             // left off, so the pill is the bell alone - and the count-bearing capsule is
             // the shape these images should be pinning.
             reminderSchedule: Shared(value: [
-                WaterReminder(hour: 8, minute: 0, isEnabled: true),
-                WaterReminder(hour: 12, minute: 30, isEnabled: true),
-                WaterReminder(hour: 18, minute: 0, isEnabled: false),
+                WalkReminder(hour: 8, minute: 0, isEnabled: true),
+                WalkReminder(hour: 12, minute: 30, isEnabled: true),
+                WalkReminder(hour: 18, minute: 0, isEnabled: false),
             ]),
             soundEnabled: Shared(value: false),
             entitlement: Shared(value: entitlement)
@@ -378,6 +441,7 @@ extension TankFeatureSnapshotTests {
         // The returned effect is the prompt's impression; a snapshot has no store to run it.
         _ = state.reduce(canReadSteps: canReadSteps)
         state.morphOffers = morphOffers
+        state.dailyWalk = dailyWalk
         return withDependencies {
             $0.date.now = fixedNow
             $0.continuousClock = ImmediateClock()

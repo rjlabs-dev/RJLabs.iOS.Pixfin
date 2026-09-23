@@ -11,11 +11,11 @@ import SwiftUI
 import Testing
 import UIKit
 
-@testable import WaterReminders
+@testable import WalkReminders
 
 @MainActor
 @Suite(.serialized, .snapshots(record: .missing))
-struct WaterRemindersFeatureSnapshotTests {
+struct WalkRemindersFeatureSnapshotTests {
 
     @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
     func snapshot(variant: Variant, language: SnapshotLanguage) {
@@ -27,15 +27,15 @@ struct WaterRemindersFeatureSnapshotTests {
                 } operation: {
                     Store(
                         initialState: variant.state,
-                        reducer: { WaterRemindersFeature() }
+                        reducer: { WalkRemindersFeature() }
                     )
                 }
                 let host = UIHostingController(
-                    rootView: WaterRemindersContent(store: store)
+                    rootView: WalkRemindersContent(store: store)
                         .modifier(SnapshotAlertOverlay(
                             showing: variant == .errorAlert,
-                            title: WaterRemindersFeature.errorTitle,
-                            message: WaterRemindersFeature.scheduleFailedMessage
+                            title: WalkRemindersFeature.errorTitle,
+                            message: WalkRemindersFeature.scheduleFailedMessage
                         ))
                         .snapshotLanguage(language)
                         .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
@@ -65,49 +65,49 @@ struct WaterRemindersFeatureSnapshotTests {
         case requestingAuth
         case errorAlert
 
-        var state: WaterRemindersFeature.State {
+        var state: WalkRemindersFeature.State {
             switch self {
             case .authRequired:
-                return WaterRemindersFeature.State(
+                return WalkRemindersFeature.State(
                     reminders: Shared(value: [])
                 )
             case .authDenied:
-                return WaterRemindersFeature.State(
+                return WalkRemindersFeature.State(
                     reminders: Shared(value: []),
                     authorization: .denied
                 )
             case .authorizedEmpty:
-                return WaterRemindersFeature.State(
+                return WalkRemindersFeature.State(
                     reminders: Shared(value: []),
                     authorization: .authorized
                 )
             case .authorizedWithReminders:
-                return WaterRemindersFeature.State(
+                return WalkRemindersFeature.State(
                     reminders: Shared(value: [
-                        WaterReminder(id: Self.id1, hour: 8, minute: 0, isEnabled: true),
-                        WaterReminder(id: Self.id2, hour: 12, minute: 30, isEnabled: true),
-                        WaterReminder(id: Self.id3, hour: 18, minute: 0, isEnabled: false),
+                        WalkReminder(id: Self.id1, hour: 8, minute: 0, isEnabled: true),
+                        WalkReminder(id: Self.id2, hour: 12, minute: 30, isEnabled: true),
+                        WalkReminder(id: Self.id3, hour: 18, minute: 0, isEnabled: false),
                     ]),
                     authorization: .authorized
                 )
             case .requestingAuth:
-                return WaterRemindersFeature.State(
+                return WalkRemindersFeature.State(
                     reminders: Shared(value: []),
                     isRequestingAuth: true
                 )
             case .errorAlert:
-                var state = WaterRemindersFeature.State(
+                var state = WalkRemindersFeature.State(
                     reminders: Shared(value: []),
                     authorization: .authorized
                 )
                 state.errorAlert.alert = AlertState {
-                    WaterRemindersFeature.errorTitle
+                    WalkRemindersFeature.errorTitle
                 } actions: {
                     ButtonState(role: .cancel, action: .ok) {
                         ErrorAlert.okTitle
                     }
                 } message: {
-                    WaterRemindersFeature.scheduleFailedMessage
+                    WalkRemindersFeature.scheduleFailedMessage
                 }
                 return state
             }

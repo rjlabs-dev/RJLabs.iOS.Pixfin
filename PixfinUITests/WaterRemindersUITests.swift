@@ -1,14 +1,17 @@
 import SharedUI
 import XCTest
 
-/// End-to-end tests for the water-reminders sheet, opened from the Reminders pill on the active
+/// End-to-end tests for the walk-reminders sheet, opened from the Reminders pill on the active
 /// tank.
+///
+/// The file keeps its water-reminders name only because it belongs to an Xcode target, where a
+/// rename is a project edit; the class is `WalkRemindersUITests`.
 ///
 /// Every launch starts from an empty schedule - the UI-test reset wipes the reminders file - so
 /// each test adds what it needs. The pill's count is read through its accessibility value, which
 /// carries the number the pill draws: the reminders that will actually fire, and nothing while
 /// none will.
-final class WaterRemindersUITests: PixfinUITestCase {
+final class WalkRemindersUITests: PixfinUITestCase {
 
     // MARK: - Opening and closing
 
@@ -47,7 +50,7 @@ final class WaterRemindersUITests: PixfinUITestCase {
         remindersList.cells.containing(.datePicker, identifier: nil).firstMatch.swipeLeft()
         // A partial swipe reveals the action; a full swipe may delete outright. Guard the tap so
         // both paths land on an empty schedule.
-        let delete = app.buttons[AccessibilityID.WaterReminders.deleteReminder]
+        let delete = app.buttons[AccessibilityID.WalkReminders.deleteReminder]
         if delete.waitForExistence(timeout: 2) { delete.tap() }
 
         assertCount(app.datePickers, equals: 0)
@@ -94,13 +97,13 @@ final class WaterRemindersUITests: PixfinUITestCase {
         launchActiveTank(notificationsNotDetermined: true)
         openReminders()
 
-        let allow = app.buttons[AccessibilityID.WaterReminders.allowNotifications]
+        let allow = app.buttons[AccessibilityID.WalkReminders.allowNotifications]
         XCTAssertTrue(allow.waitForExistence(timeout: 5), "The card did not offer Allow while never asked")
-        XCTAssertFalse(app.buttons[AccessibilityID.WaterReminders.openSettings].exists,
+        XCTAssertFalse(app.buttons[AccessibilityID.WalkReminders.openSettings].exists,
                        "Open Settings is for a declined permission, not one that can still be asked")
 
         allow.tap()
-        waitUntilEnabled(app.buttons[AccessibilityID.WaterReminders.add], "Add button")
+        waitUntilEnabled(app.buttons[AccessibilityID.WalkReminders.add], "Add button")
         XCTAssertTrue(allow.waitForNonExistence(timeout: 5), "The card stayed up after the grant")
     }
 
@@ -114,10 +117,10 @@ final class WaterRemindersUITests: PixfinUITestCase {
         launchActiveTank(denyPermissions: true)
         openReminders()
 
-        let openSettings = app.buttons[AccessibilityID.WaterReminders.openSettings]
+        let openSettings = app.buttons[AccessibilityID.WalkReminders.openSettings]
         XCTAssertTrue(openSettings.waitForExistence(timeout: 5),
                       "The card did not route to Settings with notifications declined")
-        XCTAssertFalse(app.buttons[AccessibilityID.WaterReminders.allowNotifications].exists,
+        XCTAssertFalse(app.buttons[AccessibilityID.WalkReminders.allowNotifications].exists,
                        "A declined permission cannot be prompted again, so Allow must not be offered")
 
         openSettings.tap()
@@ -137,7 +140,7 @@ final class WaterRemindersUITests: PixfinUITestCase {
     /// The sheet's list. Row queries are scoped to it so nothing on the tank beneath can shift
     /// an index.
     private var remindersList: XCUIElement {
-        app.collectionViews[AccessibilityID.WaterReminders.root]
+        app.collectionViews[AccessibilityID.WalkReminders.root]
     }
 
     /// The first reminder row's switch.
@@ -162,7 +165,7 @@ final class WaterRemindersUITests: PixfinUITestCase {
     @discardableResult
     private func openReminders(file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         tapAny(AccessibilityID.Tank.remindersPill, file: file, line: line)
-        let sheet = element(AccessibilityID.WaterReminders.root)
+        let sheet = element(AccessibilityID.WalkReminders.root)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5), "Reminders sheet did not open from the pill",
                       file: file, line: line)
         return sheet
@@ -170,7 +173,7 @@ final class WaterRemindersUITests: PixfinUITestCase {
 
     /// Closes the sheet with its close button and waits for it to go.
     private func closeReminders(_ sheet: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        tapButton(AccessibilityID.WaterReminders.close, file: file, line: line)
+        tapButton(AccessibilityID.WalkReminders.close, file: file, line: line)
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "Close did not dismiss the Reminders sheet",
                       file: file, line: line)
     }
@@ -178,7 +181,7 @@ final class WaterRemindersUITests: PixfinUITestCase {
     /// Taps Add once. The button stays disabled until the sheet's authorization check lands (the
     /// DEBUG notifications mock grants it), so this waits for it to enable first.
     private func addReminder(file: StaticString = #filePath, line: UInt = #line) {
-        let add = app.buttons[AccessibilityID.WaterReminders.add]
+        let add = app.buttons[AccessibilityID.WalkReminders.add]
         XCTAssertTrue(add.waitForExistence(timeout: 5), "Add button missing", file: file, line: line)
         waitUntilEnabled(add, "Add button", file: file, line: line)
         add.tap()

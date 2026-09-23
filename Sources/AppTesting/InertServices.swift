@@ -73,7 +73,7 @@ public struct InertNotificationsService: NotificationsService {
         await withCheckedContinuation { (_: CheckedContinuation<NotificationAuthorization, Never>) in }
     }
     public func scheduleReminders(
-        _ reminders: [WaterReminder],
+        _ reminders: [WalkReminder],
         title: String,
         body: String
     ) async throws {
@@ -97,6 +97,9 @@ public struct InertHapticsService: HapticsService {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
     public func stageAdvanced() async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
+    public func dailyWalkMet() async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
 }

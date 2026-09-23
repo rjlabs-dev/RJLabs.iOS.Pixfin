@@ -492,9 +492,8 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// `(to - from) / 1 day` exactly, mirroring the live impl's contract.
     public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         let calendar = Calendar.current
-        // App Store screenshot / marketing-video mode (raw key mirrors
-        // `UITestLaunchArgument.screenshotStats` — this target can't import SharedUI).
-        if UserDefaults.standard.bool(forKey: "uitest-screenshot-stats") {
+        // App Store screenshot / marketing-video mode.
+        if Self.usesCuratedHistory {
             return Self.statsStepsSeries(from: from, to: to, calendar: calendar)
         }
         // Deny flag zeroes the series too (see `cumulativeSteps`).
@@ -573,6 +572,26 @@ public final class MockHealthKitService: HealthKitService, Sendable {
             }
             continuation.onTermination = { _ in climb.cancel() }
         }
+    }
+
+    /// Whether a marketing capture is running, which reads the curated history below rather
+    /// than the mock's honest one-day series.
+    ///
+    /// The Stats frame was the only reader once. Today's walk on the tank is the second, and
+    /// it reads the same week: without this the hero frames, which seat a tank tens of
+    /// thousands of steps in, would put that whole count on *today* against a starter goal -
+    /// "Today 48,000 / 5,000" under the listing's lead creature - and the video takes would
+    /// do the same on camera. So every capture that draws a running tank gets the week the
+    /// Stats frame already draws, and today's walk reads as a real day of a real week.
+    ///
+    /// Raw keys mirror `UITestLaunchArgument` and `UITestLaunchValue`; this target can't
+    /// import `SharedUI`, so keep the strings in sync.
+    static var usesCuratedHistory: Bool {
+        let defaults = UserDefaults.standard
+        return defaults.bool(forKey: "uitest-screenshot-stats")
+            || defaults.bool(forKey: "uitest-screenshot-home")
+            || defaults.bool(forKey: "uitest-screenshot-flooded-forest")
+            || defaults.string(forKey: "uitest-video-shot") != nil
     }
 
     /// Deterministic ~13-month daily step history for the stats fixtures.

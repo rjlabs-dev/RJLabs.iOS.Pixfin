@@ -901,66 +901,6 @@
         }
       }
     },
-    "Onboarding.Pace.Average %@" : {
-      "comment" : "Onboarding's last page (the pace page), headline, when Apple Health returned a week of steps: the reader's own daily steps, averaged over the days with any steps in the last week and rounded to the nearest hundred. %@ is that number, already formatted with the language's digit grouping (4,300). The paywall shows the same sentence beside the price a moment later (Paywall.Pace.Average), so keep the two identical. A fact about the reader, never a judgement of it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du machst im Schnitt %@ Schritte am Tag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You average %@ steps a day"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das unos %@ pasos al día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous faites en moyenne %@ pas par jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fai in media %@ passi al giorno"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1日の平均歩数は%@歩です"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Você dá em média %@ passos por dia"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你平均每天走 %@ 步"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你平均每天走 %@ 步"
-          }
-        }
-      }
-    },
     "Onboarding.Pace.Connected.Subtitle" : {
       "comment" : "The pace page, under 'You're all set': from here on, the reader's steps are what grows their creature. Use the companion word from Paywall.Benefit.Species.Title.",
       "extractionState" : "manual",
@@ -1077,138 +1017,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一切就緒"
-          }
-        }
-      }
-    },
-    "Onboarding.Pace.Days %lld" : {
-      "comment" : "The pace page, under the reader's daily average ('You average 4,300 steps a day'): how many days, at that pace, the creature they are about to raise would take to grow up. %lld is 1 to 14; beyond two weeks Onboarding.Pace.Encouragement is shown instead. 'About' because the pace is an average. Identical to Paywall.Pace.Days, which repeats it beside the price - keep the two the same, including the companion word.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "In diesem Tempo ist dein Begleiter in etwa %lld Tag ausgewachsen."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "In diesem Tempo ist dein Begleiter in etwa %lld Tagen ausgewachsen."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "At that pace, your companion grows up in about %lld day."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "At that pace, your companion grows up in about %lld days."
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "A ese ritmo, tu compañero se hace adulto en %lld día, más o menos."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "A ese ritmo, tu compañero se hace adulto en unos %lld días."
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "À ce rythme, votre compagnon devient adulte en %lld jour environ."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "À ce rythme, votre compagnon devient adulte en %lld jours environ."
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "A questo ritmo, il tuo compagno diventa adulto in circa %lld giorno."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "A questo ritmo, il tuo compagno diventa adulto in circa %lld giorni."
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このペースなら、約%lld日で相棒が大人になります。"
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Nesse ritmo, seu companheiro fica adulto em cerca de %lld dia."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Nesse ritmo, seu companheiro fica adulto em cerca de %lld dias."
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "按这个速度，你的伙伴大约 %lld 天就能长大。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "照這個速度，你的夥伴大約 %lld 天就能長大。"
           }
         }
       }
@@ -1449,6 +1257,318 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pixfin 還看不到你的步數"
+          }
+        }
+      }
+    },
+    "Onboarding.Pace.Plan %@" : {
+      "comment" : "Onboarding's last page (the pace page), headline, when Apple Health returned a week of steps: the daily step goal Pixfin sets from the reader's own week - their average plus a few minutes of walking. The same goal the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). 'Plan' frames it as something personal the app has worked out for the reader. Identical wording on the pace page and the paywall card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan: %@ Schritte am Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan: %@ steps a day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan: %@ pasos al día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan : %@ pas par jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo piano: %@ passi al giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたのプラン：1日%@歩"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano: %@ passos por dia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的计划：每天 %@ 步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的計畫：每天 %@ 步"
+          }
+        }
+      }
+    },
+    "Onboarding.Pace.Plan.Days %lld" : {
+      "comment" : "Onboarding's last page (the pace page), the second sentence under the plan: walking the plan every day, how many days the creature the reader is about to raise would take to grow up. %lld is 1 to 14; beyond two weeks Onboarding.Pace.Encouragement is shown instead. 'About' because it is an estimate. Use the companion word from Paywall.Benefit.Species.Title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bleib dran, dann ist dein Begleiter in etwa %lld Tag ausgewachsen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bleib dran, dann ist dein Begleiter in etwa %lld Tagen ausgewachsen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stick to it and your companion grows up in about %lld day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Stick to it and your companion grows up in about %lld days."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Si lo cumples, tu compañero se hace adulto en %lld día, más o menos."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Si lo cumples, tu compañero se hace adulto en unos %lld días."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tenez-vous-y, et votre compagnon devient adulte en %lld jour environ."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tenez-vous-y, et votre compagnon devient adulte en %lld jours environ."
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantienilo e il tuo compagno diventa adulto in circa %lld giorno."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantienilo e il tuo compagno diventa adulto in circa %lld giorni."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "続ければ、約%lld日で相棒が大人になります。"
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantenha o plano e seu companheiro fica adulto em cerca de %lld dia."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mantenha o plano e seu companheiro fica adulto em cerca de %lld dias."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "坚持下去，你的伙伴大约 %lld 天就能长大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "堅持下去，你的夥伴大約 %lld 天就能長大。"
+          }
+        }
+      }
+    },
+    "Onboarding.Pace.Plan.Subtitle %@ %@" : {
+      "comment" : "Onboarding's last page (the pace page): joins the two sentences under the plan into one paragraph. %1$@ is Onboarding.Pace.Plan.Usual, %2$@ is Onboarding.Pace.Plan.Days or Onboarding.Pace.Encouragement. Only the separator between two finished sentences - a space in languages that put one after a full stop, nothing in Japanese and Chinese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@"
+          }
+        }
+      }
+    },
+    "Onboarding.Pace.Plan.Usual %@" : {
+      "comment" : "Onboarding's last page (the pace page), the first sentence under 'Your plan: 4,800 steps a day': the plan asks only a few minutes more walking than the reader's usual day. %@ is their daily average, formatted with digit grouping (4,300). Reassuring, never judging.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur ein paar Minuten mehr als deine üblichen %@ Schritte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just a few minutes more walking than your usual %@ steps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo unos minutos más que tus %@ pasos habituales."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juste quelques minutes de plus que vos %@ pas habituels."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo qualche minuto in più rispetto ai tuoi soliti %@ passi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつもの%@歩より、数分多く歩くだけです。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só alguns minutos a mais que os seus %@ passos de sempre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只比你平时的 %@ 步多走几分钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只比你平時的 %@ 步多走幾分鐘。"
           }
         }
       }

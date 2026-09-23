@@ -164,7 +164,7 @@ private enum PaceVariant: CaseIterable, Sendable {
     func apply(to state: inout OnboardingFeature.State) {
         state.healthKitConnected = true
         switch self {
-        case .numbers:       state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+        case .numbers:       state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
         case .encouragement: state.stepPace = StepPace(dailyAverage: 1_500, daysToGrowUp: nil)
         case .connected:     break
         }

@@ -1383,61 +1383,61 @@
       }
     },
     "Stats.PersonalBests.StreakFootnote.Steps %@" : {
-      "comment" : "Footnote under the Personal bests card explaining what 'longest streak' measures. The placeholder is the daily steps goal.",
+      "comment" : "Footnote under the Personal bests card explaining what 'longest streak' measures. The placeholder is the fixed daily step threshold (10,000). Deliberately not called a goal: the tank sets each person their own daily goal, and this streak is not measured against it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Längste Serie: die meisten Tage in Folge, an denen du dein Ziel erreicht hast (%@+ Schritte)"
+            "value" : "Längste Serie: die meisten Tage in Folge mit %@+ Schritten"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Longest streak: most days in a row you hit your goal (%@+ steps)"
+            "value" : "Longest streak: most days in a row at %@+ steps"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Racha más larga: los días seguidos que alcanzaste tu objetivo (%@ pasos o más)"
+            "value" : "Racha más larga: los días seguidos con %@ pasos o más"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plus longue série : le plus grand nombre de jours consécutifs où vous avez atteint votre objectif (%@ pas et plus)"
+            "value" : "Plus longue série : le plus grand nombre de jours consécutifs à %@ pas et plus"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Serie più lunga: i giorni di fila in cui hai raggiunto il tuo obiettivo (%@ passi o più)"
+            "value" : "Serie più lunga: i giorni di fila con %@ passi o più"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最長連続日数：目標を達成した連続日数（%@歩以上）"
+            "value" : "最長連続日数：%@歩以上歩いた連続日数"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maior sequência: o maior número de dias seguidos em que você bateu sua meta (%@ passos ou mais)"
+            "value" : "Maior sequência: o maior número de dias seguidos com %@ passos ou mais"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最长连续：达成目标的最多连续天数（%@+ 步）"
+            "value" : "最长连续：每天 %@+ 步的最多连续天数"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最長連續：達成目標的最多連續天數（%@+ 步）"
+            "value" : "最長連續：每天 %@+ 步的最多連續天數"
           }
         }
       }

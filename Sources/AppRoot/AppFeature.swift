@@ -441,10 +441,10 @@ public struct AppFeature {
                 guard let family = WidgetDeepLink.family(from: url) else { return .none }
                 return .send(.widgetOpened(family))
 
-            // A tapped notification lands on the tank — the milestone push
-            // celebrates a completion, a water reminder is the one habit prompt
-            // the app sends, and the Home tab is where both belong. Surfacing it
-            // mirrors the widget tap-through; `.analytics` records `push_opened`.
+            // A tapped notification lands on the tank — a walk reminder is the one
+            // habit prompt the app sends, and the Home tab is where the day's walk is
+            // drawn. Surfacing it mirrors the widget tap-through; `.analytics` records
+            // `push_opened`.
             case .notificationOpened:
                 let switched = state.selectedTab != .tank
                 state.selectedTab = .tank

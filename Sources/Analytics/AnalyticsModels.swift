@@ -123,7 +123,7 @@ public enum AnalyticsEventId: String, Sendable {
     // a backgrounded completion that pushed nothing - and nothing more.
     //
     // Onboarding's notifications page went with it: the only thing still asking
-    // for that permission is the water-reminders schedule, which asks at the
+    // for that permission is the walk-reminders schedule, which asks at the
     // point of use. `notifications_granted` went with `onboarding_completed`'s
     // payload for the same reason - the tour no longer touches the permission,
     // so reporting it at completion described something onboarding did not do.
@@ -505,18 +505,38 @@ public enum AnalyticsEventId: String, Sendable {
     case tankReviewPromptRequested         = "tank_review_prompt_requested"
     case tankCompletionShareTapped         = "tank_completion_share_tapped"
     case tankProgressShareTapped           = "tank_progress_share_tapped"
+    /// The day's walking goal, first seen met - the moment the creature loops and the
+    /// phone buzzes under the steps bar. Once a day at most, and only in front of
+    /// somebody: a goal met while the app was away is reported on the first look at it
+    /// that day, never on a launch nobody opened.
+    ///
+    /// Carries `tank_id`, `tank_ordinal` and `day_number`, the connect prompt's shape, so
+    /// "how many tank-days end with the goal met" divides by the days `tank_viewed`
+    /// reports. **Never the goal or the step count:** both are measurements of the user
+    /// read from Health, and neither may reach a third party, not even bucketed.
+    case tankDailyWalkMet                  = "tank_daily_walk_met"
 
-    // MARK: WaterReminders
+    // MARK: WalkReminders
+    //
+    // **The wire ids still say water, and that is deliberate.** These were water
+    // reminders until water stopped counting toward anything, and the sheet these
+    // events come from is the same sheet with the same controls - only what a reminder
+    // says changed. A shipped id joins a PostHog history, so the Swift names moved and
+    // the raw values did not: rows before 3.0.0 are water reminders, rows from it are
+    // walk reminders, and a version split reads the change in adoption. `push_kind` is
+    // the exception and says `walk_reminder`, because what it classifies - the kind of
+    // notification opened - is the thing that actually changed.
+
     /// The reminders screen's impression, carrying the schedule the user ARRIVED
     /// with. `water_reminders_dismissed` reports what they leave with, and on its
     /// own that cannot separate a visit that changed something from one that
     /// looked and left: a returning user dismisses a non-empty schedule either
     /// way. The pair makes the visit's effect a subtraction rather than a walk
     /// back through the add / delete / toggle events between them.
-    case waterRemindersViewed              = "water_reminders_viewed"
-    case waterRemindersAuthRequested       = "water_reminders_auth_requested"
-    case waterRemindersAuthResolved        = "water_reminders_auth_resolved"
-    case waterRemindersAuthFailed          = "water_reminders_auth_failed"
+    case walkRemindersViewed               = "water_reminders_viewed"
+    case walkRemindersAuthRequested        = "water_reminders_auth_requested"
+    case walkRemindersAuthResolved         = "water_reminders_auth_resolved"
+    case walkRemindersAuthFailed           = "water_reminders_auth_failed"
     /// The card a declined permission draws in place of "Allow", which routes to iOS
     /// Settings because iOS will not show the prompt twice. Counted each time the card
     /// newly appears - on load, after declining the prompt, or on a return that finds
@@ -524,21 +544,21 @@ public enum AnalyticsEventId: String, Sendable {
     /// Settings that changed nothing is not a second impression. Carries the schedule
     /// pair: a non-zero `reminder_count` is somebody whose reminders were running and
     /// have been silently failing since, where zero is mostly a decline at the prompt.
-    case waterRemindersOpenSettingsViewed  = "water_reminders_open_settings_viewed"
-    case waterRemindersOpenSettingsTapped  = "water_reminders_open_settings_tapped"
+    case walkRemindersOpenSettingsViewed   = "water_reminders_open_settings_viewed"
+    case walkRemindersOpenSettingsTapped   = "water_reminders_open_settings_tapped"
     /// A return to the foreground that found the permission different from the one the
     /// sheet was showing, with `granted` the state it found. The outcome of the Settings
     /// route: `true` after `water_reminders_open_settings_tapped` is a recovery, and
     /// the only event that can say the route works. Never the prompt's own answer -
     /// that is `water_reminders_auth_resolved`, and the reducer refuses a read that
     /// could race it.
-    case waterRemindersAuthChanged         = "water_reminders_auth_changed"
-    case waterRemindersAdded               = "water_reminders_added"
-    case waterRemindersTimeChanged         = "water_reminders_time_changed"
-    case waterRemindersToggled             = "water_reminders_toggled"
-    case waterRemindersDeleted             = "water_reminders_deleted"
-    case waterRemindersScheduleFailed      = "water_reminders_schedule_failed"
-    case waterRemindersDismissed           = "water_reminders_dismissed"
+    case walkRemindersAuthChanged          = "water_reminders_auth_changed"
+    case walkRemindersAdded                = "water_reminders_added"
+    case walkRemindersTimeChanged          = "water_reminders_time_changed"
+    case walkRemindersToggled              = "water_reminders_toggled"
+    case walkRemindersDeleted              = "water_reminders_deleted"
+    case walkRemindersScheduleFailed       = "water_reminders_schedule_failed"
+    case walkRemindersDismissed            = "water_reminders_dismissed"
 
     // MARK: Gallery
     case galleryViewed                     = "gallery_viewed"
@@ -639,10 +659,11 @@ public enum AnalyticsEventId: String, Sendable {
     /// A notification was TAPPED - the half of the re-engagement loop that
     /// scheduling alone cannot report.
     ///
-    /// Water reminders are the only thing Pixfin schedules, so `push_kind` reads
-    /// `water_reminder` (or `other`) on every new row. Rows carrying `milestone`
-    /// are from before the tank-completion push was removed and still mean what
-    /// they meant.
+    /// Walk reminders are the only thing Pixfin schedules, so `push_kind` reads
+    /// `walk_reminder` (or `other`) on every new row. `water_reminder` is a water
+    /// reminder - every row before 3.0.0, and afterwards only one already delivered
+    /// before the update and tapped later. Rows carrying `milestone` are from before
+    /// the tank-completion push was removed and still mean what they meant.
     case pushOpened                        = "push_opened"
 
     // MARK: Offer codes
@@ -891,7 +912,7 @@ public enum AnalyticsParameterId: String, Sendable {
     /// understate the conversion rate by however many people browse between
     /// tanks - which is most of them, since a tank runs 5 to 10 days.
     case canRaiseNext          = "can_raise_next"
-    /// How many water reminders exist.
+    /// How many walk reminders exist.
     ///
     /// **A mutating event reports the schedule it LANDS ON; a non-mutating one reports the
     /// schedule it found.** So `water_reminders_added` / `_toggled` / `_deleted` state where
@@ -929,8 +950,8 @@ public enum AnalyticsParameterId: String, Sendable {
     /// than inferrable from plan counts alone.
     case revenue               = "revenue"
     case currency              = "currency"
-    /// Which kind of notification a `push_opened` came from — the milestone
-    /// push or a water reminder.
+    /// Which kind of notification a `push_opened` came from — a walk reminder,
+    /// or on older rows a water reminder or the retired milestone push.
     case pushKind              = "push_kind"
     /// Which colour morph an event is about. Absent rather than empty when the
     /// creature is canonical - a blank string would show up as its own variant
@@ -999,7 +1020,7 @@ public enum AnalyticsScreen: String, Sendable {
     case morphOffer          = "morph_offer"
     case settings
     case feedback
-    case waterReminders      = "water_reminders"
+    case walkReminders       = "water_reminders"
     case gallery             = "gallery"
     case galleryEntry        = "gallery_entry"
     case gallerySpeciesRoster = "gallery_species_roster"

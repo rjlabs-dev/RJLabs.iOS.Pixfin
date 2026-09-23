@@ -221,6 +221,11 @@ public struct CreatureSimulationFeature {
             creatureVerticalOffset = sceneMidY - bandCenterY
         }
 
+        /// Whether the creature's detail sheet is up over the tank. For the parent, which
+        /// holds back anything it would play on the scene - the day's-goal cheer - while a
+        /// sheet covers it.
+        public var isPresentingCreatureDetail: Bool { creatureDetail != nil }
+
         /// Whether a transformation is parked waiting for someone to watch it.
         ///
         /// The parent checks this before sending `stageTransitionResumed`, so
@@ -367,6 +372,18 @@ public struct CreatureSimulationFeature {
         /// idling. Self-cancels once the tank is no longer completed or
         /// Reduce Motion is enabled.
         case celebrationBeat
+
+        /// Sent by the parent the first time a day's walking goal is seen met.
+        /// The creature loops the loop - always `.loop`, never a random pick, so
+        /// the one reaction nobody asked for is recognisably the goal's rather than
+        /// a tap somebody forgot making.
+        ///
+        /// Dropped while anything else is playing, like a tap, and skipped under
+        /// Reduce Motion, like a celebration beat: it is motion the user did not
+        /// start, and the line under the steps bar turning to "Goal met" carries the
+        /// same news without it. The parent only sends it once nothing is playing,
+        /// so in practice the first guard never fires.
+        case dailyWalkMet
 
         /// Pushed by `CreatureSimulationView` when the scene's own frame settles.
         /// Global midY, in points.
@@ -574,6 +591,17 @@ public struct CreatureSimulationFeature {
                 }
                 state.activeReaction = reaction
                 return .run { [duration = reaction.duration, clock] send in
+                    try? await clock.sleep(for: duration)
+                    await send(.reactionFinished)
+                }
+
+            case .dailyWalkMet:
+                guard state.activeReaction == nil,
+                      state.activeStageTransition == nil,
+                      !state.reduceMotion
+                else { return .none }
+                state.activeReaction = .loop
+                return .run { [duration = Reaction.loop.duration, clock] send in
                     try? await clock.sleep(for: duration)
                     await send(.reactionFinished)
                 }

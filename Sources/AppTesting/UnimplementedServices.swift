@@ -91,7 +91,7 @@ public struct UnimplementedNotificationsService: NotificationsService {
         return .denied
     }
     public func scheduleReminders(
-        _ reminders: [WaterReminder],
+        _ reminders: [WalkReminder],
         title: String,
         body: String
     ) async throws {
@@ -116,6 +116,9 @@ public struct UnimplementedHapticsService: HapticsService {
     }
     public func stageAdvanced() async {
         Issue.record("HapticsService.stageAdvanced should not be called in this test")
+    }
+    public func dailyWalkMet() async {
+        Issue.record("HapticsService.dailyWalkMet should not be called in this test")
     }
 }
 

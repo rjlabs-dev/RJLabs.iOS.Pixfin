@@ -26,6 +26,13 @@ import UIKit
 ///
 /// **The numbers are the paywall's walking card, read the same way** (`StepPace`), and
 /// the card repeats them beside the price a moment later. They never leave the device.
+///
+/// **It leads with a plan rather than a description.** The headline is the daily goal the
+/// tank will set from this same week - "Your plan: 4,800 steps a day" - and the line under
+/// it says what that costs (a few minutes more than the reader's usual) and what it buys
+/// (the companion grown up in about so many days). It used to open on the average alone,
+/// which told the reader what they already do; a plan is something they can say yes to on
+/// the next screen, and it is honest because the app really does set that goal.
 struct OnboardingPaceScreen: View {
 
     @Bindable var store: StoreOf<OnboardingFeature>
@@ -97,8 +104,8 @@ struct OnboardingPaceScreen: View {
         case let .numbers(pace):
             // Formatted by the environment's locale, so the grouping separator
             // follows the language the rest of the tour is drawn in.
-            Text("Onboarding.Pace.Average \(pace.dailyAverage, format: .number)", bundle: .module)
-                .accessibilityIdentifier(AccessibilityID.Onboarding.paceAverage)
+            Text("Onboarding.Pace.Plan \(pace.dailyGoal, format: .number)", bundle: .module)
+                .accessibilityIdentifier(AccessibilityID.Onboarding.pacePlan)
         case .connected:
             Text("Onboarding.Pace.Connected.Title", bundle: .module)
         case .noSteps:
@@ -111,10 +118,12 @@ struct OnboardingPaceScreen: View {
     private func subtitle(for content: OnboardingFeature.State.PaceContent) -> Text {
         switch content {
         case let .numbers(pace):
-            if let days = pace.daysToGrowUp {
-                return Text("Onboarding.Pace.Days \(days)", bundle: .module)
-            }
-            return Text("Onboarding.Pace.Encouragement", bundle: .module)
+            // Two sentences, joined by the catalog so each language owns the space between
+            // them (none in Japanese and Chinese): what the plan costs, then what it buys.
+            let usual = Text("Onboarding.Pace.Plan.Usual \(pace.dailyAverage, format: .number)", bundle: .module)
+            let buys = pace.daysToGrowUp.map { Text("Onboarding.Pace.Plan.Days \($0)", bundle: .module) }
+                ?? Text("Onboarding.Pace.Encouragement", bundle: .module)
+            return Text("Onboarding.Pace.Plan.Subtitle \(usual) \(buys)", bundle: .module)
         case .connected:
             return Text("Onboarding.Pace.Connected.Subtitle", bundle: .module)
         case .noSteps:

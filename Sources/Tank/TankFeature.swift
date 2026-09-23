@@ -13,8 +13,9 @@ import Sharing
 import Stats
 import SwiftUI
 import TankBackground
-// For the water-reminders schedule the Reminders pill opens.
-import WaterReminders
+// For the walk-reminders schedule the Reminders pill opens, and the goal its
+// notifications state.
+import WalkReminders
 
 /// The Home tab's root feature — the thick aggregator that owns every
 /// home-tab presentation surface and composes the progression math reducer.
@@ -27,7 +28,7 @@ import WaterReminders
 /// `TankNavigationStackFeature`'s path as three separate destinations; this
 /// feature emits `.delegate(.openNewTankFlow)` to request the first push and
 /// exposes `confirmNewTank(theme:journey:species:name:)` so the parent can
-/// commit the result of the final step. `WaterRemindersFeature`,
+/// commit the result of the final step. `WalkRemindersFeature`,
 /// `PaywallFeature`, `MorphOfferFeature` and `StatsFeature` are presented as
 /// sheets on this feature; the long-press
 /// `CreatureDetailFeature` sheet is owned by the simulation feature so the
@@ -53,16 +54,41 @@ public struct TankFeature {
         @Shared public var galleryRecords: [GalleryRecord]
         @Shared public var daysActive: Set<DayKey>
 
-        /// The user's water-reminder schedule, read only to put a count on the
-        /// Reminders pill.
+        /// The user's walk-reminder schedule, read to put a count on the Reminders
+        /// pill and to re-queue the reminders when the day's goal moves.
         ///
-        /// The same App Group file `WaterRemindersFeature` writes, reached through a
+        /// The same App Group file `WalkRemindersFeature` writes, reached through a
         /// second `Shared` on the same key rather than by lifting the value out of the
         /// presented child - two `Shared`s on one file storage key resolve to one
         /// underlying store, so an edit made in the sheet lands on the pill without a
         /// delegate to carry it, and the count is still right when the sheet has never
         /// been opened at all.
-        @Shared public var reminderSchedule: [WaterReminder]
+        @Shared public var reminderSchedule: [WalkReminder]
+
+        /// Today's walk - today's steps against the day's goal - read from Health, or
+        /// `nil` before the first read. Drawn under the steps bar, and only on the day it
+        /// was read for, so a walk read yesterday never passes for today's.
+        ///
+        /// The tank's own goal is 40,000 to 60,000 steps over a week or two, which is too
+        /// far away to answer "what should I do today?" - this is the answer.
+        var dailyWalk: DailyWalk?
+
+        /// Whether HealthSync's steps-access answer has reached this tank at least once.
+        ///
+        /// `canReadSteps` alone cannot say so: it defaults to `true` so the connect prompt
+        /// never flashes during the launch probe, and reading today's walk on that
+        /// optimism would draw "Today 0 / 5,000" to somebody with no access for the moment
+        /// before the prompt replaced it. So nothing reads today's walk until an answer has
+        /// arrived, and the first readable answer is what reads it first.
+        var hasStepsAccessAnswer: Bool
+
+        /// The day's walking goal last worked out, kept for the walk reminders, whose text
+        /// states it (`WalkRemindersFeature`). Written here, when a read moves it.
+        @Shared public var dailyWalkGoal: Int
+
+        /// The day the met goal was last cheered on screen, as `DayKey.compactValue`. What
+        /// keeps the cheer to once a day across relaunches.
+        @Shared public var dailyWalkCheeredDay: Int
 
         /// Whether the in-scene ambient soundscape plays. Off by default; the
         /// speaker toggle on the tank scene flips it. Gates `updateAmbientAudio`
@@ -332,9 +358,9 @@ public struct TankFeature {
         /// that changes nothing does not burn a number.
         public var ambientAudioSequence: Int
 
-        /// The water-reminders schedule, presented straight from the tank's
+        /// The walk-reminders schedule, presented straight from the tank's
         /// Reminders pill - the schedule's only entry point.
-        @Presents public var waterReminders: WaterRemindersFeature.State?
+        @Presents public var walkReminders: WalkRemindersFeature.State?
         /// The hard paywall - the door, presented over everything.
         ///
         /// It lives on Tank rather than at the root for one concrete reason:
@@ -379,14 +405,16 @@ public struct TankFeature {
             galleryRecords: Shared<[GalleryRecord]> = Shared(wrappedValue: [], .galleryRecords),
             daysActive: Shared<Set<DayKey>> = Shared(wrappedValue: [], .daysActive),
             // Not a named key in `SharedKeys.swift` like its neighbours - the schedule's
-            // storage is declared where it is written, as `URL.waterReminders`, and this
+            // storage is declared where it is written, as `URL.walkReminders`, and this
             // is the second reader of it. Injectable so tests get an isolated schedule.
-            reminderSchedule: Shared<[WaterReminder]> = Shared(
+            reminderSchedule: Shared<[WalkReminder]> = Shared(
                 wrappedValue: [],
-                .fileStorage(URL.waterReminders)
+                .fileStorage(URL.walkReminders)
             ),
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
-            entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements)
+            entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements),
+            dailyWalkGoal: Shared<Int> = Shared(wrappedValue: 0, .dailyWalkGoal),
+            dailyWalkCheeredDay: Shared<Int> = Shared(wrappedValue: 0, .dailyWalkCheeredDay)
         ) {
             self._currentTank = currentTank
             self._lifetimeSteps = lifetimeSteps
@@ -395,6 +423,10 @@ public struct TankFeature {
             self._daysActive = daysActive
             self._reminderSchedule = reminderSchedule
             self._soundEnabled = soundEnabled
+            self.dailyWalk = nil
+            self.hasStepsAccessAnswer = false
+            self._dailyWalkGoal = dailyWalkGoal
+            self._dailyWalkCheeredDay = dailyWalkCheeredDay
             // Progression shares the same two slices, so the bar and the creature's
             // stage derive from exactly what this feature reads.
             //
@@ -495,7 +527,7 @@ public struct TankFeature {
                 && isForeground
                 && isSceneVisible
                 && !launchReportOwed
-                && waterReminders == nil
+                && walkReminders == nil
                 && paywall == nil
                 && morphOffer == nil
                 && stats == nil
@@ -571,7 +603,7 @@ public struct TankFeature {
             )
         }
 
-        /// Water reminders that will actually fire - the number on the Reminders pill.
+        /// Walk reminders that will actually fire - the number on the Reminders pill.
         ///
         /// Enabled rather than total, because a switched-off reminder does not remind
         /// you, and a pill reporting three while none of them fires is worse than no
@@ -580,6 +612,31 @@ public struct TankFeature {
         /// reports it, and it is what tells a tap from somebody with no reminders apart.
         public var enabledReminderCount: Int {
             reminderSchedule.lazy.filter(\.isEnabled).count
+        }
+
+        /// What keeping today's walk up buys the creature - the next stage, and the day it
+        /// arrives - or `nil` when there is nothing honest to say (`DailyWalkProjection`).
+        /// Read off the live count, like every other statement about the tank rather than
+        /// about the frame the bar happens to be drawing.
+        var dailyWalkProjection: DailyWalkProjection? {
+            guard let walk = dailyWalk, let tank = currentTank, !tank.isCompleted else { return nil }
+            return DailyWalkProjection(
+                walk: walk,
+                stepDelta: progression.creditedStepDelta,
+                tankOrdinal: tank.tankOrdinal,
+                growthSegmentsPerBar: tank.growthSegmentsPerBar
+            )
+        }
+
+        /// Nothing is presented over the tank - none of the four sheets this feature
+        /// presents, nor the creature's detail sheet. The cheer waits for this: a loop
+        /// played behind a sheet is a loop nobody saw.
+        var isTankUncovered: Bool {
+            walkReminders == nil
+                && paywall == nil
+                && morphOffer == nil
+                && stats == nil
+                && !simulation.isPresentingCreatureDetail
         }
     }
 
@@ -632,7 +689,7 @@ public struct TankFeature {
         /// used to carry; the shipped analytics id and accessibility id both
         /// still say "days" because those are wire contracts and this is not.
         case statsPillTapped
-        /// The Reminders pill was tapped - presents the water-reminders schedule,
+        /// The Reminders pill was tapped - presents the walk-reminders schedule,
         /// which this pill is the only door to.
         case remindersPillTapped
         /// The connect prompt under the steps bar was tapped. The reducer only
@@ -705,7 +762,15 @@ public struct TankFeature {
         /// cannot be: that step opens once per tank, and a tank runs a fortnight.
         case morphButtonTapped
 
+        /// Read today's walk now. Sent by `State.reduce(canReadSteps:)`, which is where a
+        /// readable answer arrives and which, being a state method, cannot reach Health
+        /// itself.
+        case refreshDailyWalk
+
         // Effect results
+        /// Today's walk came back from Health: today's steps and the day's goal, from one
+        /// read of the goal's week and today.
+        case dailyWalkLoaded(DailyWalk)
         /// Per-day breakdown for a just-archived tank, computed off the main
         /// thread (per-day steps need a HealthKit query). Patches the matching
         /// gallery record's `dailyEffort` by `tankID`.
@@ -725,7 +790,7 @@ public struct TankFeature {
         // Child reducers / presentations
         case progression(ProgressionFeature.Action)
         case simulation(CreatureSimulationFeature.Action)
-        case waterReminders(PresentationAction<WaterRemindersFeature.Action>)
+        case walkReminders(PresentationAction<WalkRemindersFeature.Action>)
         case paywall(PresentationAction<PaywallFeature.Action>)
         case morphOffer(PresentationAction<MorphOfferFeature.Action>)
         case stats(PresentationAction<StatsFeature.Action>)
@@ -756,6 +821,8 @@ public struct TankFeature {
     @Dependency(\.healthKitService)      var healthKitService
     @Dependency(\.reviewPromptService)   var reviewPromptService
     @Dependency(\.hapticsService)        var hapticsService
+    // Only to re-queue the walk reminders when the day's goal moves: their text states it.
+    @Dependency(\.notificationsService)  var notificationsService
     @Dependency(\.sharingService)        var sharingService
     @Dependency(\.variantRepository)     var variantRepository
     @Dependency(\.journeyRepository)     var journeyRepository
@@ -819,9 +886,14 @@ public struct TankFeature {
             let effect = self.core(state: &state, action: action)
             self.settleStepsBar(state: &state)
             self.pushSimulationInputs(state: &state)
-            return effect
+            // Last, because it reads what the two above settle: the cheer waits for the
+            // bar to finish travelling and for any stage-up to play out, and asking after
+            // every action is what lets it go the moment they have - with no hook of its own
+            // on each of the ways a travel or a flourish can end.
+            let cheer = self.cheerDailyWalkIfDue(state: &state)
+            return .merge(effect, cheer)
         }
-        .ifLet(\.$waterReminders, action: \.waterReminders) { WaterRemindersFeature() }
+        .ifLet(\.$walkReminders, action: \.walkReminders) { WalkRemindersFeature() }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
         .ifLet(\.$morphOffer,     action: \.morphOffer)     { MorphOfferFeature() }
         .ifLet(\.$stats,          action: \.stats)          { StatsFeature() }
@@ -919,7 +991,14 @@ extension TankFeature {
             state.tankReportAlreadyMade = false
             state.resolveMorphOffers(using: variantRepository)
             if state.currentTank != nil {
-                return .send(.progression(.start))
+                // Today's walk too, for the one load that needs it: this view mounting
+                // mid-session around a tank seated after the access answer arrived. At
+                // launch the answer has not arrived yet, so this reads nothing and the
+                // answer's own arrival does the reading.
+                return .merge(
+                    .send(.progression(.start)),
+                    readDailyWalk(state: state)
+                )
             }
             return .none
 
@@ -1006,7 +1085,10 @@ extension TankFeature {
                     .send(.progression(.tankStarted(newTank))),
                     // Re-anchor HealthSync's step observer at this tank's
                     // startedAt so steps count per-tank.
-                    .send(.delegate(.tankStarted))
+                    .send(.delegate(.tankStarted)),
+                    // Today's walk is drawn only on a running tank, so a new one is
+                    // the first place it can appear since the last tank completed.
+                    readDailyWalk(state: state)
                 )
             }
             return .none
@@ -1015,7 +1097,7 @@ extension TankFeature {
 
         // The interactive swipe: `ifLet` has already nil'd the presentation, so there is
         // nothing to clear - only the announcement is owed.
-        case .waterReminders(.dismiss), .stats(.dismiss):
+        case .walkReminders(.dismiss), .stats(.dismiss):
             return .send(.screenReappeared)
 
         case .cloudRestoreCompleted:
@@ -1029,24 +1111,25 @@ extension TankFeature {
         case .screenReappeared, .tabReappeared:
             return .none
 
-        // MARK: WaterReminders sheet
+        // MARK: WalkReminders sheet
 
         case .remindersPillTapped:
-            // Handed this feature's own `Shared` rather than letting the child build one
-            // from the same file key. Both resolve to one store in production either
-            // way, so this changes no behaviour there - what it buys is that the link is
-            // stated instead of coincidental, and that it holds in a test, where an
-            // injected schedule would otherwise reach the pill and not the sheet.
-            state.waterReminders = WaterRemindersFeature.State(
-                reminders: state.$reminderSchedule
+            // Handed this feature's own `Shared`s rather than letting the child build them
+            // from the same keys. Both resolve to one store in production either way, so
+            // this changes no behaviour there - what it buys is that the link is stated
+            // instead of coincidental, and that it holds in a test, where an injected
+            // schedule would otherwise reach the pill and not the sheet.
+            state.walkReminders = WalkRemindersFeature.State(
+                reminders: state.$reminderSchedule,
+                dailyWalkGoal: state.$dailyWalkGoal
             )
             return .none
 
-        case .waterReminders(.presented(.delegate(.dismissed))):
-            state.waterReminders = nil
+        case .walkReminders(.presented(.delegate(.dismissed))):
+            state.walkReminders = nil
             return .send(.screenReappeared)
 
-        case .waterReminders:
+        case .walkReminders:
             return .none
 
         // MARK: Stats
@@ -1078,10 +1161,14 @@ extension TankFeature {
             // bloom the travel has to wait out rather than start over.
             let visibilityBar = syncStepsBar(state: &state)
             let visibilityAudio = updateAmbientAudio(state: &state)
+            // Coming back to this tab re-reads today's walk: the day may have turned while
+            // the user was on another tab, where the midnight tick does not run.
+            let visibilityWalk: Effect<Action> = visible ? readDailyWalk(state: state) : .none
             return .merge(
                 visibilityBar,
                 visibilityAudio,
-                resumeParkedTransformation(state: &state)
+                resumeParkedTransformation(state: &state),
+                visibilityWalk
             )
 
         case let .foregroundChanged(foreground):
@@ -1107,22 +1194,29 @@ extension TankFeature {
             let statsRefresh: Effect<Action> = foreground && state.stats != nil
                 ? .send(.stats(.presented(.refreshStepsAccess)))
                 : .none
-            let remindersRefresh: Effect<Action> = foreground && state.waterReminders != nil
-                ? .send(.waterReminders(.presented(.refreshAuthStatus)))
+            let remindersRefresh: Effect<Action> = foreground && state.walkReminders != nil
+                ? .send(.walkReminders(.presented(.refreshAuthStatus)))
                 : .none
+            // A return is where a walk taken away from the app lands, and where the day may
+            // have turned while the app was suspended - the midnight tick does not run in
+            // the background.
+            let foregroundWalk: Effect<Action> = foreground ? readDailyWalk(state: state) : .none
             return .merge(
                 foregroundBar,
                 foregroundAudio,
                 resumeParkedTransformation(state: &state),
                 statsRefresh,
-                remindersRefresh
+                remindersRefresh,
+                foregroundWalk
             )
 
         // The one place the chrome's clock moves without a view lifecycle event behind
         // it. Re-armed rather than looped - see the action's note.
         case .dayChanged:
             state.chromeNow = now
-            return dayTick(state: state)
+            // A new day is a new walk: today's steps start again from nothing, and the goal
+            // is read again from the week that now ends yesterday.
+            return .merge(dayTick(state: state), readDailyWalk(state: state))
 
         case .ambientAudioReevaluate:
             return updateAmbientAudio(state: &state)
@@ -1384,7 +1478,14 @@ extension TankFeature {
             // held where the user last saw it. First, and outside every guard below:
             // those guard the *activity day*, and a delivery to a tank that fails them
             // still moved the number the bar is owed.
-            let barEffect = syncStepsBar(state: &state)
+            //
+            // Today's walk rides along: a delivery is new steps, and today's count is the
+            // one number it moves that the tank does not already hold.
+            //
+            // Sequenced rather than inlined into one `.merge(...)`: passing `&state` to one
+            // argument while reading it for another is overlapping access.
+            let barSync = syncStepsBar(state: &state)
+            let barEffect = Effect<Action>.merge(barSync, readDailyWalk(state: state))
 
             // Walking during a running tank is what makes a day active; a tank's
             // first day is recorded when it starts.
@@ -1425,6 +1526,20 @@ extension TankFeature {
         case .progression:
             return .none
 
+        // MARK: Today's walk
+
+        case .refreshDailyWalk:
+            return readDailyWalk(state: state)
+
+        case let .dailyWalkLoaded(walk):
+            state.dailyWalk = walk
+            // The reminders state the goal in their text, and that text is fixed when they
+            // are queued - so a goal that moved re-queues them. Unchanged is the usual
+            // answer, and costs nothing.
+            guard walk.goal != state.dailyWalkGoal else { return .none }
+            state.$dailyWalkGoal.withLock { $0 = walk.goal }
+            return requeueWalkReminders(state: state, goal: walk.goal)
+
         // MARK: Effect results
 
         case let .dailyEffortComputed(tankID, .success(effort)):
@@ -1447,6 +1562,88 @@ extension TankFeature {
         case .delegate:
             return .none
         }
+    }
+}
+
+// MARK: - Today's walk
+
+extension TankFeature {
+
+    /// Reads today's walk from Health: the goal's week and today, in one query.
+    ///
+    /// Only for a running tank - nothing else draws the walk - and only once HealthSync's
+    /// answer says steps are readable (see `State.hasStepsAccessAnswer`). A read that fails,
+    /// on a locked store or a permission since revoked, leaves the line as it was; the next
+    /// delivery, return or tab switch asks again. Cancels one already in flight, since every
+    /// trigger wants the same answer and the newest read is the one worth having.
+    private func readDailyWalk(state: State) -> Effect<Action> {
+        guard state.hasStepsAccessAnswer, state.canReadSteps, state.phase == .active else {
+            return .none
+        }
+        let now = self.now
+        return .run { [healthKitService] send in
+            let calendar = Calendar.current
+            let window = DailyWalk.window(endingAt: now, calendar: calendar)
+            guard let days = try? await healthKitService.dailySteps(from: window.from, to: window.to)
+            else { return }
+            await send(.dailyWalkLoaded(DailyWalk(dailyCounts: days, today: now, calendar: calendar)))
+        }
+        .cancellable(id: CancelID.dailyWalk, cancelInFlight: true)
+    }
+
+    /// Re-queues the walk reminders for a goal that moved. Nothing to do without a reminder
+    /// that fires. A failure is left alone rather than surfaced: the reminders still fire,
+    /// with the goal they were queued with, and the next launch queues them again.
+    private func requeueWalkReminders(state: State, goal: Int) -> Effect<Action> {
+        let reminders = state.reminderSchedule
+        guard reminders.contains(where: \.isEnabled) else { return .none }
+        return .run { [notificationsService] _ in
+            try? await WalkRemindersFeature.schedule(reminders, goal: goal, using: notificationsService)
+        }
+    }
+
+    /// Cheers the day's goal the first time it is seen met: the creature loops the loop and
+    /// the phone gives the payoff buzz. Once a day, and only when somebody can see it.
+    ///
+    /// Asked after every action, which is what makes "when somebody can see it" cheap to get
+    /// right. Everything that has to be true is state - a running tank, on screen, nothing
+    /// covering it, the bar at rest and the creature not already doing something - and the
+    /// cheer simply goes on the first action after which all of it is. A walk read on a return
+    /// waits for the bar's catch-up and its stage-ups to finish, and a goal met while the app
+    /// was away is cheered on the first look at it that day rather than never.
+    ///
+    /// Written down before it plays, so it plays once: the persisted day is what stops the
+    /// next relaunch cheering the same walk again.
+    private func cheerDailyWalkIfDue(state: inout State) -> Effect<Action> {
+        guard
+            let walk = state.dailyWalk,
+            walk.isMet,
+            state.dailyWalkCheeredDay != walk.day.compactValue,
+            state.phase == .active,
+            state.canReadSteps,
+            state.canAnimateScene,
+            state.isTankUncovered,
+            state.stepsBarTravel == nil,
+            state.simulation.activeReaction == nil,
+            state.simulation.activeStageTransition == nil
+        else { return .none }
+        // Read last, and only here: a walk read before midnight and met is yesterday's news,
+        // and the clock is not worth reading on every action to find that out.
+        guard walk.day == DayKey(now) else { return .none }
+        #if DEBUG
+        // Marketing capture. A screenshot freezes the creature in its hero pose, and a video
+        // take is timed to the second - and both read the curated week, whose today is over
+        // its goal, so the loop would land in the frame or at the top of the take. Left
+        // uncheered rather than marked, so nothing is recorded.
+        if UITestLaunchArgument.screenshotPose.isEnabled || UITestLaunchValue.videoShot.stringValue != nil {
+            return .none
+        }
+        #endif
+        state.$dailyWalkCheeredDay.withLock { $0 = walk.day.compactValue }
+        return .merge(
+            .send(.simulation(.dailyWalkMet)),
+            .run { [hapticsService] _ in await hapticsService.dailyWalkMet() }
+        )
     }
 }
 
@@ -2281,13 +2478,24 @@ extension TankFeature {
         //
         // The stats sheet's twin is deliberately absent: it has no dismissal event, only
         // the `stats_viewed` impression that `screenReappeared` re-reports.
-        case .waterReminders(.dismiss):
-            guard let reminders = state.waterReminders else { return [] }
-            return [WaterRemindersFeature.dismissedCommand(state: reminders)]
+        case .walkReminders(.dismiss):
+            guard let reminders = state.walkReminders else { return [] }
+            return [WalkRemindersFeature.dismissedCommand(state: reminders)]
 
         case .connectAppleHealthTapped:
             return [.track(.init(
                 id: .tankConnectHealthTapped,
+                properties: Self.stepsConnectPromptProperties(state: state)
+            ))]
+
+        // The cheer is what gets counted, so the goal is reported met exactly when somebody
+        // saw it met - once a day, on screen - and never from a background delivery. The
+        // connect prompt's shape, which is the tank and the day of it: the goal and the steps
+        // are measurements of the user and stay on the device.
+        case .simulation(.dailyWalkMet):
+            guard state.currentTank != nil else { return [] }
+            return [.track(.init(
+                id: .tankDailyWalkMet,
                 properties: Self.stepsConnectPromptProperties(state: state)
             ))]
 
@@ -2628,6 +2836,9 @@ extension TankFeature {
         /// nobody can watch it, and replaced by each leg that follows it, so a leg's
         /// report can only ever arrive for the travel that set it off.
         case stepsBarTravel
+        /// The read of today's walk in flight. Replaced by each read that follows it:
+        /// every trigger asks the same question, and the newest answer is the one to keep.
+        case dailyWalk
     }
 }
 
@@ -2794,11 +3005,19 @@ extension TankFeature.State {
     /// fires before the probe lands and so always reads the optimistic default. The parent
     /// has to run the effect; a caller that only sets up state (a test, a snapshot)
     /// discards it explicitly.
+    ///
+    /// A readable answer also reads today's walk, and at launch it is the first moment it
+    /// can: nothing reads the walk on the optimistic default this answer replaces (see
+    /// `hasStepsAccessAnswer`).
     public mutating func reduce(canReadSteps: Bool) -> Effect<TankFeature.Action> {
         let wasShowing = showsStepsConnectPrompt
         self.canReadSteps = canReadSteps
-        guard !wasShowing, isStepsConnectPromptInFront else { return .none }
-        return .send(.stepsConnectPromptAppeared)
+        self.hasStepsAccessAnswer = true
+        let walk: Effect<TankFeature.Action> = canReadSteps && phase == .active
+            ? .send(.refreshDailyWalk)
+            : .none
+        guard !wasShowing, isStepsConnectPromptInFront else { return walk }
+        return .merge(.send(.stepsConnectPromptAppeared), walk)
     }
 
     /// Builds and seats a fresh `Tank` into `@Shared(.currentTank)`.
@@ -2936,8 +3155,8 @@ public struct TankView: View {
         // tab shows the flow's theme step instead, and that draws its own water.
         .background(.background)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(item: $store.scope(\.waterReminders, action: \.waterReminders)) { childStore in
-            WaterRemindersView(store: childStore)
+        .sheet(item: $store.scope(\.walkReminders, action: \.walkReminders)) { childStore in
+            WalkRemindersView(store: childStore)
         }
         // The hard paywall's cover is NOT here. It is presented by
         // `TankNavigationStack`, over whichever root the tab is showing, because
@@ -3578,6 +3797,20 @@ struct ActiveTankScreenContent<Scene: View>: View {
                         openURL(url)
                     }
                 }
+            } else if let walk = store.dailyWalk, walk.day == DayKey(now) {
+                // Today's walk, in the place the connect prompt takes when there is no
+                // access - the two never show together, since a walk cannot be read
+                // without the access the prompt asks for. Only on the day it was read for:
+                // a screen held open past midnight shows nothing until the new day's read
+                // lands, rather than yesterday's numbers as today's.
+                DailyWalkView(
+                    walk: walk,
+                    projection: store.dailyWalkProjection,
+                    creatureName: tank.companionName,
+                    now: now,
+                    backdropIsBright: backdropIsBright
+                )
+                .accessibilityIdentifier(AccessibilityID.Tank.dailyWalk)
             }
         }
         .padding(16)

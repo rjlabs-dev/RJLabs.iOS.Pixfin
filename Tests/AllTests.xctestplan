@@ -32,8 +32,8 @@
     {
       "target": {
         "containerPath": "container:",
-        "identifier": "WaterRemindersTests",
-        "name": "WaterRemindersTests"
+        "identifier": "WalkRemindersTests",
+        "name": "WalkRemindersTests"
       }
     },
     {

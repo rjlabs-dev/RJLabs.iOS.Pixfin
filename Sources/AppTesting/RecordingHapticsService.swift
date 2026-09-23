@@ -25,6 +25,7 @@ public actor RecordingHapticsService: HapticsService {
     public enum Call: Equatable, Sendable {
         case celebrate
         case stageAdvanced
+        case dailyWalkMet
     }
 
     public private(set) var calls: [Call] = []
@@ -37,5 +38,9 @@ public actor RecordingHapticsService: HapticsService {
 
     public func stageAdvanced() async {
         calls.append(.stageAdvanced)
+    }
+
+    public func dailyWalkMet() async {
+        calls.append(.dailyWalkMet)
     }
 }

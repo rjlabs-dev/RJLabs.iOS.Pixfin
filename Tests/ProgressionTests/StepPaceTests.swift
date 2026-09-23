@@ -4,9 +4,9 @@ import Testing
 
 @testable import Progression
 
-/// Covers `StepPace` - the reader's week of walking, read by onboarding's pace page and
-/// by the paywall's walking card. Moved here with the type when onboarding started
-/// reading it too; the reducers that load it test the loading.
+/// Covers `StepPace` - the reader's week of walking and the plan it sets, read by
+/// onboarding's pace page and by the paywall's walking card. Moved here with the type when
+/// onboarding started reading it too; the reducers that load it test the loading.
 struct StepPaceTests {
 
     /// Six recorded days averaging 4,300 and one with nothing on it.
@@ -31,11 +31,42 @@ struct StepPaceTests {
         #expect(StepPace(dailyCounts: Self.ordinaryWeek, stepsBudget: 0) == nil)
     }
 
-    @Test("an ordinary week projects onto a first tank as about nine days")
+    /// The days are counted at the plan, not at the average: the page leads with a goal of
+    /// 4,800 and promises the creature for walking that, so the arithmetic has to be the
+    /// goal's too.
+    @Test("an ordinary week plans 4,800 a day and projects that onto a first tank as about eight days")
     func ordinaryWeekProjectsOntoAFirstTank() {
-        // 25,800 over the six recorded days is 4,300 a day; 40,000 / 4,300 = 9.3.
-        #expect(StepPace(dailyCounts: Self.ordinaryWeek, stepsBudget: 40_000)
-            == StepPace(dailyAverage: 4_300, daysToGrowUp: 9))
+        // 25,800 over the six recorded days is 4,300 a day; the goal is 4,800, and
+        // 40,000 / 4,800 = 8.3.
+        let pace = StepPace(dailyCounts: Self.ordinaryWeek, stepsBudget: 40_000)
+        #expect(pace == StepPace(dailyAverage: 4_300, daysToGrowUp: 8))
+        #expect(pace?.dailyGoal == 4_800)
+    }
+
+    /// Later tanks ask for more, so the same plan takes longer: the projection is always
+    /// onto the tank a purchase would start next.
+    @Test("the same plan projects further onto a later tank's budget")
+    func laterTanksProjectFurther() {
+        // 50,000 / 4,800 = 10.4, and 60,000 / 4,800 = 12.5, which rounds up.
+        #expect(StepPace(dailyCounts: Self.ordinaryWeek, stepsBudget: 50_000)?.daysToGrowUp == 10)
+        #expect(StepPace(dailyCounts: Self.ordinaryWeek, stepsBudget: 60_000)?.daysToGrowUp == 13)
+    }
+
+    /// A fixture names only the average; the goal it carries is the one the app would set,
+    /// so no test can pin a plan the tank would never draw.
+    @Test("the goal defaults to the one the average sets")
+    func goalDefaultsToTheAveragesGoal() {
+        #expect(StepPace(dailyAverage: 4_300, daysToGrowUp: 8).dailyGoal == 4_800)
+        #expect(StepPace(dailyAverage: 300, daysToGrowUp: nil).dailyGoal == DailyWalkGoal.minimumSteps)
+        #expect(StepPace(dailyAverage: 4_300, dailyGoal: 6_000, daysToGrowUp: 7).dailyGoal == 6_000)
+    }
+
+    @Test("the average alone: recorded days only, rounded, and nothing below three of them")
+    func averageStepsReadsTheWeek() {
+        #expect(StepPace.averageSteps(dailyCounts: Self.ordinaryWeek) == 4_300)
+        #expect(StepPace.averageSteps(dailyCounts: stepWeek([5_000, 5_000, 0, 0])) == nil)
+        #expect(StepPace.averageSteps(dailyCounts: stepWeek([20, 30, 40])) == nil)
+        #expect(StepPace.averageSteps(dailyCounts: []) == nil)
     }
 
     /// Two weeks is the longest stated as a number. Past it, "about 27 days" tells
@@ -43,15 +74,18 @@ struct StepPaceTests {
     /// say something encouraging instead.
     @Test("days: at least one, and none named past two weeks")
     func daysAreBoundedBothWays() {
-        // 60,000 a day finishes a first tank in two thirds of a day: still "about a day".
+        // A 60,500 plan finishes a first tank in two thirds of a day: still "about a day".
         #expect(StepPace(dailyCounts: stepWeek([60_000, 60_000, 60_000]), stepsBudget: 40_000)?
             .daysToGrowUp == 1)
-        // 40,000 / 2,900 = 13.8, about 14: the last number either surface will say.
-        #expect(StepPace(dailyCounts: stepWeek([2_900, 2_900, 2_900]), stepsBudget: 40_000)?
+        // 2,400 a day plans 2,900; 40,000 / 2,900 = 13.8, about 14: the last number either
+        // surface will say.
+        #expect(StepPace(dailyCounts: stepWeek([2_400, 2_400, 2_400]), stepsBudget: 40_000)?
             .daysToGrowUp == 14)
-        // 40,000 / 2,700 = 14.8, about 15: past it, so no number, but the pace stays.
-        let slow = StepPace(dailyCounts: stepWeek([2_700, 2_700, 2_700]), stepsBudget: 40_000)
-        #expect(slow?.dailyAverage == 2_700)
+        // 2,200 plans 2,700; 40,000 / 2,700 = 14.8, about 15: past it, so no number, but the
+        // pace and the plan stay.
+        let slow = StepPace(dailyCounts: stepWeek([2_200, 2_200, 2_200]), stepsBudget: 40_000)
+        #expect(slow?.dailyAverage == 2_200)
+        #expect(slow?.dailyGoal == 2_700)
         #expect(slow?.daysToGrowUp == nil)
     }
 

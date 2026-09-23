@@ -35,4 +35,9 @@ public struct DayKey: Hashable, Codable, Sendable {
         self.month = components.month ?? 1
         self.day = components.day ?? 1
     }
+
+    /// The day as one number, `20260924`, for storage that holds a plain integer
+    /// (`@Shared(.dailyWalkCheeredDay)`). Exact and ordered like the day itself, and
+    /// never `0`, which is what that storage uses for "no day yet".
+    public var compactValue: Int { year * 10_000 + month * 100 + day }
 }

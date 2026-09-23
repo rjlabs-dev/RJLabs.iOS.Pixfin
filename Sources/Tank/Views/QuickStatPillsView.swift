@@ -93,7 +93,7 @@ struct QuickStatPillsView: View {
     /// should not also offer a trip to an empty chart.
     var onStatsTap: (() -> Void)? = nil
 
-    /// Number of *enabled* water reminders, on the optional leading Reminders pill;
+    /// Number of *enabled* walk reminders, on the optional leading Reminders pill;
     /// tapping it opens the reminders schedule. Enabled rather than total, because a
     /// switched-off reminder does not remind you.
     ///

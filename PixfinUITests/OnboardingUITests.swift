@@ -62,7 +62,7 @@ final class OnboardingUITests: PixfinUITestCase {
                       "Health resolving without steps should land on the pace page's Open Health ask")
         XCTAssertTrue(element(AccessibilityID.Onboarding.root).exists,
                       "The tour must not end on the sheet any more - the pace page is next")
-        XCTAssertFalse(element(AccessibilityID.Onboarding.paceAverage).exists,
+        XCTAssertFalse(element(AccessibilityID.Onboarding.pacePlan).exists,
                        "No steps came back, so there is no pace to show")
 
         tapButton(AccessibilityID.Onboarding.paceNotNow)
@@ -72,8 +72,8 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// The page the tour now builds toward: a week of steps comes back, and the reader sees
-    /// their own daily average and how long it would take to raise a companion, on the
-    /// screen before the paywall. `screenshotStats` gives the HealthKit mock readable steps
+    /// a daily plan set from their own week and how long walking it would take to raise a
+    /// companion, on the screen before the paywall. `screenshotStats` gives the HealthKit mock readable steps
     /// and a varied week, so the Health page opens already connected.
     func testPacePageShowsTheReadersWeek() {
         launch(onboardingSeen: false, screenshotStats: true)
@@ -81,8 +81,8 @@ final class OnboardingUITests: PixfinUITestCase {
 
         tapButton(AccessibilityID.Onboarding.healthKitContinue)
 
-        XCTAssertTrue(element(AccessibilityID.Onboarding.paceAverage).waitForExistence(timeout: 5),
-                      "A week of steps should put the reader's daily average on the pace page")
+        XCTAssertTrue(element(AccessibilityID.Onboarding.pacePlan).waitForExistence(timeout: 5),
+                      "A week of steps should put the reader's daily plan on the pace page")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.paceOpenHealth].exists,
                        "Steps came back, so the page has nothing to ask for")
 

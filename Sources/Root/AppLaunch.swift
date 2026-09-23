@@ -5,8 +5,8 @@ import Models
 import Progression
 import SharedUI
 import Sharing
-// `WaterRemindersFeature`'s notification copy and `URL.waterReminders`.
-import WaterReminders
+// `WalkRemindersFeature`'s notification copy and `URL.walkReminders`.
+import WalkReminders
 import WhatsNew
 
 /// Launch-time bootstrap invoked once from the iOS `UIApplicationDelegate`.
@@ -23,9 +23,9 @@ public enum AppLaunch {
         #endif
         CrashReporter.start()
         // Without this, iOS drops any notification that comes due while the app
-        // is on screen — a water reminder would just never appear.
+        // is on screen — a walk reminder would just never appear.
         NotificationPresenter.install()
-        rescheduleWaterReminders()
+        rescheduleWalkReminders()
         normalizeCurrentTankStepsSnapshot()
         recordChangelogVersionIfUnrecorded()
         #if DEBUG
@@ -60,7 +60,7 @@ public enum AppLaunch {
         lastSeen.withLock { $0 = Changelog.latestVersion }
     }
 
-    /// Re-queues the water reminders with freshly-resolved copy.
+    /// Re-queues the walk reminders with freshly-resolved copy.
     ///
     /// Reminder requests carry their title and body as plain text, resolved when
     /// they were scheduled, and a repeating calendar trigger keeps them in the
@@ -70,30 +70,34 @@ public enum AppLaunch {
     /// Deferring the lookup to delivery is not an option: iOS resolves
     /// notification keys against the *system* language and ignores the per-app
     /// Preferred Language override (see the note on
-    /// `WaterRemindersFeature.notificationTitle`). Rescheduling at launch works
+    /// `WalkRemindersFeature.notificationTitle`). Rescheduling at launch works
     /// because changing that override always restarts the app, so this runs in
     /// the language the user just picked.
     ///
+    /// Two more things ride on it. The text states the day's goal, which moves as the
+    /// user's week does, so each launch re-states it (`@Shared(.dailyWalkGoal)`, the
+    /// goal the tank last worked out - the tank re-queues too, the moment it moves). And
+    /// the first launch after the update is what turns water reminders into walk
+    /// reminders: the same schedule, re-queued with walk copy, while the cancel clears
+    /// the water requests an older build left repeating in the system queue.
+    ///
     /// Cheap and idempotent: it cancels and re-adds the same requests, and does
     /// nothing at all when no reminders are set.
-    private static func rescheduleWaterReminders() {
+    private static func rescheduleWalkReminders() {
         #if DEBUG
         // A UI-test launch wipes the reminders a moment later in
         // `applyUITestOverrides`, so anything left from a prior run is noise.
         guard !UITestLaunchArgument.uiTestRun.isEnabled else { return }
         #endif
-        let reminders = Shared<[WaterReminder]>(
+        let reminders = Shared<[WalkReminder]>(
             wrappedValue: [],
-            .fileStorage(URL.waterReminders)
+            .fileStorage(URL.walkReminders)
         ).wrappedValue
         guard !reminders.isEmpty else { return }
+        let goal = Shared(wrappedValue: 0, .dailyWalkGoal).wrappedValue
         @Dependency(\.notificationsService) var notificationsService
         Task {
-            try? await notificationsService.scheduleReminders(
-                reminders,
-                title: WaterRemindersFeature.notificationTitle,
-                body: WaterRemindersFeature.notificationBody
-            )
+            try? await WalkRemindersFeature.schedule(reminders, goal: goal, using: notificationsService)
         }
     }
 
@@ -619,15 +623,18 @@ public enum AppLaunch {
         Shared(wrappedValue: "", .lastSeenChangelogVersion).withLock { $0 = "" }
         Shared(wrappedValue: .notSubscribed, .iapEntitlements).withLock { $0 = .notSubscribed }
         Shared(wrappedValue: false, .entitlementResolved).withLock { $0 = false }
+        Shared(wrappedValue: 0, .dailyWalkGoal).withLock { $0 = 0 }
+        Shared(wrappedValue: 0, .dailyWalkCheeredDay).withLock { $0 = 0 }
         // In-memory, so a device relaunch clears it on its own - but a UI test
         // runs many launches inside one process, and the hard paywall's whole
         // behaviour turns on this flag, so a leaked `true` would silently let a
         // run past a gate it was written to meet.
         Shared(wrappedValue: false, .premiumGrace).withLock { $0 = false }
         // Reminders aren't in `SharedKeys.swift` — the key is defined inline in
-        // `WaterRemindersFeature` as `.fileStorage(URL.waterReminders)`. Keep this path in sync.
+        // `WalkRemindersFeature` as `.fileStorage(URL.walkReminders)`, which still points at
+        // the water-reminders file it inherited. Keep this path in sync.
         let remindersURL = AppGroup.containerURL.appending(component: "water-reminders.json")
-        Shared<[WaterReminder]>(wrappedValue: [], .fileStorage(remindersURL)).withLock { $0 = [] }
+        Shared<[WalkReminder]>(wrappedValue: [], .fileStorage(remindersURL)).withLock { $0 = [] }
     }
 
     /// Dev only: the gallery slice is in-memory in DEBUG (resets each launch),

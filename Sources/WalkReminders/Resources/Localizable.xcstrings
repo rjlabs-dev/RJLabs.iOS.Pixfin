@@ -2,8 +2,8 @@
   "sourceLanguage" : "en",
   "strings" : {
     "" : {},
-    "WaterReminders.Add" : {
-      "comment" : "Accessibility label and button title for adding a new water reminder",
+    "WalkReminders.Add" : {
+      "comment" : "Accessibility label and button title for adding a new walk reminder",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -62,8 +62,8 @@
         }
       }
     },
-    "WaterReminders.AuthDenied.CTA" : {
-      "comment" : "CTA on the auth card once notifications have been declined - opens Pixfin's notification settings in the iOS Settings app, since iOS will not show the permission prompt a second time. Replaces WaterReminders.AuthRequired.CTA in that state",
+    "WalkReminders.AuthDenied.CTA" : {
+      "comment" : "CTA on the auth card once notifications have been declined - opens Pixfin's notification settings in the iOS Settings app, since iOS will not show the permission prompt a second time. Replaces WalkReminders.AuthRequired.CTA in that state",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -122,8 +122,8 @@
         }
       }
     },
-    "WaterReminders.AuthDenied.Subtitle" : {
-      "comment" : "Copy on the auth card once notifications have been declined: iOS will not show the permission prompt again, so the user has to turn notifications on in the iOS Settings app. Replaces WaterReminders.AuthRequired.Subtitle in that state; \"Settings\" is the iOS app, named as Apple names it in each language",
+    "WalkReminders.AuthDenied.Subtitle" : {
+      "comment" : "Copy on the auth card once notifications have been declined: iOS will not show the permission prompt again, so the user has to turn notifications on in the iOS Settings app. Replaces WalkReminders.AuthRequired.Subtitle in that state; \"Settings\" is the iOS app, named as Apple names it in each language",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -182,7 +182,7 @@
         }
       }
     },
-    "WaterReminders.AuthRequired.CTA" : {
+    "WalkReminders.AuthRequired.CTA" : {
       "comment" : "Button on the auth-required card to trigger the system notification permission prompt",
       "extractionState" : "manual",
       "localizations" : {
@@ -242,67 +242,67 @@
         }
       }
     },
-    "WaterReminders.AuthRequired.Subtitle" : {
-      "comment" : "Subtitle copy on the auth-required card explaining why notifications are needed",
+    "WalkReminders.AuthRequired.Subtitle" : {
+      "comment" : "Subtitle copy on the auth-required card explaining why notifications are needed: so the reminders can nudge the user out for a walk.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin braucht deine Erlaubnis für Erinnerungen, damit du den Tag über genug trinkst."
+            "value" : "Pixfin braucht deine Erlaubnis für Erinnerungen, um dich zu einem Spaziergang zu motivieren."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin needs permission to send reminders so you stay hydrated through the day."
+            "value" : "Pixfin needs permission to send reminders so it can nudge you out for a walk."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin necesita permiso para enviarte recordatorios y ayudarte a beber agua durante el día."
+            "value" : "Pixfin necesita permiso para enviarte recordatorios y animarte a salir a caminar."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin a besoin de votre autorisation pour vous envoyer des rappels et vous aider à rester hydraté toute la journée."
+            "value" : "Pixfin a besoin de votre autorisation pour vous envoyer des rappels et vous inciter à aller marcher."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin ha bisogno della tua autorizzazione per inviarti promemoria e aiutarti a bere acqua durante la giornata."
+            "value" : "Pixfin ha bisogno della tua autorizzazione per inviarti promemoria e invogliarti a fare una passeggiata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一日を通して水分がとれるよう、リマインダーを送るには通知の許可が必要です。"
+            "value" : "散歩のリマインダーを送るには、通知の許可が必要です。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Pixfin precisa de permissão para lembrar você de beber água ao longo do dia."
+            "value" : "O Pixfin precisa de permissão para lembrar você de fazer uma caminhada."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin 需要通知权限，才能提醒你全天保持饮水。"
+            "value" : "Pixfin 需要通知权限，才能提醒你出门散步。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin 需要通知權限，才能提醒你全天保持飲水。"
+            "value" : "Pixfin 需要通知權限，才能提醒你出門散步。"
           }
         }
       }
     },
-    "WaterReminders.AuthRequired.Title" : {
+    "WalkReminders.AuthRequired.Title" : {
       "comment" : "Title on the card shown when the user has not granted notification permission yet",
       "extractionState" : "manual",
       "localizations" : {
@@ -362,7 +362,7 @@
         }
       }
     },
-    "WaterReminders.Delete" : {
+    "WalkReminders.Delete" : {
       "comment" : "Swipe action label to delete a single reminder",
       "extractionState" : "manual",
       "localizations" : {
@@ -422,7 +422,7 @@
         }
       }
     },
-    "WaterReminders.Empty" : {
+    "WalkReminders.Empty" : {
       "comment" : "Placeholder row shown when the user has not added any reminders yet",
       "extractionState" : "manual",
       "localizations" : {
@@ -482,7 +482,7 @@
         }
       }
     },
-    "WaterReminders.Empty.Hint" : {
+    "WalkReminders.Empty.Hint" : {
       "comment" : "Hint under the empty-schedule placeholder, pointing at the toolbar's + button",
       "extractionState" : "manual",
       "localizations" : {
@@ -542,7 +542,7 @@
         }
       }
     },
-    "WaterReminders.Error.AuthFailed" : {
+    "WalkReminders.Error.AuthFailed" : {
       "comment" : "Error message when the system notification permission request fails",
       "extractionState" : "manual",
       "localizations" : {
@@ -602,7 +602,7 @@
         }
       }
     },
-    "WaterReminders.Error.ScheduleFailed" : {
+    "WalkReminders.Error.ScheduleFailed" : {
       "comment" : "Error message when scheduling reminders with the system fails",
       "extractionState" : "manual",
       "localizations" : {
@@ -662,8 +662,8 @@
         }
       }
     },
-    "WaterReminders.Error.Title" : {
-      "comment" : "Title shown on water reminder error alerts",
+    "WalkReminders.Error.Title" : {
+      "comment" : "Title shown on walk reminder error alerts",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -722,67 +722,67 @@
         }
       }
     },
-    "WaterReminders.Intro" : {
-      "comment" : "Description under the navigation title, explaining that reminders are push notifications nudging the user to drink water",
+    "WalkReminders.Intro" : {
+      "comment" : "Description under the navigation title, explaining that reminders are push notifications nudging the user out for a walk, each carrying the day's step goal. These were water reminders; say nothing about water.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zu den Zeiten, die du festlegst, schickt dir Pixfin eine Mitteilung als Erinnerung, ein Glas Wasser zu trinken."
+            "value" : "Zu den Zeiten, die du festlegst, schickt dir Pixfin eine Mitteilung als Erinnerung an einen Spaziergang, mit deinem Schrittziel für den Tag."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin can send a push notification at the times you choose, reminding you to drink a glass of water."
+            "value" : "Pixfin can send a push notification at the times you choose, with a reminder to go for a walk and today's step goal."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A las horas que elijas, Pixfin te envía una notificación para recordarte que bebas un vaso de agua."
+            "value" : "A las horas que elijas, Pixfin te envía una notificación para recordarte que salgas a caminar, con tu objetivo de pasos del día."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aux heures que vous choisissez, Pixfin vous envoie une notification pour vous rappeler de boire un verre d’eau."
+            "value" : "Aux heures que vous choisissez, Pixfin vous envoie une notification pour vous rappeler d’aller marcher, avec votre objectif de pas du jour."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Negli orari che scegli, Pixfin ti invia una notifica per ricordarti di bere un bicchiere d’acqua."
+            "value" : "Negli orari che scegli, Pixfin ti invia una notifica per ricordarti di fare una passeggiata, con il tuo obiettivo di passi del giorno."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "設定した時刻に、水を一杯飲むよう通知でお知らせします。"
+            "value" : "設定した時刻に、散歩のリマインダーとその日の歩数の目標を通知でお知らせします。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nos horários que você escolher, o Pixfin envia uma notificação para lembrar você de beber um copo de água."
+            "value" : "Nos horários que você escolher, o Pixfin envia uma notificação para lembrar você de fazer uma caminhada, com sua meta de passos do dia."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你设定的时间，Pixfin 会发送推送通知，提醒你喝杯水。"
+            "value" : "在你设定的时间，Pixfin 会发送推送通知，提醒你出门散步，并告诉你当天的步数目标。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在你設定的時間，Pixfin 會傳送推播通知，提醒你喝杯水。"
+            "value" : "在你設定的時間，Pixfin 會傳送推播通知，提醒你出門散步，並告訴你當天的步數目標。"
           }
         }
       }
     },
-    "WaterReminders.List.Heading" : {
+    "WalkReminders.List.Heading" : {
       "comment" : "Section heading for the user's scheduled reminders list",
       "extractionState" : "manual",
       "localizations" : {
@@ -842,127 +842,187 @@
         }
       }
     },
-    "WaterReminders.Notification.Body" : {
-      "comment" : "Body text of the notification fired by a scheduled water reminder",
+    "WalkReminders.Notification.Body" : {
+      "comment" : "Body of a walk reminder when the app does not know the day's step goal yet (no step history read). Says what walking does: every step grows the user's creature. Use the companion word from the paywall and onboarding.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nimm dir einen Moment für ein Glas Wasser."
+            "value" : "Jeder Schritt lässt deinen Begleiter wachsen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Take a moment for a glass of water."
+            "value" : "Every step you take grows your companion."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tómate un momento para beber un vaso de agua."
+            "value" : "Cada paso que das hace crecer a tu compañero."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prenez un instant pour boire un verre d’eau."
+            "value" : "Chaque pas que vous faites fait grandir votre compagnon."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prenditi un momento per un bicchiere d’acqua."
+            "value" : "Ogni passo che fai fa crescere il tuo compagno."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ひと息ついて、水を一杯どうぞ。"
+            "value" : "一歩ごとに相棒が育ちます。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reserve um instante para um copo de água."
+            "value" : "Cada passo que você dá faz seu companheiro crescer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "花点时间，喝杯水吧。"
+            "value" : "你走的每一步都会让伙伴成长。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "花點時間，喝杯水吧。"
+            "value" : "你走的每一步都會讓夥伴成長。"
           }
         }
       }
     },
-    "WaterReminders.Notification.Title" : {
-      "comment" : "Title of the notification fired by a scheduled water reminder",
+    "WalkReminders.Notification.Body.Goal %@" : {
+      "comment" : "Body of a walk reminder stating the day's step goal. %@ is the goal, already formatted with the language's digit grouping (4,800). The text is fixed when the reminder is scheduled, so state the goal itself, never steps left. Then what walking does, as in WalkReminders.Notification.Body.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeit, etwas zu trinken"
+            "value" : "Dein Ziel heute: %@ Schritte. Jeder Schritt lässt deinen Begleiter wachsen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Time to hydrate"
+            "value" : "Today's goal is %@ steps. Every step grows your companion."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hora de hidratarte"
+            "value" : "Tu objetivo de hoy: %@ pasos. Cada paso hace crecer a tu compañero."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "C’est l’heure de s’hydrater"
+            "value" : "Votre objectif du jour : %@ pas. Chaque pas fait grandir votre compagnon."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "È ora di bere acqua"
+            "value" : "Il tuo obiettivo di oggi: %@ passi. Ogni passo fa crescere il tuo compagno."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水分をとりましょう"
+            "value" : "今日の目標は%@歩です。一歩ごとに相棒が育ちます。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hora de se hidratar"
+            "value" : "Sua meta de hoje: %@ passos. Cada passo faz seu companheiro crescer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "该喝水啦"
+            "value" : "今天的目标是 %@ 步。每一步都会让伙伴成长。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "該喝水啦"
+            "value" : "今天的目標是 %@ 步。每一步都會讓夥伴成長。"
           }
         }
       }
     },
-    "WaterReminders.Row.Time" : {
+    "WalkReminders.Notification.Title" : {
+      "comment" : "Title of the notification fired by a scheduled walk reminder. Short and warm; it is the banner's first line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeit für einen Spaziergang"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time for today's walk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora de salir a caminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est l’heure de marcher"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È ora di camminare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の散歩の時間です"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hora da caminhada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该去散步啦"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該去散步啦"
+          }
+        }
+      }
+    },
+    "WalkReminders.Row.Time" : {
       "comment" : "VoiceOver label for the time picker on a reminder row",
       "extractionState" : "manual",
       "localizations" : {
@@ -1022,7 +1082,7 @@
         }
       }
     },
-    "WaterReminders.Row.Toggle" : {
+    "WalkReminders.Row.Toggle" : {
       "comment" : "VoiceOver label for the on/off toggle on a reminder row",
       "extractionState" : "manual",
       "localizations" : {
@@ -1082,7 +1142,7 @@
         }
       }
     },
-    "WaterReminders.SoftCap.Footer" : {
+    "WalkReminders.SoftCap.Footer" : {
       "comment" : "Footer text shown when the user is approaching the iOS 64-pending-notifications limit",
       "extractionState" : "manual",
       "localizations" : {
@@ -1142,8 +1202,8 @@
         }
       }
     },
-    "WaterReminders.Title" : {
-      "comment" : "Navigation bar title on the water reminders sheet",
+    "WalkReminders.Title" : {
+      "comment" : "Navigation bar title on the walk reminders sheet",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

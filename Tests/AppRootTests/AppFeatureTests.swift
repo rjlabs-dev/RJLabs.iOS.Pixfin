@@ -476,7 +476,7 @@ struct AppFeatureTests {
 
     @Test(
         "a notification tap surfaces the tank tab and tracks push_opened with its kind",
-        arguments: [PushNotificationKind.waterReminder, .other]
+        arguments: [PushNotificationKind.walkReminder, .waterReminder, .other]
     )
     func notificationOpenedSelectsTankAndTracks(_ kind: PushNotificationKind) async throws {
         let recorder = RecordingAnalyticsProvider()
@@ -490,8 +490,9 @@ struct AppFeatureTests {
         }
         await store.finish()
 
-        // The kind stays on the event even though water reminders are the only
-        // thing Pixfin schedules now: `.other` has to stay distinguishable, and a
+        // The kind stays on the event even though walk reminders are the only
+        // thing Pixfin schedules now: `.other` has to stay distinguishable, a water
+        // reminder delivered before the update can still be tapped after it, and a
         // second kind added later must not retro-pool with the reminders. The
         // creature context is the same payload the widget tap and the tank view
         // carry, so all three re-entry paths are comparable.
@@ -515,8 +516,18 @@ struct AppFeatureTests {
         #expect(
             PushNotificationKind(
                 identifier: NotificationsServiceImpl.reminderIdentifierPrefix + UUID().uuidString
-            ) == .waterReminder
+            ) == .walkReminder
         )
+        // A water reminder queued by an older build and tapped after the update is still a
+        // water reminder - counted as what it was, not as a walk reminder or as `other`.
+        for prefix in NotificationsServiceImpl.legacyReminderIdentifierPrefixes {
+            #expect(PushNotificationKind(identifier: prefix + UUID().uuidString) == .waterReminder)
+        }
+        // The two prefixes must never overlap, or one kind would swallow the other.
+        #expect(!NotificationsServiceImpl.legacyReminderIdentifierPrefixes.contains {
+            $0.hasPrefix(NotificationsServiceImpl.reminderIdentifierPrefix)
+                || NotificationsServiceImpl.reminderIdentifierPrefix.hasPrefix($0)
+        })
         // Anything unrecognised gets its own bucket rather than defaulting into
         // one of the real kinds and quietly inflating it.
         #expect(PushNotificationKind(identifier: "something.else") == .other)
@@ -630,6 +641,44 @@ struct AppFeatureTests {
             .track(.init(id: .healthSyncAuthorizationChanged, properties: [.granted: .bool(false)])),
             .track(.init(id: .healthSyncAuthorizationChanged, properties: [.granted: .bool(true)])),
         ])
+    }
+
+    /// The access answer is the first moment the tank can read today's walk: nothing reads it
+    /// on the optimistic default the answer replaces, so somebody with no access never sees a
+    /// "Today 0" line. So the answer has to reach the tank as a read, or the line under the bar
+    /// would wait for the first step delivery - which, away from the app, can be an hour.
+    @Test("a readable access answer on a running tank reads today's walk")
+    func readableAccessAnswerReadsTodaysWalk() async {
+        let store = Self.makeStore(configure: { state in
+            Self.seedActiveTank(&state)
+        }, dependencies: {
+            // No days at all: a walk of nothing against the starter goal, which is enough to
+            // prove the read happened without a cheer or a re-queue to account for.
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 5_000)
+        })
+        #expect(store.state.tank.tank.dailyWalk == nil)
+
+        await store.send(.healthSync(.delegate(.healthAccessChanged(true))))
+        await store.receive(\.tank.tank.refreshDailyWalk)
+        await store.receive(\.tank.tank.dailyWalkLoaded)
+        await store.finish()
+
+        #expect(store.state.tank.tank.dailyWalk?.steps == 0)
+        #expect(store.state.tank.tank.dailyWalk?.isMet == false)
+    }
+
+    /// And a denial reads nothing: the connect prompt is what that tank shows instead.
+    @Test("a denied access answer reads no walk")
+    func deniedAccessAnswerReadsNoWalk() async {
+        let store = Self.makeStore(configure: { state in
+            Self.seedActiveTank(&state)
+        }, dependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+        })
+
+        await store.send(.healthSync(.delegate(.healthAccessChanged(false))))
+        await store.finish()
+        #expect(store.state.tank.tank.dailyWalk == nil)
     }
 
     /// The connect prompt's payload for the seeded tank: tank #1, on its first day, because the
@@ -1637,6 +1686,6 @@ private struct StubNotificationsService: NotificationsService {
 
     func requestAuthorization() async throws -> Bool { authorized }
     func isAuthorized() async -> Bool { authorized }
-    func scheduleReminders(_ reminders: [WaterReminder], title: String, body: String) async throws {}
+    func scheduleReminders(_ reminders: [WalkReminder], title: String, body: String) async throws {}
     func cancelAllReminders() async {}
 }

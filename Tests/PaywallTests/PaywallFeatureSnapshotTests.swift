@@ -148,7 +148,7 @@ struct PaywallFeatureSnapshotTests {
             case .stepPace:
                 // Health had a week to give: the reader's own daily average over the
                 // prices, and what it would mean for a first tank.
-                state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+                state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
             case .stepPaceUnhurried:
                 // Someone who walks little enough that the days would pass two weeks:
                 // their average stays, and an encouraging line replaces the number.

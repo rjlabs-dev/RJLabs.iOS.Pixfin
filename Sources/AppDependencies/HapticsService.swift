@@ -11,12 +11,16 @@ import WatchKit
 /// haptics through an effect (never inline) and tests can suppress them
 /// (Inert) or assert they should not fire (Unimplemented).
 ///
-/// Two cues, and both are milestones: `stageAdvanced()` when the creature
-/// reaches its next growth stage, and `celebrate()` when a tank completes.
-/// They share one `.heavy` impact, and `celebrate()` carries the `.success`
-/// pattern on top, so completion is the bigger of the two by ceremony rather
-/// than by weight - the haptic form of the in-scene bloom reusing the stage
-/// flourish at higher intensity.
+/// Two milestone cues: `stageAdvanced()` when the creature reaches its next
+/// growth stage, and `celebrate()` when a tank completes. They share one `.heavy`
+/// impact, and `celebrate()` carries the `.success` pattern on top, so completion
+/// is the bigger of the two by ceremony rather than by weight - the haptic form of
+/// the in-scene bloom reusing the stage flourish at higher intensity.
+///
+/// A third, `dailyWalkMet()`, is derived from that pair rather than chosen fresh:
+/// it is `celebrate()`'s `.success` pattern without the `.heavy` hit under it. A
+/// day's goal met is a payoff, so it gets the payoff; it is not a milestone -
+/// nothing grew because of it - so it does not get the milestone.
 ///
 /// Both fire on both devices. On the **watch** they cannot collide: the
 /// milestones are derived from a single snapshot diff, and completion
@@ -27,6 +31,7 @@ import WatchKit
 public protocol HapticsService: Sendable {
     func celebrate() async
     func stageAdvanced() async
+    func dailyWalkMet() async
 }
 
 public struct HapticsServiceImpl: HapticsService {
@@ -81,6 +86,22 @@ public struct HapticsServiceImpl: HapticsService {
         // for an advance. Under the completion `.success`, which is a
         // multi-tap pattern.
         WKInterfaceDevice.current().play(.directionUp)
+        #endif
+    }
+
+    /// The day's walk goal, first seen met - the cue that plays with the creature's
+    /// loop on the tank. The `.success` notification alone: the payoff half of
+    /// `celebrate()`, without the `.heavy` milestone hit, which belongs to growth.
+    @MainActor
+    public func dailyWalkMet() async {
+        #if os(iOS)
+        let notification = UINotificationFeedbackGenerator()
+        notification.prepare()
+        notification.notificationOccurred(.success)
+        #elseif os(watchOS)
+        // Not played on the wrist today - the watch has no daily walk - but the
+        // protocol is shared, and `.success` is the same pattern `celebrate()` uses.
+        WKInterfaceDevice.current().play(.success)
         #endif
     }
 }

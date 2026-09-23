@@ -2230,9 +2230,9 @@ extension PaywallFeatureTests {
             $0.priceLoadState = .loaded
         }
         await store.receive(\.entitlementResolved, .notSubscribed)
-        // 25,800 steps over the six days that recorded any is 4,300 a day, and a
-        // first tank's 40,000 steps at that pace is about nine days.
-        let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+        // 25,800 steps over the six days that recorded any is 4,300 a day, which plans
+        // 4,800; a first tank's 40,000 steps at that plan is about eight days.
+        let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
         await store.receive(\.stepPaceLoaded, pace) {
             $0.stepPace = pace
         }
@@ -2261,9 +2261,9 @@ extension PaywallFeatureTests {
     @Test("the projection uses the budget of the tank a purchase starts next")
     func projectionUsesTheNextTanksBudget() async {
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
-        // 40,000, 50,000 and then 60,000 steps for every tank from the third on, at
-        // 4,300 a day.
-        for (tanksStarted, days) in [(0, 9), (1, 12), (2, 14), (7, 14)] {
+        // 40,000, 50,000 and then 60,000 steps for every tank from the third on, at the
+        // 4,800 a day that a 4,300 average plans.
+        for (tanksStarted, days) in [(0, 8), (1, 10), (2, 13), (7, 13)] {
             $lifetimeTanksStarted.withLock { $0 = tanksStarted }
             let store = TestStore(initialState: PaywallFeature.State(entryPoint: .newTankGate)) {
                 PaywallFeature()
