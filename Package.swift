@@ -183,6 +183,13 @@ let package = Package(
                 "AppDependencies",
                 "Analytics",
                 "TankBackground",
+                // The prices page projects the reader's own steps onto the next
+                // tank's budget, `ProgressionBudgets.stepsBudget(forTankOrdinal:)`,
+                // so it cannot promise a number of days the tank does not ask for.
+                // The same edge Onboarding takes for its growth page. `Progression`
+                // is a pure leaf that presents nothing, so the paywall can still be
+                // presented from anywhere.
+                "Progression",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],

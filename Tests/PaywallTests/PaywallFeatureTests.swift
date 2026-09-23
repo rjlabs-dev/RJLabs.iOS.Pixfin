@@ -16,6 +16,9 @@ struct PaywallFeatureTests {
     /// Eurozone prices — deliberately non-USD, with a decimal COMMA in the
     /// display string, so any code that reconstructs a number by parsing the
     /// formatted price fails loudly instead of silently reading 34,99 as 3499.
+    /// Any fixed moment - `.onLoad` reads the week before it.
+    fileprivate static let fixedNow = Date(timeIntervalSince1970: 1_789_000_000)
+
     fileprivate static let euroProducts = [
         SubscriptionProductInfo(plan: .monthly,  displayPrice: "5,99 €",  price: 5.99,  currencyCode: "EUR"),
         SubscriptionProductInfo(plan: .yearly,   displayPrice: "34,99 €", price: 34.99, currencyCode: "EUR"),
@@ -35,6 +38,10 @@ struct PaywallFeatureTests {
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
         $currentTank.withLock { $0 = nil }
         $galleryRecords.withLock { $0 = [] }
+        // The walking card projects onto the next tank's budget, read from this
+        // counter; a new install's is zero.
+        @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
+        $lifetimeTanksStarted.withLock { $0 = 0 }
     }
 
     private static let octopus = Species(
@@ -123,6 +130,9 @@ struct PaywallFeatureTests {
         )) {
             PaywallFeature()
         } withDependencies: {
+            // `.onLoad` also reads the last week of steps. None here, so no card.
+            $0.healthKitService = StubStepHistory()
+            $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -164,6 +174,9 @@ struct PaywallFeatureTests {
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .newTankGate)) {
             PaywallFeature()
         } withDependencies: {
+            // `.onLoad` also reads the last week of steps. None here, so no card.
+            $0.healthKitService = StubStepHistory()
+            $0.date.now = Self.fixedNow
             $0.subscriptionService = service
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -201,8 +214,8 @@ struct PaywallFeatureTests {
     /// Deliberately only those two, and now the *only* axis the funnel has:
     /// the gate refinements went with the freemium gates that carried them, so
     /// `theme`, `species_id`, `card` and `variant_id` no longer appear on a
-    /// `paywall_*` event at all. Still no growth stage: `Paywall` links no
-    /// feature target, so it cannot reach `ProgressionBudgets`.
+    /// `paywall_*` event at all. Still no growth stage: the gate only goes up over
+    /// no tank or a finished one, so it would be absent or the last stage every time.
     @Test("the tank in hand rides the whole funnel")
     func tankRidesTheWholeFunnel() async {
         @Shared(.currentTank) var currentTank: Tank?
@@ -212,6 +225,9 @@ struct PaywallFeatureTests {
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
+            // `.onLoad` also reads the last week of steps. None here, so no card.
+            $0.healthKitService = StubStepHistory()
+            $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
                 purchase: .success(Self.trialEntitlement)
@@ -323,6 +339,9 @@ struct PaywallFeatureTests {
         )) {
             PaywallFeature()
         } withDependencies: {
+            // `.onLoad` also reads the last week of steps. None here, so no card.
+            $0.healthKitService = StubStepHistory()
+            $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(
                 current: .notSubscribed,
                 purchase: .success(Self.trialEntitlement)
@@ -385,6 +404,9 @@ struct PaywallFeatureTests {
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
+            // `.onLoad` also reads the last week of steps. None here, so no card.
+            $0.healthKitService = StubStepHistory()
+            $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: euroPrices)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -417,6 +439,9 @@ struct PaywallFeatureTests {
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
+            // `.onLoad` also reads the last week of steps. None here, so no card.
+            $0.healthKitService = StubStepHistory()
+            $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productsError: StubError.boom)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -448,6 +473,9 @@ struct PaywallFeatureTests {
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
+            // `.onLoad` also reads the last week of steps. None here, so no card.
+            $0.healthKitService = StubStepHistory()
+            $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: [])
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -483,16 +511,16 @@ struct PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.benefitViewed(.species)) {
-            $0.viewedBenefits = [.species]
+        await store.send(.benefitViewed(.walking)) {
+            $0.viewedBenefits = [.walking]
         }
         // Scrolling the same row back into view is the same reader seeing the same
         // thing: silent, and the set is already what it would be set to.
-        await store.send(.benefitViewed(.species))
+        await store.send(.benefitViewed(.walking))
         // The last row is as close to "read the whole sheet" as this screen can
         // report, and its position is what a depth curve is drawn against.
         await store.send(.benefitViewed(.indieDeveloper)) {
-            $0.viewedBenefits = [.species, .indieDeveloper]
+            $0.viewedBenefits = [.walking, .indieDeveloper]
         }
 
         await store.finish()
@@ -502,7 +530,7 @@ struct PaywallFeatureTests {
                 id: .paywallBenefitViewed,
                 properties: [
                     .entryPoint:   .string("launch_gate"),
-                    .benefit:      .string("species"),
+                    .benefit:      .string("walking"),
                     .position:     .int(1),
                     .presentation: .string("standard"),
                 ]
@@ -512,7 +540,7 @@ struct PaywallFeatureTests {
                 properties: [
                     .entryPoint:   .string("launch_gate"),
                     .benefit:      .string("indie_developer"),
-                    .position:     .int(5),
+                    .position:     .int(7),
                     .presentation: .string("standard"),
                 ]
             )),
@@ -549,7 +577,7 @@ struct PaywallFeatureTests {
                 properties: [
                     .entryPoint:   .string("onboarding_completed"),
                     .benefit:      .string("stats"),
-                    .position:     .int(4),
+                    .position:     .int(6),
                     .presentation: .string("guided"),
                 ]
             )),
@@ -560,7 +588,8 @@ struct PaywallFeatureTests {
     /// `onScrollVisibilityChange` measures against the scroll view's own bounds rather than
     /// the screen - so the top rows of the plans page report themselves while the reader is
     /// still on the value page. A device log caught it: two guided presentations fired
-    /// `species` and `themes` before `paywall_step_viewed { trial }`.
+    /// `species` and `themes` before `paywall_step_viewed { trial }`, back when those were
+    /// the top two rows; walking and species are now.
     ///
     /// The row is held rather than dropped, because dropping it would trade "reported too
     /// early" for "never reported": the row is already visible when the page arrives, so it
@@ -579,11 +608,11 @@ struct PaywallFeatureTests {
 
         // Both arrive while the reader is still on the value page, out of position order -
         // which is what the device log showed, and why the flush sorts.
-        await store.send(.benefitViewed(.themes)) {
-            $0.deferredBenefits = [.themes]
-        }
         await store.send(.benefitViewed(.species)) {
-            $0.deferredBenefits = [.themes, .species]
+            $0.deferredBenefits = [.species]
+        }
+        await store.send(.benefitViewed(.walking)) {
+            $0.deferredBenefits = [.species, .walking]
         }
 
         // Arriving anywhere but the plans page reports the step and nothing else: the
@@ -594,7 +623,7 @@ struct PaywallFeatureTests {
         await store.send(.stepAppeared(.value))
 
         await store.send(.stepAppeared(.plans)) {
-            $0.viewedBenefits = [.species, .themes]
+            $0.viewedBenefits = [.walking, .species]
             $0.deferredBenefits = []
         }
 
@@ -623,7 +652,7 @@ struct PaywallFeatureTests {
                 id: .paywallBenefitViewed,
                 properties: [
                     .entryPoint:   .string("onboarding_completed"),
-                    .benefit:      .string("species"),
+                    .benefit:      .string("walking"),
                     .position:     .int(1),
                     .presentation: .string("guided"),
                 ]
@@ -632,7 +661,7 @@ struct PaywallFeatureTests {
                 id: .paywallBenefitViewed,
                 properties: [
                     .entryPoint:   .string("onboarding_completed"),
-                    .benefit:      .string("themes"),
+                    .benefit:      .string("species"),
                     .position:     .int(2),
                     .presentation: .string("guided"),
                 ]
@@ -700,13 +729,17 @@ struct PaywallFeatureTests {
         // this pins the contract the depth curve is read against - and fails if a
         // row is inserted without the README's ordering rule being revisited.
         #expect(PaywallBenefit.allCases.map(\.position) == Array(1...PaywallBenefit.allCases.count))
-        #expect(PaywallBenefit.allCases.first == .species)
+        // What the reader is paying for leads, and the creature that makes it stick
+        // follows it.
+        #expect(PaywallBenefit.allCases.first == .walking)
+        #expect(PaywallBenefit.allCases.dropFirst().first == .species)
         // The one row that is not something the subscription unlocks closes the
         // list, so nothing may be appended below it.
         #expect(PaywallBenefit.allCases.last == .indieDeveloper)
         // Snake case, like every other analytics value; the case name alone would
         // have sent "indieDeveloper".
         #expect(PaywallBenefit.indieDeveloper.rawValue == "indie_developer")
+        #expect(PaywallBenefit.widgetAndWatch.rawValue == "widget_and_watch")
         // The journeys, colour-morph and unlimited-roster rows are retired, not
         // free: older depth profiles carry them at positions 3 to 5, so no later row
         // may report under any of those names.
@@ -2137,6 +2170,9 @@ extension PaywallFeatureTests {
         let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
             PaywallFeature()
         } withDependencies: {
+            // `.onLoad` also reads the last week of steps. None here, so no card.
+            $0.healthKitService = StubStepHistory()
+            $0.date.now = Self.fixedNow
             $0.subscriptionService = StubSubscriptionService(current: .notSubscribed, productInfos: usedTrial)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -2158,6 +2194,216 @@ extension PaywallFeatureTests {
                 .presentation:   .string("standard"),
             ])),
         ])
+    }
+}
+
+// MARK: - The walking card
+
+extension PaywallFeatureTests {
+
+    /// Six recorded days averaging 4,300 and one with nothing on it.
+    fileprivate static let ordinaryWeek = stepWeek([4_200, 4_400, 0, 4_300, 4_250, 4_350, 4_300])
+
+    /// The whole path: prices, entitlement, then the week of steps, projected onto the
+    /// tank a purchase would start. The one thing it must not do is report any of it -
+    /// a step average is a HealthKit-derived measurement of the user.
+    @Test("onLoad reads the week before today and projects it onto the next tank, reporting none of it")
+    func onLoadProjectsTheWeekOntoTheNextTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        let history = StubStepHistory(result: .success(Self.ordinaryWeek))
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .onboardingCompleted,
+            presentation: .guided
+        )) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.healthKitService = history
+            $0.date.now = Self.fixedNow
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) { $0.didLoad = true }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = SubscriptionProductInfo.mocksByPlan
+            $0.priceLoadState = .loaded
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+        // 25,800 steps over the six days that recorded any is 4,300 a day, and a
+        // first tank's 40,000 steps at that pace is about nine days.
+        let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+        await store.receive(\.stepPaceLoaded, pace) {
+            $0.stepPace = pace
+        }
+
+        await store.finish()
+        // The seven whole days before today: today is only partway through.
+        let window = StepPace.window(endingBefore: Self.fixedNow, calendar: .current)
+        #expect(history.requested.value.map { $0.from } == [window.from])
+        #expect(history.requested.value.map { $0.to } == [window.to])
+        #expect(await recorder.commands == [
+            .screen(.paywall),
+            .track(.init(id: .paywallViewed, properties: [
+                .entryPoint:   .string("onboarding_completed"),
+                .presentation: .string("guided"),
+            ])),
+        ])
+    }
+
+    /// Someone who has raised creatures before is about to start a later tank, and a
+    /// later tank asks for more steps - so the days promised have to be that tank's,
+    /// or the card would promise a first tank's pace to somebody on their fourth.
+    ///
+    /// One test walking the cases in turn rather than a parameterized one: the budget is
+    /// read from a persisted counter, and the cases of a parameterized test share
+    /// persisted references, so they would race each other for it.
+    @Test("the projection uses the budget of the tank a purchase starts next")
+    func projectionUsesTheNextTanksBudget() async {
+        @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
+        // 40,000, 50,000 and then 60,000 steps for every tank from the third on, at
+        // 4,300 a day.
+        for (tanksStarted, days) in [(0, 9), (1, 12), (2, 14), (7, 14)] {
+            $lifetimeTanksStarted.withLock { $0 = tanksStarted }
+            let store = TestStore(initialState: PaywallFeature.State(entryPoint: .newTankGate)) {
+                PaywallFeature()
+            } withDependencies: {
+                $0.healthKitService = StubStepHistory(result: .success(Self.ordinaryWeek))
+                $0.date.now = Self.fixedNow
+                $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
+                $0.analyticsService = InertAnalyticsService()
+            }
+            store.exhaustivity = .off(showSkippedAssertions: false)
+
+            await store.send(.onLoad)
+            await store.receive(\.productsResponse.success)
+            await store.receive(\.entitlementResolved)
+            await store.receive(\.stepPaceLoaded, StepPace(dailyAverage: 4_300, daysToGrowUp: days))
+            await store.finish()
+        }
+    }
+
+    enum NothingToSay: String, CaseIterable, Sendable {
+        /// Health returned no days at all - unavailable on this device.
+        case noDays
+        /// A declined read returns zeros rather than an error.
+        case declined
+        /// Two days of steps are not a week.
+        case twoDays
+        /// The store could not be opened.
+        case failed
+
+        var result: Result<[DayCount], StubError> {
+            switch self {
+            case .noDays:   .success([])
+            case .declined: .success(stepWeek([0, 0, 0, 0, 0, 0, 0]))
+            case .twoDays:  .success(stepWeek([0, 0, 0, 0, 0, 6_000, 7_000]))
+            case .failed:   .failure(.boom)
+            }
+        }
+    }
+
+    /// Nothing at all rather than a shaky number: the card stays off the page, and no
+    /// action is sent that would need handling.
+    @Test("no week to speak of leaves the card off the page", arguments: NothingToSay.allCases)
+    func nothingToSayLeavesTheCardOff(history: NothingToSay) async {
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate)) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.healthKitService = StubStepHistory(result: history.result.mapError { $0 as any Error })
+            $0.date.now = Self.fixedNow
+            $0.subscriptionService = StubSubscriptionService(current: .notSubscribed)
+            $0.analyticsService = InertAnalyticsService()
+        }
+
+        await store.send(.onLoad) { $0.didLoad = true }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = SubscriptionProductInfo.mocksByPlan
+            $0.priceLoadState = .loaded
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+        await store.finish()
+        #expect(store.state.stepPace == nil)
+    }
+
+    @Test("the average counts only days with steps on them, rounded to the nearest hundred")
+    func averageCountsRecordedDaysAndRounds() {
+        // 3,420 a day: a desk day with the phone on it is not a day of no walking.
+        #expect(StepPace(dailyCounts: stepWeek([3_420, 0, 3_390, 0, 3_450, 0, 0]), stepsBudget: 40_000)?
+            .dailyAverage == 3_400)
+        // 3,456.7 rounds up.
+        #expect(StepPace(dailyCounts: stepWeek([3_460, 3_440, 3_470]), stepsBudget: 40_000)?
+            .dailyAverage == 3_500)
+    }
+
+    @Test("fewer than three recorded days, a tiny average or no budget says nothing")
+    func tooLittleToSayAnything() {
+        #expect(StepPace(dailyCounts: stepWeek([5_000, 5_000]), stepsBudget: 40_000) == nil)
+        #expect(StepPace(dailyCounts: stepWeek([5_000, 5_000, 0, 0, 0, 0, 0]), stepsBudget: 40_000) == nil)
+        // Thirty steps a day rounds to nothing, which is not a pace.
+        #expect(StepPace(dailyCounts: stepWeek([20, 30, 40]), stepsBudget: 40_000) == nil)
+        #expect(StepPace(dailyCounts: Self.ordinaryWeek, stepsBudget: 0) == nil)
+    }
+
+    /// Two weeks is the longest the card states as a number. Past it, "about 27 days"
+    /// tells someone who walks very little to give up, so the card keeps their average
+    /// and says something encouraging instead.
+    @Test("days: at least one, and none named past two weeks")
+    func daysAreBoundedBothWays() {
+        // 60,000 a day finishes a first tank in two thirds of a day: still "about a day".
+        #expect(StepPace(dailyCounts: stepWeek([60_000, 60_000, 60_000]), stepsBudget: 40_000)?
+            .daysToGrowUp == 1)
+        // 40,000 / 2,900 = 13.8, about 14: the last number the card will say.
+        #expect(StepPace(dailyCounts: stepWeek([2_900, 2_900, 2_900]), stepsBudget: 40_000)?
+            .daysToGrowUp == 14)
+        // 40,000 / 2,700 = 14.8, about 15: past it, so no number, but the pace stays.
+        let slow = StepPace(dailyCounts: stepWeek([2_700, 2_700, 2_700]), stepsBudget: 40_000)
+        #expect(slow?.dailyAverage == 2_700)
+        #expect(slow?.daysToGrowUp == nil)
+    }
+
+    @Test("the window is the seven whole days before today")
+    func windowIsTheWeekBeforeToday() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        // 2026-09-23 15:30 UTC.
+        let now = Date(timeIntervalSince1970: 1_790_177_400)
+        let window = StepPace.window(endingBefore: now, calendar: calendar)
+        #expect(window.to == calendar.startOfDay(for: now))
+        #expect(window.from == calendar.date(byAdding: .day, value: -7, to: window.to))
+    }
+}
+
+/// A week of step counts, oldest first. Only the counts matter to the reducer; the days
+/// are there because `DayCount` carries one. At file scope rather than on the suite so
+/// the parameterized cases above, which are not main-actor isolated, can build one.
+private func stepWeek(_ counts: [Int]) -> [DayCount] {
+    let end = Date(timeIntervalSince1970: 1_789_000_000)
+    return counts.enumerated().map { offset, count in
+        let day = end.addingTimeInterval(Double(offset - counts.count) * 86_400)
+        return DayCount(day: DayKey(day), count: count)
+    }
+}
+
+/// Hands back a scripted week of steps and records each window it is asked for. The
+/// only read the paywall makes is `dailySteps`; everything else answers inertly.
+private struct StubStepHistory: HealthKitService {
+
+    var result: Result<[DayCount], any Error> = .success([])
+    let requested = LockIsolated<[(from: Date, to: Date)]>([])
+
+    func requestAuthorization() async throws -> Bool { true }
+
+    func cumulativeSteps(since startDate: Date) async throws -> Int { 0 }
+
+    func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
+        requested.withValue { $0.append((from: from, to: to)) }
+        return try result.get()
+    }
+
+    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
+
+    func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
+        AsyncStream { $0.finish() }
     }
 }
 

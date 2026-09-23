@@ -282,12 +282,10 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertFalse(yearly.isSelected, file: file, line: line)
         assertLabelChanges(relief, from: yearlyRelief, file: file, line: line)
         XCTAssertFalse(relief.label.isEmpty, file: file, line: line)
-        if plan == .monthly {
-            XCTAssertEqual(subscribe.label, yearlyCTA,
-                           "Monthly and Yearly share the recurring-plan benefits CTA", file: file, line: line)
-        } else {
-            assertLabelChanges(subscribe, from: yearlyCTA, file: file, line: line)
-        }
+        // Every plan names what its tap does, so the button changes whichever one is
+        // picked: Yearly starts the free week the mock StoreKit offers, Monthly
+        // subscribes, and Lifetime buys once.
+        assertLabelChanges(subscribe, from: yearlyCTA, file: file, line: line)
     }
 
     private func assertYearlyCancellationShowsRecovery(_ paywall: XCUIElement,

@@ -75,6 +75,8 @@ struct PaywallFeatureSnapshotTests {
         case withRecovery
         case recoveryWithoutPrice
         case creatureChosen
+        case stepPace
+        case stepPaceUnhurried
 
         // `guidedPlans` / `guidedRecovery` are gone. They existed while the guided
         // flow's last page dropped the benefit rows, which made it a genuinely
@@ -116,8 +118,8 @@ struct PaywallFeatureSnapshotTests {
                 state.priceLoadState = .failed
             case .trialUnavailable:
                 // StoreKit reported this Apple ID has already used the yearly plan's
-                // introductory offer: no trial callout on the comparison card, no
-                // trial tail on the plan row, and the CTA drops "Start free trial".
+                // introductory offer: no trial on the plan row or the relief line, and
+                // the CTA reads "Subscribe" rather than "Start my free week".
                 state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
             case .withRecovery:
                 // The user backed out of Apple's sheet from the yearly plan: the
@@ -142,6 +144,14 @@ struct PaywallFeatureSnapshotTests {
                 // this content under exactly this bar; only the guided flow can make the
                 // choice, which is why the reducer is not asked to.
                 state.chosenSpecies = BundledSpeciesRepository().species(id: "jellyfish")
+            case .stepPace:
+                // Health had a week to give: the reader's own daily average over the
+                // prices, and what it would mean for a first tank.
+                state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 9)
+            case .stepPaceUnhurried:
+                // Someone who walks little enough that the days would pass two weeks:
+                // their average stays, and an encouraging line replaces the number.
+                state.stepPace = StepPace(dailyAverage: 1_500, daysToGrowUp: nil)
             }
             return state
         }

@@ -242,67 +242,67 @@
       }
     },
     "Paywall.Benefit.Species.Body %lld": {
-      "comment": "Benefit row body - Species. Under the title 'Your walking companion': the three moments people get attached to a creature - choosing one, naming it, watching it grow up as they walk. All three are real: the species is picked when a tank starts, named on the next step, and every stretch of walking advances it a growth stage. The count is interpolated from the bundled catalog so it can never drift from its source; it only ever grows, so `one` is unreachable and no plural variation is needed. Refer to the creature in the singular - with the count in the same sentence, a plural pronoun would read as all of them - and where the language genders it, agree with the companion word in `Paywall.Benefit.Species.Title`.",
+      "comment": "Benefit row body - Species. Under the title 'Your walking companion': the three moments people get attached to a creature - choosing one, naming it, watching it grow up alongside them. All three are real: the species is picked when a tank starts, named on the next step, and every stretch of walking advances it a growth stage. The walking itself is the row above's (Paywall.Benefit.Walking.Body), so this one does not repeat 'every step'. The count is interpolated from the bundled catalog so it can never drift from its source; it only ever grows, so `one` is unreachable and no plural variation is needed. Refer to the creature in the singular - with the count in the same sentence, a plural pronoun would read as all of them - and where the language genders it, agree with the companion word in `Paywall.Benefit.Species.Title`.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle einen von %lld, gib ihm einen Namen und sieh zu, wie er mit jedem deiner Schritte heranwächst."
+            "value": "Wähle einen von %lld, gib ihm einen Namen und sieh zu, wie er mit dir heranwächst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pick one of %lld, give it a name, and watch it grow up with every step you take."
+            "value": "Pick one of %lld, give it a name, and watch it grow up with you."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elige uno de los %lld, ponle nombre y míralo crecer con cada paso que das."
+            "value": "Elige uno de los %lld, ponle nombre y míralo crecer contigo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez-en un parmi %lld, donnez-lui un nom et regardez-le grandir à chaque pas que vous faites."
+            "value": "Choisissez-en un parmi %lld, donnez-lui un nom et regardez-le grandir avec vous."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scegline uno tra %lld, dagli un nome e guardalo crescere a ogni passo che fai."
+            "value": "Scegline uno tra %lld, dagli un nome e guardalo crescere insieme a te."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld種類から相棒を選んで名前をつけ、あなたが歩くたびに育っていく姿を見守ろう。"
+            "value": "%lld種類から相棒を選んで名前をつけ、あなたと一緒に育っていく姿を見守ろう。"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escolha um entre %lld, dê um nome a ele e veja-o crescer a cada passo que você dá."
+            "value": "Escolha um entre %lld, dê um nome a ele e veja-o crescer com você."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从 %lld 种中挑一个，给它起个名字，看它随着你的每一步长大。"
+            "value": "从 %lld 种中挑一个，给它起个名字，看它陪你一起长大。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "從 %lld 種中挑一個，給牠起個名字，看牠隨著你的每一步長大。"
+            "value": "從 %lld 種中挑一個，給牠起個名字，看牠陪你一起長大。"
           }
         }
       }
     },
     "Paywall.Benefit.Species.Title": {
-      "comment": "Benefit row title - Species. The first row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It names the creature as the companion that walks with you, not as a collection; the body below carries the species count. Use the language's usual verb for walking, the one the rest of the app uses.",
+      "comment": "Benefit row title - Species. The second row of the paywall's benefit list, under the walking row ('Walk more, every day'): a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It names the creature as the companion that walks with you, not as a collection; the body below carries the species count. Use the language's usual verb for walking, the one the rest of the app uses.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -542,7 +542,7 @@
       }
     },
     "Paywall.Benefit.Themes.Title": {
-      "comment": "Benefit row title - Themes. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It follows the 'Your walking companion' row: who comes with you, then the worlds you explore together; the body lists the biomes themselves. Say worlds rather than biomes, and never name a premium set - nothing in the app is free any more, so a premium title would imply a free set that does not exist. Use the verb the language already uses for exploring a biome (`Encyclopedia.Locked.<Biome>.Title`).",
+      "comment": "Benefit row title - Themes. One row of the paywall's benefit list: a preview tile, this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It carries on from the 'Your walking companion' row two above it (the widget-and-watch row sits between them): who comes with you, then the worlds you explore together; the body lists the biomes themselves. Say worlds rather than biomes, and never name a premium set - nothing in the app is free any more, so a premium title would imply a free set that does not exist. Use the verb the language already uses for exploring a biome (`Encyclopedia.Locked.<Biome>.Title`).",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -597,6 +597,246 @@
           "stringUnit": {
             "state": "translated",
             "value": "一起探索的世界"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Walking.Body": {
+      "comment": "Benefit row body - Walking. Under 'Walk more, every day': why the app makes walking stick - every step grows the reader's creature, so there is always a reason to head out. One sentence. Use the companion word from Paywall.Benefit.Species.Title for the creature, and an everyday phrase for going for a walk.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Schritt lässt deinen Begleiter wachsen – so hast du immer einen Grund für einen Spaziergang."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every step you take grows your companion, so there's always a reason to go for a walk."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada paso que das hace crecer a tu compañero, así que siempre tienes un motivo para salir a caminar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque pas que vous faites fait grandir votre compagnon : vous avez toujours une bonne raison d’aller marcher."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni passo che fai fa crescere il tuo compagno, così hai sempre un motivo per uscire a camminare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歩くたびに相棒が育つから、散歩に出かける理由がいつもある。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada passo que você dá faz seu companheiro crescer, então sempre há um motivo para dar uma caminhada."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你走的每一步都会让伙伴长大，所以总有出门走走的理由。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你走的每一步都會讓夥伴長大，所以總有出門走走的理由。"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.Walking.Title": {
+      "comment": "Benefit row title - Walking. The first row of the paywall's benefit list, and so the first thing under the prices that says what the subscription is for: walking more. A preview tile (a walking figure over a steps bar), this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It echoes onboarding's first screen ('Walk more. Watch it grow.', Onboarding.Concept.Title), so use the same words for walking.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden Tag mehr Schritte"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk more, every day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camina más cada día"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marchez plus, chaque jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cammina di più, ogni giorno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "毎日、もっと歩こう"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caminhe mais, todos os dias"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天多走一点"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天多走一點"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.WidgetAndWatch.Body": {
+      "comment": "Benefit row body - Widget and Apple Watch. Under 'Your progress at a glance': a home-screen widget and an Apple Watch app both show the reader's creature and how far their walking has taken it. Keep 'Apple Watch' untranslated and use your platform's own words for the Home Screen and for a widget. Use the companion word from Paywall.Benefit.Species.Title. One sentence.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Widget auf deinem Home-Bildschirm und eine App für deine Apple Watch zeigen deinen Begleiter und deinen Fortschritt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A home-screen widget and an Apple Watch app show your companion and your walking progress."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un widget en tu pantalla de inicio y una app para Apple Watch muestran a tu compañero y tu progreso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un widget sur votre écran d’accueil et une app pour Apple Watch affichent votre compagnon et vos progrès."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un widget sulla schermata Home e un’app per Apple Watch mostrano il tuo compagno e i tuoi progressi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ホーム画面のウィジェットと Apple Watch アプリに、相棒と進み具合が表示されます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um widget na tela de início e um app para Apple Watch mostram seu companheiro e seu progresso."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主屏幕小组件和 Apple Watch App 会显示你的伙伴和走路进度。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主畫面小工具和 Apple Watch App 會顯示你的夥伴和走路進度。"
+          }
+        }
+      }
+    },
+    "Paywall.Benefit.WidgetAndWatch.Title": {
+      "comment": "Benefit row title - Widget and Apple Watch. A preview tile (a small home-screen widget with a watch beside it), this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It says what the two are for - seeing how the walking is going without opening the app - rather than naming them; the body names them.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Fortschritt auf einen Blick"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your progress at a glance"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu progreso de un vistazo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos progrès en un coup d’œil"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi progressi a colpo d’occhio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進み具合がひと目でわかる"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu progresso de relance"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进度一目了然"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進度一目瞭然"
           }
         }
       }
@@ -962,121 +1202,181 @@
       }
     },
     "Paywall.CTA.Subscribe.Lifetime": {
-      "comment": "The paywall's purchase button when the one-time Lifetime plan is selected. The recurring button's adoption becomes 'a forever home' - the pet-adoption phrase for a home that lasts, which is what a one-time purchase buys. Use the language's own adoption phrase where it has one (ein Zuhause für immer, un hogar para siempre, un foyer pour toujours, una casa per sempre, um lar para sempre); dropping 'my companion' to fit is fine. Keep it to one line on a phone (about 33 Latin characters).",
+      "comment": "The paywall's purchase button when the one-time Lifetime plan is selected. It says what the tap does: buys Lifetime access, one payment and no subscription. Use the word the plan's own card uses for Lifetime (Paywall.Plan.Lifetime.Title). Keep it to one line on a phone (about 33 Latin characters).",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Zuhause für immer schenken"
+            "value": "Lifetime-Zugang kaufen"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Give my companion a forever home"
+            "value": "Buy Lifetime access"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Darle un hogar para siempre"
+            "value": "Comprar acceso de por vida"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lui offrir un foyer pour toujours"
+            "value": "Acheter l’accès à vie"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dagli una casa per sempre"
+            "value": "Acquista l’accesso a vita"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "相棒を一生の家族に迎えよう"
+            "value": "買い切りで購入する"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dar a ele um lar para sempre"
+            "value": "Comprar acesso vitalício"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "给伙伴一个永远的家"
+            "value": "购买终身版"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "給夥伴一個永遠的家"
+            "value": "購買終身版"
           }
         }
       }
     },
     "Paywall.CTA.Subscribe.Recurring": {
-      "comment": "The paywall's purchase button when a recurring plan (yearly or monthly) is selected - the most important button in the app. It speaks in the reader's own voice ('my') and names the moment of adoption, taking a companion home, rather than the transaction. The terms sit around it: the selected plan row above states the price, the line beneath says there is a free trial and no commitment, and Apple's sheet confirms both. Use the language's usual phrasing for bringing a new pet home, and the companion word from `Paywall.Benefit.Species.Title`. Keep it to one line on a phone (about 33 Latin characters): the button wraps a longer label rather than truncating it.",
+      "comment": "The paywall's purchase button when a recurring plan is selected and no free trial is on offer: the monthly plan, or the yearly plan for an Apple ID that has already used its trial. It says what the tap does and nothing else - the plain word the platform uses for starting a subscription. The plan row above states the price and the line beneath says there is no commitment. Keep it to one line.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meinen Begleiter nach Hause holen"
+            "value": "Abonnieren"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bring my companion home"
+            "value": "Subscribe"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Llevar a mi compañero a casa"
+            "value": "Suscribirse"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ramener mon compagnon à la maison"
+            "value": "S’abonner"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Porta a casa il mio compagno"
+            "value": "Abbonati"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "相棒を家族に迎えよう"
+            "value": "登録する"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Levar meu companheiro para casa"
+            "value": "Assinar"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "带我的伙伴回家"
+            "value": "订阅"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "帶我的夥伴回家"
+            "value": "訂閱"
+          }
+        }
+      }
+    },
+    "Paywall.CTA.Subscribe.Trial": {
+      "comment": "The paywall's purchase button when the yearly plan is selected and this Apple ID can still take its 7-day free trial - the most important button in the app. It says plainly what the tap does, in the reader's own voice: it starts their free week. The terms sit around it: the plan row above states the yearly price and the trial, the line beneath repeats the trial and says there is no commitment, and Apple's sheet confirms both. Keep it to one line on a phone (about 33 Latin characters): the button wraps a longer label rather than truncating it.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Gratiswoche starten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start my free week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar mi semana gratis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer ma semaine gratuite"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia la mia settimana gratis"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7日間の無料トライアルを始める"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começar minha semana grátis"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始 7 天免费试用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始 7 天免費試用"
           }
         }
       }
@@ -1262,7 +1562,7 @@
       }
     },
     "Paywall.Choose.Hint": {
-      "comment": "The guided paywall's second line, directly under 'Look who's waiting for you' and a carousel of every creature in its own tank. Tapping a tank chooses that creature: the tank gets a ring and a check, the purchase button shows it, and after subscribing the new-tank flow opens on it. This line is the only thing telling people the tanks can be tapped, so it must say 'tap' plainly. Keep it this short - an instruction people will read, not an explanation. 'It' is the creature, whatever animal it is.",
+      "comment": "The guided paywall's second line, directly under 'Who will you walk with?' and a carousel of every creature in its own tank. Tapping a tank chooses that creature: the tank gets a ring and a check, the purchase button shows it, and after subscribing the new-tank flow opens on it. This line is the only thing telling people the tanks can be tapped, so it must say 'tap' plainly. Keep it this short - an instruction people will read, not an explanation. 'It' is the creature, whatever animal it is.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -1737,6 +2037,258 @@
           "stringUnit": {
             "state": "translated",
             "value": "解鎖 Pixfin Premium"
+          }
+        }
+      }
+    },
+    "Paywall.Pace.Average %@": {
+      "comment": "The first line of the card at the top of the paywall's prices page: the reader's own daily steps, averaged over the days with any steps in the last week, read from Apple Health and rounded to the nearest hundred. %@ is that number, already formatted with the language's digit grouping (4,300). The card appears only when Health has at least three days of steps, so it is always a real number. Keep it short and neutral - a fact about the reader, never a judgement of it. The line below says what that pace would mean for their companion.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du machst im Schnitt %@ Schritte am Tag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You average %@ steps a day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das unos %@ pasos al día"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous faites en moyenne %@ pas par jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fai in media %@ passi al giorno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1日の平均歩数は%@歩です"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você dá em média %@ passos por dia"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你平均每天走 %@ 步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你平均每天走 %@ 步"
+          }
+        }
+      }
+    },
+    "Paywall.Pace.Days %lld": {
+      "comment": "The second line of the walking card at the top of the paywall's prices page, under the reader's daily average ('You average 4,300 steps a day'): how many days, at that pace, the creature they are about to raise would take to grow up. %lld is 1 to 14; beyond two weeks Paywall.Pace.Encouragement is shown instead. 'About' because the pace is an average. Use the companion word from Paywall.Benefit.Species.Title, and the app's own phrase for a creature reaching its last growth stage.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In diesem Tempo ist dein Begleiter in etwa %lld Tag ausgewachsen."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "In diesem Tempo ist dein Begleiter in etwa %lld Tagen ausgewachsen."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "At that pace, your companion grows up in about %lld day."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "At that pace, your companion grows up in about %lld days."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "A ese ritmo, tu compañero se hace adulto en %lld día, más o menos."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "A ese ritmo, tu compañero se hace adulto en unos %lld días."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "À ce rythme, votre compagnon devient adulte en %lld jour environ."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "À ce rythme, votre compagnon devient adulte en %lld jours environ."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "A questo ritmo, il tuo compagno diventa adulto in circa %lld giorno."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "A questo ritmo, il tuo compagno diventa adulto in circa %lld giorni."
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このペースなら、約%lld日で相棒が大人になります。"
+          }
+        },
+        "pt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nesse ritmo, seu companheiro fica adulto em cerca de %lld dia."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Nesse ritmo, seu companheiro fica adulto em cerca de %lld dias."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按这个速度，你的伙伴大约 %lld 天就能长大。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "照這個速度，你的夥伴大約 %lld 天就能長大。"
+          }
+        }
+      }
+    },
+    "Paywall.Pace.Encouragement": {
+      "comment": "The second line of the walking card at the top of the paywall's prices page, shown instead of a number of days when the reader walks so little that the number would be more than two weeks. It must encourage, never judge: every walk counts, and walking more makes the creature grow up sooner - both true, since the creature grows only with steps. Use the companion word from Paywall.Benefit.Species.Title.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Spaziergang zählt: Je mehr Schritte du machst, desto früher ist dein Begleiter ausgewachsen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every walk counts: the more you walk, the sooner your companion grows up."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada paseo cuenta: cuanto más camines, antes se hará adulto tu compañero."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque marche compte : plus vous marchez, plus vite votre compagnon devient adulte."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni camminata conta: più cammini, prima il tuo compagno diventa adulto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一歩一歩が力になります。たくさん歩くほど、相棒は早く大人になります。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada caminhada conta: quanto mais você caminha, mais cedo seu companheiro fica adulto."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每一步都算数：走得越多，伙伴就长大得越快。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每一步都算數：走得越多，夥伴就長大得越快。"
           }
         }
       }
@@ -2942,61 +3494,61 @@
       }
     },
     "Paywall.Title": {
-      "comment": "The guided paywall's opening line, its headline: it sits directly under a carousel of every creature in the app, each labelled with its name, and points at them. A short second line under it ('Tap one to make it yours', Paywall.Choose.Hint) says the tanks can be chosen. Keep this one short - everyone who reaches this page already knows how the app works, and the fewer words there are, the more of them get read. 'Who' treats the creatures as characters; do not turn it into a count of them.",
+      "comment": "The guided paywall's opening line, its headline: it sits directly under a carousel of every creature in the app, each labelled with its name, and points at them. A short second line under it ('Tap one to make it yours', Paywall.Choose.Hint) says the tanks can be chosen. It asks who the reader will walk with, so choosing a creature is tied to what the app is for - walking more - rather than to the pet alone; use the verb for walking the rest of the app uses. 'Who' treats the creatures as characters; do not turn it into a count of them. Onboarding's third screen asks 'Who will you raise first?' (Onboarding.Depth.Title), so use the same word for 'who' and the same tense as that line. Keep it short.",
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schau, wer auf dich wartet"
+            "value": "Mit wem gehst du spazieren?"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Look who's waiting for you"
+            "value": "Who will you walk with?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mira quién te espera"
+            "value": "¿Con quién caminarás?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Regardez qui vous attend"
+            "value": "Avec qui allez-vous marcher ?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Guarda chi ti aspetta"
+            "value": "Con chi camminerai?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ほら、あなたを待っている仲間たち"
+            "value": "一緒に歩くのは、どの子？"
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Veja quem espera por você"
+            "value": "Com quem você vai caminhar?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "看看谁在等你"
+            "value": "你想和哪一只一起走？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "看看誰在等你"
+            "value": "你想和哪一隻一起走？"
           }
         }
       }

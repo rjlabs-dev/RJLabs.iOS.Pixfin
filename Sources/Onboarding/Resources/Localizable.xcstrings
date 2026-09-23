@@ -242,61 +242,61 @@
       }
     },
     "Onboarding.Concept.Title" : {
-      "comment" : "Onboarding screen 1 - the page's only line, under a betta that grows from a juvenile into an adult over about four seconds while the tank's steps bar fills beneath it. There is no subhead: most people leave this page within two seconds, so this line has to say, on its own, that the creature is theirs and that walking is what grows it. \"Companion\" is the app's word for the creature at its emotional moments - the paywall's purchase button later reads \"Bring my companion home\" - so use the word that screen uses. Where that word on its own also means a romantic partner (French, Italian, Spanish, Portuguese), soften it so it reads as a pet: \"petit compagnon\", \"piccolo compagno\", \"pequeño compañero\", \"companheirinho\". \"With every step\" is a natural way to say \"as you walk\" where the literal one is ambiguous: German \"wenn du gehst\" also reads as \"when you leave\".",
+      "comment" : "Onboarding screen 1 - the page's only line, under a betta that grows from a juvenile into an adult over about four seconds while the tank's steps bar fills beneath it. There is no subhead: most people leave this page within two seconds, so this line has to say, on its own, what the reader gets and how. It leads with the benefit - walking more - and then points at the creature growing above it: two short imperatives, where 'it' is the creature on screen. Say 'walk more' the way a step or fitness app in your language would, with an everyday word that cannot read as running or as leaving (German 'gehen' on its own also means 'leave', which is why German says 'take more steps'). Where the language genders the pronoun, agree with the app's companion word (Paywall.Benefit.Species.Title). Keep it to two lines on a small iPhone.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Begleiter wächst mit jedem Schritt"
+            "value" : "Mach mehr Schritte. Sieh zu, wie er wächst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your companion grows as you walk"
+            "value" : "Walk more. Watch it grow."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu pequeño compañero crece con cada paso"
+            "value" : "Camina más. Míralo crecer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre petit compagnon grandit à chaque pas"
+            "value" : "Marchez plus. Regardez-le grandir."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il tuo piccolo compagno cresce a ogni passo"
+            "value" : "Cammina di più. Guardalo crescere."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "歩くほど、あなたの相棒が育つ"
+            "value" : "もっと歩こう。育つ姿を見守ろう。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Seu companheirinho cresce a cada passo"
+            "value" : "Caminhe mais. Veja-o crescer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每走一步，你的伙伴就长大一点"
+            "value" : "多走走，看它长大。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每走一步，你的夥伴就長大一點"
+            "value" : "多走走，看牠長大。"
           }
         }
       }
@@ -362,7 +362,7 @@
       }
     },
     "Onboarding.Depth.Title" : {
-      "comment" : "Onboarding screen 3 - headline, under four very different creatures: an octopus, a seahorse and a jellyfish, with an Amazon river dolphin beneath them. It asks the question the paywall answers two screens later, where the reader chooses a creature of their own under \"Look who's waiting for you\", so use the same word for \"who\" as that line does. \"Who\", because the creatures are characters rather than products; \"raise\" is the app's own verb for bringing a creature up, so use the one your language's other screens use; \"first\", because there will be more after it. Keep it to two lines on a small iPhone.",
+      "comment" : "Onboarding screen 3 - headline, under four very different creatures: an octopus, a seahorse and a jellyfish, with an Amazon river dolphin beneath them. It asks the question the paywall answers two screens later, where the reader chooses a creature of their own under \"Who will you walk with?\", so use the same word for \"who\" as that line does. \"Who\", because the creatures are characters rather than products; \"raise\" is the app's own verb for bringing a creature up, so use the one your language's other screens use; \"first\", because there will be more after it. Keep it to two lines on a small iPhone.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -962,7 +962,7 @@
       }
     },
     "Onboarding.Surface.Title" : {
-      "comment" : "Onboarding screen 2 - headline, between a home-screen widget above it and an Apple Watch below it. Both show the betta the reader has just watched grow on screen 1, four days on. Says the feeling rather than the places, which the subhead and the two pictures already give: the creature the reader has met stays with them. \"By your side\" is where a companion is, and screen 1 calls the creature the reader's companion, as the paywall's purchase button later does (\"Bring my companion home\"), so use your language's own phrase for someone who is always there beside you. Keep it to two lines on a small iPhone, one where it fits: every line it gains is taken out of the watch below it.",
+      "comment" : "Onboarding screen 2 - headline, between a home-screen widget above it and an Apple Watch below it. Both show the betta the reader has just watched grow on screen 1, four days on. Says the feeling rather than the places, which the subhead and the two pictures already give: the creature the reader has met stays with them. \"By your side\" is where a companion is, and the paywall calls the creature the reader's walking companion (\"Your walking companion\"), so use your language's own phrase for someone who is always there beside you. Keep it to two lines on a small iPhone, one where it fits: every line it gains is taken out of the watch below it.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

@@ -3,6 +3,7 @@ import AppDependencies
 import ComposableArchitecture
 import Foundation
 import Models
+import Progression
 import SharedUI
 import SwiftUI
 import TankBackground
@@ -11,10 +12,12 @@ import TankBackground
 ///
 /// The order is the case order, so there is exactly one place it lives: the list
 /// is built by mapping `allCases`, and `position` on the analytics event is the
-/// index. It has moved three times already (the morph row from fifth to fourth,
-/// the whole set reordered when it replaced the comparison cards, and every row
-/// below the biomes up three when the journeys, colour-morph and unlimited-roster
-/// rows went), which is why nothing gets to keep a second copy of it.
+/// index. It has moved four times already (the morph row from fifth to fourth,
+/// the whole set reordered when it replaced the comparison cards, every row below
+/// the biomes up three when the journeys, colour-morph and unlimited-roster rows
+/// went, and everything down a place or two when walking took the top and the
+/// widget and watch came back), which is why nothing gets to keep a second copy of
+/// it.
 ///
 /// **`journeys`, `morphs` and `roster` are retired rather than free.** The roster
 /// row sold an uncapped gallery against the free tier's three-creature cap, and
@@ -23,20 +26,35 @@ import TankBackground
 /// rows went by product call. Their analytics values stay in the rows recorded
 /// before; nothing reuses the names.
 ///
-/// **Species leads.** The named-creature collection is the product's moat and has
-/// to be what the list opens with. A colour-morph row, if one ever comes back,
-/// sits below species and biomes: morphs justify the subscription and never the
-/// other way round.
+/// **Walking leads, and the creature follows it.** The list opens on what the
+/// reader is paying for - walking more, every day - rather than on the creature,
+/// which is how the app gets them there. Species used to lead, on the argument that
+/// the named-creature collection is the product's moat. That argument says what
+/// makes Pixfin different from every other step app, not what anybody buys one
+/// for, and a list that never named the second read as a pet for sale. Species
+/// comes straight after, as the reason the walking sticks.
+///
+/// **The widget and watch are back, and the reason they went is gone.** They were
+/// the headline of the old Free comparison card (widget, Apple Watch and iCloud
+/// sync, free forever) and left with it, on the argument that a paywall listing
+/// what the reader already has spends its best rows on something it is not
+/// selling. The hard paywall inverted that: nothing is free any more, so they are
+/// part of what the subscription buys, and they are the most practical part of it.
+///
+/// A colour-morph row, if one ever comes back, sits below species and biomes:
+/// morphs justify the subscription and never the other way round.
 ///
 /// **The indie-developer row closes the list, and nothing goes below it.** It is
 /// the one row that is not something the subscription unlocks: everything above
 /// it is what the money buys, and this is who it goes to. Last is the only place
-/// that reads as a sign-off rather than as a fifth feature.
+/// that reads as a sign-off rather than as another feature.
 ///
 /// Raw values are the analytics `benefit` property, so they are frozen once
 /// shipped - the same rule `PaywallEntryPoint` is under.
 public enum PaywallBenefit: String, Sendable, Hashable, CaseIterable {
+    case walking
     case species
+    case widgetAndWatch = "widget_and_watch"
     case themes
     case encyclopedias
     case stats
@@ -132,10 +150,10 @@ public struct PaywallFeature {
     /// through the same join, and a paywall view has no journey of its own to
     /// mean instead.
     ///
-    /// No growth stage either. Deriving one needs `ProgressionBudgets` and the
-    /// tank's step count, and `Paywall` links no feature target - which is the
-    /// thing that lets every surface in the app present it. `tank_id` reaches
-    /// the stage through `tank_viewed` instead.
+    /// No growth stage either. The gate only ever goes up over no tank or a
+    /// finished one - an unfinished tank is what earns grace - so the stage would
+    /// be absent or the last one on every event, which says nothing `tank_id`
+    /// does not already reach through `tank_viewed`.
     ///
     /// Read at event time rather than stored on `State`. It is needed at the
     /// analytics moments and nowhere in the view, so a shared slice on `State`
@@ -266,12 +284,16 @@ public struct PaywallFeature {
         /// tapping its tank - `nil` until they do, which they need never do.
         ///
         /// It exists so the purchase is about someone in particular. The CTA
-        /// draws it beside "Bring my companion home", every funnel event after
-        /// the choice carries it, and a presentation that ends premium hands it
-        /// back in `Outcome`, so the presenter can start that creature's tank.
-        /// Before this, choosing a creature came only after paying, and the
-        /// button named a companion the person did not have yet.
+        /// draws it beside its label, every funnel event after the choice
+        /// carries it, and a presentation that ends premium hands it back in
+        /// `Outcome`, so the presenter can start that creature's tank. Before
+        /// this, choosing a creature came only after paying.
         var chosenSpecies: Species?
+        /// The reader's own walking over the last week and what it would mean for
+        /// the next companion, read from Health on `.onLoad`. `nil` until that read
+        /// lands, and for good when there is nothing honest to say - see
+        /// `StepPace`. It heads the prices page when present.
+        var stepPace: StepPace?
         var selectedPlan: SubscriptionPlan
         /// Whether `.onLoad` has already run for this presentation.
         ///
@@ -506,6 +528,10 @@ public struct PaywallFeature {
         /// the whole point of the action.
         case benefitViewed(PaywallBenefit)
         case entitlementResolved(Entitlement)
+        /// The last week of steps came back with enough in it to say something.
+        /// Never sent when it did not: an empty, declined or failed read simply
+        /// leaves the card off the page.
+        case stepPaceLoaded(StepPace)
         case productsResponse(Result<[SubscriptionProductInfo], Error>)
         case retryProductsTapped
         case planSelected(SubscriptionPlan)
@@ -580,7 +606,9 @@ public struct PaywallFeature {
     }
 
     @Dependency(\.subscriptionService) var subscriptionService
+    @Dependency(\.healthKitService) var healthKitService
     @Dependency(\.continuousClock) var clock
+    @Dependency(\.date.now) var now
 
     /// How long to wait before reading the entitlement a second time, when the read
     /// straight after the redemption sheet closed came back free. See
@@ -628,20 +656,38 @@ public struct PaywallFeature {
                 // reason to fetch StoreKit again.
                 guard !state.didLoad else { return .none }
                 state.didLoad = true
+                // The walking is projected onto the tank a purchase starts next, so
+                // the days it promises are the ones that tank will actually ask for:
+                // a first tank's budget for a new install, a later one for somebody
+                // who has raised creatures before.
+                @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
+                let stepsBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: lifetimeTanksStarted + 1)
+                let window = StepPace.window(endingBefore: now, calendar: .current)
                 // Load the localized prices first (the visible thing), then the
-                // entitlement. One sequential effect keeps the action order
-                // deterministic; neither value gates the paywall from showing.
-                return .run { [subscriptionService] send in
+                // entitlement, then the reader's own week of steps. One sequential
+                // effect keeps the action order deterministic, and puts the one read
+                // that can be slow behind the prices rather than in front of them.
+                // None of the three gates the paywall from showing.
+                return .run { [subscriptionService, healthKitService] send in
                     await send(.productsResponse(Result {
                         try await subscriptionService.products()
                     }))
                     await send(.entitlementResolved(
                         await subscriptionService.currentEntitlement()
                     ))
+                    guard
+                        let days = try? await healthKitService.dailySteps(from: window.from, to: window.to),
+                        let pace = StepPace(dailyCounts: days, stepsBudget: stepsBudget)
+                    else { return }
+                    await send(.stepPaceLoaded(pace))
                 }
 
             case .entitlementResolved(let entitlement):
                 state.entitlement = entitlement
+                return .none
+
+            case let .stepPaceLoaded(pace):
+                state.stepPace = pace
                 return .none
 
             case .productsResponse(.success(let infos)):
@@ -1155,6 +1201,13 @@ public struct PaywallFeature {
                 guard entitlement.isPremium else { return [] }
                 return [.track(.init(id: .paywallRedeemCodeSucceeded, properties: funnel))]
 
+            // Never reported, and spelled out so nobody adds it by accident: the pace
+            // is a HealthKit-derived measurement of the user's walking, and one must
+            // not reach a third party - not as a number, and not bucketed into which
+            // line the card drew either.
+            case .stepPaceLoaded:
+                return []
+
             case .termsTapped:
                 return [.track(.init(id: .paywallTermsTapped))]
 
@@ -1264,8 +1317,8 @@ public struct PaywallView: View {
                     // the top of the screen. It names the product rather than the
                     // benefit, because a 17pt inline title beside a close button
                     // has about 278pt on a phone and no value proposition
-                    // survives that in the long locales - the benefit is on the
-                    // button.
+                    // survives that in the long locales - the benefit is in the
+                    // walking card over the prices and the rows under them.
                     .navigationTitle(Text("Paywall.NavTitle", bundle: .module))
                     .navigationBarTitleDisplayMode(.inline)
                     // Resolves to the default adaptive chrome in both appearances
@@ -1371,10 +1424,19 @@ struct PaywallScreenContent: View {
     /// a third of a phone's height away from the thing the screen sells. What
     /// the bar carries instead is the one-line relief copy - the consumer-facing
     /// half of the same terms - and the three facts Apple requires on a purchase
-    /// screen (plan name, price, period) are now the *first* thing on it rather
-    /// than something below a headline.
+    /// screen (plan name, price, period) stay at the top of it rather than
+    /// somewhere below a headline.
+    ///
+    /// **The one thing above the prices is the reader's own walking**, when Health
+    /// has a week of it to give (`PaywallStepPaceCard`). It is not the hero coming
+    /// back: it is one card, about the person reading, and it answers the question
+    /// every price below it is weighed against - what this would actually do for
+    /// them.
     var body: some View {
         VStack(spacing: 28) {
+            if let pace = store.stepPace {
+                PaywallStepPaceCard(pace: pace)
+            }
             subscriptionPlanCards
             priceLoadRetry
             // The two ways in for someone who should not be paying here: they already
@@ -1410,19 +1472,18 @@ struct PaywallScreenContent: View {
     /// words the card had - which is the arrangement the reference this was rebuilt
     /// against uses, and the one a reader can actually skim.
     ///
-    /// **The Free card is gone with it, and that is a real trade.** It headlined
-    /// what stays free forever - home-screen widget, Apple Watch, iCloud sync -
-    /// against a benchmark rival that paywalls exactly those three and is loudly
-    /// resented for it, so it was a trust lever as much as a feature list. The
-    /// call is that a paywall enumerating what the reader already has is spending
-    /// its most valuable rows on the thing it is not selling. If conversion on the
-    /// free-forever framing turns out to matter, it belongs in one line under the
-    /// benefits rather than as a third card competing with the plans.
+    /// **The Free card went with it, and its headline has since come back as a
+    /// row.** It listed what stayed free forever - home-screen widget, Apple Watch,
+    /// iCloud sync - and a paywall listing what the reader already has spends its
+    /// best rows on something it is not selling. The hard paywall ended the free
+    /// tier, so the widget and the watch are now things the subscription buys, and
+    /// they have a row of their own.
     ///
     /// **Order lives on `PaywallBenefit`**, whose case order is the render order
-    /// and the analytics `position` alike - species first because the
-    /// named-creature collection is the moat, and morphs no higher than fourth.
-    /// That type's doc carries the rule; this view just draws what it is handed.
+    /// and the analytics `position` alike - walking first because it is what the
+    /// reader is paying for, the creature second because it is how the walking
+    /// sticks. That type's doc carries the rule; this view just draws what it is
+    /// handed.
     ///
     /// Each row reports itself the first time it scrolls into view, which is how
     /// far down the sheet anyone actually gets.
@@ -1480,19 +1541,41 @@ struct PaywallScreenContent: View {
         // means a row added to the enum is a compile error until it is drawn.
         //
         // Each row's art is a real preview - creature sprites, the theme palettes,
-        // a chart motif - rather than an SF Symbol, because "show, don't tell" is
-        // the strongest thing this screen has and the creatures are the product's
-        // moat. The indie-developer row is the one exception, and its case says
-        // why. The tile is small, so a row's art is **one** sprite, or at most a
-        // 2x2: a 3x3 renders at eleven points a cell and is mush.
+        // a chart motif, the steps bar, a widget - rather than a bare SF Symbol,
+        // because "show, don't tell" is the strongest thing this screen has and the
+        // creatures are the product's moat. The indie-developer row is the one
+        // exception, and its case says why. The tile is small, so a row's art is
+        // **one** sprite, or at most a 2x2: a 3x3 renders at eleven points a cell
+        // and is mush.
         return PaywallBenefit.allCases.map { benefit in
             switch benefit {
+            // What the reader is paying for, so it leads. Its tile is the app's one
+            // mechanic in miniature: somebody walking over a steps bar partway full.
+            case .walking:
+                return .init(
+                    id: benefit,
+                    content: .walking,
+                    titleKey: "Paywall.Benefit.Walking.Title",
+                    detail: Text("Paywall.Benefit.Walking.Body", bundle: .module)
+                )
+
             case .species:
                 return .init(
                     id: benefit,
                     content: .creatures(Array(creatures.prefix(1)), columns: 1),
                     titleKey: "Paywall.Benefit.Species.Title",
                     detail: Text("Paywall.Benefit.Species.Body \(store.speciesCount)", bundle: .module)
+                )
+
+            // A widget tile with a creature on the theme water the real widget draws,
+            // and a watch beside it - the two places the walking shows up without the
+            // app being opened.
+            case .widgetAndWatch:
+                return .init(
+                    id: benefit,
+                    content: .glance(PaywallShowcase.glanceSprite),
+                    titleKey: "Paywall.Benefit.WidgetAndWatch.Title",
+                    detail: Text("Paywall.Benefit.WidgetAndWatch.Body", bundle: .module)
                 )
 
             // Every biome, Freshwater included: nothing is free any more, so the
@@ -1829,9 +1912,9 @@ struct PaywallPurchaseBar: View {
             Button {
                 store.send(.subscribeTapped)
             } label: {
-                // "Bring my companion home" beside the companion chosen on the first
-                // page, so the sentence is about someone in particular without naming
-                // them in it - see `PaywallChosenCreatureLabel`.
+                // The plain label beside the companion chosen on the first page, so
+                // the purchase is about someone in particular without naming them in
+                // it - see `PaywallChosenCreatureLabel`.
                 PaywallChosenCreatureLabel(
                     species: store.chosenSpecies,
                     titleKey: primaryCTAKey,
@@ -1860,21 +1943,28 @@ struct PaywallPurchaseBar: View {
         }
     }
 
-    /// The button speaks in the reader's own voice and names the moment rather
-    /// than the transaction: "Bring my companion home", and on Lifetime "Give my
-    /// companion a forever home", the pet-adoption phrase for a home that lasts,
-    /// which is what a one-time purchase buys. The terms stay around it - the
-    /// selected plan row above states the price, the relief line directly beneath
-    /// leads with the trial, and Apple's sheet confirms both - so the button can
-    /// carry the feeling.
+    /// **The button says what the tap does, and nothing else.** "Start my free
+    /// week" while the yearly plan's trial is on offer, "Subscribe" on a recurring
+    /// plan without one, and "Buy Lifetime access" on Lifetime.
     ///
-    /// It said "Unlock every creature" before, which named what the tap buys, and
-    /// "Start free trial" before that, which left the free week to do the selling
-    /// alone and said nothing about what was on the other side of it.
+    /// It carried the feeling for a release - "Bring my companion home", and on
+    /// Lifetime "Give my companion a forever home" - and that was the problem with
+    /// it: a label that names an emotional moment says nothing about what the
+    /// person gets or what happens when they tap, and on the one button that costs
+    /// money that is the only thing it has to say. The feeling lives on the first
+    /// page, where the reader chooses a companion, and the chosen creature still
+    /// rides this button as a picture. Before that the label was "Unlock every
+    /// creature", and "Start free trial" before that.
+    ///
+    /// **The trial label follows `showsTrial`, exactly as the plan row and the
+    /// relief line do**, so an Apple ID that has used its free week is never
+    /// offered one on the button while the row above has already withdrawn it.
     private var primaryCTAKey: LocalizedStringKey {
-        store.selectedPlan.isRecurring
-            ? "Paywall.CTA.Subscribe.Recurring"
-            : "Paywall.CTA.Subscribe.Lifetime"
+        switch store.selectedPlan {
+        case .yearly:   return store.showsTrial ? "Paywall.CTA.Subscribe.Trial" : "Paywall.CTA.Subscribe.Recurring"
+        case .monthly:  return "Paywall.CTA.Subscribe.Recurring"
+        case .lifetime: return "Paywall.CTA.Subscribe.Lifetime"
+        }
     }
 
     /// The line under the button answers the objection the tap is actually
@@ -1907,7 +1997,7 @@ struct PaywallPurchaseBar: View {
 /// 337pt, against 327pt of button on a 375pt phone, so the button would wrap, grow,
 /// and push the carousel above it up the page just after the tap. And the name is
 /// already on screen, on the plaque of the tank that was tapped. The purchase button
-/// keeps "Bring my companion home" unchanged for the same reason.
+/// keeps its plain label unchanged for the same reason.
 ///
 /// **One stack in both states**, the disc an optional first child, so the title
 /// keeps its identity when the disc arrives: it slides aside while the disc springs
@@ -2034,6 +2124,13 @@ private enum PaywallShowcase {
 
     /// `species` as tile cells, which the benefit rows slice.
     static let speciesSprites: [PaywallSpriteSpec] = species.map { PaywallSpriteSpec(species: $0) }
+
+    /// The creature in the widget-and-watch tile: the betta, which is what the tour's
+    /// home-screen page puts on its widget, so the tile is a widget the reader has
+    /// already seen. Freshwater's water behind it, for the same reason.
+    static let glanceSprite: PaywallSpriteSpec? = speciesRepo.species(id: "betta").map {
+        PaywallSpriteSpec(species: $0)
+    }
 }
 
 /// The two-page shape of the sheet: sell the creature, then show the prices. The paging mirrors onboarding - a `.page` TabView
@@ -2124,8 +2221,14 @@ private struct PaywallRedeemCodeButton: View {
 }
 
 /// Page one: the roster is the pitch. Every creature in the catalog drifting past
-/// in its own tank (`PaywallCreatureCarousel`), the line "Look who's waiting for
-/// you" pointing at them, and a short second line saying they can be chosen.
+/// in its own tank (`PaywallCreatureCarousel`), the line "Who will you walk with?"
+/// pointing at them, and a short second line saying they can be chosen.
+///
+/// **The headline asks about walking, not about the creatures.** It read "Look
+/// who's waiting for you", which made the choice about the pet alone - a reader
+/// could get from the first page of the tour to the price without one line saying
+/// what the app does for them. Asking who they will walk with keeps the choice and
+/// ties it to what they are paying for.
 ///
 /// **One headline, on purpose.** It used to carry a headline, a subtitle explaining
 /// the mechanic and a trial line. Everyone who reaches this page has been through
@@ -2318,6 +2421,11 @@ private enum PaywallTileContent {
     case gradientBands([[Color]])
     /// A decorative bar motif for the advanced-stats tile.
     case miniBars
+    /// Somebody walking over a steps bar partway full, for the walking row.
+    case walking
+    /// A small widget with a creature on it and a watch beside it, for the
+    /// widget-and-watch row. `nil` falls back to the widget's water alone.
+    case glance(PaywallSpriteSpec?)
     /// A heart, for the indie-developer row - the only row with nothing in the app
     /// to preview.
     case heart
@@ -2397,6 +2505,10 @@ private struct PaywallBenefitRow: View {
             PaywallGradientBands(bands: bands)
         case .miniBars:
             PaywallMiniBars()
+        case .walking:
+            PaywallWalkingTile()
+        case let .glance(sprite):
+            PaywallGlanceTile(sprite: sprite)
         case .heart:
             Image(systemName: "heart.fill")
                 .resizable()
@@ -2520,6 +2632,74 @@ private struct PaywallEnvironmentBand: View {
         .init(id: 3, x: 0.84, y: 0.74, size: 3, opacity: 0.50),
         .init(id: 4, x: 0.34, y: 0.82, size: 4, opacity: 0.35),
     ]
+}
+
+/// The walking row's tile: a walking figure over a steps bar partway full - the
+/// tank's own bar, which is the one thing walking fills. Decorative, not the
+/// reader's data; their own numbers are on the card over the prices.
+private struct PaywallWalkingTile: View {
+
+    var body: some View {
+        VStack(spacing: 5) {
+            Image(systemName: "figure.walk")
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(.tint)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Color.accentColor.opacity(0.25))
+                    Capsule()
+                        .fill(Color.accentColor)
+                        .frame(width: geo.size.width * 0.65)
+                }
+            }
+            .frame(height: 6)
+        }
+        .padding(.horizontal, 3)
+    }
+}
+
+/// The widget-and-watch row's tile: a widget - a creature on the theme water the
+/// real widget draws - with a watch beside it. Drawn rather than rendered from the
+/// widget's own view, which lives in a target this leaf does not link, and at 48pt
+/// a picture of a widget is all the tile can hold anyway.
+private struct PaywallGlanceTile: View {
+
+    let sprite: PaywallSpriteSpec?
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            // The widget, inset from the corner the watch sits in so the two read as
+            // two things rather than one.
+            ThemeBackdrop(.freshwater)
+                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .overlay { creature.padding(5) }
+                .padding(.trailing, 9)
+                .padding(.bottom, 9)
+
+            Image(systemName: "applewatch")
+                .resizable()
+                .scaledToFit()
+                .frame(width: 15, height: 15)
+                .foregroundStyle(.primary)
+                .padding(3)
+                .background(Circle().fill(.background))
+        }
+    }
+
+    @ViewBuilder
+    private var creature: some View {
+        if let sprite, let art = sprite.species.image(.hero) {
+            art.resizable().scaledToFit()
+        } else if let sprite {
+            Image(systemName: sprite.species.symbolPlaceholder)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(.white)
+        }
+    }
 }
 
 /// A small bar motif evoking the premium Stats charts. Decorative — not real data.
