@@ -52,6 +52,40 @@ public struct Species: Hashable, Codable, Sendable, Identifiable {
         self.symbolPlaceholder = symbolPlaceholder
     }
 
+    /// Growth-stage localization keys that moved after the species shipped:
+    /// species id → stage id → the key that stage uses now.
+    ///
+    /// A `Species` is persisted by value inside every `Tank` and
+    /// `GalleryRecord`, stage keys included, so re-pointing a stage in the
+    /// bundled catalog on its own reaches only creatures started afterwards: a
+    /// tank already running, and everything in the gallery, would keep
+    /// rendering the old name indefinitely. Decoding runs the stored stages
+    /// through this table instead, so every surface agrees with the catalog.
+    ///
+    /// Only the key ever moves. A stage id is a sprite-asset suffix and an
+    /// analytics value, so it is frozen once a species ships.
+    public static let repointedStageKeys: [String: [String: String]] = [
+        // Until 3.0.0 the firefly's larva borrowed the larval fishes' key.
+        // Japanese and Chinese name an insect larva 幼虫 and a fish larva
+        // 幼生, so the shared key read wrong for the one insect using it.
+        "genji-firefly": ["larva": "GrowthStage.InsectLarva"],
+    ]
+
+    /// The synthesized decoder, plus `repointedStageKeys`.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        let id = try container.decode(String.self, forKey: .id)
+        let repointed = Self.repointedStageKeys[id] ?? [:]
+        self.id = id
+        self.theme = try container.decode(SpeciesTheme.self, forKey: .theme)
+        self.scientificName = try container.decode(String.self, forKey: .scientificName)
+        self.conservationStatus = try container.decode(ConservationStatus.self, forKey: .conservationStatus)
+        self.growthStages = try container.decode([GrowthStage].self, forKey: .growthStages).map { stage in
+            repointed[stage.id].map { GrowthStage(id: stage.id, nameKey: $0) } ?? stage
+        }
+        self.symbolPlaceholder = try container.decode(String.self, forKey: .symbolPlaceholder)
+    }
+
     /// The number of growth stages this species defines. The steps bar's
     /// segment count is `stageCount - 1` (one segment per stage transition,
     /// snapshotted into `Tank.growthSegmentsPerBar` at tank creation). At

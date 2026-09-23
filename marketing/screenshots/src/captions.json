@@ -8,7 +8,7 @@
       "fr-FR": { "label": "faites grandir un vrai poisson 🐠", "headline": "Un poisson qui\ngrandit avec vous" },
       "it":    { "label": "fai crescere un pesce vero 🐠", "headline": "Un pesce che\ncresce insieme a te" },
       "pt-BR": { "label": "faça crescer um peixe de verdade 🐠", "headline": "Um peixe que\ncresce com você" },
-      "ja":    { "label": "本物の魚を育てよう 🐠", "headline": "あなたと一緒に\n育つ魚" },
+      "ja":    { "label": "実在する魚を育てよう 🐠", "headline": "あなたと一緒に\n育つ魚" },
       "zh-Hans": { "label": "养一条真实的鱼 🐠", "headline": "一条随你一起\n成长的鱼" },
       "zh-Hant": { "label": "養一條真實的魚 🐠", "headline": "一條隨你一起\n成長的魚" }
     },
@@ -19,7 +19,7 @@
       "fr-FR": { "label": "donnez-lui un nom 🐟", "headline": "Voici votre nouveau\ncompagnon" },
       "it":    { "label": "dagli un nome 🐟", "headline": "Incontra il tuo\nnuovo compagno" },
       "pt-BR": { "label": "dê um nome a ele 🐟", "headline": "Conheça seu\nnovo companheiro" },
-      "ja":    { "label": "名前をつけよう 🐟", "headline": "新しい仲間に\n出会おう" },
+      "ja":    { "label": "名前をつけよう 🐟", "headline": "新しい相棒に\n出会おう" },
       "zh-Hans": { "label": "给它取个名字 🐟", "headline": "认识你的\n新伙伴" },
       "zh-Hant": { "label": "為牠取個名字 🐟", "headline": "認識你的\n新夥伴" }
     },
@@ -30,7 +30,7 @@
       "fr-FR": { "label": "regardez-le grandir ✨", "headline": "Élevez-le jusqu’à\nla maturité" },
       "it":    { "label": "guardalo crescere ✨", "headline": "Allevalo fino alla\npiena maturità" },
       "pt-BR": { "label": "veja seu peixe crescer ✨", "headline": "Crie-o até a\nmaturidade plena" },
-      "ja":    { "label": "成長を見守ろう ✨", "headline": "成魚になるまで\n育てよう" },
+      "ja":    { "label": "成長を見守ろう ✨", "headline": "おとなになるまで\n育てよう" },
       "zh-Hans": { "label": "见证它的成长 ✨", "headline": "把它养到\n完全长大" },
       "zh-Hant": { "label": "見證牠的成長 ✨", "headline": "把牠養到\n完全長大" }
     },
@@ -63,7 +63,7 @@
       "fr-FR": { "label": "votre semaine en un coup d’œil 📊", "headline": "Vos habitudes,\nen images" },
       "it":    { "label": "la tua settimana a colpo d’occhio 📊", "headline": "Le tue abitudini,\nin grafici" },
       "pt-BR": { "label": "sua semana num relance 📊", "headline": "Seus hábitos,\nvisualizados" },
-      "ja":    { "label": "今週をひと目で 📊", "headline": "習慣を\n見える化" },
+      "ja":    { "label": "この1週間をひと目で 📊", "headline": "習慣を\n見える化" },
       "zh-Hans": { "label": "一周概览 📊", "headline": "习惯，\n一目了然" },
       "zh-Hant": { "label": "一週概覽 📊", "headline": "習慣，\n一目了然" }
     },

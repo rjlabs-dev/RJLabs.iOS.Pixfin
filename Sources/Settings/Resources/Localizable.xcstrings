@@ -819,7 +819,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「使用する言語」から Pixfin の言語を選べます。変更すると iOS が App を再起動します。"
+            "value" : "「優先する言語」から Pixfin の言語を選べます。変更すると iOS が App を再起動します。"
           }
         },
         "pt" : {
@@ -1899,7 +1899,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "永久アクセス · すべての機能が利用可能"
+            "value" : "買い切り・すべての機能が利用可能"
           }
         },
         "pt" : {
@@ -1959,7 +1959,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Premium有効 · サブスクリプションを管理"
+            "value" : "Premium 利用中・サブスクリプションを管理"
           }
         },
         "pt" : {
@@ -2019,7 +2019,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "無料トライアル中 · サブスクリプションを管理"
+            "value" : "無料トライアル中・サブスクリプションを管理"
           }
         },
         "pt" : {

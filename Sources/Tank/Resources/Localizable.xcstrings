@@ -338,7 +338,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@が完全に成長しました。"
+            "value": "%@が立派に育ちました。"
           }
         },
         "pt": {
@@ -1238,7 +1238,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ニュウドウカジカ"
+            "value": "ブロブフィッシュ"
           }
         },
         "pt": {
@@ -2258,7 +2258,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "アカピラニア"
+            "value": "ピラニア・ナッテリー"
           }
         },
         "pt": {
@@ -2738,7 +2738,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ユリウツボ"
+            "value": "クモウツボ"
           }
         },
         "pt": {

@@ -79,6 +79,43 @@ struct SatoyamaCatalogTests {
         #expect(fish?.growthStages.first?.id == "mussel-embryo")
     }
 
+    /// The second place in the catalog where a stage's id and its localization
+    /// key diverge, after the shark's pup. `GrowthStage.Larva` is the larval
+    /// fishes', and Japanese and Chinese name a fish larva 幼生 but an insect's
+    /// 幼虫 - the word the firefly's own next stage is built on (終齢幼虫). On
+    /// the fish key the ladder read 幼生 then 終齢幼虫, wrong in two of the nine
+    /// catalogs and invisible to anyone reading only English.
+    @Test("the firefly's larva uses its own localization key, not the fishes'")
+    func fireflyLarvaDoesNotBorrowTheFishKey() throws {
+        let firefly = try #require(species.species(id: "genji-firefly"))
+        let larva = try #require(firefly.growthStages.first { $0.id == "larva" })
+        #expect(larva.nameKey == "GrowthStage.InsectLarva")
+
+        // The fish keep the key the firefly left, so this is a divergence
+        // rather than a rename that left them behind.
+        for id in ["blue-tang", "anglerfish", "viperfish", "electric-eel"] {
+            let fish = species.species(id: id)
+            #expect(fish?.growthStages.first { $0.id == "larva" }?.nameKey == "GrowthStage.Larva", "\(id)")
+        }
+    }
+
+    /// `Species.repointedStageKeys` moves a stage onto its new key when a saved
+    /// tank or gallery record decodes. It has to name the key the catalog uses,
+    /// or a saved creature and a new one of the same species render the same
+    /// stage under two different names. Iterates the table, so a later entry
+    /// for any theme is covered too.
+    @Test("every re-pointed stage key matches the bundled catalog")
+    func repointedStageKeysMatchTheCatalog() throws {
+        #expect(!Species.repointedStageKeys.isEmpty)
+        for (speciesID, stages) in Species.repointedStageKeys {
+            let creature = try #require(species.species(id: speciesID), "\(speciesID) is not in the catalog")
+            for (stageID, key) in stages {
+                let stage = creature.growthStages.first { $0.id == stageID }
+                #expect(stage?.nameKey == key, "\(speciesID)/\(stageID) should be \(key) in the catalog")
+            }
+        }
+    }
+
     /// `symbolPlaceholder` remains the live rendering path for Satoyama's four
     /// not-yet-illustrated species and a defensive fallback for the illustrated
     /// crab, turtle, and firefly. The roster's whole pitch is that they are not

@@ -1539,7 +1539,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "解除する"
+            "value" : "ロック解除"
           }
         },
         "pt" : {
@@ -1599,7 +1599,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin プレミアムですべてのグラフを解除できます。"
+            "value" : "Pixfin Premium ですべてのグラフのロックを解除できます。"
           }
         },
         "pt" : {

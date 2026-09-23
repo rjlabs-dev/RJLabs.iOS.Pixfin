@@ -278,7 +278,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "プレミアムの種類"
+            "value" : "プレミアム限定の種"
           }
         },
         "pt" : {
@@ -518,7 +518,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "リーフが待っています"
+            "value" : "生き物たちが待っています"
           }
         },
         "pt" : {
@@ -1421,7 +1421,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "あと%lld"
+                  "value" : "あと%lld種"
                 }
               }
             }
@@ -2048,7 +2048,7 @@
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%2$lld種中%1$lld種"
+            "value" : "%2$lld種中%1$lld種を収集"
           }
         },
         "pt" : {

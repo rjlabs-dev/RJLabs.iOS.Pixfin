@@ -412,9 +412,21 @@ extension BundledSpeciesRepository {
     ///
     /// Worth knowing when the sprites are drawn: the eggs and the pupa glow
     /// too, not just the adult.
+    ///
+    /// **Stage 2 keeps the id `larva` but not the fishes' key.**
+    /// `GrowthStage.Larva` belongs to the larval fish (blue tang, anglerfish,
+    /// viperfish, electric eel), and Japanese and Chinese have no word that
+    /// covers both: a fish larva is 幼生, an insect's is 幼虫 - the word this
+    /// ladder's own next stage is built on (終齢幼虫, 末龄幼虫). Borrowing the
+    /// fish key read 幼生 then 終齢幼虫 in one ladder, so the firefly points at
+    /// `GrowthStage.InsectLarva` instead, the same move as the shark's pup.
+    /// The id cannot follow: it is the sprite suffix (`genji-firefly-larva`)
+    /// and an analytics value. Tanks and gallery records saved while the
+    /// firefly still borrowed the fish key are moved across when they decode,
+    /// by `Species.repointedStageKeys`.
     private static let fireflyStages: [GrowthStage] = [
         GrowthStage(id: "egg",         nameKey: "GrowthStage.Egg"),
-        GrowthStage(id: "larva",       nameKey: "GrowthStage.Larva"),
+        GrowthStage(id: "larva",       nameKey: "GrowthStage.InsectLarva"),
         GrowthStage(id: "late-instar", nameKey: "GrowthStage.LateInstar"),
         GrowthStage(id: "pupa",        nameKey: "GrowthStage.Pupa"),
         GrowthStage(id: "adult",       nameKey: "GrowthStage.Adult"),

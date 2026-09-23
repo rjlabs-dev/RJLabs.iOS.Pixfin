@@ -98,7 +98,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "登録して解除"
+            "value": "登録でロック解除"
           }
         },
         "pt": {
@@ -518,7 +518,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "登録して解除"
+            "value": "登録でロック解除"
           }
         },
         "pt": {
@@ -1699,7 +1699,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "日本の里の水辺。ニシキゴイ、ゲンジボタル、オオサンショウウオほか"
+            "value": "日本の里の水辺。錦鯉、ゲンジボタル、オオサンショウウオほか"
           }
         },
         "pt": {
@@ -1819,7 +1819,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "色あざやかなリーフの生き物。カクレクマノミ、タコ、タツノオトシゴほか"
+            "value": "色あざやかなサンゴ礁の生き物。カクレクマノミ、タコ、タツノオトシゴほか"
           }
         },
         "pt": {
