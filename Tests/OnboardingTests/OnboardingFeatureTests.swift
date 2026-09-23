@@ -506,7 +506,7 @@ struct OnboardingFeatureTests {
     /// `stepAppeared` is what the view sends for every one of those, so counting unique users
     /// per `step` gives drop-off that does not depend on how the user moved.
     @Test("a forward step arrival is tracked however the user got there",
-          arguments: [OnboardingFeature.Step.surface, .depth, .healthKit])
+          arguments: OnboardingFeature.Step.allCases.dropFirst())
     func stepArrivalIsTracked(step: OnboardingFeature.Step) async throws {
         let from = try #require(OnboardingFeature.Step(rawValue: step.rawValue - 1))
         let recorder = RecordingAnalyticsProvider()
@@ -546,8 +546,12 @@ struct OnboardingFeatureTests {
     /// One `onChange` still stands in for every route, which is the whole point of reporting
     /// arrival rather than taps; the direction is what stops that generality from turning a
     /// back-swipe into a stage.
+    ///
+    /// Every step with a page after it, read off the enum. The Health page lost its
+    /// successor when the notifications page went, and the list written out by hand here
+    /// kept it anyway.
     @Test("a backward arrival says so, so a back-swipe is not read as a funnel stage",
-          arguments: [OnboardingFeature.Step.concept, .surface, .depth, .healthKit])
+          arguments: OnboardingFeature.Step.allCases.dropLast())
     func backwardStepArrivalIsMarked(step: OnboardingFeature.Step) async throws {
         let from = try #require(OnboardingFeature.Step(rawValue: step.rawValue + 1))
         let recorder = RecordingAnalyticsProvider()

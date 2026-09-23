@@ -46,13 +46,14 @@ extension CreatureVariant {
 /// sale screen, which is the inverse of the rule the Varieties list states in
 /// its own doc comment.
 ///
-/// **Everything species-level is deliberately absent.** A morph is pigment and
-/// pattern only, so the habitat, diet, behaviour, size, lifespan, range and
-/// conservation status of a Shubunkin *are* the goldfish's; repeating them here
-/// would be the species entry with a different title, and the species entry is
-/// one back-tap away. What this page has that nothing else does is the morph
-/// developing across the growth stages - near-invisible at hatching,
-/// unmistakable at maturity - which is the thing the $0.99 actually buys.
+/// **Everything species-level is deliberately absent, the life stages
+/// included.** A morph is pigment and pattern only, so the habitat, diet,
+/// behaviour, size, lifespan, range and conservation status of a Shubunkin
+/// *are* the goldfish's; repeating them here would be the species entry with a
+/// different title, and the species entry is one back-tap away. A strip
+/// drawing the morph at every growth stage was built and cut for the same
+/// reason: the species entry already lists the ladder, and this page's subject
+/// is a colour.
 @Reducer
 public struct MorphDetailFeature {
 

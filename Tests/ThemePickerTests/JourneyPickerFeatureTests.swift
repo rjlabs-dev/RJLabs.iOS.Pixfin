@@ -330,7 +330,7 @@ struct JourneyPickerFeatureTests {
     )
     func continueTappedWithoutSelectionAsksForOne(isPremium: Bool) async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = JourneyPickerFeature.State(theme: .freshwater)
+        let initial = JourneyPickerFeature.State(theme: .freshwater)
         // Value-backed rather than `$entitlement.withLock`, because this test is
         // parameterized: every argument case of one `@Test(arguments:)` shares the
         // Test.ID-scoped dependency cache, so the persisted `.iapEntitlements`

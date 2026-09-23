@@ -1,7 +1,8 @@
 import Foundation
 
-/// A colour morph: one real, named genetic variety of a species, sold once per
-/// tank as a $0.99 consumable and frozen into the archived record.
+/// A colour morph: one real, named genetic variety of a species, chosen for a
+/// single tank - free to anyone who can open the app - and frozen into the
+/// archived record.
 ///
 /// **Pigment and pattern only.** A morph shares its species' body, fins, pose
 /// and on-screen size exactly; only its colouring differs. That is what a

@@ -49,8 +49,9 @@ public struct RosterShareCreature: Equatable, Sendable, Identifiable {
     public let id: UUID
     public let name: String
     public let species: Species
-    /// The creature's colour morph, or `nil` for canonical art. A bought morph
-    /// belongs on the roster card - it is the flex the buyer paid for.
+    /// The creature's colour morph, or `nil` for canonical art. The roster card
+    /// draws each creature in the colours it was raised in, so a morph is posted
+    /// as that morph rather than as the species' own colouring.
     public let variantID: String?
 
     public init(id: UUID, name: String, species: Species, variantID: String? = nil) {

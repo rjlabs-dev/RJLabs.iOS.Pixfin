@@ -365,11 +365,16 @@ public struct TankNavigationStackFeature {
         /// **The sheet is built exactly as the tank's own morph button builds
         /// it, and only then is the selection moved.** `selecting:` is not a
         /// "show me this one" argument - it means the morph the creature is
-        /// *already wearing*, and it is also what decides whether the strip
-        /// offers the way back to the species' own colouring. Passing the
-        /// requested variety in there would tell the sheet the fish is wearing
-        /// something it is not, and hand a tank that has never owned a morph a
-        /// revert entry with nothing to revert to.
+        /// *already wearing*, and passing the requested variety in there would
+        /// tell the sheet the fish is wearing something it is not.
+        ///
+        /// It no longer decides whether the strip offers the way back to the
+        /// species' own colouring, which it did while a morph cost money: that
+        /// is derived from the entry point now, and it leads the strip over any
+        /// running tank. So the two orderings build the same sheet today, and
+        /// what this one keeps is an argument that tells the truth about the
+        /// fish - the mix-up used to be visible, as a tank that had never owned
+        /// a morph handed a revert entry with nothing to revert to.
         ///
         /// Every precondition is re-checked here rather than trusted from the
         /// other tab: the entry's CTA is drawn against a live read of the tank,

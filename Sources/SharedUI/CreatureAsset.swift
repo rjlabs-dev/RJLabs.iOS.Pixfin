@@ -219,13 +219,13 @@ extension Species {
     /// probes the variant name directly.
     ///
     /// Gating the offer on this is what lets the morph catalog ship before its
-    /// art: the app can never sell a creature it cannot draw, the entries land
+    /// art: the app can never offer a creature it cannot draw, the entries land
     /// now, and the art delivery turns the offer on by itself with no second
     /// code change. It is also the project's "never hand-keep a list of what is
     /// on disk" rule applied as a runtime check rather than a maintained array.
     ///
-    /// Every stage, not just the terminal one, so a buyer gets the whole
-    /// commissioned set rather than a morph that only appears at the very end.
+    /// Every stage, not just the terminal one, so a creature wearing the morph is
+    /// drawn in it at every stage of its tank rather than only at the very end.
     public func resolvesEveryStage(variant: String) -> Bool {
         guard let bundle = CreatureArtBundleLocator.resolved else { return false }
         guard !growthStages.isEmpty else { return false }

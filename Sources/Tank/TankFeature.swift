@@ -2314,10 +2314,10 @@ extension TankFeature {
                 !state.morphOffers.isEmpty
             else { return [] }
             // Deliberately not carrying "is this a switch": a repeat
-            // `morph_applied` on the same `tank_id` already says that, and
-            // `has_bought_morph` means something else on the paywall events -
-            // property names are global, so reusing one would mix two
-            // vocabularies in a single breakdown.
+            // `morph_applied` on the same `tank_id` already says that. Nor under
+            // the retired `has_bought_morph`, which is never to be reused -
+            // property names are global, so older rows keep meaning what they
+            // meant.
             //
             // `morph_entry_point` is constant here - nothing else emits this
             // event - and it rides along for the reason every other step of the
@@ -2328,14 +2328,13 @@ extension TankFeature {
             // which event. An event that needs a hidden mapping to be read is
             // one that rots.
             // The tank rides along because this is the one funnel head that is
-            // emitted from a target holding one. Every lever the morph is
-            // priced against is keyed to the ordinal - $0.99 buys a single
-            // tank, and a tank runs about a fortnight - so without it the tank
-            // surface has a terminal step that splits by ordinal
-            // (`morph_applied`) and a denominator that does not, which is
-            // exactly the comparison the button was built to settle. The naming
-            // step's own head already carries it, from the ordinal of the tank
-            // it is about to create.
+            // emitted from a target holding one. A morph belongs to a single
+            // tank, and a tank runs about a fortnight, so the ordinal is the
+            // axis this funnel is read on - without it the tank surface has a
+            // terminal step that splits by ordinal (`morph_applied`) and a
+            // denominator that does not, which is exactly the comparison the
+            // button was built to settle. The naming step's own head already
+            // carries it, from the ordinal of the tank it is about to create.
             //
             // The rest of the funnel sits between the two and carries neither,
             // and that is a different thing rather than the same omission:
@@ -2471,9 +2470,11 @@ extension TankFeature {
                 .track(.init(id: .tankCreated, properties: createdProperties)),
             ] + Self.tankViewedCommands(state: state)
             // The only event that says a tank actually carries a morph.
-            // Everything before it in the morph funnel is intent. Whether that
-            // morph was paid for is `is_premium`: a free user's was bought with
-            // the credit this creation spends, a subscriber's came free.
+            // Everything before it in the morph funnel is intent. `is_premium` is
+            // the cohort, not a statement about payment - nothing is charged for
+            // a morph - so under the hard paywall a `false` is somebody inside
+            // their grace. Rows from before the morph was free read it as "was
+            // this paid for", which is what it meant then.
             if let variantID = tank.variantID {
                 commands.append(.track(.init(
                     id: .morphApplied,

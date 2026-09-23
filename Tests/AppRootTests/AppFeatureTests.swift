@@ -445,7 +445,19 @@ struct AppFeatureTests {
             state.selectedTab = .settings
             // The tank was on screen at launch, so returning to it is not a first visit.
             state.loadedTabs = [.tank, .settings]
-            state.tank.tank.$currentTank.withLock { $0 = nil }
+            // Over a completed tank, the one place a theme step is pushed rather than
+            // being the tab's root. With no tank the root is the theme step as well, and
+            // this would pass without telling the pushed screen from the root.
+            state.tank.tank.$currentTank.withLock {
+                $0 = Tank(
+                    startedAt: Self.tankStart,
+                    tankStartStepsSnapshot: 0,
+                    tankOrdinal: 1,
+                    companionSpecies: BundledSpeciesRepository().species(id: "goldfish")!,
+                    companionName: "Goldie",
+                    completedAt: Self.tankStart.addingTimeInterval(86_400)
+                )
+            }
             state.tank.path.append(.themePicker(ThemePickerFeature.State()))
         }
 
@@ -1043,14 +1055,13 @@ struct AppFeatureTests {
         await store.send(.gallery(.delegate(.raiseSpeciesRequested(octopus))))
 
         #expect(store.state.selectedTab == .tank)
-        #expect(store.state.tank.path.count == 1)
+        // With no tank the tab's root already is the theme step, so the flow is
+        // seeded there rather than pushed on top of it.
+        #expect(store.state.tank.path.isEmpty)
         #expect(store.state.tank.pendingPreferredSpecies == octopus)
         // The flow opens on the species' own biome, so the user is one tap from
         // the scene step rather than back at the top of the theme list.
-        #expect(
-            store.state.tank.path[id: store.state.tank.path.ids[0], case: \.themePicker]?
-                .selectedTheme == .tropicalReef
-        )
+        #expect(store.state.tank.newTankRoot.selectedTheme == .tropicalReef)
 
         await store.finish()
     }
@@ -1181,11 +1192,10 @@ struct AppFeatureTests {
         // "did reading about a variety sell one" cannot be answered by a count
         // merged with the tank button's.
         #expect(store.state.tank.tank.morphOffer?.entryPoint == .encyclopedia)
-        // The tank has never worn or bought a morph, so the strip offers no way
-        // back to the species' own colouring - which is what would have broken
-        // had the requested variety been passed as `selecting:` rather than
-        // moved into the selection afterwards.
-        #expect(store.state.tank.tank.morphOffer?.offersCanonical == false)
+        // The way back to the species' own colouring leads the strip over any
+        // running tank, so it is there even though this creature has never worn a
+        // morph - which is what used to withhold it, while a morph cost money.
+        #expect(store.state.tank.tank.morphOffer?.offersCanonical == true)
 
         await store.finish()
     }

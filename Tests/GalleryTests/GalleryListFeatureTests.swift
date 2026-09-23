@@ -569,71 +569,31 @@ struct GalleryListFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    // MARK: - Purchased morphs and the free cap
+    // MARK: - Colour morphs and the free cap
 
-    /// A purchased colour morph gets **first claim on a kept slot**, never a
-    /// fourth one. Veiling a creature someone paid $0.99 to commission is a
-    /// rug-pull that would land weeks after the purchase, so the morph is
-    /// preferred over a canonical creature - but the gallery still keeps
-    /// exactly three, because an exemption turned a stream of consumables into
-    /// unlimited gallery: the headline benefit of a $29.99/yr subscription, had
-    /// for a third of the price.
+    /// A creature wearing a colour morph counts toward the three like any other,
+    /// and the kept set is simply the newest three. A morph used to be preferred
+    /// within those three, so that nothing somebody had paid $0.99 to commission
+    /// was veiled before a canonical creature was - but every morph is free now,
+    /// so a creature wearing one is not one anybody paid for, and the preference
+    /// would be picking a winner on nothing.
     ///
-    /// The visible consequence, asserted below, is that the newest creature is
-    /// no longer always kept.
-    @Test("a purchased morph wins a kept slot rather than adding one")
-    func purchasedMorphWinsAKeptSlot() {
+    /// The visible consequence, asserted below, is that the newest three are kept
+    /// whatever they are wearing, so a morph on the oldest record is veiled like
+    /// any other old creature - and it still keeps three, never a fourth.
+    @Test("a creature wearing a morph counts toward the three like any other")
+    func morphCountsTowardTheCapLikeAnyOther() {
         var state = GalleryListFeature.State()
-        var roster = Self.roster(count: 5)
-        // The oldest record, so under the plain newest-three rule it would be
-        // among the first to be veiled.
-        roster[0] = Self.purchased(roster[0], variantID: "shubunkin")
+        let goldfish = Self.species("goldfish")
+        var roster = (0..<5).map { Self.record(species: goldfish, index: $0) }
+        // The oldest record: the one the preference used to keep, at the
+        // third-newest's expense.
+        roster[0] = Self.wearing(roster[0], variantID: "shubunkin")
         state.records = roster
         state.$entitlement.withLock { $0 = .notSubscribed }
 
-        #expect(!state.lockedRecordIDs.contains(roster[0].id))
-        // And it cost a slot: only the two newest canonical creatures are kept
-        // beside it, so the third-newest is veiled in the morph's favour.
-        let canonical = state.sortedRecords.filter { $0.variantID == nil }
-        #expect(canonical.prefix(2).allSatisfy { !state.lockedRecordIDs.contains($0.id) })
-        #expect(state.lockedRecordIDs.contains(canonical[2].id))
-        #expect(state.lockedRecordIDs.count == 2)
-    }
-
-    /// The claim follows the money, not the colour. A morph can be taken back
-    /// off mid-tank, so a creature can be archived canonical by someone who
-    /// paid $0.99 for it - and passing that over for a newer creature is the
-    /// same rug-pull, one change of mind further along.
-    @Test("a morph bought and then taken back off still wins a kept slot")
-    func revertedMorphStillWinsAKeptSlot() {
-        var state = GalleryListFeature.State()
-        var roster = Self.roster(count: 5)
-        roster[0] = Self.purchased(roster[0], variantID: nil)
-        state.records = roster
-        state.$entitlement.withLock { $0 = .notSubscribed }
-
-        #expect(roster[0].variantID == nil, "it archived wearing nothing")
-        #expect(!state.lockedRecordIDs.contains(roster[0].id))
-        #expect(state.lockedRecordIDs.count == 2, "and it spent a slot like any other kept creature")
-    }
-
-    /// The same rule from the other side: $0.99 buys a place in the three, not
-    /// a fourth place. Four creatures still keep three however many of them
-    /// were paid for, and the banner still says so.
-    @Test("a purchased morph does not enlarge the free gallery")
-    func purchasedMorphDoesNotEnlargeTheFreeGallery() {
-        var state = GalleryListFeature.State()
-        var roster = Self.roster(count: 4)
-        roster[0] = Self.purchased(roster[0], variantID: "shubunkin")
-        state.records = roster
-        state.$entitlement.withLock { $0 = .notSubscribed }
-
-        // The morph is kept, and the oldest canonical creature is what pays for
-        // it - not the morph's own owner, and not nobody.
-        #expect(!state.lockedRecordIDs.contains(roster[0].id))
-        #expect(state.lockedRecordIDs == [roster[1].id])
-        #expect(state.freeCapApplies)
-        #expect(state.capStatus == GalleryCapStatus(kept: 3, total: 4))
+        #expect(state.lockedRecordIDs == [roster[0].id, roster[1].id])
+        #expect(state.capStatus == GalleryCapStatus(kept: 3, total: 5))
     }
 
     @Test("a lapsed subscriber under the limit still sees no cap banner")
@@ -650,14 +610,15 @@ struct GalleryListFeatureTests {
         #expect(!state.freeCapApplies, "two creatures is under the cap; the biome gate did this")
     }
 
-    /// A morph's claim is on a **cap** slot, and buys nothing at all against the
-    /// **biome gate**. The two withhold independently and must keep doing so -
-    /// paying $0.99 for a Deep Sea creature does not open Deep Sea.
-    @Test("a purchased morph in a locked biome stays locked")
-    func purchasedMorphStillObeysTheBiomeGate() {
+    /// A morph exempts a creature from nothing, the **biome gate** included: a
+    /// premium-biome creature stays locked on the free tier whatever it is
+    /// wearing. No premium-biome species has a morph today, so this is the guard
+    /// for the day one does.
+    @Test("a creature wearing a morph in a locked biome stays locked")
+    func morphStillObeysTheBiomeGate() {
         var state = GalleryListFeature.State()
         state.catalog = BundledSpeciesRepository().allSpecies()
-        let premium = Self.purchased(
+        let premium = Self.wearing(
             Self.record(species: Self.species("jellyfish"), index: 0),
             variantID: "shubunkin"
         )
@@ -667,17 +628,22 @@ struct GalleryListFeatureTests {
         #expect(state.lockedRecordIDs.contains(premium.id))
     }
 
-    /// The roster share card draws whatever the cap kept, so a bought morph
-    /// belongs on it - it is the flex the buyer paid for.
-    @Test("a purchased morph appears on the shareable roster")
-    func purchasedMorphIsShareable() {
+    /// The roster share card draws the kept set, in the colours each creature was
+    /// raised in: a kept morph is posted as that morph, and a veiled one is not
+    /// posted at all, whatever it is wearing.
+    @Test("the shareable roster draws a kept creature's morph, and never a veiled one")
+    func shareableRosterDrawsKeptMorphs() {
         var state = GalleryListFeature.State()
-        var roster = Self.roster(count: 5)
-        roster[0] = Self.purchased(roster[0], variantID: "shubunkin")
+        let goldfish = Self.species("goldfish")
+        var roster = (0..<5).map { Self.record(species: goldfish, index: $0) }
+        roster[4] = Self.wearing(roster[4], variantID: "sarasa")
+        roster[0] = Self.wearing(roster[0], variantID: "shubunkin")
         state.records = roster
         state.$entitlement.withLock { $0 = .notSubscribed }
 
-        #expect(state.shareableRoster.contains { $0.id == roster[0].id })
+        let shared = state.shareableRoster
+        #expect(shared.first { $0.id == roster[4].id }?.variantID == "sarasa")
+        #expect(!shared.contains { $0.id == roster[0].id })
     }
 
     // MARK: - State helpers
@@ -795,10 +761,8 @@ struct GalleryListFeatureTests {
         )
     }
 
-    /// The same record, with a colour morph frozen onto it. A nil `variantID`
-    /// is a morph that was bought and then taken back off before the tank
-    /// completed - still paid for, and archived with the purchase on it.
-    fileprivate static func purchased(_ record: GalleryRecord, variantID: String?) -> GalleryRecord {
+    /// The same record, archived wearing a colour morph.
+    fileprivate static func wearing(_ record: GalleryRecord, variantID: String) -> GalleryRecord {
         GalleryRecord(
             id: record.id,
             tankID: record.tankID,

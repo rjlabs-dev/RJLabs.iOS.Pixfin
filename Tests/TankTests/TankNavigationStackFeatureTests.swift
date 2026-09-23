@@ -68,7 +68,7 @@ struct TankNavigationStackFeatureTests {
     /// a user with no tank is already looking at the theme step.
     @Test("tank .openNewTankFlow → pushes the theme step over the completed tank, with nothing preselected")
     func openNewTankFlowAppendsThemePicker() async {
-        var initial = TankNavigationStackFeature.State()
+        let initial = TankNavigationStackFeature.State()
         initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
         // Starting a tank is a premium act under the hard paywall, so every
         // flow case in this suite is a subscriber's.
@@ -549,8 +549,9 @@ struct TankNavigationStackFeatureTests {
 
         await store.finish()
         // Drained, so a tank started by an effect would be visible here rather than
-        // leaving the nil below to pass for the wrong reason.
-        await store.skipReceivedActions()
+        // leaving the nil below to pass for the wrong reason. Not strict, because the
+        // passing case is exactly the one where nothing comes back to drain.
+        await store.skipReceivedActions(strict: false)
         #expect(store.state.path.isEmpty)
         #expect(store.state.tank.paywall == nil)
         #expect(store.state.tank.currentTank == nil, "a free user is never handed a tank")
@@ -578,7 +579,7 @@ struct TankNavigationStackFeatureTests {
         }
 
         await store.finish()
-        await store.skipReceivedActions()
+        await store.skipReceivedActions(strict: false)
         #expect(store.state.path.isEmpty)
         #expect(store.state.pendingPreferredSpecies == nil)
         #expect(store.state.tank.currentTank == running, "the goldfish they are raising, untouched")
@@ -843,8 +844,10 @@ struct TankNavigationStackFeatureTests {
         let recorded = await recorder.commands
         #expect(
             recorded == [],
-            "the theme step mounts on the way out and announces itself, so the reveal adds nothing - \
-            neither a screen nor a `tank_viewed` there is no tank for (\(dismissal))"
+            """
+            the theme step mounts on the way out and announces itself, so the reveal adds nothing - \
+            neither a screen nor a `tank_viewed` there is no tank for (\(dismissal))
+            """
         )
     }
 

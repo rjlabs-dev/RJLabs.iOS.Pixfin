@@ -382,7 +382,7 @@ struct ThemePickerFeatureTests {
     )
     func continueTappedWithoutSelectionAsksForOne(isPremium: Bool) async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = ThemePickerFeature.State()
+        let initial = ThemePickerFeature.State()
         // Value-backed rather than `$entitlement.withLock`, because this test is
         // parameterized: every argument case of one `@Test(arguments:)` shares the
         // Test.ID-scoped dependency cache, so the persisted `.iapEntitlements`

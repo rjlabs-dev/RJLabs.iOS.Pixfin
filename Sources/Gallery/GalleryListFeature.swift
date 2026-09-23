@@ -120,13 +120,14 @@ public struct GalleryListFeature {
         /// it is gone rather than kept as a guard.** It was added for purchased
         /// morphs back when one was exempt from the cap and spent no kept slot,
         /// so four creatures including a paid-for one had nothing veiled and a
-        /// banner reading "4 of 4 creatures kept" would have been nonsense. A
-        /// morph now wins a kept slot rather than adding one, so at most three
-        /// are ever kept and a roster past the limit always has at least one
-        /// locked record - the conjunct could not fire, and a condition that
-        /// cannot fire is one nobody can reason about correctly later. Dropping
-        /// it also stops this predicate building the locked set at all, which
-        /// `capStatus` then rebuilds a line later.
+        /// banner reading "4 of 4 creatures kept" would have been nonsense.
+        /// Nothing is exempt now - a creature wearing a morph counts like any
+        /// other, and the kept set is never more than the newest three - so a
+        /// roster past the limit always has at least one locked record. The
+        /// conjunct could not fire, and a condition that cannot fire is one
+        /// nobody can reason about correctly later. Dropping it also stops this
+        /// predicate building the locked set at all, which `capStatus` then
+        /// rebuilds a line later.
         var freeCapApplies: Bool {
             !unlocksPremium && sortedRecords.count > Self.freeCapLimit
         }

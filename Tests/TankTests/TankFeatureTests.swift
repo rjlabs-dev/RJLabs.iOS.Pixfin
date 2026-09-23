@@ -1704,7 +1704,11 @@ struct TankFeatureTests {
             #expect(store.state.displayedStepDelta == line)
             #expect(store.state.displayedStageIndex == stage)
             #expect(store.state.simulation.stageIndex == stage)
-            #expect(store.state.currentTank?.isCompleted == false)
+            // Still held for the travel. Not `currentTank?.isCompleted`: the tank is
+            // `@Shared`, so it reads live rather than at this action, and on the immediate
+            // clock the last stage-up has already played out and archived it by now. The
+            // test-clock case below is the one that reads it directly.
+            #expect(store.state.completionAwaitsTravel)
             await store.receive(\.simulation.stageTransitionFinished)
         }
 
