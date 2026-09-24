@@ -1166,6 +1166,9 @@ struct OnboardingFeatureTests {
             $0.moveDirection = .back
         }
         await store.send(.backTapped) {
+            $0.step = .obstacles
+        }
+        await store.send(.backTapped) {
             $0.step = .activity
         }
         await store.send(.backTapped) {
@@ -1757,7 +1760,7 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 9 screens with a companion chosen, named and met, a goal ticked, an activity chosen and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 10 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
@@ -1800,6 +1803,12 @@ struct OnboardingFeatureTests {
         await store.send(.activityTapped(.someWalking)) { $0.activity = OnboardingSelection([.someWalking]) }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.activity = .someWalking }
+            $0.step = .obstacles
+        }
+        await store.send(.obstacleTapped(.busy)) { $0.obstacles = OnboardingSelection([.busy]) }
+        await store.send(.obstacleTapped(.forget)) { $0.obstacles = OnboardingSelection([.busy, .forget]) }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.obstacles = [.busy, .forget] }
             $0.step = .surface
         }
         await store.send(.nextTapped) { $0.step = .healthKit }
@@ -1833,6 +1842,10 @@ struct OnboardingFeatureTests {
             ])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("activity"), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("obstacles"), .answer: .string("forget,busy"), .answerCount: .int(2),
+                .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
@@ -2592,11 +2605,10 @@ struct OnboardingFeatureTests {
     }
 
     /// Continue keeps the answer - where the plan starts, and the tank's daily goal until
-    /// Health has a week to set one from - and moves on. It reports that the question was
-    /// answered and nothing else: an activity level is fitness data, and a page taking
-    /// one answer has no count worth sending. The page after it is the widget page until the
-    /// obstacles question is built.
-    @Test("Continue keeps the answer and moves on; reports the question alone, never the answer")
+    /// Health has a week to set one from - and moves on to the obstacles question. It reports
+    /// that the question was answered and nothing else: an activity level is fitness data, and
+    /// a page taking one answer has no count worth sending.
+    @Test("Continue keeps the answer and moves on to the obstacles page; reports the question alone, never the answer")
     func activityContinueKeepsTheAnswer() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.activityPage(chosen: .very)) {
@@ -2607,7 +2619,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.activity = .very }
-            $0.step = .surface
+            $0.step = .obstacles
         }
 
         await store.finish()
@@ -2632,7 +2644,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.activity = .sitting }
-            $0.step = .surface
+            $0.step = .obstacles
         }
         await store.send(.backTapped) {
             $0.step = .activity
@@ -2642,7 +2654,7 @@ struct OnboardingFeatureTests {
         await store.send(.activityTapped(.someWalking)) { $0.activity = OnboardingSelection([.someWalking]) }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.activity = .someWalking }
-            $0.step = .surface
+            $0.step = .obstacles
             $0.moveDirection = .forward
         }
         await store.send(.backTapped) {
@@ -2713,6 +2725,196 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(store.state.step == .activity)
         #expect(store.state.profile.activity == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    // MARK: - The obstacles page
+
+    /// The obstacles page as the activity page's Continue leaves it: the companion, its name, a
+    /// goal and an activity kept in the answers, and `obstacles` ticked. Value-backed, so the
+    /// answers written here reach no other test.
+    fileprivate static func obstaclesPage(ticked obstacles: Set<OnboardingProfile.Obstacle> = []) -> OnboardingFeature.State {
+        var state = Self.activityPage(chosen: .someWalking)
+        state.$profile.withLock { $0.activity = .someWalking }
+        state.step = .obstacles
+        state.obstacles = OnboardingSelection(obstacles)
+        return state
+    }
+
+    /// Nothing is ticked for the reader: an obstacle the app ticked would put words in their
+    /// mouth, and the page after this one answers every obstacle ticked. So the page opens with
+    /// none, and its Continue - disabled on screen - moves nobody, keeps nothing and reports
+    /// nothing until one is.
+    @Test("the obstacles page opens with nothing ticked, and Continue moves nobody until an obstacle is")
+    func obstaclesContinueWaitsForAnAnswer() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.obstaclesPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        #expect(!store.state.obstacles.isAnswered)
+
+        await store.send(.continueTapped)
+
+        await store.finish()
+        #expect(store.state.step == .obstacles)
+        #expect(store.state.profile.obstacles == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Several obstacles may be ticked, and a ticked one tapped again is unticked. The answer
+    /// is held on the page until Continue, and a tap reports nothing: the answer reports once,
+    /// when it is kept.
+    @Test("tapping an obstacle ticks it, another adds to it, and a ticked one tapped again unticks it; nothing is kept or reported until Continue")
+    func tickingObstacles() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.obstaclesPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.obstacleTapped(.weather)) { $0.obstacles = OnboardingSelection([.weather]) }
+        await store.send(.obstacleTapped(.boring)) { $0.obstacles = OnboardingSelection([.weather, .boring]) }
+        await store.send(.obstacleTapped(.weather)) { $0.obstacles = OnboardingSelection([.boring]) }
+        await store.send(.obstacleTapped(.boring)) { $0.obstacles = OnboardingSelection() }
+
+        await store.finish()
+        #expect(store.state.profile.obstacles == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Continue keeps the obstacles - what the page after this one answers, one at a time - and
+    /// moves on; until that page is built, to the widget page. It reports the question, which
+    /// obstacles were ticked, in the page's order whatever order they were tapped in, and how
+    /// many: what gets in the way of walking is not data about the reader's body, so the
+    /// answer may leave the device.
+    @Test("Continue keeps the obstacles ticked and moves on; reports the question, the obstacles in the page's order and how many")
+    func obstaclesContinueKeepsTheObstacles() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.obstaclesPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.obstacleTapped(.start)) { $0.obstacles = OnboardingSelection([.start]) }
+        await store.send(.obstacleTapped(.motivation)) { $0.obstacles = OnboardingSelection([.start, .motivation]) }
+        await store.send(.obstacleTapped(.busy)) { $0.obstacles = OnboardingSelection([.start, .motivation, .busy]) }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.obstacles = [.busy, .motivation, .start] }
+            $0.step = .surface
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("obstacles"),
+                .answer: .string("busy,motivation,start"),
+                .answerCount: .int(3),
+                .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// A reader who comes back to the page finds the obstacles they ticked, ready to keep or
+    /// change, and a change is theirs until they leave with Continue again - which keeps the
+    /// new ticks in place of the old. The arrow before the page leads to the activity page.
+    @Test("back to the obstacles page finds the obstacles ticked there, a change replaces them, and back from it is the activity page")
+    func goingBackKeepsTheObstacles() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.obstaclesPage(ticked: [.forget])) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.obstacles = [.forget] }
+            $0.step = .surface
+        }
+        await store.send(.backTapped) {
+            $0.step = .obstacles
+            $0.moveDirection = .back
+        }
+        #expect(store.state.obstacles.chosen == [.forget])
+        await store.send(.obstacleTapped(.weather)) { $0.obstacles = OnboardingSelection([.forget, .weather]) }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.obstacles = [.forget, .weather] }
+            $0.step = .surface
+            $0.moveDirection = .forward
+        }
+        await store.send(.backTapped) {
+            $0.step = .obstacles
+            $0.moveDirection = .back
+        }
+        await store.send(.backTapped) {
+            $0.step = .activity
+        }
+
+        await store.finish()
+        // Each Continue that kept an answer reports; going back is the view's to report.
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("obstacles"), .answer: .string("forget"), .answerCount: .int(1),
+                .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("obstacles"), .answer: .string("forget,weather"), .answerCount: .int(2),
+                .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Only the obstacles page draws its rows, so a tap arriving anywhere else is stale - one
+    /// landing as the page slid away - and changes nothing. The activity page's rows are the
+    /// likeliest neighbour for one to land on.
+    @Test("an obstacle tapped off the obstacles page changes nothing; not tracked")
+    func obstacleTapOffTheObstaclesPageIsIgnored() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.activityPage(chosen: .very)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.obstacleTapped(.busy))
+
+        await store.finish()
+        #expect(!store.state.obstacles.isAnswered)
+        #expect(await recorder.commands == [])
+    }
+
+    /// A tour relaunched after its obstacles page opens on the obstacles the reader kept, as
+    /// the goal page opens on its goals; one relaunched before it opens with none.
+    @Test("a tour opened on a profile holding obstacles opens its obstacles page on them")
+    func storedObstaclesAreTheReadersOwn() {
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+        $profile.withLock { $0.obstacles = [.weather, .start] }
+        #expect(OnboardingFeature.State().obstacles.chosen == [.weather, .start])
+
+        $profile.withLock { $0.obstacles = nil }
+        #expect(!OnboardingFeature.State().obstacles.isAnswered)
+    }
+
+    /// The page's only forward control is its Continue, and it has no way past, so a stray
+    /// Next or Not now is not a step and moves nobody.
+    @Test("a stray Next or Not now on the obstacles page moves nothing and reports nothing")
+    func obstaclesIgnoreOtherControls() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.obstaclesPage(ticked: [.boring])) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped)
+        await store.send(.skipTapped)
+
+        await store.finish()
+        #expect(store.state.step == .obstacles)
+        #expect(store.state.profile.obstacles == nil)
         #expect(await recorder.commands == [])
     }
 

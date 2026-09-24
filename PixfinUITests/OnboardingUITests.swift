@@ -4,9 +4,9 @@ import XCTest
 
 /// End-to-end onboarding tests (XCUITest): the first-launch scene, the tour's shell (its back
 /// arrow and progress bar), page one's way out for somebody who already pays, the companion,
-/// naming and meet pages, the goal and activity questions, the Health page and the pace page
-/// after it, and every way the tour completes. (The Settings → Replay entry is covered by
-/// `SettingsUITests`.)
+/// naming and meet pages, the goal, activity and obstacles questions, the Health page and the
+/// pace page after it, and every way the tour completes. (The Settings → Replay entry is
+/// covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
 /// appStorage to a wiped, UITest-only `UserDefaults` suite, so `hasSeenOnboarding` starts `false`
@@ -198,14 +198,55 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(continueButton.isEnabled, "A question taking one answer cannot be un-answered")
         continueButton.tap()
 
-        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.surfaceNext].waitForExistence(timeout: 5),
-                      "Continue should keep the answer and move on")
+        XCTAssertTrue(obstaclesPage.waitForExistence(timeout: 5),
+                      "Continue should keep the answer and move on to the obstacles question")
 
         backArrow.tap()
         XCTAssertTrue(activityPage.waitForExistence(timeout: 5), "The back arrow should return to the activity page")
         XCTAssertTrue(waitUntilSelected(onFeet, timeout: 5), "The answer chosen should still be chosen")
         XCTAssertFalse(sitting.isSelected, "Only the answer kept should be chosen")
+        // Gone before Continue is read: the obstacles page's Continue takes the same id, and
+        // the two cross-fade in the pinned bar while the pages slide.
+        XCTAssertTrue(obstaclesPage.waitForNonExistence(timeout: 5), "The obstacles page did not leave")
         XCTAssertTrue(continueButton.isEnabled, "The answer kept can be kept again")
+    }
+
+    /// The tour's third question, which takes several answers. Nothing is ticked for the
+    /// reader, so Continue waits for an obstacle; several may be ticked, and unticking the last
+    /// takes Continue away again. The answer is kept, so the back arrow finds the page as the
+    /// reader left it. Only the rows a small phone shows above the pinned bar are tapped.
+    func testObstaclesPageTakesSeveralAnswersThenMovesOn() {
+        launch(onboardingSeen: false)
+        walkToObstaclesPage()
+
+        XCTAssertFalse(continueButton.isEnabled, "Nothing is ticked for the reader, so Continue must wait")
+
+        let forget = obstaclesRow(.forget)
+        forget.tap()
+        XCTAssertTrue(waitUntilSelected(forget, timeout: 5), "A tapped obstacle should read as ticked")
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "An obstacle ticked should enable Continue")
+
+        forget.tap()
+        XCTAssertTrue(waitUntilSelected(forget, false, timeout: 5), "A ticked obstacle tapped again should untick")
+        XCTAssertTrue(waitUntilEnabled(continueButton, false, timeout: 5),
+                      "With nothing ticked again, Continue must wait again")
+
+        let weather = obstaclesRow(.weather)
+        weather.tap()
+        forget.tap()
+        XCTAssertTrue(waitUntilSelected(weather, timeout: 5), "Several obstacles can be ticked at once")
+        XCTAssertTrue(waitUntilSelected(forget, timeout: 5), "Several obstacles can be ticked at once")
+        continueButton.tap()
+
+        let surfaceNext = app.buttons[AccessibilityID.Onboarding.surfaceNext]
+        XCTAssertTrue(surfaceNext.waitForExistence(timeout: 5), "Continue should keep the obstacles and move on")
+
+        backArrow.tap()
+        XCTAssertTrue(obstaclesPage.waitForExistence(timeout: 5), "The back arrow should return to the obstacles page")
+        XCTAssertTrue(waitUntilSelected(weather, timeout: 5), "The obstacles ticked should still be ticked")
+        XCTAssertTrue(waitUntilSelected(forget, timeout: 5), "The obstacles ticked should still be ticked")
+        XCTAssertTrue(surfaceNext.waitForNonExistence(timeout: 5), "The widget page did not leave")
+        XCTAssertTrue(continueButton.isEnabled, "The obstacles kept can be kept again")
     }
 
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
@@ -507,12 +548,24 @@ final class OnboardingUITests: PixfinUITestCase {
         )]
     }
 
+    /// The obstacles page's root, which the shell puts on it. Type-agnostic: it is a container.
+    private var obstaclesPage: XCUIElement { element(AccessibilityID.Onboarding.page("obstacles")) }
+
+    /// A row on the obstacles page. Its id takes the option's raw value, hyphenated.
+    private func obstaclesRow(_ obstacle: OnboardingProfile.Obstacle) -> XCUIElement {
+        app.buttons[AccessibilityID.Onboarding.option(
+            page: "obstacles",
+            option: obstacle.rawValue.replacingOccurrences(of: "_", with: "-")
+        )]
+    }
+
     // MARK: - Flow helpers
 
     /// Advances through the pages before Health - the first page, the companion page with a
     /// creature chosen, the naming page, the meet page, the goal page with a goal ticked, the
-    /// activity page with an answer chosen and the widget page - leaving the HealthKit screen
-    /// showing. The creature keeps its species name unless `name` gives it one.
+    /// activity page with an answer chosen, the obstacles page with an obstacle ticked and the
+    /// widget page - leaving the HealthKit screen showing. The creature keeps its species name
+    /// unless `name` gives it one.
     private func walkPitchScreens(name: String? = nil) {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
@@ -522,6 +575,7 @@ final class OnboardingUITests: PixfinUITestCase {
         meetCompanion()
         answerGoal()
         answerActivity()
+        answerObstacles()
         tapButton(AccessibilityID.Onboarding.surfaceNext)
     }
 
@@ -579,6 +633,33 @@ final class OnboardingUITests: PixfinUITestCase {
         waitForActivityPage(file: file, line: line)
         activityRow(.someWalking).tap()
         XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "An answer chosen should enable Continue",
+                      file: file, line: line)
+        continueButton.tap()
+    }
+
+    /// Advances to the obstacles page, past the activity page with an answer chosen, and waits
+    /// for the activity page to have gone.
+    private func walkToObstaclesPage(file: StaticString = #filePath, line: UInt = #line) {
+        walkToActivityPage(file: file, line: line)
+        answerActivity(file: file, line: line)
+        waitForObstaclesPage(file: file, line: line)
+    }
+
+    /// Waits for the obstacles page, and for the activity page to have gone - for
+    /// `waitForGoalPage`'s reason: the two pages' Continues take the same id, and cross-fade in
+    /// the pinned bar while the pages slide.
+    private func waitForObstaclesPage(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(obstaclesPage.waitForExistence(timeout: 5), "The obstacles page did not appear",
+                      file: file, line: line)
+        XCTAssertTrue(activityPage.waitForNonExistence(timeout: 5), "The activity page did not leave",
+                      file: file, line: line)
+    }
+
+    /// Passes the obstacles page with one obstacle ticked.
+    private func answerObstacles(file: StaticString = #filePath, line: UInt = #line) {
+        waitForObstaclesPage(file: file, line: line)
+        obstaclesRow(.busy).tap()
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "An obstacle ticked should enable Continue",
                       file: file, line: line)
         continueButton.tap()
     }

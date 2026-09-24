@@ -2941,6 +2941,426 @@
         }
       }
     },
+    "Onboarding.Obstacles.Option.Boring" : {
+      "comment" : "Onboarding, the obstacles page - one of the answers to 'What gets in the way of walking more?' (Onboarding.Obstacles.Title), on a row the reader can tick along with any of the others. The reader says it, in the first person where the English does, so ticking the row reads as saying it. It must not use an adjective or participle that agrees with the reader's gender: where 'busy' or 'bored' would agree, say it with a verb or a noun instead ('I have no time'). It is a row label beside an icon: keep it short, at most two lines on a small iPhone. This one: walking getting boring or repetitive after a while.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wird langweilig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It gets boring"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me aburre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça devient ennuyeux"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi annoio"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飽きてしまう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fica chato"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "容易觉得无聊"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "容易覺得無聊"
+          }
+        }
+      }
+    },
+    "Onboarding.Obstacles.Option.Busy" : {
+      "comment" : "Onboarding, the obstacles page - one of the answers to 'What gets in the way of walking more?' (Onboarding.Obstacles.Title), on a row the reader can tick along with any of the others. The reader says it, in the first person where the English does, so ticking the row reads as saying it. It must not use an adjective or participle that agrees with the reader's gender: where 'busy' or 'bored' would agree, say it with a verb or a noun instead ('I have no time'). It is a row label beside an icon: keep it short, at most two lines on a small iPhone. This one: having too little time in the day to walk.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich bin zu beschäftigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'm too busy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No tengo tiempo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je manque de temps"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ho tempo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忙しくて時間がない"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não tenho tempo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "太忙了"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "太忙了"
+          }
+        }
+      }
+    },
+    "Onboarding.Obstacles.Option.Forget" : {
+      "comment" : "Onboarding, the obstacles page - one of the answers to 'What gets in the way of walking more?' (Onboarding.Obstacles.Title), on a row the reader can tick along with any of the others. The reader says it, in the first person where the English does, so ticking the row reads as saying it. It must not use an adjective or participle that agrees with the reader's gender: where 'busy' or 'bored' would agree, say it with a verb or a noun instead ('I have no time'). It is a row label beside an icon: keep it short, at most two lines on a small iPhone. This one: forgetting to go for a walk until the day is over.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich vergesse es"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I forget"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se me olvida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’oublie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me ne dimentico"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "つい忘れてしまう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acabo esquecendo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "总是忘记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "總是忘記"
+          }
+        }
+      }
+    },
+    "Onboarding.Obstacles.Option.Motivation" : {
+      "comment" : "Onboarding, the obstacles page - one of the answers to 'What gets in the way of walking more?' (Onboarding.Obstacles.Title), on a row the reader can tick along with any of the others. The reader says it, in the first person where the English does, so ticking the row reads as saying it. It must not use an adjective or participle that agrees with the reader's gender: where 'busy' or 'bored' would agree, say it with a verb or a noun instead ('I have no time'). It is a row label beside an icon: keep it short, at most two lines on a small iPhone. This one: starting out keen, then losing the motivation to keep walking.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mir geht die Motivation aus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I lose motivation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierdo la motivación"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je perds ma motivation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perdo la motivazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "やる気が続かない"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perco a motivação"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "渐渐没了动力"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "漸漸沒了動力"
+          }
+        }
+      }
+    },
+    "Onboarding.Obstacles.Option.Start" : {
+      "comment" : "Onboarding, the obstacles page - one of the answers to 'What gets in the way of walking more?' (Onboarding.Obstacles.Title), on a row the reader can tick along with any of the others. The reader says it, in the first person where the English does, so ticking the row reads as saying it. It must not use an adjective or participle that agrees with the reader's gender: where 'busy' or 'bored' would agree, say it with a verb or a noun instead ('I have no time'). It is a row label beside an icon: keep it short, at most two lines on a small iPhone. This one: not knowing how much to walk, or how to begin.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich weiß nicht, wo ich anfangen soll"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I don't know where to start"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sé por dónde empezar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je ne sais pas par où commencer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non so da dove cominciare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "始め方がわからない"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não sei por onde começar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不知道从哪里开始"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不知道從哪裡開始"
+          }
+        }
+      }
+    },
+    "Onboarding.Obstacles.Option.Weather" : {
+      "comment" : "Onboarding, the obstacles page - one of the answers to 'What gets in the way of walking more?' (Onboarding.Obstacles.Title), on a row the reader can tick along with any of the others. The reader says it, in the first person where the English does, so ticking the row reads as saying it. It must not use an adjective or participle that agrees with the reader's gender: where 'busy' or 'bored' would agree, say it with a verb or a noun instead ('I have no time'). It is a row label beside an icon: keep it short, at most two lines on a small iPhone. This one: the weather - rain, cold or heat - keeping the reader indoors. Where your everyday word for the weather is also your word for time, use one that is not: the row beside it is about having no time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Wetter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The weather"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El clima"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La météo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il maltempo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天気に左右される"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O clima"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天气不好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天氣不好"
+          }
+        }
+      }
+    },
+    "Onboarding.Obstacles.Title" : {
+      "comment" : "Onboarding, the obstacles page - the tour's third question, straight after the reader says how active their days are. The reader ticks everything that gets in the way of them walking more (forgetting, being too busy, the weather, getting bored, losing motivation, not knowing where to start), and the page after it answers each one with what Pixfin does about it. A direct, friendly question to the reader in the register the tour uses, about what gets in their way rather than a failing of theirs: it must not read as blaming them. It must not use an adjective or participle that agrees with the reader's gender. It is a large title: keep it to two lines on a small iPhone. In Japanese and Chinese keep it to nine characters or fewer, so it stays on one line there rather than splitting a word across two.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was hält dich vom Spazierengehen ab?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What gets in the way of walking more?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué te impide caminar más?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quels sont vos freins à la marche ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa ti impedisce di camminare di più?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩くハードルは？"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que impede você de caminhar mais?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多走路难在哪里？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多走路難在哪裡？"
+          }
+        }
+      }
+    },
     "Onboarding.Pace.Connected.Subtitle" : {
       "comment" : "The pace page, under 'You're all set': from here on, the reader's steps are what grows their creature. Use the companion word from Paywall.Benefit.Species.Title.",
       "extractionState" : "manual",

@@ -237,6 +237,17 @@ struct OnboardingScreenContent: View {
                 focusedStep: $focusedStep,
                 onTap: { store.send(.activityTapped($0)) }
             )
+        case .obstacles:
+            // Several answers, so the goal page's line: "Pick all that apply." is worded to sit
+            // under obstacles as well as hopes.
+            OnboardingQuestionScreen(
+                title: Text("Onboarding.Obstacles.Title", bundle: .module),
+                subtitle: Text("Onboarding.Common.PickAllThatApply", bundle: .module),
+                selection: store.obstacles,
+                step: .obstacles,
+                focusedStep: $focusedStep,
+                onTap: { store.send(.obstacleTapped($0)) }
+            )
         case .surface:
             OnboardingPitchScreen(
                 art: .widget,
@@ -749,6 +760,15 @@ struct OnboardingStepControls: View {
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 isEnabled: store.activity.isAnswered
+            ) {
+                store.send(.continueTapped)
+            }
+        case .obstacles:
+            // Disabled until an obstacle is ticked: nothing is ticked for the reader.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                isEnabled: store.obstacles.isAnswered
             ) {
                 store.send(.continueTapped)
             }

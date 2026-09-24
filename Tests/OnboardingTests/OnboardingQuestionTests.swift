@@ -170,6 +170,7 @@ struct OnboardingQuestionTests {
     static let tourQuestions: [(page: String, symbols: [String])] = [
         (OnboardingProfile.Goal.questionID, OnboardingProfile.Goal.allCases.map(\.symbol)),
         (OnboardingProfile.Activity.questionID, OnboardingProfile.Activity.allCases.map(\.symbol)),
+        (OnboardingProfile.Obstacle.questionID, OnboardingProfile.Obstacle.allCases.map(\.symbol)),
     ]
 
     /// The mark at the end of a row is what says it is chosen. An option leading with one as
@@ -265,6 +266,48 @@ struct OnboardingQuestionTests {
             id: .onboardingQuestionAnswered,
             properties: [
                 .question: .string("activity"),
+                .isReplay: .bool(false),
+            ]
+        )))
+    }
+
+    /// The obstacles page asks what gets in the way of walking more and takes several answers,
+    /// which may leave the device: an obstacle is not data about the reader's body. Its rows
+    /// are named for XCUITest in the page's own order, which is the order the profile stores
+    /// them in and the order the page after it answers them in.
+    @Test("the obstacles question takes several answers, lets them leave the device, and names its rows")
+    func obstaclesQuestion() {
+        typealias Obstacle = OnboardingProfile.Obstacle
+        #expect(Obstacle.questionID == "obstacles")
+        #expect(Obstacle.mode == .multiple)
+        #expect(Obstacle.answersLeaveTheDevice)
+        #expect(Obstacle.allCases.map(\.accessibilityID) == [
+            "onboarding.obstacles.option.forget",
+            "onboarding.obstacles.option.busy",
+            "onboarding.obstacles.option.weather",
+            "onboarding.obstacles.option.boring",
+            "onboarding.obstacles.option.motivation",
+            "onboarding.obstacles.option.start",
+        ])
+        #expect(Obstacle.allCases.map(\.symbol) == [
+            "bell.slash.fill", "calendar", "cloud.rain.fill", "zzz", "battery.25percent", "questionmark.circle.fill",
+        ])
+    }
+
+    /// The first question whose answer leaves the device reports which obstacles were ticked,
+    /// in the page's order however they were tapped, joined by commas, and how many.
+    @Test("an obstacles answer reports the obstacles in the page's order and how many")
+    func obstaclesAnswerLeavesTheDevice() {
+        var selection = OnboardingSelection<OnboardingProfile.Obstacle>()
+        selection.tap(.start)
+        selection.tap(.weather)
+        selection.tap(.forget)
+        #expect(OnboardingFeature.questionAnswered(selection, state: OnboardingFeature.State()) == .track(.init(
+            id: .onboardingQuestionAnswered,
+            properties: [
+                .question: .string("obstacles"),
+                .answer: .string("forget,weather,start"),
+                .answerCount: .int(3),
                 .isReplay: .bool(false),
             ]
         )))

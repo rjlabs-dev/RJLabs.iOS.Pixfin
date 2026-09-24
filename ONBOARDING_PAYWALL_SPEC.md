@@ -38,7 +38,7 @@ The reference app spends 28 screens and about five minutes before a price, 16 of
 |   4 | `meet`              | Say hi to {name}                         | payoff                        | Built                            | `IMG_0499`                    |
 |   5 | `goal`              | What do you want from walking?           | question, multiple            | Built                            | `IMG_0498`                    |
 |   6 | `activity`          | How active are your days?                | question                      | Built                            | `IMG_0487`                    |
-|   7 | `obstacles`         | What gets in the way of walking more?    | question, multiple            | Planned                          | `IMG_0496`                    |
+|   7 | `obstacles`         | What gets in the way of walking more?    | question, multiple            | Built                            | `IMG_0496`                    |
 |   8 | `how_it_helps`      | Here's how {name} helps                  | payoff                        | Planned                          | `IMG_0491`                    |
 |   9 | `other_apps`        | Have you tried other step or habit apps? | question                      | Planned                          | `IMG_0490`                    |
 |  10 | `other_apps_reason` | What made you stop?                      | question, after Yes only      | Planned                          | none                          |
@@ -295,12 +295,11 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **The `some` option is `Activity.someWalking` in Swift.** Its stored value, its analytics answer and its row id are still `some`. A case named `some` is matched by `Optional.some` in a switch over an optional answer, which is every answer given, without a warning, and the starter goal switches over exactly that.
 - **The starter goal is `DailyWalkGoal.starterSteps(for:)`**, the table above, 5,000 without an answer. `DailyWalk(dailyCounts:today:calendar:activity:)` passes the answer on. The tank holds the answers read-only (`TankFeature.State.onboardingProfile`, value-backed in its tests) and reads the answer with every walk read. Build 18's plan should read its no-week number through the same function, so the plan before the price and the goal under the bar cannot disagree.
 - **No row describes the reader with a gendered word.** Spanish, French, Italian and Portuguese would inflect *sitting* and *active* for the reader, so those rows say what the reader does, from *Me muevo poco* to *Je bouge beaucoup*, and each of those titles asks how much the reader moves (*¿Cuánto te mueves cada día?*). *On my feet a lot* keeps *de pie*, *debout*, *in piedi* and *em pé*, which do not agree. German keeps *Meist im Sitzen* and *Sehr aktiv*, neither of which declines. The Japanese and Chinese titles are nine characters or fewer, the goal page's rule.
-- **It leads to `surface` until `obstacles` (build 7) is built.**
 - **Snapshots:** the step-by-step test opens the page with nothing chosen over the jellyfish's water, and `activity-answered` chooses *On my feet a lot* over the betta's Quiet Pond, which is pale in Light mode, where the row captions take the dark ink.
 
 ## 7. `obstacles` - What gets in the way of walking more?
 
-- **Status:** Planned (build 7).
+- **Status:** Built (build 7). The decisions it left open are under *As built*, at the end of this section.
 - **Reference:** `IMG_0496` (*"What's stopping you from reaching your goals?"*).
 - **Job:** the reader names their own problem, so the next page can answer it.
 - **Screen:** title **"What gets in the way of walking more?"**, subtitle **"Pick all that apply."** Multiple choice:
@@ -319,6 +318,17 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **Analytics:** `onboarding_question_answered { question: obstacles, answer, answer_count }`; these answers may leave the device.
 - **Accessibility ids:** `onboarding.obstacles`, `onboarding.obstacles.option.<option>`.
 - **README to fix:** nothing.
+
+**As built:**
+
+- **The goal page's shape, with answers that leave the device.** `OnboardingObstaclesQuestion.swift` conforms `OnboardingProfile.Obstacle`, with `answersLeaveTheDevice` true; the answer is `State.obstacles`, seeded from the profile; a row sends `obstacleTapped`, refused off the page; Continue, refused while nothing is ticked, writes `obstacles`. It reports `answer` as the ticked ids in the page's order, however they were tapped (`forget,weather`), beside `answer_count`.
+- **The first question whose answers leave the device** (the companion's species already did, as `chosen_species_id`). Build 12's check of the App Privacy answers in App Store Connect covers these as well.
+- **Every row is the reader speaking, and none describes the reader with a word that agrees.** Spanish, French, Italian and Portuguese would inflect *busy*, so that row says there is no time (*No tengo tiempo*, *Je manque de temps*, *Non ho tempo*, *Não tenho tempo*), and the boring row uses a verb or describes the walk (*Me aburre*, *Mi annoio*, *Ça devient ennuyeux*, *Fica chato*). German's *beschäftigt* does not decline.
+- **The weather row avoids the word that also means time**, since the row above it says there is none: *El clima*, *O clima* and *Il maltempo*, where *el tiempo*, *o tempo* and *il tempo* would say both.
+- **The German asks about *Spazierengehen*.** *Was hält dich davon ab, mehr zu gehen?* reads first as keeping someone from leaving, the reason the German first page counts steps.
+- **Titles, measured with the Mac's system font at the page's widths**, so an estimate of the phone's. The English runs to three lines on a 375 pt phone (*What gets in the / way of walking / more?*) and two from a 6.1-inch phone up; it is left as specced. The French asks about *vos freins à la marche*, the coaching word for what holds someone back, which keeps it to two lines where *Qu’est-ce qui vous empêche de marcher plus ?* ran to three. The Japanese and Chinese are nine characters or fewer: the Japanese asks what the hurdle to walking is (*歩くハードルは？*), since *歩く邪魔* reads as something physically in the way, and the Chinese what makes walking more difficult to do (*多走路难在哪里？*). The Traditional Chinese is OpenCC's `s2twp` with nothing to correct. Every row fits two lines on a 375 pt phone.
+- **It leads to `surface` until `how_it_helps` (build 8) is built.**
+- **Snapshots:** the step-by-step test opens the page with nothing ticked over the jellyfish's water, and `obstacles-answered` ticks two obstacles, both above the pinned bar on a small phone, over the river dolphin's Night Lilies, where the ticked rows' accent strokes and checks sit on magenta water no other question page's baseline draws.
 
 ## 8. `how_it_helps` - Here's how {name} helps
 

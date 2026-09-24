@@ -37,9 +37,10 @@ public struct OnboardingFeature {
     /// `goal` follows `meet`: the first of the tour's questions, what the reader wants from
     /// walking, which the plan page hands back to them at the end. `activity` follows `goal`:
     /// how active the reader's days are, which sets where the plan starts when Apple Health
-    /// has too little of their week to say.
+    /// has too little of their week to say. `obstacles` follows `activity`: what gets in the
+    /// way of walking more, which the page after it answers one obstacle at a time.
     public enum Step: Hashable, CaseIterable, Sendable {
-        case concept, companion, naming, meet, goal, activity, surface, healthKit, pace
+        case concept, companion, naming, meet, goal, activity, obstacles, surface, healthKit, pace
     }
 
     /// Which way the tour moved: forward on every control but the back arrow. Raw values
@@ -164,6 +165,13 @@ public struct OnboardingFeature {
         /// **Held here until Continue, which writes it to the profile**, and seeded from the
         /// profile, as the goal page's answer is.
         var activity = OnboardingSelection<OnboardingProfile.Activity>()
+        /// What gets in the way of walking more, ticked on the obstacles page, which is what
+        /// enables its Continue. Nothing is ticked for the reader: an obstacle the app ticked
+        /// would put words in their mouth, and the page after it answers each one ticked.
+        ///
+        /// **Held here until Continue, which writes it to the profile**, and seeded from the
+        /// profile, as the goal page's answer is.
+        var obstacles = OnboardingSelection<OnboardingProfile.Obstacle>()
         /// Set once the reader has shown they already pay - a restore that found a purchase, or
         /// Skip ahead - which puts them on the returning subscriber's path
         /// (`OnboardingFlow.returningPages`). Never unset: going back to the first page does
@@ -196,6 +204,7 @@ public struct OnboardingFeature {
             self.companionName = profile.companionName ?? companion?.defaultCompanionName ?? ""
             self.goals = OnboardingSelection(profile.goals ?? [])
             self.activity = OnboardingSelection(profile.activity)
+            self.obstacles = OnboardingSelection(profile.obstacles ?? [])
         }
     }
 
@@ -257,6 +266,9 @@ public struct OnboardingFeature {
         /// A row on the activity page was tapped, choosing that answer in place of any other;
         /// the chosen row tapped again stays chosen. Held on the page until its Continue.
         case activityTapped(OnboardingProfile.Activity)
+        /// A row on the obstacles page was tapped, ticking that obstacle or unticking it.
+        /// Several may be ticked. Held on the page until its Continue.
+        case obstacleTapped(OnboardingProfile.Obstacle)
         /// "Already subscribed? Restore" under page one's Get started.
         case restoreTapped
         /// What the restore answered. A purchase found takes the returning subscriber's
@@ -487,7 +499,7 @@ public struct OnboardingFeature {
                     state.advance()
                 case .meet, .surface:
                     state.advance()
-                case .companion, .naming, .goal, .activity, .healthKit, .pace:
+                case .companion, .naming, .goal, .activity, .obstacles, .healthKit, .pace:
                     break
                 }
                 return .none
@@ -512,6 +524,13 @@ public struct OnboardingFeature {
                 // other page is stale, and changes nothing.
                 guard state.step == .activity else { return .none }
                 state.activity.tap(activity)
+                return .none
+
+            case let .obstacleTapped(obstacle):
+                // The obstacles page's rows, on the goal page's rule: a tap arriving on any
+                // other page is stale, and changes nothing.
+                guard state.step == .obstacles else { return .none }
+                state.obstacles.tap(obstacle)
                 return .none
 
             case .restoreTapped:
@@ -625,6 +644,15 @@ public struct OnboardingFeature {
                     state.$profile.withLock { $0.activity = activity }
                     state.advance()
                     return .none
+                case .obstacles:
+                    // Disabled until an obstacle is ticked, and refused here as well.
+                    guard state.obstacles.isAnswered else { return .none }
+                    // What the page after this one answers, one obstacle at a time. The page
+                    // keeps its ticks, so one the reader comes back to shows them.
+                    let obstacles = state.obstacles.chosen
+                    state.$profile.withLock { $0.obstacles = obstacles }
+                    state.advance()
+                    return .none
                 case .concept, .meet, .surface:
                     return .none
                 }
@@ -638,7 +666,7 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .healthKit, .pace:
                     return .send(.delegate(.completed(state.makeResult())))
-                case .concept, .companion, .naming, .meet, .goal, .activity, .surface:
+                case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .surface:
                     return .none
                 }
 
@@ -853,6 +881,11 @@ public struct OnboardingFeature {
                 // Continue on the activity page reports the question alone: an activity level
                 // is fitness data and stays on the device, and a page taking one answer has no
                 // count worth sending. Guarded like the reducer as well.
+                //
+                // Continue on the obstacles page reports the question, which obstacles were
+                // ticked and how many: what gets in the way of walking is not data about the
+                // reader's body, and which obstacle is most common is worth knowing. Guarded
+                // like the reducer as well.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
                 case .naming:
@@ -866,6 +899,9 @@ public struct OnboardingFeature {
                 case .activity:
                     guard state.activity.isAnswered else { return [] }
                     return [Self.questionAnswered(state.activity, state: state)]
+                case .obstacles:
+                    guard state.obstacles.isAnswered else { return [] }
+                    return [Self.questionAnswered(state.obstacles, state: state)]
                 case .concept, .companion, .meet, .surface, .pace: return []
                 }
 
@@ -929,7 +965,7 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .concept:
                     guard !state.isRestoring else { return [] }
-                case .companion, .naming, .goal, .activity:
+                case .companion, .naming, .goal, .activity, .obstacles:
                     return []
                 case .meet, .surface, .healthKit, .pace:
                     break
@@ -1001,7 +1037,7 @@ public struct OnboardingFeature {
                     return [Self.event(.onboardingHealthKitSkipped, state: state, [
                         .step: .string(state.step.analyticsName),
                     ])]
-                case .concept, .companion, .naming, .meet, .goal, .activity, .surface:
+                case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .surface:
                     return []
                 }
 
@@ -1116,6 +1152,7 @@ extension OnboardingFeature.Step {
         case .meet:          "meet"
         case .goal:          "goal"
         case .activity:      "activity"
+        case .obstacles:     "obstacles"
         case .surface:       "surface"
         case .healthKit:     "health_kit"
         case .pace:          "pace"
