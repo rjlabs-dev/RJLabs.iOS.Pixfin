@@ -1381,6 +1381,306 @@
         }
       }
     },
+    "Onboarding.Meet.LetsGo" : {
+      "comment" : "Onboarding, the meet page - the button in the pinned bar that leads from greeting the companion into the tour's questions. 'Let's go' as an informal invitation to start. It sits in a full-width button, so keep it to one line on a small iPhone. Page one's Get started (Onboarding.Concept.GetStarted) is a different button a few pages earlier: keep the two different where the language allows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf geht’s"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let's go"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Vamos!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est parti"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andiamo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "さあ、はじめよう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos lá"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出发吧"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出發吧"
+          }
+        }
+      }
+    },
+    "Onboarding.Meet.Subtitle %@" : {
+      "comment" : "Onboarding, the meet page - the line under its title 'Say hi to %@', below the reader's companion at its first growth stage. %@ is the name the reader gave it: their own text, up to 32 characters. The first sentence says the creature on screen is only at the start of its life - some first stages are eggs, larvae or polyps - and that it grows up as the reader walks. The second leads into a few quick questions that shape the plan for the walks the reader and the companion take together. The name has no grammatical gender, so nothing may agree with it: where 'small' would have to agree with the name (French, Spanish, Italian, Portuguese), say it another way, such as that it is only at the very beginning, or starts on a small scale. Use the words the tour's plan page uses for growing up and for walking (Onboarding.Pace.Encouragement). In Japanese and Chinese, keep a space between the name and the characters after it. Onboarding.Meet.Subtitle.NoName is the same line with 'your companion' in the name's place.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ fängt klein an und wächst mit jedem deiner Schritte. Ein paar kurze Fragen, dann planen wir eure gemeinsamen Spaziergänge."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ starts out small and grows up as you walk. A few quick questions, and we'll plan your walks together."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ empieza en pequeño y crece con cada paso que das. Unas preguntas rápidas y planeamos juntos tus paseos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’en est qu’au tout début et grandit à chacun de vos pas. Quelques questions rapides, et nous planifierons vos marches ensemble."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ inizia in piccolo e cresce a ogni tuo passo. Qualche domanda veloce e pianificheremo le camminate che farete insieme."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ はまだ小さな姿ですが、あなたが歩くたびに育っていきます。いくつかの簡単な質問に答えたら、一緒に歩くプランを立てましょう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ainda está no comecinho e cresce a cada passo que você dá. Algumas perguntas rápidas e vamos planejar as caminhadas de vocês."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 现在还很小，会随着你走路一点点长大。回答几个简单的问题，我们就来制定你们一起走路的计划。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 現在還很小，會隨著你走路一點點長大。回答幾個簡單的問題，我們就來制定你們一起走路的計畫。"
+          }
+        }
+      }
+    },
+    "Onboarding.Meet.Subtitle.NoName" : {
+      "comment" : "Onboarding, the meet page - the line under its title when no name was kept, a fallback: Onboarding.Meet.Subtitle %@ with 'your companion' in the name's place. Keep the two the same apart from that.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Begleiter fängt klein an und wächst mit jedem deiner Schritte. Ein paar kurze Fragen, dann planen wir eure gemeinsamen Spaziergänge."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your companion starts out small and grows up as you walk. A few quick questions, and we'll plan your walks together."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero empieza en pequeño y crece con cada paso que das. Unas preguntas rápidas y planeamos juntos tus paseos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon n’en est qu’au tout début et grandit à chacun de vos pas. Quelques questions rapides, et nous planifierons vos marches ensemble."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo compagno inizia in piccolo e cresce a ogni tuo passo. Qualche domanda veloce e pianificheremo le camminate che farete insieme."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相棒はまだ小さな姿ですが、あなたが歩くたびに育っていきます。いくつかの簡単な質問に答えたら、一緒に歩くプランを立てましょう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu companheiro ainda está no comecinho e cresce a cada passo que você dá. Algumas perguntas rápidas e vamos planejar as caminhadas de vocês."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的伙伴现在还很小，会随着你走路一点点长大。回答几个简单的问题，我们就来制定你们一起走路的计划。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的夥伴現在還很小，會隨著你走路一點點長大。回答幾個簡單的問題，我們就來制定你們一起走路的計畫。"
+          }
+        }
+      }
+    },
+    "Onboarding.Meet.Title %@" : {
+      "comment" : "Onboarding, the meet page, straight after the naming page - its title, above the reader's companion at its first growth stage (an egg, a larva or a hatchling), swimming in its water. %@ is the name the reader has just given it: their own text of up to 32 characters, or the species name they kept, used as a name. An informal greeting, the way someone says hi to a new pet. The name has no grammatical gender, so nothing in the sentence may agree with it. Onboarding.Meet.Title.NoName is the same line with 'your companion' in the name's place: keep the two the same apart from that. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do, since a name is often in Latin letters.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sag Hallo zu %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say hi to %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saluda a %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dites bonjour à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saluta %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ にあいさつしよう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diga oi para %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和 %@ 打个招呼吧"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和 %@ 打個招呼吧"
+          }
+        }
+      }
+    },
+    "Onboarding.Meet.Title.NoName" : {
+      "comment" : "Onboarding, the meet page - its title when no name was kept, which the tour always keeps, so this is a fallback: Onboarding.Meet.Title %@ with 'your companion' in the name's place. Use the companion word the rest of the tour uses (Onboarding.Naming.Title).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sag Hallo zu deinem Begleiter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say hi to your companion"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saluda a tu compañero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dites bonjour à votre compagnon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saluta il tuo compagno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相棒にあいさつしよう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diga oi para o seu companheiro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和你的伙伴打个招呼吧"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "和你的夥伴打個招呼吧"
+          }
+        }
+      }
+    },
     "Onboarding.Naming.Placeholder" : {
       "comment" : "Onboarding, the naming page - the placeholder in the name field while it is empty, which is also the field's label to VoiceOver. The field starts filled in with the creature's species name, so this shows only once the reader has cleared it. A short noun phrase, not a sentence, with the companion word from Onboarding.Naming.Title.",
       "extractionState" : "manual",

@@ -41,8 +41,9 @@ public enum AnalyticsEventId: String, Sendable {
     /// `resolved`. But do not read `continued` alone as a replay count: `is_replay` is what
     /// separates the two populations, and it rides on every onboarding event.
     case onboardingHealthKitContinued = "onboarding_health_kit_continued"
-    /// Forward on a pitch page, carrying `step`: Get started on the first page, Next on the
-    /// widget page.
+    /// Forward on a page that shows something rather than asking for an answer, carrying
+    /// `step`: Get started on the first page, Let's go on the meet page (which greets the
+    /// named companion before the questions), Next on the widget page.
     case onboardingNextTapped              = "onboarding_next_tapped"
     /// "Already subscribed? Restore", under Get started on the tour's first page - the
     /// reference app's "Already have an account? Sign in". A reinstalling subscriber runs the
@@ -78,7 +79,8 @@ public enum AnalyticsEventId: String, Sendable {
     /// on a later visit to the page reports again, as a question page's does - each is an
     /// answer kept.
     case onboardingCompanionNamed          = "onboarding_companion_named"
-    /// A creature on one of the pitch pages answered a tap. The pages' creatures float and
+    /// A creature on one of the pitch pages answered a tap, or on the meet page, where it is
+    /// the reader's own companion at its first growth stage. The pages' creatures float and
     /// react the way the tank's do, and this is what says whether anyone plays with them
     /// before they have a tank of their own - on pages most people otherwise pass in about
     /// a second.

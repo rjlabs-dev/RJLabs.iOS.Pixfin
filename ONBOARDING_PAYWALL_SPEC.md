@@ -35,7 +35,7 @@ The reference app spends 28 screens and about five minutes before a price, 16 of
 |   1 | `concept`           | Walk more                                | picture                       | Built                            | `IMG_0485`                    |
 |   2 | `companion`         | Who will you walk with?                  | choice                        | Built                            | none                          |
 |   3 | `naming`            | Name your companion                      | input                         | Built                            | none                          |
-|   4 | `meet`              | Say hi to {name}                         | payoff                        | Planned                          | `IMG_0499`                    |
+|   4 | `meet`              | Say hi to {name}                         | payoff                        | Built                            | `IMG_0499`                    |
 |   5 | `goal`              | What do you want from walking?           | question, multiple            | Planned                          | `IMG_0498`                    |
 |   6 | `activity`          | How active are your days?                | question                      | Planned                          | `IMG_0487`                    |
 |   7 | `obstacles`         | What gets in the way of walking more?    | question, multiple            | Planned                          | `IMG_0496`                    |
@@ -214,7 +214,7 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 
 ## 4. `meet` - Say hi to {name}
 
-- **Status:** Planned (build 4).
+- **Status:** Built (build 4). The decisions it left open are under *As built*, at the end of this section.
 - **Reference:** `IMG_0499` (*"Thank you for trusting us! Now let's personalize..."*), which does the same job.
 - **Job:** the payoff for naming, and the bridge into the questions.
 - **Screen:** the creature at its **first growth stage**, swimming in its water on `CreatureShowcaseView` (taps and double taps react as on `concept`). Title **"Say hi to {name}"**, subtitle **"{name} starts out small and grows up as you walk. A few quick questions, and we'll plan your walks together."**, CTA **"Let's go"**. The first stage rather than the adult, because it is what the tank shows on day one; the carousel already showed what it grows into. Several first stages are eggs, larvae or polyps (README §3.7.1), which *"starts out small"* covers.
@@ -224,6 +224,18 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **Analytics:** `onboarding_next_tapped { step: meet }`; taps as `onboarding_creature_tapped { step: meet, ... }`.
 - **Accessibility ids:** `onboarding.meet`.
 - **README to fix:** nothing.
+
+**As built:**
+
+- **Where things live.** `OnboardingMeetScreen.swift` holds the page and `OnboardingMeetLayout`. The creature is `OnboardingShowcase.meetCreature(for:)`, drawn through `OnboardingCreatureCanvas`, which page one's growing betta now draws through as well.
+- **The page reads the answers, not the held state.** `State.keptCompanion` and `State.keptCompanionName` read back what the companion and naming pages' Continue wrote, so the creature, its name and the water behind it always agree, and the name is the trimmed one rather than the field's text. Later pages that say the name should read `keptCompanionName`. The Settings replay has no page that says it yet; build 14's Health page is the first, and there it needs the running tank's name instead (§0).
+- **A pitch page's layout, with the block hugging the creature.** First stages run from the giant squid's paralarva (about 1:4) to the viperfish's hatchling (about 10:1), so the picture is the creature's own size - fitted into 291 x 220 pt on a phone, grown by the pitch pages' `pictureScale` on an iPad with the gap under it - and the creature and the copy sit centred in the page as one block. No lift like page one's.
+- **The creature gives way to the copy.** A larger text size, or a 32-character name on the smallest phones, shrinks it to the room the copy leaves; below 120 pt on its longest edge it gives the room up. At accessibility text sizes it is dropped, the pitch rule.
+- **It scrolls only when it must**: `ViewThatFits` between the page and the same page in a scroll view, since a scroll view would clip the creature's scene, which draws well past the creature.
+- **The scene's room holds a whole flip.** The canvas is the creature, so the room around it (`OnboardingMeetLayout.motionRoom(forCreature:)`) grows to hold a flip's sweep and hop, more for the wide larvae and on an iPad, and is 150 pt below as well as above, for the crab hatchling's downward plume.
+- **Let's go takes the shell's `onboarding.continue`**, as the companion and naming pages' Continue does, and sends `nextTapped`. It leads to the widget page until `goal` (build 5) is built.
+- **The strings.** In French, Spanish, Italian and Portuguese an adjective for "small" would agree with the name, so they say it with a phrase that does not: *n’en est qu’au tout début* (fr), *empieza en pequeño* (es), *inizia in piccolo* (it), *ainda está no comecinho* (pt). German's *fängt klein an* does not decline. Japanese and Chinese keep a space beside the name, as the app's other lines carrying a name do. Let's go avoids page one's wording where the language allows (de *Auf geht’s*, against *Los geht’s*).
+- **Snapshots** open the page on the jellyfish's polyp under the name "Pip" rather than its species name, which resolves in the process language and would read English in every baseline. Two variants: the 32-character name over the clownfish's thin hatchling, and the no-name copy.
 
 ## 5. `goal` - What do you want from walking?
 

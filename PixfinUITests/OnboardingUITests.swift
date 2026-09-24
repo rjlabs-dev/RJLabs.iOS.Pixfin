@@ -3,8 +3,8 @@ import SharedUI
 import XCTest
 
 /// End-to-end onboarding tests (XCUITest): the first-launch scene, the tour's shell (its back
-/// arrow and progress bar), page one's way out for somebody who already pays, the companion
-/// and naming pages, the Health page and the pace page after it, and every way the tour
+/// arrow and progress bar), page one's way out for somebody who already pays, the companion,
+/// naming and meet pages, the Health page and the pace page after it, and every way the tour
 /// completes. (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
@@ -99,8 +99,39 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(continueButton.isHittable, "Continue should ride above the keyboard")
         continueButton.tap()
 
+        XCTAssertTrue(meetPage.waitForExistence(timeout: 5),
+                      "Continue should keep the name and move on to meeting the companion")
+    }
+
+    /// The companion is greeted by the name the reader has just given it, before the tour asks
+    /// anything else. The name is the reader's own text, so this reads the same in every
+    /// language. Let's go leads on into the rest of the tour, and the arrow leads back to the
+    /// name.
+    func testMeetPageGreetsTheCompanionByName() {
+        launch(onboardingSeen: false)
+        XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
+        conceptNext.tap()
+        chooseCompanion()
+        continueButton.tap()
+        nameCompanion("Pip")
+
+        XCTAssertTrue(meetPage.waitForExistence(timeout: 5), "The meet page did not appear")
+        let greeting = meetPage.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
+        XCTAssertTrue(greeting.waitForExistence(timeout: 5), "The meet page should greet the companion by its name")
+        XCTAssertTrue(backArrow.exists, "The meet page should draw the back arrow")
+        XCTAssertTrue(element(AccessibilityID.Onboarding.progress).exists,
+                      "The meet page should draw the progress bar")
+
+        backArrow.tap()
+        XCTAssertTrue(namingField.waitForExistence(timeout: 5), "The back arrow should return to the name")
+        XCTAssertEqual(namingField.value as? String, "Pip", "The name should still be in its field")
+        // Gone before the tap, for `meetCompanion`'s reason: its Let's go shares the id.
+        XCTAssertTrue(meetPage.waitForNonExistence(timeout: 5), "The meet page did not leave")
+        continueButton.tap()
+
+        meetCompanion()
         XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.surfaceNext].waitForExistence(timeout: 5),
-                      "Continue should keep the name and move on to the widget page")
+                      "Let's go should lead on to the widget page")
     }
 
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
@@ -320,6 +351,7 @@ final class OnboardingUITests: PixfinUITestCase {
                        "A returning subscriber must not be walked through the pitch")
         XCTAssertFalse(companionCarousel.exists,
                        "A returning subscriber must not be asked to choose a companion")
+        XCTAssertFalse(meetPage.exists, "A returning subscriber has no companion to meet")
         healthKitConnect.tap()
 
         assertOnboardingDismissed()
@@ -372,22 +404,41 @@ final class OnboardingUITests: PixfinUITestCase {
     private var backArrow: XCUIElement { app.buttons[AccessibilityID.Onboarding.back] }
     /// The companion page's carousel. Type-agnostic: it is one adjustable element, not a button.
     private var companionCarousel: XCUIElement { element(AccessibilityID.Onboarding.companionCarousel) }
-    /// The shell's Continue, under the companion page and the naming page alike.
+    /// The shell's Continue, under the companion page and the naming page alike, and the meet
+    /// page's Let's go.
     private var continueButton: XCUIElement { app.buttons[AccessibilityID.Onboarding.continueButton] }
     private var namingField: XCUIElement { app.textFields[AccessibilityID.Onboarding.namingField] }
+    /// The meet page's root, which the shell puts on it. Type-agnostic: it is a container.
+    private var meetPage: XCUIElement { element(AccessibilityID.Onboarding.page("meet")) }
 
     // MARK: - Flow helpers
 
     /// Advances through the pages before Health - the first page, the companion page with a
-    /// creature chosen, the naming page, and the widget page - leaving the HealthKit screen
-    /// showing. The creature keeps its species name unless `name` gives it one.
+    /// creature chosen, the naming page, the meet page and the widget page - leaving the
+    /// HealthKit screen showing. The creature keeps its species name unless `name` gives it
+    /// one.
     private func walkPitchScreens(name: String? = nil) {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
         chooseCompanion()
         continueButton.tap()
         nameCompanion(name)
+        meetCompanion()
         tapButton(AccessibilityID.Onboarding.surfaceNext)
+    }
+
+    /// Passes the meet page with its Let's go.
+    ///
+    /// **It waits for the naming page to have gone first.** The meet page's Let's go takes the
+    /// same id as the naming page's Continue, and the two cross-fade in the pinned bar while
+    /// the pages slide, so a tap in that moment would find two buttons. The naming page leaves
+    /// with the same move, so once its field has gone, one button is left.
+    private func meetCompanion(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(meetPage.waitForExistence(timeout: 5), "The meet page did not appear",
+                      file: file, line: line)
+        XCTAssertTrue(namingField.waitForNonExistence(timeout: 5), "The naming page did not leave",
+                      file: file, line: line)
+        continueButton.tap()
     }
 
     /// Passes the naming page: keeps the creature's own name, or types `name` in its place.
@@ -454,6 +505,7 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The replay should not show the widget page")
         XCTAssertFalse(companionCarousel.exists, "The replay should not ask for a companion")
         XCTAssertFalse(namingField.exists, "The replay should not ask for a name")
+        XCTAssertFalse(meetPage.exists, "The replay has no companion to meet")
         healthKitConnect.tap()
         tapButton(AccessibilityID.Onboarding.paceNotNow)
     }

@@ -205,6 +205,17 @@ struct OnboardingScreenContent: View {
                 isNameFocused: $isNameFieldFocused,
                 focusedStep: $focusedStep
             )
+        case .meet:
+            // The companion and its name as the tour kept them, read back from the answers,
+            // which the water behind the page follows as well.
+            OnboardingMeetScreen(
+                companion: store.keptCompanion,
+                name: store.keptCompanionName,
+                reduceMotion: reduceMotion,
+                screenHeight: screenHeight,
+                onCreatureGesture: creatureGestureHandler,
+                focusedStep: $focusedStep
+            )
         case .surface:
             OnboardingPitchScreen(
                 art: .widget,
@@ -243,8 +254,8 @@ struct OnboardingScreenContent: View {
         isNameFieldFocused = true
     }
 
-    /// Forwards a touch on a pitch page's creature into the reducer, which counts it. The
-    /// reaction itself has already played in the scene.
+    /// Forwards a touch on a pitch page's creature, or the meet page's, into the reducer,
+    /// which counts it. The reaction itself has already played in the scene.
     private func creatureGestureHandler(
         _ creature: CreatureShowcaseView.Creature,
         _ gesture: CreatureShowcaseView.Gesture
@@ -662,7 +673,7 @@ struct OnboardingConceptControls: View {
 /// **The tour's first pages keep the buttons and the ids they had**, moved out of the pages
 /// into the bar. The question pages' Continue is the shell's own
 /// (`AccessibilityID.Onboarding.continueButton`), and so are the companion and naming
-/// pages'.
+/// pages', and the meet page's Let's go.
 struct OnboardingStepControls: View {
 
     let store: StoreOf<OnboardingFeature>
@@ -691,6 +702,16 @@ struct OnboardingStepControls: View {
                 isEnabled: store.committedCompanionName != nil
             ) {
                 store.send(.continueTapped)
+            }
+        case .meet:
+            // "Let's go", into the questions: the page asks for nothing, so there is nothing
+            // to wait for. The shell's own id, which every page built for the question tour
+            // takes, whatever its button says.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Meet.LetsGo",
+                accessibilityID: AccessibilityID.Onboarding.continueButton
+            ) {
+                store.send(.nextTapped)
             }
         case .surface:
             OnboardingForwardButton(

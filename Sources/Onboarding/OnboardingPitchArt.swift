@@ -379,8 +379,8 @@ extension OnboardingPitchArt {
 
 // MARK: - Which creatures
 
-/// The creatures the pitch pages draw, where each one floats, and the tank on the
-/// widget page's tile.
+/// The creatures the pitch pages and the meet page draw, where each one floats, and the
+/// tank on the widget page's tile.
 ///
 /// Frames are unit rects of each picture's canvas, origin top-left.
 enum OnboardingShowcase {
@@ -452,6 +452,20 @@ enum OnboardingShowcase {
     /// The bar's segments: one per stage transition, as the tank's bar has for this
     /// creature.
     static var growthSegments: Int { max(1, (growthSpecies?.stageCount ?? 2) - 1) }
+
+    // MARK: Meet page
+
+    /// The meet page's creature: the companion the reader chose and named, at its first
+    /// growth stage, which is what its tank shows on day one. `nil` for a species with no
+    /// stages, which the catalog does not have.
+    ///
+    /// **It fills its canvas**, which the page sizes to the creature (`OnboardingMeetLayout`),
+    /// so its frame is the whole of it.
+    @MainActor
+    static func meetCreature(for species: Species) -> CreatureShowcaseView.Creature? {
+        guard let stage = species.growthStages.first else { return nil }
+        return CreatureShowcaseView.Creature(species: species, stage: stage, frame: CGRect(x: 0, y: 0, width: 1, height: 1))
+    }
 
     // MARK: Widget page
 
@@ -660,15 +674,40 @@ struct OnboardingPitchArtView: View {
         }
     }
 
-    /// The canvas stays the laid-out footprint; the scene spills past it by `room`, and
-    /// lays the creatures out inside the footprint again, so they rest where the page
-    /// reserved space for them, wherever `liftedGrowth` then draws that space.
+    /// The creatures over the canvas, wherever `liftedGrowth` then draws that space.
     private func creatures(
         _ creatures: [CreatureShowcaseView.Creature],
         room: EdgeInsets = OnboardingPitchArt.Metrics.motionRoom,
         stageTransitionTimeScale: Double = 1,
         onReady: @escaping @MainActor () -> Void = {}
     ) -> some View {
+        OnboardingCreatureCanvas(
+            creatures: creatures,
+            room: room,
+            reduceMotion: reduceMotion,
+            stageTransitionTimeScale: stageTransitionTimeScale,
+            onReady: onReady,
+            onGesture: onCreatureGesture
+        )
+    }
+}
+
+/// Creatures in the page's water: page one's growing betta, and the meet page's companion.
+///
+/// **The canvas stays the laid-out footprint; the scene spills past it by `room`**, and lays
+/// the creatures out inside the footprint again, so they rest where the page reserved space
+/// for them. A `SpriteView` clips to its own bounds, and a dart, a plume or a flip all travel
+/// past the creature, so the scene is that much bigger than the space it takes.
+struct OnboardingCreatureCanvas: View {
+
+    let creatures: [CreatureShowcaseView.Creature]
+    var room: EdgeInsets = OnboardingPitchArt.Metrics.motionRoom
+    let reduceMotion: Bool
+    var stageTransitionTimeScale: Double = 1
+    var onReady: @MainActor () -> Void = {}
+    let onGesture: @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
+
+    var body: some View {
         Color.clear
             .overlay {
                 CreatureShowcaseView(
@@ -677,7 +716,7 @@ struct OnboardingPitchArtView: View {
                     reduceMotion: reduceMotion,
                     stageTransitionTimeScale: stageTransitionTimeScale,
                     onReady: onReady,
-                    onGesture: onCreatureGesture
+                    onGesture: onGesture
                 )
                 .padding(EdgeInsets(top: -room.top, leading: -room.leading, bottom: -room.bottom, trailing: -room.trailing))
             }

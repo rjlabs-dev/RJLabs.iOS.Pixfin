@@ -246,11 +246,56 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// The meet page's other states: a name as long as a name may be, over a creature whose
+    /// first stage is a thin larva - the tallest copy under the flattest creature - and the
+    /// copy the page says when no name was kept. The step-by-step test draws the page as the
+    /// tour opens it, on the jellyfish's first stage.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotMeetStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in MeetVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .meet)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .environment(\.displayScale, device.displayScale)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
     /// The page as the tour opens it. The naming page is only ever reached with a companion
-    /// chosen and kept, so the step-by-step test opens it on one, in that creature's water.
+    /// chosen and kept, and the meet page with a name kept as well, so the step-by-step test
+    /// opens each on them, in that creature's water.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
+        if step == .meet { MeetVariant.opening.apply(to: &state) }
         return state
     }
 
@@ -326,6 +371,59 @@ private enum NamingVariant: CaseIterable, Sendable {
         switch self {
         case .opening:  return "naming"
         case .longName: return "naming-long-name"
+        }
+    }
+}
+
+private enum MeetVariant: CaseIterable, Sendable {
+    /// As the page opens: the jellyfish chosen and kept, in its own water, at its first
+    /// stage, under a name the reader gave it. Drawn by the step-by-step test rather than
+    /// here. A short name of the reader's own rather than the species name the field
+    /// suggests, which resolves in the process language and so would read English in every
+    /// language's baseline.
+    case opening
+    /// A name at the 32-character cap, over the clownfish, whose first stage is a thin
+    /// hatchling: the longest copy the page says, under the flattest creature.
+    case longName
+    /// No name kept: the page says "your companion".
+    case noName
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    static let clownfish = CreatureCarouselRoster.species(id: "clownfish")!
+
+    var companion: Species {
+        switch self {
+        case .opening, .noName: Self.jellyfish
+        case .longName:         Self.clownfish
+        }
+    }
+
+    var name: String? {
+        switch self {
+        case .opening:  "Pip"
+        case .longName: "Sir Reginald Bubblesworth Junior"
+        case .noName:   nil
+        }
+    }
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the naming page's Continue would have written it: the cases of a
+        // parameterized test share one store for a persisted key, and the water and the name
+        // written here must not reach the pages drawn beside it.
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
+            companionName: name
+        ))
+        state.companion = companion
+        state.companionName = name ?? ""
+    }
+
+    var label: String {
+        switch self {
+        case .opening:  return "meet"
+        case .longName: return "meet-long-name"
+        case .noName:   return "meet-no-name"
         }
     }
 }
@@ -458,6 +556,7 @@ extension OnboardingFeature.Step {
         case .concept:       return "concept"
         case .companion:     return "companion"
         case .naming:        return "naming"
+        case .meet:          return "meet"
         case .surface:       return "surface"
         case .healthKit:     return "healthKit"
         case .pace:          return "pace"

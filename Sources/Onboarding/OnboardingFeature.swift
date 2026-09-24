@@ -30,9 +30,11 @@ public struct OnboardingFeature {
     /// creatures nobody could choose.
     ///
     /// `naming` follows `companion`: the reader names the creature they chose before any
-    /// price, so every later page can say its name.
+    /// price, so every later page can say its name. `meet` follows `naming`, and is the
+    /// first to say it: the named creature at its first growth stage, and the bridge into
+    /// the questions.
     public enum Step: Hashable, CaseIterable, Sendable {
-        case concept, companion, naming, surface, healthKit, pace
+        case concept, companion, naming, meet, surface, healthKit, pace
     }
 
     /// Which way the tour moved: forward on every control but the back arrow. Raw values
@@ -206,10 +208,11 @@ public struct OnboardingFeature {
         /// back arrow moves the tour backwards and an arrival from behind is not a funnel
         /// stage.
         case stepAppeared(from: Step, to: Step)
-        /// A creature on a pitch page answered a tap or a double tap, reported by the
-        /// page's showcase. It changes no state - the reaction plays in the scene - and
-        /// exists so the touch can be counted: whether anyone plays with the creatures
-        /// before they have a tank is the question the living pictures raise.
+        /// A creature on a pitch page, or the meet page's companion, answered a tap or a
+        /// double tap, reported by the page's showcase. It changes no state - the reaction
+        /// plays in the scene - and exists so the touch can be counted: whether anyone plays
+        /// with the creatures before they have a tank is the question the living pictures
+        /// raise.
         case pitchCreatureTouched(species: Species, stage: GrowthStage, gesture: CreatureShowcaseView.Gesture)
         /// Page one's creature is on screen, so its growth can start: sent by the
         /// page's showcase on its scene's first frame, and only the first counts. It
@@ -221,7 +224,8 @@ public struct OnboardingFeature {
         /// its middle line, setting off again once the stage-up there has played, then
         /// full. Sent by the growth's own clock.
         case conceptGrowthAdvanced
-        /// Forward on a pitch page: Get started on the first, Next on the widget page.
+        /// Forward on a page that shows something rather than asking for anything: Get
+        /// started on the first, Let's go on the meet page, Next on the widget page.
         case nextTapped
         /// A tank on the companion page was tapped, or activated under VoiceOver, choosing
         /// its creature. Tapping another changes the choice; tapping the chosen one again
@@ -454,7 +458,7 @@ public struct OnboardingFeature {
                     // later visit back to this page.
                     state.restoreMessage = nil
                     state.advance()
-                case .surface:
+                case .meet, .surface:
                     state.advance()
                 case .companion, .naming, .healthKit, .pace:
                     break
@@ -563,7 +567,7 @@ public struct OnboardingFeature {
                     state.$profile.withLock { $0.companionName = name }
                     state.advance()
                     return .none
-                case .concept, .surface:
+                case .concept, .meet, .surface:
                     return .none
                 }
 
@@ -576,7 +580,7 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .healthKit, .pace:
                     return .send(.delegate(.completed(state.makeResult())))
-                case .concept, .companion, .naming, .surface:
+                case .concept, .companion, .naming, .meet, .surface:
                     return .none
                 }
 
@@ -789,7 +793,7 @@ public struct OnboardingFeature {
                     return [Self.event(.onboardingCompanionNamed, state: state, [
                         .renamed: .bool(name != state.companion?.defaultCompanionName),
                     ])]
-                case .concept, .companion, .surface, .pace: return []
+                case .concept, .companion, .meet, .surface, .pace: return []
                 }
 
             case let .permissionStatusResolved(healthKitConnected, _):
@@ -844,7 +848,8 @@ public struct OnboardingFeature {
                 // Guarded like the reducer: Get started waits out a restore, and a tap that
                 // moved nobody is not a funnel step. The companion and naming pages have no
                 // Next - their Continue is `continueTapped` - so a stray one there is not a
-                // step either.
+                // step either. The meet page's Let's go is one, since that page takes no
+                // answer: `onboarding_next_tapped { step: meet }`.
                 guard
                     !(state.step == .concept && state.isRestoring),
                     state.step != .companion,
@@ -917,7 +922,7 @@ public struct OnboardingFeature {
                     return [Self.event(.onboardingHealthKitSkipped, state: state, [
                         .step: .string(state.step.analyticsName),
                     ])]
-                case .concept, .companion, .naming, .surface:
+                case .concept, .companion, .naming, .meet, .surface:
                     return []
                 }
 
@@ -1029,6 +1034,7 @@ extension OnboardingFeature.Step {
         case .concept:       "concept"
         case .companion:     "companion"
         case .naming:        "naming"
+        case .meet:          "meet"
         case .surface:       "surface"
         case .healthKit:     "health_kit"
         case .pace:          "pace"
@@ -1251,6 +1257,28 @@ extension OnboardingFeature.State {
     var committedCompanionName: String? {
         let name = Tank.sanitizedCompanionName(companionName).trimmingCharacters(in: .whitespaces)
         return name.isEmpty ? nil : name
+    }
+
+    /// The companion as the tour kept it: the creature the companion page's Continue wrote
+    /// to the answers, read back through the carousel, whose water is the backdrop's. What
+    /// the pages after the naming page draw. `nil` before a companion is kept.
+    ///
+    /// **Read from the answers rather than from `companion`**, which holds whatever the
+    /// companion page last had tapped. The two agree on every page after it, since only
+    /// Continue leads on; the answers are what the water follows, so they are what the
+    /// creature follows too.
+    var keptCompanion: Species? {
+        profile.companionSpeciesID.flatMap { CreatureCarouselRoster.species(id: $0) }
+    }
+
+    /// The name the naming page's Continue kept, trimmed: the name the pages after it say.
+    /// `nil` before one is kept, which those pages meet with copy that says "your
+    /// companion" instead.
+    ///
+    /// **The answers', not the field's**: the field keeps what the reader typed, spaces and
+    /// all, where the answers keep the name made from it.
+    var keptCompanionName: String? {
+        profile.companionName.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     /// Seeds the name field for the creature the companion page is keeping, when it replaces

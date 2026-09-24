@@ -44,8 +44,9 @@ public enum AccessibilityID {
         /// The shell's back arrow, on the pages that draw one.
         public static let back = "onboarding.back"
         /// The shell's Continue on a question page and on the companion and naming pages,
-        /// disabled until the page has an answer. The pages the tour had before its
-        /// questions keep their own ids below.
+        /// disabled until the page has an answer, and the meet page's Let's go, which has no
+        /// answer to wait for. Every page built for the question tour takes it, whatever its
+        /// button says; the pages the tour had before its questions keep their own ids below.
         public static let continueButton = "onboarding.continue"
         /// The shell's progress bar, which reads "Step 2 of 4".
         public static let progress = "onboarding.progress"

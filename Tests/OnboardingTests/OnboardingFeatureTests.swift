@@ -1166,6 +1166,9 @@ struct OnboardingFeatureTests {
             $0.moveDirection = .back
         }
         await store.send(.backTapped) {
+            $0.step = .meet
+        }
+        await store.send(.backTapped) {
             $0.step = .naming
         }
         await store.send(.backTapped) {
@@ -1748,7 +1751,7 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 6 screens with a companion chosen and named and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 7 screens with a companion chosen, named and met and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
@@ -1778,8 +1781,11 @@ struct OnboardingFeatureTests {
         await store.send(.binding(.set(\.companionName, "Pip"))) { $0.companionName = "Pip" }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.companionName = "Pip" }
-            $0.step = .surface
+            $0.step = .meet
         }
+        #expect(store.state.keptCompanion == Self.jellyfish)
+        #expect(store.state.keptCompanionName == "Pip")
+        await store.send(.nextTapped) { $0.step = .surface }
         await store.send(.nextTapped) { $0.step = .healthKit }
         await store.send(.connectHealthTapped) {
             $0.isRequestingPermission = true
@@ -1805,6 +1811,7 @@ struct OnboardingFeatureTests {
                 .chosenSpeciesId: .string("jellyfish"), .position: .int(1), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingCompanionNamed, properties: [.renamed: .bool(true), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("meet"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
@@ -2001,7 +2008,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.companionName = "Pip" }
-            $0.step = .surface
+            $0.step = .meet
         }
 
         await store.finish()
@@ -2024,7 +2031,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.companionName = name }
-            $0.step = .surface
+            $0.step = .meet
         }
 
         await store.finish()
@@ -2097,7 +2104,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.companionName = clamped }
-            $0.step = .surface
+            $0.step = .meet
         }
 
         await store.finish()
@@ -2208,6 +2215,138 @@ struct OnboardingFeatureTests {
         }
 
         await store.send(.nextTapped)
+        await store.send(.skipTapped)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    // MARK: - The meet page
+
+    /// The meet page as the naming page's Continue leaves it: the creature and its water kept
+    /// in the answers, and the name, when one was kept. Value-backed, so the answers written
+    /// here reach no other test.
+    fileprivate static func meetPage(_ companion: Species, name: String?) -> OnboardingFeature.State {
+        var state = OnboardingFeature.State(startingOn: .meet)
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
+            companionName: name
+        ))
+        state.companion = companion
+        state.companionName = name ?? companion.defaultCompanionName
+        return state
+    }
+
+    /// The page takes no answer, so Let's go is the page's forward tap, reported as the pitch
+    /// pages report theirs. It leads into the rest of the tour: the widget page, until the
+    /// questions after it are built.
+    @Test("Let's go on the meet page moves on; tracks onboarding_next_tapped with the page")
+    func meetLetsGoMovesOn() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped) { $0.step = .surface }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("meet"), .isReplay: .bool(false)])),
+        ])
+    }
+
+    /// The page says the name the naming page kept and draws the companion the companion page
+    /// kept, both read back from the answers: the field keeps whatever the reader typed, spaces
+    /// and all, and `companion` whatever the companion page last had tapped, where the answers
+    /// hold what Continue kept - and the water behind the page follows the answers too.
+    @Test("the meet page says the name the tour kept and draws the companion it kept, read from the answers")
+    func meetReadsTheKeptAnswers() {
+        var state = Self.meetPage(Self.poisonFrog, name: "Hopper")
+        state.companionName = "  Hopper  "
+        state.companion = Self.betta
+        #expect(state.keptCompanionName == "Hopper")
+        #expect(state.keptCompanion == Self.poisonFrog)
+
+        // No name kept: the page's copy says "your companion" instead.
+        #expect(Self.meetPage(Self.poisonFrog, name: nil).keptCompanionName == nil)
+        #expect(Self.meetPage(Self.poisonFrog, name: "").keptCompanionName == nil)
+
+        // A companion the carousel no longer carries reads as none, and the page draws none.
+        var stale = OnboardingFeature.State(startingOn: .meet)
+        stale.$profile = Shared(value: OnboardingProfile(companionSpeciesID: "not-a-creature", companionName: "Pip"))
+        #expect(stale.keptCompanion == nil)
+    }
+
+    /// The companion answers a tap and a double tap as page one's betta does, and the touches
+    /// count with this page's step and the stage it is drawn at: its first, which is what its
+    /// tank shows on day one.
+    @Test("a touch on the meet page's companion changes no state; tracks tapped or double_tapped with the page and the first stage")
+    func meetCreatureTouchesAreCounted() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        let creature = try #require(OnboardingShowcase.meetCreature(for: Self.jellyfish))
+        let firstStage = try #require(Self.jellyfish.growthStages.first)
+        #expect(creature.species == Self.jellyfish)
+        #expect(creature.stage == firstStage)
+
+        // No state closure: the reaction plays in the scene, and the reducer only counts.
+        await store.send(.pitchCreatureTouched(species: creature.species, stage: creature.stage, gesture: .tap))
+        await store.send(.pitchCreatureTouched(species: creature.species, stage: creature.stage, gesture: .doubleTap))
+
+        await store.finish()
+        let properties: [AnalyticsParameterId: AnalyticsValue] = [
+            .step: .string("meet"),
+            .speciesId: .string("jellyfish"),
+            .creatureStage: .string(firstStage.id),
+            .creatureStageIndex: .int(0),
+            .isReplay: .bool(false),
+        ]
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingCreatureTapped, properties: properties)),
+            .track(.init(id: .onboardingCreatureDoubleTapped, properties: properties)),
+        ])
+    }
+
+    /// The meet page draws the back arrow, which leads to the naming page with the name still
+    /// in its field, to change or to keep again. The arrival is the view's to report.
+    @Test("back from the meet page is the naming page, with the name still in its field; not tracked")
+    func backFromTheMeetPage() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.backTapped) {
+            $0.step = .naming
+            $0.moveDirection = .back
+        }
+        #expect(store.state.companionName == "Pip")
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// Let's go is the page's only control, so a stray Continue or Not now is not a step and
+    /// moves nobody.
+    @Test("a stray Continue or Not now on the meet page moves nothing and reports nothing")
+    func meetIgnoresOtherControls() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped)
         await store.send(.skipTapped)
 
         await store.finish()
