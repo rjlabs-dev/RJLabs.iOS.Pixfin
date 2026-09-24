@@ -182,6 +182,29 @@ struct OnboardingPitchArtTests {
         #expect(room.bottom < button, "the scene reaches \(room.bottom) pt below the canvas, and the button can start \(button) pt below it")
     }
 
+    /// The growth page leads with "Walk more" and puts the daily step plan under it, and
+    /// drops that second line where it runs out of room rather than squeeze the
+    /// headline. That is meant for the Settings replay on an SE-sized phone and larger
+    /// text sizes, not for a new reader: on the first launch on the smallest phone
+    /// onboarding runs on, the page with both lines has to fit in every language.
+    ///
+    /// Measured the way `ViewThatFits` measures it, like the widget page's watch below,
+    /// because the copy is the part of the page whose height the language decides.
+    @Test(
+        "the growth page keeps both its lines on the first launch on an SE-sized phone, in every language",
+        arguments: SnapshotLanguage.allCases
+    )
+    func growthPageKeepsBothLines(language: SnapshotLanguage) throws {
+        let page = TightPage.firstLaunchOnSE
+        let needed = try #require(Self.idealHeight(width: page.size.width, language: language) {
+            GrowthPageHost()
+        })
+        #expect(
+            needed <= page.size.height,
+            "In \(language.label) the growth page with both its lines needs \(needed) pt, and \(page) leaves \(page.size.height) pt"
+        )
+    }
+
     // MARK: Widget page
 
     /// Page two is where the reader finds page one's creature again, on the home screen
@@ -321,10 +344,22 @@ struct OnboardingPitchArtTests {
         pictureScale: CGFloat,
         language: SnapshotLanguage
     ) -> CGFloat? {
+        idealHeight(width: width, language: language) {
+            WatchPageHost(pictureScale: pictureScale)
+        }
+    }
+
+    /// The height `content` asks for at `width` in `language`, with no height to go by.
+    private static func idealHeight<Content: View>(
+        width: CGFloat,
+        language: SnapshotLanguage,
+        @ViewBuilder content: () -> Content
+    ) -> CGFloat? {
+        let page = content()
         let recorder = IdealHeightRecorder()
         let renderer = ImageRenderer(
             content: IdealHeightProbe(recorder: recorder) {
-                WatchPageHost(pictureScale: pictureScale)
+                page
             }
             .frame(width: width)
             .snapshotLanguage(language)
@@ -458,6 +493,48 @@ struct OnboardingPitchArtTests {
         let creatures = CGRect(x: 0, y: 0, width: 327, height: 197)
         #expect(OnboardingPitchArt.creatureLift(canvasFrame: canvas, creatureBounds: creatures).isZero)
         #expect(OnboardingPitchArt.creatureLift(canvasFrame: canvas, creatureBounds: .null).isZero)
+    }
+
+    /// The growth page's betta stands on its bar, so the two go up as one, and they are
+    /// centred from the top of the screen rather than of the page: the water runs on up
+    /// under the status bar, `waterTopInset` above the page's top.
+    @Test("the growth page's betta and bar are drawn higher as one, centred between the top of the screen and the copy")
+    func growthPairCentresBelowTheScreenTop() {
+        let pair = CGRect(x: 38, y: 190, width: 364, height: 250)
+        let inset: CGFloat = 62
+        let lift = OnboardingPitchArt.growthLift(pairFrame: pair, waterTopInset: inset)
+
+        let top = pair.minY + lift
+        let bottom = pair.maxY + lift
+        let copyTop = pair.maxY + OnboardingPitchArt.Metrics.pageSpacing
+        #expect(top < pair.minY, "the pair should move up into the water above it")
+        #expect(abs((top + inset) - (copyTop - bottom)) < 0.000_1)
+    }
+
+    /// Grown on an iPad, the canvas layout's frame runs on past the bar by what the
+    /// grown gap adds to the page's spacing. The pair is the canvas and the bar, not that
+    /// water under them, and the copy starts where the grown gap ends.
+    @Test("the growth page's pair centres against the copy wherever the gap under its bar puts it")
+    func growthLiftFollowsTheGap() {
+        let gap: CGFloat = 37
+        let extra = gap - OnboardingPitchArt.Metrics.pageSpacing
+        let pair = CGRect(x: 234, y: 312, width: 564, height: 386 + extra)
+        let inset: CGFloat = 24
+        let lift = OnboardingPitchArt.growthLift(pairFrame: pair, waterTopInset: inset, gapBelow: gap)
+
+        let top = pair.minY + lift
+        let barBottom = pair.maxY - extra + lift
+        let copyTop = pair.maxY + OnboardingPitchArt.Metrics.pageSpacing
+        #expect(top < pair.minY, "the pair should move up into the water above it")
+        #expect(abs((top + inset) - (copyTop - barBottom)) < 0.000_1)
+    }
+
+    /// With less water above the pair than the gap under it, centring would draw the
+    /// bar down into the copy.
+    @Test("a growth page with too little water keeps its betta and bar where they are laid out")
+    func growthPairIsNeverLowered() {
+        let pair = CGRect(x: 24, y: 8, width: 327, height: 250)
+        #expect(OnboardingPitchArt.growthLift(pairFrame: pair, waterTopInset: 0).isZero)
     }
 
     /// The bounds the lift centres are where the lineup's sprites actually rest: from
@@ -651,6 +728,35 @@ private struct WatchPageHost: View {
             primaryAction: {}
         )
         .watchPage(pictureScale: pictureScale)
+    }
+}
+
+/// The growth page with both its lines, built as the pager builds it, and at a phone's
+/// picture size, which is what every phone's page gets.
+private struct GrowthPageHost: View {
+
+    @AccessibilityFocusState var focusedStep: OnboardingFeature.Step?
+
+    init() {}
+
+    var body: some View {
+        OnboardingPitchScreen(
+            art: .growth,
+            reduceMotion: true,
+            onCreatureGesture: { _, _ in },
+            // The pager's keys for this page, so the copy measured is the copy shipped.
+            titleKey: "Onboarding.Concept.Title",
+            subtitleKey: "Onboarding.Concept.Subtitle",
+            primaryKey: "Onboarding.Common.Next",
+            primaryID: AccessibilityID.Onboarding.conceptNext,
+            step: .concept,
+            focusedStep: $focusedStep,
+            primaryAction: {}
+        )
+        .plainPage(pictureScale: 1)
+        // The betta at rest in SwiftUI rather than a SpriteKit scene, which renders
+        // nothing offscreen and adds nothing to the height.
+        .snapshotCreatureScenesDisabled()
     }
 }
 

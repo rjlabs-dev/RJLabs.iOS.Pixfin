@@ -153,7 +153,8 @@ struct OnboardingFeatureSnapshotTests {
 }
 
 private enum PaceVariant: CaseIterable, Sendable {
-    /// A week came back: 4,300 a day, about nine days to a first tank.
+    /// A week came back: 4,300 a day, which plans 4,800 a day, about eight days to a
+    /// first tank.
     case numbers
     /// A week that walks so little the days would pass two weeks, so the page keeps the
     /// average and encourages instead of naming a number that tells them to give up.

@@ -1040,7 +1040,13 @@ struct OnboardingScreenContent: View {
     }
 
     var body: some View {
-        pager
+        // How far the water runs on up past the top of the pages: under the status bar
+        // on first launch, under the sheet's toolbar in the Settings replay. The growth
+        // page centres its betta between there and its headline, and a page inside the
+        // pager cannot see past its own top, so it is read out here.
+        GeometryReader { container in
+            pager(waterTopInset: container.safeAreaInsets.top)
+        }
     }
 
     /// Forwards a touch on a pitch page's creature into the reducer, which counts it.
@@ -1145,7 +1151,7 @@ struct OnboardingScreenContent: View {
         }
     }
 
-    private var pager: some View {
+    private func pager(waterTopInset: CGFloat) -> some View {
         TabView(selection: $store.step) {
             OnboardingPitchScreen(
                 art: .growth,
@@ -1155,11 +1161,16 @@ struct OnboardingScreenContent: View {
                 // Starts the growth. Not animated: the bar holds its starting steps
                 // first, and the reducer animates every fill from its own clock.
                 onGrowthReady: { store.send(.conceptGrowthBegan) },
+                waterTopInset: waterTopInset,
+                // "Walk more": the promise, as the headline. Half the people on this
+                // page leave it within 1.5 seconds, reading little past the headline,
+                // and it still stands on its own where the line under it is dropped.
+                // The betta growing above says what the walking buys.
                 titleKey: "Onboarding.Concept.Title",
-                // No subhead. People on this page watch a bar fill and a fish grow,
-                // and skip a sentence, on a page half of them leave within 1.5
-                // seconds.
-                subtitleKey: nil,
+                // "With a plan made for you.": the daily step plan, the strongest
+                // reason to subscribe. Only a promise here, since nothing has been read
+                // from Health yet - the pace page and the paywall show the plan itself.
+                subtitleKey: "Onboarding.Concept.Subtitle",
                 primaryKey: "Onboarding.Common.Next",
                 primaryID: AccessibilityID.Onboarding.conceptNext,
                 step: .concept,
@@ -1250,7 +1261,8 @@ struct OnboardingScreenContent: View {
 // MARK: - Step subviews
 
 /// Internal rather than private so `OnboardingPitchArtTests` can measure the page with
-/// the watch, `watchPage(pictureScale:)`.
+/// the watch, `watchPage(pictureScale:)`, and the growth page with both its lines,
+/// `plainPage(pictureScale:showsSubtitle:)`.
 struct OnboardingPitchScreen: View {
 
     /// A picture of the thing the page is about, not a glyph standing in for it -
@@ -1262,10 +1274,14 @@ struct OnboardingPitchScreen: View {
     var growth: OnboardingFeature.ConceptGrowth = .waiting
     /// Called when the growth page's creature is first on screen, to start it growing.
     var onGrowthReady: @MainActor () -> Void = {}
+    /// How far above the top of the page the water begins, which the growth page centres
+    /// its betta and bar from (`OnboardingPitchArt.growthLift`). Nothing else reads it.
+    var waterTopInset: CGFloat = 0
     let titleKey: LocalizedStringKey
-    /// Nil for a page whose picture says it alone - the growth page, where people
-    /// watch the bar fill rather than read.
-    let subtitleKey: LocalizedStringKey?
+    /// Every pitch page has one. The growth page's is the one that gives way on a page
+    /// too short for it (`layout(pictureScale:)`), since its headline, "Walk more", says
+    /// what the app does on its own.
+    let subtitleKey: LocalizedStringKey
     let primaryKey: LocalizedStringKey
     let primaryID: String
     let step: OnboardingFeature.Step
@@ -1300,25 +1316,40 @@ struct OnboardingPitchScreen: View {
                 watchPage(pictureScale: pictureScale)
                 plainPage(pictureScale: pictureScale)
             }
+        } else if art == .growth && !dynamicTypeSize.isAccessibilitySize {
+            // Both lines where the page has room for them, and the headline alone where
+            // it has not, rather than a headline squeezed into a truncated line. The
+            // headline is the promise, "Walk more", which says what the app does on its
+            // own, so it is the plan under it that gives way; the pace page and the
+            // paywall show the plan a moment later. Both fit the first launch on every
+            // phone, in every language (`OnboardingPitchArtTests`), and by estimate the
+            // Settings replay on an SE-sized phone too, the shortest page, since each is
+            // a single line in every language. What runs out of room is a larger text
+            // size.
+            ViewThatFits(in: .vertical) {
+                plainPage(pictureScale: pictureScale)
+                plainPage(pictureScale: pictureScale, showsSubtitle: false)
+            }
         } else {
             plainPage(pictureScale: pictureScale)
         }
     }
 
     /// The page every pitch screen draws, and the widget page's when its watch does
-    /// not fit.
+    /// not fit. Without its subhead only as the growth page's fallback, on a page too
+    /// short for both its lines.
     ///
     /// The two spacers split the water left over, which centres the picture and the
     /// copy as one block. A creature picture then draws its creatures higher, centred
     /// in the water between the top of the page and the copy, without moving its place
     /// in the stack, so the copy stays put (`OnboardingPitchArt.creatureLift`).
-    private func plainPage(pictureScale: CGFloat) -> some View {
+    func plainPage(pictureScale: CGFloat, showsSubtitle: Bool = true) -> some View {
         VStack(spacing: OnboardingPitchArt.Metrics.pageSpacing) {
             Spacer()
 
             artView(pictureScale: pictureScale)
 
-            copy
+            copy(showsSubtitle: showsSubtitle)
 
             Spacer()
 
@@ -1348,7 +1379,7 @@ struct OnboardingPitchScreen: View {
             VStack(spacing: spacing) {
                 artView(pictureScale: pictureScale)
 
-                copy
+                copy(showsSubtitle: true)
                     .fixedSize(horizontal: false, vertical: true)
 
                 OnboardingWatchArtView()
@@ -1366,6 +1397,7 @@ struct OnboardingPitchScreen: View {
         OnboardingPitchArtView(
             art: art,
             pictureScale: pictureScale,
+            waterTopInset: waterTopInset,
             reduceMotion: reduceMotion,
             growth: growth,
             onGrowthReady: onGrowthReady,
@@ -1392,20 +1424,21 @@ struct OnboardingPitchScreen: View {
         .glassButtonStyle(tint: .accentColor)
         .controlSize(.large)
         .accessibilityIdentifier(primaryID)
-        .padding(.horizontal, 24)
+        .padding(.horizontal, OnboardingPitchArt.Metrics.horizontalMargin)
         .padding(.bottom, 56)
     }
 
-    private var copy: some View {
+    private func copy(showsSubtitle: Bool) -> some View {
         VStack(spacing: 12) {
             Text(titleKey, bundle: .module)
                 .font(.largeTitle.bold())
                 .sceneOverlayForegroundStyle()
                 .multilineTextAlignment(.center)
+                .padding(.horizontal, art.headlineMargin)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused(focusedStep, equals: step)
 
-            if let subtitleKey {
+            if showsSubtitle {
                 Text(subtitleKey, bundle: .module)
                     .font(.body)
                     .sceneOverlayForegroundStyle(secondary: true)

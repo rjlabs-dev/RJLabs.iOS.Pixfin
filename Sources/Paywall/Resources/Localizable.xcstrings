@@ -662,7 +662,7 @@
       }
     },
     "Paywall.Benefit.Walking.Title": {
-      "comment": "Benefit row title - Walking. The first row of the paywall's benefit list, and so the first thing under the prices that says what the subscription is for: walking more. A preview tile (a walking figure over a steps bar), this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It echoes onboarding's first screen ('Walk more. Watch it grow.', Onboarding.Concept.Title), so use the same words for walking.",
+      "comment": "Benefit row title - Walking. The first row of the paywall's benefit list, and so the first thing under the prices that says what the subscription is for: walking more. A preview tile (a walking figure over a steps bar), this title, and the body below it. Keep the title short - it sits beside a 60pt tile in a column about 250pt wide. It echoes onboarding's first headline ('Walk more', Onboarding.Concept.Title), so use the same words for walking.",
       "extractionState": "manual",
       "localizations": {
         "de": {

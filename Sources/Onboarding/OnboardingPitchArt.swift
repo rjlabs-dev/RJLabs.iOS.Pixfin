@@ -57,10 +57,13 @@ extension OnboardingPitchArt {
         ///
         /// **200 pt rather than a roomier creature, for the smallest page.** The
         /// Settings replay on an SE-sized phone leaves an estimated 570 pt. There this
-        /// canvas narrows to about 180 pt tall, and with the bar, a three-line headline,
-        /// the button and the page's gaps it comes to about 563 pt, by the same
-        /// estimate. The headline runs to three lines in the languages whose line is
-        /// longest, German, French, Spanish, Italian and Portuguese among them.
+        /// canvas narrows to about 180 pt tall, and with the bar, the headline, the
+        /// button and the page's gaps it comes to about 480 pt, by the same estimate:
+        /// the headline takes one line there in every language. The plan line under it
+        /// adds about 34 pt, one line in every language at the default text size, so
+        /// both fit. It is what the page gives up first when it runs out of room
+        /// (`OnboardingPitchScreen`), so a roomier creature would cost that line rather
+        /// than the water.
         static let growthCanvas = CGSize(width: 364, height: 200)
 
         /// The space between the growth page's creature and its steps bar, grown with
@@ -142,7 +145,7 @@ extension OnboardingPitchArt {
         static let pageSpacing: CGFloat = 24
 
         /// Clearance from the screen edges: the forward button's own margin, so the
-        /// picture and the button line up.
+        /// picture, the growth page's headline and the button line up.
         static let horizontalMargin: CGFloat = 24
 
         /// Roughly a home-screen widget's radius.
@@ -226,6 +229,24 @@ extension OnboardingPitchArt {
     /// the page has, and a page that cannot spare enough of it leaves the watch out.
     var showsWatch: Bool {
         self == .widget
+    }
+
+    /// How far the headline keeps from the page's edges.
+    ///
+    /// **The growth page's keeps to the forward button's margin**, so its headline
+    /// never runs wider than the button under it. Its first plan headline, a full
+    /// sentence, ran edge to edge on two lines.
+    ///
+    /// **The other two pages' headlines keep the page's full width**, which they were
+    /// written to fit. Inset, the roster page's English would wrap onto a second line of
+    /// one word on every phone narrower than a Pro Max, its Japanese would split inside
+    /// どの子, and the widget page's German would take a second line out of the watch's
+    /// room on an SE-sized phone.
+    var headlineMargin: CGFloat {
+        switch self {
+        case .growth: Metrics.horizontalMargin
+        case .widget, .roster: 0
+        }
     }
 
     /// The canvas this picture was drawn for, on the tallest phone.
@@ -321,13 +342,14 @@ extension OnboardingPitchArt {
 
     /// The coordinate space a pitch page lays itself out in. Its origin is the top of
     /// the page, under the status bar, which is what the roster page centres its
-    /// creatures against.
+    /// creatures against. The growth page measures from above it, at the top of the
+    /// water (`growthLift`).
     static let pageCoordinateSpace = "OnboardingPitchPage"
 
     /// How far the roster page's picture is drawn from where the page lays it out, so
     /// its creatures sit centred in the water between the top of the page and the top
-    /// of the copy under them. Negative is up. The growth page's creature is not lifted:
-    /// it stands on its steps bar, which the lift would pull it away from.
+    /// of the copy under them. Negative is up. The growth page lifts its creature and
+    /// its steps bar together instead (`growthLift`).
     ///
     /// **Only the drawing moves.** The canvas keeps its place in the page's stack, so
     /// the copy stays exactly where the stack puts it, and the picture floats up into
@@ -356,6 +378,45 @@ extension OnboardingPitchArt {
         let copyTop = canvasFrame.maxY + gapBelow
         let centredTop = (copyTop - creatureBounds.height) / 2
         return min(0, centredTop - (canvasFrame.minY + creatureBounds.minY))
+    }
+
+    /// How far the growth page's betta and its steps bar are drawn from where the page
+    /// lays them out, so the two sit centred, as one, in the water between the top of
+    /// the screen and the top of the headline. Negative is up.
+    ///
+    /// **The two move together.** The betta stands on its bar, and lifting the creature
+    /// alone, the roster page's way, would pull it away from the bar that is growing it.
+    ///
+    /// **From the top of the screen, not of the page.** The water runs on up under the
+    /// status bar, and in the Settings replay under the sheet's toolbar, so that is
+    /// where the space the eye measures begins. `waterTopInset` is how far above the top
+    /// of the page it is. The roster page centres from the top of the page instead.
+    ///
+    /// **Centred on the canvas, not on the betta.** A juvenile is shorter than an adult,
+    /// and the pair must not move while the betta grows, so what is centred is the
+    /// canvas, which is sized to the adult: the betta ends up centred as it finishes
+    /// growing.
+    ///
+    /// **Never down**, for `creatureLift`'s reason: the page lays the pair out directly
+    /// on the copy.
+    ///
+    /// - Parameters:
+    ///   - pairFrame: The canvas and bar as the page lays them out, in
+    ///     `pageCoordinateSpace`: the canvas layout's frame, which runs on past the bar
+    ///     by whatever `gapBelow` adds to the page's spacing.
+    ///   - waterTopInset: How far above the top of the page the water begins.
+    ///   - gapBelow: The space between the bar and the copy: `gapBelow(forCanvasWidth:)`,
+    ///     which is the page's spacing on a phone and grows with the picture on an iPad.
+    static func growthLift(
+        pairFrame: CGRect,
+        waterTopInset: CGFloat,
+        gapBelow: CGFloat = Metrics.pageSpacing
+    ) -> CGFloat {
+        let barBottom = pairFrame.maxY - (gapBelow - Metrics.pageSpacing)
+        let copyTop = barBottom + gapBelow
+        let waterTop = -waterTopInset
+        let centredTop = (waterTop + copyTop - (barBottom - pairFrame.minY)) / 2
+        return min(0, centredTop - pairFrame.minY)
     }
 }
 
@@ -557,6 +618,11 @@ struct OnboardingPitchArtView: View {
     /// What the page's height asks the picture to grow by, from
     /// `OnboardingPitchArt.Metrics.pictureScale`: 1 on every phone.
     let pictureScale: CGFloat
+    /// How far above the top of the page the water begins: the status bar on first
+    /// launch, the sheet's toolbar in the Settings replay. Only the growth page reads
+    /// it, to centre its betta and bar from the top of the screen
+    /// (`OnboardingPitchArt.growthLift`).
+    let waterTopInset: CGFloat
     /// Reduce Motion, passed down from the pager to the showcase, which calms a
     /// crackling creature's sparks with it. No pitch page has drawn one since the roster
     /// page's eel became a dolphin, so for now it changes nothing on screen.
@@ -574,6 +640,7 @@ struct OnboardingPitchArtView: View {
     init(
         art: OnboardingPitchArt,
         pictureScale: CGFloat,
+        waterTopInset: CGFloat = 0,
         reduceMotion: Bool,
         growth: OnboardingFeature.ConceptGrowth = .waiting,
         onGrowthReady: @escaping @MainActor () -> Void = {},
@@ -581,6 +648,7 @@ struct OnboardingPitchArtView: View {
     ) {
         self.art = art
         self.pictureScale = pictureScale
+        self.waterTopInset = waterTopInset
         self.reduceMotion = reduceMotion
         self.growth = growth
         self.onGrowthReady = onGrowthReady
@@ -589,12 +657,13 @@ struct OnboardingPitchArtView: View {
 
     var body: some View {
         if !dynamicTypeSize.isAccessibilitySize {
-            OnboardingArtCanvasLayout(art: art, pictureScale: pictureScale) {
-                picture
-                // Under the creature, as wide as it: the canvas layout places a
-                // second view there.
+            Group {
                 if art == .growth {
-                    OnboardingGrowthBar(steps: Double(growth.barSteps))
+                    liftedGrowth
+                } else {
+                    OnboardingArtCanvasLayout(art: art, pictureScale: pictureScale) {
+                        picture
+                    }
                 }
             }
             // Held to the default type size, so neither the widget tile's text nor
@@ -604,13 +673,48 @@ struct OnboardingPitchArtView: View {
         }
     }
 
+    /// The growth page's betta and its steps bar, drawn higher as one so they sit
+    /// centred between the top of the screen and the headline
+    /// (`OnboardingPitchArt.growthLift`).
+    ///
+    /// **The page lays out a stand-in, and the pair is drawn over it.** The lift is read
+    /// off where the page lays the pair out, in the same pass it is drawn, as the roster
+    /// page's is, and that takes a reader exactly the pair's size. So the page's stack
+    /// gets empty water the canvas's size with the bar hidden under it, which is the
+    /// bar's height whatever the text size, and the reader over that draws the pair,
+    /// lifted.
+    ///
+    /// **An `.offset`, not a `visualEffect`.** The betta answers taps through its
+    /// scene's own recognizers, and an offset moves the scene they sit on with it.
+    private var liftedGrowth: some View {
+        OnboardingArtCanvasLayout(art: art, pictureScale: pictureScale) {
+            Color.clear
+            OnboardingGrowthBar(steps: Double(growth.barSteps))
+                .hidden()
+        }
+        .overlay {
+            GeometryReader { proxy in
+                OnboardingArtCanvasLayout(art: art, pictureScale: pictureScale, fillsProposal: true) {
+                    picture
+                    // Under the creature, as wide as it: the canvas layout places a
+                    // second view there.
+                    OnboardingGrowthBar(steps: Double(growth.barSteps))
+                }
+                .offset(y: OnboardingPitchArt.growthLift(
+                    pairFrame: proxy.frame(in: .named(OnboardingPitchArt.pageCoordinateSpace)),
+                    waterTopInset: waterTopInset,
+                    gapBelow: art.gapBelow(forCanvasWidth: proxy.size.width)
+                ))
+            }
+        }
+    }
+
     @ViewBuilder
     private var picture: some View {
         switch art {
         case .growth:
-            // Not lifted, unlike the roster page. The creature stands on its steps
-            // bar, and floating it up into the water would pull it away from the bar
-            // that is growing it; the page centres the two with the headline instead.
+            // Lifted with its bar by `liftedGrowth`, not on its own as the roster
+            // page's creatures are: it stands on the bar that is growing it.
             GeometryReader { proxy in
                 creatures(
                     OnboardingShowcase.growthCreatures(for: growth),
@@ -640,7 +744,8 @@ struct OnboardingPitchArtView: View {
     /// Draws a creature picture lifted to centre its creatures in the water above the
     /// copy, by `OnboardingPitchArt.creatureLift`. The widget page is not lifted: its
     /// tile is one object with the copy under it, not animals floating in the water.
-    /// Nor is the growth page, whose creature stands on its bar.
+    /// The growth page's creature stands on its bar, so the two are lifted together
+    /// (`liftedGrowth`).
     ///
     /// The geometry is read in the same pass it is drawn in, so the picture never shows
     /// a frame at its laid-out height first, and read in the page's own coordinate space,
@@ -810,12 +915,20 @@ private struct OnboardingArtCanvasLayout: Layout {
 
     let art: OnboardingPitchArt
     let pictureScale: CGFloat
+    /// Take the size it is offered rather than work one out from the page's width: how
+    /// the growth page draws its pair over the stand-in the page has already sized
+    /// (`OnboardingPitchArtView.liftedGrowth`). Worked out from the stand-in's width,
+    /// the canvas would come out narrower by the page's margins a second time.
+    var fillsProposal = false
 
     func sizeThatFits(
         proposal: ProposedViewSize,
         subviews: Subviews,
         cache: inout Void
     ) -> CGSize {
+        if fillsProposal, let width = proposal.width, let height = proposal.height {
+            return CGSize(width: width, height: height)
+        }
         let canvas = art.canvasSize(forAvailableWidth: proposal.width, pictureScale: pictureScale)
         return CGSize(
             width: canvas.width,

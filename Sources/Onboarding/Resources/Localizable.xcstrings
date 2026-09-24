@@ -241,62 +241,122 @@
         }
       }
     },
-    "Onboarding.Concept.Title" : {
-      "comment" : "Onboarding screen 1 - the page's only line, under a betta that grows from a juvenile into an adult over about four seconds while the tank's steps bar fills beneath it. There is no subhead: most people leave this page within two seconds, so this line has to say, on its own, what the reader gets and how. It leads with the benefit - walking more - and then points at the creature growing above it: two short imperatives, where 'it' is the creature on screen. Say 'walk more' the way a step or fitness app in your language would, with an everyday word that cannot read as running or as leaving (German 'gehen' on its own also means 'leave', which is why German says 'take more steps'). Where the language genders the pronoun, agree with the app's companion word (Paywall.Benefit.Species.Title). Keep it to two lines on a small iPhone.",
+    "Onboarding.Concept.Subtitle" : {
+      "comment" : "Onboarding screen 1 - subhead, under the headline 'Walk more' and a betta growing over the tank's steps bar. Says how the reader will walk more: with the daily step plan Pixfin sets from their own walking - their usual steps plus a few minutes more - which is the strongest reason to subscribe. It can only promise, since nothing has been read from Apple Health yet; the plan itself arrives later as 'Your plan: 4,800 steps a day' (Onboarding.Pace.Plan and the paywall's card), so use the same word for 'plan' as those lines. 'Made for you' is what sells it: the plan is set from the reader's own week, never a fixed number. No 'daily': the pace page says 'a day' a moment later. In English the two lines read as one sentence ('Walk more / with a plan made for you.'); where your language cannot carry a sentence across two lines, a short phrase of its own is fine ('A plan made just for you.'). Keep it to one line on a small iPhone; where the page is too short for it, the line is dropped and the headline stands alone.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mach mehr Schritte. Sieh zu, wie er wächst."
+            "value" : "Mit einem Plan nur für dich."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Walk more. Watch it grow."
+            "value" : "With a plan made for you."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Camina más. Míralo crecer."
+            "value" : "Con un plan hecho para ti."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Marchez plus. Regardez-le grandir."
+            "value" : "Avec un plan fait pour vous."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cammina di più. Guardalo crescere."
+            "value" : "Con un piano fatto per te."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "もっと歩こう。育つ姿を見守ろう。"
+            "value" : "あなただけのプランで。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Caminhe mais. Veja-o crescer."
+            "value" : "Com um plano feito para você."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "多走走，看它长大。"
+            "value" : "为你量身打造的计划。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "多走走，看牠長大。"
+            "value" : "為你量身打造的計畫。"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Title" : {
+      "comment" : "Onboarding screen 1 - headline, under a betta that grows from a juvenile into an adult over about four seconds while the tank's steps bar fills beneath it. The promise the app makes the reader, in two words: walk more. The picture above says what the walking buys - the creature grows with every step - and the line under it (Onboarding.Concept.Subtitle) says how: with a daily plan set for the reader. Most people leave this page within two seconds and read little past this line, and on the smallest pages the line under it is dropped, so it has to stand alone. Say 'walk more' the way a step or fitness app in your language would, with an everyday word that cannot read as running or as leaving (German 'gehen' on its own also means 'leave', which is why German counts steps), and with the same words for walking as Paywall.Benefit.Walking.Title. No full stop. It is drawn inside the Next button's margins, so keep it to one line on a small iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Schritte"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk more"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camina más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marchez plus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cammina di più"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もっと歩こう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhe mais"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多走一点"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多走一點"
           }
         }
       }
