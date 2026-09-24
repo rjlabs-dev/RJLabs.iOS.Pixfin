@@ -1,0 +1,535 @@
+# Onboarding and paywall rework
+
+**Temporary working spec.** The onboarding tour and the paywall are being rebuilt from this file, one page per conversation, and the file is deleted when the work is done (the last section says how). README §3.10 and §3.16 describe what is built today and point here; where this file or the code disagrees with them, this file and the code win.
+
+**How to use it.** Start a conversation with *"Build page N from ONBOARDING_PAYWALL_SPEC.md"*. Read §0, then that page's section, and build only that page. Every page has a **Status**: *Built* is the code as it is, *Planned* is what to build, and *Built, changes planned* has both.
+
+**The reference app** is the AI calorie tracker whose onboarding was captured on 2026-09-24 as 30 screenshots and two screen recordings, in `~/Desktop/Cal AI/` while that folder exists. Each page names the reference screen it borrows from.
+
+## 0. How the tour works (read first)
+
+### Why a question tour
+
+Today's four-page tour sells with pictures, and people skim it: a median of 1.3 to 1.7 seconds per pitch page, and most readers through the pitch pages within six seconds of opening the app (README §3.10). The only personal thing it shows is the step plan, and a third of the readers who finish it (22 of 60) have no readable steps, so they reach the price with nothing personal. The creature is chosen on the paywall, next to the price, and named only after paying.
+
+The reference app spends 28 screens and about five minutes before a price, 16 of them asking for an answer. Every question is promised to "your custom plan" and handed back on a results page, proof screens sit between the questions, two questions are really feature tours, a loader of about ten seconds makes the plan look worked out, and two screens make the free trial feel safe before a paywall with one headline and two plans. **Length is not what converts; investment is.** A question cannot be skimmed, an answer that comes back later is the reader's own, and a creature the reader has named is one they do not want to leave behind. Pixfin can do this more honestly than the reference: its plan comes from the reader's real week (README §3.7.3), its reminders are real, and it has a creature to name.
+
+### Rules every page follows
+
+- **Every answer comes back.** If nothing later in the tour, the plan, the reminders or the paywall uses an answer, the question does not ship. The one exception is `source` (§12), which feeds attribution rather than the reader and costs one tap.
+- **One question per page, answered by tapping rows.** Continue stays disabled until the page has a valid answer. The payoff pages (`meet`, `how_it_helps`, `different`) break the questions up, so no more than three run back to back.
+- **Companion first.** The creature is chosen and named before any question (§2, §3), so every later page can use its name and the questions read as planning walks together rather than a form. It is README §1's moat leading the tour.
+- **Only honest numbers and honest proof.** Every number on a page is arithmetic the app really does (README §3.7.3's goal, `StepPace`'s days). No invented social proof, no loader line for work that is not happening, and no fake discount (*Not copied from the reference*, below).
+- **A permission page ends in Continue, and Continue presents the system prompt.** No Yes/No, Skip or Not now in front of a system prompt: an in-app skip before the sheet is what App Store Guideline 5.1.1(iv) forbids, and this tour has been rejected under it before. The only Not now in the tour belongs to a recovery state, shown after the system has already answered.
+- **Every way off a page leads forward.** A failed request, a denial, a missing answer and a restore all continue the tour or finish it; nothing strands the reader.
+- **A missing answer is normal.** Pages ship one at a time, a returning subscriber skips the questions, and the Settings replay runs part of the tour, so every page that reads an answer handles it being absent: a no-name variant for every string that says the name, and a default wherever an answer sets a number.
+- **HealthKit numbers never leave the device, and neither does any answer about the reader's body** (the answers table below).
+- **The creature's name has no grammatical gender.** A sentence that interpolates it must not end on an adjective or participle agreeing with it, the rule README Stack §3.3 applies to creature names in Italian and French. *"{name} grows up"* is safe everywhere; *"{name} is ready"* is not.
+- **New metrics never add a page.** Sleep (v1.1) and mindful minutes (v1.2) ask for their permission inside the app, where each feature first appears.
+- **Today's rules carry over** (README §3.10): walk reminders need no Health permission; every string is localized in all nine languages from the start, `NS*UsageDescription` strings included; no ATT; every forward CTA is the accent-tinted glass capsule; nothing carries the attention pulse; Open Health is tinted.
+
+### Page map
+
+|   # | Page                | Headline                                 | Kind                          | Status                           | Reference                     |
+| --: | ------------------- | ---------------------------------------- | ----------------------------- | -------------------------------- | ----------------------------- |
+|   1 | `concept`           | Walk more                                | picture                       | Built, changes planned           | `IMG_0485`                    |
+|   2 | `companion`         | Who will you walk with?                  | choice                        | Planned                          | none                          |
+|   3 | `naming`            | Name your companion                      | input                         | Planned                          | none                          |
+|   4 | `meet`              | Say hi to {name}                         | payoff                        | Planned                          | `IMG_0499`                    |
+|   5 | `goal`              | What do you want from walking?           | question, multiple            | Planned                          | `IMG_0498`                    |
+|   6 | `activity`          | How active are your days?                | question                      | Planned                          | `IMG_0487`                    |
+|   7 | `obstacles`         | What gets in the way of walking more?    | question, multiple            | Planned                          | `IMG_0496`                    |
+|   8 | `how_it_helps`      | Here's how {name} helps                  | payoff                        | Planned                          | `IMG_0491`                    |
+|   9 | `other_apps`        | Have you tried other step or habit apps? | question                      | Planned                          | `IMG_0490`                    |
+|  10 | `other_apps_reason` | What made you stop?                      | question, after Yes only      | Planned                          | none                          |
+|  11 | `different`         | Pixfin works differently                 | payoff                        | Planned                          | first recording, results page |
+|  12 | `source`            | Where did you hear about Pixfin?         | question                      | Planned                          | `IMG_0489`                    |
+|  13 | `placement`         | Where should {name} live?                | question, multiple            | Planned; replaces `surface`      | `IMG_0504`, `IMG_0505`        |
+|  14 | `health_kit`        | Let {name} see your steps                | permission                    | Built, changes planned           | `IMG_0502`, `IMG_0503`        |
+|  15 | `walk_time`         | When can you usually walk?               | question and a time           | Planned                          | `IMG_0504`                    |
+|  16 | `reminders`         | {name} will remind you at 12:30          | permission, after a time only | Planned                          | `IMG_0507`                    |
+|  17 | `building`          | Building {name}'s plan                   | loader                        | Planned                          | first recording, loader       |
+|  18 | `plan`              | Your plan: 4,800 steps a day             | payoff                        | Built as `pace`, changes planned | `IMG_0511`                    |
+
+*Picture* and *payoff* pages show something; *choice*, *input* and *question* pages take an answer; *permission* pages end in a system prompt; the *loader* moves on by itself. After page 18 comes the paywall (*Paywall*, below), whose P1, P2 and P3 are builds 19 to 21.
+
+### Build order
+
+One conversation per build, in this order. It keeps the tour whole after every build, and puts the companion and its name first because nearly every later page says the name.
+
+- **Build 0:** the shell, `OnboardingProfile` and the question-page component (below), with today's four pages moved into the shell. The one build that is not a page.
+- **Builds 1 to 18:** page N is build N.
+- **Builds 19 to 21:** the paywall's P1, P2 and P3. P1 depends on nothing and can move earlier; P2 is best after build 16, when most readers have allowed notifications; P3 needs build 3's name.
+
+### Building a page
+
+1. Build only that page, and add it to `OnboardingFlow` at its place.
+2. Write its strings in all nine languages (README Stack §3.3) and give it its accessibility ids.
+3. Test it: reducer tests for its answers and branches, a snapshot of the page, and the tour's UI test extended through it.
+4. Set its Status here to Built.
+5. Fix the README sentences listed under its *README to fix*, a sentence each and no more. README §3.10 and §3.16 are rewritten once, at the end (*When the work is done*).
+
+### The shell (build 0)
+
+The tour stops being a paged `TabView` and becomes a linear stepper: the reference app's chrome over Pixfin's water. Build 0 builds the shell, the answer profile and the question-page component, and moves today's four pages into the shell with their content unchanged.
+
+- **One page at a time, and no swipe.** Only controls move the reader, with a horizontal push transition (a cross-fade under Reduce Motion). The swipe was the pager's way round the Health page, and it cost the `via` property, the `showsPacePage` workaround and a page that had to be kept out of the pager until Health answered (README §3.10). With no swipe, all three retire.
+- **A progress bar and a back arrow along the top.** The bar fills by the page's place in this reader's path (`other_apps_reason` counts only after a Yes, `reminders` only after a time), so it never jumps backwards. The back arrow (leading, `chevron.left`) is on every page except `concept` (nothing is behind it), `building` (a loader) and `plan` (behind it is the loader). Going back never undoes a system answer: a permission page shows its answered state.
+- **A pinned bottom bar holding the page's one primary control**, below the scrolling content rather than over it, since a clear capsule over live water shows content through it (README §3.8's rule). The control is the accent-tinted glass capsule (README Stack §3.0), reading **"Continue"** on question pages and disabled at 40% opacity until the page has a valid answer.
+- **Question pages share one layout and one component** (`OnboardingQuestionScreen`): the title at the top leading edge in `.largeTitle.bold()`, in the content rather than the navigation bar (a large navigation title does not take the over-water colour, README §3.8), a one-line subtitle under it, and the option rows. A row is the new-tank flow's glass row over water: an SF Symbol, a label, an optional one-line caption, and a selection mark (a filled circle for single choice, a check for multiple). Tapping a single-choice row selects it, tapping a multiple-choice row toggles it, and every tap plays a `.selection` haptic. The options are data (an id, a label, a symbol), so a new question is an enum and its strings rather than a new view.
+- **One backdrop, owned by the shell.** Still Water until a companion is chosen (§2), then the journey that creature's carousel tank was drawn in, which is also the tank the purchase starts. The chrome's colour follows the water through `sceneOverlayBackdrop(journeyID:)`. Today's pages each draw a journey of their own; in build 0 they take the shell's, which is the one visible change build 0 makes.
+- **The flow is declared in one place.** `OnboardingFlow` lists the built pages in order and decides the conditional ones. A page not built yet is not in the list, so every build in between ships a whole tour.
+- **Ids.** Analytics names a page in snake_case and accessibility ids use kebab-case, as today (`health_kit`, `onboarding.health-kit.*`). The shell's own ids are `onboarding.back`, `onboarding.continue` and `onboarding.progress`; each page puts `onboarding.<page>` on its root and `onboarding.<page>.option.<option-id>` on its rows.
+- **VoiceOver.** Every page's title is a header and takes VoiceOver focus on arrival (`@AccessibilityFocusState`, as today); the progress bar reads *"Step 5 of 18"*; option rows are buttons carrying `.isSelected`.
+- **Strings** live in `Sources/Onboarding/Resources/Localizable.xcstrings` under `Onboarding.<Page>.*`, in all nine languages, written with the page that uses them.
+- **README to fix:** Stack §2.3 (an `onboardingProfile` row), Stack §3.1.1 (the onboarding row of the backdrop table), Conventions §13.5.2 (the reset list).
+
+### The answers: `OnboardingProfile`
+
+One `Codable` struct in `Models`, persisted as `@Shared(.onboardingProfile)`: a `.fileStorage` file in the App Group, declared once because both configurations store it the same way, and never mirrored to CloudKit, since it records one install's tour rather than progress. Build 0 creates it with every field, so each page only fills its own in. A page writes its field when Continue is tapped, and every reader treats `nil` as "not asked". It joins `resetPersistedSharedState()` in build 0 (README Conventions §13.5.2).
+
+| Field                | Written by          | Read by                                                       | Leaves the device                   |
+| -------------------- | ------------------- | ------------------------------------------------------------- | ----------------------------------- |
+| `companionSpeciesID` | `companion`         | every later page; the paywall (P0's skip, P3, P5)             | Yes, as `chosen_species_id`         |
+| `companionJourneyID` | `companion`         | the shell's backdrop; P5                                      | Yes, as `journey_id`                |
+| `companionName`      | `naming`            | every later page; P1 to P3; P5                                | Never: it is the reader's own text  |
+| `goals`              | `goal`              | `plan`                                                        | Never: a weight goal is health data |
+| `activity`           | `activity`          | `plan`; README §3.7.3's starter goal                          | Never: fitness data                 |
+| `obstacles`          | `obstacles`         | `how_it_helps`                                                | Yes                                 |
+| `triedOtherApps`     | `other_apps`        | `other_apps_reason`; `different`                              | Yes                                 |
+| `otherAppsReason`    | `other_apps_reason` | `different`                                                   | Yes                                 |
+| `source`             | `source`            | analytics: `onboarding_completed` and every `paywall_*` event | Yes, as `acquisition_source`        |
+| `placements`         | `placement`         | P5: the widget how-to after the purchase                      | Yes                                 |
+| `walkTime`           | `walk_time`         | `reminders`; `building`; `plan`; P2's hour                    | The option only, never the time     |
+
+**The last column is the analytics rule.** An answer rides an event only where it says Yes. Nothing HealthKit-derived is in the profile at all: the plan's numbers are read, shown and never stored.
+
+### Analytics
+
+- `onboarding_step_viewed { step, direction }` keeps firing on every arrival, with the page id as `step`. `via` stops being sent, since there is no swipe.
+- **A question page fires `onboarding_question_answered { question, answer, answer_count }` on Continue**, in place of `onboarding_next_tapped`. `question` is the page id and `answer` the chosen option id; for multiple choice, the ids in option order joined by `,`. For a page whose answers stay on the device, the event carries `question` and `answer_count` only, so drop-off per question can still be read.
+- Picture and payoff pages keep `onboarding_next_tapped { step }`; permission pages keep their own ids.
+- **Retired ids stay retired.** The old notifications page's six `onboarding_notifications_*` ids and `notifications_granted` are never reused (§16 has its own).
+- **How to read the tour.** Arrivals per page against `concept`'s arrivals is the drop-off curve, and trial starts per install (`paywall_purchase_succeeded`) is the only number that says whether the tour works. Completion will fall from today's 34 of 35 (README §3.10); that is the expected price, and worth paying only if trial starts per install rise. At about 25 readers a week nothing can be A/B tested, so compare releases, and cut any page where the curve falls off a cliff.
+
+### Returning subscribers and the Settings replay
+
+- **A returning subscriber gets out in three taps.** A reinstalling subscriber runs the tour like anyone else, and eighteen pages is too many to make them sit through. `concept` carries *"Already subscribed? Restore"*, and swaps it for *"Welcome back. Skip ahead"* when the launch reconcile has already answered premium. Either way the reader goes straight to `health_kit` (skipped as well when steps are readable) and the tour completes: no questions, no companion, no plan, and no paywall, since premium passes the gate. Their tank comes back through CloudKit (README Stack §5.2), or the Tank tab opens on the theme step (README §3.0).
+- **Settings → Replay onboarding tour** (README §3.17) runs `concept`, `health_kit` and `plan` only, with a close button. Its job is what it is today: reaching Apple's Health sheet for someone who never saw it (README §3.3), and re-reading the plan. It asks no questions and never overwrites the profile, and pages that say the name use the running tank's `companionName`, or their no-name variant without one.
+
+### Where the tour ends
+
+The last page is `plan`, and every way off every page leads towards it, so the tour always ends there, with or without permissions; the returning subscriber's short path ends after `health_kit`. What happens next is unchanged: README §3.10's *Onboarding completion gate*, the hard paywall, held until StoreKit has answered for the account.
+
+## 1. `concept` - Walk more
+
+- **Status:** Built (today's page 1). Changes planned in build 1: the CTA's label, a restore link and the returning-subscriber path.
+- **Reference:** `IMG_0485`, a product demo. This page already is one, so it keeps its content.
+- **Job:** the hook: a betta grows up on the tank's own steps bar, over Still Water.
+- **Screen:** unchanged from README §3.10 (*Page one opens on nobody's water*, *Page 1 grows its creature*): the growing betta, *"Walk more"* over *"With a plan made for you."* The CTA reads **"Get started"** instead of "Next". Under it, a plain text link: **"Already subscribed? Restore"** (the reference's *"Already have an account? Sign in"*).
+- **Behaviour:** Get started leads to `companion`, or to the next built page. Restore runs `subscriptionService.restorePurchases()`: a purchase found takes the returning-subscriber path (§0); nothing found shows *"No active purchases to restore."* under the link; a failure shows *"Couldn't restore purchases. Please try again."* A launch reconcile that answers premium while this page is up swaps the link for **"Welcome back. Skip ahead"**, which takes the same path without a restore.
+- **Analytics:** today's events stay (`onboarding_creature_tapped`, `onboarding_creature_double_tapped`, `onboarding_creature_grown`, `onboarding_next_tapped { step: concept }`). New: `onboarding_restore_tapped`, `onboarding_restore_resolved { restored }` and `onboarding_skip_ahead_tapped`.
+- **Accessibility ids:** `onboarding.concept`, `onboarding.concept.restore`, `onboarding.concept.skip-ahead`.
+- **Tests:** the three restore outcomes and the skip-ahead swap, in reducer tests. The growth's tests stay as they are.
+- **README to fix:** nothing.
+
+## 2. `companion` - Who will you walk with?
+
+- **Status:** Planned (build 2). Moves the choice here from the paywall's first page (Paywall P0).
+- **Reference:** none; the reference app has no creature. The carousel is README §3.16's.
+- **Job:** the first real decision, and the one that makes the rest of the tour about someone.
+- **Screen:** title **"Who will you walk with?"**, subtitle **"Tap one to make it yours."**, and under them the paywall's carousel of all 32 creatures exactly as README §3.16 documents it: a tank per creature in its own water, name plaques, the morph cycling, the drift, the tap-to-choose ring and check, and the VoiceOver adjustable element. The chosen creature rides the Continue button as its disc (README §3.16, *The chosen creature rides on both of the flow's primary buttons*).
+- **Behaviour:** nothing is preselected (README §3.8's rule: a seed is an answer the app supplies on the reader's behalf). Continue is disabled until a tank is chosen, and a tap on another tank changes the choice. From the next page on, the shell's backdrop is the chosen tank's journey, which is also the tank the purchase starts.
+- **Writes:** `companionSpeciesID`, and `companionJourneyID` from `PaywallCarousel.journeyID(of:)`.
+- **Code:** the carousel lives in the `Paywall` target, which `Onboarding` should not import. Extract `PaywallCreatureCarousel` with its geometry, motion and morph schedule into a target of its own (`CreatureCarousel`, on `Models`, `SharedUI` and `TankBackground`), strings included, and link it from both.
+- **The paywall changes in the same build:** a presentation opened by `onboarding_completed` while the profile holds a companion skips P0 and is seeded with the choice (`PaywallFeature.State.chosenSpecies` and `chosenJourneyID`), so `chosen_species_id` rides the funnel from its first event and P5 starts that creature's tank.
+- **Analytics:** `onboarding_companion_chosen { chosen_species_id, position }`, once per choice, changes of mind included: the shape of `paywall_creature_chosen`.
+- **Accessibility ids:** `onboarding.companion`, plus the carousel's own.
+- **Tests:** choosing and changing the choice; Continue disabled until chosen; the paywall skipping P0 with a companion in the profile and showing it without one; the backdrop switching to the chosen journey.
+- **History:** the tour had a roster page, `depth`, and dropped it (README §3.10, *Page 3 went as well*). That page was a picture of four creatures nobody could choose; this one is the choice.
+- **README to fix:** §3.16's *Choosing a creature on the first page*, which from then on describes the launch and new-tank gates only; Stack §4.1 and §4.4 for the new target.
+
+## 3. `naming` - Name your companion
+
+- **Status:** Planned (build 3).
+- **Reference:** none.
+- **Job:** ownership before the price. A creature the reader has named is theirs, and the name makes every later page personal. This reverses README §3.16's *Choosing, not naming*, which kept naming after the paywall because a name needs the keyboard and the tour was short; the tour is no longer short.
+- **Screen:** the chosen creature (its adult sprite in its water, as its carousel tank drew it) above a text field. Title **"Name your companion"**, subtitle **"You can rename it any time until it's fully grown."** The field is the new-tank flow's naming field with every README §3.12 rule: prefilled with `Species.defaultCompanionName`, capped at 32 characters with the "12/32" counter, newlines stripped, Return relabelled Done and dismissing the keyboard, and an over-long paste shortened one turn later. It takes focus on arrival, and the pinned Continue rides above the keyboard.
+- **Behaviour:** Continue is disabled while the trimmed name is empty, and writes the trimmed, clamped name.
+- **Writes:** `companionName`.
+- **Hand-off:** P5 starts the tank under this name instead of `defaultCompanionName`, and the paywall is seeded with it so P1 to P3 can say it.
+- **Analytics:** `onboarding_companion_named { renamed }`, where `renamed` is whether the name differs from the species default. The name itself never leaves the device.
+- **Accessibility ids:** `onboarding.naming`, `onboarding.naming.field`, `onboarding.naming.counter`.
+- **Tests:** the empty-name refusal; the README §3.12 field rules through the shared component; the name reaching the tank the purchase starts.
+- **README to fix:** §3.12's *One tank skips the prompt*; §3.16's *Choosing, not naming* and *It carries its species name and its own colouring*.
+
+## 4. `meet` - Say hi to {name}
+
+- **Status:** Planned (build 4).
+- **Reference:** `IMG_0499` (*"Thank you for trusting us! Now let's personalize..."*), which does the same job.
+- **Job:** the payoff for naming, and the bridge into the questions.
+- **Screen:** the creature at its **first growth stage**, swimming in its water on `CreatureShowcaseView` (taps and double taps react as on `concept`). Title **"Say hi to {name}"**, subtitle **"{name} starts out small and grows up as you walk. A few quick questions, and we'll plan your walks together."**, CTA **"Let's go"**. The first stage rather than the adult, because it is what the tank shows on day one; the carousel already showed what it grows into. Several first stages are eggs, larvae or polyps (README §3.7.1), which *"starts out small"* covers.
+- **Behaviour:** no answer. Let's go leads to `goal`.
+- **No-name variant:** *"Say hi to your companion"*, *"Your companion starts out small..."*.
+- **Picture rules:** README §3.10's *What the pitch pages draw* applies (sizing on an iPad, the scene's room, the snapshot seam).
+- **Analytics:** `onboarding_next_tapped { step: meet }`; taps as `onboarding_creature_tapped { step: meet, ... }`.
+- **Accessibility ids:** `onboarding.meet`.
+- **README to fix:** nothing.
+
+## 5. `goal` - What do you want from walking?
+
+- **Status:** Planned (build 5).
+- **Reference:** `IMG_0498` (*"What would you like to accomplish?"*).
+- **Job:** the reader's reason to walk, in their words, handed back on the plan.
+- **Screen:** title **"What do you want from walking?"**, subtitle **"Pick all that apply."** Multiple choice:
+
+| Option    | Label                 | Symbol                  |
+| --------- | --------------------- | ----------------------- |
+| `energy`  | More energy           | `bolt.fill`             |
+| `mood`    | A better mood         | `sun.max.fill`          |
+| `weight`  | Lose weight           | `scalemass.fill`        |
+| `fitness` | Get fitter            | `figure.walk`           |
+| `habit`   | A healthy daily habit | `checkmark.circle.fill` |
+| `outside` | More time outside     | `leaf.fill`             |
+
+- **Behaviour:** Continue once at least one is ticked.
+- **Writes:** `goals`. **Feeds:** `plan`, which names them (*"For more energy and a better mood"*).
+- **Analytics:** `onboarding_question_answered { question: goal, answer_count }`, without the answers: a weight goal is health data and stays on the device.
+- **Accessibility ids:** `onboarding.goal`, `onboarding.goal.option.<option>`.
+- **README to fix:** nothing.
+
+## 6. `activity` - How active are your days?
+
+- **Status:** Planned (build 6).
+- **Reference:** `IMG_0487` (*"How many workouts do you do per week?"*).
+- **Job:** where the plan starts when Apple Health cannot say.
+- **Screen:** title **"How active are your days?"**, subtitle **"So your plan starts in the right place."** Single choice, each row with a caption:
+
+| Option    | Label            | Caption                         | Symbol               | Starting goal |
+| --------- | ---------------- | ------------------------------- | -------------------- | ------------: |
+| `sitting` | Mostly sitting   | Desk, car, sofa                 | `chair.fill`         |         3,500 |
+| `some`    | Some walking     | A few short walks a day         | `figure.walk`        |         5,000 |
+| `on_feet` | On my feet a lot | Errands, kids, a job on my feet | `figure.walk.motion` |         7,500 |
+| `very`    | Very active      | Long walks, runs, sport         | `figure.run`         |        10,000 |
+
+- **Writes:** `activity`. **Feeds:** `plan`, and README §3.7.3's starter goal: a week with fewer than three recorded days sets the day's goal from this answer instead of the flat 5,000 (`DailyWalkGoal.starterSteps` becomes a function of it; no answer keeps 5,000). A real week of steps always wins over the answer.
+- **Analytics:** `onboarding_question_answered { question: activity }`, without the answer: fitness data stays on the device.
+- **Accessibility ids:** `onboarding.activity`, `onboarding.activity.option.<option>`.
+- **Tests:** the starting goal for each answer; a week of history overriding it; no answer keeping 5,000.
+- **README to fix:** §3.7.3's starter-goal sentence.
+
+## 7. `obstacles` - What gets in the way of walking more?
+
+- **Status:** Planned (build 7).
+- **Reference:** `IMG_0496` (*"What's stopping you from reaching your goals?"*).
+- **Job:** the reader names their own problem, so the next page can answer it.
+- **Screen:** title **"What gets in the way of walking more?"**, subtitle **"Pick all that apply."** Multiple choice:
+
+| Option       | Label                       | Symbol                     |
+| ------------ | --------------------------- | -------------------------- |
+| `forget`     | I forget                    | `bell.slash.fill`          |
+| `busy`       | I'm too busy                | `calendar`                 |
+| `weather`    | The weather                 | `cloud.rain.fill`          |
+| `boring`     | It gets boring              | `zzz`                      |
+| `motivation` | I lose motivation           | `battery.25percent`        |
+| `start`      | I don't know where to start | `questionmark.circle.fill` |
+
+- **Behaviour:** Continue once at least one is ticked.
+- **Writes:** `obstacles`. **Feeds:** `how_it_helps`, one card per answer.
+- **Analytics:** `onboarding_question_answered { question: obstacles, answer, answer_count }`; these answers may leave the device.
+- **Accessibility ids:** `onboarding.obstacles`, `onboarding.obstacles.option.<option>`.
+- **README to fix:** nothing.
+
+## 8. `how_it_helps` - Here's how {name} helps
+
+- **Status:** Planned (build 8).
+- **Reference:** `IMG_0491` (*"Designed to help you stay on track"*), made specific to the reader.
+- **Job:** hand each obstacle back with the feature that answers it.
+- **Screen:** title **"Here's how {name} helps"**, then one glass card per ticked obstacle, in the obstacle page's order: a symbol, a bold line and one sentence. CTA **"Continue"**.
+
+| Obstacle     | Line                             | Sentence                                                                             |
+| ------------ | -------------------------------- | ------------------------------------------------------------------------------------ |
+| `forget`     | A nudge at your time             | {name} reminds you when it suits you, and waits on your Home Screen and Apple Watch. |
+| `busy`       | A few minutes a day              | Your plan asks for about five minutes more walking than you already do.              |
+| `weather`    | Every step counts, indoors too   | Steps around the house or the office grow {name} just the same.                      |
+| `boring`     | Something new every few days     | {name} grows into a new stage, and swims somewhere new as you walk.                  |
+| `motivation` | No streak to lose                | Miss a day and {name} simply waits. Nothing is lost.                                 |
+| `start`      | A plan that starts where you are | Your plan starts from what you already walk, and grows with you.                     |
+
+- **Every sentence is something the app does.** Five minutes is README §3.7.3's 500-step stretch at 100 steps a minute; somewhere new is the journey's scenery shifting with the steps (README §3.8.1); no streak is README §5 principle 1; the reminder is README §3.15's. Do not add a card the app does not keep.
+- **Behaviour:** no answer. Skipped when `obstacles` has no answer.
+- **No-name variant:** *"Here's how Pixfin helps"*, with *"your companion"* in the sentences.
+- **Analytics:** `onboarding_next_tapped { step: how_it_helps }`.
+- **Accessibility ids:** `onboarding.how-it-helps`, `onboarding.how-it-helps.card.<obstacle>`.
+- **README to fix:** nothing.
+
+## 9. `other_apps` - Have you tried other step or habit apps?
+
+- **Status:** Planned (build 9).
+- **Reference:** `IMG_0490` (*"Have you tried other calorie tracking apps?"*).
+- **Job:** find the readers who have quit something before, so `different` can answer why.
+- **Screen:** title **"Have you tried other step or habit apps?"**. Single choice:
+
+| Option | Label                  | Symbol               |
+| ------ | ---------------------- | -------------------- |
+| `yes`  | Yes                    | `hand.thumbsup.fill` |
+| `no`   | No, Pixfin is my first | `sparkles`           |
+
+- **Writes:** `triedOtherApps`. **Feeds:** `other_apps_reason` (Yes only) and `different`.
+- **Analytics:** `onboarding_question_answered { question: other_apps, answer }`.
+- **Accessibility ids:** `onboarding.other-apps`, `onboarding.other-apps.option.<option>`.
+- **README to fix:** nothing.
+
+## 10. `other_apps_reason` - What made you stop?
+
+- **Status:** Planned (build 10). In the reader's path only after Yes on `other_apps`, and the progress bar counts it only then.
+- **Reference:** none.
+- **Job:** the reason they quit, in their words, so the next page answers exactly that.
+- **Screen:** title **"What made you stop?"**, subtitle **"Pick the one that fits best."** Single choice:
+
+| Option    | Label                                | Symbol                       |
+| --------- | ------------------------------------ | ---------------------------- |
+| `streak`  | I broke my streak and gave up        | `flame.fill`                 |
+| `meaning` | The numbers stopped meaning anything | `number`                     |
+| `forgot`  | I forgot to open it                  | `bell.slash.fill`            |
+| `effort`  | It was too much work                 | `list.bullet.clipboard.fill` |
+| `boring`  | It got boring                        | `zzz`                        |
+
+- **Writes:** `otherAppsReason`. **Feeds:** `different`, which leads with the matching row.
+- **Analytics:** `onboarding_question_answered { question: other_apps_reason, answer }`.
+- **Accessibility ids:** `onboarding.other-apps-reason`, `onboarding.other-apps-reason.option.<option>`.
+- **Tests:** the page in the path after Yes and out of it after No, with the progress bar's total following.
+- **README to fix:** nothing.
+
+## 11. `different` - Pixfin works differently
+
+- **Status:** Planned (build 11).
+- **Reference:** the without/with block on the reference's results page (the first screen recording, after the loader).
+- **Job:** README §5 principle 1 as a selling point, answering the reader's own reason for quitting.
+- **Screen:** title **"Pixfin works differently"**. Two stacked glass cards: **"Most step apps"** with three lines marked `xmark`, and **"Pixfin"** with the three matching lines marked `checkmark`. CTA **"Continue"**. The pairs:
+
+| Reason    | Most step apps                                       | Pixfin                                                           |
+| --------- | ---------------------------------------------------- | ---------------------------------------------------------------- |
+| `streak`  | A streak that breaks and takes your progress with it | No streaks. Miss a day and lose nothing.                         |
+| `meaning` | A number that doesn't mean much                      | Every step grows {name}, so the number means something.          |
+| `forgot`  | Easy to forget                                       | A reminder at your time, and {name} on your Home Screen.         |
+| `effort`  | One more thing to log                                | Nothing to log: your steps come from Apple Health by themselves. |
+| `boring`  | The same screen every day                            | A new growth stage, and a new place to swim, every few days.     |
+
+- **Which three:** the reader's reason leads, emphasised, then the first two other rows in the table's order. Without a reason (No, or the page not built), the first three.
+- **The marks are symbols, never colour alone:** `xmark` in secondary, `checkmark` in the accent.
+- **No-name variant:** *"your companion"* for {name}.
+- **Analytics:** `onboarding_next_tapped { step: different }`.
+- **Accessibility ids:** `onboarding.different`.
+- **README to fix:** nothing.
+
+## 12. `source` - Where did you hear about Pixfin?
+
+- **Status:** Planned (build 12).
+- **Reference:** `IMG_0489` (*"Where did you hear about us?"*).
+- **Job:** the only per-reader channel data Pixfin can have. There is no IDFA and no attribution SDK (README §4), and person profiles are off (README Stack §11), so nothing else can say whether TikTok, Instagram or a creator brought a paying user. It is the one question that feeds Pixfin rather than the reader, which is why it is a single tap.
+- **Screen:** title **"Where did you hear about Pixfin?"**, subtitle **"It helps a small studio know what works."** Single choice, in this fixed order:
+
+| Option      | Label                   | Symbol                 |
+| ----------- | ----------------------- | ---------------------- |
+| `tiktok`    | TikTok                  | `music.note`           |
+| `instagram` | Instagram               | `camera.fill`          |
+| `youtube`   | YouTube                 | `play.rectangle.fill`  |
+| `app_store` | Searching the App Store | `magnifyingglass`      |
+| `friend`    | A friend or family      | `person.2.fill`        |
+| `other`     | Somewhere else          | `ellipsis.circle.fill` |
+
+- **Neutral symbols, no brand logos:** the logos are trademarks, and SF Symbols carries none.
+- **Writes:** `source`. **Feeds:** analytics only: `acquisition_source` on `onboarding_completed` and on every `paywall_*` event, merged in `PaywallFeature.funnelProperties`.
+- **Analytics:** `onboarding_question_answered { question: source, answer }`.
+- **Accessibility ids:** `onboarding.source`, `onboarding.source.option.<option>`.
+- **README to fix:** Stack §11: `acquisition_source` on the paywall funnel, and a line in its privacy stance on which onboarding answers are sent. Check the App Privacy answers in App Store Connect still describe what is sent.
+
+## 13. `placement` - Where should {name} live?
+
+- **Status:** Planned (build 13). Replaces today's `surface` page and reuses its art.
+- **Reference:** `IMG_0504` and `IMG_0505`, questions that are really feature tours.
+- **Job:** turn the widget-and-watch pitch, which people passed in a median 1.7 seconds, into a choice they make, and act on it after the purchase.
+- **Screen:** title **"Where should {name} live?"**, subtitle **"Pick all that apply. We'll show you how."** Above the rows, today's `surface` art (README §3.10, *Page 2 finds that betta again* and *Page 2's watch goes under the copy*) redrawn with the chosen creature instead of the betta: the real widget tile (extra-large on an iPad) and the watch under it where it fits, both on day 4 at the creature's second-to-last stage, for the surface page's reason (a full bar is a finished tank). Multiple choice:
+
+| Option        | Label             | Symbol        |
+| ------------- | ----------------- | ------------- |
+| `home_screen` | On my Home Screen | `apps.iphone` |
+| `lock_screen` | On my Lock Screen | `lock.fill`   |
+| `watch`       | On my Apple Watch | `applewatch`  |
+| `app_only`    | Just in the app   | `iphone`      |
+
+- **Behaviour:** `app_only` is exclusive: ticking it clears the others, and ticking another clears it. The Apple Watch row shows only when a watch is paired. Continue once at least one is ticked.
+- **Writes:** `placements`. **Feeds:** P5. When the tank first shows after the purchase, Home Screen or Lock Screen opens Settings' *How to Add Widget* sheet once (README §3.17), showing the steps for what they picked, and Apple Watch adds the step for installing the watch app.
+- **Analytics:** `onboarding_question_answered { question: placement, answer, answer_count }`.
+- **Accessibility ids:** `onboarding.placement`, `onboarding.placement.option.<option>`.
+- **Code:** remove `surface` from `OnboardingFeature.Step`.
+- **README to fix:** §3.17's widget how-to.
+
+## 14. `health_kit` - Let {name} see your steps
+
+- **Status:** Built (today's page 3). Changes planned in build 14: the name in the copy, and every exit leading forward.
+- **Reference:** `IMG_0502` and `IMG_0503`, but not the Yes/No question before them (`IMG_0501`), which is the in-app skip §0 rules out.
+- **Job:** the one permission the plan cannot do without.
+- **Screen:** today's glyph and layout. Title **"Let {name} see your steps"** (was *"Connect Health"*), subtitle **"We'll read your steps from Apple Health to set your step plan and grow {name}. We never share this data."**, CTA **"Continue"**, which presents Apple's sheet. The no-name variant is today's copy. Apple's own purpose string cannot say the name and keeps saying *"your creature"*.
+- **Behaviour:** as today (README §3.10, *The Health page says what the steps are for* and *Health is the one page with no in-app skip*), with one change: every way off leads to `walk_time` instead of completing the tour. That covers the sheet resolving either way, the blocked state's Not now, and the error alert's dismissal. The error path completed the tour because today's pace page had nothing to show on a device where Health is restricted; `plan` now always has something to show (`activity`'s plan), and its own Not now leads on.
+- **Analytics and accessibility ids:** today's, unchanged.
+- **Tests:** the new exits; today's tests carry over.
+- **README to fix:** nothing outside §3.10.
+
+## 15. `walk_time` - When can you usually walk?
+
+- **Status:** Planned (build 15).
+- **Reference:** `IMG_0504`, a question that is really a feature tour, applied to Pixfin's reminders.
+- **Job:** a real walk reminder at the reader's own time, and the reason to ask for notifications on the next page.
+- **Screen:** title **"When can you usually walk?"**, subtitle **"{name} will nudge you then."** Single choice, each row captioned with its default time in the reader's 12- or 24-hour format:
+
+| Option       | Label                 | Caption     | Symbol           |
+| ------------ | --------------------- | ----------- | ---------------- |
+| `morning`    | In the morning        | 8:00        | `sunrise.fill`   |
+| `lunch`      | On my lunch break     | 12:30       | `fork.knife`     |
+| `after_work` | After work            | 17:30       | `briefcase.fill` |
+| `evening`    | In the evening        | 19:30       | `moon.fill`      |
+| `varies`     | It changes day to day | No reminder | `shuffle`        |
+
+- **Behaviour:** choosing a time row opens a compact time picker under it, set to its default and adjustable (the reminders sheet's picker, README §3.15). `varies` sets no time.
+- **Writes:** `walkTime`: the option, and the hour and minute (`nil` for `varies`). **Feeds:** `reminders` (skipped for `varies`), `building`, `plan`, and the trial reminder's hour (Paywall P2).
+- **No-name variant:** *"We'll nudge you then."*
+- **Analytics:** `onboarding_question_answered { question: walk_time, answer }`, with the option only, never the exact time.
+- **Accessibility ids:** `onboarding.walk-time`, `onboarding.walk-time.option.<option>`, `onboarding.walk-time.picker`.
+- **README to fix:** nothing.
+
+## 16. `reminders` - {name} will remind you at 12:30
+
+- **Status:** Planned (build 16). In the path only when `walk_time` set a time.
+- **Reference:** `IMG_0507`, though its picture is a mock of the system alert, and this page's is not.
+- **Job:** ask for notifications at the moment there is a reason, the reminder the reader just chose, and make the trial reminder possible (Paywall P2). It is README §3.15's ask at the point of use, moved to the point the use is chosen.
+- **Screen:** title **"{name} will remind you at {time}"**, subtitle **"One nudge a day, with today's step goal. Change it or turn it off any time."** The picture is a mock of the real walk reminder as it lands on the Lock Screen, drawn from README §3.6's real strings: the app icon, *"Time for today's walk"* and the fallback body *"Every step you take grows your companion."* CTA **"Continue"**, which presents the system notification prompt.
+- **Behaviour:** granted: `WalkRemindersFeature.schedule` adds an enabled reminder at the chosen time (the one function that queues reminders, README §3.15), then `building`. Denied: `building`, with nothing scheduled. Already allowed (a reinstall): Continue schedules and moves on without a prompt. Already declined before the tour: iOS will not prompt twice, so the page shows README §3.15's denied copy with **Open Settings** (tinted) and **Not now** beside it, both leading on.
+- **No-name variant:** *"We'll remind you at {time}"*.
+- **Analytics:** new ids, because the old notifications page's are retired and never reused: `onboarding_reminders_prompted`, `onboarding_reminders_resolved { granted }`, `onboarding_reminders_settings_opened` and `onboarding_reminders_skipped`. `onboarding_completed` gains `reminders_granted`.
+- **Accessibility ids:** `onboarding.reminders`, `onboarding.reminders.open-settings`, `onboarding.reminders.not-now`.
+- **Tests:** the four permission states, and the reminder reaching the schedule only on a grant.
+- **History:** the tour had a notifications page and dropped it, because it asked for a push the app had just stopped sending (README §3.10, *There were five screens*). This one asks for the reminder the reader has just set up.
+- **README to fix:** §3.6 (a second place asks for notifications) and §3.15 (*That card is now the ONLY place Pixfin asks for notification permission*).
+
+## 17. `building` - Building {name}'s plan
+
+- **Status:** Planned (build 17).
+- **Reference:** the first screen recording: about ten seconds of *"Applying BMR formula"* and *"Estimating your metabolic age"*. This one does the same job with things the app actually does.
+- **Job:** make the plan feel worked out, with every line true. Seeing the work makes people value the result more (Buell and Norton's *labor illusion*).
+- **Screen:** a percentage counting from 0 to 100, title **"Building {name}'s plan"**, a progress bar, the current line under it, and a checklist card whose rows tick in order:
+  1. *Reading your last 7 days from Apple Health* (only with steps access)
+  2. *Finding your usual pace*
+  3. *Setting today's step goal*
+  4. *Scheduling your {time} reminder* (only when one was scheduled)
+  5. *Getting {name}'s tank ready*
+- **Behaviour:** the plan's HealthKit read (`StepPace`) really runs here. The loader takes about four seconds; if the read is slower, the last row waits for it. No back arrow, and it moves on to `plan` by itself.
+- **No-name variant:** *"Building your plan"*, *"Getting your tank ready"*.
+- **VoiceOver:** the title is announced on arrival and *"Your plan is ready"* when the rows are done; the rows are read as a list.
+- **Reduce Motion:** the count and the ticks stay, since nothing crosses the screen.
+- **Analytics:** `onboarding_step_viewed { step: building }` only.
+- **Accessibility ids:** `onboarding.building`.
+- **README to fix:** nothing.
+
+## 18. `plan` - Your plan: 4,800 steps a day
+
+- **Status:** Built as today's `pace` page (README §3.10, *Page 4 shows the reader's pace*). Changes planned in build 18: what surrounds the numbers, and a plan for every reader.
+- **Reference:** `IMG_0511` and the end of the first screen recording (*"Goal: maintain your current weight"*).
+- **Job:** the thing the reader is about to pay for.
+- **Screen (scrolls):**
+  1. **The plan**, as today: *"Your plan: 4,800 steps a day"* over *"Just a few minutes more walking than your usual 4,300 steps."*
+  2. **Where it goes:** a small line chart of the daily goal week by week, rising about 500 a week from today's goal to a target of 8,000 a day, with the date it gets there: *"8,000 a day by 8 November, if you walk your plan"*. It is honest arithmetic: README §3.7.3's goal is the average of the last seven days plus 500, so a reader who meets it every day lifts it by about 500 a week. A reader already above the target gets *"Keep it there"* instead of a date.
+  3. **{name}:** *"{name} grows up in about 8 days"* (`StepPace`'s days, as today) and *"Your first three creatures in about a month"* (the 40,000, 50,000 and 60,000 budgets at the rising plan).
+  4. **Your answers:** the goals (*"For more energy and a better mood"*), the reminder (*"A nudge at 12:30"*), and what the plan is based on (*"Based on your last 7 days"* or *"Based on what you told us"*).
+  5. **How we set it:** a disclosure, *"Your average over the last 7 days, plus about five minutes of walking. It moves with you."*, which also cites the study behind the target.
+
+  CTA **"Continue"**, which ends the tour (§0, *Where the tour ends*).
+- **States** (today's three, extended):
+  - **A week of steps:** as above.
+  - **Readable, but too little in the week:** the plan from `activity`, with *"Based on what you told us"*, instead of today's *"You're all set"*.
+  - **No steps at all:** the plan from `activity`, shown as what they would get, above today's *"Pixfin can't see your steps yet"* ask with Open Health (tinted) and Not now. Still not a lock (README §3.10 says why).
+- **The target needs a source.** Pick one destination backed by a real study, cite it in the disclosure, and check the exact figures before shipping; the Lancet Public Health step-count meta-analyses are the usual source.
+- **Numbers never leave the device** (today's rule).
+- **No-name variant:** *"Your companion grows up in about 8 days"*.
+- **Analytics:** today's events, unchanged.
+- **Accessibility ids:** `onboarding.plan`, `onboarding.plan.chart`, `onboarding.plan.how-we-set-it`.
+- **Tests:** each state; the projected date for a few averages; the *"Keep it there"* case; no `activity` answer falling back to 5,000.
+- **Code:** remove `pace` from `OnboardingFeature.Step`.
+- **README to fix:** §3.7.3's *It is the plan onboarding and the paywall already showed*, which names the pace page.
+
+## Paywall
+
+Onboarding is the paywall's main road in, and the paywall is the tour's last few pages. They are specced and built the same way, with the same build numbers (§0). README §3.16 documents what is built. The guided presentation shows the pages in this order, skipping any whose condition does not hold:
+
+| Page | Id               | What it is                                                       | Shown when                                                 | Status                                  | Reference  |
+| ---- | ---------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------- | ---------- |
+| P0   | `value`          | The carousel: choose a companion                                 | The launch and new-tank gates, or a tour with no companion | Built; its condition changes in build 2 | none       |
+| P1   | `trial_offer`    | Try Pixfin free for 7 days                                       | `showsTrial`                                               | Planned (build 19)                      | `IMG_0512` |
+| P2   | `trial_reminder` | We'll remind you before your trial ends, and the reminder itself | `showsTrial`                                               | Planned (build 20)                      | `IMG_0513` |
+| P3   | `plans`          | The prices, under the named companion                            | Always                                                     | Built, changes planned (build 21)       | `IMG_0514` |
+| P4   | `recovery`       | The monthly offer after a real cancel                            | A real cancel from yearly                                  | Built                                   | none       |
+| P5   | `hand_off`       | The purchase starts the companion's tank                         | A purchase, a restore or a redeemed code                   | Built, changes planned (builds 3, 13)   | none       |
+
+Arrivals after the first page shown report as `paywall_step_viewed { step }` with the ids above, as `plans` does today.
+
+### P0 `value` - the carousel
+
+Built (README §3.16, *The value page opens on a carousel of the whole roster* and *Choosing a creature on the first page*). From build 2 it shows only when the presentation was opened by the launch or new-tank gate, or by `onboarding_completed` without a companion in the profile; a tour that chose skips it and seeds the paywall with its choice (§2).
+
+### P1 `trial_offer` - Try Pixfin free for 7 days
+
+- **Status:** Planned (build 19).
+- **Job:** take the fear out of the price before the price is shown.
+- **Screen:** the companion swimming in its water at its first stage (as on `meet`), title **"Try Pixfin free for 7 days"**, the line **"{name}'s tank starts today, with everything unlocked."**, a check row **"No payment due now"**, and the pinned CTA **"Try it free"**, which moves on to P2. No price on this page.
+- **Shown only when `showsTrial`** (README §3.16, *The trial is promised only where it can be started*). The "7" must match the yearly product's introductory offer; if that ever changes length, every trial string changes with it.
+- **No-name variant:** *"Your first tank starts today, with everything unlocked."*, over the tour's betta when no companion was chosen.
+- **Analytics:** `paywall_step_viewed { step: trial_offer }`.
+- **Accessibility ids:** `paywall.trial-offer`, `paywall.trial-offer.continue`.
+- **README to fix:** nothing outside §3.16.
+
+### P2 `trial_reminder` - We'll remind you before your trial ends
+
+- **Status:** Planned (build 20). Best built after page 16, which is where most readers will have allowed notifications.
+- **Job:** make *"cancel anytime"* believable with a promise the app keeps.
+- **Screen:** title **"We'll remind you before your trial ends"**, and a three-row timeline card: **Today**, *"{name}'s tank starts. Everything is unlocked."*; **In 5 days**, *"We send you a reminder."*; **In 7 days**, *"Your trial ends. Cancel any time before then."* Under it a check row **"No payment due now"**, the caption **"As long as notifications are on"** only when they are not, and the pinned CTA **"Continue for free"**, which moves on to P3.
+- **The reminder itself (new, and the second kind of push):** scheduled when a yearly purchase that started the free trial succeeds. It fires five days into the trial, two days before the charge, at the hour `walk_time` chose (10:00 without one): *"Your free week ends in 2 days"* over *"Keep walking with {name}, or cancel in Settings before {date}. Nothing is charged until then."* Its identifier prefix is `pixfin.trial-reminder.`, never listed with the walk reminders' prefixes, so a walk-reminder re-schedule cannot remove it. On each launch the pending request is removed if the subscription is no longer in its trial or will not renew (`Product.SubscriptionInfo.RenewalInfo.willAutoRenew`). A tap opens the Settings tab, whose premium card manages the subscription (README §3.17), and reports `push_opened { push_kind: trial_reminder }`.
+- **Why this push can keep its promise when the completion push could not** (README §3.6): it is a scheduled local notification. The notification daemon owns it once added, so no background relaunch is involved.
+- **Shown only when `showsTrial`.**
+- **Analytics:** `paywall_step_viewed { step: trial_reminder }`, and `trial_reminder_scheduled { authorized }` when the purchase schedules it.
+- **Accessibility ids:** `paywall.trial-reminder`, `paywall.trial-reminder.continue`.
+- **README to fix:** §3.6 (a second kind of push), Stack §9 (`NotificationsService` schedules it), Stack §11 (`push_kind: trial_reminder`, `trial_reminder_scheduled`).
+
+### P3 `plans` - the prices, under the named companion
+
+- **Status:** Built (README §3.16, from *Screen architecture* down). Changes planned in build 21.
+- **The companion leads.** A hero band at the top shows the named companion in its water, with the headline **"Start your free week with {name}"** (without a trial, **"Walk with {name}"**; no-name variant, **"Start your free week"**). A proper name needs no article, which is exactly what ruled out *"Continue with the jellyfish"* (README §3.16, *The words never change*): a species name is a common noun and a pet's name is not. This is the hero the sheet dropped (README §3.16, *The hero block is cut from the standard sheet*), brought back with its cost solved: the band is capped, about 160 pt on a phone, so all three plan rows stay above the pinned bar on an SE-sized phone.
+- **One plan line replaces the walking card:** *"4,800 steps a day · {name} grows up in about 8 days"*, from the same `StepPace` read. The card's full version moved to the tour's `plan` page. Without a plan, no line.
+- **The yearly card** gains the reference's trial strip across its top, **"7 DAYS FREE"**, while `showsTrial`, and a per-month line under its price (*"$2.50 / month"*), computed from the product's numeric price divided by 12 and formatted through `priceFormatStyle` (README §3.16's rule for composed prices). The billed price stays the larger figure: Apple's subscription guidance wants the billed amount to be the most prominent price, with per-month terms subordinate.
+- **Everything else stays:** the three rows and their order, Restore and Redeem, the benefit rows, the disclosure, and the pinned bar with its CTA.
+- **Accessibility ids:** `paywall.plans.hero`, `paywall.plans.trial-strip`.
+- **README to fix:** nothing outside §3.16.
+
+### P4 `recovery`
+
+Built (README §3.16, *Transaction-abandonment recovery*). Unchanged.
+
+### P5 `hand_off` - the purchase starts the companion's tank
+
+Built (README §3.16, *After the purchase, the chosen creature's tank is already running*). Build 3 starts the tank under the tour's `companionName` instead of `Species.defaultCompanionName`, and build 13 opens the widget how-to once the tank first shows (§13).
+
+### The new-tank gate is the second chance
+
+Grace lets anyone with an unfinished tank past the gate (`TankNavigationStackFeature.State.evaluateHardGate`), and at plan pace a first tank takes about eight days, longer than the free week. So somebody who cancels during their trial finishes raising their creature and meets `new_tank_gate` straight after it grows up: the warmest moment the funnel has (README §3.16). That is Pixfin's honest version of an exit offer, and the place to spend effort on a second chance.
+
+### Not copied from the reference
+
+Its *"We have a gift!"* screen after a cancelled purchase and the *"83% OFF"* behind it (`IMG_0516`, `IMG_0517`, the second screen recording): a struck €34.99 → €22.99 is 34% off, the 83% only works against twelve months of the monthly price, and the fine print then said *"$19.99 per year"* in another currency. Also left out: *"Join over 10 million people"*, the Yes/No question in front of Apple Health, and the App Tracking Transparency prompt the reference shows during its loader.
+
+## When the work is done
+
+1. Check every page's *README to fix* was done.
+2. Rewrite README §3.10 as a short description of the finished tour: the page list, the rules that must survive (every answer comes back; a permission page ends in Continue under 5.1.1(iv); HealthKit numbers and body answers stay on the device; the name has no gender; the paywall holds until StoreKit answers), and where the answers go. No per-page detail.
+3. Trim README §3.16 the same way: the page order, the trial reminder and the rules, keeping only what the code cannot show.
+4. Add the no-exit-discount rule to README §4's *What we DON'T do*. README §3.16's recovery bullet already says §4 rejects discounting, and §4 does not say it yet.
+5. Remove the two pointers to this file from README §3.10 and §3.16, and delete this file.

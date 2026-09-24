@@ -910,6 +910,8 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 
 ### 3.10 — Onboarding (value-first, permissions after)
 
+> **Being rebuilt** as a question tour, one page per conversation, to the temporary spec in [ONBOARDING_PAYWALL_SPEC.md](ONBOARDING_PAYWALL_SPEC.md). Where that file or the code disagrees with this section, they win.
+
 **Source / inspiration:** the steps-garden precedent's onboarding — three explainer screens before the HealthKit prompt. By the time the system permission sheet appears, the user has invested attention and mentally committed.
 
 **Design language (every screen):** a centered picture (the two pitch pages) or glyph (the Health page and the pace page) → bold headline → plain-language subhead (≤2 lines; page 1's subhead is the daily step plan, and gives way where the page is too short for both lines, see *Page 1 grows its creature* below, and the pace page's no-steps ask runs longer) → single primary CTA. Page indicator dots at the bottom show progress. Liquid Glass chrome (Stack §3.0 / §3.3). Onboarding is **no longer a flat HIG background**: every page renders over the shared water scene with over-water glass chrome - `sceneOverlayForegroundStyle` text and a translucent `glassButtonStyle()` CTA (Stack §3.1.1). Pages 2 and 3 each draw a journey, and the pace page after Health keeps that page's; **page one draws Still Water, which is not a journey at all** - see *Page one opens on nobody's water* below. The pitch pages draw real creatures rather than icons - see *What the pitch pages draw* below.
@@ -1179,6 +1181,8 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 - Each pill is **tappable** to its detail surface: **Reminders** → the walk-reminders sheet, **Stats** → `StatsFeature` (the Stats screen, see §3.19), **Sound** → toggles the soundscape in place, and **Share** → the system share sheet (the day-N progress card on the active screen, the creature portrait on the completed one). The count-bearing Reminders pill opens the screen its number came from; the circles are actions.
 - *(A further subscriber-only pill showing "Days remaining in this seasonal pack" was considered alongside seasonal drops - both deferred to v2 backlog per §6. A decor-unlock pill returns if §3.13 ships.)*
 ### 3.16 — Paywall presentation
+
+> **Being rebuilt** with the onboarding tour: [ONBOARDING_PAYWALL_SPEC.md](ONBOARDING_PAYWALL_SPEC.md) specs the paywall's new pages. Where that file or the code disagrees with this section, they win.
 
 - **Source / inspiration:** the steps-garden precedent's paywall structure (educational explainer, visual gallery, recommended-tier highlighting) — adapted to Pixfin's subscription-only model from §4.
 - **Screen architecture (top to bottom):**
