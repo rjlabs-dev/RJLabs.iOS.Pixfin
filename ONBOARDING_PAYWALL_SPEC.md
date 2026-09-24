@@ -36,7 +36,7 @@ The reference app spends 28 screens and about five minutes before a price, 16 of
 |   2 | `companion`         | Who will you walk with?                  | choice                        | Built                            | none                          |
 |   3 | `naming`            | Name your companion                      | input                         | Built                            | none                          |
 |   4 | `meet`              | Say hi to {name}                         | payoff                        | Built                            | `IMG_0499`                    |
-|   5 | `goal`              | What do you want from walking?           | question, multiple            | Planned                          | `IMG_0498`                    |
+|   5 | `goal`              | What do you want from walking?           | question, multiple            | Built                            | `IMG_0498`                    |
 |   6 | `activity`          | How active are your days?                | question                      | Planned                          | `IMG_0487`                    |
 |   7 | `obstacles`         | What gets in the way of walking more?    | question, multiple            | Planned                          | `IMG_0496`                    |
 |   8 | `how_it_helps`      | Here's how {name} helps                  | payoff                        | Planned                          | `IMG_0491`                    |
@@ -233,13 +233,13 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **The creature gives way to the copy.** A larger text size, or a 32-character name on the smallest phones, shrinks it to the room the copy leaves; below 120 pt on its longest edge it gives the room up. At accessibility text sizes it is dropped, the pitch rule.
 - **It scrolls only when it must**: `ViewThatFits` between the page and the same page in a scroll view, since a scroll view would clip the creature's scene, which draws well past the creature.
 - **The scene's room holds a whole flip.** The canvas is the creature, so the room around it (`OnboardingMeetLayout.motionRoom(forCreature:)`) grows to hold a flip's sweep and hop, more for the wide larvae and on an iPad, and is 150 pt below as well as above, for the crab hatchling's downward plume.
-- **Let's go takes the shell's `onboarding.continue`**, as the companion and naming pages' Continue does, and sends `nextTapped`. It leads to the widget page until `goal` (build 5) is built.
+- **Let's go takes the shell's `onboarding.continue`**, as the companion and naming pages' Continue does, and sends `nextTapped`. It leads into the questions, which open on `goal`.
 - **The strings.** In French, Spanish, Italian and Portuguese an adjective for "small" would agree with the name, so they say it with a phrase that does not: *n’en est qu’au tout début* (fr), *empieza en pequeño* (es), *inizia in piccolo* (it), *ainda está no comecinho* (pt). German's *fängt klein an* does not decline. Japanese and Chinese keep a space beside the name, as the app's other lines carrying a name do. Let's go avoids page one's wording where the language allows (de *Auf geht’s*, against *Los geht’s*).
 - **Snapshots** open the page on the jellyfish's polyp under the name "Pip" rather than its species name, which resolves in the process language and would read English in every baseline. Two variants: the 32-character name over the clownfish's thin hatchling, and the no-name copy.
 
 ## 5. `goal` - What do you want from walking?
 
-- **Status:** Planned (build 5).
+- **Status:** Built (build 5). The decisions it left open are under *As built*, at the end of this section.
 - **Reference:** `IMG_0498` (*"What would you like to accomplish?"*).
 - **Job:** the reader's reason to walk, in their words, handed back on the plan.
 - **Screen:** title **"What do you want from walking?"**, subtitle **"Pick all that apply."** Multiple choice:
@@ -250,7 +250,7 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 | `mood`    | A better mood         | `sun.max.fill`          |
 | `weight`  | Lose weight           | `scalemass.fill`        |
 | `fitness` | Get fitter            | `figure.walk`           |
-| `habit`   | A healthy daily habit | `checkmark.circle.fill` |
+| `habit`   | A healthy daily habit | `repeat`                |
 | `outside` | More time outside     | `leaf.fill`             |
 
 - **Behaviour:** Continue once at least one is ticked.
@@ -258,6 +258,16 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **Analytics:** `onboarding_question_answered { question: goal, answer_count }`, without the answers: a weight goal is health data and stays on the device.
 - **Accessibility ids:** `onboarding.goal`, `onboarding.goal.option.<option>`.
 - **README to fix:** nothing.
+
+**As built:**
+
+- **The shape every question page after it takes.** `OnboardingGoalQuestion.swift` conforms `OnboardingProfile.Goal` to `OnboardingQuestion`; the page is `OnboardingQuestionScreen` under the title and `Onboarding.Common.PickAllThatApply`; the answer is `State.goals`, an `OnboardingSelection` seeded from the profile, so Back to the page and a tour relaunched after it find the reader's own ticks; a row sends `goalTapped`, refused off the page; and Continue, refused while nothing is ticked, writes `goals` and reports through `questionAnswered`. A new question is the same five pieces with its own names, plus its `Step` case.
+- **The habit row wears `repeat`**, where this section first had `checkmark.circle.fill`. A check in a circle is the mark a multiple-choice page puts at the end of a ticked row, so an unticked habit row would have read as ticked. The marks are named once (`OnboardingQuestionRowMark`), and `OnboardingQuestionTests.tourQuestions` checks every question's symbols against them: each later question page adds itself to that list.
+- **"Pick all that apply." is `Onboarding.Common.PickAllThatApply`**, worded in every language to sit under `obstacles` as well, whose rows are obstacles rather than hopes.
+- **Six rows run past the pinned bar on most phones**, by estimate: under a two-line title the page wants about 690 pt, and a 6.1-inch phone leaves it about 625, a 5.4-inch one about 595 and an SE about 515. On a 6.1- or 6.3-inch phone the last row peeks above the bar, the new-tank flow's scroll cue (README §3.8); on a 5.4-inch phone or an SE it sits wholly below, so the question screen now flashes its scroll indicator on arrival (`scrollIndicatorsFlash(onAppear:)`), which a page that fits never shows. The row was left at its build-0 height rather than tightened: `obstacles` and `source` have six rows too, so if the flash is not enough, the row is one change for all three.
+- **Titles in Japanese and Chinese stay on one line.** A title one character too long for a small phone's line splits a word across two, so those three are nine characters or fewer, where literal ones ran to eleven: the Japanese asks what the reader walks toward (*何を目指して歩く？*), and the Chinese why they want to walk more (*为什么想多走路？*), which is the same question.
+- **It leads to `surface` until `activity` (build 6) is built.**
+- **Snapshots:** the step-by-step test opens the page with nothing ticked over the jellyfish's water, and `goal-answered` ticks two goals over the poison frog's flooded forest, which is bright in Light mode, so the title takes the dark ink there. The fixture question's habit row wears `repeat` as well, so its baseline changes.
 
 ## 6. `activity` - How active are your days?
 

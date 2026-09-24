@@ -289,13 +289,56 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// The goal page's other state: two goals ticked, and Continue lit, over the poison
+    /// frog's flooded forest, which is bright in Light mode - so the title and the line
+    /// under it take the dark ink there. The step-by-step test draws the page as it opens,
+    /// with nothing ticked and Continue dimmed, over the jellyfish's dark water.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotGoalStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in GoalVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .goal)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
     /// The page as the tour opens it. The naming page is only ever reached with a companion
-    /// chosen and kept, and the meet page with a name kept as well, so the step-by-step test
-    /// opens each on them, in that creature's water.
+    /// chosen and kept, the meet page with a name kept as well, and the goal page after
+    /// both, so the step-by-step test opens each on them, in that creature's water.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
         if step == .meet { MeetVariant.opening.apply(to: &state) }
+        if step == .goal { GoalVariant.opening.apply(to: &state) }
         return state
     }
 
@@ -424,6 +467,54 @@ private enum MeetVariant: CaseIterable, Sendable {
         case .opening:  return "meet"
         case .longName: return "meet-long-name"
         case .noName:   return "meet-no-name"
+        }
+    }
+}
+
+private enum GoalVariant: CaseIterable, Sendable {
+    /// As the page opens: nothing ticked, so Continue is dimmed, in the water of the
+    /// jellyfish the tour kept. Drawn by the step-by-step test rather than here.
+    case opening
+    /// Two goals ticked, apart rather than side by side so the page reads as one taking
+    /// several answers, and Continue lit. Over the poison frog's flooded forest, which is
+    /// bright in Light mode.
+    case answered
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    static let poisonFrog = CreatureCarouselRoster.species(id: "poison-frog")!
+
+    var companion: Species {
+        switch self {
+        case .opening:  Self.jellyfish
+        case .answered: Self.poisonFrog
+        }
+    }
+
+    var goals: Set<OnboardingProfile.Goal> {
+        switch self {
+        case .opening:  []
+        case .answered: [.mood, .fitness]
+        }
+    }
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the naming page's Continue would have left it: the cases of a
+        // parameterized test share one store for a persisted key, and the water written here
+        // must not reach the pages drawn beside it. The page does not say the name.
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
+            companionName: "Pip"
+        ))
+        state.companion = companion
+        state.companionName = "Pip"
+        state.goals = OnboardingSelection(goals)
+    }
+
+    var label: String {
+        switch self {
+        case .opening:  return "goal"
+        case .answered: return "goal-answered"
         }
     }
 }
@@ -557,6 +648,7 @@ extension OnboardingFeature.Step {
         case .companion:     return "companion"
         case .naming:        return "naming"
         case .meet:          return "meet"
+        case .goal:          return "goal"
         case .surface:       return "surface"
         case .healthKit:     return "healthKit"
         case .pace:          return "pace"

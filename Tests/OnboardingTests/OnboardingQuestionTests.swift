@@ -1,4 +1,5 @@
 import Analytics
+import Models
 import SwiftUI
 import Testing
 
@@ -6,7 +7,8 @@ import Testing
 
 /// The question pages' shared rules - how a tap changes an answer, how an answer is
 /// reported, how a row is named for XCUITest - checked on fixture questions, since the
-/// tour's own questions ship one page at a time.
+/// tour's own questions ship one page at a time; and each of the tour's own questions, as
+/// its page is built.
 struct OnboardingQuestionTests {
 
     // MARK: Answering
@@ -131,6 +133,67 @@ struct OnboardingQuestionTests {
         #expect(QuestionFixture.Single.onFeet.accessibilityID == "onboarding.fixture-single.option.on-feet")
         #expect(QuestionFixture.Multiple.energy.accessibilityID == "onboarding.fixture-multiple.option.energy")
     }
+
+    // MARK: The tour's questions
+
+    /// Every question the tour asks, as its page and its options' symbols, in the page's
+    /// order. A question page adds itself here when it is built.
+    static let tourQuestions: [(page: String, symbols: [String])] = [
+        (OnboardingProfile.Goal.questionID, OnboardingProfile.Goal.allCases.map(\.symbol)),
+    ]
+
+    /// The mark at the end of a row is what says it is chosen. An option leading with one as
+    /// its own symbol would read as chosen before anybody chose it - which the goal page's
+    /// habit row was specced to do, with the very check its page puts on a ticked row.
+    @Test("no option on any of the tour's questions wears a mark a row uses to say it is chosen")
+    func noOptionWearsAMark() {
+        #expect(OnboardingQuestionRowMark.all == ["circle.inset.filled", "checkmark.circle.fill", "circle"])
+        for question in Self.tourQuestions {
+            for symbol in question.symbols {
+                #expect(!OnboardingQuestionRowMark.all.contains(symbol), "\(question.page) wears the mark \(symbol)")
+            }
+        }
+    }
+
+    /// The goal page asks what the reader wants from walking and takes several answers, none
+    /// of which leaves the device: a weight goal is health data. Its rows are named for
+    /// XCUITest in the page's own order, which is the order the profile stores them in.
+    @Test("the goal question takes several answers, keeps them on the device, and names its rows")
+    func goalQuestion() {
+        typealias Goal = OnboardingProfile.Goal
+        #expect(Goal.questionID == "goal")
+        #expect(Goal.mode == .multiple)
+        #expect(!Goal.answersLeaveTheDevice)
+        #expect(Goal.allCases.map(\.accessibilityID) == [
+            "onboarding.goal.option.energy",
+            "onboarding.goal.option.mood",
+            "onboarding.goal.option.weight",
+            "onboarding.goal.option.fitness",
+            "onboarding.goal.option.habit",
+            "onboarding.goal.option.outside",
+        ])
+        #expect(Goal.allCases.map(\.symbol) == [
+            "bolt.fill", "sun.max.fill", "scalemass.fill", "figure.walk", "repeat", "leaf.fill",
+        ])
+    }
+
+    /// However many goals were ticked, and whichever, the answer reports only the question
+    /// and the count.
+    @Test("a goal answer reports the question and how many goals, never which")
+    func goalAnswerStaysOnTheDevice() {
+        var selection = OnboardingSelection<OnboardingProfile.Goal>()
+        selection.tap(.weight)
+        selection.tap(.energy)
+        selection.tap(.outside)
+        #expect(OnboardingFeature.questionAnswered(selection, state: OnboardingFeature.State()) == .track(.init(
+            id: .onboardingQuestionAnswered,
+            properties: [
+                .question: .string("goal"),
+                .answerCount: .int(3),
+                .isReplay: .bool(false),
+            ]
+        )))
+    }
 }
 
 // MARK: - Fixture questions
@@ -192,11 +255,13 @@ enum QuestionFixture {
         static let mode = OnboardingQuestionMode.multiple
         static let answersLeaveTheDevice = true
 
+        /// The habit row wears the goal page's `repeat` rather than a check, which is the
+        /// mark a ticked row carries on a page like this one.
         var symbol: String {
             switch self {
             case .energy: "bolt.fill"
             case .mood: "sun.max.fill"
-            case .habit: "checkmark.circle.fill"
+            case .habit: "repeat"
             case .outside: "leaf.fill"
             }
         }

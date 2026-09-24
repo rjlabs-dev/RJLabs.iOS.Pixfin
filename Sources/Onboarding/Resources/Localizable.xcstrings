@@ -241,6 +241,66 @@
         }
       }
     },
+    "Onboarding.Common.PickAllThatApply" : {
+      "comment" : "Onboarding - the line under the title of every question in the tour that takes several answers, above rows the reader can tick in any number: what they want from walking, and what gets in the way of walking more. It tells the reader they may tick more than one. Keep it short and neutral, since it sits under different questions: it must read naturally whether the rows are hopes or obstacles.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle alles aus, was zutrifft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick all that apply."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige todas las que correspondan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plusieurs réponses possibles."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi sceglierne più di una."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当てはまるものをすべて選んでください。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha todas as que se aplicam."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以多选。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以多選。"
+          }
+        }
+      }
+    },
     "Onboarding.Companion.Subtitle" : {
       "comment" : "Onboarding, the companion page - the line under its title 'Who will you walk with?', above a carousel of every creature in its own tank. Tapping a tank chooses that creature: the tank gets a ring and a check, and the Continue button shows it. This line is the only thing telling people the tanks can be tapped, so it must say 'tap' plainly. Keep it this short - an instruction people will read, not an explanation. 'It' is the creature, whatever animal it is. The paywall's carousel carries the same line without its full stop (Paywall.Choose.Hint): keep the wording identical.",
       "extractionState" : "manual",
@@ -1077,6 +1137,426 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "出了點問題"
+          }
+        }
+      }
+    },
+    "Onboarding.Goal.Option.Energy" : {
+      "comment" : "Onboarding, the goal page - one of the answers to 'What do you want from walking?' (Onboarding.Goal.Title), on a row the reader can tick along with any of the others. It is a row label beside an icon: keep it short, at most two lines on a small iPhone. The answers may mix short noun phrases and short verb phrases, as the English does, if that is what reads naturally in your language. This one: Feeling less tired, with more energy through the day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Energie"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More energy"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más energía"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus d’énergie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più energia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もっと元気になる"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais energia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更有活力"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更有活力"
+          }
+        }
+      }
+    },
+    "Onboarding.Goal.Option.Fitness" : {
+      "comment" : "Onboarding, the goal page - one of the answers to 'What do you want from walking?' (Onboarding.Goal.Title), on a row the reader can tick along with any of the others. It is a row label beside an icon: keep it short, at most two lines on a small iPhone. The answers may mix short noun phrases and short verb phrases, as the English does, if that is what reads naturally in your language. This one: To get fitter: more stamina, in better shape. Not about sport or competing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitter werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get fitter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponerme en forma"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Être plus en forme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essere più in forma"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体力をつける"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrar em forma"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "增强体能"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "增強體能"
+          }
+        }
+      }
+    },
+    "Onboarding.Goal.Option.Habit" : {
+      "comment" : "Onboarding, the goal page - one of the answers to 'What do you want from walking?' (Onboarding.Goal.Title), on a row the reader can tick along with any of the others. It is a row label beside an icon: keep it short, at most two lines on a small iPhone. The answers may mix short noun phrases and short verb phrases, as the English does, if that is what reads naturally in your language. This one: Walking as a healthy habit the reader keeps every day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine gesunde tägliche Gewohnheit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A healthy daily habit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un hábito diario saludable"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une habitude saine au quotidien"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una sana abitudine quotidiana"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日の健康習慣をつくる"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um hábito diário saudável"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "养成每天的健康习惯"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "養成每天的健康習慣"
+          }
+        }
+      }
+    },
+    "Onboarding.Goal.Option.Mood" : {
+      "comment" : "Onboarding, the goal page - one of the answers to 'What do you want from walking?' (Onboarding.Goal.Title), on a row the reader can tick along with any of the others. It is a row label beside an icon: keep it short, at most two lines on a small iPhone. The answers may mix short noun phrases and short verb phrases, as the English does, if that is what reads naturally in your language. This one: Feeling happier and more relaxed from day to day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bessere Laune"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A better mood"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejor humor"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une meilleure humeur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un umore migliore"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "気分を明るくする"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melhorar o humor"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心情更好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "心情更好"
+          }
+        }
+      }
+    },
+    "Onboarding.Goal.Option.Outside" : {
+      "comment" : "Onboarding, the goal page - one of the answers to 'What do you want from walking?' (Onboarding.Goal.Title), on a row the reader can tick along with any of the others. It is a row label beside an icon: keep it short, at most two lines on a small iPhone. The answers may mix short noun phrases and short verb phrases, as the English does, if that is what reads naturally in your language. This one: Spending more time outdoors, in the fresh air.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Zeit draußen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More time outside"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más tiempo al aire libre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus de temps dehors"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più tempo all’aperto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "外で過ごす時間を増やす"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais tempo ao ar livre"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多户外时光"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多戶外時光"
+          }
+        }
+      }
+    },
+    "Onboarding.Goal.Option.Weight" : {
+      "comment" : "Onboarding, the goal page - one of the answers to 'What do you want from walking?' (Onboarding.Goal.Title), on a row the reader can tick along with any of the others. It is a row label beside an icon: keep it short, at most two lines on a small iPhone. The answers may mix short noun phrases and short verb phrases, as the English does, if that is what reads naturally in your language. This one: To lose weight. Say it plainly and kindly, without words about dieting or body shape.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abnehmen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lose weight"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perder peso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perdre du poids"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perdere peso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体重を減らす"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perder peso"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "减轻体重"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "減輕體重"
+          }
+        }
+      }
+    },
+    "Onboarding.Goal.Title" : {
+      "comment" : "Onboarding, the goal page - the tour's first question, asked straight after the reader meets the companion they named. The reader ticks every reason they have for walking (more energy, a better mood, losing weight, getting fitter, a healthy daily habit, more time outside), and the plan page at the end of the tour names those reasons back to them. A direct, friendly question to the reader in the informal register the tour uses. Asking why the reader wants to walk more is the same question, and fine where it reads more naturally. It is a large title: keep it to two lines on a small iPhone. In Japanese and Chinese keep it to nine characters or fewer, so it stays on one line there rather than splitting a word across two.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was sollen dir deine Schritte bringen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you want from walking?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Qué quieres lograr caminando?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qu’attendez-vous de la marche ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cosa vuoi ottenere camminando?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何を目指して歩く？"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que você busca ao caminhar?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为什么想多走路？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為什麼想多走路？"
           }
         }
       }

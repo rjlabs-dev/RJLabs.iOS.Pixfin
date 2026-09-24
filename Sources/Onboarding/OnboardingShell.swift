@@ -216,6 +216,16 @@ struct OnboardingScreenContent: View {
                 onCreatureGesture: creatureGestureHandler,
                 focusedStep: $focusedStep
             )
+        case .goal:
+            // "Pick all that apply." is the line every page taking several answers carries.
+            OnboardingQuestionScreen(
+                title: Text("Onboarding.Goal.Title", bundle: .module),
+                subtitle: Text("Onboarding.Common.PickAllThatApply", bundle: .module),
+                selection: store.goals,
+                step: .goal,
+                focusedStep: $focusedStep,
+                onTap: { store.send(.goalTapped($0)) }
+            )
         case .surface:
             OnboardingPitchScreen(
                 art: .widget,
@@ -712,6 +722,15 @@ struct OnboardingStepControls: View {
                 accessibilityID: AccessibilityID.Onboarding.continueButton
             ) {
                 store.send(.nextTapped)
+            }
+        case .goal:
+            // Disabled until a goal is ticked: nothing is ticked for the reader.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                isEnabled: store.goals.isAnswered
+            ) {
+                store.send(.continueTapped)
             }
         case .surface:
             OnboardingForwardButton(

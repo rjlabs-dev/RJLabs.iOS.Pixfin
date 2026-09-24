@@ -33,8 +33,11 @@ public struct OnboardingFeature {
     /// price, so every later page can say its name. `meet` follows `naming`, and is the
     /// first to say it: the named creature at its first growth stage, and the bridge into
     /// the questions.
+    ///
+    /// `goal` follows `meet`: the first of the tour's questions, what the reader wants from
+    /// walking, which the plan page hands back to them at the end.
     public enum Step: Hashable, CaseIterable, Sendable {
-        case concept, companion, naming, meet, surface, healthKit, pace
+        case concept, companion, naming, meet, goal, surface, healthKit, pace
     }
 
     /// Which way the tour moved: forward on every control but the back arrow. Raw values
@@ -146,6 +149,13 @@ public struct OnboardingFeature {
         /// is what Continue keeps. A tour opened on a profile that already holds a name opens
         /// with that name in the field.
         var companionName: String = ""
+        /// The goals ticked on the goal page, which is what enables its Continue. Nothing is
+        /// ticked for the reader.
+        ///
+        /// **Held here until Continue, which writes it to the profile**, as every answer is,
+        /// and seeded from the profile, so the page a reader comes back to - or a tour
+        /// relaunched after it - shows what they ticked there.
+        var goals = OnboardingSelection<OnboardingProfile.Goal>()
         /// Set once the reader has shown they already pay - a restore that found a purchase, or
         /// Skip ahead - which puts them on the returning subscriber's path
         /// (`OnboardingFlow.returningPages`). Never unset: going back to the first page does
@@ -176,6 +186,7 @@ public struct OnboardingFeature {
             self.showsCloseButton = showsCloseButton
             self.companion = profile.companionSpeciesID.flatMap { CreatureCarouselRoster.species(id: $0) }
             self.companionName = profile.companionName ?? companion?.defaultCompanionName ?? ""
+            self.goals = OnboardingSelection(profile.goals ?? [])
         }
     }
 
@@ -231,6 +242,9 @@ public struct OnboardingFeature {
         /// its creature. Tapping another changes the choice; tapping the chosen one again
         /// changes nothing.
         case companionChosen(Species)
+        /// A row on the goal page was tapped, ticking that goal or unticking it. Several may
+        /// be ticked. Held on the page until its Continue.
+        case goalTapped(OnboardingProfile.Goal)
         /// "Already subscribed? Restore" under page one's Get started.
         case restoreTapped
         /// What the restore answered. A purchase found takes the returning subscriber's
@@ -244,7 +258,8 @@ public struct OnboardingFeature {
         case backTapped
         /// Forward without a request. On the companion page it keeps the chosen creature
         /// and moves on; on the naming page it keeps the name, refused while the name is
-        /// blank. On the Health screen, when access is already granted, it opens
+        /// blank; on a question page it keeps the answer, refused while there is none. On
+        /// the Health screen, when access is already granted, it opens
         /// the pace page with no system sheet and without the "skip" connotation, or on
         /// the returning subscriber's path finishes the tour; on the pace page it is
         /// Done, and completes the tour.
@@ -460,7 +475,7 @@ public struct OnboardingFeature {
                     state.advance()
                 case .meet, .surface:
                     state.advance()
-                case .companion, .naming, .healthKit, .pace:
+                case .companion, .naming, .goal, .healthKit, .pace:
                     break
                 }
                 return .none
@@ -471,6 +486,13 @@ public struct OnboardingFeature {
                 // changes nothing, and the analytics map records nothing on the same guard.
                 guard state.step == .companion, state.companion?.id != species.id else { return .none }
                 state.companion = species
+                return .none
+
+            case let .goalTapped(goal):
+                // Only the goal page draws these rows, so a tap arriving anywhere else is
+                // stale - one landing as the page slid away - and changes nothing.
+                guard state.step == .goal else { return .none }
+                state.goals.tap(goal)
                 return .none
 
             case .restoreTapped:
@@ -567,6 +589,15 @@ public struct OnboardingFeature {
                     state.$profile.withLock { $0.companionName = name }
                     state.advance()
                     return .none
+                case .goal:
+                    // Disabled until a goal is ticked, and refused here as well.
+                    guard state.goals.isAnswered else { return .none }
+                    // What the plan page names back to the reader. The page keeps its ticks,
+                    // so one they come back to shows them.
+                    let goals = state.goals.chosen
+                    state.$profile.withLock { $0.goals = goals }
+                    state.advance()
+                    return .none
                 case .concept, .meet, .surface:
                     return .none
                 }
@@ -580,7 +611,7 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .healthKit, .pace:
                     return .send(.delegate(.completed(state.makeResult())))
-                case .concept, .companion, .naming, .meet, .surface:
+                case .concept, .companion, .naming, .meet, .goal, .surface:
                     return .none
                 }
 
@@ -786,6 +817,11 @@ public struct OnboardingFeature {
                 // Continue on the naming page reports the name being kept, and only whether
                 // it is the species' own - never the name, which is the reader's own text.
                 // Guarded like the reducer, so a refused tap on a blank name records nothing.
+                //
+                // Continue on the goal page reports the question and how many goals were
+                // ticked, never which: a weight goal is health data, and stays on the device.
+                // Guarded like the reducer, so a refused tap with nothing ticked records
+                // nothing.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
                 case .naming:
@@ -793,6 +829,9 @@ public struct OnboardingFeature {
                     return [Self.event(.onboardingCompanionNamed, state: state, [
                         .renamed: .bool(name != state.companion?.defaultCompanionName),
                     ])]
+                case .goal:
+                    guard state.goals.isAnswered else { return [] }
+                    return [Self.questionAnswered(state.goals, state: state)]
                 case .concept, .companion, .meet, .surface, .pace: return []
                 }
 
@@ -846,15 +885,21 @@ public struct OnboardingFeature {
 
             case .nextTapped:
                 // Guarded like the reducer: Get started waits out a restore, and a tap that
-                // moved nobody is not a funnel step. The companion and naming pages have no
-                // Next - their Continue is `continueTapped` - so a stray one there is not a
-                // step either. The meet page's Let's go is one, since that page takes no
-                // answer: `onboarding_next_tapped { step: meet }`.
-                guard
-                    !(state.step == .concept && state.isRestoring),
-                    state.step != .companion,
-                    state.step != .naming
-                else { return [] }
+                // moved nobody is not a funnel step. The pages that take an answer - the
+                // companion and naming pages and every question - have no Next: their
+                // Continue is `continueTapped`, which reports the answer, so a stray one
+                // there is not a step either. The meet page's Let's go is one, since that
+                // page takes no answer: `onboarding_next_tapped { step: meet }`.
+                //
+                // A switch rather than a guard, so a page added later has to say which it is.
+                switch state.step {
+                case .concept:
+                    guard !state.isRestoring else { return [] }
+                case .companion, .naming, .goal:
+                    return []
+                case .meet, .surface, .healthKit, .pace:
+                    break
+                }
                 return [Self.event(.onboardingNextTapped, state: state, [
                     .step: .string(state.step.analyticsName),
                 ])]
@@ -922,7 +967,7 @@ public struct OnboardingFeature {
                     return [Self.event(.onboardingHealthKitSkipped, state: state, [
                         .step: .string(state.step.analyticsName),
                     ])]
-                case .concept, .companion, .naming, .meet, .surface:
+                case .concept, .companion, .naming, .meet, .goal, .surface:
                     return []
                 }
 
@@ -1035,6 +1080,7 @@ extension OnboardingFeature.Step {
         case .companion:     "companion"
         case .naming:        "naming"
         case .meet:          "meet"
+        case .goal:          "goal"
         case .surface:       "surface"
         case .healthKit:     "health_kit"
         case .pace:          "pace"

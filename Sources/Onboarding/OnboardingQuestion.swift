@@ -214,6 +214,12 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
                 .frame(minHeight: viewport.size.height, alignment: .top)
             }
             .scrollBounceBehavior(.basedOnSize)
+            // A page of six rows under a two-line title is taller than a phone short of the
+            // 6.9-inch ones leaves it. On a 6.1- or 6.3-inch phone the last row peeks above
+            // the pinned bar, which says there is more; on a 5.4-inch phone or an SE it sits
+            // wholly below the bar, and this is the only thing that says so. A page that fits
+            // has no indicator to flash.
+            .scrollIndicatorsFlash(onAppear: true)
         }
         .sensoryFeedback(.selection, trigger: taps)
     }
@@ -354,19 +360,41 @@ struct OnboardingQuestionRow: View {
 
     @ViewBuilder
     private var mark: some View {
-        switch (mode, isSelected) {
-        case (.single, true):
-            Image(systemName: "circle.inset.filled")
+        let symbol = OnboardingQuestionRowMark.symbol(mode: mode, isSelected: isSelected)
+        if isSelected {
+            Image(systemName: symbol)
                 .font(.title2)
                 .foregroundStyle(Color.accentColor)
-        case (.multiple, true):
-            Image(systemName: "checkmark.circle.fill")
-                .font(.title2)
-                .foregroundStyle(Color.accentColor)
-        case (_, false):
-            Image(systemName: "circle")
+        } else {
+            Image(systemName: symbol)
                 .font(.title2)
                 .sceneOverlayForegroundStyle(secondary: true)
         }
     }
+}
+
+/// The glyphs at the end of a question row that say whether it is chosen.
+///
+/// **No option may wear one as its own symbol**: on a row not chosen it would read as
+/// chosen. The goal page's habit row was specced with the very check its page puts on a
+/// ticked row, and `OnboardingQuestionTests` checks every question the tour asks against
+/// `all`. Outside `OnboardingQuestionRow` so a test can read them without the main actor.
+enum OnboardingQuestionRowMark {
+
+    /// A filled circle on a chosen row of a page that takes one answer, a check on a chosen
+    /// row of a page that takes several, and an empty circle on a row not chosen.
+    static func symbol(mode: OnboardingQuestionMode, isSelected: Bool) -> String {
+        switch (mode, isSelected) {
+        case (.single, true):   "circle.inset.filled"
+        case (.multiple, true): "checkmark.circle.fill"
+        case (_, false):        "circle"
+        }
+    }
+
+    /// Every mark a row can wear, on any page.
+    static let all: Set<String> = [
+        symbol(mode: .single, isSelected: true),
+        symbol(mode: .multiple, isSelected: true),
+        symbol(mode: .single, isSelected: false),
+    ]
 }

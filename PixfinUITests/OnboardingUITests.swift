@@ -4,8 +4,8 @@ import XCTest
 
 /// End-to-end onboarding tests (XCUITest): the first-launch scene, the tour's shell (its back
 /// arrow and progress bar), page one's way out for somebody who already pays, the companion,
-/// naming and meet pages, the Health page and the pace page after it, and every way the tour
-/// completes. (The Settings → Replay entry is covered by `SettingsUITests`.)
+/// naming and meet pages, the goal question, the Health page and the pace page after it, and
+/// every way the tour completes. (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
 /// appStorage to a wiped, UITest-only `UserDefaults` suite, so `hasSeenOnboarding` starts `false`
@@ -105,8 +105,7 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// The companion is greeted by the name the reader has just given it, before the tour asks
     /// anything else. The name is the reader's own text, so this reads the same in every
-    /// language. Let's go leads on into the rest of the tour, and the arrow leads back to the
-    /// name.
+    /// language. Let's go leads on into the questions, and the arrow leads back to the name.
     func testMeetPageGreetsTheCompanionByName() {
         launch(onboardingSeen: false)
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
@@ -130,8 +129,44 @@ final class OnboardingUITests: PixfinUITestCase {
         continueButton.tap()
 
         meetCompanion()
+        XCTAssertTrue(goalPage.waitForExistence(timeout: 5),
+                      "Let's go should lead on to the questions, which open on the goal page")
+    }
+
+    /// The tour's first question. Nothing is ticked for the reader, so Continue waits for a
+    /// goal; several may be ticked, and unticking the last takes Continue away again. The
+    /// answer is kept, so the back arrow finds the page as the reader left it.
+    func testGoalPageTakesSeveralAnswersThenMovesOn() {
+        launch(onboardingSeen: false)
+        walkToGoalPage()
+
+        XCTAssertFalse(continueButton.isEnabled, "Nothing is ticked for the reader, so Continue must wait")
+
+        let energy = goalRow(.energy)
+        energy.tap()
+        XCTAssertTrue(waitUntilSelected(energy, timeout: 5), "A tapped goal should read as ticked")
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A goal ticked should enable Continue")
+
+        energy.tap()
+        XCTAssertTrue(waitUntilSelected(energy, false, timeout: 5), "A ticked goal tapped again should untick")
+        XCTAssertTrue(waitUntilEnabled(continueButton, false, timeout: 5),
+                      "With nothing ticked again, Continue must wait again")
+
+        let mood = goalRow(.mood)
+        mood.tap()
+        energy.tap()
+        XCTAssertTrue(waitUntilSelected(mood, timeout: 5), "Several goals can be ticked at once")
+        XCTAssertTrue(waitUntilSelected(energy, timeout: 5), "Several goals can be ticked at once")
+        continueButton.tap()
+
         XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.surfaceNext].waitForExistence(timeout: 5),
-                      "Let's go should lead on to the widget page")
+                      "Continue should keep the goals and move on")
+
+        backArrow.tap()
+        XCTAssertTrue(goalPage.waitForExistence(timeout: 5), "The back arrow should return to the goal page")
+        XCTAssertTrue(waitUntilSelected(mood, timeout: 5), "The goals ticked should still be ticked")
+        XCTAssertTrue(waitUntilSelected(energy, timeout: 5), "The goals ticked should still be ticked")
+        XCTAssertTrue(continueButton.isEnabled, "The goals kept can be kept again")
     }
 
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
@@ -352,6 +387,7 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertFalse(companionCarousel.exists,
                        "A returning subscriber must not be asked to choose a companion")
         XCTAssertFalse(meetPage.exists, "A returning subscriber has no companion to meet")
+        XCTAssertFalse(goalPage.exists, "A returning subscriber must not be asked the tour's questions")
         healthKitConnect.tap()
 
         assertOnboardingDismissed()
@@ -410,13 +446,23 @@ final class OnboardingUITests: PixfinUITestCase {
     private var namingField: XCUIElement { app.textFields[AccessibilityID.Onboarding.namingField] }
     /// The meet page's root, which the shell puts on it. Type-agnostic: it is a container.
     private var meetPage: XCUIElement { element(AccessibilityID.Onboarding.page("meet")) }
+    /// The goal page's root, which the shell puts on it. Type-agnostic: it is a container.
+    private var goalPage: XCUIElement { element(AccessibilityID.Onboarding.page("goal")) }
+
+    /// A row on the goal page. Its id takes the option's raw value, hyphenated.
+    private func goalRow(_ goal: OnboardingProfile.Goal) -> XCUIElement {
+        app.buttons[AccessibilityID.Onboarding.option(
+            page: "goal",
+            option: goal.rawValue.replacingOccurrences(of: "_", with: "-")
+        )]
+    }
 
     // MARK: - Flow helpers
 
     /// Advances through the pages before Health - the first page, the companion page with a
-    /// creature chosen, the naming page, the meet page and the widget page - leaving the
-    /// HealthKit screen showing. The creature keeps its species name unless `name` gives it
-    /// one.
+    /// creature chosen, the naming page, the meet page, the goal page with a goal ticked and
+    /// the widget page - leaving the HealthKit screen showing. The creature keeps its species
+    /// name unless `name` gives it one.
     private func walkPitchScreens(name: String? = nil) {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
@@ -424,7 +470,39 @@ final class OnboardingUITests: PixfinUITestCase {
         continueButton.tap()
         nameCompanion(name)
         meetCompanion()
+        answerGoal()
         tapButton(AccessibilityID.Onboarding.surfaceNext)
+    }
+
+    /// Advances to the goal page, with a companion chosen and kept under its species name, and
+    /// waits for the meet page to have gone.
+    private func walkToGoalPage(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear", file: file, line: line)
+        conceptNext.tap()
+        chooseCompanion(file: file, line: line)
+        continueButton.tap()
+        nameCompanion(nil, file: file, line: line)
+        meetCompanion(file: file, line: line)
+        waitForGoalPage(file: file, line: line)
+    }
+
+    /// Waits for the goal page, and for the meet page to have gone.
+    ///
+    /// **The meet page must have gone before anything is asked of Continue**, for
+    /// `meetCompanion`'s reason: the meet page's Let's go and this page's Continue take the
+    /// same id, and cross-fade in the pinned bar while the pages slide.
+    private func waitForGoalPage(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(goalPage.waitForExistence(timeout: 5), "The goal page did not appear", file: file, line: line)
+        XCTAssertTrue(meetPage.waitForNonExistence(timeout: 5), "The meet page did not leave", file: file, line: line)
+    }
+
+    /// Passes the goal page with one goal ticked.
+    private func answerGoal(file: StaticString = #filePath, line: UInt = #line) {
+        waitForGoalPage(file: file, line: line)
+        goalRow(.energy).tap()
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A goal ticked should enable Continue",
+                      file: file, line: line)
+        continueButton.tap()
     }
 
     /// Passes the meet page with its Let's go.
@@ -482,6 +560,15 @@ final class OnboardingUITests: PixfinUITestCase {
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
+    /// Waits until `element` is selected - or, with `selected` false, not. A question page's
+    /// rows carry the selected trait when chosen, which is what VoiceOver says and what this
+    /// reads.
+    private func waitUntilSelected(_ element: XCUIElement, _ selected: Bool = true, timeout: TimeInterval) -> Bool {
+        let predicate = NSPredicate(format: "isSelected == %@", NSNumber(value: selected))
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
     /// From the first onboarding screen, proceeds through HealthKit via "Continue" - its
     /// pre-request screen has no in-app skip (the system sheet always shows, mocked in
     /// DEBUG) - then past the pace page. With no seed the mock has no steps to give, so the
@@ -506,6 +593,7 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertFalse(companionCarousel.exists, "The replay should not ask for a companion")
         XCTAssertFalse(namingField.exists, "The replay should not ask for a name")
         XCTAssertFalse(meetPage.exists, "The replay has no companion to meet")
+        XCTAssertFalse(goalPage.exists, "The replay asks no questions")
         healthKitConnect.tap()
         tapButton(AccessibilityID.Onboarding.paceNotNow)
     }
