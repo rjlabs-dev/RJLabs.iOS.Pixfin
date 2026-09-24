@@ -27,9 +27,37 @@ struct DailyWalkTests {
     /// price is the goal the tank sets.
     @Test("a week with too little in it sets the starter goal")
     func goalFromHistory() {
-        #expect(DailyWalkGoal.steps(history: Self.days([4_200, 4_400, 0, 4_300, 4_250, 4_350, 4_300])) == 4_800)
-        #expect(DailyWalkGoal.steps(history: Self.days([5_000, 5_000])) == DailyWalkGoal.starterSteps)
-        #expect(DailyWalkGoal.steps(history: []) == DailyWalkGoal.starterSteps)
+        #expect(DailyWalkGoal.steps(history: Self.days([4_200, 4_400, 0, 4_300, 4_250, 4_350, 4_300]), activity: nil) == 4_800)
+        #expect(DailyWalkGoal.steps(history: Self.days([5_000, 5_000]), activity: nil) == DailyWalkGoal.starterSteps(for: nil))
+        #expect(DailyWalkGoal.steps(history: [], activity: nil) == DailyWalkGoal.starterSteps(for: nil))
+    }
+
+    /// Until Health has a week to read, the goal starts where the reader said their days are,
+    /// on the onboarding tour's activity page - and at roughly what an average person walks
+    /// for a reader who was never asked, who answered "some walking" in all but name.
+    @Test(
+        "the starter goal follows how active the reader said their days are, and is 5,000 without an answer",
+        arguments: [
+            (nil, 5_000),
+            (.sitting, 3_500),
+            (.someWalking, 5_000),
+            (.onFeet, 7_500),
+            (.very, 10_000),
+        ] as [(OnboardingProfile.Activity?, Int)]
+    )
+    func starterGoalFollowsTheAnswer(activity: OnboardingProfile.Activity?, goal: Int) {
+        #expect(DailyWalkGoal.starterSteps(for: activity) == goal)
+        #expect(DailyWalkGoal.steps(history: Self.days([5_000, 5_000]), activity: activity) == goal)
+        #expect(DailyWalkGoal.steps(history: [], activity: activity) == goal)
+    }
+
+    /// The answer is how the reader sees their days; a week of steps is what they actually
+    /// walk. So a week that has something to say always sets the goal, whatever the answer -
+    /// above it or below it.
+    @Test("a week of history always wins over the answer", arguments: OnboardingProfile.Activity.allCases)
+    func historyWinsOverTheAnswer(activity: OnboardingProfile.Activity) {
+        #expect(DailyWalkGoal.steps(history: Self.days([4_300, 4_300, 4_300, 4_300]), activity: activity) == 4_800)
+        #expect(DailyWalkGoal.steps(history: Self.days([12_000, 12_000, 12_000]), activity: activity) == 12_500)
     }
 
     // MARK: - Today's walk
@@ -40,17 +68,27 @@ struct DailyWalkTests {
     @Test("one read: today's bucket is the steps, the week before it sets the goal")
     func walkSplitsTheRead() {
         let counts = Self.days([4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300], today: 9_000)
-        let walk = DailyWalk(dailyCounts: counts, today: Self.now, calendar: Self.calendar)
+        let walk = DailyWalk(dailyCounts: counts, today: Self.now, calendar: Self.calendar, activity: nil)
         #expect(walk == DailyWalk(day: Self.today, steps: 9_000, goal: 4_800))
     }
 
     @Test("no bucket for today reads as nothing walked yet")
     func walkWithoutToday() {
         let counts = Self.days([4_300, 4_300, 4_300])
-        let walk = DailyWalk(dailyCounts: counts, today: Self.now, calendar: Self.calendar)
+        let walk = DailyWalk(dailyCounts: counts, today: Self.now, calendar: Self.calendar, activity: nil)
         #expect(walk.steps == 0)
         #expect(walk.goal == 4_800)
         #expect(!walk.isMet)
+    }
+
+    /// A new phone has today and little else. Today's steps are still today's, and the goal
+    /// they are measured against comes from the answer - and never from today, which would
+    /// move the finish line while somebody was walking towards it.
+    @Test("a read with too little of the week before today takes its goal from the answer, never from today")
+    func walkWithAThinWeekTakesTheAnswer() {
+        let counts = Self.days([0, 0, 0, 0, 0, 3_000, 2_800], today: 9_000)
+        let walk = DailyWalk(dailyCounts: counts, today: Self.now, calendar: Self.calendar, activity: .onFeet)
+        #expect(walk == DailyWalk(day: Self.today, steps: 9_000, goal: 7_500))
     }
 
     @Test("met at the goal, and the ring never overfills")

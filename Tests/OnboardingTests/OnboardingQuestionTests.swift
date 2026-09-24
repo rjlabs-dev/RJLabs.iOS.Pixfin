@@ -65,6 +65,35 @@ struct OnboardingQuestionTests {
         #expect(selection.isAnswered)
     }
 
+    /// A page taking one answer is stored as an optional, and seeded from one: the answer
+    /// chosen when there is one, and nothing when the question was never answered.
+    @Test("a single-choice page seeded with an optional answer shows it, or nothing for none")
+    func seededFromAnOptional() {
+        let answered = OnboardingSelection<QuestionFixture.Single>(QuestionFixture.Single.onFeet)
+        #expect(answered.chosen == [.onFeet])
+        #expect(answered.chosenOption == .onFeet)
+
+        let unanswered = OnboardingSelection<QuestionFixture.Single>(nil)
+        #expect(!unanswered.isAnswered)
+        #expect(unanswered.chosenOption == nil)
+    }
+
+    /// What a single-choice page's Continue keeps: the row chosen last. A page taking several
+    /// answers has no one answer, so it offers none rather than an arbitrary one of them.
+    @Test("the one answer is the row chosen last on a single-choice page, and none on a multiple-choice page")
+    func oneAnswer() {
+        var single = OnboardingSelection<QuestionFixture.Single>()
+        #expect(single.chosenOption == nil)
+        single.tap(.sitting)
+        single.tap(.very)
+        #expect(single.chosenOption == .very)
+
+        var multiple = OnboardingSelection<QuestionFixture.Multiple>()
+        multiple.tap(.mood)
+        #expect(multiple.isAnswered)
+        #expect(multiple.chosenOption == nil)
+    }
+
     // MARK: Reporting
 
     /// A single-choice answer that may leave the device: the option's id, and no count,
@@ -140,6 +169,7 @@ struct OnboardingQuestionTests {
     /// order. A question page adds itself here when it is built.
     static let tourQuestions: [(page: String, symbols: [String])] = [
         (OnboardingProfile.Goal.questionID, OnboardingProfile.Goal.allCases.map(\.symbol)),
+        (OnboardingProfile.Activity.questionID, OnboardingProfile.Activity.allCases.map(\.symbol)),
     ]
 
     /// The mark at the end of a row is what says it is chosen. An option leading with one as
@@ -190,6 +220,51 @@ struct OnboardingQuestionTests {
             properties: [
                 .question: .string("goal"),
                 .answerCount: .int(3),
+                .isReplay: .bool(false),
+            ]
+        )))
+    }
+
+    /// The activity page asks how active the reader's days are and takes one answer, which
+    /// stays on the device: it is fitness data. Its rows are named for XCUITest by the
+    /// answer's stored value, so "some walking" is `some` whatever Swift calls it.
+    @Test("the activity question takes one answer, keeps it on the device, and names its rows")
+    func activityQuestion() {
+        typealias Activity = OnboardingProfile.Activity
+        #expect(Activity.questionID == "activity")
+        #expect(Activity.mode == .single)
+        #expect(!Activity.answersLeaveTheDevice)
+        #expect(Activity.allCases.map(\.accessibilityID) == [
+            "onboarding.activity.option.sitting",
+            "onboarding.activity.option.some",
+            "onboarding.activity.option.on-feet",
+            "onboarding.activity.option.very",
+        ])
+        #expect(Activity.allCases.map(\.symbol) == [
+            "chair.fill", "figure.walk", "figure.walk.motion", "figure.run",
+        ])
+    }
+
+    /// Every row says what a day like that holds, so the reader picks the row that looks like
+    /// their day.
+    @Test("every answer on the activity page carries a caption")
+    @MainActor
+    func activityRowsHaveCaptions() {
+        for activity in OnboardingProfile.Activity.allCases {
+            #expect(activity.caption != nil, "\(activity.optionID) has no caption")
+        }
+    }
+
+    /// Whichever row was chosen, the answer reports only the question: no answer, since it is
+    /// fitness data, and no count, which on a page taking one answer would always be 1.
+    @Test("an activity answer reports the question alone, never the answer", arguments: OnboardingProfile.Activity.allCases)
+    func activityAnswerStaysOnTheDevice(activity: OnboardingProfile.Activity) {
+        var selection = OnboardingSelection<OnboardingProfile.Activity>()
+        selection.tap(activity)
+        #expect(OnboardingFeature.questionAnswered(selection, state: OnboardingFeature.State()) == .track(.init(
+            id: .onboardingQuestionAnswered,
+            properties: [
+                .question: .string("activity"),
                 .isReplay: .bool(false),
             ]
         )))

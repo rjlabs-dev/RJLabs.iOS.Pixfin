@@ -18,11 +18,11 @@ struct OnboardingFlowTests {
 
     /// The Settings replay is there to reach Apple's Health sheet for someone who never saw
     /// it and to re-read the plan, not to pitch the app to somebody already using it - and it
-    /// asks no questions, so the companion, naming and meet pages and the goal question are
-    /// not on it either.
-    @Test("a first launch walks every page; the Settings replay skips the companion, naming, meet, goal and widget pages")
+    /// asks no questions, so the companion, naming and meet pages and the goal and activity
+    /// questions are not on it either.
+    @Test("a first launch walks every page; the Settings replay skips the companion, naming, meet, goal, activity and widget pages")
     func paths() {
-        #expect(OnboardingFlow.path(isReplay: false) == [.concept, .companion, .naming, .meet, .goal, .surface, .healthKit, .pace])
+        #expect(OnboardingFlow.path(isReplay: false) == [.concept, .companion, .naming, .meet, .goal, .activity, .surface, .healthKit, .pace])
         #expect(OnboardingFlow.path(isReplay: true) == [.concept, .healthKit, .pace])
     }
 
@@ -52,7 +52,8 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.page(after: .companion, on: firstLaunch) == .naming)
         #expect(OnboardingFlow.page(after: .naming, on: firstLaunch) == .meet)
         #expect(OnboardingFlow.page(after: .meet, on: firstLaunch) == .goal)
-        #expect(OnboardingFlow.page(after: .goal, on: firstLaunch) == .surface)
+        #expect(OnboardingFlow.page(after: .goal, on: firstLaunch) == .activity)
+        #expect(OnboardingFlow.page(after: .activity, on: firstLaunch) == .surface)
         #expect(OnboardingFlow.page(after: .surface, on: firstLaunch) == .healthKit)
         #expect(OnboardingFlow.page(after: .healthKit, on: firstLaunch) == .pace)
         #expect(OnboardingFlow.page(after: .pace, on: firstLaunch) == nil)
@@ -61,7 +62,8 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.page(before: .naming, on: firstLaunch) == .companion)
         #expect(OnboardingFlow.page(before: .meet, on: firstLaunch) == .naming)
         #expect(OnboardingFlow.page(before: .goal, on: firstLaunch) == .meet)
-        #expect(OnboardingFlow.page(before: .surface, on: firstLaunch) == .goal)
+        #expect(OnboardingFlow.page(before: .activity, on: firstLaunch) == .goal)
+        #expect(OnboardingFlow.page(before: .surface, on: firstLaunch) == .activity)
         #expect(OnboardingFlow.page(before: .pace, on: firstLaunch) == .healthKit)
 
         let replay = OnboardingFlow.path(isReplay: true)
@@ -76,33 +78,40 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.page(before: .meet, on: replay) == nil)
         #expect(OnboardingFlow.page(after: .goal, on: replay) == nil)
         #expect(OnboardingFlow.page(before: .goal, on: replay) == nil)
+        #expect(OnboardingFlow.page(after: .activity, on: replay) == nil)
+        #expect(OnboardingFlow.page(before: .activity, on: replay) == nil)
 
         // Nor does a returning subscriber's: somebody who already pays is asked nothing.
         let returning = OnboardingFlow.path(isReplay: false, isReturningSubscriber: true)
         #expect(OnboardingFlow.page(after: .goal, on: returning) == nil)
         #expect(OnboardingFlow.page(before: .goal, on: returning) == nil)
+        #expect(OnboardingFlow.page(after: .activity, on: returning) == nil)
+        #expect(OnboardingFlow.page(before: .activity, on: returning) == nil)
     }
 
     /// The bar counts the reader's own path, so a replay is three steps and a first launch
-    /// eight, and it reads its numbers out as "Step 2 of 8".
+    /// nine, and it reads its numbers out as "Step 2 of 9".
     @Test("the progress bar counts the reader's own path, and fills on its last page")
     func progress() throws {
         let firstLaunch = OnboardingFlow.path(isReplay: false)
         let companion = try #require(OnboardingFlow.progress(of: .companion, on: firstLaunch))
         #expect(companion.position == 2)
-        #expect(companion.count == 8)
+        #expect(companion.count == 9)
         let naming = try #require(OnboardingFlow.progress(of: .naming, on: firstLaunch))
         #expect(naming.position == 3)
-        #expect(naming.count == 8)
+        #expect(naming.count == 9)
         let meet = try #require(OnboardingFlow.progress(of: .meet, on: firstLaunch))
         #expect(meet.position == 4)
-        #expect(meet.count == 8)
+        #expect(meet.count == 9)
         let goal = try #require(OnboardingFlow.progress(of: .goal, on: firstLaunch))
         #expect(goal.position == 5)
-        #expect(goal.count == 8)
+        #expect(goal.count == 9)
+        let activity = try #require(OnboardingFlow.progress(of: .activity, on: firstLaunch))
+        #expect(activity.position == 6)
+        #expect(activity.count == 9)
         let surface = try #require(OnboardingFlow.progress(of: .surface, on: firstLaunch))
-        #expect(surface.position == 6)
-        #expect(surface.count == 8)
+        #expect(surface.position == 7)
+        #expect(surface.count == 9)
 
         let replay = OnboardingFlow.path(isReplay: true)
         let health = try #require(OnboardingFlow.progress(of: .healthKit, on: replay))
@@ -112,6 +121,7 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.progress(of: .surface, on: replay) == nil)
         #expect(OnboardingFlow.progress(of: .meet, on: replay) == nil)
         #expect(OnboardingFlow.progress(of: .goal, on: replay) == nil)
+        #expect(OnboardingFlow.progress(of: .activity, on: replay) == nil)
 
         let last = try #require(OnboardingFlow.progress(of: .pace, on: firstLaunch))
         let full = OnboardingTopBar.Model(showsChrome: false, position: last.position, count: last.count, isBackEnabled: true)
@@ -142,6 +152,7 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.showsTopChrome(on: .naming))
         #expect(OnboardingFlow.showsTopChrome(on: .meet))
         #expect(OnboardingFlow.showsTopChrome(on: .goal))
+        #expect(OnboardingFlow.showsTopChrome(on: .activity))
         #expect(OnboardingFlow.showsTopChrome(on: .surface))
         #expect(OnboardingFlow.showsTopChrome(on: .healthKit))
         #expect(!OnboardingFlow.showsTopChrome(on: .pace))
@@ -151,8 +162,8 @@ struct OnboardingFlowTests {
     /// difference between the two, so a page's ids can be read off its analytics name.
     @Test("a page's accessibility name is its analytics name, hyphenated")
     func accessibilityNames() {
-        #expect(Step.allCases.map(\.accessibilityName) == ["concept", "companion", "naming", "meet", "goal", "surface", "health-kit", "pace"])
-        #expect(Step.allCases.map(\.analyticsName) == ["concept", "companion", "naming", "meet", "goal", "surface", "health_kit", "pace"])
+        #expect(Step.allCases.map(\.accessibilityName) == ["concept", "companion", "naming", "meet", "goal", "activity", "surface", "health-kit", "pace"])
+        #expect(Step.allCases.map(\.analyticsName) == ["concept", "companion", "naming", "meet", "goal", "activity", "surface", "health_kit", "pace"])
     }
 
     /// Still Water is saturated in both appearances, so the text over it stays white. A

@@ -94,9 +94,23 @@ struct OnboardingSelection<Question: OnboardingQuestion>: Hashable, Sendable {
         self.chosen = chosen
     }
 
+    /// Seeded with an earlier answer on a page that takes one, which the profile stores as
+    /// an optional; nothing chosen for `nil`.
+    init(_ option: Question?) {
+        self.chosen = option.map { [$0] } ?? []
+    }
+
     /// Whether the page has an answer, which is what enables its Continue.
     var isAnswered: Bool {
         !chosen.isEmpty
+    }
+
+    /// The answer on a page that takes one - what its Continue writes to the profile - or
+    /// `nil` before the reader has chosen. Always `nil` on a page that takes several, which
+    /// has no one answer: read `chosen` there.
+    var chosenOption: Question? {
+        guard Question.mode == .single else { return nil }
+        return chosen.first
     }
 
     func contains(_ option: Question) -> Bool {

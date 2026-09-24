@@ -37,7 +37,7 @@ The reference app spends 28 screens and about five minutes before a price, 16 of
 |   3 | `naming`            | Name your companion                      | input                         | Built                            | none                          |
 |   4 | `meet`              | Say hi to {name}                         | payoff                        | Built                            | `IMG_0499`                    |
 |   5 | `goal`              | What do you want from walking?           | question, multiple            | Built                            | `IMG_0498`                    |
-|   6 | `activity`          | How active are your days?                | question                      | Planned                          | `IMG_0487`                    |
+|   6 | `activity`          | How active are your days?                | question                      | Built                            | `IMG_0487`                    |
 |   7 | `obstacles`         | What gets in the way of walking more?    | question, multiple            | Planned                          | `IMG_0496`                    |
 |   8 | `how_it_helps`      | Here's how {name} helps                  | payoff                        | Planned                          | `IMG_0491`                    |
 |   9 | `other_apps`        | Have you tried other step or habit apps? | question                      | Planned                          | `IMG_0490`                    |
@@ -266,12 +266,11 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **"Pick all that apply." is `Onboarding.Common.PickAllThatApply`**, worded in every language to sit under `obstacles` as well, whose rows are obstacles rather than hopes.
 - **Six rows run past the pinned bar on most phones**, by estimate: under a two-line title the page wants about 690 pt, and a 6.1-inch phone leaves it about 625, a 5.4-inch one about 595 and an SE about 515. On a 6.1- or 6.3-inch phone the last row peeks above the bar, the new-tank flow's scroll cue (README §3.8); on a 5.4-inch phone or an SE it sits wholly below, so the question screen now flashes its scroll indicator on arrival (`scrollIndicatorsFlash(onAppear:)`), which a page that fits never shows. The row was left at its build-0 height rather than tightened: `obstacles` and `source` have six rows too, so if the flash is not enough, the row is one change for all three.
 - **Titles in Japanese and Chinese stay on one line.** A title one character too long for a small phone's line splits a word across two, so those three are nine characters or fewer, where literal ones ran to eleven: the Japanese asks what the reader walks toward (*何を目指して歩く？*), and the Chinese why they want to walk more (*为什么想多走路？*), which is the same question.
-- **It leads to `surface` until `activity` (build 6) is built.**
 - **Snapshots:** the step-by-step test opens the page with nothing ticked over the jellyfish's water, and `goal-answered` ticks two goals over the poison frog's flooded forest, which is bright in Light mode, so the title takes the dark ink there. The fixture question's habit row wears `repeat` as well, so its baseline changes.
 
 ## 6. `activity` - How active are your days?
 
-- **Status:** Planned (build 6).
+- **Status:** Built (build 6). The decisions it left open are under *As built*, at the end of this section.
 - **Reference:** `IMG_0487` (*"How many workouts do you do per week?"*).
 - **Job:** where the plan starts when Apple Health cannot say.
 - **Screen:** title **"How active are your days?"**, subtitle **"So your plan starts in the right place."** Single choice, each row with a caption:
@@ -288,6 +287,16 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **Accessibility ids:** `onboarding.activity`, `onboarding.activity.option.<option>`.
 - **Tests:** the starting goal for each answer; a week of history overriding it; no answer keeping 5,000.
 - **README to fix:** §3.7.3's starter-goal sentence.
+
+**As built:**
+
+- **The goal page's shape, with one answer.** `OnboardingActivityQuestion.swift` conforms `OnboardingProfile.Activity`, with a caption per row; the answer is `State.activity`, seeded from the profile; a row sends `activityTapped`, refused off the page; Continue writes `activity`. A tapped row replaces the one before it, and the chosen row tapped again stays chosen, so the page cannot be un-answered. Continue reports `question` alone: no `answer`, and no `answer_count` on a page taking one answer.
+- **Two helpers for every single-choice page after it**, on `OnboardingSelection`: `init(_:)` seeds a page from the profile's optional answer, and `chosenOption` is what its Continue writes (`nil` on a multiple-choice page, which has no one answer).
+- **The `some` option is `Activity.someWalking` in Swift.** Its stored value, its analytics answer and its row id are still `some`. A case named `some` is matched by `Optional.some` in a switch over an optional answer, which is every answer given, without a warning, and the starter goal switches over exactly that.
+- **The starter goal is `DailyWalkGoal.starterSteps(for:)`**, the table above, 5,000 without an answer. `DailyWalk(dailyCounts:today:calendar:activity:)` passes the answer on. The tank holds the answers read-only (`TankFeature.State.onboardingProfile`, value-backed in its tests) and reads the answer with every walk read. Build 18's plan should read its no-week number through the same function, so the plan before the price and the goal under the bar cannot disagree.
+- **No row describes the reader with a gendered word.** Spanish, French, Italian and Portuguese would inflect *sitting* and *active* for the reader, so those rows say what the reader does, from *Me muevo poco* to *Je bouge beaucoup*, and each of those titles asks how much the reader moves (*¿Cuánto te mueves cada día?*). *On my feet a lot* keeps *de pie*, *debout*, *in piedi* and *em pé*, which do not agree. German keeps *Meist im Sitzen* and *Sehr aktiv*, neither of which declines. The Japanese and Chinese titles are nine characters or fewer, the goal page's rule.
+- **It leads to `surface` until `obstacles` (build 7) is built.**
+- **Snapshots:** the step-by-step test opens the page with nothing chosen over the jellyfish's water, and `activity-answered` chooses *On my feet a lot* over the betta's Quiet Pond, which is pale in Light mode, where the row captions take the dark ink.
 
 ## 7. `obstacles` - What gets in the way of walking more?
 

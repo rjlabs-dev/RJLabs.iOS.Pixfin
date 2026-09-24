@@ -25,9 +25,22 @@ public enum DailyWalkGoal {
     public static let stretchSteps = 500
 
     /// The goal until Health has three days of the last week to read - a new phone, or one
-    /// that stayed on a desk. Roughly what an average person walks, and replaced by a goal
-    /// of their own as soon as there is a week to set it from.
-    public static let starterSteps = 5_000
+    /// that stayed on a desk - set from how active the reader said their days are, on the
+    /// onboarding tour's activity page. 5,000, roughly what an average person walks, for a
+    /// reader who was never asked: one who installed before the tour asked it, or a returning
+    /// subscriber, whose tour asks nothing.
+    ///
+    /// **Only ever a starting point.** A week that has something to say always wins over the
+    /// answer (`steps(history:activity:)`): it is what the reader actually walks, where the
+    /// answer is how they see their days.
+    public static func starterSteps(for activity: OnboardingProfile.Activity?) -> Int {
+        switch activity {
+        case .sitting:          3_500
+        case .someWalking, nil: 5_000
+        case .onFeet:           7_500
+        case .very:             10_000
+        }
+    }
 
     /// The smallest goal ever set, so a week of phone-on-a-desk days cannot produce a goal
     /// that is met by walking to the kettle.
@@ -42,10 +55,12 @@ public enum DailyWalkGoal {
         max(minimumSteps, average + stretchSteps)
     }
 
-    /// The goal a week of history sets, or the starter goal when the week has too little
-    /// in it to say anything (`StepPace.averageSteps`).
-    public static func steps(history: [DayCount]) -> Int {
-        guard let average = StepPace.averageSteps(dailyCounts: history) else { return starterSteps }
+    /// The goal a week of history sets, or the starter goal for `activity` when the week has
+    /// too little in it to say anything (`StepPace.averageSteps`).
+    public static func steps(history: [DayCount], activity: OnboardingProfile.Activity?) -> Int {
+        guard let average = StepPace.averageSteps(dailyCounts: history) else {
+            return starterSteps(for: activity)
+        }
         return steps(forAverage: average)
     }
 }
@@ -80,14 +95,23 @@ public struct DailyWalk: Equatable, Sendable {
     }
 
     /// From one read of `window(endingAt:)`: the day matching `today` is today's steps,
-    /// and every other day is the week the goal is set from.
-    public init(dailyCounts: [DayCount], today: Date, calendar: Calendar) {
+    /// and every other day is the week the goal is set from. `activity` is how active the
+    /// reader said their days are, which sets the goal while that week has too little in it.
+    public init(
+        dailyCounts: [DayCount],
+        today: Date,
+        calendar: Calendar,
+        activity: OnboardingProfile.Activity?
+    ) {
         let todayKey = DayKey(today, calendar: calendar)
         let todaySteps = dailyCounts.first { $0.day == todayKey }?.count ?? 0
         self.init(
             day: todayKey,
             steps: max(0, todaySteps),
-            goal: DailyWalkGoal.steps(history: dailyCounts.filter { $0.day != todayKey })
+            goal: DailyWalkGoal.steps(
+                history: dailyCounts.filter { $0.day != todayKey },
+                activity: activity
+            )
         )
     }
 

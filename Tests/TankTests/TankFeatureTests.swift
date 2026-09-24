@@ -3599,6 +3599,38 @@ extension TankFeatureTests {
         #expect(store.state.dailyWalkCheeredDay == 0)
     }
 
+    /// A week with nothing in it - a new phone, one left on a desk - has no average to set a
+    /// goal from, so the goal starts where the reader said their days are, on the onboarding
+    /// tour's activity page, and at 5,000 for a reader who was never asked. A week that does
+    /// say something wins over the answer, whichever way. The goal is kept for the reminders
+    /// either way.
+    @Test(
+        "a week too thin for a goal starts it from the tour's activity answer; a real week wins over it",
+        arguments: [
+            (nil, 0, 5_000),
+            (.sitting, 0, 3_500),
+            (.onFeet, 0, 7_500),
+            (.very, 0, 10_000),
+            (.very, 4_300, 4_800),
+            (.sitting, 9_500, 10_000),
+        ] as [(OnboardingProfile.Activity?, Int, Int)]
+    )
+    func thinWeekGoalFollowsTheActivityAnswer(activity: OnboardingProfile.Activity?, usual: Int, goal: Int) async {
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            onboardingProfile: OnboardingProfile(activity: activity),
+            healthKitService: StubWalkHealthKitService(days: Self.walkWeek(today: 1_200, usual: usual)),
+            configureState: { _ = $0.reduce(canReadSteps: true) }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.refreshDailyWalk)
+        await store.receive(\.dailyWalkLoaded, DailyWalk(day: Self.walkToday, steps: 1_200, goal: goal))
+        await store.finish()
+
+        #expect(store.state.dailyWalkGoal == goal)
+    }
+
     /// `canReadSteps` starts true so the connect prompt never flashes, and reading the walk on
     /// that optimism would draw "Today 0 / 5,000" to somebody with no access at all. So no
     /// trigger reads until HealthSync's answer has arrived, and a denial reads nothing either.
@@ -4132,6 +4164,9 @@ extension TankFeatureTests {
         // or a cheered day left behind by another run would move today's-walk assertions.
         dailyWalkGoal: Int = 0,
         dailyWalkCheeredDay: Int = 0,
+        // Value-backed as well: a persisted file, and an answer to the tour left behind by
+        // another test would move the goal a thin week starts from.
+        onboardingProfile: OnboardingProfile = OnboardingProfile(),
         now: Date = fixedNow,
         // Overrides `now` entirely, for the one thing a fixed instant cannot express: a
         // clock that MOVES. The day-scoped chrome's refresh reports a boundary only when
@@ -4182,7 +4217,8 @@ extension TankFeatureTests {
             soundEnabled: Shared(value: soundEnabled),
             entitlement: Shared(value: entitlement),
             dailyWalkGoal: Shared(value: dailyWalkGoal),
-            dailyWalkCheeredDay: Shared(value: dailyWalkCheeredDay)
+            dailyWalkCheeredDay: Shared(value: dailyWalkCheeredDay),
+            onboardingProfile: Shared(value: onboardingProfile)
         )
         configureState(&initialState)
         return TestStore(initialState: initialState) {

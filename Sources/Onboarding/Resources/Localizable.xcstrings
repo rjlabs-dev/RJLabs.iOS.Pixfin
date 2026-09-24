@@ -1,6 +1,606 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Onboarding.Activity.Option.OnFeet" : {
+      "comment" : "Onboarding, the activity page - one of the four answers to 'How active are your days?' (Onboarding.Activity.Title), from least to most active; the reader picks one, and it sets where their daily step plan starts. It is a row label beside an icon, with a line of examples under it: keep it short, at most two lines on a small iPhone. It describes the reader, so it must not use an adjective or participle that agrees with their gender: where your language would inflect 'sitting' or 'active', say what the reader does instead ('I move little', 'I move a lot'), as the tour's other languages do. The four answers should read as one set. This one: on one's feet a lot of the day, standing and walking about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viel auf den Beinen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On my feet a lot"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso mucho tiempo de pie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je suis souvent debout"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sto spesso in piedi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立ったり歩いたりが多い"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fico muito tempo em pé"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "经常站着走动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "經常站著走動"
+          }
+        }
+      }
+    },
+    "Onboarding.Activity.Option.OnFeet.Caption" : {
+      "comment" : "Onboarding, the activity page - the line of examples under one of the answers to 'How active are your days?', showing what a day like that looks like, so the reader recognises their own. A few short, concrete things, listed the way your language lists them; at most two lines on a small iPhone. This one, under 'On my feet a lot' (Onboarding.Activity.Option.OnFeet): running errands, looking after children, a job spent standing or walking.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Besorgungen, Kinder, Arbeit im Stehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Errands, kids, a job on my feet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compras, niños, un trabajo de pie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courses, enfants, un travail debout"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commissioni, bambini, un lavoro in piedi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "買い物、子育て、立ち仕事"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compras, crianças, um trabalho em pé"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跑腿、带孩子、站着工作"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跑腿、帶小孩、站著工作"
+          }
+        }
+      }
+    },
+    "Onboarding.Activity.Option.Sitting" : {
+      "comment" : "Onboarding, the activity page - one of the four answers to 'How active are your days?' (Onboarding.Activity.Title), from least to most active; the reader picks one, and it sets where their daily step plan starts. It is a row label beside an icon, with a line of examples under it: keep it short, at most two lines on a small iPhone. It describes the reader, so it must not use an adjective or participle that agrees with their gender: where your language would inflect 'sitting' or 'active', say what the reader does instead ('I move little', 'I move a lot'), as the tour's other languages do. The four answers should read as one set. This one: the least active answer, a day spent mostly sitting down.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meist im Sitzen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostly sitting"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me muevo poco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bouge peu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi muovo poco"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "座っていることが多い"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me mexo pouco"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大多时候坐着"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大多時候坐著"
+          }
+        }
+      }
+    },
+    "Onboarding.Activity.Option.Sitting.Caption" : {
+      "comment" : "Onboarding, the activity page - the line of examples under one of the answers to 'How active are your days?', showing what a day like that looks like, so the reader recognises their own. A few short, concrete things, listed the way your language lists them; at most two lines on a small iPhone. This one, under 'Mostly sitting' (Onboarding.Activity.Option.Sitting): at a desk, in a car, on a sofa.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreibtisch, Auto, Sofa"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desk, car, sofa"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escritorio, coche, sofá"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bureau, voiture, canapé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrivania, auto, divano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デスク、車、ソファ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escrivaninha, carro, sofá"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "办公桌、车上、沙发"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辦公桌、車上、沙發"
+          }
+        }
+      }
+    },
+    "Onboarding.Activity.Option.SomeWalking" : {
+      "comment" : "Onboarding, the activity page - one of the four answers to 'How active are your days?' (Onboarding.Activity.Title), from least to most active; the reader picks one, and it sets where their daily step plan starts. It is a row label beside an icon, with a line of examples under it: keep it short, at most two lines on a small iPhone. It describes the reader, so it must not use an adjective or participle that agrees with their gender: where your language would inflect 'sitting' or 'active', say what the reader does instead ('I move little', 'I move a lot'), as the tour's other languages do. The four answers should read as one set. This one: some walking in the day, a little more than the answer before it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein bisschen zu Fuß"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some walking"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camino un poco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je marche un peu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cammino un po’"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "少し歩く"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminho um pouco"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偶尔走走"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偶爾走走"
+          }
+        }
+      }
+    },
+    "Onboarding.Activity.Option.SomeWalking.Caption" : {
+      "comment" : "Onboarding, the activity page - the line of examples under one of the answers to 'How active are your days?', showing what a day like that looks like, so the reader recognises their own. A few short, concrete things, listed the way your language lists them; at most two lines on a small iPhone. This one, under 'Some walking' (Onboarding.Activity.Option.SomeWalking): a few short walks in a day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein paar kurze Spaziergänge am Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A few short walks a day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algunos paseos cortos al día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelques petites balades par jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qualche breve passeggiata al giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日に数回、短い散歩"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algumas caminhadas curtas por dia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天几次短暂散步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天幾次短暫散步"
+          }
+        }
+      }
+    },
+    "Onboarding.Activity.Option.Very" : {
+      "comment" : "Onboarding, the activity page - one of the four answers to 'How active are your days?' (Onboarding.Activity.Title), from least to most active; the reader picks one, and it sets where their daily step plan starts. It is a row label beside an icon, with a line of examples under it: keep it short, at most two lines on a small iPhone. It describes the reader, so it must not use an adjective or participle that agrees with their gender: where your language would inflect 'sitting' or 'active', say what the reader does instead ('I move little', 'I move a lot'), as the tour's other languages do. The four answers should read as one set. This one: the most active answer, somebody who moves a lot every day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sehr aktiv"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Very active"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me muevo muchísimo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je bouge beaucoup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi muovo tantissimo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "とても活動的"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me mexo muito"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非常活跃"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非常活躍"
+          }
+        }
+      }
+    },
+    "Onboarding.Activity.Option.Very.Caption" : {
+      "comment" : "Onboarding, the activity page - the line of examples under one of the answers to 'How active are your days?', showing what a day like that looks like, so the reader recognises their own. A few short, concrete things, listed the way your language lists them; at most two lines on a small iPhone. This one, under 'Very active' (Onboarding.Activity.Option.Very): long walks, running, sport.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange Spaziergänge, Joggen, Sport"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long walks, runs, sport"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paseos largos, correr, deporte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longues balades, course à pied, sport"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lunghe passeggiate, corsa, sport"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長めの散歩、ランニング、スポーツ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caminhadas longas, corrida, esporte"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长时间散步、跑步、运动"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長時間散步、跑步、運動"
+          }
+        }
+      }
+    },
+    "Onboarding.Activity.Subtitle" : {
+      "comment" : "Onboarding, the activity page - the line under 'How active are your days?' (Onboarding.Activity.Title), saying why the question is asked: the answer sets where the reader's daily step plan starts, so it is neither too hard nor too easy on the first day. One short, friendly sentence, at most two lines on a small iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Damit dein Plan dort beginnt, wo du stehst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So your plan starts in the right place."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para que tu plan empiece justo donde estás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour que votre plan démarre au bon niveau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Così il tuo piano parte dal punto giusto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ちょうどいいところからプランを始めます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assim seu plano começa no ponto certo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让你的计划从合适的起点开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓你的計畫從合適的起點開始。"
+          }
+        }
+      }
+    },
+    "Onboarding.Activity.Title" : {
+      "comment" : "Onboarding, the activity page - the tour's second question, straight after the reader says what they want from walking. How active is an ordinary day of theirs? They pick one of four answers, from mostly sitting to very active, and it sets where their daily step plan starts while Apple Health has too little of their week to set it from. A direct, friendly question to the reader in the register the tour uses, about everyday life rather than workouts. It must not use an adjective or participle that agrees with the reader's gender. It is a large title: keep it to two lines on a small iPhone. In Japanese and Chinese keep it to nine characters or fewer, so it stays on one line there rather than splitting a word across two.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie aktiv sind deine Tage?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How active are your days?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cuánto te mueves cada día?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À quel point bougez-vous au quotidien ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto ti muovi ogni giorno?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "普段の活動量は？"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quanto você se mexe no dia a dia?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你平时活动量如何？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你平時活動量如何？"
+          }
+        }
+      }
+    },
     "Onboarding.Common.Continue" : {
       "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion and naming pages, which stays dimmed until the page has an answer. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the pace page. Use the language's standard word for continuing.",
       "extractionState" : "manual",

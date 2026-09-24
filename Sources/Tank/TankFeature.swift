@@ -90,6 +90,12 @@ public struct TankFeature {
         /// keeps the cheer to once a day across relaunches.
         @Shared public var dailyWalkCheeredDay: Int
 
+        /// The reader's answers to the onboarding tour, read for one of them: how active they
+        /// said their days are, which sets today's goal while Health has too little of their
+        /// week to set one from (`DailyWalkGoal.starterSteps(for:)`). Read and never written:
+        /// the tour is the one writer.
+        @Shared var onboardingProfile: OnboardingProfile
+
         /// Whether the in-scene ambient soundscape plays. Off by default; the
         /// speaker toggle on the tank scene flips it. Gates `updateAmbientAudio`
         /// alongside scene visibility + foreground.
@@ -414,7 +420,11 @@ public struct TankFeature {
             soundEnabled: Shared<Bool> = Shared(wrappedValue: false, .soundEnabled),
             entitlement: Shared<Entitlement> = Shared(wrappedValue: .notSubscribed, .iapEntitlements),
             dailyWalkGoal: Shared<Int> = Shared(wrappedValue: 0, .dailyWalkGoal),
-            dailyWalkCheeredDay: Shared<Int> = Shared(wrappedValue: 0, .dailyWalkCheeredDay)
+            dailyWalkCheeredDay: Shared<Int> = Shared(wrappedValue: 0, .dailyWalkCheeredDay),
+            onboardingProfile: Shared<OnboardingProfile> = Shared(
+                wrappedValue: OnboardingProfile(),
+                .onboardingProfile
+            )
         ) {
             self._currentTank = currentTank
             self._lifetimeSteps = lifetimeSteps
@@ -427,6 +437,7 @@ public struct TankFeature {
             self.hasStepsAccessAnswer = false
             self._dailyWalkGoal = dailyWalkGoal
             self._dailyWalkCheeredDay = dailyWalkCheeredDay
+            self._onboardingProfile = onboardingProfile
             // Progression shares the same two slices, so the bar and the creature's
             // stage derive from exactly what this feature reads.
             //
@@ -1576,17 +1587,26 @@ extension TankFeature {
     /// on a locked store or a permission since revoked, leaves the line as it was; the next
     /// delivery, return or tab switch asks again. Cancels one already in flight, since every
     /// trigger wants the same answer and the newest read is the one worth having.
+    ///
+    /// A week with too little in it sets the goal from how active the reader said their days
+    /// are, on the onboarding tour; a week with something to say sets it whatever they said.
     private func readDailyWalk(state: State) -> Effect<Action> {
         guard state.hasStepsAccessAnswer, state.canReadSteps, state.phase == .active else {
             return .none
         }
         let now = self.now
+        let activity = state.onboardingProfile.activity
         return .run { [healthKitService] send in
             let calendar = Calendar.current
             let window = DailyWalk.window(endingAt: now, calendar: calendar)
             guard let days = try? await healthKitService.dailySteps(from: window.from, to: window.to)
             else { return }
-            await send(.dailyWalkLoaded(DailyWalk(dailyCounts: days, today: now, calendar: calendar)))
+            await send(.dailyWalkLoaded(DailyWalk(
+                dailyCounts: days,
+                today: now,
+                calendar: calendar,
+                activity: activity
+            )))
         }
         .cancellable(id: CancelID.dailyWalk, cancelInFlight: true)
     }

@@ -226,6 +226,17 @@ struct OnboardingScreenContent: View {
                 focusedStep: $focusedStep,
                 onTap: { store.send(.goalTapped($0)) }
             )
+        case .activity:
+            // One answer, so the line under the title says why the question is asked rather
+            // than how many to pick. Each row carries a caption of its own.
+            OnboardingQuestionScreen(
+                title: Text("Onboarding.Activity.Title", bundle: .module),
+                subtitle: Text("Onboarding.Activity.Subtitle", bundle: .module),
+                selection: store.activity,
+                step: .activity,
+                focusedStep: $focusedStep,
+                onTap: { store.send(.activityTapped($0)) }
+            )
         case .surface:
             OnboardingPitchScreen(
                 art: .widget,
@@ -729,6 +740,15 @@ struct OnboardingStepControls: View {
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 isEnabled: store.goals.isAnswered
+            ) {
+                store.send(.continueTapped)
+            }
+        case .activity:
+            // Disabled until an answer is chosen: nothing is chosen for the reader.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                isEnabled: store.activity.isAnswered
             ) {
                 store.send(.continueTapped)
             }

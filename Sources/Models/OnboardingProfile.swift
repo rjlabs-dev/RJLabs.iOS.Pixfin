@@ -94,10 +94,14 @@ extension OnboardingProfile {
         case outside
     }
 
-    /// How active the reader's days are.
+    /// How active the reader's days are. Sets the day's walking goal while Apple Health
+    /// has too little of their week to set it from.
     public enum Activity: String, Codable, CaseIterable, Hashable, Sendable {
         case sitting
-        case some
+        /// "Some walking". Stored and reported as `some`, but never named `some` in Swift:
+        /// the answer is read as an optional, and in a switch over an optional `case .some`
+        /// is `Optional.some`, which matches every answer given, without a warning.
+        case someWalking = "some"
         case onFeet = "on_feet"
         case very
     }
