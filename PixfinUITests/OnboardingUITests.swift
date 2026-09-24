@@ -4,9 +4,9 @@ import XCTest
 
 /// End-to-end onboarding tests (XCUITest): the first-launch scene, the tour's shell (its back
 /// arrow and progress bar), page one's way out for somebody who already pays, the companion,
-/// naming and meet pages, the goal, activity and obstacles questions, the Health page and the
-/// pace page after it, and every way the tour completes. (The Settings → Replay entry is
-/// covered by `SettingsUITests`.)
+/// naming and meet pages, the goal, activity and obstacles questions and the page answering the
+/// obstacles, the Health page and the pace page after it, and every way the tour completes.
+/// (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
 /// appStorage to a wiped, UITest-only `UserDefaults` suite, so `hasSeenOnboarding` starts `false`
@@ -238,15 +238,56 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilSelected(forget, timeout: 5), "Several obstacles can be ticked at once")
         continueButton.tap()
 
-        let surfaceNext = app.buttons[AccessibilityID.Onboarding.surfaceNext]
-        XCTAssertTrue(surfaceNext.waitForExistence(timeout: 5), "Continue should keep the obstacles and move on")
+        XCTAssertTrue(howItHelpsPage.waitForExistence(timeout: 5),
+                      "Continue should keep the obstacles and move on to the page answering them")
 
         backArrow.tap()
         XCTAssertTrue(obstaclesPage.waitForExistence(timeout: 5), "The back arrow should return to the obstacles page")
         XCTAssertTrue(waitUntilSelected(weather, timeout: 5), "The obstacles ticked should still be ticked")
         XCTAssertTrue(waitUntilSelected(forget, timeout: 5), "The obstacles ticked should still be ticked")
-        XCTAssertTrue(surfaceNext.waitForNonExistence(timeout: 5), "The widget page did not leave")
+        // Gone before Continue is read: the how-it-helps page's Continue takes the same id, and
+        // the two cross-fade in the pinned bar while the pages slide.
+        XCTAssertTrue(howItHelpsPage.waitForNonExistence(timeout: 5), "The how-it-helps page did not leave")
         XCTAssertTrue(continueButton.isEnabled, "The obstacles kept can be kept again")
+    }
+
+    /// The page after the obstacles hands each one back with what Pixfin does about it: a card
+    /// for every obstacle ticked and none for the rest, under the name the reader gave their
+    /// companion. It asks for nothing, so its Continue never waits, and it leads on to the
+    /// widget page; the arrow back finds the page answering the same obstacles. Only the rows a
+    /// small phone shows above the pinned bar are ticked.
+    func testHowItHelpsPageAnswersEachObstacleTicked() {
+        launch(onboardingSeen: false)
+        walkToObstaclesPage(name: "Pip")
+
+        obstaclesRow(.forget).tap()
+        obstaclesRow(.weather).tap()
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "Obstacles ticked should enable Continue")
+        continueButton.tap()
+
+        waitForHowItHelpsPage()
+        let named = howItHelpsPage.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
+        XCTAssertTrue(named.waitForExistence(timeout: 5), "The page should say the companion's name")
+        XCTAssertTrue(howItHelpsCard(.forget).exists, "An obstacle ticked should have its card")
+        XCTAssertTrue(howItHelpsCard(.weather).exists, "An obstacle ticked should have its card")
+        // The reminder card says the name: the reader's own text, so the same in any language.
+        assertLabel(howItHelpsCard(.forget), contains: "Pip")
+        for obstacle in [OnboardingProfile.Obstacle.busy, .boring, .motivation, .start] {
+            XCTAssertFalse(howItHelpsCard(obstacle).exists, "\(obstacle) was not ticked, so it should have no card")
+        }
+        XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
+        XCTAssertTrue(element(AccessibilityID.Onboarding.progress).exists, "The page should draw the progress bar")
+        XCTAssertTrue(continueButton.isEnabled, "The page asks for nothing, so its Continue never waits")
+
+        continueButton.tap()
+        let surfaceNext = app.buttons[AccessibilityID.Onboarding.surfaceNext]
+        XCTAssertTrue(surfaceNext.waitForExistence(timeout: 5), "Continue should lead on to the widget page")
+
+        backArrow.tap()
+        XCTAssertTrue(howItHelpsPage.waitForExistence(timeout: 5), "The back arrow should return to the page")
+        XCTAssertTrue(howItHelpsCard(.forget).waitForExistence(timeout: 5), "The page should answer the same obstacles")
+        XCTAssertTrue(howItHelpsCard(.weather).exists, "The page should answer the same obstacles")
+        XCTAssertTrue(surfaceNext.waitForNonExistence(timeout: 5), "The widget page did not leave")
     }
 
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
@@ -559,13 +600,23 @@ final class OnboardingUITests: PixfinUITestCase {
         )]
     }
 
+    /// The how-it-helps page's root, which the shell puts on it. Type-agnostic: it is a
+    /// container.
+    private var howItHelpsPage: XCUIElement { element(AccessibilityID.Onboarding.page("how-it-helps")) }
+
+    /// A card on the how-it-helps page, by the obstacle it answers. Type-agnostic: a card is
+    /// one element, its line and sentence read together, and not a button.
+    private func howItHelpsCard(_ obstacle: OnboardingProfile.Obstacle) -> XCUIElement {
+        element(AccessibilityID.Onboarding.howItHelpsCard(obstacle.rawValue.replacingOccurrences(of: "_", with: "-")))
+    }
+
     // MARK: - Flow helpers
 
     /// Advances through the pages before Health - the first page, the companion page with a
     /// creature chosen, the naming page, the meet page, the goal page with a goal ticked, the
-    /// activity page with an answer chosen, the obstacles page with an obstacle ticked and the
-    /// widget page - leaving the HealthKit screen showing. The creature keeps its species name
-    /// unless `name` gives it one.
+    /// activity page with an answer chosen, the obstacles page with an obstacle ticked, the page
+    /// answering it and the widget page - leaving the HealthKit screen showing. The creature
+    /// keeps its species name unless `name` gives it one.
     private func walkPitchScreens(name: String? = nil) {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
@@ -576,17 +627,18 @@ final class OnboardingUITests: PixfinUITestCase {
         answerGoal()
         answerActivity()
         answerObstacles()
+        passHowItHelps()
         tapButton(AccessibilityID.Onboarding.surfaceNext)
     }
 
-    /// Advances to the goal page, with a companion chosen and kept under its species name, and
-    /// waits for the meet page to have gone.
-    private func walkToGoalPage(file: StaticString = #filePath, line: UInt = #line) {
+    /// Advances to the goal page, with a companion chosen and kept under its species name
+    /// unless `name` gives it one, and waits for the meet page to have gone.
+    private func walkToGoalPage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear", file: file, line: line)
         conceptNext.tap()
         chooseCompanion(file: file, line: line)
         continueButton.tap()
-        nameCompanion(nil, file: file, line: line)
+        nameCompanion(name, file: file, line: line)
         meetCompanion(file: file, line: line)
         waitForGoalPage(file: file, line: line)
     }
@@ -611,9 +663,9 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// Advances to the activity page, past the goal page with a goal ticked, and waits for the
-    /// goal page to have gone.
-    private func walkToActivityPage(file: StaticString = #filePath, line: UInt = #line) {
-        walkToGoalPage(file: file, line: line)
+    /// goal page to have gone. The companion keeps its species name unless `name` gives it one.
+    private func walkToActivityPage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+        walkToGoalPage(name: name, file: file, line: line)
         answerGoal(file: file, line: line)
         waitForActivityPage(file: file, line: line)
     }
@@ -638,9 +690,10 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// Advances to the obstacles page, past the activity page with an answer chosen, and waits
-    /// for the activity page to have gone.
-    private func walkToObstaclesPage(file: StaticString = #filePath, line: UInt = #line) {
-        walkToActivityPage(file: file, line: line)
+    /// for the activity page to have gone. The companion keeps its species name unless `name`
+    /// gives it one.
+    private func walkToObstaclesPage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+        walkToActivityPage(name: name, file: file, line: line)
         answerActivity(file: file, line: line)
         waitForObstaclesPage(file: file, line: line)
     }
@@ -661,6 +714,23 @@ final class OnboardingUITests: PixfinUITestCase {
         obstaclesRow(.busy).tap()
         XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "An obstacle ticked should enable Continue",
                       file: file, line: line)
+        continueButton.tap()
+    }
+
+    /// Waits for the how-it-helps page, and for the obstacles page to have gone - for
+    /// `waitForGoalPage`'s reason: the two pages' Continues take the same id, and cross-fade in
+    /// the pinned bar while the pages slide.
+    private func waitForHowItHelpsPage(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(howItHelpsPage.waitForExistence(timeout: 5), "The how-it-helps page did not appear",
+                      file: file, line: line)
+        XCTAssertTrue(obstaclesPage.waitForNonExistence(timeout: 5), "The obstacles page did not leave",
+                      file: file, line: line)
+    }
+
+    /// Passes the how-it-helps page with its Continue, which never waits: the page asks for
+    /// nothing.
+    private func passHowItHelps(file: StaticString = #filePath, line: UInt = #line) {
+        waitForHowItHelpsPage(file: file, line: line)
         continueButton.tap()
     }
 

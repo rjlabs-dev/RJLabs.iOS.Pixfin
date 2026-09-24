@@ -417,10 +417,54 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// The how-it-helps page's other states: every obstacle kept under a name at the cap - six
+    /// cards under the longest title, more than any phone shows at once, so the capture is the
+    /// page as it arrives, the last cards below the pinned bar - over the clownfish's Tropical
+    /// Reef Swim, which is bright in Light mode, where the title takes the dark ink; and the
+    /// copy the page says with no name kept. The step-by-step test draws the page as it opens
+    /// on two obstacles, over the jellyfish's dark water.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotHowItHelpsStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in HowItHelpsVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .howItHelps)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
     /// The page as the tour opens it. The naming page is only ever reached with a companion
-    /// chosen and kept, the meet page with a name kept as well, and the goal, activity and
-    /// obstacles pages after both, so the step-by-step test opens each on them, in that
-    /// creature's water.
+    /// chosen and kept, the meet page with a name kept as well, the goal, activity and
+    /// obstacles pages after both, and the how-it-helps page with obstacles kept too, so the
+    /// step-by-step test opens each on them, in that creature's water.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
@@ -428,6 +472,7 @@ struct OnboardingFeatureSnapshotTests {
         if step == .goal { GoalVariant.opening.apply(to: &state) }
         if step == .activity { ActivityVariant.opening.apply(to: &state) }
         if step == .obstacles { ObstaclesVariant.opening.apply(to: &state) }
+        if step == .howItHelps { HowItHelpsVariant.opening.apply(to: &state) }
         return state
     }
 
@@ -709,6 +754,75 @@ private enum ObstaclesVariant: CaseIterable, Sendable {
     }
 }
 
+private enum HowItHelpsVariant: CaseIterable, Sendable {
+    /// As the page opens after the obstacles page's own answered variant: forgetting and the
+    /// weather kept, two cards that both say the name, in the water of the jellyfish the tour
+    /// kept. Drawn by the step-by-step test rather than here. A short name of the reader's own,
+    /// as on the meet page, rather than the species name, which resolves in the process
+    /// language and so would read English in every language's baseline.
+    case opening
+    /// Every obstacle kept, under a name at the 32-character cap: the most the page ever says.
+    /// Over the clownfish's Tropical Reef Swim, which is bright in Light mode.
+    case everyObstacle
+    /// No name kept: the title says Pixfin, and the four cards that say the name say "your
+    /// companion" instead - all four kept here, so every no-name sentence is drawn.
+    case noName
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    static let clownfish = CreatureCarouselRoster.species(id: "clownfish")!
+
+    var companion: Species {
+        switch self {
+        case .opening, .noName: Self.jellyfish
+        case .everyObstacle:    Self.clownfish
+        }
+    }
+
+    var name: String? {
+        switch self {
+        case .opening:       "Pip"
+        case .everyObstacle: "Sir Reginald Bubblesworth Junior"
+        case .noName:        nil
+        }
+    }
+
+    var obstacles: Set<OnboardingProfile.Obstacle> {
+        switch self {
+        case .opening:       [.forget, .weather]
+        case .everyObstacle: Set(OnboardingProfile.Obstacle.allCases)
+        case .noName:        [.forget, .weather, .boring, .motivation]
+        }
+    }
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the obstacles page's Continue would have left it: the cases of a
+        // parameterized test share one store for a persisted key, and the water, the name and
+        // the obstacles written here must not reach the pages drawn beside it. The obstacles
+        // kept are also what puts the page on the reader's path.
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
+            companionName: name,
+            goals: [.energy],
+            activity: .someWalking,
+            obstacles: obstacles
+        ))
+        state.companion = companion
+        state.companionName = name ?? ""
+        state.goals = OnboardingSelection([.energy])
+        state.activity = OnboardingSelection(OnboardingProfile.Activity.someWalking)
+        state.obstacles = OnboardingSelection(obstacles)
+    }
+
+    var label: String {
+        switch self {
+        case .opening:       return "howItHelps"
+        case .everyObstacle: return "howItHelps-every-obstacle"
+        case .noName:        return "howItHelps-no-name"
+        }
+    }
+}
+
 private enum CompanionVariant: CaseIterable, Sendable {
     /// The loop's first creature chosen, on the page it was chosen on.
     case chosen
@@ -841,6 +955,7 @@ extension OnboardingFeature.Step {
         case .goal:          return "goal"
         case .activity:      return "activity"
         case .obstacles:     return "obstacles"
+        case .howItHelps:    return "howItHelps"
         case .surface:       return "surface"
         case .healthKit:     return "healthKit"
         case .pace:          return "pace"

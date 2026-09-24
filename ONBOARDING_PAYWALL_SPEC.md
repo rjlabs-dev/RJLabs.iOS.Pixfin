@@ -39,7 +39,7 @@ The reference app spends 28 screens and about five minutes before a price, 16 of
 |   5 | `goal`              | What do you want from walking?           | question, multiple            | Built                            | `IMG_0498`                    |
 |   6 | `activity`          | How active are your days?                | question                      | Built                            | `IMG_0487`                    |
 |   7 | `obstacles`         | What gets in the way of walking more?    | question, multiple            | Built                            | `IMG_0496`                    |
-|   8 | `how_it_helps`      | Here's how {name} helps                  | payoff                        | Planned                          | `IMG_0491`                    |
+|   8 | `how_it_helps`      | Here's how {name} helps                  | payoff                        | Built                            | `IMG_0491`                    |
 |   9 | `other_apps`        | Have you tried other step or habit apps? | question                      | Planned                          | `IMG_0490`                    |
 |  10 | `other_apps_reason` | What made you stop?                      | question, after Yes only      | Planned                          | none                          |
 |  11 | `different`         | Pixfin works differently                 | payoff                        | Planned                          | first recording, results page |
@@ -327,12 +327,11 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **The weather row avoids the word that also means time**, since the row above it says there is none: *El clima*, *O clima* and *Il maltempo*, where *el tiempo*, *o tempo* and *il tempo* would say both.
 - **The German asks about *Spazierengehen*.** *Was hält dich davon ab, mehr zu gehen?* reads first as keeping someone from leaving, the reason the German first page counts steps.
 - **Titles, measured with the Mac's system font at the page's widths**, so an estimate of the phone's. The English runs to three lines on a 375 pt phone (*What gets in the / way of walking / more?*) and two from a 6.1-inch phone up; it is left as specced. The French asks about *vos freins à la marche*, the coaching word for what holds someone back, which keeps it to two lines where *Qu’est-ce qui vous empêche de marcher plus ?* ran to three. The Japanese and Chinese are nine characters or fewer: the Japanese asks what the hurdle to walking is (*歩くハードルは？*), since *歩く邪魔* reads as something physically in the way, and the Chinese what makes walking more difficult to do (*多走路难在哪里？*). The Traditional Chinese is OpenCC's `s2twp` with nothing to correct. Every row fits two lines on a 375 pt phone.
-- **It leads to `surface` until `how_it_helps` (build 8) is built.**
 - **Snapshots:** the step-by-step test opens the page with nothing ticked over the jellyfish's water, and `obstacles-answered` ticks two obstacles, both above the pinned bar on a small phone, over the river dolphin's Night Lilies, where the ticked rows' accent strokes and checks sit on magenta water no other question page's baseline draws.
 
 ## 8. `how_it_helps` - Here's how {name} helps
 
-- **Status:** Planned (build 8).
+- **Status:** Built (build 8). The decisions it left open are under *As built*, at the end of this section.
 - **Reference:** `IMG_0491` (*"Designed to help you stay on track"*), made specific to the reader.
 - **Job:** hand each obstacle back with the feature that answers it.
 - **Screen:** title **"Here's how {name} helps"**, then one glass card per ticked obstacle, in the obstacle page's order: a symbol, a bold line and one sentence. CTA **"Continue"**.
@@ -352,6 +351,16 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **Analytics:** `onboarding_next_tapped { step: how_it_helps }`.
 - **Accessibility ids:** `onboarding.how-it-helps`, `onboarding.how-it-helps.card.<obstacle>`.
 - **README to fix:** nothing.
+
+**As built:**
+
+- **Where things live.** `OnboardingHowItHelpsScreen.swift` holds the page, its card (`OnboardingHowItHelpsCard`) and what each card says, on `OnboardingProfile.Obstacle` (`helpSymbol`, `helpLine`, `helpSentence(name:)`, `helpCardAccessibilityID`). The page reads `State.keptObstacles`, the answers in the obstacle page's order, and `keptCompanionName`, the meet page's rule: what Continue kept, not the ticks still on the obstacles page.
+- **The first page on the path only after an answer.** `OnboardingFlow.path` takes the kept answers (`answers:`, none by default) and asks `OnboardingFlow.isOnPath` of each page, a switch every later page has to answer. The obstacles page's Continue keeps the obstacles before it advances, so this page joins the path as that Continue leads to it: the bar reads "Step 7 of 10" while the reader ticks and "Step 8 of 11" here, filling further, never back. Build 10 (`triedOtherApps` is yes) and build 16 (`walkTime` has a time) add their cases to the same switch. Existing baselines keep "of 10", since no other page's snapshot keeps obstacles.
+- **The card symbols are the answer's, never the obstacle's**: `bell.fill` for the struck-through bell, `timer`, `house.fill`, `sparkles`, `heart.fill` and `chart.line.uptrend.xyaxis`. A test holds them distinct and unlike their obstacle's.
+- **The card is a question row without its mark**: the rows' clear glass and thin stroke, never the chosen row's accent. Its disc is 40 pt with a 12 pt gap, where a row has 44 and 16, so the longest English lines (*A plan that starts where you are*, 252 pt in the headline font) stay on one line from a 390 pt phone up. One element to VoiceOver, its line and sentence read together; the symbol is decorative.
+- **Continue is the shell's `onboarding.continue`, never disabled**, and sends `nextTapped`, the meet page's shape.
+- **The strings**, measured with the Mac's system font at the page's widths: every line fits two lines and every sentence four on a 375 pt phone, in every language. The reminder sentence says what it reminds of where the language needs it (*caminar*, *marcher*, *camminare*, *caminhar*, *散歩*, *走走*) and names the time as the reader's choice. The German avoids bare *gehen*, the obstacles page's reason, saying *Schritte* or *länger gehen*. *Every few days* is *tous les deux ou trois jours* and *ogni due o tre giorni*, since the literal forms are calques. Three titles were rewritten to fit one line on a 375 pt phone: the Japanese says the companion cheers the reader on (*%@ が応援します*), where *%@ はこう力になります* broke inside *ます*; the Italian is *Così ti aiuta %@* and the Portuguese *Veja como %@ ajuda*, dropping the *você* that orphaned itself. The no-name title says Pixfin; the four sentences that say the name have no-name forms with *your companion*.
+- **Snapshots:** the step-by-step test opens the page on forgetting and the weather under "Pip" over the jellyfish's water; `howItHelps-every-obstacle` keeps all six under the 32-character name over the clownfish's Tropical Reef Swim, bright in Light mode, where the page arrives with its last cards below the pinned bar; `howItHelps-no-name` draws the four no-name sentences.
 
 ## 9. `other_apps` - Have you tried other step or habit apps?
 

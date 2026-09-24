@@ -39,8 +39,11 @@ public struct OnboardingFeature {
     /// how active the reader's days are, which sets where the plan starts when Apple Health
     /// has too little of their week to say. `obstacles` follows `activity`: what gets in the
     /// way of walking more, which the page after it answers one obstacle at a time.
+    /// `howItHelps` follows `obstacles`, and is that page: a card for each obstacle the reader
+    /// kept, saying what Pixfin does about it. It is on the reader's path only once the
+    /// obstacles are kept (`OnboardingFlow.isOnPath`).
     public enum Step: Hashable, CaseIterable, Sendable {
-        case concept, companion, naming, meet, goal, activity, obstacles, surface, healthKit, pace
+        case concept, companion, naming, meet, goal, activity, obstacles, howItHelps, surface, healthKit, pace
     }
 
     /// Which way the tour moved: forward on every control but the back arrow. Raw values
@@ -254,7 +257,8 @@ public struct OnboardingFeature {
         /// full. Sent by the growth's own clock.
         case conceptGrowthAdvanced
         /// Forward on a page that shows something rather than asking for anything: Get
-        /// started on the first, Let's go on the meet page, Next on the widget page.
+        /// started on the first, Let's go on the meet page, Continue on the how-it-helps page,
+        /// Next on the widget page.
         case nextTapped
         /// A tank on the companion page was tapped, or activated under VoiceOver, choosing
         /// its creature. Tapping another changes the choice; tapping the chosen one again
@@ -497,7 +501,7 @@ public struct OnboardingFeature {
                     // later visit back to this page.
                     state.restoreMessage = nil
                     state.advance()
-                case .meet, .surface:
+                case .meet, .howItHelps, .surface:
                     state.advance()
                 case .companion, .naming, .goal, .activity, .obstacles, .healthKit, .pace:
                     break
@@ -651,9 +655,11 @@ public struct OnboardingFeature {
                     // keeps its ticks, so one the reader comes back to shows them.
                     let obstacles = state.obstacles.chosen
                     state.$profile.withLock { $0.obstacles = obstacles }
+                    // Kept first, since the page after this one joins the reader's path only
+                    // once there are obstacles for it to answer (`OnboardingFlow.isOnPath`).
                     state.advance()
                     return .none
-                case .concept, .meet, .surface:
+                case .concept, .meet, .howItHelps, .surface:
                     return .none
                 }
 
@@ -666,7 +672,7 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .healthKit, .pace:
                     return .send(.delegate(.completed(state.makeResult())))
-                case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .surface:
+                case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .surface:
                     return .none
                 }
 
@@ -886,6 +892,9 @@ public struct OnboardingFeature {
                 // ticked and how many: what gets in the way of walking is not data about the
                 // reader's body, and which obstacle is most common is worth knowing. Guarded
                 // like the reducer as well.
+                //
+                // The how-it-helps page's Continue is `nextTapped`, since that page takes no
+                // answer, so nothing arriving here from it is a step.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
                 case .naming:
@@ -902,7 +911,7 @@ public struct OnboardingFeature {
                 case .obstacles:
                     guard state.obstacles.isAnswered else { return [] }
                     return [Self.questionAnswered(state.obstacles, state: state)]
-                case .concept, .companion, .meet, .surface, .pace: return []
+                case .concept, .companion, .meet, .howItHelps, .surface, .pace: return []
                 }
 
             case let .permissionStatusResolved(healthKitConnected, _):
@@ -959,7 +968,9 @@ public struct OnboardingFeature {
                 // companion and naming pages and every question - have no Next: their
                 // Continue is `continueTapped`, which reports the answer, so a stray one
                 // there is not a step either. The meet page's Let's go is one, since that
-                // page takes no answer: `onboarding_next_tapped { step: meet }`.
+                // page takes no answer: `onboarding_next_tapped { step: meet }`. So is the
+                // how-it-helps page's Continue, which only hands answers back:
+                // `onboarding_next_tapped { step: how_it_helps }`.
                 //
                 // A switch rather than a guard, so a page added later has to say which it is.
                 switch state.step {
@@ -967,7 +978,7 @@ public struct OnboardingFeature {
                     guard !state.isRestoring else { return [] }
                 case .companion, .naming, .goal, .activity, .obstacles:
                     return []
-                case .meet, .surface, .healthKit, .pace:
+                case .meet, .howItHelps, .surface, .healthKit, .pace:
                     break
                 }
                 return [Self.event(.onboardingNextTapped, state: state, [
@@ -1037,7 +1048,7 @@ public struct OnboardingFeature {
                     return [Self.event(.onboardingHealthKitSkipped, state: state, [
                         .step: .string(state.step.analyticsName),
                     ])]
-                case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .surface:
+                case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .surface:
                     return []
                 }
 
@@ -1153,6 +1164,7 @@ extension OnboardingFeature.Step {
         case .goal:          "goal"
         case .activity:      "activity"
         case .obstacles:     "obstacles"
+        case .howItHelps:    "how_it_helps"
         case .surface:       "surface"
         case .healthKit:     "health_kit"
         case .pace:          "pace"
@@ -1311,9 +1323,14 @@ extension OnboardingFeature.State {
         self.step = step
     }
 
-    /// The pages this reader walks, in order (`OnboardingFlow.path`).
+    /// The pages this reader walks, in order (`OnboardingFlow.path`), which the answers kept
+    /// so far decide as well: a page shown only after an answer joins once it is kept.
     var path: [OnboardingFeature.Step] {
-        OnboardingFlow.path(isReplay: showsCloseButton, isReturningSubscriber: isReturningSubscriber)
+        OnboardingFlow.path(
+            isReplay: showsCloseButton,
+            isReturningSubscriber: isReturningSubscriber,
+            answers: profile
+        )
     }
 
     /// Whether leaving the Health page finishes the tour: on a path with nothing after it,
@@ -1397,6 +1414,19 @@ extension OnboardingFeature.State {
     /// all, where the answers keep the name made from it.
     var keptCompanionName: String? {
         profile.companionName.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /// The obstacles the obstacles page's Continue kept, in that page's order: what the
+    /// how-it-helps page answers, a card each. Empty before they are kept, when that page is
+    /// off the reader's path (`OnboardingFlow.isOnPath`).
+    ///
+    /// **The answers', not `obstacles`**, which holds whatever the obstacles page last had
+    /// ticked: `keptCompanion`'s rule. **In the page's order however they were ticked**, the
+    /// order the question reports them in, so a reader meets their answers in the order they
+    /// saw them asked.
+    var keptObstacles: [OnboardingProfile.Obstacle] {
+        let kept = profile.obstacles ?? []
+        return OnboardingProfile.Obstacle.allCases.filter(kept.contains)
     }
 
     /// Seeds the name field for the creature the companion page is keeping, when it replaces

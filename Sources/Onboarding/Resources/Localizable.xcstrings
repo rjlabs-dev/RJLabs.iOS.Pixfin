@@ -602,7 +602,7 @@
       }
     },
     "Onboarding.Common.Continue" : {
-      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion and naming pages, which stays dimmed until the page has an answer. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the pace page. Use the language's standard word for continuing.",
+      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion and naming pages, which stays dimmed until the page has an answer, and under its how-it-helps page, which asks for nothing. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the pace page. Use the language's standard word for continuing.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2457,6 +2457,1086 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "連接「健康」"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Boring.Line" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. This one answers 'It gets boring' (Onboarding.Obstacles.Option.Boring): something changes every few days, as the companion grows and its water changes. 'Every few days' is a loose estimate: a range such as 'every two or three days' is fine where your language has no loose phrase of its own. A few words in bold: one line on a small iPhone where it fits, never more than two. It must not use an adjective or participle that agrees with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle paar Tage etwas Neues"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something new every few days"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo nuevo cada pocos días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du nouveau tous les deux ou trois jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una novità ogni due o tre giorni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数日ごとに新しい発見"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Algo novo a cada poucos dias"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每隔几天就有新变化"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每隔幾天就有新變化"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Boring.Sentence %@" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. The sentence under 'Something new every few days' (Onboarding.HowItHelps.Boring.Line), answering 'It gets boring': as the reader walks, the companion reaches a new growth stage, and the water around it changes as if it had swum somewhere new. Use the word for a growth stage the tank uses (Tank.Walk.Projection.NextStage). %@ is the name the reader gave their companion. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing the companion. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do, since a name is often in Latin letters. Onboarding.HowItHelps.Boring.Sentence.NoName is the same sentence with 'your companion' in the name's place. One or two short sentences: at most four lines on a small iPhone, three where it fits. ",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wächst mit deinen Schritten in eine neue Phase hinein und schwimmt an neue Orte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ grows into a new stage, and swims somewhere new as you walk."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pasa a una nueva etapa y nada hacia lugares nuevos mientras caminas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passe à un nouveau stade et nage vers de nouveaux horizons à mesure que vous marchez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passa a una nuova fase e nuota verso posti nuovi mentre cammini."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩くにつれて %@ は新しいステージに育ち、新しい場所へ泳いでいきます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passa para uma nova fase e nada para lugares novos enquanto você caminha."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随着你走路，%@ 会成长到新的阶段，并游向新的地方。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨著你走路，%@ 會成長到新的階段，並游向新的地方。"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Boring.Sentence.NoName" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. Onboarding.HowItHelps.Boring.Sentence %@ with 'your companion' in the name's place, a fallback for a tour that kept no name. Keep the two the same apart from that. Use the companion word the rest of the tour uses (Onboarding.Naming.Title), as the reader's companion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Begleiter wächst mit deinen Schritten in eine neue Phase hinein und schwimmt an neue Orte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your companion grows into a new stage, and swims somewhere new as you walk."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero pasa a una nueva etapa y nada hacia lugares nuevos mientras caminas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon passe à un nouveau stade et nage vers de nouveaux horizons à mesure que vous marchez."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo compagno passa a una nuova fase e nuota verso posti nuovi mentre cammini."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩くにつれて相棒は新しいステージに育ち、新しい場所へ泳いでいきます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu companheiro passa para uma nova fase e nada para lugares novos enquanto você caminha."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随着你走路，你的伙伴会成长到新的阶段，并游向新的地方。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨著你走路，你的夥伴會成長到新的階段，並游向新的地方。"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Busy.Line" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. This one answers 'I'm too busy' (Onboarding.Obstacles.Option.Busy): the daily plan asks for only a few extra minutes of walking. A few words in bold: one line on a small iPhone where it fits, never more than two. It must not use an adjective or participle that agrees with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein paar Minuten am Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A few minutes a day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unos minutos al día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelques minutes par jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pochi minuti al giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日あと数分だけ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alguns minutos por dia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天多走几分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天多走幾分鐘"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Busy.Sentence" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. The sentence under 'A few minutes a day' (Onboarding.HowItHelps.Busy.Line), answering 'I'm too busy': the reader's daily step plan is their usual day plus about five minutes of walking. Five minutes is the app's own arithmetic (500 steps at about 100 a minute), so keep the number, written the way your language writes a number of minutes. Use the tour's word for the plan (Onboarding.Pace.Plan %@). Reassuring, never judging. One or two short sentences: at most four lines on a small iPhone, three where it fits. ",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit deinem Plan gehst du nur etwa fünf Minuten länger als sonst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan asks for about five minutes more walking than you already do."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan te pide unos cinco minutos más de lo que ya caminas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan vous demande environ cinq minutes de marche de plus que ce que vous faites déjà."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo piano ti chiede circa cinque minuti di camminata in più di quanto fai già."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランは、いつもより5分ほど多く歩くだけです。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano pede cerca de cinco minutos de caminhada a mais do que você já faz."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的计划只需要你比平时多走大约 5 分钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的計畫只需要你比平時多走大約 5 分鐘。"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Forget.Line" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. This one answers 'I forget' (Onboarding.Obstacles.Option.Forget): a walk reminder at a time the reader chooses. 'A nudge' is a friendly little push, not an alarm. A few words in bold: one line on a small iPhone where it fits, never more than two. It must not use an adjective or participle that agrees with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Schubs zu deiner Zeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A nudge at your time"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un empujoncito a tu hora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit rappel à votre heure"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una spintarella al tuo orario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好きな時間にお知らせ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um empurrãozinho no seu horário"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你选的时间提醒你"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你選的時間提醒你"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Forget.Sentence %@" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. The sentence under 'A nudge at your time' (Onboarding.HowItHelps.Forget.Line), answering 'I forget': the companion sends a walk reminder at a time that suits the reader, and is always there on their Home Screen, in the widget, and on their Apple Watch. Say plainly that the reminder is to go for a walk where your language needs to say what it reminds of. Keep 'Apple Watch' untranslated, and use your platform's own name for the Home Screen, as the widget page does (Onboarding.Surface.Subtitle). %@ is the name the reader gave their companion. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing the companion. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do, since a name is often in Latin letters. Onboarding.HowItHelps.Forget.Sentence.NoName is the same sentence with 'your companion' in the name's place. One or two short sentences: at most four lines on a small iPhone, three where it fits. ",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ erinnert dich, wann es dir passt, und wartet auf deinem Home-Bildschirm und deiner Apple Watch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ reminds you when it suits you, and waits on your Home Screen and Apple Watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ te recuerda caminar a la hora que elijas y te espera en la pantalla de inicio y en el Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vous rappelle de marcher à l’heure de votre choix et vous attend sur l’écran d’accueil et l’Apple Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ti ricorda di camminare all’ora che scegli e ti aspetta sulla schermata Home e sull’Apple Watch."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ が好きな時間に散歩に誘い、ホーム画面や Apple Watch でも待っています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lembra você de caminhar na hora que preferir e espera por você na tela de início e no Apple Watch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 会在你方便的时候提醒你去走走，还会在主屏幕和 Apple Watch 上等你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會在你方便的時候提醒你去走走，還會在主畫面和 Apple Watch 上等你。"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Forget.Sentence.NoName" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. Onboarding.HowItHelps.Forget.Sentence %@ with 'your companion' in the name's place, a fallback for a tour that kept no name. Keep the two the same apart from that. Use the companion word the rest of the tour uses (Onboarding.Naming.Title), as the reader's companion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Begleiter erinnert dich, wann es dir passt, und wartet auf deinem Home-Bildschirm und deiner Apple Watch."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your companion reminds you when it suits you, and waits on your Home Screen and Apple Watch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero te recuerda caminar a la hora que elijas y te espera en la pantalla de inicio y en el Apple Watch."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon vous rappelle de marcher à l’heure de votre choix et vous attend sur l’écran d’accueil et l’Apple Watch."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo compagno ti ricorda di camminare all’ora che scegli e ti aspetta sulla schermata Home e sull’Apple Watch."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相棒が好きな時間に散歩に誘い、ホーム画面や Apple Watch でも待っています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu companheiro lembra você de caminhar na hora que preferir e espera por você na tela de início e no Apple Watch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的伙伴会在你方便的时候提醒你去走走，还会在主屏幕和 Apple Watch 上等你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的夥伴會在你方便的時候提醒你去走走，還會在主畫面和 Apple Watch 上等你。"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Motivation.Line" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. This one answers 'I lose motivation' (Onboarding.Obstacles.Option.Motivation): Pixfin keeps no streak, so there is nothing to lose by missing a day and no pressure to keep one going. Use your language's usual word for a streak of days in a row, as the Stats screen does (Stats.PersonalBests.Streak). A few words in bold: one line on a small iPhone where it fits, never more than two. It must not use an adjective or participle that agrees with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Serie, die reißen kann"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No streak to lose"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin rachas que perder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune série à perdre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna serie da perdere"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連続日数のプレッシャーなし"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma sequência a perder"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有连续打卡的压力"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有連續打卡的壓力"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Motivation.Sentence %@" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. The sentence under 'No streak to lose' (Onboarding.HowItHelps.Motivation.Line), answering 'I lose motivation': on a day the reader does not walk, the companion simply waits for them, and nothing they have built up goes away. Warm, never guilt-inducing. %@ is the name the reader gave their companion. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing the companion. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do, since a name is often in Latin letters. 'Nothing is lost' is about the reader's progress, so its words may agree with 'nothing', never with the name or the reader. Onboarding.HowItHelps.Motivation.Sentence.NoName is the same sentence with 'your companion' in the name's place. One or two short sentences: at most four lines on a small iPhone, three where it fits. ",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lässt du einen Tag aus, wartet %@ einfach. Nichts geht verloren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miss a day and %@ simply waits. Nothing is lost."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si un día no caminas, %@ simplemente te espera. No pierdes nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous sautez un jour, %@ vous attend, tout simplement. Rien n’est perdu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se salti un giorno, %@ ti aspetta e basta. Non perdi nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日休んでも、%@ はそのまま待っています。何も失われません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você pular um dia, %@ simplesmente espera. Nada se perde."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪天没走，%@ 也只会静静等你。不会有任何损失。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪天沒走，%@ 也只會靜靜等你。不會有任何損失。"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Motivation.Sentence.NoName" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. Onboarding.HowItHelps.Motivation.Sentence %@ with 'your companion' in the name's place, a fallback for a tour that kept no name. Keep the two the same apart from that. Use the companion word the rest of the tour uses (Onboarding.Naming.Title), as the reader's companion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lässt du einen Tag aus, wartet dein Begleiter einfach. Nichts geht verloren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miss a day and your companion simply waits. Nothing is lost."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si un día no caminas, tu compañero simplemente te espera. No pierdes nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous sautez un jour, votre compagnon vous attend, tout simplement. Rien n’est perdu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se salti un giorno, il tuo compagno ti aspetta e basta. Non perdi nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日休んでも、相棒はそのまま待っています。何も失われません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você pular um dia, seu companheiro simplesmente espera. Nada se perde."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪天没走，你的伙伴也只会静静等你。不会有任何损失。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "哪天沒走，你的夥伴也只會靜靜等你。不會有任何損失。"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Start.Line" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. This one answers 'I don't know where to start' (Onboarding.Obstacles.Option.Start): the plan is set from what the reader already walks, so it starts at their level. Use the tour's word for the plan (Onboarding.Pace.Plan %@), and the wording the activity page uses for starting in the right place (Onboarding.Activity.Subtitle) where it fits. A few words in bold: one line on a small iPhone where it fits, never more than two. It must not use an adjective or participle that agrees with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Plan, der dort beginnt, wo du stehst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A plan that starts where you are"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un plan que empieza donde estás"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un plan qui part de là où vous en êtes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un piano che parte da dove sei"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いまのあなたから始まるプラン"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um plano que começa de onde você está"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从你现在的水平开始的计划"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從你現在的水準開始的計畫"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Start.Sentence" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. The sentence under 'A plan that starts where you are' (Onboarding.HowItHelps.Start.Line), answering 'I don't know where to start': the daily step plan is set from how much the reader already walks, and rises as they walk more. Use the tour's word for the plan (Onboarding.Pace.Plan %@). One or two short sentences: at most four lines on a small iPhone, three where it fits. ",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan geht von deinen jetzigen Schritten aus und wächst mit dir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan starts from what you already walk, and grows with you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan parte de lo que ya caminas y crece contigo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan part de votre marche actuelle et grandit avec vous."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo piano parte da quanto cammini già e cresce con te."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランは、いま歩いている量から始まり、あなたと一緒に伸びていきます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano parte do quanto você já caminha e cresce com você."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的计划从你现在走的步数出发，并随着你一起提高。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的計畫從你現在走的步數出發，並隨著你一起提高。"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Title %@" : {
+      "comment" : "Onboarding, the how-it-helps page - its title, straight after the obstacles page, above a card for each obstacle the reader ticked there, each saying what Pixfin does about it. %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing the companion. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do, since a name is often in Latin letters. Onboarding.HowItHelps.Title.NoName is the same line with 'Pixfin' in the name's place: keep the two the same apart from that. A large title at the top of the page: keep it short.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So hilft dir %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here's how %@ helps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así te ayuda %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici comment %@ vous aide"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Così ti aiuta %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ が応援します"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja como %@ ajuda"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 会这样帮你"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 會這樣幫你"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Title.NoName" : {
+      "comment" : "Onboarding, the how-it-helps page - its title when no name was kept, which the tour always keeps, so this is a fallback: Onboarding.HowItHelps.Title %@ with Pixfin, the app's name, in the companion's place. Keep the two the same apart from that. Never translate 'Pixfin', and put the article your language uses before an app's name where it takes one ('o Pixfin' in Portuguese, as the app's other lines do).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So hilft dir Pixfin"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here's how Pixfin helps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Así te ayuda Pixfin"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici comment Pixfin vous aide"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Così ti aiuta Pixfin"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin が応援します"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veja como o Pixfin ajuda"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 会这样帮你"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 會這樣幫你"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Weather.Line" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. This one answers 'The weather' (Onboarding.Obstacles.Option.Weather): steps taken indoors count as much as steps outside. A few words in bold: one line on a small iPhone where it fits, never more than two. It must not use an adjective or participle that agrees with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Schritt zählt, auch drinnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every step counts, indoors too"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada paso cuenta, también bajo techo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque pas compte, même à l’intérieur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni passo conta, anche al chiuso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "室内の一歩もカウント"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada passo conta, até dentro de casa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "室内的每一步也算数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "室內的每一步也算數"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Weather.Sentence %@" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. The sentence under 'Every step counts, indoors too' (Onboarding.HowItHelps.Weather.Line), answering 'The weather': steps taken at home or at work make the companion grow as much as a walk outside, since every step Apple Health counts is a step. %@ is the name the reader gave their companion, the one the steps make grow. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing the companion. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do, since a name is often in Latin letters. Onboarding.HowItHelps.Weather.Sentence.NoName is the same sentence with 'your companion' in the name's place. One or two short sentences: at most four lines on a small iPhone, three where it fits. ",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch Schritte zu Hause oder im Büro lassen %@ genauso wachsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps around the house or the office grow %@ just the same."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pasos en casa o en la oficina también hacen crecer a %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pas faits chez vous ou au bureau font grandir %@ tout autant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anche i passi in casa o in ufficio fanno crescere %@ allo stesso modo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "家やオフィスで歩いた分も、同じように %@ を育てます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os passos em casa ou no escritório também fazem %@ crescer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在家里或办公室走的每一步，也一样能让 %@ 长大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在家裡或辦公室走的每一步，也一樣能讓 %@ 長大。"
+          }
+        }
+      }
+    },
+    "Onboarding.HowItHelps.Weather.Sentence.NoName" : {
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. Onboarding.HowItHelps.Weather.Sentence %@ with 'your companion' in the name's place, a fallback for a tour that kept no name. Keep the two the same apart from that. Use the companion word the rest of the tour uses (Onboarding.Naming.Title), as the reader's companion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch Schritte zu Hause oder im Büro lassen deinen Begleiter genauso wachsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps around the house or the office grow your companion just the same."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pasos en casa o en la oficina también hacen crecer a tu compañero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pas faits chez vous ou au bureau font grandir votre compagnon tout autant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anche i passi in casa o in ufficio fanno crescere il tuo compagno allo stesso modo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "家やオフィスで歩いた分も、同じように相棒を育てます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os passos em casa ou no escritório também fazem seu companheiro crescer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在家里或办公室走的每一步，也一样能让你的伙伴长大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在家裡或辦公室走的每一步，也一樣能讓你的夥伴長大。"
           }
         }
       }

@@ -1,4 +1,5 @@
 import Foundation
+import Models
 
 /// The tour's pages, and the path each reader walks through them, declared in one place.
 ///
@@ -7,12 +8,13 @@ import Foundation
 /// its place in the tour.
 ///
 /// **The path is this reader's own**: the built pages, less any whose condition does not
-/// hold for them. Two conditions so far: the Settings replay, and a returning subscriber. A
-/// page shown only after an answer - a follow-up question after a yes, a reminder page after
-/// a time - joins the path once the answer is given, and that is what keeps the progress bar
-/// from jumping backwards. The bar fills to the reader's place over the path's length, and a
-/// page joining just ahead adds one to each as the reader moves on to it, which can only fill
-/// the bar further.
+/// hold for them. Three conditions so far: the Settings replay, a returning subscriber, and
+/// the reader's own answers (`isOnPath`). A page shown only after an answer - the page that
+/// answers the obstacles, and to come a follow-up question after a yes and a reminder page
+/// after a time - joins the path once the answer is kept, and that is what keeps the progress
+/// bar from jumping backwards. The bar fills to the reader's place over the path's length,
+/// and a page joining just ahead adds one to each as the reader moves on to it, which can
+/// only fill the bar further.
 enum OnboardingFlow {
 
     typealias Step = OnboardingFeature.Step
@@ -20,13 +22,13 @@ enum OnboardingFlow {
     /// Every built page, in tour order. `Step.allCases` holds the same pages in the same
     /// order, which an arrival's `direction` is read from; `OnboardingFlowTests` pins the
     /// two together.
-    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .surface, .healthKit, .pace]
+    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .surface, .healthKit, .pace]
 
     /// The Settings replay's pages: the hook, Apple's Health sheet for someone who never
     /// saw it, and the plan. It asks no questions and never writes the profile, so the
-    /// companion, naming and meet pages are not among them, nor any question page, and
-    /// neither is the widget page - the replay is there to reach Health and re-read the plan,
-    /// not to pitch the app to somebody already using it.
+    /// companion, naming and meet pages are not among them, nor any question page or the
+    /// page that answers the obstacles, and neither is the widget page - the replay is there
+    /// to reach Health and re-read the plan, not to pitch the app to somebody already using it.
     static let replayPages: Set<Step> = [.concept, .healthKit, .pace]
 
     /// The returning subscriber's pages: the first, and Apple's Health sheet for someone whose
@@ -42,10 +44,42 @@ enum OnboardingFlow {
 
     /// The pages this reader walks, in order. A returning subscriber is never a replay - the
     /// replay draws neither of the first page's links - so the two never meet.
-    static func path(isReplay: Bool, isReturningSubscriber: Bool = false) -> [Step] {
+    ///
+    /// `answers` are the ones the tour has kept (`OnboardingProfile`), which is what a page
+    /// shown only after an answer waits for; none by default, which is a reader who has
+    /// answered nothing yet. Neither the replay nor a returning subscriber asks a question, so
+    /// neither path reads them.
+    static func path(
+        isReplay: Bool,
+        isReturningSubscriber: Bool = false,
+        answers: OnboardingProfile = OnboardingProfile()
+    ) -> [Step] {
         if isReplay { return pages.filter(replayPages.contains) }
         if isReturningSubscriber { return pages.filter(returningPages.contains) }
-        return pages
+        return pages.filter { isOnPath($0, answers: answers) }
+    }
+
+    /// Whether a page is on the path of a reader who has kept `answers`. True of every page
+    /// but the ones shown only after an answer.
+    ///
+    /// **The how-it-helps page waits for the obstacles.** It hands each obstacle the reader
+    /// ticked back with what Pixfin does about it, so with none kept it would have nothing to
+    /// say. The obstacles page's Continue waits for a tick and keeps it before it moves on, so
+    /// the page joins the path just as that Continue leads to it, and the bar's count gains
+    /// the page as the reader arrives on it.
+    ///
+    /// **Kept answers, never the ticks on a page still up.** A page that joined as the reader
+    /// ticked would lengthen the path under them, and the bar would empty a little on the page
+    /// they are on.
+    ///
+    /// A switch rather than a set, so a page added later has to say which it is.
+    static func isOnPath(_ step: Step, answers: OnboardingProfile) -> Bool {
+        switch step {
+        case .howItHelps:
+            !(answers.obstacles ?? []).isEmpty
+        case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .surface, .healthKit, .pace:
+            true
+        }
     }
 
     /// The page after `step` on `path`, or `nil` on its last page or off it.
@@ -84,7 +118,7 @@ enum OnboardingFlow {
     static func showsTopChrome(on step: Step) -> Bool {
         switch step {
         case .concept, .pace: false
-        case .companion, .naming, .meet, .goal, .activity, .obstacles, .surface, .healthKit: true
+        case .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .surface, .healthKit: true
         }
     }
 }

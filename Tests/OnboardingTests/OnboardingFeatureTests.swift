@@ -1154,7 +1154,11 @@ struct OnboardingFeatureTests {
     @Test("backTapped returns to the page before and marks the move as back; the next move forward marks forward; not tracked")
     func backTappedReturnsToThePreviousPage() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
+        // A reader past the obstacles page, whose kept obstacles put the page answering them
+        // on the path. Value-backed, so the answer reaches no other test.
+        var initial = OnboardingFeature.State(startingOn: .healthKit)
+        initial.$profile = Shared(value: OnboardingProfile(obstacles: [.busy]))
+        let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
@@ -1164,6 +1168,9 @@ struct OnboardingFeatureTests {
         await store.send(.backTapped) {
             $0.step = .surface
             $0.moveDirection = .back
+        }
+        await store.send(.backTapped) {
+            $0.step = .howItHelps
         }
         await store.send(.backTapped) {
             $0.step = .obstacles
@@ -1760,7 +1767,7 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 10 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 11 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
@@ -1809,8 +1816,10 @@ struct OnboardingFeatureTests {
         await store.send(.obstacleTapped(.forget)) { $0.obstacles = OnboardingSelection([.busy, .forget]) }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.obstacles = [.busy, .forget] }
-            $0.step = .surface
+            $0.step = .howItHelps
         }
+        #expect(store.state.keptObstacles == [.forget, .busy])
+        await store.send(.nextTapped) { $0.step = .surface }
         await store.send(.nextTapped) { $0.step = .healthKit }
         await store.send(.connectHealthTapped) {
             $0.isRequestingPermission = true
@@ -1847,6 +1856,7 @@ struct OnboardingFeatureTests {
                 .question: .string("obstacles"), .answer: .string("forget,busy"), .answerCount: .int(2),
                 .isReplay: .bool(false),
             ])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("how_it_helps"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
@@ -2786,11 +2796,11 @@ struct OnboardingFeatureTests {
     }
 
     /// Continue keeps the obstacles - what the page after this one answers, one at a time - and
-    /// moves on; until that page is built, to the widget page. It reports the question, which
-    /// obstacles were ticked, in the page's order whatever order they were tapped in, and how
-    /// many: what gets in the way of walking is not data about the reader's body, so the
-    /// answer may leave the device.
-    @Test("Continue keeps the obstacles ticked and moves on; reports the question, the obstacles in the page's order and how many")
+    /// moves on to that page, which the kept obstacles have just put on the reader's path. It
+    /// reports the question, which obstacles were ticked, in the page's order whatever order
+    /// they were tapped in, and how many: what gets in the way of walking is not data about the
+    /// reader's body, so the answer may leave the device.
+    @Test("Continue keeps the obstacles ticked and moves on to the how-it-helps page; reports the question, the obstacles in the page's order and how many")
     func obstaclesContinueKeepsTheObstacles() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.obstaclesPage()) {
@@ -2802,10 +2812,12 @@ struct OnboardingFeatureTests {
         await store.send(.obstacleTapped(.start)) { $0.obstacles = OnboardingSelection([.start]) }
         await store.send(.obstacleTapped(.motivation)) { $0.obstacles = OnboardingSelection([.start, .motivation]) }
         await store.send(.obstacleTapped(.busy)) { $0.obstacles = OnboardingSelection([.start, .motivation, .busy]) }
+        #expect(!store.state.path.contains(.howItHelps))
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.obstacles = [.busy, .motivation, .start] }
-            $0.step = .surface
+            $0.step = .howItHelps
         }
+        #expect(store.state.keptObstacles == [.busy, .motivation, .start])
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -2832,7 +2844,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.obstacles = [.forget] }
-            $0.step = .surface
+            $0.step = .howItHelps
         }
         await store.send(.backTapped) {
             $0.step = .obstacles
@@ -2842,9 +2854,11 @@ struct OnboardingFeatureTests {
         await store.send(.obstacleTapped(.weather)) { $0.obstacles = OnboardingSelection([.forget, .weather]) }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.obstacles = [.forget, .weather] }
-            $0.step = .surface
+            $0.step = .howItHelps
             $0.moveDirection = .forward
         }
+        // The page after it answers the new ticks, not the old.
+        #expect(store.state.keptObstacles == [.forget, .weather])
         await store.send(.backTapped) {
             $0.step = .obstacles
             $0.moveDirection = .back
@@ -2916,6 +2930,148 @@ struct OnboardingFeatureTests {
         #expect(store.state.step == .obstacles)
         #expect(store.state.profile.obstacles == nil)
         #expect(await recorder.commands == [])
+    }
+
+    // MARK: - The how-it-helps page
+
+    /// The how-it-helps page as the obstacles page's Continue leaves it: the companion, a goal,
+    /// an activity and `obstacles` kept in the answers, the obstacles page still ticked the
+    /// same, and `name` kept - or none, for the page's no-name copy. Value-backed, so the
+    /// answers written here reach no other test.
+    fileprivate static func howItHelpsPage(
+        kept obstacles: Set<OnboardingProfile.Obstacle> = [.forget, .weather],
+        name: String? = "Pip"
+    ) -> OnboardingFeature.State {
+        var state = Self.obstaclesPage(ticked: obstacles)
+        state.$profile.withLock {
+            $0.obstacles = obstacles
+            $0.companionName = name
+        }
+        state.step = .howItHelps
+        return state
+    }
+
+    /// The page takes no answer, so its Continue is the page's forward tap, reported as the
+    /// meet page reports its Let's go. It leads on to the widget page.
+    @Test("Continue on the how-it-helps page moves on to the widget page; tracks onboarding_next_tapped with the page")
+    func howItHelpsContinueMovesOn() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.howItHelpsPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped) { $0.step = .surface }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("how_it_helps"), .isReplay: .bool(false)])),
+        ])
+    }
+
+    /// The page answers the obstacles the obstacles page kept, in that page's order however
+    /// they were ticked, and says the name the naming page kept - both read back from the
+    /// answers rather than from the obstacles page's ticks, which a reader who went back may
+    /// have changed without keeping.
+    @Test("the how-it-helps page answers the obstacles the tour kept, in the obstacle page's order, under the name it kept")
+    func howItHelpsReadsTheKeptAnswers() {
+        var state = Self.howItHelpsPage(kept: [.start, .weather, .forget])
+        state.obstacles = OnboardingSelection([.boring])
+        #expect(state.keptObstacles == [.forget, .weather, .start])
+        #expect(state.keptCompanionName == "Pip")
+
+        // Every obstacle kept is a card for each, in the page's order.
+        let every = Self.howItHelpsPage(kept: Set(OnboardingProfile.Obstacle.allCases))
+        #expect(every.keptObstacles == OnboardingProfile.Obstacle.allCases)
+
+        // No name kept: the page says "Pixfin" and "your companion" instead.
+        #expect(Self.howItHelpsPage(name: nil).keptCompanionName == nil)
+    }
+
+    /// With no obstacles kept the page would have nothing to hand back, so it is off the
+    /// reader's path, and the pages either side of it lead to each other. The obstacles page's
+    /// Continue never keeps an empty answer, so this is a tour that never asked - one opened
+    /// on the widget page here - rather than one that met an empty page.
+    @Test("with no obstacles kept the how-it-helps page is off the path: back from the widget page is the obstacles page")
+    func howItHelpsIsSkippedWithoutObstacles() async {
+        var initial = Self.obstaclesPage()
+        initial.step = .surface
+        #expect(initial.keptObstacles.isEmpty)
+        #expect(!initial.path.contains(.howItHelps))
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.backTapped) {
+            $0.step = .obstacles
+            $0.moveDirection = .back
+        }
+
+        await store.finish()
+    }
+
+    /// The page draws the back arrow, which leads to the obstacles page with its ticks, to
+    /// change or keep again. The arrival is the view's to report.
+    @Test("back from the how-it-helps page is the obstacles page, with the obstacles still ticked; not tracked")
+    func backFromTheHowItHelpsPage() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.howItHelpsPage(kept: [.busy])) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.backTapped) {
+            $0.step = .obstacles
+            $0.moveDirection = .back
+        }
+        #expect(store.state.obstacles.chosen == [.busy])
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// The page's Continue sends Next, since the page asks for nothing, so a question page's
+    /// Continue arriving here, or a Not now, is not a step and moves nobody.
+    @Test("a stray question-page Continue or Not now on the how-it-helps page moves nothing and reports nothing")
+    func howItHelpsIgnoresOtherControls() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.howItHelpsPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped)
+        await store.send(.skipTapped)
+
+        await store.finish()
+        #expect(store.state.step == .howItHelps)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Each card leads with the answer's symbol rather than the obstacle's - a bell where the
+    /// obstacle's row had a bell struck through - so none repeats its row on the page before,
+    /// and no two cards share one. Each card is named for XCUITest by the obstacle it answers,
+    /// the same way that obstacle's row is named.
+    @Test("each card has a symbol of its own, never its obstacle's, and an id naming the obstacle")
+    func howItHelpsCards() {
+        let obstacles = OnboardingProfile.Obstacle.allCases
+        #expect(Set(obstacles.map(\.helpSymbol)).count == obstacles.count)
+        for obstacle in obstacles {
+            #expect(obstacle.helpSymbol != obstacle.symbol, "\(obstacle)")
+        }
+        #expect(obstacles.map(\.helpCardAccessibilityID) == [
+            "onboarding.how-it-helps.card.forget",
+            "onboarding.how-it-helps.card.busy",
+            "onboarding.how-it-helps.card.weather",
+            "onboarding.how-it-helps.card.boring",
+            "onboarding.how-it-helps.card.motivation",
+            "onboarding.how-it-helps.card.start",
+        ])
     }
 
     // MARK: - Close (replay-only)
