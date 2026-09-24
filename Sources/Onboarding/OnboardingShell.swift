@@ -189,7 +189,8 @@ struct OnboardingScreenContent: View {
     // MARK: Top band
 
     private var topBar: OnboardingTopBar.Model {
-        let path = OnboardingFlow.path(isReplay: store.showsCloseButton)
+        // The reader's own path, which a returning subscriber's is the shortest of.
+        let path = store.path
         let progress = OnboardingFlow.progress(of: store.step, on: path)
         return OnboardingTopBar.Model(
             showsChrome: OnboardingFlow.showsTopChrome(on: store.step),
@@ -441,24 +442,117 @@ struct OnboardingForwardButton: View {
     }
 }
 
-/// The quiet way past beside Open Health: small type, never hidden, and a full-height
-/// target despite it, so it is as easy to hit as to read.
+/// A quiet control in the pinned bar: the way past beside Open Health, and page one's link
+/// for somebody who already pays. Small type, never hidden, and a full-height target despite
+/// it, so it is as easy to hit as to read.
+///
+/// **Busy keeps its label**, hidden under the spinner, the forward button's rule: VoiceOver
+/// and XCUITest still find a named button while it waits, and the bar does not change height.
 struct OnboardingQuietButton: View {
 
-    let titleKey: LocalizedStringKey
+    let label: Text
     let accessibilityID: String
+    let isBusy: Bool
     let action: () -> Void
+
+    init(titleKey: LocalizedStringKey, accessibilityID: String, isBusy: Bool = false, action: @escaping () -> Void) {
+        self.init(label: Text(titleKey, bundle: .module), accessibilityID: accessibilityID, isBusy: isBusy, action: action)
+    }
+
+    /// For a label built from more than one string, such as page one's links, whose action
+    /// word is set apart from the question in front of it.
+    init(label: Text, accessibilityID: String, isBusy: Bool = false, action: @escaping () -> Void) {
+        self.label = label
+        self.accessibilityID = accessibilityID
+        self.isBusy = isBusy
+        self.action = action
+    }
 
     var body: some View {
         Button(action: action) {
-            Text(titleKey, bundle: .module)
+            label
                 .font(.subheadline)
+                .multilineTextAlignment(.center)
+                .opacity(isBusy ? 0 : 1)
+                .overlay {
+                    if isBusy { ProgressView().controlSize(.small) }
+                }
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .disabled(isBusy)
         .sceneOverlayForegroundStyle(secondary: true)
         .accessibilityIdentifier(accessibilityID)
+    }
+}
+
+/// Page one's controls: Get started, and under it the way out of the tour for somebody who
+/// already pays (`OnboardingFeature.ConceptLink`) - with the restore's answer under that
+/// link when it found nothing or failed.
+///
+/// **Values rather than the store**, so the pitch-art tests can measure page one inside the
+/// shell's column with the bar it really draws: the link is the most room the bar takes from
+/// the growing betta above it.
+struct OnboardingConceptControls: View {
+
+    /// The line under Get started. `nil` draws none, as in the Settings replay.
+    var link: OnboardingFeature.ConceptLink? = .restore
+    var isRestoring = false
+    var restoreMessage: OnboardingFeature.RestoreMessage?
+    var onGetStarted: () -> Void = {}
+    var onRestore: () -> Void = {}
+    var onSkipAhead: () -> Void = {}
+
+    var body: some View {
+        // "Get started" rather than "Next": the reference app's first button, and the first
+        // step of a tour rather than of a slideshow. It keeps the id it had as Next, since
+        // shipped ids stay frozen.
+        OnboardingForwardButton(
+            titleKey: "Onboarding.Concept.GetStarted",
+            accessibilityID: AccessibilityID.Onboarding.conceptNext,
+            // A restore's answer decides where this reader goes, so they wait for it here.
+            isEnabled: !isRestoring,
+            action: onGetStarted
+        )
+
+        switch link {
+        case .restore:
+            // One block, so the answer sits right under the link it answers rather than a
+            // bar's gap below it. The answer is drawn only under this link: once the link has
+            // become Skip ahead, a line saying the restore found nothing would contradict it.
+            VStack(spacing: 0) {
+                OnboardingQuietButton(
+                    label: Text("Onboarding.Concept.Restore \(Self.action("Onboarding.Concept.Restore.Action"))", bundle: .module),
+                    accessibilityID: AccessibilityID.Onboarding.conceptRestore,
+                    isBusy: isRestoring,
+                    action: onRestore
+                )
+                if let restoreMessage {
+                    Text(restoreMessage.textKey, bundle: .module)
+                        .font(.footnote)
+                        .sceneOverlayForegroundStyle(secondary: true)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier(AccessibilityID.Onboarding.conceptRestoreMessage)
+                }
+            }
+        case .skipAhead:
+            OnboardingQuietButton(
+                label: Text("Onboarding.Concept.SkipAhead \(Self.action("Onboarding.Concept.SkipAhead.Action"))", bundle: .module),
+                accessibilityID: AccessibilityID.Onboarding.conceptSkipAhead,
+                action: onSkipAhead
+            )
+        case nil:
+            EmptyView()
+        }
+    }
+
+    /// A link's action word, set apart from the question in front of it by weight, which is
+    /// what says the line can be tapped. The over-water text has no accent colour to say it:
+    /// the accent sinks into the water.
+    private static func action(_ key: LocalizedStringKey) -> Text {
+        Text(key, bundle: .module).fontWeight(.semibold)
     }
 }
 
@@ -476,12 +570,14 @@ struct OnboardingStepControls: View {
     var body: some View {
         switch store.step {
         case .concept:
-            OnboardingForwardButton(
-                titleKey: "Onboarding.Common.Next",
-                accessibilityID: AccessibilityID.Onboarding.conceptNext
-            ) {
-                store.send(.nextTapped)
-            }
+            OnboardingConceptControls(
+                link: store.conceptLink,
+                isRestoring: store.isRestoring,
+                restoreMessage: store.restoreMessage,
+                onGetStarted: { store.send(.nextTapped) },
+                onRestore: { store.send(.restoreTapped) },
+                onSkipAhead: { store.send(.skipAheadTapped) }
+            )
         case .surface:
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Next",

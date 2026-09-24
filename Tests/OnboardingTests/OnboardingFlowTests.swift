@@ -24,6 +24,25 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.path(isReplay: true) == [.concept, .healthKit, .pace])
     }
 
+    /// Somebody who already pays gets out in three taps: page one's restore or skip-ahead
+    /// link, Health's Continue and Apple's sheet. Health is the last page of their path, so
+    /// leaving it finishes the tour, and the progress bar reads it as the last step.
+    @Test("a returning subscriber walks page one and Health, and Health is their last page")
+    func returningSubscriberPath() throws {
+        let returning = OnboardingFlow.path(isReplay: false, isReturningSubscriber: true)
+        #expect(returning == [.concept, .healthKit])
+        #expect(OnboardingFlow.page(after: .concept, on: returning) == .healthKit)
+        #expect(OnboardingFlow.page(after: .healthKit, on: returning) == nil)
+        #expect(OnboardingFlow.page(before: .healthKit, on: returning) == .concept)
+
+        let health = try #require(OnboardingFlow.progress(of: .healthKit, on: returning))
+        #expect(health.position == 2)
+        #expect(health.count == 2)
+
+        // The replay draws neither of page one's links, so it is never a returning path.
+        #expect(OnboardingFlow.path(isReplay: true, isReturningSubscriber: true) == OnboardingFlow.path(isReplay: true))
+    }
+
     @Test("each page's neighbours on a path, and none past either end or off the path")
     func neighbours() {
         let firstLaunch = OnboardingFlow.path(isReplay: false)

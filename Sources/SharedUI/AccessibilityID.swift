@@ -59,12 +59,22 @@ public enum AccessibilityID {
             "onboarding.\(page).option.\(option)"
         }
 
-        /// "Next" CTAs on the two pitch screens. Distinct ids from when a paged `TabView`
-        /// kept off-screen pages in the hierarchy, where a shared id was ambiguous; the
-        /// shell shows one page at a time now, and shipped ids stay frozen.
-        /// `onboarding.depth.next` went with the third pitch screen and is not reused.
+        /// The forward CTAs on the two pitch screens: "Get started" on the first, "Next" on
+        /// the widget page. Distinct ids from when a paged `TabView` kept off-screen pages in
+        /// the hierarchy, where a shared id was ambiguous; the shell shows one page at a time
+        /// now, and shipped ids stay frozen - the first page's keeps `next` although its
+        /// button reads "Get started". `onboarding.depth.next` went with the third pitch
+        /// screen and is not reused.
         public static let conceptNext = "onboarding.concept.next"
         public static let surfaceNext = "onboarding.surface.next"
+
+        /// The line under the first page's Get started, for somebody who already pays:
+        /// "Already subscribed? Restore", swapped for "Welcome back. Skip ahead" once StoreKit
+        /// has said they do. Neither is drawn in the Settings replay. `conceptRestoreMessage`
+        /// is the restore's answer under the link, when it found nothing or failed.
+        public static let conceptRestore = "onboarding.concept.restore"
+        public static let conceptSkipAhead = "onboarding.concept.skip-ahead"
+        public static let conceptRestoreMessage = "onboarding.concept.restore-message"
 
         /// HealthKit permission screen. `healthKitContinue` is the forward button shown
         /// instead of Connect when Health access is already granted (a replayed tour);

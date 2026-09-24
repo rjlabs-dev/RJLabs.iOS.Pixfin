@@ -161,10 +161,11 @@ extension OnboardingPitchArt {
         ///
         /// **The extra room runs down over the steps bar and the headline**, and that is
         /// safe: the scene is transparent and draws nothing there but the passing ring, and
-        /// nothing it covers takes a tap. It stops short of the Next button, which is always
-        /// the bar, a headline of at least two lines and two of the page's gaps further
+        /// nothing it covers takes a tap. It stops short of the Get started button, which is
+        /// always the bar, a headline of at least two lines and two of the page's gaps further
         /// down - further still now the button is in the shell's pinned bar below the page,
-        /// which the shell draws above the page besides.
+        /// which the shell draws above the page besides. The restore link is further down
+        /// again, under the button.
         @MainActor
         static func growthMotionRoom(forCanvas canvas: CGSize) -> EdgeInsets {
             let creature = CreatureShowcaseView.restingBounds(

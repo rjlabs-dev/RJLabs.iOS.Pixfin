@@ -32,7 +32,7 @@ The reference app spends 28 screens and about five minutes before a price, 16 of
 
 |   # | Page                | Headline                                 | Kind                          | Status                           | Reference                     |
 | --: | ------------------- | ---------------------------------------- | ----------------------------- | -------------------------------- | ----------------------------- |
-|   1 | `concept`           | Walk more                                | picture                       | Built, changes planned           | `IMG_0485`                    |
+|   1 | `concept`           | Walk more                                | picture                       | Built                            | `IMG_0485`                    |
 |   2 | `companion`         | Who will you walk with?                  | choice                        | Planned                          | none                          |
 |   3 | `naming`            | Name your companion                      | input                         | Planned                          | none                          |
 |   4 | `meet`              | Say hi to {name}                         | payoff                        | Planned                          | `IMG_0499`                    |
@@ -137,7 +137,7 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 
 ## 1. `concept` - Walk more
 
-- **Status:** Built (today's page 1). Changes planned in build 1: the CTA's label, a restore link and the returning-subscriber path.
+- **Status:** Built (build 1). The decisions it left open are under *As built*, at the end of this section.
 - **Reference:** `IMG_0485`, a product demo. This page already is one, so it keeps its content.
 - **Job:** the hook: a betta grows up on the tank's own steps bar, over Still Water.
 - **Screen:** unchanged from README §3.10 (*Page one opens on nobody's water*, *Page 1 grows its creature*): the growing betta, *"Walk more"* over *"With a plan made for you."* The CTA reads **"Get started"** instead of "Next". Under it, a plain text link: **"Already subscribed? Restore"** (the reference's *"Already have an account? Sign in"*).
@@ -146,6 +146,18 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **Accessibility ids:** `onboarding.concept`, `onboarding.concept.restore`, `onboarding.concept.skip-ahead`.
 - **Tests:** the three restore outcomes and the skip-ahead swap, in reducer tests. The growth's tests stay as they are.
 - **README to fix:** nothing.
+
+**As built:**
+
+- **The returning subscriber's path is a path**, `OnboardingFlow.returningPages` (`concept`, `health_kit`), chosen by `OnboardingFeature.State.isReturningSubscriber`. Health is its last page, so every way off Health finishes the tour (`State.healthKitEndsTheTour`) and the progress bar reads it as step 2 of 2. Pages added later are not on it unless added to that set, which is what keeps the questions away from somebody who already pays.
+- **The path sticks once taken.** Back from Health lands on page one, whose link then reads Skip ahead, and Get started leads to Health again rather than into the questions.
+- **The link reads Skip ahead whenever the entitlement slice says premium** (`State.conceptLink`), which covers a launch reconcile that answered before the page appeared as well as during it. It stays Restore, with a spinner, while a restore is out.
+- **Neither link is drawn in the Settings replay**: that reader is past the gate, and Settings has Restore Purchases of its own.
+- **Get started waits out a restore**, disabled and refused in the reducer, so the answer always finds the reader on page one.
+- **A dismissed App Store sign-in sheet says nothing**, the paywall's and Settings' rule. `onboarding_restore_resolved` carries `error_code` on any restore that threw (`cancelled` for the dismissal), so a failure never reads as a reader with nothing to restore.
+- **The action word is semibold**, "Already subscribed? **Restore**", interpolated into the line (`Onboarding.Concept.Restore %@`, `Onboarding.Concept.SkipAhead %@`). Over the water the accent colour sinks, so weight is what says the line can be tapped. Both greetings and questions are gender-neutral in every language (no *Bienvenido*, *Bentornato*, *Déjà abonné*).
+- **The two messages reuse the paywall's wording** in all nine languages. The message under the link has an id of its own, `onboarding.concept.restore-message`.
+- **Get started keeps the id `onboarding.concept.next`**: shipped ids stay frozen.
 
 ## 2. `companion` - Who will you walk with?
 
@@ -386,7 +398,7 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **Reference:** `IMG_0502` and `IMG_0503`, but not the Yes/No question before them (`IMG_0501`), which is the in-app skip §0 rules out.
 - **Job:** the one permission the plan cannot do without.
 - **Screen:** today's glyph and layout. Title **"Let {name} see your steps"** (was *"Connect Health"*), subtitle **"We'll read your steps from Apple Health to set your step plan and grow {name}. We never share this data."**, CTA **"Continue"**, which presents Apple's sheet. The no-name variant is today's copy. Apple's own purpose string cannot say the name and keeps saying *"your creature"*.
-- **Behaviour:** as today (README §3.10, *The Health page says what the steps are for* and *Health is the one page with no in-app skip*), with one change: every way off leads to `walk_time` instead of completing the tour. That covers the sheet resolving either way, the blocked state's Not now, and the error alert's dismissal. The error path completed the tour because today's pace page had nothing to show on a device where Health is restricted; `plan` now always has something to show (`activity`'s plan), and its own Not now leads on.
+- **Behaviour:** as today (README §3.10, *The Health page says what the steps are for* and *Health is the one page with no in-app skip*), with one change: every way off leads to `walk_time` instead of completing the tour. That covers the sheet resolving either way, the blocked state's Not now, and the error alert's dismissal. The error path completed the tour because today's pace page had nothing to show on a device where Health is restricted; `plan` now always has something to show (`activity`'s plan), and its own Not now leads on. **Except on the returning subscriber's path** (§1, *As built*), where Health is the last page and every way off it still finishes the tour: route the new exits through `State.healthKitEndsTheTour`, as the sheet's answer and Continue already are.
 - **Analytics and accessibility ids:** today's, unchanged.
 - **Tests:** the new exits; today's tests carry over.
 - **README to fix:** nothing outside §3.10.

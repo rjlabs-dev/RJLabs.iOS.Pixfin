@@ -122,7 +122,7 @@
       }
     },
     "Onboarding.Common.Next" : {
-      "comment" : "Primary CTA on onboarding pitch screens",
+      "comment" : "Forward button on the onboarding tour's widget page (screen 2). The first screen's reads 'Get started' (Onboarding.Concept.GetStarted).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -241,6 +241,426 @@
         }
       }
     },
+    "Onboarding.Concept.GetStarted" : {
+      "comment" : "Onboarding screen 1 - the primary button, under the headline 'Walk more' and a betta growing over the tank's steps bar. The reader's first tap: it starts the tour. Use the label an app's first screen usually carries in the language (Apple's own where it has one). It sits in a full-width button, so keep it to one line on a small iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los geht’s"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get started"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "はじめる"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Restore %@" : {
+      "comment" : "Onboarding screen 1 - a quiet text link under the 'Get started' button, for somebody who already pays for Pixfin and has reinstalled it: tapping it restores their purchase and takes them past the rest of the tour. %@ is Onboarding.Concept.Restore.Action ('Restore'), drawn in a heavier weight so the line reads as tappable; put it where the action goes in your language. The common 'Already have an account? Sign in' is the model. The question must not agree with the reader's gender, since the reader can be anyone - French 'Déjà abonné ?' does, 'Déjà un abonnement ?' does not. Keep the whole line to one line on a small iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schon abonniert? %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already subscribed? %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ya te suscribiste? %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà un abonnement ? %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai già l’abbonamento? %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すでに登録済みですか？%@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Já assinou? %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已经订阅？%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已經訂閱？%@"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Restore.Action" : {
+      "comment" : "Onboarding screen 1 - the action inside Onboarding.Concept.Restore %@ ('Already subscribed? Restore'), drawn in a heavier weight. Restores a purchase made earlier on the same Apple Account. Use the language's usual words for restoring a purchase, as the paywall's own restore link does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ripristina"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を復元"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复购买"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回復購買"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Restore.Empty" : {
+      "comment" : "Onboarding screen 1 - shown under the restore link when the restore found no purchase on this Apple Account. The same wording as the paywall's and Settings' own restore (Paywall.Restore.NothingToRestore).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine aktiven Käufe zum Wiederherstellen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No active purchases to restore."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay compras activas que restaurar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun achat actif à restaurer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun acquisto attivo da ripristinare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元できる購入はありません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma compra ativa para restaurar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可恢复的有效购买。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可回復的有效購買。"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.Restore.Failed" : {
+      "comment" : "Onboarding screen 1 - shown under the restore link when the restore failed. Never shown when the reader closed Apple's sign-in sheet themselves. The same wording as the paywall's (Paywall.Error.RestoreFailed).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Käufe konnten nicht wiederhergestellt werden. Bitte versuche es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't restore purchases. Please try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron restaurar las compras. Inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de restaurer les achats. Veuillez réessayer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile ripristinare gli acquisti. Riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入を復元できませんでした。もう一度お試しください。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível restaurar as compras. Tente novamente."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法恢复购买，请重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法回復購買，請重試。"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.SkipAhead %@" : {
+      "comment" : "Onboarding screen 1 - replaces the restore link under 'Get started' once the App Store has confirmed the reader already pays for Pixfin (they reinstalled it). Tapping it takes them past the rest of the tour, which is for new readers. %@ is Onboarding.Concept.SkipAhead.Action ('Skip ahead'), drawn in a heavier weight; put it where the action goes in your language. The greeting must not agree with the reader's gender - Spanish 'Bienvenido', Italian 'Bentornato' and Portuguese 'Bem-vindo' all do - so greet somebody coming back in a neutral way. One line on a small iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Willkommen zurück. %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome back. %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hola de nuevo. %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bon retour parmi nous. %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che bello rivederti. %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "おかえりなさい。%@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que bom ver você de novo. %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "欢迎回来。%@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歡迎回來。%@"
+          }
+        }
+      }
+    },
+    "Onboarding.Concept.SkipAhead.Action" : {
+      "comment" : "Onboarding screen 1 - the action inside Onboarding.Concept.SkipAhead %@ ('Welcome back. Skip ahead'), drawn in a heavier weight. Takes somebody who already pays past the rest of the tour, to Apple Health and then into the app. Use the language's usual label for skipping an app's introduction.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überspringen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip ahead"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Omitir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pular"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "略過"
+          }
+        }
+      }
+    },
     "Onboarding.Concept.Subtitle" : {
       "comment" : "Onboarding screen 1 - subhead, under the headline 'Walk more' and a betta growing over the tank's steps bar. Says how the reader will walk more: with the daily step plan Pixfin sets from their own walking - their usual steps plus a few minutes more - which is the strongest reason to subscribe. It can only promise, since nothing has been read from Apple Health yet; the plan itself arrives later as 'Your plan: 4,800 steps a day' (Onboarding.Pace.Plan and the paywall's card), so use the same word for 'plan' as those lines. 'Made for you' is what sells it: the plan is set from the reader's own week, never a fixed number. No 'daily': the pace page says 'a day' a moment later. In English the two lines read as one sentence ('Walk more / with a plan made for you.'); where your language cannot carry a sentence across two lines, a short phrase of its own is fine ('A plan made just for you.'). Keep it to one line on a small iPhone; where the page is too short for it, the line is dropped and the headline stands alone.",
       "extractionState" : "manual",
@@ -302,7 +722,7 @@
       }
     },
     "Onboarding.Concept.Title" : {
-      "comment" : "Onboarding screen 1 - headline, under a betta that grows from a juvenile into an adult over about four seconds while the tank's steps bar fills beneath it. The promise the app makes the reader, in two words: walk more. The picture above says what the walking buys - the creature grows with every step - and the line under it (Onboarding.Concept.Subtitle) says how: with a daily plan set for the reader. Most people leave this page within two seconds and read little past this line, and on the smallest pages the line under it is dropped, so it has to stand alone. Say 'walk more' the way a step or fitness app in your language would, with an everyday word that cannot read as running or as leaving (German 'gehen' on its own also means 'leave', which is why German counts steps), and with the same words for walking as Paywall.Benefit.Walking.Title. No full stop. It is drawn inside the Next button's margins, so keep it to one line on a small iPhone.",
+      "comment" : "Onboarding screen 1 - headline, under a betta that grows from a juvenile into an adult over about four seconds while the tank's steps bar fills beneath it. The promise the app makes the reader, in two words: walk more. The picture above says what the walking buys - the creature grows with every step - and the line under it (Onboarding.Concept.Subtitle) says how: with a daily plan set for the reader. Most people leave this page within two seconds and read little past this line, and on the smallest pages the line under it is dropped, so it has to stand alone. Say 'walk more' the way a step or fitness app in your language would, with an everyday word that cannot read as running or as leaving (German 'gehen' on its own also means 'leave', which is why German counts steps), and with the same words for walking as Paywall.Benefit.Walking.Title. No full stop. It is drawn inside the Get started button's margins, so keep it to one line on a small iPhone.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

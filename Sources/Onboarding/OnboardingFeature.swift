@@ -43,6 +43,35 @@ public struct OnboardingFeature {
         }
     }
 
+    /// The line under page one's Get started: a way out of the tour for somebody who already
+    /// pays, the reference app's "Already have an account? Sign in".
+    enum ConceptLink: Hashable, Sendable {
+        /// "Already subscribed? Restore": asks StoreKit, since nothing on the device knows
+        /// yet. A reinstall starts with an empty App Group container, so a subscriber reads
+        /// as free until StoreKit says otherwise.
+        case restore
+        /// "Welcome back. Skip ahead": StoreKit has already said the reader pays - the launch
+        /// reconcile Root starts at process start usually answers during this page - so there
+        /// is nothing left to ask.
+        case skipAhead
+    }
+
+    /// What page one's restore found, as a case rather than copy, so the view resolves it
+    /// through the environment's locale and the tests assert the outcome rather than
+    /// English. `nil` is the third answer: a dismissed App Store sign-in sheet says nothing,
+    /// because the reader knows what they did, and a purchase found moves them on instead.
+    enum RestoreMessage: Hashable, Sendable {
+        case nothingToRestore
+        case failed
+
+        var textKey: LocalizedStringKey {
+            switch self {
+            case .nothingToRestore: "Onboarding.Concept.Restore.Empty"
+            case .failed:           "Onboarding.Concept.Restore.Failed"
+            }
+        }
+    }
+
     /// `Equatable` rather than `Hashable`: it holds the tour's answers as `@Shared`, and
     /// `Shared` is not `Hashable`. The two parents that hold it, Root and Settings, need
     /// only `Equatable`.
@@ -79,6 +108,17 @@ public struct OnboardingFeature {
         /// to be read against the screen the tap happened on: completing first tore the tour
         /// down behind the modal, so the user never saw what they were being told about.
         var advancesAfterErrorAlert: Bool
+        /// While page one's restore is out: `AppStore.sync()` makes a round trip to the App
+        /// Store and can put Apple's sign-in sheet up. Get started waits for it, so the answer
+        /// always lands on the page it was asked on.
+        var isRestoring: Bool = false
+        /// What page one's restore said when it found nothing or failed, drawn under its link.
+        var restoreMessage: OnboardingFeature.RestoreMessage?
+        /// Set once the reader has shown they already pay - a restore that found a purchase, or
+        /// Skip ahead - which puts them on the returning subscriber's path
+        /// (`OnboardingFlow.returningPages`). Never unset: going back to the first page does
+        /// not turn somebody who pays into a new reader.
+        var isReturningSubscriber: Bool = false
         /// Shows a close button so the user can dismiss the tour without completing it. True only
         /// in the Settings → Replay context; false on first launch, where onboarding gates app
         /// entry and must be run through (there's deliberately no escape hatch). It is also
@@ -88,6 +128,11 @@ public struct OnboardingFeature {
         /// field when its Continue is tapped, and the shell's backdrop reads the companion's
         /// journey. The Settings replay reads it and never writes it.
         @Shared(.onboardingProfile) var profile: OnboardingProfile
+        /// The app-wide entitlement, read and never written. It is what swaps page one's
+        /// restore link for Skip ahead once StoreKit has said the reader pays, whether that
+        /// answer came before the page or while it was up. `SubscriptionService` is its one
+        /// writer - the launch reconcile, and page one's own restore among the rest.
+        @Shared(.iapEntitlements) var entitlement: Entitlement
 
         public init(showsCloseButton: Bool = false) {
             self.step = .concept
@@ -139,12 +184,23 @@ public struct OnboardingFeature {
         /// its middle line, setting off again once the stage-up there has played, then
         /// full. Sent by the growth's own clock.
         case conceptGrowthAdvanced
+        /// Forward on a pitch page: Get started on the first, Next on the widget page.
         case nextTapped
+        /// "Already subscribed? Restore" under page one's Get started.
+        case restoreTapped
+        /// What the restore answered. A purchase found takes the returning subscriber's
+        /// path; anything else leaves the reader on page one, with a line saying why unless
+        /// they dismissed Apple's sign-in sheet themselves.
+        case restoreResponse(Result<Entitlement, Error>)
+        /// "Welcome back. Skip ahead", which replaces the restore link once StoreKit has said
+        /// the reader pays. The returning subscriber's path, without asking again.
+        case skipAheadTapped
         /// The shell's back arrow: to the page before this one on the reader's path.
         case backTapped
         /// Forward without a request. On the Health screen, when access is already
         /// granted, it opens the pace page with no system sheet and without the "skip"
-        /// connotation; on the pace page it is Done, and completes the tour.
+        /// connotation, or on the returning subscriber's path finishes the tour; on the
+        /// pace page it is Done, and completes the tour.
         case continueTapped
         /// "Not now" beside Open Health - on the Health screen when access was decided
         /// before the tour, and on the pace page when no steps came back. Completes the
@@ -175,6 +231,7 @@ public struct OnboardingFeature {
     }
 
     @Dependency(\.healthKitService)     var healthKitService
+    @Dependency(\.subscriptionService)  var subscriptionService
     @Dependency(\.openURL)              var openURL
     @Dependency(\.continuousClock)      var clock
     @Dependency(\.hapticsService)       var hapticsService
@@ -315,12 +372,60 @@ public struct OnboardingFeature {
 
             case .nextTapped:
                 switch state.step {
-                case .concept, .surface:
+                case .concept:
+                    // Not while a restore is out: its answer decides where this reader goes,
+                    // and it has to find them on the page it was asked on. The button is
+                    // disabled then as well.
+                    guard !state.isRestoring else { return .none }
+                    // A line about a restore belongs to the moment it answered, not to a
+                    // later visit back to this page.
+                    state.restoreMessage = nil
+                    state.advance()
+                case .surface:
                     state.advance()
                 case .healthKit, .pace:
                     break
                 }
                 return .none
+
+            case .restoreTapped:
+                guard state.step == .concept, state.conceptLink == .restore, !state.isRestoring else {
+                    return .none
+                }
+                state.isRestoring = true
+                state.restoreMessage = nil
+                return .run { [subscriptionService] send in
+                    await send(.restoreResponse(Result {
+                        try await subscriptionService.restorePurchases()
+                    }))
+                }
+
+            case let .restoreResponse(.success(entitlement)):
+                state.isRestoring = false
+                guard entitlement.isPremium else {
+                    state.restoreMessage = .nothingToRestore
+                    return .none
+                }
+                // Only from the page it was asked on. Nothing moves the reader off it while
+                // the restore is out, but a returning path taken from anywhere else would
+                // leave them on a page that path does not hold, with nowhere to go.
+                guard state.step == .concept else { return .none }
+                return takeReturningPath(&state)
+
+            case let .restoreResponse(.failure(error)):
+                state.isRestoring = false
+                // A dismissed App Store sign-in sheet is not a failure, and telling someone
+                // who closed it themselves to try again would be telling them off for it -
+                // the paywall's and Settings' rule. Say nothing; they know what they did.
+                guard (error as? SubscriptionError) != .cancelled else { return .none }
+                state.restoreMessage = .failed
+                return .none
+
+            case .skipAheadTapped:
+                // StoreKit has already said this reader pays, which is the only time the
+                // link is drawn, so there is nothing to ask it again.
+                guard state.step == .concept, state.conceptLink == .skipAhead else { return .none }
+                return takeReturningPath(&state)
 
             case .backTapped:
                 // Only where the page draws the arrow, and never while Apple's sheet or the
@@ -344,6 +449,12 @@ public struct OnboardingFeature {
                     // Not while a read or the request is already under way: either one
                     // ends on the pace page by itself.
                     guard !state.isLoadingPace, !state.isRequestingPermission else { return .none }
+                    // On the returning subscriber's path Health is the last page, so this
+                    // finishes the tour. It is reached there when the page's steps probe
+                    // answered after the reader had already left page one.
+                    guard !state.healthKitEndsTheTour else {
+                        return .send(.delegate(.completed(state.makeResult())))
+                    }
                     return openPacePage(&state, readable: state.healthKitConnected)
                 case .pace:
                     // Done: the pace page is the last page, so this finishes the tour.
@@ -396,6 +507,15 @@ public struct OnboardingFeature {
                 // or blocked flags. They move in `paceLoaded`, in the same update that
                 // moves the tour on, so this page does not swap its buttons in front of the
                 // reader in the moment before it slides away.
+                //
+                // Except on the returning subscriber's path, where Health is the last page:
+                // the answer finishes the tour, and the tour's screen goes with it, so there
+                // is no page left to swap anything in front of.
+                guard !state.healthKitEndsTheTour else {
+                    state.isRequestingPermission = false
+                    state.healthKitConnected = state.healthKitConnected || granted
+                    return .send(.delegate(.completed(state.makeResult())))
+                }
                 return openPacePage(&state, readable: granted)
 
             case let .paceLoaded(stepsReadable, pace):
@@ -604,9 +724,39 @@ public struct OnboardingFeature {
                 ])]
 
             case .nextTapped:
+                // Guarded like the reducer: Get started waits out a restore, and a tap that
+                // moved nobody is not a funnel step.
+                guard !(state.step == .concept && state.isRestoring) else { return [] }
                 return [Self.event(.onboardingNextTapped, state: state, [
                     .step: .string(state.step.analyticsName),
                 ])]
+
+            case .restoreTapped:
+                guard state.step == .concept, state.conceptLink == .restore, !state.isRestoring else {
+                    return []
+                }
+                return [Self.event(.onboardingRestoreTapped, state: state)]
+
+            case let .restoreResponse(.success(entitlement)):
+                // `restored` false covers a restore that found nothing, and the failures
+                // below say so with a code: one number for both would make every failure
+                // read as a reader who never paid.
+                return [Self.event(.onboardingRestoreResolved, state: state, [
+                    .restored: .bool(entitlement.isPremium),
+                ])]
+
+            case let .restoreResponse(.failure(error)):
+                // A dismissed sign-in sheet reports `cancelled` here rather than an id of its
+                // own: this is one event, and the code is what separates the two, as it does
+                // on `onboarding_health_kit_failed`.
+                return [Self.event(.onboardingRestoreResolved, state: state, [
+                    .restored: .bool(false),
+                    .errorCode: .string(SubscriptionError.analyticsCode(for: error)),
+                ])]
+
+            case .skipAheadTapped:
+                guard state.step == .concept, state.conceptLink == .skipAhead else { return [] }
+                return [Self.event(.onboardingSkipAheadTapped, state: state)]
 
             case .connectHealthTapped:
                 return [Self.event(.onboardingHealthKitPrompted, state: state)]
@@ -653,6 +803,24 @@ public struct OnboardingFeature {
                 return []
             }
         }
+    }
+
+    /// The returning subscriber's way out of the tour, from page one: past Apple's Health
+    /// sheet, and done. No questions, no companion, no plan, and no paywall at the end, since
+    /// premium passes the gate - all of that is for somebody deciding whether to pay. Their
+    /// tank comes back through CloudKit, or the Tank tab opens on the theme step.
+    ///
+    /// **A reader whose steps are already readable skips Health as well**, and the tour ends
+    /// here: that page would only confirm what the app can already see. Everyone else goes
+    /// to it, since a reinstall is exactly when Health may never have been asked on this
+    /// device.
+    private func takeReturningPath(_ state: inout State) -> Effect<Action> {
+        state.isReturningSubscriber = true
+        guard !state.healthKitConnected else {
+            return .send(.delegate(.completed(state.makeResult())))
+        }
+        state.advance()
+        return .none
     }
 
     /// Reads the reader's week for the pace page. The tour moves onto the page when the
@@ -883,7 +1051,27 @@ extension OnboardingFeature.State {
 
     /// The pages this reader walks, in order (`OnboardingFlow.path`).
     var path: [OnboardingFeature.Step] {
-        OnboardingFlow.path(isReplay: showsCloseButton)
+        OnboardingFlow.path(isReplay: showsCloseButton, isReturningSubscriber: isReturningSubscriber)
+    }
+
+    /// Whether leaving the Health page finishes the tour: on a path with nothing after it,
+    /// which is the returning subscriber's.
+    var healthKitEndsTheTour: Bool {
+        OnboardingFlow.page(after: .healthKit, on: path) == nil
+    }
+
+    /// The line under page one's Get started, or `nil` in the Settings replay: that reader is
+    /// past the gate already, and Settings has Restore Purchases of its own.
+    ///
+    /// **Skip ahead once the entitlement says premium**, however it got there - the launch
+    /// reconcile answering while the page is up, or before it. A premium read is never a
+    /// guess: a reinstall's slice starts at `.notSubscribed`, and only `SubscriptionService`
+    /// writes anything else, from what StoreKit said. **Restore while a restore is out**,
+    /// whatever the slice says meanwhile, so the link with the spinner stays put until the
+    /// answer it is waiting for arrives.
+    var conceptLink: OnboardingFeature.ConceptLink? {
+        guard !showsCloseButton else { return nil }
+        return entitlement.isPremium && !isRestoring ? .skipAhead : .restore
     }
 
     /// While Apple's Health sheet is up or the reader's week is being read. Both end on the

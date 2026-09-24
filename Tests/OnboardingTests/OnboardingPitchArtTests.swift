@@ -160,12 +160,12 @@ struct OnboardingPitchArtTests {
     }
 
     /// The room under the growth page's canvas runs down over its bar and its headline,
-    /// which take no taps. It has to stop above the Next button, or the scene would take
-    /// the button's taps: on any phone the button is at least the bar, a two-line
+    /// which take no taps. It has to stop above the Get started button, or the scene would
+    /// take the button's taps: on any phone the button is at least the bar, a two-line
     /// headline and two of the page's gaps below the canvas, at the default text size.
     /// The button is in the shell's pinned bar now, further down than that and drawn above
     /// the page besides, so this is a floor rather than the button's actual place.
-    @Test("the growth page's scene stops above the Next button on a phone", arguments: [CGFloat(375), 402, 440])
+    @Test("the growth page's scene stops above the Get started button on a phone", arguments: [CGFloat(375), 402, 440])
     func growthSceneStopsAboveTheButton(pageWidth: CGFloat) {
         let art = OnboardingPitchArt.growth
         let canvas = art.canvasSize(forAvailableWidth: pageWidth)
@@ -587,8 +587,9 @@ private struct WatchPageHost: View {
 }
 
 /// The growth page with both its lines, inside the shell's column as the tour draws it -
-/// its top band empty, since the first page draws no chrome - and at a phone's picture
-/// size, which is what every phone's page gets.
+/// its top band empty, since the first page draws no chrome, and its pinned bar holding Get
+/// started with the restore link under it, which is what a new reader's first launch
+/// draws - and at a phone's picture size, which is what every phone's page gets.
 private struct GrowthPageHost: View {
 
     @AccessibilityFocusState var focusedStep: OnboardingFeature.Step?
@@ -613,10 +614,9 @@ private struct GrowthPageHost: View {
                 .plainPage(pictureScale: 1)
             },
             bar: {
-                OnboardingForwardButton(
-                    titleKey: "Onboarding.Common.Next",
-                    accessibilityID: AccessibilityID.Onboarding.conceptNext
-                ) {}
+                // The page's own controls, so the room they take from the betta is the
+                // room they really take: the link under Get started is most of it.
+                OnboardingConceptControls(link: .restore)
             }
         )
         // The betta at rest in SwiftUI rather than a SpriteKit scene, which renders

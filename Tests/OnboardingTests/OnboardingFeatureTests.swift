@@ -33,6 +33,15 @@ struct OnboardingFeatureTests {
     /// to a first tank's 40,000 steps.
     fileprivate static let ordinaryWeek = stepWeek([4_200, 4_400, 0, 4_300, 4_250, 4_350, 4_300])
 
+    /// Page one for a reader StoreKit has not said pays. Pinned rather than read off the
+    /// ambient entitlement slice, since the page's link follows it and a restore is only
+    /// offered under the one that says Restore.
+    fileprivate static func freeReader() -> OnboardingFeature.State {
+        var state = OnboardingFeature.State()
+        state.$entitlement = Shared(value: .notSubscribed)
+        return state
+    }
+
     // MARK: - Linear advancement (screens 1-3)
 
     @Test("nextTapped advances concept → surface → healthKit, then stops if invoked further on healthKit; tracks one event per tap with the originating step")
@@ -243,6 +252,412 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [])
+    }
+
+    // MARK: - Page one's restore, and the returning subscriber's path
+
+    /// A reinstalling subscriber runs the tour like anyone else, and this is their way out of
+    /// it: past Apple's Health sheet, and done. Health is the last page of their path, so the
+    /// sheet's answer finishes the tour - no pace page, and no read of their week - and the
+    /// result carries whatever Health said.
+    @Test("a restore that finds a purchase goes to Health on the returning path, and Health's answer finishes the tour",
+          arguments: [true, false])
+    func restoreFindingAPurchaseTakesTheReturningPath(stepsReadable: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.freeReader()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubRestoreSubscriptionService(restore: .success(.lifetime))
+            // Apple's sheet shows either way; whether steps come back after it is the answer.
+            $0.healthKitService = StubHealthKitService(
+                result: .success(true),
+                cumulativeStepsValue: stepsReadable ? 5_000 : 0
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.restoreTapped) {
+            $0.isRestoring = true
+        }
+        await store.receive(\.restoreResponse.success) {
+            $0.isRestoring = false
+            $0.isReturningSubscriber = true
+            $0.step = .healthKit
+        }
+        #expect(store.state.path == [.concept, .healthKit])
+        #expect(store.state.healthKitEndsTheTour)
+
+        await store.send(.connectHealthTapped) {
+            $0.isRequestingPermission = true
+        }
+        await store.receive(\.healthAuthResponse.success) {
+            $0.isRequestingPermission = false
+            $0.healthKitConnected = stepsReadable
+        }
+        await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: stepsReadable))
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingRestoreTapped, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingRestoreResolved, properties: [
+                .restored: .bool(true), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingHealthKitResolved, properties: [
+                .granted: .bool(stepsReadable), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingCompleted, properties: [
+                .healthKitGranted: .bool(stepsReadable), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Health would only confirm what the app can already see, so a subscriber whose steps
+    /// are readable is out of the tour on the restore's answer.
+    @Test("a restore that finds a purchase finishes the tour at once when steps are already readable")
+    func restoreWithStepsReadableFinishesTheTour() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.freeReader()
+        initial.healthKitConnected = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubRestoreSubscriptionService(
+                restore: .success(Entitlement(status: .subscribed(renewsOn: .distantFuture)))
+            )
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.restoreTapped) {
+            $0.isRestoring = true
+        }
+        await store.receive(\.restoreResponse.success) {
+            $0.isRestoring = false
+            $0.isReturningSubscriber = true
+        }
+        await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: true))
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingRestoreTapped, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingRestoreResolved, properties: [
+                .restored: .bool(true), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingCompleted, properties: [
+                .healthKitGranted: .bool(true), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Nothing to restore keeps the reader on page one, told so under the link, and the rest
+    /// of the tour is theirs as before. The line goes with them when they move on: it is about
+    /// the moment the restore answered, not about a later visit back.
+    @Test("a restore that finds nothing says so under the link and leaves the whole tour ahead")
+    func restoreFindingNothingSaysSo() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.freeReader()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubRestoreSubscriptionService(restore: .success(.notSubscribed))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.restoreTapped) {
+            $0.isRestoring = true
+        }
+        await store.receive(\.restoreResponse.success) {
+            $0.isRestoring = false
+            $0.restoreMessage = .nothingToRestore
+        }
+        #expect(store.state.conceptLink == .restore)
+
+        await store.send(.nextTapped) {
+            $0.restoreMessage = nil
+            $0.step = .surface
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingRestoreTapped, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingRestoreResolved, properties: [
+                .restored: .bool(false), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingNextTapped, properties: [
+                .step: .string("concept"), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    @Test("a restore that fails says so under the link; the event carries the failure's code")
+    func restoreFailureSaysSo() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.freeReader()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubRestoreSubscriptionService(restore: .failure(.unknown))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.restoreTapped) {
+            $0.isRestoring = true
+        }
+        await store.receive(\.restoreResponse.failure) {
+            $0.isRestoring = false
+            $0.restoreMessage = .failed
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingRestoreTapped, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingRestoreResolved, properties: [
+                .restored: .bool(false), .errorCode: .string("unknown"), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// A reader who closed Apple's sign-in sheet knows what they did, so nothing is said. The
+    /// event still says what happened, by its code, so a dismissal never reads as a restore
+    /// that found nothing.
+    @Test("a restore the reader cancelled says nothing; the event carries `cancelled`")
+    func restoreCancelledSaysNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.freeReader()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubRestoreSubscriptionService(restore: .failure(.cancelled))
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.restoreTapped) {
+            $0.isRestoring = true
+        }
+        await store.receive(\.restoreResponse.failure) {
+            $0.isRestoring = false
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingRestoreTapped, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingRestoreResolved, properties: [
+                .restored: .bool(false), .errorCode: .string("cancelled"), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// The restore's answer decides where this reader goes, so Get started waits for it, and
+    /// so does a second restore. Neither tap moved anybody, so neither is counted.
+    @Test("while a restore is out, Get started and a second restore change nothing and report nothing")
+    func restoreInFlightHoldsThePage() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.freeReader()
+        initial.isRestoring = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped)
+        await store.send(.restoreTapped)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// Nothing moves the reader off page one while a restore is out, but a returning path
+    /// taken from anywhere else would strand them on a page it does not hold.
+    @Test("a restore's answer arriving off page one moves nobody")
+    func restoreAnswerOffPageOneMovesNobody() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(startingOn: .surface)
+        initial.isRestoring = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.restoreResponse(.success(.lifetime))) {
+            $0.isRestoring = false
+        }
+        #expect(store.state.path == OnboardingFlow.path(isReplay: false))
+
+        await store.finish()
+        // The answer is still reported: it is what the restore found, wherever the reader is.
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingRestoreResolved, properties: [
+                .restored: .bool(true), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Once StoreKit has said the reader pays - the launch reconcile usually answers while
+    /// this page is up - there is nothing left to ask, so the link offers the way out
+    /// directly. Health is still next when steps are not readable: a reinstall is exactly
+    /// when Health may never have been asked on this device.
+    @Test("Skip ahead takes a reader StoreKit already knows pays to Health, on the returning path")
+    func skipAheadTakesTheReturningPath() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State()
+        initial.$entitlement = Shared(value: .lifetime)
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        #expect(store.state.conceptLink == .skipAhead)
+
+        await store.send(.skipAheadTapped) {
+            $0.isReturningSubscriber = true
+            $0.step = .healthKit
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingSkipAheadTapped, properties: [.isReplay: .bool(false)])),
+        ])
+    }
+
+    @Test("Skip ahead finishes the tour at once when steps are already readable")
+    func skipAheadWithStepsReadableFinishesTheTour() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State()
+        initial.$entitlement = Shared(value: Entitlement(status: .trialActive(until: .distantFuture)))
+        initial.healthKitConnected = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.skipAheadTapped) {
+            $0.isReturningSubscriber = true
+        }
+        await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: true))
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingSkipAheadTapped, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCompleted, properties: [
+                .healthKitGranted: .bool(true), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// The link swaps on the entitlement alone, whenever StoreKit answers; it stays Restore
+    /// while a restore is out, so the spinner does not jump to another link; and the Settings
+    /// replay draws neither, since that reader is past the gate already.
+    @Test("page one's link: Restore for a free reader, Skip ahead once they pay, Restore while one is out, none in the replay")
+    func conceptLinkFollowsTheEntitlement() {
+        var state = OnboardingFeature.State()
+        state.$entitlement = Shared(value: .notSubscribed)
+        #expect(state.conceptLink == .restore)
+
+        state.$entitlement.withLock { $0 = .lifetime }
+        #expect(state.conceptLink == .skipAhead)
+
+        state.isRestoring = true
+        #expect(state.conceptLink == .restore)
+
+        var replay = OnboardingFeature.State(showsCloseButton: true)
+        replay.$entitlement = Shared(value: .notSubscribed)
+        #expect(replay.conceptLink == nil)
+        replay.$entitlement.withLock { $0 = .lifetime }
+        #expect(replay.conceptLink == nil)
+    }
+
+    /// Each tap needs the link it belongs to on screen: Skip ahead for a reader StoreKit has
+    /// not said pays would let anybody past Health without paying, and neither link is in the
+    /// Settings replay. A tap that did nothing is not counted.
+    @Test("Skip ahead for a free reader, and either link in the replay, change nothing and report nothing")
+    func linkTapsNeedTheirLink() async {
+        let recorder = RecordingAnalyticsProvider()
+        var free = OnboardingFeature.State()
+        free.$entitlement = Shared(value: .notSubscribed)
+        let freeStore = TestStore(initialState: free) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        await freeStore.send(.skipAheadTapped)
+        await freeStore.finish()
+
+        var replay = OnboardingFeature.State(showsCloseButton: true)
+        replay.$entitlement = Shared(value: .lifetime)
+        let replayStore = TestStore(initialState: replay) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.subscriptionService = UnimplementedSubscriptionService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        await replayStore.send(.restoreTapped)
+        await replayStore.send(.skipAheadTapped)
+        await replayStore.finish()
+
+        #expect(await recorder.commands == [])
+    }
+
+    /// The returning path sticks: going back to page one does not turn somebody who pays into
+    /// a new reader, so Get started leads to Health again rather than into the questions.
+    @Test("back from Health on the returning path is page one, and Get started goes straight back to Health")
+    func returningPathSticksAcrossBack() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(startingOn: .healthKit)
+        initial.isReturningSubscriber = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.backTapped) {
+            $0.step = .concept
+            $0.moveDirection = .back
+        }
+        await store.send(.nextTapped) {
+            $0.step = .healthKit
+            $0.moveDirection = .forward
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingNextTapped, properties: [
+                .step: .string("concept"), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Health's Continue, when access is already granted, finishes the returning path rather
+    /// than opening the pace page: the steps probe answered after the reader had already left
+    /// page one.
+    @Test("Continue on an already-connected Health page finishes the returning path, with no read of the week")
+    func continueOnTheReturningPathFinishes() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(startingOn: .healthKit)
+        initial.isReturningSubscriber = true
+        initial.healthKitConnected = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped)
+        await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: true))
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingHealthKitContinued, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCompleted, properties: [
+                .healthKitGranted: .bool(true), .isReplay: .bool(false),
+            ])),
+        ])
     }
 
     // MARK: - HealthKit screen
@@ -1462,6 +1877,36 @@ private struct StubHealthKitService: HealthKitService {
     }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
+}
+
+/// Page one's restore, answering as scripted. Nothing else on the service is the tour's
+/// business, so any other call is a failure.
+///
+/// It publishes nothing to the entitlement slice, unlike the live service: what the tour does
+/// after a restore turns on the entitlement the restore hands back, never on the slice, and a
+/// slice written here would reach every other case of a parameterized test.
+private struct StubRestoreSubscriptionService: SubscriptionService {
+
+    let restore: Result<Entitlement, SubscriptionError>
+
+    func currentEntitlement() async -> Entitlement {
+        Issue.record("SubscriptionService.currentEntitlement should not be called by the tour")
+        return .notSubscribed
+    }
+
+    func refreshEntitlements() async throws -> Entitlement {
+        Issue.record("SubscriptionService.refreshEntitlements should not be called by the tour")
+        return .notSubscribed
+    }
+
+    func purchase(plan: SubscriptionPlan) async throws -> Entitlement {
+        Issue.record("SubscriptionService.purchase should not be called by the tour")
+        return .notSubscribed
+    }
+
+    func restorePurchases() async throws -> Entitlement {
+        try restore.get()
+    }
 }
 
 /// A week of step counts, oldest first. Only the counts matter to the reducer; the days

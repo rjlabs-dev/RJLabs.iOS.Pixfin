@@ -3,6 +3,7 @@ import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
+import Models
 import Progression
 import SharedUI
 import SnapshotTesting
@@ -108,6 +109,50 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// Page one's other states under Get started. The step-by-step test above draws the one
+    /// most readers meet - "Already subscribed? Restore" - so these are the rest: Skip ahead
+    /// once StoreKit has said the reader pays, and a restore's answer under the link when it
+    /// found nothing or failed. The failure is the longest line the bar draws, which is the
+    /// one to watch on the smallest phone: it takes its room from the growing betta above.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotConceptStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in ConceptVariant.allCases {
+                    var state = OnboardingFeature.State(startingOn: .concept)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.subscriptionService = InertSubscriptionService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
     /// The pace page's other states. The step-by-step test above already draws its
     /// Open Health ask - a tour opened on the page has no steps - so these are the
     /// answers a week of steps can give: the reader's pace, the encouragement that
@@ -150,6 +195,39 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+}
+
+private enum ConceptVariant: CaseIterable, Sendable {
+    /// StoreKit has said the reader pays: "Welcome back. Skip ahead" in the restore link's
+    /// place.
+    case skipAhead
+    /// A restore that found no purchase, said under the link.
+    case nothingToRestore
+    /// A restore that failed, said under the link.
+    case restoreFailed
+
+    /// The entitlement is pinned in every variant rather than read off the slice the suite's
+    /// other tests share, so only the variant that means to draw Skip ahead ever does.
+    func apply(to state: inout OnboardingFeature.State) {
+        switch self {
+        case .skipAhead:
+            state.$entitlement = Shared(value: .lifetime)
+        case .nothingToRestore:
+            state.$entitlement = Shared(value: .notSubscribed)
+            state.restoreMessage = .nothingToRestore
+        case .restoreFailed:
+            state.$entitlement = Shared(value: .notSubscribed)
+            state.restoreMessage = .failed
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .skipAhead:        return "concept-skip-ahead"
+        case .nothingToRestore: return "concept-nothing-to-restore"
+        case .restoreFailed:    return "concept-restore-failed"
+        }
+    }
 }
 
 private enum PaceVariant: CaseIterable, Sendable {

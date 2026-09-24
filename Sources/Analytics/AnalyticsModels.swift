@@ -41,7 +41,23 @@ public enum AnalyticsEventId: String, Sendable {
     /// `resolved`. But do not read `continued` alone as a replay count: `is_replay` is what
     /// separates the two populations, and it rides on every onboarding event.
     case onboardingHealthKitContinued = "onboarding_health_kit_continued"
+    /// Forward on a pitch page, carrying `step`: Get started on the first page, Next on the
+    /// widget page.
     case onboardingNextTapped              = "onboarding_next_tapped"
+    /// "Already subscribed? Restore", under Get started on the tour's first page - the
+    /// reference app's "Already have an account? Sign in". A reinstalling subscriber runs the
+    /// tour like anyone else, and this is their way out of it.
+    case onboardingRestoreTapped           = "onboarding_restore_tapped"
+    /// What that restore answered: `restored` whether it found a purchase, and `error_code`
+    /// on a restore that threw - `cancelled` for a dismissed App Store sign-in sheet - so a
+    /// restore that found nothing and one that failed are never one number. A `restored:
+    /// true` session is a returning subscriber's, and leaves the tour's funnel after the
+    /// Health page on purpose.
+    case onboardingRestoreResolved         = "onboarding_restore_resolved"
+    /// "Welcome back. Skip ahead", which replaces the restore link once StoreKit has said
+    /// the reader already pays. Like a restore that found a purchase, it takes the reader
+    /// past Health and out of the tour, so the funnel's later pages never see them.
+    case onboardingSkipAheadTapped         = "onboarding_skip_ahead_tapped"
     /// A creature on one of the pitch pages answered a tap. The pages' creatures float and
     /// react the way the tank's do, and this is what says whether anyone plays with them
     /// before they have a tank of their own - on pages most people otherwise pass in about
@@ -816,6 +832,9 @@ public enum AnalyticsParameterId: String, Sendable {
     case answer                = "answer"
     /// How many options a reader chose on an onboarding question that takes several.
     case answerCount           = "answer_count"
+    /// Whether the onboarding tour's restore found a purchase, on
+    /// `onboarding_restore_resolved`.
+    case restored              = "restored"
     case granted               = "granted"
     case enabled               = "enabled"
     /// The standing state of the ambient-soundscape preference, as reported by
