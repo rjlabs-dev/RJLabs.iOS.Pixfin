@@ -32,17 +32,17 @@ public enum AccessibilityID {
         public static let settings = "tab.settings"
     }
 
-    /// `OnboardingFeature` — the five-screen first-run pager.
+    /// `OnboardingFeature` — the four-screen first-run pager.
     public enum Onboarding {
         /// Root pager container; assert visible to confirm onboarding is showing.
         public static let root = "onboarding"
 
-        /// "Next" CTAs on the three pitch screens. Distinct ids on purpose — a paged
+        /// "Next" CTAs on the two pitch screens. Distinct ids on purpose — a paged
         /// `TabView` can keep off-screen pages in the hierarchy, so a shared id would be
-        /// ambiguous.
+        /// ambiguous. `onboarding.depth.next` went with the third pitch screen and is
+        /// not reused.
         public static let conceptNext = "onboarding.concept.next"
         public static let surfaceNext = "onboarding.surface.next"
-        public static let depthNext = "onboarding.depth.next"
 
         /// HealthKit permission screen. `healthKitContinue` is the forward button shown
         /// instead of Connect when Health access is already granted (a replayed tour);

@@ -13,21 +13,20 @@ import Widgets
 /// The picture above a pitch page's headline.
 ///
 /// **A picture, because the pitch pages are glanced at rather than read.** Across the
-/// first real installs the median person spent about a second on each of the three,
-/// and three in four were through all of them within six seconds of opening the app -
-/// far less time than the copy under them takes to read. So for most people the
-/// picture is the one part of a page that registers, and the glyphs it replaced (a
-/// water drop, a phone outline, a bookshelf) meant nobody saw a creature before the
-/// paywall.
+/// first real installs the median person spent about a second on each of them, and
+/// three in four were through all of them within six seconds of opening the app - far
+/// less time than the copy under them takes to read. So for most people the picture is
+/// the one part of a page that registers, and the glyphs it replaced (a water drop, a
+/// phone outline, a bookshelf) meant nobody saw a creature before the paywall.
 ///
-/// **The creatures are alive.** They float on the tank's own swim and answer a tap and
-/// a double tap with the tank's own reactions, through `CreatureShowcaseView`, which
+/// **The creature is alive.** It floats on the tank's own swim and answers a tap and a
+/// double tap with the tank's own reactions, through `CreatureShowcaseView`, which
 /// shares that code with the tank rather than imitating it. There is no frame behind
-/// them: they swim in the page's water, the way they swim in the tank's.
+/// it: it swims in the page's water, the way it swims in the tank's.
 ///
-/// **One idea per page, whatever the creature count.** The growth page draws one
-/// creature growing up and the roster page four, but each says a single thing: a
-/// creature grows as you walk, and there are real species worth raising.
+/// **There were three pitch pages.** The third drew four paywalled creatures under
+/// "Who will you raise first?", and went because the paywall's first page asks that
+/// over every creature in the app while nobody lingered on it.
 ///
 /// The two permission pages keep their glyphs: their button is the whole job.
 enum OnboardingPitchArt: Hashable, Sendable {
@@ -36,8 +35,6 @@ enum OnboardingPitchArt: Hashable, Sendable {
     /// Page two: page one's creature again, on the real home-screen widget and on a
     /// watch under the copy.
     case widget
-    /// Page three: a lineup of paywalled creatures.
-    case roster
 }
 
 extension OnboardingPitchArt {
@@ -51,9 +48,9 @@ extension OnboardingPitchArt {
         static let widgetCanvas = CGSize(width: 364, height: 170)
 
         /// The growth page's canvas, which holds its creature alone: the width the
-        /// other two pages take, and tall enough that the adult fits at the width its
-        /// slot gives every stage (`OnboardingShowcase.growthFrame`). The steps bar goes
-        /// under it, `growthBarGap` below.
+        /// widget page's tile takes, and tall enough that the adult fits at the width
+        /// its slot gives every stage (`OnboardingShowcase.growthFrame`). The steps bar
+        /// goes under it, `growthBarGap` below.
         ///
         /// **200 pt rather than a roomier creature, for the smallest page.** The
         /// Settings replay on an SE-sized phone leaves an estimated 570 pt. There this
@@ -77,16 +74,6 @@ extension OnboardingPitchArt {
         /// again it is already wider than the phone.
         static let growthRingBloom: CGFloat = 1.5
 
-        /// The roster page's canvas: the same width, and taller, because four creatures
-        /// in a medium widget's height would each be too small to read as an animal.
-        ///
-        /// **226 pt again, back from the 284 the electric eel needed.** The eel's spark
-        /// field reached past its body on every side, so while it swam under the other
-        /// three the canvas held the part of the field below it, clear of the headline.
-        /// The dolphin that replaced it carries no field, so the canvas ends just under
-        /// it, and the three along the top keep the size they had.
-        static let rosterCanvas = CGSize(width: 364, height: 226)
-
         /// The widget page's tile on an iPad-sized page: the extra-large family, at the
         /// canvas that family has on a 13-inch iPad, which is the tile the App Store
         /// frame draws too.
@@ -101,8 +88,7 @@ extension OnboardingPitchArt {
         /// The most a creature picture grows past its nominal canvas. A 13-inch iPad's
         /// page asks for about 2.1, so this binds only on a window taller than any
         /// iPad's, such as a Mac's. It is the largest size the pitch pictures are
-        /// checked at: the growth page's stage-up ring grows with its picture, and the
-        /// roster page's creatures grow while their swim does not.
+        /// checked at, since the growth page's stage-up ring grows with its picture.
         static let maximumPictureScale: CGFloat = 2.5
 
         /// How much bigger than its nominal canvas a creature picture is drawn on a page
@@ -110,22 +96,21 @@ extension OnboardingPitchArt {
         /// the page's content keeps the share of the page it has on that phone.
         ///
         /// **Twice as fast as the page, because the copy and the button do not grow.** It
-        /// was worked out when the roster picture and the rest of its page's content - the
-        /// copy, the button and the gaps between them - were about the same height, 284
-        /// and 300 pt. For the water to keep its share of a page some fraction taller,
-        /// the content has to grow by that fraction, and with half of it fixed the picture
-        /// has to grow by twice it. Grown only in step with the page, which is where this
-        /// began, the picture kept its own share and every point the copy and the button
-        /// did not take went to the water: a 13-inch iPad drew it at 1.55× in a page that
-        /// still read as mostly empty. This draws it at about 2.1×. Both creature pictures
-        /// are shorter than that now, the roster's 226 pt since its eel left and the growth
-        /// page's 200 pt, and they take the same scale, so the two creature pages grow
-        /// together and keep a little more water on an iPad than the rule was tuned for.
+        /// was worked out on a creature picture about as tall as the rest of its page's
+        /// content - the copy, the button and the gaps between them - at 284 and 300 pt.
+        /// For the water to keep its share of a page some fraction taller, the content
+        /// has to grow by that fraction, and with half of it fixed the picture has to grow
+        /// by twice it. Grown only in step with the page, which is where this began, the
+        /// picture kept its own share and every point the copy and the button did not
+        /// take went to the water: a 13-inch iPad drew it at 1.55× in a page that still
+        /// read as mostly empty. This draws it at about 2.1×. The growth page's picture is
+        /// shorter than the one it was tuned on, at 200 pt, so it keeps a little more
+        /// water on an iPad than the rule aims for.
         ///
         /// **By the height, not the width.** An iPad's page is more than twice as wide
         /// as a phone's but only about half again as tall, and the height is what the
         /// picture shares with the copy and the button. By the width a 13-inch iPad's
-        /// roster picture would fill more than half its page's height. The width still
+        /// picture would fill more than half its page's height. The width still
         /// bounds a picture, through `canvasSize`'s margins, which is what keeps a tall,
         /// narrow Split View column at a phone's size.
         ///
@@ -237,15 +222,13 @@ extension OnboardingPitchArt {
     /// never runs wider than the button under it. Its first plan headline, a full
     /// sentence, ran edge to edge on two lines.
     ///
-    /// **The other two pages' headlines keep the page's full width**, which they were
-    /// written to fit. Inset, the roster page's English would wrap onto a second line of
-    /// one word on every phone narrower than a Pro Max, its Japanese would split inside
-    /// どの子, and the widget page's German would take a second line out of the watch's
-    /// room on an SE-sized phone.
+    /// **The widget page's headline keeps the page's full width**, which it was written
+    /// to fit. Inset, its German would take a second line out of the watch's room on an
+    /// SE-sized phone.
     var headlineMargin: CGFloat {
         switch self {
         case .growth: Metrics.horizontalMargin
-        case .widget, .roster: 0
+        case .widget: 0
         }
     }
 
@@ -254,7 +237,6 @@ extension OnboardingPitchArt {
         switch self {
         case .growth: Metrics.growthCanvas
         case .widget: Metrics.widgetCanvas
-        case .roster: Metrics.rosterCanvas
         }
     }
 
@@ -287,7 +269,7 @@ extension OnboardingPitchArt {
                 return extraLarge
             }
             canvas = nominalCanvas
-        case .growth, .roster:
+        case .growth:
             canvas = CGSize(
                 width: nominalCanvas.width * pictureScale,
                 height: nominalCanvas.height * pictureScale
@@ -341,64 +323,34 @@ extension OnboardingPitchArt {
     }
 
     /// The coordinate space a pitch page lays itself out in. Its origin is the top of
-    /// the page, under the status bar, which is what the roster page centres its
-    /// creatures against. The growth page measures from above it, at the top of the
-    /// water (`growthLift`).
+    /// the page, under the status bar. The growth page measures from above it, at the
+    /// top of the water (`growthLift`).
     static let pageCoordinateSpace = "OnboardingPitchPage"
-
-    /// How far the roster page's picture is drawn from where the page lays it out, so
-    /// its creatures sit centred in the water between the top of the page and the top
-    /// of the copy under them. Negative is up. The growth page lifts its creature and
-    /// its steps bar together instead (`growthLift`).
-    ///
-    /// **Only the drawing moves.** The canvas keeps its place in the page's stack, so
-    /// the copy stays exactly where the stack puts it, and the picture floats up into
-    /// the water the stack's top spacer holds.
-    ///
-    /// **Centred on the creatures, not on the canvas.** A canvas can hold water its
-    /// creatures do not fill, and centring that would leave them off-centre. The roster
-    /// canvas once held a spark field's worth of it under the animals.
-    ///
-    /// **Never down.** The page lays the picture out directly on the copy, so a picture
-    /// drawn lower would reach into it.
-    /// A page with too little water to centre in, on a small phone or under copy that
-    /// runs long, keeps its picture where it is laid out.
-    ///
-    /// - Parameters:
-    ///   - canvasFrame: The picture's laid-out frame, in `pageCoordinateSpace`.
-    ///   - creatureBounds: Where its creatures rest, in the canvas's own coordinates.
-    ///   - gapBelow: The space between the canvas and the copy: `gapBelow(forCanvasWidth:)`,
-    ///     which is the page's spacing on a phone and grows with the picture on an iPad.
-    static func creatureLift(
-        canvasFrame: CGRect,
-        creatureBounds: CGRect,
-        gapBelow: CGFloat = Metrics.pageSpacing
-    ) -> CGFloat {
-        guard !creatureBounds.isNull, creatureBounds.height > 0 else { return 0 }
-        let copyTop = canvasFrame.maxY + gapBelow
-        let centredTop = (copyTop - creatureBounds.height) / 2
-        return min(0, centredTop - (canvasFrame.minY + creatureBounds.minY))
-    }
 
     /// How far the growth page's betta and its steps bar are drawn from where the page
     /// lays them out, so the two sit centred, as one, in the water between the top of
     /// the screen and the top of the headline. Negative is up.
     ///
+    /// **Only the drawing moves.** The pair keeps its place in the page's stack, so the
+    /// copy stays exactly where the stack puts it, and the pair floats up into the water
+    /// the stack's top spacer holds.
+    ///
     /// **The two move together.** The betta stands on its bar, and lifting the creature
-    /// alone, the roster page's way, would pull it away from the bar that is growing it.
+    /// alone would pull it away from the bar that is growing it.
     ///
     /// **From the top of the screen, not of the page.** The water runs on up under the
     /// status bar, and in the Settings replay under the sheet's toolbar, so that is
     /// where the space the eye measures begins. `waterTopInset` is how far above the top
-    /// of the page it is. The roster page centres from the top of the page instead.
+    /// of the page it is.
     ///
     /// **Centred on the canvas, not on the betta.** A juvenile is shorter than an adult,
     /// and the pair must not move while the betta grows, so what is centred is the
     /// canvas, which is sized to the adult: the betta ends up centred as it finishes
     /// growing.
     ///
-    /// **Never down**, for `creatureLift`'s reason: the page lays the pair out directly
-    /// on the copy.
+    /// **Never down.** The page lays the pair out directly on the copy, so a pair drawn
+    /// lower would reach into it. A page with too little water to centre in, on a small
+    /// phone or under copy that runs long, keeps the pair where it is laid out.
     ///
     /// - Parameters:
     ///   - pairFrame: The canvas and bar as the page lays them out, in
@@ -558,48 +510,12 @@ enum OnboardingShowcase {
             now: now
         )
     }
-
-    // MARK: Roster page
-
-    /// The roster page's lineup: paywalled creatures, each an adult - three along the
-    /// top, and an Amazon river dolphin beneath them.
-    ///
-    /// **Picked to be as different from each other as the catalog allows.** Four body
-    /// plans - a cephalopod, an upright fish, a cnidarian and a cetacean - from three
-    /// themes, and four of the tank's motion archetypes, so the page shows the swim at
-    /// its most varied: the octopus undulates, the seahorse hovers, the jellyfish
-    /// bell-pulses and the dolphin swims like a fish. The octopus was also among the
-    /// creatures real users reached for most on the gallery's locked biomes.
-    ///
-    /// **The dolphin replaced the electric eel, by product call, and takes its row.**
-    /// At nearly three times as long as it is tall it is the one creature that needs
-    /// the width, and its pink is what the page's second fact points at. The eel's row
-    /// sat low, over room for the spark field it carried; the dolphin carries none, so
-    /// it sits about a page gap under the top row and the canvas ends just under it.
-    /// The page's water is the flooded forest, where it lives.
-    ///
-    /// The seahorse, the narrowest of the three above, stands between the two widest.
-    static let lineup: [(speciesID: String, frame: CGRect)] = [
-        ("octopus", CGRect(x: 0.00, y: 0.00, width: 0.38, height: 0.49)),
-        ("seahorse", CGRect(x: 0.42, y: 0.00, width: 0.16, height: 0.49)),
-        ("jellyfish", CGRect(x: 0.62, y: 0.00, width: 0.38, height: 0.49)),
-        ("river-dolphin", CGRect(x: 0.15, y: 0.60, width: 0.70, height: 0.40)),
-    ]
-
-    @MainActor
-    static let lineupCreatures: [CreatureShowcaseView.Creature] = lineup.compactMap { entry in
-        guard
-            let species = catalog.species(id: entry.speciesID),
-            let adult = species.growthStages.last
-        else { return nil }
-        return CreatureShowcaseView.Creature(species: species, stage: adult, frame: entry.frame)
-    }
 }
 
 // MARK: - Views
 
 /// A pitch page's picture: a creature growing over the tank's steps bar on the growth
-/// page, floating creatures on the roster page, the widget tile on the widget page.
+/// page, the widget tile on the widget page.
 ///
 /// **Bigger on an iPad.** A creature picture grows with a page taller than any
 /// phone's (`Metrics.pictureScale`), and the widget page swaps its medium tile for
@@ -610,8 +526,9 @@ enum OnboardingShowcase {
 /// **Dropped at accessibility text sizes.** The page does not scroll, and at those
 /// sizes the headline and subhead need every point the picture would take.
 ///
-/// **Decorative to VoiceOver.** The creatures react to touch as a delight, not as a
-/// way to learn anything, and the headline under them says what they show.
+/// **Decorative to VoiceOver.** The creature reacts to touch as a delight, not as a way
+/// to learn anything, and what its growth shows the Health page says in words: the
+/// reader's steps grow their creature.
 struct OnboardingPitchArtView: View {
 
     let art: OnboardingPitchArt
@@ -624,8 +541,8 @@ struct OnboardingPitchArtView: View {
     /// (`OnboardingPitchArt.growthLift`).
     let waterTopInset: CGFloat
     /// Reduce Motion, passed down from the pager to the showcase, which calms a
-    /// crackling creature's sparks with it. No pitch page has drawn one since the roster
-    /// page's eel became a dolphin, so for now it changes nothing on screen.
+    /// crackling creature's sparks with it. No pitch page draws one, so for now it
+    /// changes nothing on screen.
     let reduceMotion: Bool
     /// Where the growth page's betta and bar are. The other pages ignore it.
     let growth: OnboardingFeature.ConceptGrowth
@@ -678,11 +595,12 @@ struct OnboardingPitchArtView: View {
     /// (`OnboardingPitchArt.growthLift`).
     ///
     /// **The page lays out a stand-in, and the pair is drawn over it.** The lift is read
-    /// off where the page lays the pair out, in the same pass it is drawn, as the roster
-    /// page's is, and that takes a reader exactly the pair's size. So the page's stack
-    /// gets empty water the canvas's size with the bar hidden under it, which is the
-    /// bar's height whatever the text size, and the reader over that draws the pair,
-    /// lifted.
+    /// off where the page lays the pair out, in the same pass it is drawn, and that takes
+    /// a reader exactly the pair's size. So the page's stack gets empty water the
+    /// canvas's size with the bar hidden under it, which is the bar's height whatever the
+    /// text size, and the reader over that draws the pair, lifted. Read in the same pass,
+    /// the pair never shows a frame at its laid-out height first; read in the page's own
+    /// coordinate space, it stays still while the pager slides the page sideways.
     ///
     /// **An `.offset`, not a `visualEffect`.** The betta answers taps through its
     /// scene's own recognizers, and an offset moves the scene they sit on with it.
@@ -713,8 +631,8 @@ struct OnboardingPitchArtView: View {
     private var picture: some View {
         switch art {
         case .growth:
-            // Lifted with its bar by `liftedGrowth`, not on its own as the roster
-            // page's creatures are: it stands on the bar that is growing it.
+            // Lifted with its bar by `liftedGrowth`: it stands on the bar that is
+            // growing it.
             GeometryReader { proxy in
                 creatures(
                     OnboardingShowcase.growthCreatures(for: growth),
@@ -734,39 +652,12 @@ struct OnboardingPitchArtView: View {
             // A widget is a dark-chrome surface: its text is white over the theme's
             // pinned dark stops.
             .environment(\.colorScheme, .dark)
-        case .roster:
-            liftedToCentre(OnboardingShowcase.lineupCreatures) {
-                creatures(OnboardingShowcase.lineupCreatures)
-            }
-        }
-    }
-
-    /// Draws a creature picture lifted to centre its creatures in the water above the
-    /// copy, by `OnboardingPitchArt.creatureLift`. The widget page is not lifted: its
-    /// tile is one object with the copy under it, not animals floating in the water.
-    /// The growth page's creature stands on its bar, so the two are lifted together
-    /// (`liftedGrowth`).
-    ///
-    /// The geometry is read in the same pass it is drawn in, so the picture never shows
-    /// a frame at its laid-out height first, and read in the page's own coordinate space,
-    /// so it stays still while the pager slides the page sideways.
-    private func liftedToCentre<Picture: View>(
-        _ creatures: [CreatureShowcaseView.Creature],
-        @ViewBuilder picture: @escaping () -> Picture
-    ) -> some View {
-        GeometryReader { proxy in
-            let width = proxy.size.width
-            picture().offset(y: OnboardingPitchArt.creatureLift(
-                canvasFrame: proxy.frame(in: .named(OnboardingPitchArt.pageCoordinateSpace)),
-                creatureBounds: CreatureShowcaseView.restingBounds(of: creatures, in: proxy.size),
-                gapBelow: art.gapBelow(forCanvasWidth: width)
-            ))
         }
     }
 
     /// The canvas stays the laid-out footprint; the scene spills past it by `room`, and
     /// lays the creatures out inside the footprint again, so they rest where the page
-    /// reserved space for them, wherever `liftedToCentre` then draws that space.
+    /// reserved space for them, wherever `liftedGrowth` then draws that space.
     private func creatures(
         _ creatures: [CreatureShowcaseView.Creature],
         room: EdgeInsets = OnboardingPitchArt.Metrics.motionRoom,

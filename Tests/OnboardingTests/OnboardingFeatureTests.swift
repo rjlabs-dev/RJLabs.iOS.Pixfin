@@ -33,9 +33,9 @@ struct OnboardingFeatureTests {
     /// to a first tank's 40,000 steps.
     fileprivate static let ordinaryWeek = stepWeek([4_200, 4_400, 0, 4_300, 4_250, 4_350, 4_300])
 
-    // MARK: - Linear advancement (screens 1-4)
+    // MARK: - Linear advancement (screens 1-3)
 
-    @Test("nextTapped advances concept → surface → depth → healthKit, then stops if invoked further on healthKit; tracks one event per tap with the originating step")
+    @Test("nextTapped advances concept → surface → healthKit, then stops if invoked further on healthKit; tracks one event per tap with the originating step")
     func nextTappedAdvancesPitchScreens() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
@@ -45,7 +45,6 @@ struct OnboardingFeatureTests {
         }
 
         await store.send(.nextTapped) { $0.step = .surface; $0.stepChangedByControl = true }
-        await store.send(.nextTapped) { $0.step = .depth; $0.stepChangedByControl = true }
         await store.send(.nextTapped) { $0.step = .healthKit; $0.stepChangedByControl = true }
 
         // nextTapped on healthKit is a no-op — that screen uses Connect/Skip, not Next.
@@ -57,7 +56,6 @@ struct OnboardingFeatureTests {
         #expect(recorded == [
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("depth"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("health_kit"), .isReplay: .bool(false)])),
         ])
     }
@@ -67,26 +65,28 @@ struct OnboardingFeatureTests {
     @Test("a creature on a pitch page answering a tap changes no state; tracks tapped or double_tapped with the page, species and stage")
     func pitchCreatureTouchesAreCounted() async throws {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .depth)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .concept)) {
             OnboardingFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        let octopus = try #require(BundledSpeciesRepository().species(id: "octopus"))
-        let adult = try #require(octopus.growthStages.last)
-        let adultIndex = octopus.growthStages.count - 1
+        // Page one's betta, in the look it opens on: the one creature the tour still
+        // draws in a scene that answers a touch.
+        let betta = try #require(OnboardingShowcase.growthSpecies)
+        let juvenile = try #require(OnboardingShowcase.growthStages.first)
+        let juvenileIndex = try #require(betta.growthStages.firstIndex(of: juvenile))
 
         // No state closure: the reaction plays in the scene, and the reducer only counts.
-        await store.send(.pitchCreatureTouched(species: octopus, stage: adult, gesture: .tap))
-        await store.send(.pitchCreatureTouched(species: octopus, stage: adult, gesture: .doubleTap))
+        await store.send(.pitchCreatureTouched(species: betta, stage: juvenile, gesture: .tap))
+        await store.send(.pitchCreatureTouched(species: betta, stage: juvenile, gesture: .doubleTap))
 
         await store.finish()
         let recorded = await recorder.commands
         let properties: [AnalyticsParameterId: AnalyticsValue] = [
-            .step: .string("depth"),
-            .speciesId: .string("octopus"),
-            .creatureStage: .string(adult.id),
-            .creatureStageIndex: .int(adultIndex),
+            .step: .string("concept"),
+            .speciesId: .string(betta.id),
+            .creatureStage: .string(juvenile.id),
+            .creatureStageIndex: .int(juvenileIndex),
             .isReplay: .bool(false),
         ]
         #expect(recorded == [
@@ -733,7 +733,7 @@ struct OnboardingFeatureTests {
         }
 
         // The binding already moved; the view reports the arrival. No control ran.
-        await store.send(.stepAppeared(from: .depth, to: .healthKit))
+        await store.send(.stepAppeared(from: .surface, to: .healthKit))
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -757,7 +757,7 @@ struct OnboardingFeatureTests {
     @Test("leaving a screen by its own control reports the arrival as a control")
     func leavingByControlReportsAControl() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .depth)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .surface)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
@@ -769,7 +769,7 @@ struct OnboardingFeatureTests {
             $0.stepChangedByControl = true
         }
         // The view's `onChange` follows the binding the reducer just moved.
-        await store.send(.stepAppeared(from: .depth, to: .healthKit)) {
+        await store.send(.stepAppeared(from: .surface, to: .healthKit)) {
             $0.stepChangedByControl = false
         }
 
@@ -1189,7 +1189,7 @@ struct OnboardingFeatureTests {
     @Test("paceLoaded after the reader swiped back keeps the pager where they are; not tracked")
     func paceLoadedDoesNotPullASwipedBackReaderForward() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = OnboardingFeature.State(startingOn: .depth)
+        var initial = OnboardingFeature.State(startingOn: .surface)
         initial.showsPacePage = true
         initial.isRequestingPermission = true
         initial.isLoadingPace = true
@@ -1206,7 +1206,7 @@ struct OnboardingFeatureTests {
             $0.healthKitConnected = true
             $0.stepPace = pace
         }
-        #expect(store.state.step == .depth)
+        #expect(store.state.step == .surface)
 
         await store.finish()
         // The week never leaves the device, on its way in or anywhere else.
@@ -1261,7 +1261,7 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 5 screens with Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 4 screens with Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
@@ -1279,7 +1279,6 @@ struct OnboardingFeatureTests {
         let expectedResult = OnboardingFeature.OnboardingResult(healthKitGranted: true)
 
         await store.send(.nextTapped) { $0.step = .surface; $0.stepChangedByControl = true }
-        await store.send(.nextTapped) { $0.step = .depth; $0.stepChangedByControl = true }
         await store.send(.nextTapped) { $0.step = .healthKit; $0.stepChangedByControl = true }
         await store.send(.connectHealthTapped) {
             $0.isRequestingPermission = true
@@ -1303,7 +1302,6 @@ struct OnboardingFeatureTests {
         #expect(recorded == [
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("depth"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
             .track(.init(

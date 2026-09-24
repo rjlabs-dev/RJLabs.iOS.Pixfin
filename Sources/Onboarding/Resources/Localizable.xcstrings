@@ -361,126 +361,6 @@
         }
       }
     },
-    "Onboarding.Depth.Subtitle" : {
-      "comment" : "Onboarding screen 3 - subhead, under the headline and the four creatures. Two true facts about two of them, told without naming either, so the reader matches them to the picture: the octopus, which has three hearts, and the Amazon river dolphin, which is born grey and turns pink as it grows up - the pink one at the bottom. Use the words your language's Encyclopedia uses for these facts. Keep it to two lines on a small iPhone.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eines hat drei Herzen. Ein anderes wird rosa, wenn es groß wird."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One has three hearts. One turns pink as it grows up."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uno tiene tres corazones. Otro se vuelve rosa al crecer."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’un a trois cœurs. Un autre devient rose en grandissant."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uno ha tre cuori. Un altro diventa rosa crescendo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "心臓が三つある子もいれば、育つにつれて桃色になる子もいます。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Um tem três corações. Outro fica rosa ao crescer."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有的有三颗心脏，有的会越长越粉。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有的有三顆心臟，有的會越長越粉。"
-          }
-        }
-      }
-    },
-    "Onboarding.Depth.Title" : {
-      "comment" : "Onboarding screen 3 - headline, under four very different creatures: an octopus, a seahorse and a jellyfish, with an Amazon river dolphin beneath them. It asks the question the paywall answers two screens later, where the reader chooses a creature of their own under \"Who will you walk with?\", so use the same word for \"who\" as that line does. \"Who\", because the creatures are characters rather than products; \"raise\" is the app's own verb for bringing a creature up, so use the one your language's other screens use; \"first\", because there will be more after it. Keep it to two lines on a small iPhone.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wen ziehst du zuerst groß?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Who will you raise first?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿A quién criarás primero?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Qui allez-vous élever en premier ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chi crescerai per primo?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最初に育てるのは、どの子？"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quem você vai criar primeiro?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你想先养哪一只？"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你想先養哪一隻？"
-          }
-        }
-      }
-    },
     "Onboarding.Error.HealthKit" : {
       "comment" : "Error message when HealthKit authorization request fails",
       "extractionState" : "manual",
@@ -842,67 +722,67 @@
       }
     },
     "Onboarding.HealthKit.Subtitle" : {
-      "comment" : "Onboarding screen 4 - subhead. Pixfin only reads steps from Apple Health and saves nothing to it, so promise nothing else. The \"Connect Health\" headline already names Apple Health; use each locale's own name for the Health app, as the other Health strings do.",
+      "comment" : "Onboarding screen 3 - subhead. Pixfin only reads steps from Apple Health and saves nothing to it, so promise nothing else. It reads them for two things, in this order: to set the reader's daily step plan - the plan the first screen promises and the next screen shows as 'Your plan: 4,800 steps a day' (Onboarding.Pace.Plan), so use those lines' word for 'plan' - and to grow their creature. The \"Connect Health\" headline already names Apple Health; use each locale's own name for the Health app, as the other Health strings do.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wir lesen deine Schritte aus Apple Health, damit dein Tier wächst. Wir geben diese Daten niemals weiter."
+            "value" : "Wir lesen deine Schritte aus Apple Health, um deinen Schrittplan zu erstellen und dein Tier wachsen zu lassen. Wir geben diese Daten niemals weiter."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "We'll read your steps from Apple Health to grow your creature. We never share this data."
+            "value" : "We'll read your steps from Apple Health to set your step plan and grow your creature. We never share this data."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leeremos tus pasos desde la app Salud para que tu criatura crezca. Nunca compartimos estos datos."
+            "value" : "Leeremos tus pasos desde la app Salud para crear tu plan de pasos y hacer crecer a tu criatura. Nunca compartimos estos datos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nous lirons vos pas dans Apple Santé pour faire grandir votre créature. Ces données ne sont jamais partagées."
+            "value" : "Nous lirons vos pas dans Apple Santé pour établir votre plan de pas et faire grandir votre créature. Ces données ne sont jamais partagées."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leggeremo i tuoi passi dall’app Salute per far crescere la tua creatura. Non condividiamo mai questi dati."
+            "value" : "Leggeremo i tuoi passi dall’app Salute per creare il tuo piano di passi e far crescere la tua creatura. Non condividiamo mai questi dati."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "生き物を育てるために、ヘルスケアから歩数を読み取ります。このデータを共有することはありません。"
+            "value" : "歩数プランを立てて生き物を育てるために、ヘルスケアから歩数を読み取ります。このデータを共有することはありません。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vamos ler seus passos do Apple Saúde para fazer sua criatura crescer. Nunca compartilhamos esses dados."
+            "value" : "Vamos ler seus passos do Apple Saúde para montar seu plano de passos e fazer sua criatura crescer. Nunca compartilhamos esses dados."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我们会从 Apple 健康读取你的步数，让你的伙伴成长。我们绝不会分享这些数据。"
+            "value" : "我们会从 Apple 健康读取你的步数，为你制定步数计划，并让你的伙伴成长。我们绝不会分享这些数据。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "我們會從 Apple 健康讀取你的步數，讓你的夥伴成長。我們絕不會分享這些資料。"
+            "value" : "我們會從 Apple 健康讀取你的步數，為你制定步數計畫，並讓你的夥伴成長。我們絕不會分享這些資料。"
           }
         }
       }
     },
     "Onboarding.HealthKit.Title" : {
-      "comment" : "Onboarding screen 4 - headline",
+      "comment" : "Onboarding screen 3 - headline",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

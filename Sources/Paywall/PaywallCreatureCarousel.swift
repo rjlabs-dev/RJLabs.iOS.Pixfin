@@ -274,9 +274,9 @@ enum PaywallCarousel {
     /// centred in the water between the top of the page and the headline under it.
     /// Negative is up.
     ///
-    /// Onboarding draws its pitch pictures by the same rule
-    /// (`OnboardingPitchArt.creatureLift`), so the two screens a new user meets
-    /// back to back place their pictures alike. Laid out in the stack alone, the
+    /// Onboarding's growth page draws its betta and steps bar by the same rule
+    /// (`OnboardingPitchArt.growthLift`), so the tour and the paywall place their
+    /// pictures alike. Laid out in the stack alone, the
     /// row sat one stack gap above the headline with all the spare water above it.
     ///
     /// **Only the drawing moves.** The row keeps its place in the page's stack, so

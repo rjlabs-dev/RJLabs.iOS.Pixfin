@@ -663,8 +663,8 @@ final class TankScene: SKScene {
     /// `emitsElectricAura`'s reason - the reach, and why it is keyed to the width,
     /// are documented there.
     ///
-    /// Shared with `CreatureShowcaseView`, so the eel on onboarding's roster page is
-    /// framed by the same field as the eel in a tank.
+    /// Shared with `CreatureShowcaseView`, so an eel it draws is framed by the same
+    /// field as the eel in a tank.
     static func electricAuraField(around creatureSize: CGSize) -> CGVector {
         ElectricAura.field(around: creatureSize)
     }

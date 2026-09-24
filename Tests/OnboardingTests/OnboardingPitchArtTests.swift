@@ -12,13 +12,12 @@ import WidgetKit
 @testable import CreatureSimulation
 @testable import Onboarding
 
-/// The pictures on onboarding's three pitch pages, and the choices behind them that no
+/// The pictures on onboarding's two pitch pages, and the choices behind them that no
 /// snapshot baseline would notice being undone.
 ///
 /// A baseline records whatever creature a page draws. What it cannot say is that the
-/// widget was meant to show the growth page's creature, that a renamed species id has
-/// quietly dropped a creature from the lineup, or that the growth page's betta has
-/// started changing size as it grows. Those are the assertions here.
+/// widget was meant to show the growth page's creature, or that the growth page's betta
+/// has started changing size as it grows. Those are the assertions here.
 @MainActor
 struct OnboardingPitchArtTests {
 
@@ -246,7 +245,6 @@ struct OnboardingPitchArtTests {
     func onlyTheWidgetPageShowsAWatch() {
         #expect(OnboardingPitchArt.widget.showsWatch)
         #expect(!OnboardingPitchArt.growth.showsWatch)
-        #expect(!OnboardingPitchArt.roster.showsWatch)
     }
 
     /// The watch shrinks to the room the page has, so both ends of its range are held
@@ -369,131 +367,7 @@ struct OnboardingPitchArtTests {
         return recorder.height
     }
 
-    // MARK: Roster page
-
-    /// A lineup id that stops resolving is skipped rather than drawn as a placeholder,
-    /// so without this a renamed species would leave a hole in the school with nothing
-    /// failing.
-    @Test("every creature the roster page lists is drawn")
-    func lineupResolvesEveryCreature() {
-        #expect(OnboardingShowcase.lineupCreatures.map(\.species.id) == OnboardingShowcase.lineup.map { $0.speciesID })
-    }
-
-    @Test("the roster page's lineup is paywalled creatures, each once, each an adult")
-    func lineupIsPaywalledAdults() {
-        let creatures = OnboardingShowcase.lineupCreatures
-        #expect(!creatures.isEmpty)
-        #expect(Set(creatures.map(\.species.id)).count == creatures.count, "a creature appears twice")
-        for creature in creatures {
-            #expect(creature.species.theme.isPremium, "\(creature.species.id) is free, and the page is for what the paywall opens")
-            #expect(creature.stage == creature.species.growthStages.last, "\(creature.species.id) is not drawn grown")
-        }
-    }
-
-    /// Each creature on the roster page swims in place around the spot it rests at, and
-    /// no snapshot draws the swim, so nothing else would notice a frame edit that let
-    /// one bob onto a neighbour, past the room the scene draws into, or down over the
-    /// headline under the picture.
-    ///
-    /// Checked at both ends of the picture's size: the nominal canvas a phone draws, and
-    /// the cap no page grows it past, which is above any iPad's. The creatures and the
-    /// gap above the copy grow with the canvas while the swim does not, so the phone's
-    /// size is the tight one. And checked where the page lays the picture out, which is
-    /// the lowest it is ever drawn: `creatureLift` only moves it up, away from the copy.
-    @Test(
-        "the roster page's creatures swim clear of each other, inside the scene, and above the copy",
-        arguments: [CGFloat(1), OnboardingPitchArt.Metrics.maximumPictureScale]
-    )
-    func rosterCreaturesSwimClear(pictureScale: CGFloat) throws {
-        let roster = OnboardingPitchArt.roster
-        let canvas = roster.canvasSize(forAvailableWidth: nil, pictureScale: pictureScale)
-        let room = OnboardingPitchArt.Metrics.motionRoom
-        let content = CGRect(origin: .zero, size: canvas)
-        let scene = CGRect(
-            x: -room.leading,
-            y: -room.top,
-            width: canvas.width + room.leading + room.trailing,
-            height: canvas.height + room.top + room.bottom
-        )
-        let copyTop = canvas.height + roster.gapBelow(forCanvasWidth: canvas.width)
-
-        // Each creature's resting rect, swept by as far as its idle carries it.
-        var swims: [(id: String, rect: CGRect)] = []
-        for creature in OnboardingShowcase.lineupCreatures {
-            let sprite = try #require(CreatureSpriteAtlas.spriteImage(for: creature.species, stage: creature.stage))
-            let rest = CreatureShowcaseLayout.restingRect(for: sprite.size, frame: creature.frame, in: content)
-            let swim = SwimParams.interpolated(
-                fraction: 0,
-                archetype: MotionArchetype.archetype(for: creature.species),
-                reduceMotion: false
-            )
-            swims.append((creature.species.id, rest.insetBy(dx: -swim.amplitudeX, dy: -swim.amplitudeY)))
-        }
-
-        for (index, creature) in swims.enumerated() {
-            #expect(scene.contains(creature.rect), "the \(creature.id) swims past the scene's edge and is cut off")
-            #expect(creature.rect.maxY <= copyTop, "the \(creature.id) swims down into the headline")
-            for other in swims.dropFirst(index + 1) {
-                #expect(!creature.rect.intersects(other.rect), "the \(creature.id) swims into the \(other.id)")
-            }
-        }
-    }
-
     // MARK: Centring
-
-    /// A picture laid out on top of its copy, with water to spare above it: the lift
-    /// takes the creatures up until the water above them matches the space between
-    /// them and the copy.
-    @Test("a creature picture is drawn higher, with its creatures centred between the top of the page and the copy")
-    func creaturesCentreAboveTheCopy() {
-        let canvas = CGRect(x: 38, y: 160, width: 364, height: 284)
-        let creatures = CGRect(x: 0, y: 0, width: 364, height: 220)
-        let lift = OnboardingPitchArt.creatureLift(canvasFrame: canvas, creatureBounds: creatures)
-
-        let top = canvas.minY + creatures.minY + lift
-        let bottom = top + creatures.height
-        let copyTop = canvas.maxY + OnboardingPitchArt.Metrics.pageSpacing
-        #expect(top < canvas.minY, "the picture should move up into the water above it")
-        #expect(abs(top - (copyTop - bottom)) < 0.000_1)
-    }
-
-    /// A picture grown on an iPad takes a gap under it grown with it, and the lift has to
-    /// centre against the copy where that gap puts it rather than where a phone's would.
-    @Test("the lift centres the creatures against the copy wherever the gap under the picture puts it")
-    func liftFollowsTheGap() {
-        let canvas = CGRect(x: 234, y: 312, width: 564, height: 440)
-        let creatures = CGRect(x: 0, y: 0, width: 564, height: 341)
-        let gap: CGFloat = 37
-        let lift = OnboardingPitchArt.creatureLift(canvasFrame: canvas, creatureBounds: creatures, gapBelow: gap)
-
-        let top = canvas.minY + creatures.minY + lift
-        let bottom = top + creatures.height
-        let copyTop = canvas.maxY + gap
-        #expect(top < canvas.minY, "the picture should move up into the water above it")
-        #expect(abs(top - (copyTop - bottom)) < 0.000_1)
-    }
-
-    /// Centred on the creatures rather than the canvas: a canvas can keep water under
-    /// its animals, as the roster canvas did while it held the eel's spark room, so the
-    /// two answers differ, and centring the canvas would leave the creatures high.
-    @Test("the lift centres the creatures, not the empty room in their canvas")
-    func liftIgnoresEmptyCanvas() {
-        let canvas = CGRect(x: 38, y: 160, width: 364, height: 284)
-        let creatures = CGRect(x: 0, y: 0, width: 364, height: 220)
-        let lift = OnboardingPitchArt.creatureLift(canvasFrame: canvas, creatureBounds: creatures)
-        let canvasCentredTop = (canvas.maxY + OnboardingPitchArt.Metrics.pageSpacing - canvas.height) / 2
-        #expect(canvas.minY + lift > canvasCentredTop)
-    }
-
-    /// A small phone, or long copy, leaves little water above the picture, and centring
-    /// there would mean drawing it lower, into the copy.
-    @Test("a page with too little water keeps its picture where it is laid out, and never draws it lower")
-    func creaturesAreNeverLowered() {
-        let canvas = CGRect(x: 24, y: 32, width: 327, height: 255)
-        let creatures = CGRect(x: 0, y: 0, width: 327, height: 197)
-        #expect(OnboardingPitchArt.creatureLift(canvasFrame: canvas, creatureBounds: creatures).isZero)
-        #expect(OnboardingPitchArt.creatureLift(canvasFrame: canvas, creatureBounds: .null).isZero)
-    }
 
     /// The growth page's betta stands on its bar, so the two go up as one, and they are
     /// centred from the top of the screen rather than of the page: the water runs on up
@@ -537,35 +411,11 @@ struct OnboardingPitchArtTests {
         #expect(OnboardingPitchArt.growthLift(pairFrame: pair, waterTopInset: 0).isZero)
     }
 
-    /// The bounds the lift centres are where the lineup's sprites actually rest: from
-    /// the top row down to the dolphin, which the canvas ends just under. Water under the
-    /// lowest creature would be height the page spends on nothing.
-    @Test("the roster's creatures rest from the top of its canvas down to the dolphin, at its foot")
-    func rosterRestingBounds() throws {
-        let canvas = OnboardingPitchArt.Metrics.rosterCanvas
-        let bounds = CreatureShowcaseView.restingBounds(of: OnboardingShowcase.lineupCreatures, in: canvas)
-        let dolphin = try #require(OnboardingShowcase.lineupCreatures.first { $0.species.id == "river-dolphin" })
-        let sprite = try #require(CreatureSpriteAtlas.spriteImage(for: dolphin.species, stage: dolphin.stage))
-        let rest = CreatureShowcaseLayout.restingRect(
-            for: sprite.size,
-            frame: dolphin.frame,
-            in: CGRect(origin: .zero, size: canvas)
-        )
-
-        #expect(!bounds.isNull)
-        #expect(abs(bounds.minY) < 0.5, "the top row starts at the top of the canvas")
-        #expect(abs(bounds.maxY - rest.maxY) < 0.000_1, "the dolphin is the lowest creature")
-        #expect(canvas.height - bounds.maxY < 4.0, "the canvas keeps empty water under the dolphin")
-    }
-
-    @Test("every creature on every page rests inside its picture's canvas")
-    func framesStayInsideTheCanvas() {
+    @Test("the growth page's creature rests inside its picture's canvas")
+    func frameStaysInsideTheCanvas() {
         let unit = CGRect(x: 0, y: 0, width: 1, height: 1)
-        let frames = OnboardingShowcase.lineup.map { $0.frame }
-            + [OnboardingShowcase.growthFrame]
-        for frame in frames {
-            #expect(unit.contains(frame), "\(frame) spills out of the canvas the page lays out")
-        }
+        let frame = OnboardingShowcase.growthFrame
+        #expect(unit.contains(frame), "\(frame) spills out of the canvas the page lays out")
     }
 
     // MARK: Canvas
@@ -578,7 +428,6 @@ struct OnboardingPitchArtTests {
         let pictures: [(art: OnboardingPitchArt, nominal: CGSize)] = [
             (.growth, metrics.growthCanvas),
             (.widget, metrics.widgetCanvas),
-            (.roster, metrics.rosterCanvas),
         ]
         for (art, nominal) in pictures {
             let aspect = nominal.width / nominal.height
@@ -641,28 +490,24 @@ struct OnboardingPitchArtTests {
         #expect(metrics.pictureScale(forPageHeight: 0) == unchanged)
     }
 
-    /// On a 13-inch iPad's page the creature pictures grow with the page, at their
-    /// proportions, with the gap under them. The widget page swaps its medium tile for
-    /// the extra-large family's, at that family's own canvas: a medium tile grown to fill
-    /// the space would be a widget the app never renders.
-    @Test("an iPad's page grows the creature pictures and gives the widget page the extra-large tile")
+    /// On a 13-inch iPad's page the growth page's picture grows with the page, at its
+    /// proportions, with the gap under it. The widget page swaps its medium tile for the
+    /// extra-large family's, at that family's own canvas: a medium tile grown to fill the
+    /// space would be a widget the app never renders.
+    @Test("an iPad's page grows the creature picture and gives the widget page the extra-large tile")
     func canvasOnAnIPad() {
         let metrics = OnboardingPitchArt.Metrics.self
         let width: CGFloat = 1032
         let scale = metrics.pictureScale(forPageHeight: 1332)
         #expect(scale > 2.0)
 
-        let creaturePictures: [(art: OnboardingPitchArt, nominal: CGSize)] = [
-            (.growth, metrics.growthCanvas),
-            (.roster, metrics.rosterCanvas),
-        ]
-        for (art, nominal) in creaturePictures {
-            let canvas = art.canvasSize(forAvailableWidth: width, pictureScale: scale)
-            #expect(abs(canvas.width - nominal.width * scale) < 0.000_1, "\(art)")
-            #expect(abs(canvas.height - nominal.height * scale) < 0.000_1, "\(art)")
-            #expect(abs(art.drawnScale(forCanvasWidth: canvas.width) - scale) < 0.000_1, "\(art)")
-            #expect(abs(art.gapBelow(forCanvasWidth: canvas.width) - metrics.pageSpacing * scale) < 0.000_1, "\(art)")
-        }
+        let growth = OnboardingPitchArt.growth
+        let nominal = metrics.growthCanvas
+        let canvas = growth.canvasSize(forAvailableWidth: width, pictureScale: scale)
+        #expect(abs(canvas.width - nominal.width * scale) < 0.000_1)
+        #expect(abs(canvas.height - nominal.height * scale) < 0.000_1)
+        #expect(abs(growth.drawnScale(forCanvasWidth: canvas.width) - scale) < 0.000_1)
+        #expect(abs(growth.gapBelow(forCanvasWidth: canvas.width) - metrics.pageSpacing * scale) < 0.000_1)
 
         let widget = OnboardingPitchArt.widget
         let tile = widget.canvasSize(forAvailableWidth: width, pictureScale: scale)

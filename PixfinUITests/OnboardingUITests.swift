@@ -230,12 +230,11 @@ final class OnboardingUITests: PixfinUITestCase {
 
     // MARK: - Flow helpers
 
-    /// Advances through the three pitch screens, leaving the HealthKit screen showing.
+    /// Advances through the two pitch screens, leaving the HealthKit screen showing.
     private func walkPitchScreens() {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
         tapButton(AccessibilityID.Onboarding.surfaceNext)
-        tapButton(AccessibilityID.Onboarding.depthNext)
     }
 
     /// From the first onboarding screen, proceeds through HealthKit via "Continue" - its

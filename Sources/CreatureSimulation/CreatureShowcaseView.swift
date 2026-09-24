@@ -40,9 +40,9 @@ import UIKit
 ///
 /// **It has no pause, deliberately.** It had one, and a scene paused before it had
 /// drawn stayed blank: onboarding paused its pages more than one from the screen, and
-/// the roster page, which starts two from the first, showed a grey box where its
-/// creatures should have been, even once it was the page on screen. What pausing
-/// saved was a few sprites drawn for nobody.
+/// a page that started two from the first showed a grey box where its creatures should
+/// have been, even once it was the page on screen. What pausing saved was a few sprites
+/// drawn for nobody.
 ///
 /// **Transparent**, like the tank's creature scene: it draws only the creatures, so
 /// mount it over something.

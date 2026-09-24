@@ -3614,7 +3614,7 @@
       }
     },
     "Paywall.Title": {
-      "comment": "The guided paywall's opening line, its headline: it sits directly under a carousel of every creature in the app, each labelled with its name, and points at them. A short second line under it ('Tap one to make it yours', Paywall.Choose.Hint) says the tanks can be chosen. It asks who the reader will walk with, so choosing a creature is tied to what the app is for - walking more - rather than to the pet alone; use the verb for walking the rest of the app uses. 'Who' treats the creatures as characters; do not turn it into a count of them. Onboarding's third screen asks 'Who will you raise first?' (Onboarding.Depth.Title), so use the same word for 'who' and the same tense as that line. Keep it short.",
+      "comment": "The guided paywall's opening line, its headline: it sits directly under a carousel of every creature in the app, each labelled with its name, and points at them. A short second line under it ('Tap one to make it yours', Paywall.Choose.Hint) says the tanks can be chosen. It asks who the reader will walk with, so choosing a creature is tied to what the app is for - walking more - rather than to the pet alone; use the verb for walking the rest of the app uses. 'Who' treats the creatures as characters; do not turn it into a count of them. Keep it short.",
       "extractionState": "manual",
       "localizations": {
         "de": {

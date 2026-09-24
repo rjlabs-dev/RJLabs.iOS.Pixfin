@@ -122,61 +122,61 @@
       }
     },
     "NSHealthShareUsageDescription" : {
-      "comment" : "Permission prompt shown when Pixfin requests read access to step data from Apple Health.",
+      "comment" : "Permission prompt shown when Pixfin requests read access to step data from Apple Health. Says what the steps are for, in the order the onboarding page before it does (Onboarding.HealthKit.Subtitle): to set the reader's daily step plan, then to grow their creature. Use the same word for 'plan' as that page and the pace page after it ('Your plan: 4,800 steps a day').",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin liest deine täglichen Schrittdaten, um dein Aquarium wachsen zu lassen."
+            "value" : "Pixfin liest deine täglichen Schrittdaten, um deinen Schrittplan zu erstellen und dein Tier wachsen zu lassen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin reads your daily step count to grow your aquarium."
+            "value" : "Pixfin reads your daily step count to set your step plan and grow your creature."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin lee tu número de pasos diarios para hacer crecer tu acuario."
+            "value" : "Pixfin lee tu número de pasos diarios para crear tu plan de pasos y hacer crecer a tu criatura."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin lit votre nombre de pas quotidien pour faire grandir votre aquarium."
+            "value" : "Pixfin lit votre nombre de pas quotidien pour établir votre plan de pas et faire grandir votre créature."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin legge il tuo conteggio giornaliero dei passi per far crescere il tuo acquario."
+            "value" : "Pixfin legge il tuo conteggio giornaliero dei passi per creare il tuo piano di passi e far crescere la tua creatura."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "水槽を育てるために、Pixfin は毎日の歩数を読み取ります。"
+            "value" : "歩数プランを立てて生き物を育てるために、Pixfin は毎日の歩数を読み取ります。"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Pixfin lê sua contagem diária de passos para fazer seu aquário crescer."
+            "value" : "O Pixfin lê sua contagem diária de passos para montar seu plano de passos e fazer sua criatura crescer."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin 会读取你的每日步数，让你的水族箱成长。"
+            "value" : "Pixfin 会读取你的每日步数，为你制定步数计划，并让你的伙伴成长。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pixfin 會讀取你的每日步數，讓你的水族箱成長。"
+            "value" : "Pixfin 會讀取你的每日步數，為你制定步數計畫，並讓你的夥伴成長。"
           }
         }
       }

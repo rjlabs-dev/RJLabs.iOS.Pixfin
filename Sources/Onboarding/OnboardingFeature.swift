@@ -19,8 +19,14 @@ public struct OnboardingFeature {
 
     /// The tour's pages, in order. `pace` is only in the pager once Health has
     /// answered - see `State.showsPacePage`.
+    ///
+    /// There was a third pitch page, `depth`, between `surface` and `healthKit`: four
+    /// creatures under "Who will you raise first?". It went because the paywall's first
+    /// page asks the same question over every creature in the app, and nobody lingered
+    /// on it - the tour's quickest page, with no creature ever tapped. Its analytics
+    /// name is retired with it rather than reused.
     public enum Step: Int, Hashable, CaseIterable, Sendable {
-        case concept, surface, depth, healthKit, pace
+        case concept, surface, healthKit, pace
     }
 
     public struct OnboardingResult: Hashable, Sendable {
@@ -339,7 +345,7 @@ public struct OnboardingFeature {
 
             case .nextTapped:
                 switch state.step {
-                case .concept, .surface, .depth:
+                case .concept, .surface:
                     state.advanceStep()
                 case .healthKit, .pace:
                     break
@@ -359,7 +365,7 @@ public struct OnboardingFeature {
                 case .pace:
                     // Done: the pace page is the last page, so this finishes the tour.
                     return .send(.delegate(.completed(state.makeResult())))
-                case .concept, .surface, .depth:
+                case .concept, .surface:
                     return .none
                 }
 
@@ -372,7 +378,7 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .healthKit, .pace:
                     return .send(.delegate(.completed(state.makeResult())))
-                case .concept, .surface, .depth:
+                case .concept, .surface:
                     return .none
                 }
 
@@ -558,7 +564,7 @@ public struct OnboardingFeature {
                 //
                 // The pager moves one page at a time, so a forward arrival names the screen
                 // that was left: `{ step: health_kit, direction: forward, via: swipe }` IS a
-                // depth screen crossed by swipe, and needs no second property to say which
+                // surface screen crossed by swipe, and needs no second property to say which
                 // step it came from. A swipe past Health's *request* is not expressible at
                 // all: the pace page after it is only in the pager once Health has answered
                 // (`State.showsPacePage`), so a `{ step: pace, via: swipe }` is always a
@@ -601,7 +607,7 @@ public struct OnboardingFeature {
                 // tour, and `onboarding_completed` says so.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
-                case .concept, .surface, .depth, .pace: return []
+                case .concept, .surface, .pace: return []
                 }
 
             case let .permissionStatusResolved(healthKitConnected, _):
@@ -680,7 +686,7 @@ public struct OnboardingFeature {
                     return [Self.event(.onboardingHealthKitSkipped, state: state, [
                         .step: .string(state.step.analyticsName),
                     ])]
-                case .concept, .surface, .depth:
+                case .concept, .surface:
                     return []
                 }
 
@@ -769,11 +775,13 @@ extension OnboardingFeature.Step {
     /// Stable, snake_case identifier used as the `step` parameter on
     /// `onboarding_*` analytics events. Keep these strings stable across
     /// releases so funnel queries remain comparable over time.
+    ///
+    /// `depth` and `notifications` are retired with the pages they named, and never
+    /// reused: rows that carry them describe pages that no longer exist.
     var analyticsName: String {
         switch self {
         case .concept:       "concept"
         case .surface:       "surface"
-        case .depth:         "depth"
         case .healthKit:     "health_kit"
         case .pace:          "pace"
         }
@@ -993,7 +1001,7 @@ public struct OnboardingView: View {
     }
 }
 
-/// The pager itself - four pages, and a fifth, the pace page, once Health has
+/// The pager itself - three pages, and a fourth, the pace page, once Health has
 /// answered - extracted from ``OnboardingView`` so snapshot
 /// tests can render it with `reduceMotion: true` and still the water behind it
 /// (`accessibilityReduceMotion` is read-only, so the suite can't inject it
@@ -1008,12 +1016,11 @@ struct OnboardingScreenContent: View {
     /// Stills the water backdrop's particle layer and its parallax. Threaded from
     /// ``OnboardingView`` per the codebase's observe-in-view / pass-as-a-value
     /// convention, and on into the pitch pages' creature showcase, where it would
-    /// calm a crackling creature's sparks. None has crackled there since the roster
-    /// page's electric eel became a dolphin.
+    /// calm a crackling creature's sparks. No pitch page draws one.
     ///
     /// It used to freeze the forward CTAs' attention pulse too. The pulse is gone
-    /// from this flow - five screens each ringing their one button read as nagging
-    /// rather than guiding - so the backdrop is what it still governs.
+    /// from this flow - every screen ringing its one button read as nagging rather
+    /// than guiding - so the backdrop is what it still governs.
     let reduceMotion: Bool
 
     /// Forces the pace page's iPad wording in snapshots. `nil` reads the real device,
@@ -1075,18 +1082,13 @@ struct OnboardingScreenContent: View {
     /// `freshwater-drift`, which additionally made the app's very first screen
     /// the one biome the paid tier is measured against.
     ///
-    /// **`flooded-forest` is the odd one among the rest and it is worth knowing
-    /// why.** It is the only page that draws light rays (`.canopy`), and the
-    /// background suppresses the far-plane depth blob wherever there are rays -
-    /// rays and blobs both say "depth", so stacking them reads busy. So
-    /// `showsDepthLayer` below is opted into for every page but lands on all but
-    /// that one.
-    ///
-    /// It replaced `river-storm`, which was odd for the opposite reason: a
-    /// falling band pins both particle ramps to its own constant, so that page
-    /// ignored the `progress: 0` below entirely and showed rain at full pace
-    /// through the top third of the screen. Every page now renders the calm
-    /// straight-rising field that `progress: 0` describes.
+    /// **None of these journeys draws light rays or a falling band**, which is what
+    /// keeps the pages alike under the `progress: 0` below: the background drops the
+    /// far-plane depth blob wherever there are rays, and a falling band pins both
+    /// particle ramps to its own constant, ignoring `progress` altogether. The page
+    /// three that went with the tour drew both in turn - `river-storm`, then
+    /// `flooded-forest`'s `.canopy` rays - so check a journey for either before
+    /// putting it behind a page.
     ///
     /// **The pace page keeps the Health page's water.** It is that page's answer
     /// rather than a new subject, so the water staying put as the pager moves on
@@ -1095,7 +1097,6 @@ struct OnboardingScreenContent: View {
         switch step {
         case .concept:       nil
         case .surface:       BundledJourneyRepository.JourneyID.tropicalReefSwim
-        case .depth:         BundledJourneyRepository.JourneyID.floodedForest
         case .healthKit,
              .pace:          BundledJourneyRepository.JourneyID.deepSeaDescent
         }
@@ -1130,10 +1131,9 @@ struct OnboardingScreenContent: View {
         // `showsDepthLayer` draws the same large soft far-plane "bubble" the
         // live tank renders behind its creature - the tank gets it from its
         // creature scene, which onboarding doesn't mount, so we opt the
-        // reusable background into the depth layer here to match. It's opted
-        // in for every page, but the background suppresses it on the one
-        // page with light rays (depth), where the rays are the scene's
-        // signature and the blobs would just read busy.
+        // reusable background into the depth layer here to match. It lands on
+        // every page: the background only suppresses it where a scene draws
+        // light rays, and none of these does.
         if let id = journeyID(for: step), let journey = sceneJourney(id) {
             TankBackgroundView(
                 journey: journey,
@@ -1145,7 +1145,7 @@ struct OnboardingScreenContent: View {
             // Page one: the app's "nothing chosen yet" water, at the scene's own
             // progress rather than this pager's 0 - Still Water is not a tank
             // and tracks nothing, so it is composed at one density wherever it
-            // is painted. It keeps the depth layer its three siblings have; what
+            // is painted. It keeps the depth layer the other pages have; what
             // changed is the water, not the page's treatment.
             StillWaterBackground(reduceMotion: reduceMotion, showsDepthLayer: true)
         }
@@ -1193,20 +1193,6 @@ struct OnboardingScreenContent: View {
             )
             .tag(OnboardingFeature.Step.surface)
 
-            OnboardingPitchScreen(
-                art: .roster,
-                reduceMotion: reduceMotion,
-                onCreatureGesture: creatureGestureHandler,
-                titleKey: "Onboarding.Depth.Title",
-                subtitleKey: "Onboarding.Depth.Subtitle",
-                primaryKey: "Onboarding.Common.Next",
-                primaryID: AccessibilityID.Onboarding.depthNext,
-                step: .depth,
-                focusedStep: $focusedStep,
-                primaryAction: { store.send(.nextTapped) }
-            )
-            .tag(OnboardingFeature.Step.depth)
-
             OnboardingHealthKitScreen(store: store, focusedStep: $focusedStep)
                 .tag(OnboardingFeature.Step.healthKit)
 
@@ -1228,8 +1214,8 @@ struct OnboardingScreenContent: View {
                 .ignoresSafeArea()
         }
         // Declare the current page's scene so its over-water text adapts: dark
-        // in Light mode over the bright pages (surface → tropical-reef-swim,
-        // depth → flooded-forest), white over the dark ones and in Dark mode.
+        // in Light mode over the bright page (surface → tropical-reef-swim),
+        // white over the dark ones and in Dark mode.
         // Keyed to `store.step` like the background, so it re-tints as the pager
         // swaps scenes - and read through `backdropIsBrightInLight` rather than a
         // journey id, because page one has no journey to ask about.
@@ -1340,9 +1326,9 @@ struct OnboardingPitchScreen: View {
     /// short for both its lines.
     ///
     /// The two spacers split the water left over, which centres the picture and the
-    /// copy as one block. A creature picture then draws its creatures higher, centred
-    /// in the water between the top of the page and the copy, without moving its place
-    /// in the stack, so the copy stays put (`OnboardingPitchArt.creatureLift`).
+    /// copy as one block. The growth page then draws its betta and bar higher, centred
+    /// in the water between the top of the screen and the copy, without moving their
+    /// place in the stack, so the copy stays put (`OnboardingPitchArt.growthLift`).
     func plainPage(pictureScale: CGFloat, showsSubtitle: Bool = true) -> some View {
         VStack(spacing: OnboardingPitchArt.Metrics.pageSpacing) {
             Spacer()
@@ -1413,7 +1399,7 @@ struct OnboardingPitchScreen: View {
         }
         // Accent-tinted, like every primary control on the paywall. Untinted,
         // a clear capsule takes its colour from the water behind it, and these
-        // pages are the app's most CTA-dependent surface - five screens whose
+        // pages are the app's most CTA-dependent surface - four screens whose
         // whole job is to collect one tap each, on water busy enough to swallow
         // a capsule that carries no colour of its own.
         //

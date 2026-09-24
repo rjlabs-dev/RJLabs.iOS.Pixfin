@@ -229,7 +229,6 @@ extension OnboardingFeature.Step {
         switch self {
         case .concept:       return "concept"
         case .surface:       return "surface"
-        case .depth:         return "depth"
         case .healthKit:     return "healthKit"
         case .pace:          return "pace"
         }
