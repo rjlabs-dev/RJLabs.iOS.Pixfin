@@ -3,9 +3,9 @@ import SharedUI
 import XCTest
 
 /// End-to-end onboarding tests (XCUITest): the first-launch scene, the tour's shell (its back
-/// arrow and progress bar), page one's way out for somebody who already pays, the Health page
-/// and the pace page after it, and every way the tour completes. (The Settings → Replay entry
-/// is covered by `SettingsUITests`.)
+/// arrow and progress bar), page one's way out for somebody who already pays, the companion
+/// page, the Health page and the pace page after it, and every way the tour completes. (The
+/// Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
 /// appStorage to a wiped, UITest-only `UserDefaults` suite, so `hasSeenOnboarding` starts `false`
@@ -42,16 +42,34 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
 
-        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.surfaceNext].waitForExistence(timeout: 5),
-                      "Get started did not move on to the widget page")
-        XCTAssertTrue(backArrow.waitForExistence(timeout: 5), "The widget page should draw the back arrow")
+        XCTAssertTrue(companionCarousel.waitForExistence(timeout: 5),
+                      "Get started did not move on to the companion page")
+        XCTAssertTrue(backArrow.waitForExistence(timeout: 5), "The companion page should draw the back arrow")
         XCTAssertTrue(element(AccessibilityID.Onboarding.progress).exists,
-                      "The widget page should draw the progress bar")
+                      "The companion page should draw the progress bar")
 
         backArrow.tap()
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "The back arrow did not return to the first page")
         XCTAssertTrue(backArrow.waitForNonExistence(timeout: 5),
                       "Back on the first page, the arrow should be gone again")
+    }
+
+    /// The tour's first decision. Nothing is chosen for the reader, so Continue waits for a
+    /// tank to be tapped, and then carries the choice on to the next page.
+    func testCompanionPageWaitsForAChoiceThenMovesOn() {
+        launch(onboardingSeen: false)
+        XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
+        conceptNext.tap()
+
+        XCTAssertTrue(companionCarousel.waitForExistence(timeout: 5), "The companion page did not appear")
+        XCTAssertTrue(companionContinue.waitForExistence(timeout: 5), "The companion page has no Continue")
+        XCTAssertFalse(companionContinue.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
+
+        chooseCompanion()
+        companionContinue.tap()
+
+        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.surfaceNext].waitForExistence(timeout: 5),
+                      "Continue should move on to the widget page with the companion chosen")
     }
 
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
@@ -118,24 +136,22 @@ final class OnboardingUITests: PixfinUITestCase {
         assertOnboardingDismissed()
     }
 
-    /// The one way past the gate. Buying opens the app, and with it every biome.
-    func testPurchaseAtTheGateOpensTheApp() {
+    /// The one way past the gate. Buying opens the app, and starts the tank of the companion
+    /// the tour chose: the cover comes down on that creature already swimming, rather than on
+    /// the new-tank flow asking the question again.
+    func testPurchaseAtTheGateStartsTheCompanionsTank() {
         launch(onboardingSeen: false, freeTierSubscription: true)
         completeByProceeding()
         assertHardGatePresented()
 
-        tapButton(AccessibilityID.Paywall.guidedValueNext)
         tapButton(AccessibilityID.Paywall.subscribe)
 
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForNonExistence(timeout: 10),
                       "A successful purchase must take the gate down")
-        // The cover is off, so the tab's root - the flow's theme step - is what is revealed.
-        XCTAssertTrue(element(AccessibilityID.CreateTank.themeRoot).waitForExistence(timeout: 5),
-                      "The gate came down on nothing - the new-tank flow should be showing")
-        tapButton(AccessibilityID.CreateTank.theme(.tropicalReef))
-        tapButton(AccessibilityID.CreateTank.themeContinue)
-        XCTAssertTrue(app.buttons[AccessibilityID.CreateTank.journeyContinue].waitForExistence(timeout: 5),
-                      "Purchasing after onboarding must unlock premium themes")
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
+                      "The purchase should start the tank of the companion the tour chose")
+        XCTAssertFalse(element(AccessibilityID.CreateTank.themeRoot).exists,
+                       "The new-tank flow must not ask for a companion the tour already chose")
     }
 
     func testPremiumOnboardingSkipsTheGate() {
@@ -270,6 +286,8 @@ final class OnboardingUITests: PixfinUITestCase {
                       "A restore that found a purchase should lead straight to Health")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.surfaceNext].exists,
                        "A returning subscriber must not be walked through the pitch")
+        XCTAssertFalse(companionCarousel.exists,
+                       "A returning subscriber must not be asked to choose a companion")
         healthKitConnect.tap()
 
         assertOnboardingDismissed()
@@ -300,7 +318,7 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// A restore that finds nothing says so under the link and leaves the whole tour ahead:
-    /// Get started still leads to the widget page, as for any new reader. With no
+    /// Get started still leads to the companion page, as for any new reader. With no
     /// subscription flag the free-tier mock answers, and it owns nothing.
     func testRestoreWithNothingToRestoreKeepsTheTour() {
         launch(onboardingSeen: false, premium: false)
@@ -311,8 +329,8 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(conceptNext.exists, "A restore that found nothing should leave the reader on page one")
         conceptNext.tap()
 
-        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.surfaceNext].waitForExistence(timeout: 5),
-                      "Get started should still lead on to the widget page")
+        XCTAssertTrue(companionCarousel.waitForExistence(timeout: 5),
+                      "Get started should still lead on to the companion page")
     }
 
     // MARK: - Element shortcuts
@@ -320,14 +338,45 @@ final class OnboardingUITests: PixfinUITestCase {
     private var conceptNext: XCUIElement { app.buttons[AccessibilityID.Onboarding.conceptNext] }
     private var healthKitConnect: XCUIElement { app.buttons[AccessibilityID.Onboarding.healthKitConnect] }
     private var backArrow: XCUIElement { app.buttons[AccessibilityID.Onboarding.back] }
+    /// The companion page's carousel. Type-agnostic: it is one adjustable element, not a button.
+    private var companionCarousel: XCUIElement { element(AccessibilityID.Onboarding.companionCarousel) }
+    private var companionContinue: XCUIElement { app.buttons[AccessibilityID.Onboarding.continueButton] }
 
     // MARK: - Flow helpers
 
-    /// Advances through the two pitch screens, leaving the HealthKit screen showing.
+    /// Advances through the pages before Health - the first page, the companion page with a
+    /// creature chosen, and the widget page - leaving the HealthKit screen showing.
     private func walkPitchScreens() {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
+        chooseCompanion()
+        companionContinue.tap()
         tapButton(AccessibilityID.Onboarding.surfaceNext)
+    }
+
+    /// Chooses whichever creature's tank is under the tap on the companion page, and waits for
+    /// Continue to come on. The row drifts, so which creature that is depends on the moment;
+    /// what matters here is that one is chosen.
+    ///
+    /// **A tap can land in the water between two tanks**, which chooses nothing - but any tap
+    /// on the row stops it for good. So a second tap a quarter of the way along, a hundred
+    /// points or so from the first on a phone, lands on a tank: the gaps are 8 pt wide and a
+    /// tank's width apart.
+    private func chooseCompanion(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(companionCarousel.waitForExistence(timeout: 5), "The companion page did not appear",
+                      file: file, line: line)
+        companionCarousel.tap()
+        if !waitUntilEnabled(companionContinue, timeout: 2) {
+            companionCarousel.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5)).tap()
+        }
+        XCTAssertTrue(waitUntilEnabled(companionContinue, timeout: 5), "Choosing a tank should enable Continue",
+                      file: file, line: line)
+    }
+
+    private func waitUntilEnabled(_ element: XCUIElement, timeout: TimeInterval) -> Bool {
+        let enabled = NSPredicate(format: "isEnabled == true")
+        let expectation = XCTNSPredicateExpectation(predicate: enabled, object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
     /// From the first onboarding screen, proceeds through HealthKit via "Continue" - its
@@ -342,8 +391,8 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// The Settings replay's own path: the first page, then Health, then the pace page. It
-    /// has no widget page - the replay is there to reach Health and re-read the plan - so
-    /// the first page's Next leads straight to the Health page.
+    /// has no companion page and no widget page - the replay is there to reach Health and
+    /// re-read the plan - so the first page's Next leads straight to the Health page.
     private func completeReplayByProceeding() {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "The replay did not appear")
         conceptNext.tap()
@@ -351,6 +400,7 @@ final class OnboardingUITests: PixfinUITestCase {
                       "The replay's first page should lead straight to the Health page")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.surfaceNext].exists,
                        "The replay should not show the widget page")
+        XCTAssertFalse(companionCarousel.exists, "The replay should not ask for a companion")
         healthKitConnect.tap()
         tapButton(AccessibilityID.Onboarding.paceNotNow)
     }
@@ -364,8 +414,12 @@ final class OnboardingUITests: PixfinUITestCase {
         // shown it by mistake.
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
                       "Fresh-install onboarding must hand over to the hard gate", file: file, line: line)
-        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.guidedValueNext].waitForExistence(timeout: 5),
-                      "The gate must start on the value page", file: file, line: line)
+        // The tour chose a companion on its own carousel, so the gate opens on the prices
+        // rather than asking again.
+        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.subscribe].waitForExistence(timeout: 5),
+                      "After a tour that chose a companion the gate must open on the prices", file: file, line: line)
+        XCTAssertFalse(app.buttons[AccessibilityID.Paywall.guidedValueNext].exists,
+                       "The gate must not ask for a companion the tour already chose", file: file, line: line)
     }
 
     private func assertOnboardingDismissed(file: StaticString = #filePath, line: UInt = #line) {

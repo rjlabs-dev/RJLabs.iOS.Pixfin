@@ -2,6 +2,7 @@ import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
+import CreatureCarousel
 import Foundation
 import Models
 import Progression
@@ -43,6 +44,11 @@ struct PaywallFeatureTests {
         // counter; a new install's is zero.
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         $lifetimeTanksStarted.withLock { $0 = 0 }
+        // The paywall the tour opens reads the companion the tour chose from the
+        // tour's answers (`PaywallFeature.tourCompanion`), so they are ambient too.
+        // Cleared, so only a test that writes one meets a seeded paywall.
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+        $profile.withLock { $0 = OnboardingProfile() }
     }
 
     private static let octopus = Species(
@@ -1697,7 +1703,11 @@ extension PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.creatureChosen(Self.jellyfish)) { $0.chosenSpecies = Self.jellyfish }
+        await store.send(.creatureChosen(Self.jellyfish)) {
+            $0.chosenSpecies = Self.jellyfish
+            // The water its tank is drawn in comes with it: the tank a purchase starts.
+            $0.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "jellyfish")
+        }
 
         await store.finish()
         let recorded = await recorder.commands
@@ -1725,9 +1735,15 @@ extension PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.creatureChosen(Self.jellyfish)) { $0.chosenSpecies = Self.jellyfish }
+        await store.send(.creatureChosen(Self.jellyfish)) {
+            $0.chosenSpecies = Self.jellyfish
+            $0.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "jellyfish")
+        }
         await store.send(.creatureChosen(Self.jellyfish))
-        await store.send(.creatureChosen(Self.betta)) { $0.chosenSpecies = Self.betta }
+        await store.send(.creatureChosen(Self.betta)) {
+            $0.chosenSpecies = Self.betta
+            $0.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "betta")
+        }
 
         await store.finish()
         let recorded = await recorder.commands
@@ -1782,7 +1798,10 @@ extension PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.creatureChosen(Self.jellyfish)) { $0.chosenSpecies = Self.jellyfish }
+        await store.send(.creatureChosen(Self.jellyfish)) {
+            $0.chosenSpecies = Self.jellyfish
+            $0.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "jellyfish")
+        }
         await store.send(.stepAppeared(.plans))
         await store.send(.planSelected(.monthly)) { $0.selectedPlan = .monthly }
         await store.send(.subscribeTapped) { $0.isLoading = true }
@@ -1793,7 +1812,7 @@ extension PaywallFeatureTests {
         await store.receive(\.delegate.subscribed, .init(
             entitlement: Self.trialEntitlement,
             chosenSpecies: Self.jellyfish,
-            chosenJourneyID: PaywallCarousel.journeyID(of: "jellyfish")
+            chosenJourneyID: CreatureCarouselRoster.journeyID(of: "jellyfish")
         ))
 
         await store.finish()
@@ -1832,7 +1851,10 @@ extension PaywallFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.creatureChosen(Self.betta)) { $0.chosenSpecies = Self.betta }
+        await store.send(.creatureChosen(Self.betta)) {
+            $0.chosenSpecies = Self.betta
+            $0.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "betta")
+        }
         await store.send(.restoreTapped) { $0.isRestoring = true }
         await store.receive(\.restoreComplete.success) {
             $0.isRestoring = false
@@ -1841,7 +1863,7 @@ extension PaywallFeatureTests {
         await store.receive(\.delegate.subscribed, .init(
             entitlement: .lifetime,
             chosenSpecies: Self.betta,
-            chosenJourneyID: PaywallCarousel.journeyID(of: "betta")
+            chosenJourneyID: CreatureCarouselRoster.journeyID(of: "betta")
         ))
 
         await store.finish()
@@ -1863,6 +1885,8 @@ extension PaywallFeatureTests {
         ])
     }
 
+    /// The choice is seated here with no water beside it, so the outcome takes the
+    /// carousel's journey for that creature: a creature is never handed back without one.
     @Test("a redeemed code after a choice hands the creature back too")
     func redeemedCodeHandsBackTheChoice() async {
         let recorder = RecordingAnalyticsProvider()
@@ -1879,7 +1903,7 @@ extension PaywallFeatureTests {
         await store.receive(\.delegate.subscribed, .init(
             entitlement: .lifetime,
             chosenSpecies: Self.jellyfish,
-            chosenJourneyID: PaywallCarousel.journeyID(of: "jellyfish")
+            chosenJourneyID: CreatureCarouselRoster.journeyID(of: "jellyfish")
         ))
 
         await store.finish()
@@ -1891,6 +1915,160 @@ extension PaywallFeatureTests {
                 .chosenSpeciesId: .string("jellyfish"),
             ])),
         ])
+    }
+}
+
+// MARK: - The companion the tour chose
+
+/// The tour asks who the reader will walk with on its own page, so the paywall it opens
+/// leaves its carousel out: it opens on the prices, with that creature already chosen.
+/// Every other presentation is untouched, whatever a tour once chose.
+///
+/// These write the tour's answers themselves, which is why none is parameterized: the
+/// cases of one parameterized test share a store, and a companion one case wrote would
+/// seed the paywalls the others build.
+extension PaywallFeatureTests {
+
+    /// What the companion page writes: the creature and the water its carousel tank is
+    /// drawn in.
+    private static func writeTourCompanion(_ speciesID: Species.ID?, journeyID: Journey.ID?) {
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+        $profile.withLock {
+            $0.companionSpeciesID = speciesID
+            $0.companionJourneyID = journeyID
+        }
+    }
+
+    private static let jellyfishWater = CreatureCarouselRoster.journeyID(of: "jellyfish")
+
+    @Test("after a tour that chose, the paywall the tour opens is the prices alone, with the choice made")
+    func tourCompanionSkipsTheCarousel() throws {
+        Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater)
+
+        let state = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+
+        #expect(state.guidedSteps == [.plans])
+        #expect(state.step == .plans)
+        // The last page, so nothing is ahead of it: no Continue, and no dots.
+        #expect(state.nextGuidedStep == nil)
+        let chosen = try #require(state.chosenSpecies)
+        #expect(chosen.id == "jellyfish")
+        #expect(state.chosenJourneyID == Self.jellyfishWater)
+    }
+
+    @Test("after a tour that chose nothing, the paywall the tour opens shows the carousel")
+    func noTourCompanionShowsTheCarousel() {
+        let state = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+
+        #expect(state.guidedSteps == [.value, .plans])
+        #expect(state.step == .value)
+        #expect(state.nextGuidedStep == .plans)
+        #expect(state.chosenSpecies == nil)
+        #expect(state.chosenJourneyID == nil)
+    }
+
+    /// The launch and new-tank gates meet a reader days or weeks after their tour, often
+    /// over a finished tank of the very creature it chose, so they ask again. The standard
+    /// sheet draws no carousel to leave out.
+    @Test("the other gates, and the standard sheet, ignore what a tour once chose")
+    func otherPresentationsIgnoreTheTourCompanion() {
+        Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater)
+
+        let others: [(PaywallEntryPoint, PaywallFeature.Presentation)] = [
+            (.launchGate, .guided),
+            (.newTankGate, .guided),
+            (.onboardingCompleted, .standard),
+        ]
+        for (entryPoint, presentation) in others {
+            let state = PaywallFeature.State(entryPoint: entryPoint, presentation: presentation)
+            #expect(state.guidedSteps == [.value, .plans], "\(entryPoint) \(presentation)")
+            #expect(state.chosenSpecies == nil, "\(entryPoint) \(presentation)")
+            #expect(state.chosenJourneyID == nil, "\(entryPoint) \(presentation)")
+        }
+    }
+
+    /// Read through the carousel, so only a creature the reader could have tapped there
+    /// comes back. One the catalog has since dropped is no choice, and the carousel asks.
+    @Test("a stored companion the carousel does not draw is no choice")
+    func unknownTourCompanionShowsTheCarousel() {
+        Self.writeTourCompanion("not-a-creature", journeyID: Self.jellyfishWater)
+
+        let state = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+
+        #expect(state.guidedSteps == [.value, .plans])
+        #expect(state.chosenSpecies == nil)
+        #expect(state.chosenJourneyID == nil)
+    }
+
+    /// The companion page writes the water with the creature, so this only happens to a
+    /// profile written some other way. The creature's carousel tank is where the tour
+    /// would have swum, so that is the water it comes back with.
+    @Test("a stored companion without water takes its carousel tank's")
+    func tourCompanionWithoutWaterTakesItsCarouselTanks() {
+        Self.writeTourCompanion("jellyfish", journeyID: nil)
+
+        let state = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+
+        #expect(state.chosenSpecies?.id == "jellyfish")
+        #expect(state.chosenJourneyID == Self.jellyfishWater)
+    }
+
+    /// The choice was made on the tour and reported there (`onboarding_companion_chosen`),
+    /// so the paywall reports no choice of its own - but it rides the funnel from the very
+    /// first event, the impression included, and a purchase hands it back to start its
+    /// tank in the water the tour swam in.
+    @Test("a seeded choice rides the funnel from paywall_viewed, and a purchase hands it back")
+    func seededChoiceRidesTheFunnelFromTheImpression() async throws {
+        Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater)
+        let jellyfish = try #require(CreatureCarouselRoster.species(id: "jellyfish"))
+
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .onboardingCompleted,
+            presentation: .guided
+        )) {
+            PaywallFeature()
+        } withDependencies: {
+            // `.onLoad` also reads the last week of steps. None here, so no card.
+            $0.healthKitService = StubStepHistory()
+            $0.date.now = Self.fixedNow
+            $0.subscriptionService = StubSubscriptionService(
+                current: .notSubscribed,
+                purchase: .success(Self.trialEntitlement)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) { $0.didLoad = true }
+        await store.receive(\.productsResponse.success) {
+            $0.productInfos = SubscriptionProductInfo.mocksByPlan
+            $0.priceLoadState = .loaded
+        }
+        await store.receive(\.entitlementResolved, .notSubscribed)
+        await store.send(.subscribeTapped) { $0.isLoading = true }
+        await store.receive(\.purchaseComplete.success) {
+            $0.isLoading = false
+            $0.entitlement = Self.trialEntitlement
+        }
+        await store.receive(\.delegate.subscribed, .init(
+            entitlement: Self.trialEntitlement,
+            chosenSpecies: jellyfish,
+            chosenJourneyID: Self.jellyfishWater
+        ))
+
+        await store.finish()
+        let recorded = await recorder.commands
+        let tracked = recorded.compactMap { command -> AnalyticsEvent? in
+            guard case let .track(event) = command else { return nil }
+            return event
+        }
+        #expect(tracked.map(\.id) == [
+            .paywallViewed, .paywallSubscribeTapped, .paywallPurchaseSucceeded,
+        ])
+        for event in tracked {
+            #expect(event.properties[.chosenSpeciesId] == .string("jellyfish"),
+                    "\(event.id.rawValue) should carry the tour's choice")
+        }
     }
 }
 

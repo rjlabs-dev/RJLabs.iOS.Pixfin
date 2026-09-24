@@ -2,6 +2,7 @@
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
+import CreatureCarousel
 import Models
 import Progression
 import SharedUI
@@ -163,9 +164,10 @@ struct PaywallFeatureSnapshotTests {
     /// The guided flow's opening page is viewport-sized (a `.page` TabView, as in
     /// onboarding), so it renders through a hosting controller at device size rather
     /// than `.sizeThatFits`, composed behind the same backdrop `PaywallView` uses.
-    /// Only that page is here: the second is `PaywallScreenContent` under the pinned
-    /// bar, which is what every `Variant` above already renders at full height. Inert
-    /// services keep `.onLoad`'s fetch suspended, so the seeded prices drive the page.
+    /// Only that page is here, and the flow after a tour that chose: the second page is
+    /// `PaywallScreenContent` under the pinned bar, which is what every `Variant` above
+    /// already renders at full height. Inert services keep `.onLoad`'s fetch suspended,
+    /// so the seeded prices drive the page.
     ///
     /// `displayScale` is pinned to the device the axis models because the opening
     /// page's carousel rounds its cells to whole device pixels, so an unpinned one
@@ -206,25 +208,45 @@ struct PaywallFeatureSnapshotTests {
         }
     }
 
-    /// The guided flow's opening page. Its second page is the standard sheet's content
-    /// under the same purchase bar, which the standard suite already covers. There were
-    /// `trial` and `valueTrialUsed` variants too, until the trial page was removed and
-    /// the flow stopped depending on whether a trial is on offer.
+    /// The guided flow's opening page, and the flow after a tour that chose. Its second
+    /// page is the standard sheet's content under the same purchase bar, which the
+    /// standard suite already covers. There were `trial` and `valueTrialUsed` variants
+    /// too, until the trial page was removed and the flow stopped depending on whether a
+    /// trial is on offer.
     enum GuidedVariant: String, CaseIterable, Sendable {
         case value
         /// The first tank in the loop chosen: its ring and its check, and the creature on
         /// the Continue button. The row is at rest under the suite's Reduce Motion, so the
         /// jellyfish's tank is the one in view.
         case valueChosen
+        /// The paywall the tour opens once its companion page has chosen: the prices
+        /// alone, one page with no dots under it and no room kept for them, and the
+        /// tour's creature on the purchase button. Seeded through the init the tour's
+        /// answers reach, rather than by writing them, so no case of this suite can seed
+        /// another's.
+        case tourPlans
 
         var state: PaywallFeature.State {
-            var state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
+            let jellyfish = BundledSpeciesRepository().species(id: "jellyfish")
+            var state: PaywallFeature.State
+            switch self {
+            case .value, .valueChosen:
+                state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)
+                state.step = .value
+                if self == .valueChosen {
+                    state.chosenSpecies = jellyfish
+                }
+            case .tourPlans:
+                state = PaywallFeature.State(
+                    entryPoint: .onboardingCompleted,
+                    presentation: .guided,
+                    companion: jellyfish.map {
+                        .init(species: $0, journeyID: CreatureCarouselRoster.journeyID(of: $0.id))
+                    }
+                )
+            }
             state.productInfos = SubscriptionProductInfo.mocksByPlan
             state.priceLoadState = .loaded
-            state.step = .value
-            if self == .valueChosen {
-                state.chosenSpecies = BundledSpeciesRepository().species(id: "jellyfish")
-            }
             return state
         }
 

@@ -3,6 +3,7 @@ import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
+import CreatureCarousel
 import Models
 import Progression
 import SharedUI
@@ -38,9 +39,14 @@ struct OnboardingFeatureSnapshotTests {
                 // this flow.)
                 // `forcedIsPad` so the iPad capture draws the pace page's iPad wording
                 // rather than whatever idiom the simulator running the suite has.
+                // `displayScale` pinned to the device the axis models, because the
+                // companion page's carousel rounds its tanks to whole device pixels, so
+                // an unpinned one would lay the row out differently on a 3x host than a
+                // 2x one. No other page reads it.
                 let host = UIHostingController(
                     rootView: OnboardingScreenContent(store: store, reduceMotion: true, forcedIsPad: device == .iPad)
                         .snapshotLanguage(language)
+                        .environment(\.displayScale, device.displayScale)
                         .preferredColorScheme(theme.colorScheme)
                         .snapshotGlassDisabled()
                         .snapshotTankParticlesDisabled()
@@ -153,6 +159,50 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// The companion page with a creature chosen: its tank's ring and check, and the creature
+    /// on the Continue button, which is enabled now. The step-by-step test above draws the
+    /// page as it opens, with nothing chosen and Continue dimmed. The row is at rest under
+    /// the suite's Reduce Motion, so the jellyfish's tank - the loop's first - is the one in
+    /// view.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotCompanionStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in CompanionVariant.allCases {
+                    var state = OnboardingFeature.State(startingOn: .companion)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .environment(\.displayScale, device.displayScale)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
     /// The pace page's other states. The step-by-step test above already draws its
     /// Open Health ask - a tour opened on the page has no steps - so these are the
     /// answers a week of steps can give: the reader's pace, the encouragement that
@@ -195,6 +245,23 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+}
+
+private enum CompanionVariant: CaseIterable, Sendable {
+    /// The loop's first creature chosen, on the page it was chosen on.
+    case chosen
+
+    func apply(to state: inout OnboardingFeature.State) {
+        switch self {
+        case .chosen: state.companion = CreatureCarouselRoster.species(id: "jellyfish")
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .chosen: return "companion-chosen"
+        }
+    }
 }
 
 private enum ConceptVariant: CaseIterable, Sendable {
@@ -306,6 +373,7 @@ extension OnboardingFeature.Step {
     fileprivate var label: String {
         switch self {
         case .concept:       return "concept"
+        case .companion:     return "companion"
         case .surface:       return "surface"
         case .healthKit:     return "healthKit"
         case .pace:          return "pace"

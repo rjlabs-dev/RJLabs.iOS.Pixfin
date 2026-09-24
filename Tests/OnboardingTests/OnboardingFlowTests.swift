@@ -17,10 +17,11 @@ struct OnboardingFlowTests {
     }
 
     /// The Settings replay is there to reach Apple's Health sheet for someone who never saw
-    /// it and to re-read the plan, not to pitch the app to somebody already using it.
-    @Test("a first launch walks every page; the Settings replay skips the widget page")
+    /// it and to re-read the plan, not to pitch the app to somebody already using it - and it
+    /// asks no questions, so the companion page is not on it either.
+    @Test("a first launch walks every page; the Settings replay skips the companion and widget pages")
     func paths() {
-        #expect(OnboardingFlow.path(isReplay: false) == [.concept, .surface, .healthKit, .pace])
+        #expect(OnboardingFlow.path(isReplay: false) == [.concept, .companion, .surface, .healthKit, .pace])
         #expect(OnboardingFlow.path(isReplay: true) == [.concept, .healthKit, .pace])
     }
 
@@ -46,12 +47,14 @@ struct OnboardingFlowTests {
     @Test("each page's neighbours on a path, and none past either end or off the path")
     func neighbours() {
         let firstLaunch = OnboardingFlow.path(isReplay: false)
-        #expect(OnboardingFlow.page(after: .concept, on: firstLaunch) == .surface)
+        #expect(OnboardingFlow.page(after: .concept, on: firstLaunch) == .companion)
+        #expect(OnboardingFlow.page(after: .companion, on: firstLaunch) == .surface)
         #expect(OnboardingFlow.page(after: .surface, on: firstLaunch) == .healthKit)
         #expect(OnboardingFlow.page(after: .healthKit, on: firstLaunch) == .pace)
         #expect(OnboardingFlow.page(after: .pace, on: firstLaunch) == nil)
         #expect(OnboardingFlow.page(before: .concept, on: firstLaunch) == nil)
-        #expect(OnboardingFlow.page(before: .surface, on: firstLaunch) == .concept)
+        #expect(OnboardingFlow.page(before: .companion, on: firstLaunch) == .concept)
+        #expect(OnboardingFlow.page(before: .surface, on: firstLaunch) == .companion)
         #expect(OnboardingFlow.page(before: .pace, on: firstLaunch) == .healthKit)
 
         let replay = OnboardingFlow.path(isReplay: true)
@@ -59,16 +62,20 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.page(before: .healthKit, on: replay) == .concept)
         #expect(OnboardingFlow.page(after: .surface, on: replay) == nil)
         #expect(OnboardingFlow.page(before: .surface, on: replay) == nil)
+        #expect(OnboardingFlow.page(after: .companion, on: replay) == nil)
     }
 
     /// The bar counts the reader's own path, so a replay is three steps and a first launch
-    /// four, and it reads its numbers out as "Step 2 of 4".
+    /// five, and it reads its numbers out as "Step 2 of 5".
     @Test("the progress bar counts the reader's own path, and fills on its last page")
     func progress() throws {
         let firstLaunch = OnboardingFlow.path(isReplay: false)
+        let companion = try #require(OnboardingFlow.progress(of: .companion, on: firstLaunch))
+        #expect(companion.position == 2)
+        #expect(companion.count == 5)
         let surface = try #require(OnboardingFlow.progress(of: .surface, on: firstLaunch))
-        #expect(surface.position == 2)
-        #expect(surface.count == 4)
+        #expect(surface.position == 3)
+        #expect(surface.count == 5)
 
         let replay = OnboardingFlow.path(isReplay: true)
         let health = try #require(OnboardingFlow.progress(of: .healthKit, on: replay))
@@ -102,6 +109,7 @@ struct OnboardingFlowTests {
     @Test("the back arrow and the progress bar are on the pages between the first and the plan")
     func topChrome() {
         #expect(!OnboardingFlow.showsTopChrome(on: .concept))
+        #expect(OnboardingFlow.showsTopChrome(on: .companion))
         #expect(OnboardingFlow.showsTopChrome(on: .surface))
         #expect(OnboardingFlow.showsTopChrome(on: .healthKit))
         #expect(!OnboardingFlow.showsTopChrome(on: .pace))
@@ -111,8 +119,8 @@ struct OnboardingFlowTests {
     /// difference between the two, so a page's ids can be read off its analytics name.
     @Test("a page's accessibility name is its analytics name, hyphenated")
     func accessibilityNames() {
-        #expect(Step.allCases.map(\.accessibilityName) == ["concept", "surface", "health-kit", "pace"])
-        #expect(Step.allCases.map(\.analyticsName) == ["concept", "surface", "health_kit", "pace"])
+        #expect(Step.allCases.map(\.accessibilityName) == ["concept", "companion", "surface", "health-kit", "pace"])
+        #expect(Step.allCases.map(\.analyticsName) == ["concept", "companion", "surface", "health_kit", "pace"])
     }
 
     /// Still Water is saturated in both appearances, so the text over it stays white. A

@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "Onboarding.Common.Continue" : {
-      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour, which stays dimmed until the page has an answer. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the pace page. Use the language's standard word for continuing.",
+      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion page, which stays dimmed until the page has an answer. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the pace page. Use the language's standard word for continuing.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -237,6 +237,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現在不要"
+          }
+        }
+      }
+    },
+    "Onboarding.Companion.Subtitle" : {
+      "comment" : "Onboarding, the companion page - the line under its title 'Who will you walk with?', above a carousel of every creature in its own tank. Tapping a tank chooses that creature: the tank gets a ring and a check, and the Continue button shows it. This line is the only thing telling people the tanks can be tapped, so it must say 'tap' plainly. Keep it this short - an instruction people will read, not an explanation. 'It' is the creature, whatever animal it is. The paywall's carousel carries the same line without its full stop (Paywall.Choose.Hint): keep the wording identical.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe eins an – dann gehört es dir."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap one to make it yours."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca uno para que sea tuyo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez-en un pour l’adopter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toccane uno per farlo tuo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップして相棒を選ぼう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em um para ele ser seu."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点你喜欢的，让它成为你的伙伴。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下你喜歡的，讓牠成為你的夥伴。"
+          }
+        }
+      }
+    },
+    "Onboarding.Companion.Title" : {
+      "comment" : "Onboarding, the companion page - its title, at the top of the page above a carousel of every creature in the app, each in a tank of its own and labelled with its name. The reader taps one to choose the companion they will walk with, and names it on the next page. It asks who the reader will walk with, so choosing a creature is tied to what the app is for - walking more - rather than to the pet alone; use the verb for walking the rest of the app uses. 'Who' treats the creatures as characters; do not turn it into a count of them. The same line heads the paywall's own carousel (Paywall.Title): keep the two identical.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit wem gehst du spazieren?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who will you walk with?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Con quién caminarás?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec qui allez-vous marcher ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con chi camminerai?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一緒に歩くのは、どの子？"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com quem você vai caminhar?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你想和哪一只一起走？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你想和哪一隻一起走？"
           }
         }
       }

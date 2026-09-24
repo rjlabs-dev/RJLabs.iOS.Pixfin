@@ -1,6 +1,7 @@
 import Analytics
 import AppDependencies
 import ComposableArchitecture
+import CreatureCarousel
 import CreatureSimulation
 import Foundation
 import Models
@@ -24,9 +25,11 @@ public struct OnboardingFeature {
     /// creatures under "Who will you raise first?". It went because the paywall's first
     /// page asks the same question over every creature in the app, and nobody lingered
     /// on it - the tour's quickest page, with no creature ever tapped. Its analytics
-    /// name is retired with it rather than reused.
+    /// name is retired with it rather than reused. `companion` asks that question now,
+    /// over every creature, and takes the answer: that page was a picture of four
+    /// creatures nobody could choose.
     public enum Step: Hashable, CaseIterable, Sendable {
-        case concept, surface, healthKit, pace
+        case concept, companion, surface, healthKit, pace
     }
 
     /// Which way the tour moved: forward on every control but the back arrow. Raw values
@@ -114,6 +117,17 @@ public struct OnboardingFeature {
         var isRestoring: Bool = false
         /// What page one's restore said when it found nothing or failed, drawn under its link.
         var restoreMessage: OnboardingFeature.RestoreMessage?
+        /// The creature chosen on the companion page, which is what enables its Continue. `nil`
+        /// until a tank is tapped: nothing is preselected, because a seed would be an answer
+        /// the app gave on the reader's behalf.
+        ///
+        /// **Held here until Continue, which writes it to the profile** - the tour's rule for
+        /// every answer. So the water changes as the reader moves on rather than on each tap
+        /// (the shell's backdrop reads the profile), and a change of mind on a page they came
+        /// back to is theirs until they leave it again. A tour that opens on a profile which
+        /// already holds a companion - one relaunched after its companion page - opens on
+        /// that choice, since it is the reader's own and the water already shows it.
+        var companion: Species?
         /// Set once the reader has shown they already pay - a restore that found a purchase, or
         /// Skip ahead - which puts them on the returning subscriber's path
         /// (`OnboardingFlow.returningPages`). Never unset: going back to the first page does
@@ -142,6 +156,7 @@ public struct OnboardingFeature {
             self.errorAlert = ErrorAlert.State()
             self.advancesAfterErrorAlert = false
             self.showsCloseButton = showsCloseButton
+            self.companion = profile.companionSpeciesID.flatMap { CreatureCarouselRoster.species(id: $0) }
         }
     }
 
@@ -186,6 +201,10 @@ public struct OnboardingFeature {
         case conceptGrowthAdvanced
         /// Forward on a pitch page: Get started on the first, Next on the widget page.
         case nextTapped
+        /// A tank on the companion page was tapped, or activated under VoiceOver, choosing
+        /// its creature. Tapping another changes the choice; tapping the chosen one again
+        /// changes nothing.
+        case companionChosen(Species)
         /// "Already subscribed? Restore" under page one's Get started.
         case restoreTapped
         /// What the restore answered. A purchase found takes the returning subscriber's
@@ -197,10 +216,11 @@ public struct OnboardingFeature {
         case skipAheadTapped
         /// The shell's back arrow: to the page before this one on the reader's path.
         case backTapped
-        /// Forward without a request. On the Health screen, when access is already
-        /// granted, it opens the pace page with no system sheet and without the "skip"
-        /// connotation, or on the returning subscriber's path finishes the tour; on the
-        /// pace page it is Done, and completes the tour.
+        /// Forward without a request. On the companion page it keeps the chosen creature
+        /// and moves on. On the Health screen, when access is already granted, it opens
+        /// the pace page with no system sheet and without the "skip" connotation, or on
+        /// the returning subscriber's path finishes the tour; on the pace page it is
+        /// Done, and completes the tour.
         case continueTapped
         /// "Not now" beside Open Health - on the Health screen when access was decided
         /// before the tour, and on the pace page when no steps came back. Completes the
@@ -383,9 +403,17 @@ public struct OnboardingFeature {
                     state.advance()
                 case .surface:
                     state.advance()
-                case .healthKit, .pace:
+                case .companion, .healthKit, .pace:
                     break
                 }
+                return .none
+
+            case let .companionChosen(species):
+                // Only the companion page draws the carousel. The creature already chosen,
+                // tapped again, is not a second choice - the ring is already on it - so it
+                // changes nothing, and the analytics map records nothing on the same guard.
+                guard state.step == .companion, state.companion?.id != species.id else { return .none }
+                state.companion = species
                 return .none
 
             case .restoreTapped:
@@ -459,6 +487,18 @@ public struct OnboardingFeature {
                 case .pace:
                     // Done: the pace page is the last page, so this finishes the tour.
                     return .send(.delegate(.completed(state.makeResult())))
+                case .companion:
+                    // Disabled until a tank is chosen, and refused here as well.
+                    guard let species = state.companion else { return .none }
+                    // The companion and the water its carousel tank is drawn in, which
+                    // is what the rest of the tour swims in and the tank the purchase
+                    // starts.
+                    state.$profile.withLock {
+                        $0.companionSpeciesID = species.id
+                        $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: species.id)
+                    }
+                    state.advance()
+                    return .none
                 case .concept, .surface:
                     return .none
                 }
@@ -472,7 +512,7 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .healthKit, .pace:
                     return .send(.delegate(.completed(state.makeResult())))
-                case .concept, .surface:
+                case .concept, .companion, .surface:
                     return .none
                 }
 
@@ -670,9 +710,13 @@ public struct OnboardingFeature {
                 //
                 // Done on the pace page reports nothing of its own: it can only finish the
                 // tour, and `onboarding_completed` says so.
+                //
+                // Continue on the companion page reports nothing of its own either: the
+                // choice reported itself when it was made, and the arrival on the next page
+                // says the reader moved on with it.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
-                case .concept, .surface, .pace: return []
+                case .concept, .companion, .surface, .pace: return []
                 }
 
             case let .permissionStatusResolved(healthKitConnected, _):
@@ -725,11 +769,25 @@ public struct OnboardingFeature {
 
             case .nextTapped:
                 // Guarded like the reducer: Get started waits out a restore, and a tap that
-                // moved nobody is not a funnel step.
-                guard !(state.step == .concept && state.isRestoring) else { return [] }
+                // moved nobody is not a funnel step. The companion page has no Next - its
+                // Continue is `continueTapped` - so a stray one there is not a step either.
+                guard !(state.step == .concept && state.isRestoring), state.step != .companion else { return [] }
                 return [Self.event(.onboardingNextTapped, state: state, [
                     .step: .string(state.step.analyticsName),
                 ])]
+
+            // Every choice, changes of mind included, the shape `paywall_creature_chosen`
+            // reports: a reader who tries three tanks reports three, and the last one before
+            // they move on is the companion the tour keeps. `position` is the creature's
+            // place in the loop, so a pick can be read against how soon its tank drifts past.
+            // Guarded like the reducer, so re-tapping the chosen tank records nothing.
+            case let .companionChosen(species):
+                guard state.step == .companion, state.companion?.id != species.id else { return [] }
+                var properties: [AnalyticsParameterId: AnalyticsValue] = [.chosenSpeciesId: .string(species.id)]
+                if let position = CreatureCarouselRoster.position(of: species.id) {
+                    properties[.position] = .int(position)
+                }
+                return [Self.event(.onboardingCompanionChosen, state: state, properties)]
 
             case .restoreTapped:
                 guard state.step == .concept, state.conceptLink == .restore, !state.isRestoring else {
@@ -781,7 +839,7 @@ public struct OnboardingFeature {
                     return [Self.event(.onboardingHealthKitSkipped, state: state, [
                         .step: .string(state.step.analyticsName),
                     ])]
-                case .concept, .surface:
+                case .concept, .companion, .surface:
                     return []
                 }
 
@@ -891,6 +949,7 @@ extension OnboardingFeature.Step {
     var analyticsName: String {
         switch self {
         case .concept:       "concept"
+        case .companion:     "companion"
         case .surface:       "surface"
         case .healthKit:     "health_kit"
         case .pace:          "pace"

@@ -8,13 +8,13 @@ import TankBackground
 
 // MARK: - Roster
 
-/// One creature in the guided paywall's opening carousel, in the water it swims in.
+/// One creature in the carousel of every creature, in the water it swims in.
 ///
 /// Resolved once from the bundled catalogs, so a cell draws from plain values -
 /// the palette, the particle field and the colourings the creature cycles through -
 /// rather than looking anything up while it scrolls. The creature itself is drawn
 /// from its adult-stage sprite, the one the tank shows at the end of a run.
-struct PaywallCarouselEntry: Identifiable, Sendable {
+struct CreatureCarouselEntry: Identifiable, Sendable {
 
     let species: Species
     let journeyID: Journey.ID
@@ -47,27 +47,34 @@ struct PaywallCarouselEntry: Identifiable, Sendable {
     /// nothing to fade from, so a fresh carousel always starts on the canonical
     /// art. A time before the carousel appeared reads as that opening rather than
     /// as the end of a lap.
-    func morphFrame(elapsed: TimeInterval) -> PaywallCarouselMorphFrame {
-        guard morphs.count > 1 else { return PaywallCarouselMorphFrame(wearing: nil, fade: nil) }
-        let (step, sinceChange) = PaywallCarousel.cycle(at: max(0, elapsed) + morphLead)
-        let wearing = morphs[PaywallCarousel.wrap(step, morphs.count)]
-        let fading = step > 0 && sinceChange + PaywallCarousel.morphTolerance < PaywallCarousel.morphFade
-        guard fading else { return PaywallCarouselMorphFrame(wearing: wearing, fade: nil) }
-        return PaywallCarouselMorphFrame(
+    func morphFrame(elapsed: TimeInterval) -> CreatureCarouselMorphFrame {
+        guard morphs.count > 1 else { return CreatureCarouselMorphFrame(wearing: nil, fade: nil) }
+        let (step, sinceChange) = CreatureCarouselRoster.cycle(at: max(0, elapsed) + morphLead)
+        let wearing = morphs[CreatureCarouselRoster.wrap(step, morphs.count)]
+        let fading = step > 0 && sinceChange + CreatureCarouselRoster.morphTolerance < CreatureCarouselRoster.morphFade
+        guard fading else { return CreatureCarouselMorphFrame(wearing: wearing, fade: nil) }
+        return CreatureCarouselMorphFrame(
             wearing: wearing,
-            fade: PaywallCarouselMorphFrame.Fade(
-                from: morphs[PaywallCarousel.wrap(step - 1, morphs.count)],
+            fade: CreatureCarouselMorphFrame.Fade(
+                from: morphs[CreatureCarouselRoster.wrap(step - 1, morphs.count)],
                 // The curve SwiftUI's own `.easeInOut` animations run on.
-                progress: UnitCurve.easeInOut.value(at: sinceChange / PaywallCarousel.morphFade)
+                progress: UnitCurve.easeInOut.value(at: sinceChange / CreatureCarouselRoster.morphFade)
             )
         )
     }
 }
 
-/// The guided paywall's opening carousel: every creature in the catalog, one row,
-/// holding still for a second and then drifting left until the reader touches it,
-/// then theirs to scroll. It loops.
-enum PaywallCarousel {
+/// The carousel of every creature: every creature in the catalog, one row, holding
+/// still for a second and then drifting left until the reader touches it, then theirs
+/// to scroll. It loops.
+///
+/// **Two pages draw it, and it belongs to neither.** The tour's companion page is where
+/// a new reader chooses who they will walk with, and the guided paywall's first page
+/// asks the same question of a reader the gate stopped without a tour behind them - a
+/// launch, or the next tank. It lived in the paywall while the paywall was the only
+/// page with a carousel; its own target is what lets the tour draw it without linking
+/// the paywall.
+public enum CreatureCarouselRoster {
 
     /// The loop, in order, each creature paired with the journey it swims in.
     ///
@@ -201,7 +208,7 @@ enum PaywallCarousel {
     /// Reported beside a choice, so which creatures get picked can be read against
     /// how soon each drifts past: the first few are on screen before anyone
     /// touches the row, and a pick there says less than one scrolled to.
-    static func position(of speciesID: Species.ID) -> Int? {
+    public static func position(of speciesID: Species.ID) -> Int? {
         entries.firstIndex { $0.species.id == speciesID }.map { $0 + 1 }
     }
 
@@ -211,9 +218,20 @@ enum PaywallCarousel {
     /// Handed back with a choice, so the tank a purchase starts is the tank the
     /// reader tapped - the creature and its water - rather than the creature
     /// moved into its theme's default scene. Read off the resolved entries, like
-    /// `position(of:)`, so it only ever names a journey the catalog has.
-    static func journeyID(of speciesID: Species.ID) -> Journey.ID? {
+    /// `position(of:)`, so it only ever names a journey the catalog has. The tour
+    /// stores it with its companion, which is how the rest of the tour swims in
+    /// that water.
+    public static func journeyID(of speciesID: Species.ID) -> Journey.ID? {
         entries.first { $0.species.id == speciesID }?.journeyID
+    }
+
+    /// The creature the loop carries under `id`, or `nil` for one it does not.
+    ///
+    /// How a choice stored by its id - the tour's companion - is read back: only a
+    /// creature the reader could have tapped here comes back, so an id the catalog
+    /// has since dropped reads as no choice rather than as a creature nobody saw.
+    public static func species(id: Species.ID) -> Species? {
+        entries.first { $0.species.id == id }?.species
     }
 
     /// The width of the invisible content the scroll view scrolls. It starts in
@@ -224,14 +242,14 @@ enum PaywallCarousel {
 
     /// The roster, resolved. A line whose species or journey is missing from the
     /// catalog is dropped rather than drawn wrong - the tests fail on it first.
-    static let entries: [PaywallCarouselEntry] = {
+    static let entries: [CreatureCarouselEntry] = {
         let speciesRepository = BundledSpeciesRepository()
         let journeyRepository = BundledJourneyRepository()
         let variantRepository = BundledVariantRepository()
         // Counts the morphing creatures as they are met, to stagger their cycles
         // by a third of an interval each.
         var morphing = 0
-        return roster.compactMap { line -> PaywallCarouselEntry? in
+        return roster.compactMap { line -> CreatureCarouselEntry? in
             guard let species = speciesRepository.species(id: line.speciesID),
                   let journey = journeyRepository.journey(id: line.journeyID)
             else { return nil }
@@ -242,7 +260,7 @@ enum PaywallCarousel {
                 lead = Double(morphing % 3) * morphInterval / 3
                 morphing += 1
             }
-            return PaywallCarouselEntry(
+            return CreatureCarouselEntry(
                 species: species,
                 journeyID: journey.id,
                 palette: keyframe.gradientColorIDs.map { Color($0, bundle: .sharedUI) },
@@ -274,6 +292,10 @@ enum PaywallCarousel {
     /// centred in the water between the top of the page and the headline under it.
     /// Negative is up.
     ///
+    /// For the paywall's first page, whose headline is under the row. The tour's
+    /// companion page puts its title above the row instead, so it has no copy below
+    /// to centre against and lays the row out where its stack puts it.
+    ///
     /// Onboarding's growth page draws its betta and steps bar by the same rule
     /// (`OnboardingPitchArt.growthLift`), so the tour and the paywall place their
     /// pictures alike. Laid out in the stack alone, the
@@ -291,7 +313,7 @@ enum PaywallCarousel {
     ///   - frame: The row's laid-out frame, in the page's own coordinate space,
     ///     whose origin is the top of the page.
     ///   - copySpacing: The gap the page's stack leaves between the row and the copy.
-    static func lift(laidOutAt frame: CGRect, copySpacing: CGFloat) -> CGFloat {
+    public static func lift(laidOutAt frame: CGRect, copySpacing: CGFloat) -> CGFloat {
         let copyTop = frame.maxY + copySpacing
         let centredTop = (copyTop - frame.height) / 2
         return min(0, centredTop - frame.minY)
@@ -303,7 +325,7 @@ enum PaywallCarousel {
 /// Where the cells go. Positions are measured in **cells** rather than points, so
 /// a size change - an iPad rotating - keeps the same creatures on screen and the
 /// drift keeps the same pace relative to the cells.
-struct PaywallCarouselGeometry: Equatable, Sendable {
+public struct CreatureCarouselGeometry: Equatable, Sendable {
 
     static let spacing: CGFloat = 8
 
@@ -323,9 +345,10 @@ struct PaywallCarouselGeometry: Equatable, Sendable {
     /// spare cell is what enters in that frame instead of blank water.
     static let buffer = 1
 
-    /// A cell is square, **a third of the height of the screen the paywall
+    /// A cell is square, **a third of the height of the screen the carousel's page
     /// fills** - 291 pt on an 874 pt phone, so a cell and a third show across it -
-    /// **rounded to a whole number of device pixels.**
+    /// **rounded to a whole number of device pixels.** A page that lays the row out
+    /// reads it too, so the slot it leaves is exactly as tall as the row.
     ///
     /// The rounding is a fix, not tidiness. A third of the screen is a whole number
     /// of pixels on every 3x phone, but not at 2x: 458.67 pt on the 13-inch iPad is
@@ -337,7 +360,7 @@ struct PaywallCarouselGeometry: Equatable, Sendable {
     /// same way, so on an iPad every tank's water jumped to a fresh arrangement
     /// several times a second. A whole number of pixels rounds to the same width
     /// wherever the row puts it, which is what a 3x phone was getting for free.
-    static func side(forScreenHeight height: CGFloat, displayScale: CGFloat) -> CGFloat {
+    public static func side(forScreenHeight height: CGFloat, displayScale: CGFloat) -> CGFloat {
         let scale = max(1, displayScale)
         return (max(0, height) / 3 * scale).rounded() / scale
     }
@@ -351,7 +374,7 @@ struct PaywallCarouselGeometry: Equatable, Sendable {
 
     /// How many cells exist at once: enough to span the width wherever the row
     /// has stopped, plus the spare past each edge - five on a phone, six on the
-    /// wider page an iPad gives the paywall.
+    /// wider page an iPad gives it.
     ///
     /// **A fixed pool, not a cell per creature.** Every cell carries a SpriteKit
     /// particle scene, and creating one for each creature that scrolls into view
@@ -366,7 +389,7 @@ struct PaywallCarouselGeometry: Equatable, Sendable {
     /// reassigns exactly one slot per cell crossed - the one that just left.
     func index(slot: Int, position: Double) -> Int {
         let first = Int(position.rounded(.down)) - Self.buffer
-        return first + PaywallCarousel.wrap(slot - first, poolSize)
+        return first + CreatureCarouselRoster.wrap(slot - first, poolSize)
     }
 
     /// The leading edge of cell `index` at `position`, in points. Cell zero sits
@@ -400,7 +423,7 @@ struct PaywallCarouselGeometry: Equatable, Sendable {
 /// once the reader has touched the row - their scrolling, read from the scroll
 /// view as a distance from where they took over. Kept apart from the view so the
 /// hand-over is testable.
-struct PaywallCarouselMotion: Equatable, Sendable {
+struct CreatureCarouselMotion: Equatable, Sendable {
 
     /// Cells per second - one creature every ten seconds, about 30 pt/s on a
     /// phone: slow enough to take each one in as it passes, quick enough to read
@@ -502,7 +525,7 @@ struct PaywallCarouselMotion: Equatable, Sendable {
 /// drifted apart by as far as the row travelled during the fade. Worked out from
 /// the clock instead, both colourings stay in the cell for the whole fade and move
 /// with it.
-struct PaywallCarouselMorphFrame: Equatable, Sendable {
+struct CreatureCarouselMorphFrame: Equatable, Sendable {
 
     /// The colouring being worn - `nil` is the creature's own.
     let wearing: String?
@@ -529,8 +552,8 @@ struct PaywallCarouselMorphFrame: Equatable, Sendable {
 /// while the creature holds a colouring, which is most of the time.
 ///
 /// It sets how smoothly a fade plays and nothing else. What a redraw shows is
-/// `PaywallCarouselEntry.morphFrame`, worked out from the date.
-struct PaywallCarouselMorphSchedule: TimelineSchedule, Sendable {
+/// `CreatureCarouselEntry.morphFrame`, worked out from the date.
+struct CreatureCarouselMorphSchedule: TimelineSchedule, Sendable {
 
     /// Step zero of the creature's cycle: the carousel's epoch, less the
     /// creature's lead.
@@ -546,15 +569,15 @@ struct PaywallCarouselMorphSchedule: TimelineSchedule, Sendable {
     /// The redraw after `date`, always strictly later: a repeated date would stall
     /// the timeline on it.
     func redraw(after date: Date, mode: TimelineScheduleMode) -> Date {
-        let interval = PaywallCarousel.morphInterval
-        let fade = PaywallCarousel.morphFade
-        let (step, _) = PaywallCarousel.cycle(at: date.timeIntervalSince(origin))
+        let interval = CreatureCarouselRoster.morphInterval
+        let fade = CreatureCarouselRoster.morphFade
+        let (step, _) = CreatureCarouselRoster.cycle(at: date.timeIntervalSince(origin))
         let fadeEnd = origin.addingTimeInterval(Double(step) * interval + fade)
         // Holding a colouring - past this step's fade, or in step zero, the
         // creature's opening colouring, which has nothing to fade from - so there
         // is nothing to draw until the next change. A dimmed, always-on screen
         // draws no fade, and waits for that change to settle instead.
-        guard step > 0, fadeEnd.timeIntervalSince(date) > PaywallCarousel.morphTolerance else {
+        guard step > 0, fadeEnd.timeIntervalSince(date) > CreatureCarouselRoster.morphTolerance else {
             let nextChange = Double(step + 1) * interval
             return origin.addingTimeInterval(mode == .normal ? nextChange : nextChange + fade)
         }
@@ -564,7 +587,7 @@ struct PaywallCarouselMorphSchedule: TimelineSchedule, Sendable {
 
     struct Entries: Sequence, IteratorProtocol, Sendable {
 
-        let schedule: PaywallCarouselMorphSchedule
+        let schedule: CreatureCarouselMorphSchedule
         let mode: TimelineScheduleMode
         var upcoming: Date
 
@@ -579,24 +602,25 @@ struct PaywallCarouselMorphSchedule: TimelineSchedule, Sendable {
 // MARK: - Carousel
 
 /// The carousel itself: a strip of recycled cells, positioned by
-/// `PaywallCarouselMotion`, under an invisible scroll view that is only there to
+/// `CreatureCarouselMotion`, under an invisible scroll view that is only there to
 /// be touched.
 ///
 /// **The scroll view scrolls nothing visible, on purpose.** It is the touch and
 /// momentum engine - native tracking, native deceleration, and native arbitration
-/// with the pager around it, so a swipe that starts on the row scrolls the row and
-/// one that starts anywhere else turns the page - while the row is drawn beside it
-/// from the offset it reports. That is what lets the drift and the reader share
-/// one row without the drift ever having to move a scroll view programmatically,
-/// and what makes the loop endless: the content is empty, and the creature in a
-/// cell is its index modulo the roster.
+/// with whatever scrolls around it, so a swipe that starts on the row scrolls the
+/// row and one that starts anywhere else goes to the page: the paywall's pager, or
+/// the tour page's own scroll view - while the row is drawn beside it from the
+/// offset it reports. That is what lets the drift and the reader share one row
+/// without the drift ever having to move a scroll view programmatically, and what
+/// makes the loop endless: the content is empty, and the creature in a cell is its
+/// index modulo the roster.
 ///
 /// **It drifts until the reader touches it, and never again after.** A touch is
 /// the scroll view starting to track or scroll, or a tap. The drift also pauses -
 /// and picks up where it stopped - while the page is not the one showing or the
 /// app is not active, so it is never spending frames on a row nobody can see.
 /// Every start, a resume included, holds the row still for a second before it
-/// moves (`PaywallCarouselMotion.startDelay`).
+/// moves (`CreatureCarouselMotion.startDelay`).
 ///
 /// **Reduce Motion stops the drift and keeps everything else.** A row of tanks
 /// sliding across the screen is coherent, full-width optical flow, which is what
@@ -605,29 +629,33 @@ struct PaywallCarouselMorphSchedule: TimelineSchedule, Sendable {
 /// to its calm Reduce Motion floor. The chosen creature's lift goes with the
 /// drift; its ring and check stay.
 ///
-/// **A tap on a tank chooses its creature.** The reader is picking who comes home
-/// with them, before they have seen a price, and the plans page and the new-tank
-/// flow after the purchase both carry that pick. A tap anywhere on the row still
-/// stops the drift, as it always did; a tap on a tank now also chooses, and a tap
-/// in the gap between two tanks only stops it.
-struct PaywallCreatureCarousel: View {
+/// **A tap on a tank chooses its creature.** The reader is picking who they will
+/// walk with, before they have seen a price, and the purchase carries that pick into
+/// the tank it starts. A tap anywhere on the row still stops the drift, as it always
+/// did; a tap on a tank also chooses, and a tap in the gap between two tanks only
+/// stops it. What a choice means is the page's business: this reports it and draws
+/// the ring on whichever creature the page says is chosen.
+public struct CreatureCarouselView: View {
 
-    /// The height of the screen the paywall fills. A cell is a third of it,
-    /// square; the row takes whatever width its page gives it.
+    /// The height of the screen the carousel's page fills. A cell is a third of
+    /// it, square; the row takes whatever width its page gives it.
     let screenHeight: CGFloat
     let reduceMotion: Bool
     /// Whether the carousel's page is the one showing.
     let isActive: Bool
     /// The creature the reader has chosen, whose tank wears the ring - `nil`
-    /// until they choose one, which they need never do.
-    var chosenSpeciesID: Species.ID? = nil
+    /// until they choose one.
+    let chosenSpeciesID: Species.ID?
+    /// The row's identifier for UI tests, the page's own: each page that draws the
+    /// row names it, so the tour's and the paywall's are never one id.
+    let accessibilityID: String
     /// A tank was tapped, or activated under VoiceOver, choosing its creature.
-    var onChoose: @MainActor (Species) -> Void = { _ in }
+    let onChoose: @MainActor (Species) -> Void
 
     @Environment(\.scenePhase) private var scenePhase
-    /// What a cell's side is rounded to - see `PaywallCarouselGeometry.side`.
+    /// What a cell's side is rounded to - see `CreatureCarouselGeometry.side`.
     @Environment(\.displayScale) private var displayScale
-    @State private var motion = PaywallCarouselMotion()
+    @State private var motion = CreatureCarouselMotion()
     /// The clock the colour morphs run on. Per carousel rather than per process,
     /// so every presentation - and every snapshot - opens on the creatures' own
     /// colourings.
@@ -635,11 +663,32 @@ struct PaywallCreatureCarousel: View {
     /// The creature VoiceOver is on, as an index into the loop. A sighted reader's
     /// row drifts and scrolls under a finger; VoiceOver walks the loop one
     /// creature at a time instead, so it keeps a place of its own.
-    @State private var accessibilityIndex = 0
+    @State private var accessibilityIndex: Int
 
     /// The space a tap is read in: the row itself, whose leading edge is where
     /// cell positions are measured from.
-    private static let coordinateSpace = "PaywallCreatureCarousel"
+    private static let coordinateSpace = "CreatureCarouselView"
+
+    /// A row that opens with a creature already chosen - a reader coming back to
+    /// the tour's companion page - puts VoiceOver on that creature rather than at
+    /// the start of the loop, so the choice is the first thing it reads.
+    public init(
+        screenHeight: CGFloat,
+        reduceMotion: Bool,
+        isActive: Bool,
+        chosenSpeciesID: Species.ID? = nil,
+        accessibilityID: String,
+        onChoose: @escaping @MainActor (Species) -> Void = { _ in }
+    ) {
+        self.screenHeight = screenHeight
+        self.reduceMotion = reduceMotion
+        self.isActive = isActive
+        self.chosenSpeciesID = chosenSpeciesID
+        self.accessibilityID = accessibilityID
+        self.onChoose = onChoose
+        let chosenPosition = chosenSpeciesID.flatMap { CreatureCarouselRoster.position(of: $0) }
+        _accessibilityIndex = State(initialValue: chosenPosition.map { $0 - 1 } ?? 0)
+    }
 
     private var drifts: Bool {
         motion.shouldDrift(pageShowing: isActive, appActive: scenePhase == .active, reduceMotion: reduceMotion)
@@ -647,10 +696,10 @@ struct PaywallCreatureCarousel: View {
 
     /// The creature VoiceOver is on, or `nil` for an empty loop, which the
     /// catalog tests fail on first.
-    private var accessibilityEntry: PaywallCarouselEntry? {
-        let entries = PaywallCarousel.entries
+    private var accessibilityEntry: CreatureCarouselEntry? {
+        let entries = CreatureCarouselRoster.entries
         guard !entries.isEmpty else { return nil }
-        return entries[PaywallCarousel.wrap(accessibilityIndex, entries.count)]
+        return entries[CreatureCarouselRoster.wrap(accessibilityIndex, entries.count)]
     }
 
     /// Whether the creature VoiceOver is on is the one chosen, so it reads as
@@ -660,10 +709,10 @@ struct PaywallCreatureCarousel: View {
         return entry.species.id == chosenSpeciesID
     }
 
-    var body: some View {
-        let side = PaywallCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale)
+    public var body: some View {
+        let side = CreatureCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale)
         GeometryReader { proxy in
-            let geometry = PaywallCarouselGeometry(width: proxy.size.width, side: side)
+            let geometry = CreatureCarouselGeometry(width: proxy.size.width, side: side)
             ZStack {
                 TimelineView(.animation(paused: !motion.isDrifting)) { context in
                     strip(geometry, position: motion.position(at: context.date, pitch: geometry.pitch))
@@ -680,15 +729,15 @@ struct PaywallCreatureCarousel: View {
         // for VoiceOver's cursor, so the loop is read out one creature at a time
         // instead: swipe up or down to move through it, double-tap to choose.
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Paywall.Carousel.Accessibility.Label", bundle: .module))
+        .accessibilityLabel(Text("CreatureCarousel.Accessibility.Label", bundle: .module))
         .accessibilityValue(accessibilityEntry?.species.displayNameText ?? Text(verbatim: ""))
-        .accessibilityHint(Text("Paywall.Carousel.Accessibility.Hint", bundle: .module))
+        .accessibilityHint(Text("CreatureCarousel.Accessibility.Hint", bundle: .module))
         .accessibilityAddTraits(accessibilityEntryIsChosen ? .isSelected : [])
         .accessibilityAdjustableAction { direction in
-            let count = PaywallCarousel.entries.count
+            let count = CreatureCarouselRoster.entries.count
             switch direction {
-            case .increment: accessibilityIndex = PaywallCarousel.wrap(accessibilityIndex + 1, count)
-            case .decrement: accessibilityIndex = PaywallCarousel.wrap(accessibilityIndex - 1, count)
+            case .increment: accessibilityIndex = CreatureCarouselRoster.wrap(accessibilityIndex + 1, count)
+            case .decrement: accessibilityIndex = CreatureCarouselRoster.wrap(accessibilityIndex - 1, count)
             @unknown default: break
             }
         }
@@ -696,7 +745,7 @@ struct PaywallCreatureCarousel: View {
             guard let entry = accessibilityEntry else { return }
             onChoose(entry.species)
         }
-        .accessibilityIdentifier(AccessibilityID.Paywall.carousel)
+        .accessibilityIdentifier(accessibilityID)
         .onChange(of: drifts, initial: true) { _, shouldDrift in
             if shouldDrift {
                 motion.startDrifting(at: .now)
@@ -706,8 +755,8 @@ struct PaywallCreatureCarousel: View {
         }
     }
 
-    private func strip(_ geometry: PaywallCarouselGeometry, position: Double) -> some View {
-        let entries = PaywallCarousel.entries
+    private func strip(_ geometry: CreatureCarouselGeometry, position: Double) -> some View {
+        let entries = CreatureCarouselRoster.entries
         return ZStack(alignment: .topLeading) {
             if !entries.isEmpty {
                 // Identified by slot, not by creature: see `poolSize`. A slot's
@@ -715,8 +764,8 @@ struct PaywallCreatureCarousel: View {
                 // new water when its old one leaves the row.
                 ForEach(0..<geometry.poolSize, id: \.self) { slot in
                     let index = geometry.index(slot: slot, position: position)
-                    let entryIndex = PaywallCarousel.wrap(index, entries.count)
-                    PaywallCarouselCell(
+                    let entryIndex = CreatureCarouselRoster.wrap(index, entries.count)
+                    CreatureCarouselCell(
                         entryIndex: entryIndex,
                         side: geometry.side,
                         reduceMotion: reduceMotion,
@@ -729,8 +778,9 @@ struct PaywallCreatureCarousel: View {
         }
         .frame(width: geometry.width, height: geometry.side, alignment: .topLeading)
         // Load-bearing, not tidiness: the spare cell past the trailing edge sits
-        // exactly where the pager draws the next page, and the pager does not clip
-        // its pages.
+        // over whatever the page draws beside the row - on the paywall, exactly
+        // where the pager draws the next page, and the pager does not clip its
+        // pages.
         .clipped()
     }
 
@@ -738,22 +788,22 @@ struct PaywallCreatureCarousel: View {
     /// now. Called after `handOver` has stopped the drift, so the tank chosen is
     /// the one the finger landed on rather than one that drifted there a frame
     /// later. A tap in the gap between two tanks chooses nothing.
-    private func chooseTank(atX x: CGFloat, geometry: PaywallCarouselGeometry) {
-        let entries = PaywallCarousel.entries
+    private func chooseTank(atX x: CGFloat, geometry: CreatureCarouselGeometry) {
+        let entries = CreatureCarouselRoster.entries
         guard !entries.isEmpty,
               let index = geometry.index(atX: x, position: motion.position(at: .now, pitch: geometry.pitch))
         else { return }
-        let entryIndex = PaywallCarousel.wrap(index, entries.count)
+        let entryIndex = CreatureCarouselRoster.wrap(index, entries.count)
         // VoiceOver, if it is turned on later, picks up at the creature last
         // chosen rather than back at the start of the loop.
         accessibilityIndex = entryIndex
         onChoose(entries[entryIndex].species)
     }
 
-    private func scrollEngine(_ geometry: PaywallCarouselGeometry) -> some View {
+    private func scrollEngine(_ geometry: CreatureCarouselGeometry) -> some View {
         ScrollView(.horizontal) {
             Color.clear
-                .frame(width: PaywallCarousel.scrollExtent, height: geometry.side)
+                .frame(width: CreatureCarouselRoster.scrollExtent, height: geometry.side)
                 .contentShape(Rectangle())
                 // A tap that never becomes a scroll is still a touch - and on a
                 // tank, a choice. Read in the row's own space, since the content
@@ -788,7 +838,7 @@ struct PaywallCreatureCarousel: View {
 /// Its inputs are plain values - an index into the roster rather than the entry -
 /// so a frame of drift that only moves the cell leaves it equal to the last one,
 /// and SwiftUI skips its body.
-struct PaywallCarouselCell: View {
+struct CreatureCarouselCell: View {
 
     let entryIndex: Int
     let side: CGFloat
@@ -799,43 +849,43 @@ struct PaywallCarouselCell: View {
     var isChosen: Bool = false
 
     var body: some View {
-        let entry = PaywallCarousel.entries[entryIndex]
-        let cornerRadius = side * PaywallCarousel.cornerRadiusFraction
+        let entry = CreatureCarouselRoster.entries[entryIndex]
+        let cornerRadius = side * CreatureCarouselRoster.cornerRadiusFraction
         ZStack {
             TankBackgroundView(
                 palette: entry.palette,
                 hueShiftDegrees: entry.hueShiftDegrees,
                 particle: entry.particle,
                 lightRays: entry.lightRays,
-                progress: PaywallCarousel.progress,
+                progress: CreatureCarouselRoster.progress,
                 reduceMotion: reduceMotion
             )
 
             creature(entry)
-                .padding(side * PaywallCarousel.creatureInsetFraction)
+                .padding(side * CreatureCarouselRoster.creatureInsetFraction)
                 // The creature answering the tap: a small lift on a spring, and down
                 // again when another is chosen. Scoped to `isChosen`, so the row's
                 // own movement is never animated by it. Gone under Reduce Motion,
                 // where the ring and the check alone say which one it is.
-                .scaleEffect(isChosen && !reduceMotion ? PaywallCarousel.chosenLift : 1)
+                .scaleEffect(isChosen && !reduceMotion ? CreatureCarouselRoster.chosenLift : 1)
                 .animation(reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.5), value: isChosen)
         }
         .frame(width: side, height: side)
         .overlay(alignment: .top) {
-            PaywallCarouselNamePlaque(species: entry.species)
-                .padding(side * PaywallCarousel.plaqueInsetFraction)
+            CreatureCarouselNamePlaque(species: entry.species)
+                .padding(side * CreatureCarouselRoster.plaqueInsetFraction)
         }
         .overlay(alignment: .bottomTrailing) {
-            PaywallCarouselChosenBadge(size: side * PaywallCarousel.chosenBadgeFraction)
-                .padding(side * PaywallCarousel.chosenBadgeInsetFraction)
+            CreatureCarouselChosenBadge(size: side * CreatureCarouselRoster.chosenBadgeFraction)
+                .padding(side * CreatureCarouselRoster.chosenBadgeInsetFraction)
                 .scaleEffect(isChosen ? 1 : 0.5)
                 .opacity(isChosen ? 1 : 0)
                 .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.6), value: isChosen)
         }
         .overlay {
-            PaywallCarouselChosenRing(
+            CreatureCarouselChosenRing(
                 cornerRadius: cornerRadius,
-                width: max(PaywallCarousel.chosenRingMinimumWidth, side * PaywallCarousel.chosenRingFraction)
+                width: max(CreatureCarouselRoster.chosenRingMinimumWidth, side * CreatureCarouselRoster.chosenRingFraction)
             )
             .opacity(isChosen ? 1 : 0)
             .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: isChosen)
@@ -847,7 +897,7 @@ struct PaywallCarouselCell: View {
     }
 
     @ViewBuilder
-    private func creature(_ entry: PaywallCarouselEntry) -> some View {
+    private func creature(_ entry: CreatureCarouselEntry) -> some View {
         if entry.morphs.count > 1 {
             // The goldfish, the betta and the guppy: their colour morphs, one every
             // three seconds, cross-faded. A morph's adult sprite shares the
@@ -855,18 +905,18 @@ struct PaywallCarouselCell: View {
             //
             // Two sprites at opacities worked out from the clock rather than a
             // transition, so the colouring on its way out moves with the cell too -
-            // see `PaywallCarouselMorphFrame`. The schedule is shifted by the
+            // see `CreatureCarouselMorphFrame`. The schedule is shifted by the
             // creature's lead so its redraws land on its own changes.
             TimelineView(
-                PaywallCarouselMorphSchedule(origin: morphEpoch.addingTimeInterval(-entry.morphLead))
+                CreatureCarouselMorphSchedule(origin: morphEpoch.addingTimeInterval(-entry.morphLead))
             ) { context in
                 let morph = entry.morphFrame(elapsed: context.date.timeIntervalSince(morphEpoch))
                 ZStack {
                     if let fade = morph.fade {
-                        PaywallCarouselSprite(species: entry.species, variant: fade.from, reduceMotion: reduceMotion)
+                        CreatureCarouselSprite(species: entry.species, variant: fade.from, reduceMotion: reduceMotion)
                             .opacity(1 - fade.progress)
                     }
-                    PaywallCarouselSprite(species: entry.species, variant: morph.wearing, reduceMotion: reduceMotion)
+                    CreatureCarouselSprite(species: entry.species, variant: morph.wearing, reduceMotion: reduceMotion)
                         .opacity(morph.fade?.progress ?? 1)
                 }
             }
@@ -874,7 +924,7 @@ struct PaywallCarouselCell: View {
             // afresh rather than carrying on with the last one's.
             .id(entry.species.id)
         } else {
-            PaywallCarouselSprite(species: entry.species, variant: nil, reduceMotion: reduceMotion)
+            CreatureCarouselSprite(species: entry.species, variant: nil, reduceMotion: reduceMotion)
         }
     }
 }
@@ -886,7 +936,7 @@ struct PaywallCarouselCell: View {
 /// the reef and the near-black of the deep: the accent alone disappears on the blue
 /// tanks and white alone on the pale ones, and together one of them always shows.
 /// Drawn inside the tank's rounded clip, so it follows the corners exactly.
-private struct PaywallCarouselChosenRing: View {
+private struct CreatureCarouselChosenRing: View {
 
     let cornerRadius: CGFloat
     let width: CGFloat
@@ -906,7 +956,7 @@ private struct PaywallCarouselChosenRing: View {
 /// The chosen tank's check: a white tick on an accent disc in the tank's corner,
 /// the badge iOS itself puts on a picked photo. It carries the choice on its own
 /// shape as well as the ring's colour.
-private struct PaywallCarouselChosenBadge: View {
+private struct CreatureCarouselChosenBadge: View {
 
     let size: CGFloat
 
@@ -936,10 +986,11 @@ private struct PaywallCarouselChosenBadge: View {
 /// - **At the top of the tank, not the foot.** The ink for text over water
 ///   (`sceneOverlayForegroundStyle`) is decided by how bright the top of each
 ///   journey's gradient is, which is where this sits - the foot is where the water
-///   is darkest. And the foot is directly over the page's headline.
+///   is darkest. And on the paywall's first page the foot is directly over the
+///   headline.
 /// - **Caption-sized, and held to the default text size,** as onboarding holds its
 ///   pitch pictures: it is part of the picture, in a tank of fixed size.
-private struct PaywallCarouselNamePlaque: View {
+private struct CreatureCarouselNamePlaque: View {
 
     let species: Species
 
@@ -960,7 +1011,7 @@ private struct PaywallCarouselNamePlaque: View {
 
 /// The creature's adult-stage sprite - the one the tank draws once a run is
 /// complete - in one of its colourings. Falls back to the species' symbol where
-/// the art has not shipped, like every other sprite on the sheet.
+/// the art has not shipped, like every other sprite in the app.
 ///
 /// **The electric eel carries its crackle here as it does in the tank.** The same
 /// rule decides who gets one (`ElectricAura.emits(species:)`), the same spark
@@ -969,7 +1020,7 @@ private struct PaywallCarouselNamePlaque: View {
 /// tank's. The field is wider than the cell - the eel is a long animal, and the
 /// reach is a fraction of its length - so the cell's rounded edge cuts it, the way
 /// a tank's glass cuts everything else in the water.
-private struct PaywallCarouselSprite: View {
+private struct CreatureCarouselSprite: View {
 
     let species: Species
     let variant: String?
@@ -992,7 +1043,7 @@ private struct PaywallCarouselSprite: View {
                     if particlesEnabled, ElectricAura.emits(species: species) {
                         GeometryReader { proxy in
                             let field = ElectricAura.field(around: proxy.size)
-                            PaywallElectricAura(reduceMotion: reduceMotion)
+                            CreatureCarouselElectricAura(reduceMotion: reduceMotion)
                                 .frame(width: field.dx, height: field.dy)
                                 .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
                         }
@@ -1020,13 +1071,13 @@ private struct PaywallCarouselSprite: View {
 /// belongs to the animal and not to the journey - the tank keeps the two apart for
 /// the same reason. Transparent, and drawn over the creature, so a spark crosses the
 /// body rather than hiding behind it.
-private struct PaywallElectricAura: View {
+private struct CreatureCarouselElectricAura: View {
 
     let reduceMotion: Bool
 
     /// Held across redraws so the SpriteKit world is not rebuilt on every SwiftUI
     /// update, as `TankParticleLayer` holds its scene.
-    @State private var scene = PaywallElectricAuraScene()
+    @State private var scene = CreatureCarouselElectricAuraScene()
 
     var body: some View {
         SpriteView(
@@ -1046,7 +1097,7 @@ private struct PaywallElectricAura: View {
 /// the ordinary crackle for the calm one; re-sized to the view every tick, as the
 /// water's particle scene is, because a `SpriteView` does not reliably carry its
 /// bounds into the scene.
-private final class PaywallElectricAuraScene: SKScene {
+private final class CreatureCarouselElectricAuraScene: SKScene {
 
     var reduceMotion = false
 
@@ -1084,16 +1135,26 @@ private final class PaywallElectricAuraScene: SKScene {
 #if DEBUG
 #Preview("Carousel · drifting") {
     GeometryReader { proxy in
-        PaywallCreatureCarousel(screenHeight: proxy.size.height, reduceMotion: false, isActive: true)
-            .frame(maxHeight: .infinity)
+        CreatureCarouselView(
+            screenHeight: proxy.size.height,
+            reduceMotion: false,
+            isActive: true,
+            accessibilityID: "creature-carousel.preview"
+        )
+        .frame(maxHeight: .infinity)
     }
     .ignoresSafeArea()
 }
 
 #Preview("Carousel · Reduce Motion") {
     GeometryReader { proxy in
-        PaywallCreatureCarousel(screenHeight: proxy.size.height, reduceMotion: true, isActive: true)
-            .frame(maxHeight: .infinity)
+        CreatureCarouselView(
+            screenHeight: proxy.size.height,
+            reduceMotion: true,
+            isActive: true,
+            accessibilityID: "creature-carousel.preview"
+        )
+        .frame(maxHeight: .infinity)
     }
     .ignoresSafeArea()
     .preferredColorScheme(.dark)
@@ -1102,11 +1163,12 @@ private final class PaywallElectricAuraScene: SKScene {
 #Preview("Carousel · a creature chosen") {
     @Previewable @State var chosen: Species.ID? = "jellyfish"
     GeometryReader { proxy in
-        PaywallCreatureCarousel(
+        CreatureCarouselView(
             screenHeight: proxy.size.height,
             reduceMotion: false,
             isActive: true,
             chosenSpeciesID: chosen,
+            accessibilityID: "creature-carousel.preview",
             onChoose: { chosen = $0.id }
         )
         .frame(maxHeight: .infinity)

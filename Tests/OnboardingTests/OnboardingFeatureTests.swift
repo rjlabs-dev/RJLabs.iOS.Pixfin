@@ -2,6 +2,7 @@ import Analytics
 import AppDependencies
 import AppTesting
 import ComposableArchitecture
+import CreatureCarousel
 import CreatureSimulation
 import Foundation
 import Models
@@ -44,8 +45,10 @@ struct OnboardingFeatureTests {
 
     // MARK: - Linear advancement (screens 1-3)
 
-    @Test("nextTapped advances concept → surface → healthKit, then stops if invoked further on healthKit; tracks one event per tap with the originating step")
-    func nextTappedAdvancesPitchScreens() async {
+    /// Get started leads to the companion page, whose way on is its own Continue - it waits
+    /// for a choice - so a Next arriving there moves nobody and is not a funnel step.
+    @Test("nextTapped on page one leads to the companion page, where a stray one moves nothing; tracks the one that moved")
+    func nextTappedLeadsToTheCompanionPage() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
@@ -53,7 +56,25 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.nextTapped) { $0.step = .surface }
+        await store.send(.nextTapped) { $0.step = .companion }
+        await store.send(.nextTapped)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
+        ])
+    }
+
+    @Test("nextTapped advances surface → healthKit, then stops if invoked further on healthKit; tracks one event per tap with the originating step")
+    func nextTappedAdvancesPitchScreens() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .surface)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
         await store.send(.nextTapped) { $0.step = .healthKit }
 
         // nextTapped on healthKit is a no-op — that screen uses Connect/Skip, not Next.
@@ -63,7 +84,6 @@ struct OnboardingFeatureTests {
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("health_kit"), .isReplay: .bool(false)])),
         ])
@@ -166,7 +186,7 @@ struct OnboardingFeatureTests {
         }
 
         await store.send(.conceptGrowthBegan) { $0.conceptGrowth = .holding }
-        await store.send(.nextTapped) { $0.step = .surface }
+        await store.send(.nextTapped) { $0.step = .companion }
 
         await clock.advance(by: OnboardingFeature.ConceptGrowth.hold)
         await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToMiddle }
@@ -374,7 +394,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.nextTapped) {
             $0.restoreMessage = nil
-            $0.step = .surface
+            $0.step = .companion
         }
 
         await store.finish()
@@ -1146,10 +1166,13 @@ struct OnboardingFeatureTests {
             $0.moveDirection = .back
         }
         await store.send(.backTapped) {
+            $0.step = .companion
+        }
+        await store.send(.backTapped) {
             $0.step = .concept
         }
         await store.send(.nextTapped) {
-            $0.step = .surface
+            $0.step = .companion
             $0.moveDirection = .forward
         }
 
@@ -1281,8 +1304,9 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        // The replay's path has no widget page, so its first page leads to Health.
-        await store.send(.nextTapped) { $0.step = isReplay ? .healthKit : .surface }
+        // The replay's path has neither the companion page nor the widget page, so its first
+        // page leads to Health.
+        await store.send(.nextTapped) { $0.step = isReplay ? .healthKit : .companion }
 
         await store.finish()
         let recorded = await recorder.commands
@@ -1721,7 +1745,7 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 4 screens with Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 5 screens with a companion chosen and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
@@ -1738,7 +1762,15 @@ struct OnboardingFeatureTests {
 
         let expectedResult = OnboardingFeature.OnboardingResult(healthKitGranted: true)
 
-        await store.send(.nextTapped) { $0.step = .surface }
+        await store.send(.nextTapped) { $0.step = .companion }
+        await store.send(.companionChosen(Self.jellyfish)) { $0.companion = Self.jellyfish }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock {
+                $0.companionSpeciesID = "jellyfish"
+                $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "jellyfish")
+            }
+            $0.step = .surface
+        }
         await store.send(.nextTapped) { $0.step = .healthKit }
         await store.send(.connectHealthTapped) {
             $0.isRequestingPermission = true
@@ -1760,6 +1792,9 @@ struct OnboardingFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCompanionChosen, properties: [
+                .chosenSpeciesId: .string("jellyfish"), .position: .int(1), .isReplay: .bool(false),
+            ])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
@@ -1771,6 +1806,159 @@ struct OnboardingFeatureTests {
                 ]
             )),
         ])
+    }
+
+    // MARK: - The companion page
+
+    /// Resolved through the carousel rather than built by hand, so a choice's `position` is
+    /// the place the loop really gives the creature and its water is the tank drawn there.
+    fileprivate static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    fileprivate static let betta = CreatureCarouselRoster.species(id: "betta")!
+    fileprivate static let poisonFrog = CreatureCarouselRoster.species(id: "poison-frog")!
+    fileprivate static let riverDolphin = CreatureCarouselRoster.species(id: "river-dolphin")!
+
+    /// Nothing is preselected: a seed would be an answer the app gave on the reader's
+    /// behalf. So the page opens with no creature chosen, and its Continue - disabled on
+    /// screen - moves nobody and writes nothing until one is.
+    @Test("the companion page opens with nothing chosen, and Continue moves nobody until a tank is chosen")
+    func companionContinueWaitsForAChoice() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .companion)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        #expect(store.state.companion == nil)
+
+        await store.send(.continueTapped)
+
+        await store.finish()
+        #expect(store.state.profile.companionSpeciesID == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Every choice reports, changes of mind included, with the creature's place in the
+    /// loop; the chosen tank tapped again is not a choice, so it reports nothing and changes
+    /// nothing.
+    @Test("tapping a tank chooses its creature, and another changes the choice; each reports with its place in the loop")
+    func choosingACompanion() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .companion)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.companionChosen(Self.jellyfish)) { $0.companion = Self.jellyfish }
+        await store.send(.companionChosen(Self.jellyfish))
+        await store.send(.companionChosen(Self.betta)) { $0.companion = Self.betta }
+
+        await store.finish()
+        // Held on the page until Continue: the profile - and so the water - waits for it.
+        #expect(store.state.profile.companionSpeciesID == nil)
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingCompanionChosen, properties: [
+                .chosenSpeciesId: .string("jellyfish"), .position: .int(1), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingCompanionChosen, properties: [
+                .chosenSpeciesId: .string("betta"), .position: .int(2), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Continue keeps the choice: the creature and the water its carousel tank is drawn in,
+    /// which the shell's backdrop reads - so the next page swims in that water, and so does
+    /// the rest of the tour. Continue reports nothing of its own: the choice already did.
+    @Test("Continue keeps the companion and its water, and moves on; the backdrop takes that water from the next page on")
+    func continueKeepsTheCompanion() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(startingOn: .companion)
+        initial.companion = Self.poisonFrog
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        // Still Water until the choice is kept, which takes white text in either appearance.
+        #expect(!OnboardingBackdrop.isBrightInLightMode(journeyID: store.state.profile.companionJourneyID))
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock {
+                $0.companionSpeciesID = "poison-frog"
+                $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "poison-frog")
+            }
+            $0.step = .surface
+        }
+
+        await store.finish()
+        // The frog's flooded forest, which is bright in Light mode: the chrome over the
+        // next page follows the water it now draws.
+        #expect(store.state.profile.companionJourneyID == "flooded-forest")
+        #expect(OnboardingBackdrop.isBrightInLightMode(journeyID: store.state.profile.companionJourneyID))
+        #expect(await recorder.commands == [])
+    }
+
+    /// A reader who goes back finds the choice they made, ready to keep or change, rather
+    /// than a page asking again from nothing.
+    @Test("going back to the companion page finds the choice made there")
+    func backToTheCompanionPageKeepsTheChoice() async {
+        var initial = OnboardingFeature.State(startingOn: .companion)
+        initial.companion = Self.betta
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock {
+                $0.companionSpeciesID = "betta"
+                $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "betta")
+            }
+            $0.step = .surface
+        }
+        await store.send(.backTapped) {
+            $0.step = .companion
+            $0.moveDirection = .back
+        }
+        #expect(store.state.companion == Self.betta)
+
+        await store.finish()
+    }
+
+    /// Only the companion page draws the carousel, so a choice arriving anywhere else is
+    /// stale - a tap landing as the page slid away - and changes nothing.
+    @Test("a choice arriving off the companion page changes nothing; not tracked")
+    func choiceOffTheCompanionPageIsIgnored() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .surface)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.companionChosen(Self.jellyfish))
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// A tour relaunched after its companion page opens on a profile that already holds the
+    /// choice, and on that choice's water. The page opens on it too, since it is the reader's
+    /// own answer - not a seed the app supplied - and a page disagreeing with the water
+    /// behind it would read as the choice having been lost.
+    @Test("a tour opened on a profile that holds a companion opens its companion page on that choice")
+    func storedCompanionIsTheReadersChoice() {
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+        $profile.withLock {
+            $0.companionSpeciesID = "river-dolphin"
+            $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "river-dolphin")
+        }
+        #expect(OnboardingFeature.State().companion == Self.riverDolphin)
+
+        // An id the carousel no longer carries reads as no choice.
+        $profile.withLock { $0.companionSpeciesID = "not-a-creature" }
+        #expect(OnboardingFeature.State().companion == nil)
     }
 
     // MARK: - Close (replay-only)

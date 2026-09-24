@@ -1,6 +1,7 @@
 import Analytics
 import AppDependencies
 import ComposableArchitecture
+import CreatureCarousel
 import Foundation
 import Models
 import Progression
@@ -209,9 +210,11 @@ public struct PaywallFeature {
     /// who choose convert more than people who do not - a rate, needing the choice
     /// on the impression's successors and on the purchase alike. Absent rather than
     /// blank before a choice, which is every event on the standard sheet and every
-    /// one on the guided flow until a tank is tapped. Its own name rather than
-    /// `species_id`, which on this funnel still means the creature that *gated* the
-    /// user in the rows recorded before the hard paywall.
+    /// one on a gate's guided flow until a tank is tapped. A tour that chose hands
+    /// its choice over with the presentation, so there it rides from `paywall_viewed`
+    /// on. Its own name rather than `species_id`, which on this funnel still means
+    /// the creature that *gated* the user in the rows recorded before the hard
+    /// paywall.
     static func funnelProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
         // Disjoint keys today. The gate wins a collision anyway, because the gate
         // is the one thing on this funnel that nothing else can recover.
@@ -258,7 +261,9 @@ public struct PaywallFeature {
     }
 
     /// The pages of the guided flow, in order: the carousel, then the prices.
-    /// Raw values are the analytics `step` property.
+    /// Raw values are the analytics `step` property. A presentation shows the ones
+    /// in `State.guidedSteps`, which leaves the carousel out when the tour has
+    /// already chosen.
     ///
     /// **There was a third page, `trial`, between them** - a Today / Days 1-6 /
     /// Day 7 timeline of the free week - removed by product call. The prices
@@ -277,11 +282,18 @@ public struct PaywallFeature {
         /// See `Presentation`. Settings, onboarding and recurring tank prompts use `.guided`.
         public let presentation: Presentation
 
-        /// The guided flow's current page. Meaningless under `.standard`,
-        /// where it stays at `.value` and nothing reads it.
+        /// The guided flow's pages for this presentation, in order: the carousel
+        /// and the prices, or the prices alone after a tour that chose (see
+        /// `init(entryPoint:presentation:companion:speciesCount:)`). Fixed at
+        /// presentation, like the entry point. Meaningless under `.standard`.
+        public let guidedSteps: [GuidedStep]
+        /// The guided flow's current page, which starts on the first of
+        /// `guidedSteps`. Meaningless under `.standard`, where it stays at
+        /// `.value` and nothing reads it.
         var step: GuidedStep = .value
-        /// The creature the reader chose on the guided flow's first page, by
-        /// tapping its tank - `nil` until they do, which they need never do.
+        /// The creature the reader chose - on the guided flow's first page, by
+        /// tapping its tank, or on the tour's companion page before the paywall
+        /// opened - and `nil` until they do. A gate's reader need never choose.
         ///
         /// It exists so the purchase is about someone in particular. The CTA
         /// draws it beside its label, every funnel event after the choice
@@ -289,6 +301,11 @@ public struct PaywallFeature {
         /// `Outcome`, so the presenter can start that creature's tank. Before
         /// this, choosing a creature came only after paying.
         var chosenSpecies: Species?
+        /// The journey `chosenSpecies`' tank swims in: the one its carousel tank
+        /// is drawn in, which is also the water the tour swam in once it chose.
+        /// Set with the choice and handed back with it in `Outcome`, so the tank a
+        /// purchase starts is the one the reader saw.
+        var chosenJourneyID: Journey.ID?
         /// The reader's own walking over the last week and what it would mean for
         /// the next companion, read from Health on `.onLoad`. `nil` until that read
         /// lands, and for good when there is nothing honest to say - see
@@ -423,25 +440,57 @@ public struct PaywallFeature {
             return yearly.isTrialAvailable
         }
 
-        /// The page after the current one, or `nil` on the last.
+        /// The page after the current one on this presentation, or `nil` on the
+        /// last.
         var nextGuidedStep: GuidedStep? {
-            let steps = GuidedStep.allCases
-            guard let index = steps.firstIndex(of: step) else { return nil }
-            let next = steps.index(after: index)
-            return next < steps.endIndex ? steps[next] : nil
+            guard let index = guidedSteps.firstIndex(of: step) else { return nil }
+            let next = guidedSteps.index(after: index)
+            return next < guidedSteps.endIndex ? guidedSteps[next] : nil
         }
 
         /// `speciesCount` is defaulted rather than fixed so a test can still
         /// pin it to a known number and prove the feature list is not carrying
         /// a literal.
+        ///
+        /// **The companion the tour chose is read here**, for the one presentation
+        /// the tour opens (`PaywallFeature.tourCompanion`), so every way the gate
+        /// seats a paywall gets it without any presenter having to know about it.
         public init(
             entryPoint: PaywallEntryPoint,
             presentation: Presentation = .standard,
             speciesCount: Int = BundledSpeciesRepository.catalogCount
         ) {
+            self.init(
+                entryPoint: entryPoint,
+                presentation: presentation,
+                companion: PaywallFeature.tourCompanion(entryPoint: entryPoint, presentation: presentation),
+                speciesCount: speciesCount
+            )
+        }
+
+        /// Seeded with a creature already chosen, which is what a tour that chose one
+        /// hands over: the presentation leaves its carousel out and opens on the
+        /// prices, with the choice on the purchase button, on every funnel event from
+        /// `paywall_viewed` on, and in the `Outcome` that starts its tank.
+        ///
+        /// **Leaving the carousel out is the point, not a shortcut.** The reader has
+        /// just chosen on the tour's own carousel, so asking again one screen later
+        /// would be asking a question they have answered, and a second carousel with
+        /// nothing preselected would say their answer did not count.
+        init(
+            entryPoint: PaywallEntryPoint,
+            presentation: Presentation,
+            companion: TourCompanion?,
+            speciesCount: Int = BundledSpeciesRepository.catalogCount
+        ) {
             self.speciesCount = speciesCount
             self.entryPoint = entryPoint
             self.presentation = presentation
+            self.guidedSteps = companion == nil
+                ? GuidedStep.allCases
+                : GuidedStep.allCases.filter { $0 != .value }
+            self.chosenSpecies = companion?.species
+            self.chosenJourneyID = companion?.journeyID
             self.selectedPlan = .yearly
             self.isLoading = false
             self.isRestoring = false
@@ -451,6 +500,7 @@ public struct PaywallFeature {
             self.productInfos = [:]
             self.priceLoadState = .loading
             self.legalDocument = nil
+            self.step = guidedSteps.first ?? .value
         }
 
         /// **Why the door is shut**: the moment the gate closed, and nothing
@@ -486,9 +536,43 @@ public struct PaywallFeature {
             Outcome(
                 entitlement: entitlement,
                 chosenSpecies: chosenSpecies,
-                chosenJourneyID: chosenSpecies.flatMap { PaywallCarousel.journeyID(of: $0.id) }
+                // The water the choice was seen in, and the carousel's for that
+                // creature should the choice have arrived without one.
+                chosenJourneyID: chosenSpecies.flatMap { chosenJourneyID ?? CreatureCarouselRoster.journeyID(of: $0.id) }
             )
         }
+    }
+
+    /// A creature the tour chose on its own carousel, handed to the paywall the tour
+    /// opens.
+    struct TourCompanion: Equatable, Sendable {
+        let species: Species
+        /// The water the tour swam in once it chose, which is the tank the purchase
+        /// starts.
+        let journeyID: Journey.ID?
+    }
+
+    /// The companion the tour chose, for the paywall the tour opens, and `nil` for
+    /// every other: the launch and new-tank gates show the carousel whatever a tour
+    /// once chose, and so does a tour that chose nothing.
+    ///
+    /// **Guided only**, because only the guided flow has a carousel to leave out.
+    /// Read from the answers the tour stored (`@Shared(.onboardingProfile)`), and
+    /// through the carousel, so only a creature the reader could have tapped there
+    /// comes back: an id the catalog has since dropped reads as no choice. The water
+    /// is the tour's when it stored one, and the carousel's for that creature when
+    /// it did not - the same journey on any tour this build writes.
+    static func tourCompanion(entryPoint: PaywallEntryPoint, presentation: Presentation) -> TourCompanion? {
+        guard entryPoint == .onboardingCompleted, presentation == .guided else { return nil }
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+        guard
+            let speciesID = profile.companionSpeciesID,
+            let species = CreatureCarouselRoster.species(id: speciesID)
+        else { return nil }
+        return TourCompanion(
+            species: species,
+            journeyID: profile.companionJourneyID ?? CreatureCarouselRoster.journeyID(of: speciesID)
+        )
     }
 
     /// Purchase / restore failure as a case rather than resolved copy — see the
@@ -815,6 +899,7 @@ public struct PaywallFeature {
                     return .none
                 }
                 state.chosenSpecies = species
+                state.chosenJourneyID = CreatureCarouselRoster.journeyID(of: species.id)
                 return .none
 
             case .purchaseComplete(.success(let entitlement)):
@@ -1118,7 +1203,7 @@ public struct PaywallFeature {
                     return []
                 }
                 var properties: [AnalyticsParameterId: AnalyticsValue] = [.chosenSpeciesId: .string(species.id)]
-                if let position = PaywallCarousel.position(of: species.id) {
+                if let position = CreatureCarouselRoster.position(of: species.id) {
                     properties[.position] = .int(position)
                 }
                 return [.track(.init(id: .paywallCreatureChosen, properties: attributed(properties)))]
@@ -1914,10 +1999,10 @@ struct PaywallPurchaseBar: View {
             } label: {
                 // The plain label beside the companion chosen on the first page, so
                 // the purchase is about someone in particular without naming them in
-                // it - see `PaywallChosenCreatureLabel`.
-                PaywallChosenCreatureLabel(
+                // it - see `ChosenCreatureLabel`.
+                ChosenCreatureLabel(
                     species: store.chosenSpecies,
-                    titleKey: primaryCTAKey,
+                    title: Text(primaryCTAKey, bundle: .module),
                     reduceMotion: reduceMotion
                 )
             }
@@ -1983,128 +2068,11 @@ struct PaywallPurchaseBar: View {
     }
 }
 
-/// A primary button's label, led by the creature chosen on the guided flow's first
-/// page once there is one. Two buttons draw it: the Continue that leaves that page
-/// and the purchase button the flow ends on. The same disc in both, so the creature
-/// visibly comes along from the choice to the price.
-///
-/// **The words never change, on either button.** "Continue with the jellyfish" was
-/// the obvious label and costs three things. A species name is a common noun, so it
-/// needs an article - gendered in German, French, Spanish, Italian and Portuguese,
-/// and in the dative in German - which is a new string per species per language.
-/// The long names do not fit: measured at the label's size, "Weiter mit dem
-/// Pfauen-Fangschreckenkrebs" is 354pt and the Portuguese and Spanish ones 349pt and
-/// 337pt, against 327pt of button on a 375pt phone, so the button would wrap, grow,
-/// and push the carousel above it up the page just after the tap. And the name is
-/// already on screen, on the plaque of the tank that was tapped. The purchase button
-/// keeps its plain label unchanged for the same reason.
-///
-/// **One stack in both states**, the disc an optional first child, so the title
-/// keeps its identity when the disc arrives: it slides aside while the disc springs
-/// in, rather than one "Continue" fading out while another fades in beside it.
-private struct PaywallChosenCreatureLabel: View {
-
-    let species: Species?
-    let titleKey: LocalizedStringKey
-    let reduceMotion: Bool
-
-    var body: some View {
-        HStack(spacing: 10) {
-            if let species {
-                PaywallChosenCreatureDisc(species: species)
-                    .transition(.scale(scale: 0.5).combined(with: .opacity))
-            }
-            // Bare Text beside it - the style owns the font / width / padding /
-            // label colour.
-            Text(titleKey, bundle: .module)
-        }
-        .animation(
-            reduceMotion ? nil : .spring(response: 0.32, dampingFraction: 0.7),
-            value: species?.id
-        )
-    }
-}
-
-/// The creature chosen on the guided flow's first page, small, inside the flow's
-/// two primary buttons: its tank's water in a disc, with the creature on it.
-///
-/// **Inside the button rather than beside or above it.** Beside the purchase
-/// button, its attention pulse would bloom over the disc; above it, the pinned bar
-/// would grow and the scroll view over the prices would shrink with it. In the label
-/// it costs neither, and the button is the one thing on the page everybody looks at
-/// before they tap.
-///
-/// **It keeps the button's height.** The disc is taller than a line of the label's
-/// headline text, so it draws into the button's vertical padding rather than making
-/// the capsule taller: each button is the same size whether or not anyone chose, and
-/// the disc still sits well inside the capsule. On the first page that is
-/// load-bearing rather than tidy - the page centres its content between two spacers,
-/// so a Continue button that grew on the tap would move the row the reader just
-/// tapped.
-///
-/// The creature is its adult-stage sprite, the art its tank on the carousel draws,
-/// and the water is the journey it swam in there, so the disc is the tank the reader
-/// tapped, in small. **It took the hero art first**, the simplified card the app's
-/// other small circles use because a fish in profile reads as a thin band in a
-/// circle; it is the sprite by product call, so the creature on the button is the
-/// one the reader tapped rather than a second drawing of it. Always the creature's
-/// own colouring: the choice is a species, whichever colour morph the carousel's
-/// goldfish, betta or guppy happened to be wearing when it was tapped.
-private struct PaywallChosenCreatureDisc: View {
-
-    let species: Species
-
-    static let diameter: CGFloat = 34
-
-    /// The line height of the button's headline label, which the disc's layout
-    /// height is trimmed to - see the type's doc.
-    @ScaledMetric(relativeTo: .headline) private var lineHeight: CGFloat = 22
-
-    /// Spelled out because the private metric above would otherwise make the
-    /// memberwise initializer private, out of reach of the label that draws it.
-    init(species: Species) {
-        self.species = species
-    }
-
-    var body: some View {
-        let entry = PaywallCarousel.entries.first { $0.species.id == species.id }
-        ZStack {
-            if let entry {
-                TankWaterGradient(palette: entry.palette, hueShiftDegrees: entry.hueShiftDegrees)
-            } else {
-                Color.accentColor.opacity(0.35)
-            }
-            creature
-                .padding(Self.diameter * 0.14)
-        }
-        .frame(width: Self.diameter, height: Self.diameter)
-        .clipShape(Circle())
-        .overlay { Circle().strokeBorder(Color.white.opacity(0.85), lineWidth: 1.5) }
-        .padding(.vertical, min(0, (lineHeight - Self.diameter) / 2))
-        .accessibilityHidden(true)
-    }
-
-    @ViewBuilder
-    private var creature: some View {
-        if let adult = species.growthStages.last,
-           let sprite = species.image(.stage(adult)) {
-            sprite
-                .resizable()
-                .scaledToFit()
-        } else {
-            Image(systemName: species.symbolPlaceholder)
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(.white)
-        }
-    }
-}
-
 /// The bundled-catalog showcase the benefit rows' tiles draw from. Fixed content,
 /// not user data, so one instance for the file.
 ///
 /// The guided flow's opening page used to draw a 3×3 of these creatures too. It
-/// runs the whole roster past in a carousel now (`PaywallCarousel`), so this is
+/// runs the whole roster past in a carousel now (`CreatureCarouselRoster`), so this is
 /// the benefit rows' alone.
 private enum PaywallShowcase {
 
@@ -2133,13 +2101,14 @@ private enum PaywallShowcase {
     }
 }
 
-/// The two-page shape of the sheet: sell the creature, then show the prices. The paging mirrors onboarding - a `.page` TabView
-/// driven by `store.step`, VoiceOver focus moved to each page's title as it
-/// arrives - because it is the same kind of screen: a short linear pitch
-/// inside one presentation, not a navigation stack. The `.plans` page is the
-/// standard content with its pitch sections removed, so the two shapes share
-/// every card, every price line and the CTA. Marked `internal` so the
-/// snapshot suite can render it, as it does `PaywallScreenContent`.
+/// The guided shape of the sheet: sell the creature, then show the prices - or
+/// the prices alone, after a tour that chose its companion on its own page
+/// (`State.guidedSteps`). The paging is a `.page` TabView driven by `store.step`,
+/// VoiceOver focus moved to each page's title as it arrives, because it is a short
+/// linear pitch inside one presentation, not a navigation stack. The `.plans` page
+/// is the standard content under the same purchase bar, so the two shapes share
+/// every card, every price line and the CTA. Marked `internal` so the snapshot
+/// suite can render it, as it does `PaywallScreenContent`.
 struct PaywallGuidedContent: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
@@ -2155,29 +2124,15 @@ struct PaywallGuidedContent: View {
         // pager, its pages and its dots where they were.
         GeometryReader { proxy in
             TabView(selection: $store.step) {
-                PaywallGuidedValuePage(
-                    store: store,
-                    focusedStep: $focusedStep,
-                    reduceMotion: reduceMotion,
-                    screenHeight: proxy.size.height
-                )
-                .tag(PaywallFeature.GuidedStep.value)
-
-                // The standard sheet exactly, under the same pinned bar, plus the
-                // pager's own 56pt of clearance - which is what the value page
-                // already pays its button so the page dots never sit on a
-                // control. The scroll view stops at the bar rather than running under
-                // it, for the reason the standard sheet composes a VStack.
-                VStack(spacing: 0) {
-                    ScrollView {
-                        PaywallScreenContent(store: store)
-                    }
-
-                    PaywallPurchaseBar(store: store, reduceMotion: reduceMotion, bottomInset: 44)
+                // This presentation's own pages, which after a tour that chose are
+                // the prices alone.
+                ForEach(store.guidedSteps, id: \.self) { step in
+                    page(step, screenHeight: proxy.size.height)
+                        .tag(step)
                 }
-                .tag(PaywallFeature.GuidedStep.plans)
             }
-            .tabViewStyle(.page(indexDisplayMode: .always))
+            // No dots over a single page: a dot says there is somewhere else to go.
+            .tabViewStyle(.page(indexDisplayMode: hasPages ? .always : .never))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
             .accessibilityIdentifier(AccessibilityID.Paywall.guided)
             .onChange(of: store.step) { _, newStep in
@@ -2193,6 +2148,37 @@ struct PaywallGuidedContent: View {
             .padding(proxy.safeAreaInsets)
         }
         .ignoresSafeArea(.container)
+    }
+
+    /// Whether the pager has more than one page, and so draws its dots.
+    private var hasPages: Bool {
+        store.guidedSteps.count > 1
+    }
+
+    @ViewBuilder
+    private func page(_ step: PaywallFeature.GuidedStep, screenHeight: CGFloat) -> some View {
+        switch step {
+        case .value:
+            PaywallGuidedValuePage(
+                store: store,
+                focusedStep: $focusedStep,
+                reduceMotion: reduceMotion,
+                screenHeight: screenHeight
+            )
+        case .plans:
+            // The standard sheet exactly, under the same pinned bar, plus the
+            // pager's own clearance when it draws its dots - which is what the value
+            // page already pays its button so the page dots never sit on a control.
+            // The scroll view stops at the bar rather than running under it, for the
+            // reason the standard sheet composes a VStack.
+            VStack(spacing: 0) {
+                ScrollView {
+                    PaywallScreenContent(store: store)
+                }
+
+                PaywallPurchaseBar(store: store, reduceMotion: reduceMotion, bottomInset: hasPages ? 44 : 0)
+            }
+        }
     }
 }
 
@@ -2221,8 +2207,12 @@ private struct PaywallRedeemCodeButton: View {
 }
 
 /// Page one: the roster is the pitch. Every creature in the catalog drifting past
-/// in its own tank (`PaywallCreatureCarousel`), the line "Who will you walk with?"
+/// in its own tank (`CreatureCarouselView`), the line "Who will you walk with?"
 /// pointing at them, and a short second line saying they can be chosen.
+///
+/// **The gates' page.** A reader stopped at launch or at their next tank meets it,
+/// and so does a tour that chose nobody. A tour that chose asked this question on
+/// its own companion page, so its paywall leaves this page out (`State.guidedSteps`).
 ///
 /// **The headline asks about walking, not about the creatures.** It read "Look
 /// who's waiting for you", which made the choice about the pet alone - a reader
@@ -2268,24 +2258,25 @@ private struct PaywallGuidedValuePage: View {
             Spacer()
 
             // Drawn higher than the stack lays it out, centred in the water between
-            // the top of the page and the headline (`PaywallCarousel.lift`). Its
+            // the top of the page and the headline (`CreatureCarouselRoster.lift`). Its
             // place in the stack, and so the headline's, does not move. The geometry
             // is read in the page's own coordinate space, so the row stays put while
             // the pager slides the page sideways.
             GeometryReader { proxy in
-                PaywallCreatureCarousel(
+                CreatureCarouselView(
                     screenHeight: screenHeight,
                     reduceMotion: reduceMotion,
                     isActive: store.step == .value,
                     chosenSpeciesID: store.chosenSpecies?.id,
+                    accessibilityID: AccessibilityID.Paywall.carousel,
                     onChoose: { store.send(.creatureChosen($0)) }
                 )
-                .offset(y: PaywallCarousel.lift(
+                .offset(y: CreatureCarouselRoster.lift(
                     laidOutAt: proxy.frame(in: .named(Self.coordinateSpace)),
                     copySpacing: Self.spacing
                 ))
             }
-            .frame(height: PaywallCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale))
+            .frame(height: CreatureCarouselGeometry.side(forScreenHeight: screenHeight, displayScale: displayScale))
 
             // One block, so the carousel's lift still centres against the headline:
             // the gap the stack leaves above this is the one the lift measures.
@@ -2324,10 +2315,10 @@ private struct PaywallGuidedValuePage: View {
                 } label: {
                     // The creature chosen above arrives on this button the moment it
                     // is chosen, and rides on the purchase button on the next page -
-                    // see `PaywallChosenCreatureLabel`.
-                    PaywallChosenCreatureLabel(
+                    // see `ChosenCreatureLabel`.
+                    ChosenCreatureLabel(
                         species: store.chosenSpecies,
-                        titleKey: "Paywall.Guided.Continue",
+                        title: Text("Paywall.Guided.Continue", bundle: .module),
                         reduceMotion: reduceMotion
                     )
                 }

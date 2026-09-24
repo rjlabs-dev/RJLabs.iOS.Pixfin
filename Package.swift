@@ -17,6 +17,7 @@ let package = Package(
         .library(name: "Analytics",           targets: ["Analytics"]),
         .library(name: "Onboarding",          targets: ["Onboarding"]),
         .library(name: "Paywall",             targets: ["Paywall"]),
+        .library(name: "CreatureCarousel",    targets: ["CreatureCarousel"]),
         .library(name: "MorphOffer",          targets: ["MorphOffer"]),
         .library(name: "Encyclopedia",        targets: ["Encyclopedia"]),
         .library(name: "ThemePicker",         targets: ["ThemePicker"]),
@@ -171,6 +172,10 @@ let package = Package(
                 // after Health projects the reader's week the same way, through
                 // `StepPace`, which the paywall's walking card shares.
                 "Progression",
+                // The companion page is the paywall's carousel of every creature,
+                // lifted into a target of its own so the tour can draw it without
+                // linking the paywall.
+                "CreatureCarousel",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -192,8 +197,32 @@ let package = Package(
                 // is a pure leaf that presents nothing, so the paywall can still be
                 // presented from anywhere.
                 "Progression",
+                // The first page's carousel, and the chosen creature's disc on the
+                // flow's buttons. A leaf like `Progression`, presenting nothing.
+                "CreatureCarousel",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
+            ],
+            resources: [.process("Resources")]
+        ),
+
+        // The carousel of every creature, each in a tank of its own: the tour's
+        // companion page and the guided paywall's first page, which ask the same
+        // question. A leaf with no reducer - each page owns what a choice means and
+        // this draws the row, reports the tap and resolves a creature's place and
+        // water. Its own target rather than a corner of `Paywall`, so the tour can
+        // draw it without linking a feature it does not present. It does not link
+        // `CreatureArt`: its sprites resolve through `SharedUI` at runtime, as every
+        // other target's do.
+        .target(
+            name: "CreatureCarousel",
+            dependencies: [
+                "Models",
+                "SharedUI",
+                // The bundled species, journey and morph catalogs the roster
+                // resolves from.
+                "AppDependencies",
+                "TankBackground",
             ],
             resources: [.process("Resources")]
         ),
@@ -629,6 +658,8 @@ let package = Package(
                 // The growth page's juvenile is checked against the stage the tank
                 // reaches at half a first tank's bar.
                 "Progression",
+                // The companion page's choice is the carousel's creature and water.
+                "CreatureCarousel",
                 "Models",
                 "SharedUI",
                 "AppDependencies",
@@ -644,12 +675,26 @@ let package = Package(
                 // The walking card's `StepPace` lives in `Progression`, which the
                 // reducer and snapshot suites build to seed and expect it.
                 "Progression",
+                // A choice hands back the carousel's water for its creature.
+                "CreatureCarousel",
                 "Models",
                 "SharedUI",
                 "AppDependencies",
                 "AppTesting",
                 .product(name: "Sharing",         package: "swift-sharing"),
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
+            ]
+        ),
+        .testTarget(
+            name: "CreatureCarouselTests",
+            dependencies: [
+                "CreatureCarousel",
+                "Models",
+                "SharedUI",
+                "AppDependencies",
+                // Carries the art into the test bundle, which the adult-sprite test
+                // resolves every creature against.
+                "AppTesting",
             ]
         ),
         .testTarget(

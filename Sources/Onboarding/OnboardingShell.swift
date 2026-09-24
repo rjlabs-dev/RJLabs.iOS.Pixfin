@@ -1,5 +1,6 @@
 import AppDependencies
 import ComposableArchitecture
+import CreatureCarousel
 import CreatureSimulation
 import Models
 import SharedUI
@@ -71,10 +72,13 @@ struct OnboardingScreenContent: View {
                 page: {
                     pages(
                         screen: container.size,
+                        fullScreenHeight: container.size.height
+                            + container.safeAreaInsets.top
+                            + container.safeAreaInsets.bottom,
                         waterTopInset: container.safeAreaInsets.top + OnboardingTopBar.Metrics.height
                     )
                 },
-                bar: { OnboardingStepControls(store: store) }
+                bar: { OnboardingStepControls(store: store, reduceMotion: reduceMotion) }
             )
         }
         .background {
@@ -121,9 +125,17 @@ struct OnboardingScreenContent: View {
     /// The page on screen, pushed in and out as the reader moves. Keyed by its step, so a
     /// move replaces the page rather than updating it in place, and that replacement is
     /// what the transition animates.
-    private func pages(screen: CGSize, waterTopInset: CGFloat) -> some View {
+    ///
+    /// `fullScreenHeight` is the screen's height with its safe areas, which the companion
+    /// page's tanks are a third of, as the paywall's are.
+    private func pages(screen: CGSize, fullScreenHeight: CGFloat, waterTopInset: CGFloat) -> some View {
         ZStack {
-            page(for: store.step, screenHeight: screen.height, waterTopInset: waterTopInset)
+            page(
+                for: store.step,
+                screenHeight: screen.height,
+                fullScreenHeight: fullScreenHeight,
+                waterTopInset: waterTopInset
+            )
                 // Its own container, for the page's root id - on every page, from here,
                 // so no page has to remember to set one.
                 .accessibilityElement(children: .contain)
@@ -134,7 +146,12 @@ struct OnboardingScreenContent: View {
     }
 
     @ViewBuilder
-    private func page(for step: OnboardingFeature.Step, screenHeight: CGFloat, waterTopInset: CGFloat) -> some View {
+    private func page(
+        for step: OnboardingFeature.Step,
+        screenHeight: CGFloat,
+        fullScreenHeight: CGFloat,
+        waterTopInset: CGFloat
+    ) -> some View {
         switch step {
         case .concept:
             OnboardingPitchScreen(
@@ -158,6 +175,15 @@ struct OnboardingScreenContent: View {
                 subtitleKey: "Onboarding.Concept.Subtitle",
                 step: .concept,
                 focusedStep: $focusedStep
+            )
+        case .companion:
+            OnboardingCompanionScreen(
+                chosenSpeciesID: store.companion?.id,
+                reduceMotion: reduceMotion,
+                isActive: store.step == .companion,
+                screenHeight: fullScreenHeight,
+                focusedStep: $focusedStep,
+                onChoose: { store.send(.companionChosen($0)) }
             )
         case .surface:
             OnboardingPitchScreen(
@@ -419,18 +445,36 @@ struct OnboardingBottomBar<Content: View>: View {
 /// **Disabled at 40%**, the style's own dimming, until the page can move on. **Busy keeps
 /// its label**, hidden under the spinner, so VoiceOver and XCUITest still find a named
 /// button while it waits.
-struct OnboardingForwardButton: View {
+///
+/// **Its label is usually its words alone** (`init(titleKey:...)`); the companion page's
+/// leads them with the chosen creature's disc.
+struct OnboardingForwardButton<Label: View>: View {
 
-    let titleKey: LocalizedStringKey
     let accessibilityID: String
-    var isEnabled = true
-    var isBusy = false
+    let isEnabled: Bool
+    let isBusy: Bool
     let action: () -> Void
+    let label: Label
+
+    init(
+        accessibilityID: String,
+        isEnabled: Bool = true,
+        isBusy: Bool = false,
+        action: @escaping () -> Void,
+        @ViewBuilder label: () -> Label
+    ) {
+        self.accessibilityID = accessibilityID
+        self.isEnabled = isEnabled
+        self.isBusy = isBusy
+        self.action = action
+        self.label = label()
+    }
 
     var body: some View {
         Button(action: action) {
-            // The style owns the label's font, width and padding, so it takes a bare Text.
-            Text(titleKey, bundle: .module)
+            // The style owns the label's font, width and padding, so it takes the bare
+            // label.
+            label
                 .opacity(isBusy ? 0 : 1)
                 .overlay {
                     if isBusy { ProgressView() }
@@ -439,6 +483,21 @@ struct OnboardingForwardButton: View {
         .glassButtonStyle(tint: .accentColor)
         .disabled(!isEnabled || isBusy)
         .accessibilityIdentifier(accessibilityID)
+    }
+}
+
+extension OnboardingForwardButton where Label == Text {
+
+    init(
+        titleKey: LocalizedStringKey,
+        accessibilityID: String,
+        isEnabled: Bool = true,
+        isBusy: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.init(accessibilityID: accessibilityID, isEnabled: isEnabled, isBusy: isBusy, action: action) {
+            Text(titleKey, bundle: .module)
+        }
     }
 }
 
@@ -562,10 +621,12 @@ struct OnboardingConceptControls: View {
 ///
 /// **The tour's first pages keep the buttons and the ids they had**, moved out of the pages
 /// into the bar. The question pages' Continue is the shell's own
-/// (`AccessibilityID.Onboarding.continueButton`).
+/// (`AccessibilityID.Onboarding.continueButton`), and so is the companion page's.
 struct OnboardingStepControls: View {
 
     let store: StoreOf<OnboardingFeature>
+    /// Stills the chosen creature's arrival on the companion page's Continue.
+    let reduceMotion: Bool
 
     var body: some View {
         switch store.step {
@@ -578,6 +639,8 @@ struct OnboardingStepControls: View {
                 onRestore: { store.send(.restoreTapped) },
                 onSkipAhead: { store.send(.skipAheadTapped) }
             )
+        case .companion:
+            companionControls
         case .surface:
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Next",
@@ -590,6 +653,27 @@ struct OnboardingStepControls: View {
         case .pace:
             paceControls
         }
+    }
+
+    /// The companion page's Continue: disabled until a tank is chosen, and led by that
+    /// creature's disc once one is - the chosen creature arrives on the button the moment
+    /// it is tapped, as it does on the paywall's, so the eye goes from the row to the next
+    /// step. The words stay "Continue" whoever was chosen (`ChosenCreatureLabel` has why).
+    private var companionControls: some View {
+        OnboardingForwardButton(
+            accessibilityID: AccessibilityID.Onboarding.continueButton,
+            isEnabled: store.companion != nil,
+            action: { store.send(.continueTapped) }
+        ) {
+            ChosenCreatureLabel(
+                species: store.companion,
+                title: Text("Onboarding.Common.Continue", bundle: .module),
+                reduceMotion: reduceMotion
+            )
+        }
+        // The chosen creature in words, for VoiceOver: the disc is decorative. Empty,
+        // and so silent, until one is chosen.
+        .accessibilityValue(store.companion?.displayNameText ?? Text(verbatim: ""))
     }
 
     @ViewBuilder

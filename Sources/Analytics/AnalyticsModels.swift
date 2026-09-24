@@ -58,6 +58,17 @@ public enum AnalyticsEventId: String, Sendable {
     /// the reader already pays. Like a restore that found a purchase, it takes the reader
     /// past Health and out of the tour, so the funnel's later pages never see them.
     case onboardingSkipAheadTapped         = "onboarding_skip_ahead_tapped"
+    /// A creature was chosen on the tour's companion page, by tapping its tank in the
+    /// carousel (or activating it under VoiceOver) - the shape of `paywall_creature_chosen`.
+    /// `chosen_species_id` names it and `position` is its 1-based place in the carousel's
+    /// loop, which says whether a pick was the tank on screen at arrival or one scrolled
+    /// to.
+    ///
+    /// Every change of mind fires one, and re-tapping the chosen tank fires nothing, so
+    /// the last one before the reader moves on is the companion the tour keeps. That
+    /// choice then rides the paywall the tour opens as `chosen_species_id`, from
+    /// `paywall_viewed` on.
+    case onboardingCompanionChosen         = "onboarding_companion_chosen"
     /// A creature on one of the pitch pages answered a tap. The pages' creatures float and
     /// react the way the tank's do, and this is what says whether anyone plays with them
     /// before they have a tank of their own - on pages most people otherwise pass in about
@@ -856,9 +867,11 @@ public enum AnalyticsParameterId: String, Sendable {
     /// the four themed entry points; the rest leave it absent rather than blank.
     case theme                 = "theme"
     case speciesId             = "species_id"
-    /// The creature a reader chose on the guided paywall's first page. On
+    /// The creature a reader chose, on the tour's companion page or the guided
+    /// paywall's first page. On `onboarding_companion_chosen` and
     /// `paywall_creature_chosen`, and on every later `paywall_*` event of the same
-    /// presentation once a choice exists; absent before one.
+    /// presentation once a choice exists - from `paywall_viewed` on for the paywall a
+    /// tour that chose opens - and absent before one.
     ///
     /// Its own name rather than `species_id`, which on the paywall funnel means the
     /// creature that *gated* the user in the rows recorded before the hard paywall -

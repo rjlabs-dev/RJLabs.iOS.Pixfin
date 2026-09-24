@@ -202,7 +202,7 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
         GeometryReader { viewport in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    header
+                    OnboardingPageHeader(title: title, subtitle: subtitle, step: step, focusedStep: focusedStep)
                     Spacer(minLength: OnboardingQuestionMetrics.headerGap)
                     rows
                     Spacer(minLength: OnboardingQuestionMetrics.bottomGap)
@@ -216,25 +216,6 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .sensoryFeedback(.selection, trigger: taps)
-    }
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            title
-                .font(.largeTitle.bold())
-                .sceneOverlayForegroundStyle()
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityFocused(focusedStep, equals: step)
-
-            if let subtitle {
-                subtitle
-                    .font(.body)
-                    .sceneOverlayForegroundStyle(secondary: true)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var rows: some View {
@@ -257,8 +238,47 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
     }
 }
 
-/// The question page's spacing. Outside `OnboardingQuestionScreen` because that screen is
-/// generic, and a type nested in a generic type cannot hold stored statics.
+/// The title and the line under it at the top of a page that takes an answer: a question
+/// page, and the companion page, which lays itself out the same way with a row of tanks
+/// where the options go.
+///
+/// **The title is a header, and takes VoiceOver focus when its page arrives**, so a move
+/// announces the new page instead of leaving focus behind on the old one.
+struct OnboardingPageHeader: View {
+
+    let title: Text
+    let subtitle: Text?
+    /// The page, for the title's VoiceOver focus on arrival.
+    let step: OnboardingFeature.Step
+    var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
+    /// For a line that tells a sighted reader to tap, which is the wrong instruction for
+    /// someone who double-taps: the control it points at tells VoiceOver how to use it.
+    var hidesSubtitleFromVoiceOver = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            title
+                .font(.largeTitle.bold())
+                .sceneOverlayForegroundStyle()
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused(focusedStep, equals: step)
+
+            if let subtitle {
+                subtitle
+                    .font(.body)
+                    .sceneOverlayForegroundStyle(secondary: true)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(hidesSubtitleFromVoiceOver)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The question page's spacing, which the companion page shares. Outside
+/// `OnboardingQuestionScreen` because that screen is generic, and a type nested in a
+/// generic type cannot hold stored statics.
 enum OnboardingQuestionMetrics {
     static let horizontalMargin: CGFloat = 24
     /// Under the shell's top band, which already keeps the chrome clear.

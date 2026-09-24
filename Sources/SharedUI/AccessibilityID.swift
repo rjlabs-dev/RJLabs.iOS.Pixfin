@@ -41,8 +41,9 @@ public enum AccessibilityID {
 
         /// The shell's back arrow, on the pages that draw one.
         public static let back = "onboarding.back"
-        /// The shell's Continue on a question page, disabled until the page has an
-        /// answer. The pages the tour had before its questions keep their own ids below.
+        /// The shell's Continue on a question page and on the companion page, disabled
+        /// until the page has an answer. The pages the tour had before its questions
+        /// keep their own ids below.
         public static let continueButton = "onboarding.continue"
         /// The shell's progress bar, which reads "Step 2 of 4".
         public static let progress = "onboarding.progress"
@@ -75,6 +76,14 @@ public enum AccessibilityID {
         public static let conceptRestore = "onboarding.concept.restore"
         public static let conceptSkipAhead = "onboarding.concept.skip-ahead"
         public static let conceptRestoreMessage = "onboarding.concept.restore-message"
+
+        /// The companion page's carousel of every creature. A tap on a tank chooses its
+        /// creature, and the shell's Continue stays disabled until one is chosen; to
+        /// VoiceOver it is one adjustable element - swipe up or down to move through the
+        /// creatures, double-tap to choose. A UI test that taps it chooses whatever tank
+        /// is under the tap at that moment, since the row drifts, and a tap that lands in
+        /// the water between two tanks chooses nothing but stops the row for good.
+        public static let companionCarousel = "onboarding.companion.carousel"
 
         /// HealthKit permission screen. `healthKitContinue` is the forward button shown
         /// instead of Connect when Health access is already granted (a replayed tour);

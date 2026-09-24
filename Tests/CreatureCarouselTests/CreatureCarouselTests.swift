@@ -8,24 +8,25 @@ import Testing
 import UIKit
 #endif
 
-@testable import Paywall
+@testable import CreatureCarousel
 
-/// The guided paywall's opening carousel: which creatures it shows, in what water,
-/// and how the row is laid out and moved.
+/// The carousel of every creature, drawn by the tour's companion page and the guided
+/// paywall's first page: which creatures it shows, in what water, and how the row is
+/// laid out and moved.
 ///
-/// The snapshot suite only ever sees the carousel at rest - the drift, the
+/// The snapshot suites only ever see the carousel at rest - the drift, the
 /// hand-over to the reader and the colour-morph cycle are all driven by time or
 /// touch - so the rules that decide them live here.
-struct PaywallCreatureCarouselTests {
+struct CreatureCarouselTests {
 
-    private static let entries = PaywallCarousel.entries
+    private static let entries = CreatureCarouselRoster.entries
     private static let journeys = BundledJourneyRepository()
 
     // MARK: - Roster
 
     @Test("every line of the roster resolves to a creature and a journey")
     func rosterResolves() {
-        #expect(Self.entries.count == PaywallCarousel.roster.count)
+        #expect(Self.entries.count == CreatureCarouselRoster.roster.count)
     }
 
     @Test("the loop opens in the order the product asked for")
@@ -75,14 +76,14 @@ struct PaywallCreatureCarouselTests {
     func cellsDrawTheirJourney() throws {
         for entry in Self.entries {
             let journey = try #require(Self.journeys.journey(id: entry.journeyID))
-            let keyframe = journey.keyframe(atProgress: PaywallCarousel.progress)
+            let keyframe = journey.keyframe(atProgress: CreatureCarouselRoster.progress)
             #expect(entry.palette.count == keyframe.gradientColorIDs.count)
             #expect(entry.hueShiftDegrees == keyframe.hueShiftDegrees)
             #expect(entry.lightRays == keyframe.lightRays)
             #expect(entry.particle?.kind == keyframe.particleConfig?.kind)
             #expect(entry.particle?.intensity == keyframe.particleConfig?.intensity)
             #expect(entry.particle?.motion == keyframe.particleConfig?.motion)
-            #expect(entry.particle?.speed == keyframe.particleConfig.map { $0.speed * PaywallCarousel.particleSpeedTrim })
+            #expect(entry.particle?.speed == keyframe.particleConfig.map { $0.speed * CreatureCarouselRoster.particleSpeedTrim })
         }
     }
 
@@ -115,11 +116,11 @@ struct PaywallCreatureCarouselTests {
             // Every creature opens in its own colouring, whatever its lead.
             #expect(entry.morph(elapsed: 0) == nil, "\(entry.species.id)")
             // Its first change lands one interval into its own cycle...
-            let firstChange = PaywallCarousel.morphInterval - entry.morphLead
+            let firstChange = CreatureCarouselRoster.morphInterval - entry.morphLead
             #expect(entry.morph(elapsed: firstChange - 0.01) == nil, "\(entry.species.id)")
             #expect(entry.morph(elapsed: firstChange) == entry.morphs[1], "\(entry.species.id)")
             // ...and a whole lap later it is back where it began.
-            let lap = PaywallCarousel.morphInterval * Double(entry.morphs.count)
+            let lap = CreatureCarouselRoster.morphInterval * Double(entry.morphs.count)
             #expect(entry.morph(elapsed: firstChange - 0.01 + lap) == nil, "\(entry.species.id)")
         }
     }
@@ -128,12 +129,12 @@ struct PaywallCreatureCarouselTests {
     func morphsAreStaggered() {
         let leads = Self.entries.filter { $0.morphs.count > 1 }.map(\.morphLead)
         #expect(Set(leads).count == leads.count)
-        #expect(leads.allSatisfy { $0 >= 0 && $0 < PaywallCarousel.morphInterval })
+        #expect(leads.allSatisfy { $0 >= 0 && $0 < CreatureCarouselRoster.morphInterval })
     }
 
     @Test("a creature opens in its own colouring, with nothing to fade from")
     func opensWithoutAFade() {
-        let opening = PaywallCarouselMorphFrame(wearing: nil, fade: nil)
+        let opening = CreatureCarouselMorphFrame(wearing: nil, fade: nil)
         for entry in Self.entries {
             #expect(entry.morphFrame(elapsed: 0) == opening, "\(entry.species.id)")
             // A time before the carousel appeared reads as its opening, not as the
@@ -146,10 +147,10 @@ struct PaywallCreatureCarouselTests {
     /// what the cross-fade looks like.
     @Test("a change fades the new colouring in over the old, then draws the new one alone")
     func changeFadesOverTheOld() throws {
-        let fade = PaywallCarousel.morphFade
+        let fade = CreatureCarouselRoster.morphFade
         for entry in Self.entries where entry.morphs.count > 1 {
             let id = entry.species.id
-            let change = PaywallCarousel.morphInterval - entry.morphLead
+            let change = CreatureCarouselRoster.morphInterval - entry.morphLead
 
             // As it changes, the new colouring is in the cell but not yet seen.
             let start = entry.morphFrame(elapsed: change)
@@ -163,7 +164,7 @@ struct PaywallCreatureCarouselTests {
             #expect(abs(halfway.progress - 0.5) < 0.001, "\(id)")
 
             // Once the fade's time is up, the new colouring alone.
-            let settled = PaywallCarouselMorphFrame(wearing: entry.morphs[1], fade: nil)
+            let settled = CreatureCarouselMorphFrame(wearing: entry.morphs[1], fade: nil)
             #expect(entry.morphFrame(elapsed: change + fade) == settled, "\(id)")
         }
     }
@@ -172,8 +173,8 @@ struct PaywallCreatureCarouselTests {
     func lapFadesHome() throws {
         for entry in Self.entries where entry.morphs.count > 1 {
             let id = entry.species.id
-            let home = PaywallCarousel.morphInterval * Double(entry.morphs.count) - entry.morphLead
-            let frame = entry.morphFrame(elapsed: home + PaywallCarousel.morphFade / 2)
+            let home = CreatureCarouselRoster.morphInterval * Double(entry.morphs.count) - entry.morphLead
+            let frame = entry.morphFrame(elapsed: home + CreatureCarouselRoster.morphFade / 2)
             #expect(frame.wearing == nil, "\(id)")
             let fade = try #require(frame.fade, "\(id)")
             #expect(fade.from == entry.morphs.last ?? nil, "\(id)")
@@ -205,7 +206,7 @@ struct PaywallCreatureCarouselTests {
 
     /// The schedule's first `count` redraws from `start`, in seconds after step zero.
     private func redraws(from start: TimeInterval, mode: TimelineScheduleMode, count: Int) -> [TimeInterval] {
-        PaywallCarouselMorphSchedule(origin: Self.scheduleOrigin)
+        CreatureCarouselMorphSchedule(origin: Self.scheduleOrigin)
             .entries(from: Self.scheduleOrigin.addingTimeInterval(start), mode: mode)
             .prefix(count)
             .map { $0.timeIntervalSince(Self.scheduleOrigin) }
@@ -213,8 +214,8 @@ struct PaywallCreatureCarouselTests {
 
     @Test("the schedule draws every frame of a fade, lands on its end, then waits for the next change")
     func scheduleCoversEachFade() {
-        let fade = PaywallCarousel.morphFade
-        let interval = PaywallCarousel.morphInterval
+        let fade = CreatureCarouselRoster.morphFade
+        let interval = CreatureCarouselRoster.morphInterval
         let near = 0.000_01
         let times = redraws(from: 0.5, mode: .normal, count: 400)
         // Always strictly later: a repeated date would stall the timeline on it.
@@ -228,7 +229,7 @@ struct PaywallCreatureCarouselTests {
             #expect(abs((during.first ?? -1) - change) < near, "\(change)")
             #expect(abs((during.last ?? -1) - (change + fade)) < near, "\(change)")
             #expect(
-                zip(during, during.dropFirst()).allSatisfy { $1 - $0 < PaywallCarouselMorphSchedule.frameInterval + near },
+                zip(during, during.dropFirst()).allSatisfy { $1 - $0 < CreatureCarouselMorphSchedule.frameInterval + near },
                 "\(change)"
             )
             let next = times.first { $0 > change + fade + near }
@@ -251,12 +252,12 @@ struct PaywallCreatureCarouselTests {
         let epoch = Self.scheduleOrigin
         for entry in Self.entries where entry.morphs.count > 1 {
             let id = entry.species.id
-            let schedule = PaywallCarouselMorphSchedule(origin: epoch.addingTimeInterval(-entry.morphLead))
+            let schedule = CreatureCarouselMorphSchedule(origin: epoch.addingTimeInterval(-entry.morphLead))
             let dates = Array(schedule.entries(from: epoch, mode: .normal).prefix(400))
             // Each gap longer than a frame is a hold: the redraw before it ends a
             // fade, or is the carousel's first, and the one after it is a change.
             let holds = zip(dates, dates.dropFirst()).filter {
-                $1.timeIntervalSince($0) > PaywallCarouselMorphSchedule.frameInterval + 0.000_01
+                $1.timeIntervalSince($0) > CreatureCarouselMorphSchedule.frameInterval + 0.000_01
             }
             #expect(holds.count >= 4, "\(id)")
             for (last, change) in holds {
@@ -272,9 +273,9 @@ struct PaywallCreatureCarouselTests {
     // MARK: - Geometry
 
     /// An 874 pt-tall, 402 pt-wide 3x phone.
-    private static let phone = PaywallCarouselGeometry(
+    private static let phone = CreatureCarouselGeometry(
         width: 402,
-        side: PaywallCarouselGeometry.side(forScreenHeight: 874, displayScale: 3)
+        side: CreatureCarouselGeometry.side(forScreenHeight: 874, displayScale: 3)
     )
 
     @Test("a cell is square, a third of the screen's height")
@@ -282,8 +283,8 @@ struct PaywallCreatureCarouselTests {
         let third: CGFloat = 874 / 3
         // A third of a 3x phone is already a whole number of pixels, so the
         // rounding leaves it exactly a third.
-        #expect(PaywallCarouselGeometry.side(forScreenHeight: 874, displayScale: 3) == third)
-        #expect(Self.phone.pitch == third + PaywallCarouselGeometry.spacing)
+        #expect(CreatureCarouselGeometry.side(forScreenHeight: 874, displayScale: 3) == third)
+        #expect(Self.phone.pitch == third + CreatureCarouselGeometry.spacing)
         // A cell and a third across a phone: five cells in the pool.
         #expect(Self.phone.poolSize == 5)
     }
@@ -302,10 +303,10 @@ struct PaywallCreatureCarouselTests {
             (1376, 2), (1210, 2), (1366, 2), (667, 2), (874, 3), (956, 3),
         ]
         for (height, scale) in screens {
-            let side = PaywallCarouselGeometry.side(forScreenHeight: height, displayScale: scale)
+            let side = CreatureCarouselGeometry.side(forScreenHeight: height, displayScale: scale)
             // Still a third of the screen, to within half a pixel.
             #expect(abs(side - height / 3) <= 0.5 / scale, "\(height) pt at \(scale)x")
-            let geometry = PaywallCarouselGeometry(width: 1032, side: side)
+            let geometry = CreatureCarouselGeometry(width: 1032, side: side)
             var widths: Set<CGFloat> = []
             var position = 0.0
             while position < 3 {
@@ -324,8 +325,8 @@ struct PaywallCreatureCarouselTests {
     @Test("the loop's first creature opens one gap in from the leading edge, with its last just past it")
     func opensOneGapIn() {
         let geometry = Self.phone
-        let inset = PaywallCarouselGeometry.leadingInset
-        #expect(inset == PaywallCarouselGeometry.spacing)
+        let inset = CreatureCarouselGeometry.leadingInset
+        #expect(inset == CreatureCarouselGeometry.spacing)
         #expect(geometry.x(of: 0, position: 0) == inset)
         #expect(geometry.x(of: 1, position: 0) == inset + geometry.pitch)
         #expect(geometry.x(of: 0, position: 0.5) == inset - geometry.pitch / 2)
@@ -345,9 +346,9 @@ struct PaywallCreatureCarouselTests {
             (375, 667, 2), (402, 874, 3), (440, 956, 3), (834, 1100, 2), (1100, 834, 2),
         ]
         for (width, height, scale) in screens {
-            let geometry = PaywallCarouselGeometry(
+            let geometry = CreatureCarouselGeometry(
                 width: width,
-                side: PaywallCarouselGeometry.side(forScreenHeight: height, displayScale: scale)
+                side: CreatureCarouselGeometry.side(forScreenHeight: height, displayScale: scale)
             )
             var position = -40.0
             while position < 40 {
@@ -389,7 +390,7 @@ struct PaywallCreatureCarouselTests {
     @Test("a tap lands on the tank drawn under it, and on nothing in the water between or before them")
     func tapFindsTheTankUnderIt() {
         // 100 pt tanks, 8 pt apart, the first one gap in from the leading edge.
-        let geometry = PaywallCarouselGeometry(width: 402, side: 100)
+        let geometry = CreatureCarouselGeometry(width: 402, side: 100)
         let pitch: CGFloat = 108
         #expect(geometry.pitch == pitch)
 
@@ -423,16 +424,16 @@ struct PaywallCreatureCarouselTests {
 
     @Test("a tank with no size is never tapped")
     func tapOnAnEmptyRowFindsNothing() {
-        let geometry = PaywallCarouselGeometry(width: 402, side: 0)
+        let geometry = CreatureCarouselGeometry(width: 402, side: 0)
         #expect(geometry.index(atX: 4, position: 0) == nil)
     }
 
     @Test("a creature's place in the loop is 1-based, and a creature it does not carry has none")
     func positionInTheLoop() {
-        #expect(PaywallCarousel.position(of: "jellyfish") == 1)
-        #expect(PaywallCarousel.position(of: "betta") == 2)
-        #expect(PaywallCarousel.position(of: "angelfish") == PaywallCarousel.roster.count)
-        #expect(PaywallCarousel.position(of: "not-a-creature") == nil)
+        #expect(CreatureCarouselRoster.position(of: "jellyfish") == 1)
+        #expect(CreatureCarouselRoster.position(of: "betta") == 2)
+        #expect(CreatureCarouselRoster.position(of: "angelfish") == CreatureCarouselRoster.roster.count)
+        #expect(CreatureCarouselRoster.position(of: "not-a-creature") == nil)
     }
 
     /// Handed back with a choice so the tank a purchase starts is the tank the reader tapped,
@@ -441,18 +442,29 @@ struct PaywallCreatureCarouselTests {
     @Test("a creature's water is the journey its tank is drawn in, and a creature it does not carry has none")
     func journeyOfACreature() {
         for entry in Self.entries {
-            #expect(PaywallCarousel.journeyID(of: entry.species.id) == entry.journeyID, "\(entry.species.id)")
+            #expect(CreatureCarouselRoster.journeyID(of: entry.species.id) == entry.journeyID, "\(entry.species.id)")
         }
-        #expect(PaywallCarousel.journeyID(of: "poison-frog") == BundledJourneyRepository.JourneyID.floodedForest)
-        #expect(PaywallCarousel.journeyID(of: "not-a-creature") == nil)
+        #expect(CreatureCarouselRoster.journeyID(of: "poison-frog") == BundledJourneyRepository.JourneyID.floodedForest)
+        #expect(CreatureCarouselRoster.journeyID(of: "not-a-creature") == nil)
+    }
+
+    /// How a choice stored by its id is read back - the tour's companion, which the tour's
+    /// own page and the paywall the tour opens both start from - so only a creature the
+    /// reader could have tapped here comes back.
+    @Test("a creature the loop carries is found by its id, and one it does not carry is not")
+    func speciesByID() {
+        for entry in Self.entries {
+            #expect(CreatureCarouselRoster.species(id: entry.species.id) == entry.species, "\(entry.species.id)")
+        }
+        #expect(CreatureCarouselRoster.species(id: "not-a-creature") == nil)
     }
 
     @Test("the index wraps as a true modulo, so scrolling right walks the roster backwards")
     func wrapIsAModulo() {
-        #expect(PaywallCarousel.wrap(-1, 32) == 31)
-        #expect(PaywallCarousel.wrap(32, 32) == 0)
-        #expect(PaywallCarousel.wrap(-33, 32) == 31)
-        #expect(PaywallCarousel.wrap(5, 0) == 0)
+        #expect(CreatureCarouselRoster.wrap(-1, 32) == 31)
+        #expect(CreatureCarouselRoster.wrap(32, 32) == 0)
+        #expect(CreatureCarouselRoster.wrap(-33, 32) == 31)
+        #expect(CreatureCarouselRoster.wrap(5, 0) == 0)
     }
 
     // MARK: - Placement
@@ -462,7 +474,7 @@ struct PaywallCreatureCarouselTests {
         // A 6.9-inch page: 90 pt of water above the row, the stack's 24 below it.
         let frame = CGRect(x: 0, y: 90, width: 440, height: 319)
         let spacing: CGFloat = 24
-        let lift = PaywallCarousel.lift(laidOutAt: frame, copySpacing: spacing)
+        let lift = CreatureCarouselRoster.lift(laidOutAt: frame, copySpacing: spacing)
         let zero: CGFloat = 0
         #expect(lift < zero)
         let waterAbove = frame.minY + lift
@@ -479,12 +491,12 @@ struct PaywallCreatureCarouselTests {
         let screens: [(height: CGFloat, scale: CGFloat)] = [(667, 2), (874, 3), (1376, 2)]
         let minimumGap: CGFloat = 8
         for (height, scale) in screens {
-            let side = PaywallCarouselGeometry.side(forScreenHeight: height, displayScale: scale)
-            let corner = side * PaywallCarousel.cornerRadiusFraction
-            let badgeRadius = side * PaywallCarousel.chosenBadgeFraction / 2
-            let inset = side * PaywallCarousel.chosenBadgeInsetFraction
+            let side = CreatureCarouselGeometry.side(forScreenHeight: height, displayScale: scale)
+            let corner = side * CreatureCarouselRoster.cornerRadiusFraction
+            let badgeRadius = side * CreatureCarouselRoster.chosenBadgeFraction / 2
+            let inset = side * CreatureCarouselRoster.chosenBadgeInsetFraction
             // The accent stroke, and the white line of half its width inside it.
-            let ringWidth = max(PaywallCarousel.chosenRingMinimumWidth, side * PaywallCarousel.chosenRingFraction)
+            let ringWidth = max(CreatureCarouselRoster.chosenRingMinimumWidth, side * CreatureCarouselRoster.chosenRingFraction)
             let ringDepth = ringWidth * 1.5
 
             // Its centre is the centre of the corner's curve, so the gap to the ring
@@ -499,9 +511,9 @@ struct PaywallCreatureCarouselTests {
     func liftNeverDrops() {
         let zero: CGFloat = 0
         // Already centred: an SE with no water to spare.
-        #expect(PaywallCarousel.lift(laidOutAt: CGRect(x: 0, y: 24, width: 375, height: 222), copySpacing: 24) == zero)
+        #expect(CreatureCarouselRoster.lift(laidOutAt: CGRect(x: 0, y: 24, width: 375, height: 222), copySpacing: 24) == zero)
         // Higher than centred: dropping it would push it into the headline.
-        #expect(PaywallCarousel.lift(laidOutAt: CGRect(x: 0, y: 10, width: 375, height: 222), copySpacing: 24) == zero)
+        #expect(CreatureCarouselRoster.lift(laidOutAt: CGRect(x: 0, y: 10, width: 375, height: 222), copySpacing: 24) == zero)
     }
 
     // MARK: - Motion
@@ -509,9 +521,9 @@ struct PaywallCreatureCarouselTests {
     private static let start = Date(timeIntervalSinceReferenceDate: 1_000)
     private static let pitch: CGFloat = 142
     /// How many cells the row drifts in ten seconds.
-    private static let tenSeconds = PaywallCarouselMotion.driftRate * 10
+    private static let tenSeconds = CreatureCarouselMotion.driftRate * 10
     /// How long a drift holds the row still before it moves.
-    private static let hold = PaywallCarouselMotion.startDelay
+    private static let hold = CreatureCarouselMotion.startDelay
     /// Ten seconds of movement into a drift started at `start`, past its hold.
     private static let tenSecondsIn = start.addingTimeInterval(hold + 10)
 
@@ -521,7 +533,7 @@ struct PaywallCreatureCarouselTests {
 
     @Test("Reduce Motion, another page or a backgrounded app keeps the row still, and a touch keeps it still for good")
     func whenItDrifts() {
-        var motion = PaywallCarouselMotion()
+        var motion = CreatureCarouselMotion()
         #expect(motion.shouldDrift(pageShowing: true, appActive: true, reduceMotion: false))
         #expect(!motion.shouldDrift(pageShowing: true, appActive: true, reduceMotion: true))
         #expect(!motion.shouldDrift(pageShowing: false, appActive: true, reduceMotion: false))
@@ -532,7 +544,7 @@ struct PaywallCreatureCarouselTests {
 
     @Test("the row drifts at its rate, and a pause holds it where it stopped")
     func driftAndPause() {
-        var motion = PaywallCarouselMotion()
+        var motion = CreatureCarouselMotion()
         motion.startDrifting(at: Self.start)
         let drifted = motion.position(at: Self.tenSecondsIn, pitch: Self.pitch)
         #expect(isClose(drifted, Self.tenSeconds), "\(drifted)")
@@ -550,7 +562,7 @@ struct PaywallCreatureCarouselTests {
 
     @Test("the row holds still for a second before it drifts, on a resume as on the first start")
     func holdBeforeDrifting() {
-        var motion = PaywallCarouselMotion()
+        var motion = CreatureCarouselMotion()
         motion.startDrifting(at: Self.start)
         #expect(motion.isDrifting, "the row's timeline has to run through the hold to see it end")
         for elapsed in [0, Self.hold / 2, Self.hold] {
@@ -559,7 +571,7 @@ struct PaywallCreatureCarouselTests {
         }
         // Moving at the drift rate from the moment the hold ends.
         let moved = motion.position(at: Self.start.addingTimeInterval(Self.hold + 1), pitch: Self.pitch)
-        #expect(isClose(moved, PaywallCarouselMotion.driftRate), "\(moved)")
+        #expect(isClose(moved, CreatureCarouselMotion.driftRate), "\(moved)")
 
         // Paused and resumed, it holds again, where it stopped.
         motion.stopDrifting(at: Self.tenSecondsIn)
@@ -571,14 +583,14 @@ struct PaywallCreatureCarouselTests {
 
     @Test("a stop or a touch inside the hold leaves the row where it rested")
     func interruptedHold() {
-        var stopped = PaywallCarouselMotion()
+        var stopped = CreatureCarouselMotion()
         stopped.startDrifting(at: Self.start)
         stopped.stopDrifting(at: Self.start.addingTimeInterval(Self.hold / 2))
         #expect(!stopped.isDrifting)
         let afterStop = stopped.position(at: Self.start.addingTimeInterval(30), pitch: Self.pitch)
         #expect(isClose(afterStop, 0), "\(afterStop)")
 
-        var touched = PaywallCarouselMotion()
+        var touched = CreatureCarouselMotion()
         touched.startDrifting(at: Self.start)
         touched.handOver(at: Self.start.addingTimeInterval(Self.hold / 2))
         #expect(!touched.isDrifting)
@@ -588,7 +600,7 @@ struct PaywallCreatureCarouselTests {
 
     @Test("a touch stops the drift for good, and from then the row follows the scroll view")
     func handOverFollowsScrolling() {
-        var motion = PaywallCarouselMotion()
+        var motion = CreatureCarouselMotion()
         // The scroll view centring itself on its first layout is not the reader.
         motion.scrolled(from: 0, to: 999_799)
         motion.startDrifting(at: Self.start)
@@ -614,7 +626,7 @@ struct PaywallCreatureCarouselTests {
 
     @Test("a touch before the scroll view has reported anything measures from where the first scroll began")
     func handOverBeforeAnyReport() {
-        var motion = PaywallCarouselMotion()
+        var motion = CreatureCarouselMotion()
         motion.startDrifting(at: Self.start)
         motion.handOver(at: Self.tenSecondsIn)
         motion.scrolled(from: 500_000, to: 500_071)
@@ -624,7 +636,7 @@ struct PaywallCreatureCarouselTests {
 
     @Test("a touch on a row that is not drifting leaves it where it rests")
     func handOverWhileStill() {
-        var motion = PaywallCarouselMotion()
+        var motion = CreatureCarouselMotion()
         motion.handOver(at: Self.start)
         let position = motion.position(at: Self.start.addingTimeInterval(30), pitch: Self.pitch)
         #expect(isClose(position, 0), "\(position)")

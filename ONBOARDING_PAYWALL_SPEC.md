@@ -33,7 +33,7 @@ The reference app spends 28 screens and about five minutes before a price, 16 of
 |   # | Page                | Headline                                 | Kind                          | Status                           | Reference                     |
 | --: | ------------------- | ---------------------------------------- | ----------------------------- | -------------------------------- | ----------------------------- |
 |   1 | `concept`           | Walk more                                | picture                       | Built                            | `IMG_0485`                    |
-|   2 | `companion`         | Who will you walk with?                  | choice                        | Planned                          | none                          |
+|   2 | `companion`         | Who will you walk with?                  | choice                        | Built                            | none                          |
 |   3 | `naming`            | Name your companion                      | input                         | Planned                          | none                          |
 |   4 | `meet`              | Say hi to {name}                         | payoff                        | Planned                          | `IMG_0499`                    |
 |   5 | `goal`              | What do you want from walking?           | question, multiple            | Planned                          | `IMG_0498`                    |
@@ -161,19 +161,30 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 
 ## 2. `companion` - Who will you walk with?
 
-- **Status:** Planned (build 2). Moves the choice here from the paywall's first page (Paywall P0).
+- **Status:** Built (build 2). Moves the choice here from the paywall's first page (Paywall P0). The decisions it left open are under *As built*, at the end of this section.
 - **Reference:** none; the reference app has no creature. The carousel is README §3.16's.
 - **Job:** the first real decision, and the one that makes the rest of the tour about someone.
 - **Screen:** title **"Who will you walk with?"**, subtitle **"Tap one to make it yours."**, and under them the paywall's carousel of all 32 creatures exactly as README §3.16 documents it: a tank per creature in its own water, name plaques, the morph cycling, the drift, the tap-to-choose ring and check, and the VoiceOver adjustable element. The chosen creature rides the Continue button as its disc (README §3.16, *The chosen creature rides on both of the flow's primary buttons*).
 - **Behaviour:** nothing is preselected (README §3.8's rule: a seed is an answer the app supplies on the reader's behalf). Continue is disabled until a tank is chosen, and a tap on another tank changes the choice. From the next page on, the shell's backdrop is the chosen tank's journey, which is also the tank the purchase starts.
-- **Writes:** `companionSpeciesID`, and `companionJourneyID` from `PaywallCarousel.journeyID(of:)`.
-- **Code:** the carousel lives in the `Paywall` target, which `Onboarding` should not import. Extract `PaywallCreatureCarousel` with its geometry, motion and morph schedule into a target of its own (`CreatureCarousel`, on `Models`, `SharedUI` and `TankBackground`), strings included, and link it from both.
+- **Writes:** `companionSpeciesID`, and `companionJourneyID` from `CreatureCarouselRoster.journeyID(of:)`.
+- **Code:** the carousel lived in the `Paywall` target, which `Onboarding` should not import, so it moved, with its geometry, motion, morph schedule and strings, into a target of its own (`CreatureCarousel`), which both link.
 - **The paywall changes in the same build:** a presentation opened by `onboarding_completed` while the profile holds a companion skips P0 and is seeded with the choice (`PaywallFeature.State.chosenSpecies` and `chosenJourneyID`), so `chosen_species_id` rides the funnel from its first event and P5 starts that creature's tank.
 - **Analytics:** `onboarding_companion_chosen { chosen_species_id, position }`, once per choice, changes of mind included: the shape of `paywall_creature_chosen`.
 - **Accessibility ids:** `onboarding.companion`, plus the carousel's own.
 - **Tests:** choosing and changing the choice; Continue disabled until chosen; the paywall skipping P0 with a companion in the profile and showing it without one; the backdrop switching to the chosen journey.
 - **History:** the tour had a roster page, `depth`, and dropped it (README §3.10, *Page 3 went as well*). That page was a picture of four creatures nobody could choose; this one is the choice.
 - **README to fix:** §3.16's *Choosing a creature on the first page*, which from then on describes the launch and new-tank gates only; Stack §4.1 and §4.4 for the new target.
+
+**As built:**
+
+- **Where things live.** `CreatureCarousel` holds `CreatureCarouselView.swift` (the view, `CreatureCarouselRoster` for a creature's place, water and `Species`, and `CreatureCarouselGeometry`) and `ChosenCreatureLabel.swift` (the chosen creature's disc beside a button's title), with the VoiceOver label and hint in its own catalog (`CreatureCarousel.Accessibility.*`). The paywall's `Paywall*Carousel*` types dropped their prefix for `CreatureCarousel*`, and `PaywallCreatureCarouselTests` is now `CreatureCarouselTests`. The target also depends on `AppDependencies`, for the bundled catalogs the roster resolves from.
+- **Each page names its own carousel**: `CreatureCarouselView` takes its accessibility id, `onboarding.companion.carousel` here and `paywall.guided.value.carousel` on P0.
+- **The page is the question pages' header over the row** (`OnboardingPageHeader`, lifted out of `OnboardingQuestionScreen`), with the row centred in the room left and run edge to edge. Its tanks are a third of the whole screen's height, safe areas included, as on P0. The subtitle is hidden from VoiceOver, whose hint on the row says how to choose.
+- **Continue is the question pages' `onboarding.continue`**, drawing `ChosenCreatureLabel` once a tank is chosen, with the creature's name as its VoiceOver value. `OnboardingForwardButton` takes a label for it.
+- **The choice is held in `OnboardingFeature.State.companion` and written on Continue**, as every page writes its answer. The state is read back from the profile, so Back to the page, and a tour run again after a relaunch, find the reader's own choice rather than an empty row.
+- **The paywall decides its pages at presentation** (`PaywallFeature.State.guidedSteps`): P0 and P3, or P3 alone when `PaywallFeature.tourCompanion` finds a companion. It reads the profile only for `onboarding_completed` on the guided flow, and through the carousel, so a stored id the carousel does not draw reads as no choice. A single page draws no dots and keeps no room for them.
+- **Reading the funnel:** a `paywall_viewed` that already carries `chosen_species_id` is one of these presentations. It opens on the prices, so neither `paywall_step_viewed` nor `paywall_creature_chosen` follows it; the tour's own choice is `onboarding_companion_chosen`.
+- **Open: a subscriber who walks the whole tour.** A reader StoreKit already counts as premium who taps Get started rather than Skip ahead chooses a companion, but premium passes the gate, so no paywall opens and nothing starts that creature's tank: they land on the theme step, as they did before this build. Starting the tour's companion's tank at the handover for a premium reader would close it, and belongs with P5.
 
 ## 3. `naming` - Name your companion
 
@@ -490,7 +501,7 @@ Onboarding is the paywall's main road in, and the paywall is the tour's last few
 
 | Page | Id               | What it is                                                       | Shown when                                                 | Status                                  | Reference  |
 | ---- | ---------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------- | ---------- |
-| P0   | `value`          | The carousel: choose a companion                                 | The launch and new-tank gates, or a tour with no companion | Built; its condition changes in build 2 | none       |
+| P0   | `value`          | The carousel: choose a companion                                 | The launch and new-tank gates, or a tour with no companion | Built                                   | none       |
 | P1   | `trial_offer`    | Try Pixfin free for 7 days                                       | `showsTrial`                                               | Planned (build 19)                      | `IMG_0512` |
 | P2   | `trial_reminder` | We'll remind you before your trial ends, and the reminder itself | `showsTrial`                                               | Planned (build 20)                      | `IMG_0513` |
 | P3   | `plans`          | The prices, under the named companion                            | Always                                                     | Built, changes planned (build 21)       | `IMG_0514` |
@@ -501,7 +512,7 @@ Arrivals after the first page shown report as `paywall_step_viewed { step }` wit
 
 ### P0 `value` - the carousel
 
-Built (README §3.16, *The value page opens on a carousel of the whole roster* and *Choosing a creature on the first page*). From build 2 it shows only when the presentation was opened by the launch or new-tank gate, or by `onboarding_completed` without a companion in the profile; a tour that chose skips it and seeds the paywall with its choice (§2).
+Built (README §3.16, *The value page opens on a carousel of the whole roster* and *Choosing a creature on the first page*). It shows only when the presentation was opened by the launch or new-tank gate, or by `onboarding_completed` without a companion in the profile; a tour that chose skips it and seeds the paywall with its choice (§2, *As built*).
 
 ### P1 `trial_offer` - Try Pixfin free for 7 days
 
