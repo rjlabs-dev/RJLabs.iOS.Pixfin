@@ -42,8 +42,11 @@ public struct OnboardingFeature {
     /// `howItHelps` follows `obstacles`, and is that page: a card for each obstacle the reader
     /// kept, saying what Pixfin does about it. It is on the reader's path only once the
     /// obstacles are kept (`OnboardingFlow.isOnPath`).
+    ///
+    /// `otherApps` follows `howItHelps`: whether the reader has tried other step or habit
+    /// apps, which finds the readers who have quit one before.
     public enum Step: Hashable, CaseIterable, Sendable {
-        case concept, companion, naming, meet, goal, activity, obstacles, howItHelps, surface, healthKit, pace
+        case concept, companion, naming, meet, goal, activity, obstacles, howItHelps, otherApps, surface, healthKit, pace
     }
 
     /// Which way the tour moved: forward on every control but the back arrow. Raw values
@@ -175,6 +178,13 @@ public struct OnboardingFeature {
         /// **Held here until Continue, which writes it to the profile**, and seeded from the
         /// profile, as the goal page's answer is.
         var obstacles = OnboardingSelection<OnboardingProfile.Obstacle>()
+        /// Whether the reader has tried other step or habit apps, chosen on the other-apps page,
+        /// which is what enables its Continue. Nothing is chosen for the reader: either answer
+        /// the app picked would be a guess about their past.
+        ///
+        /// **Held here until Continue, which writes it to the profile**, and seeded from the
+        /// profile, as the activity page's answer is.
+        var otherApps = OnboardingSelection<OnboardingProfile.OtherApps>()
         /// Set once the reader has shown they already pay - a restore that found a purchase, or
         /// Skip ahead - which puts them on the returning subscriber's path
         /// (`OnboardingFlow.returningPages`). Never unset: going back to the first page does
@@ -208,6 +218,7 @@ public struct OnboardingFeature {
             self.goals = OnboardingSelection(profile.goals ?? [])
             self.activity = OnboardingSelection(profile.activity)
             self.obstacles = OnboardingSelection(profile.obstacles ?? [])
+            self.otherApps = OnboardingSelection(profile.triedOtherApps)
         }
     }
 
@@ -273,6 +284,9 @@ public struct OnboardingFeature {
         /// A row on the obstacles page was tapped, ticking that obstacle or unticking it.
         /// Several may be ticked. Held on the page until its Continue.
         case obstacleTapped(OnboardingProfile.Obstacle)
+        /// A row on the other-apps page was tapped, choosing that answer in place of the other;
+        /// the chosen row tapped again stays chosen. Held on the page until its Continue.
+        case otherAppsTapped(OnboardingProfile.OtherApps)
         /// "Already subscribed? Restore" under page one's Get started.
         case restoreTapped
         /// What the restore answered. A purchase found takes the returning subscriber's
@@ -503,7 +517,7 @@ public struct OnboardingFeature {
                     state.advance()
                 case .meet, .howItHelps, .surface:
                     state.advance()
-                case .companion, .naming, .goal, .activity, .obstacles, .healthKit, .pace:
+                case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .healthKit, .pace:
                     break
                 }
                 return .none
@@ -535,6 +549,13 @@ public struct OnboardingFeature {
                 // other page is stale, and changes nothing.
                 guard state.step == .obstacles else { return .none }
                 state.obstacles.tap(obstacle)
+                return .none
+
+            case let .otherAppsTapped(answer):
+                // The other-apps page's rows, on the goal page's rule: a tap arriving on any
+                // other page is stale, and changes nothing.
+                guard state.step == .otherApps else { return .none }
+                state.otherApps.tap(answer)
                 return .none
 
             case .restoreTapped:
@@ -659,6 +680,16 @@ public struct OnboardingFeature {
                     // once there are obstacles for it to answer (`OnboardingFlow.isOnPath`).
                     state.advance()
                     return .none
+                case .otherApps:
+                    // Disabled until an answer is chosen, and refused here as well.
+                    guard let answer = state.otherApps.chosenOption else { return .none }
+                    // Whether the reader has tried step or habit apps before: the question after
+                    // this one, what made them stop, is asked only after a yes, and the page
+                    // after that answers them either way. The page keeps its answer, so one the
+                    // reader comes back to shows it.
+                    state.$profile.withLock { $0.triedOtherApps = answer }
+                    state.advance()
+                    return .none
                 case .concept, .meet, .howItHelps, .surface:
                     return .none
                 }
@@ -672,7 +703,7 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .healthKit, .pace:
                     return .send(.delegate(.completed(state.makeResult())))
-                case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .surface:
+                case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .surface:
                     return .none
                 }
 
@@ -895,6 +926,11 @@ public struct OnboardingFeature {
                 //
                 // The how-it-helps page's Continue is `nextTapped`, since that page takes no
                 // answer, so nothing arriving here from it is a step.
+                //
+                // Continue on the other-apps page reports the question and the answer, `yes`
+                // or `no`: whether somebody has used other apps is not data about their body,
+                // and how many readers come from one is worth knowing. No count, on a page
+                // taking one answer. Guarded like the reducer as well.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
                 case .naming:
@@ -911,6 +947,9 @@ public struct OnboardingFeature {
                 case .obstacles:
                     guard state.obstacles.isAnswered else { return [] }
                     return [Self.questionAnswered(state.obstacles, state: state)]
+                case .otherApps:
+                    guard state.otherApps.isAnswered else { return [] }
+                    return [Self.questionAnswered(state.otherApps, state: state)]
                 case .concept, .companion, .meet, .howItHelps, .surface, .pace: return []
                 }
 
@@ -976,7 +1015,7 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .concept:
                     guard !state.isRestoring else { return [] }
-                case .companion, .naming, .goal, .activity, .obstacles:
+                case .companion, .naming, .goal, .activity, .obstacles, .otherApps:
                     return []
                 case .meet, .howItHelps, .surface, .healthKit, .pace:
                     break
@@ -1048,7 +1087,7 @@ public struct OnboardingFeature {
                     return [Self.event(.onboardingHealthKitSkipped, state: state, [
                         .step: .string(state.step.analyticsName),
                     ])]
-                case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .surface:
+                case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .surface:
                     return []
                 }
 
@@ -1165,6 +1204,7 @@ extension OnboardingFeature.Step {
         case .activity:      "activity"
         case .obstacles:     "obstacles"
         case .howItHelps:    "how_it_helps"
+        case .otherApps:     "other_apps"
         case .surface:       "surface"
         case .healthKit:     "health_kit"
         case .pace:          "pace"

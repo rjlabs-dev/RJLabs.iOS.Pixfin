@@ -22,7 +22,7 @@ enum OnboardingFlow {
     /// Every built page, in tour order. `Step.allCases` holds the same pages in the same
     /// order, which an arrival's `direction` is read from; `OnboardingFlowTests` pins the
     /// two together.
-    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .surface, .healthKit, .pace]
+    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .surface, .healthKit, .pace]
 
     /// The Settings replay's pages: the hook, Apple's Health sheet for someone who never
     /// saw it, and the plan. It asks no questions and never writes the profile, so the
@@ -77,7 +77,7 @@ enum OnboardingFlow {
         switch step {
         case .howItHelps:
             !(answers.obstacles ?? []).isEmpty
-        case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .surface, .healthKit, .pace:
+        case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .surface, .healthKit, .pace:
             true
         }
     }
@@ -118,7 +118,7 @@ enum OnboardingFlow {
     static func showsTopChrome(on step: Step) -> Bool {
         switch step {
         case .concept, .pace: false
-        case .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .surface, .healthKit: true
+        case .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .surface, .healthKit: true
         }
     }
 }

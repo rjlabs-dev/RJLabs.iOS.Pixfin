@@ -44,8 +44,9 @@ public struct OnboardingProfile: Codable, Hashable, Sendable {
     public var activity: Activity?
     /// What gets in the way of walking more. Several may be chosen.
     public var obstacles: Set<Obstacle>?
-    /// Whether the reader has tried other step or habit apps.
-    public var triedOtherApps: Bool?
+    /// Whether the reader has tried other step or habit apps: `yes`, or `no` when Pixfin is
+    /// their first.
+    public var triedOtherApps: OtherApps?
     /// What made the reader stop using them. Asked only after a yes.
     public var otherAppsReason: OtherAppsReason?
     /// Where the reader heard about Pixfin.
@@ -62,7 +63,7 @@ public struct OnboardingProfile: Codable, Hashable, Sendable {
         goals: Set<Goal>? = nil,
         activity: Activity? = nil,
         obstacles: Set<Obstacle>? = nil,
-        triedOtherApps: Bool? = nil,
+        triedOtherApps: OtherApps? = nil,
         otherAppsReason: OtherAppsReason? = nil,
         source: Source? = nil,
         placements: Set<Placement>? = nil,
@@ -115,6 +116,18 @@ extension OnboardingProfile {
         case boring
         case motivation
         case start
+    }
+
+    /// Whether the reader has tried other step or habit apps. After a yes the tour asks what
+    /// made them stop, and the page after that answers their reason.
+    ///
+    /// **An enum rather than a `Bool`**, so the stored value is the option id, as every other
+    /// answer's is: `yes` or `no` is what the profile holds, what the tour reports as the
+    /// answer and, hyphenated, the end of its row's accessibility id. Neither case is named
+    /// `some` or `none`, which a switch over the optional answer would read as `Optional`'s.
+    public enum OtherApps: String, Codable, CaseIterable, Hashable, Sendable {
+        case yes
+        case no
     }
 
     /// What made the reader stop using another step or habit app.

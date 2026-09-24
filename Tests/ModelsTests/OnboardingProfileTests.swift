@@ -32,7 +32,7 @@ struct OnboardingProfileTests {
             goals: [.energy, .mood],
             activity: .onFeet,
             obstacles: [.forget, .weather],
-            triedOtherApps: true,
+            triedOtherApps: .yes,
             otherAppsReason: .streak,
             source: .appStore,
             placements: [.homeScreen, .watch],
@@ -54,6 +54,19 @@ struct OnboardingProfileTests {
             from: Data(#"{"companionName":"Squirt","activity":"on_feet"}"#.utf8)
         )
         #expect(named == OnboardingProfile(companionName: "Squirt", activity: .onFeet))
+    }
+
+    /// Whether the reader has tried other apps is stored as the option id the tour reports and
+    /// names its row with, `yes` or `no`, as every other answer is - not as a Bool, which would
+    /// spell the same answer a second way.
+    @Test("the other-apps answer is stored as its option id")
+    func otherAppsIsStoredAsItsOptionID() throws {
+        let data = try JSONEncoder().encode(OnboardingProfile(triedOtherApps: .no))
+        let json = try #require(String(data: data, encoding: .utf8))
+        #expect(json == #"{"triedOtherApps":"no"}"#)
+
+        let read = try JSONDecoder().decode(OnboardingProfile.self, from: Data(#"{"triedOtherApps":"yes"}"#.utf8))
+        #expect(read == OnboardingProfile(triedOtherApps: .yes))
     }
 
     /// A time the reader can walk at is stored with its option; "it changes day to day"
@@ -80,6 +93,8 @@ struct OnboardingProfileTests {
             == ["sitting", "some", "on_feet", "very"])
         #expect(OnboardingProfile.Obstacle.allCases.map(\.rawValue)
             == ["forget", "busy", "weather", "boring", "motivation", "start"])
+        #expect(OnboardingProfile.OtherApps.allCases.map(\.rawValue)
+            == ["yes", "no"])
         #expect(OnboardingProfile.OtherAppsReason.allCases.map(\.rawValue)
             == ["streak", "meaning", "forgot", "effort", "boring"])
         #expect(OnboardingProfile.Source.allCases.map(\.rawValue)

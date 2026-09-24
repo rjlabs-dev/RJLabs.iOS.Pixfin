@@ -4441,6 +4441,186 @@
         }
       }
     },
+    "Onboarding.OtherApps.Option.No" : {
+      "comment" : "Onboarding, the other-apps page - the second of the two answers to 'Have you tried other step or habit apps?' (Onboarding.OtherApps.Title): no, Pixfin is the first app of the kind the reader has used. A row label beside an icon: keep it short, at most two lines on a small iPhone. 'First' is the app, never the reader: where it agrees in gender, it agrees with your word for app, and nothing in it may agree with the reader's gender. Keep the app's name, Pixfin, as the English does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nein, Pixfin ist meine erste"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, Pixfin is my first"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, Pixfin es la primera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non, Pixfin est la première"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No, Pixfin è la prima"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いいえ、Pixfin が初めて"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não, o Pixfin é o primeiro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有，Pixfin 是第一个"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有，Pixfin 是第一個"
+          }
+        }
+      }
+    },
+    "Onboarding.OtherApps.Option.Yes" : {
+      "comment" : "Onboarding, the other-apps page - the first of the two answers to 'Have you tried other step or habit apps?' (Onboarding.OtherApps.Title): yes, the reader has. A row label beside a thumbs-up icon; the reader picks one of the two rows. Your language's plain word for yes, or where it answers a question like this by repeating the verb (Chinese: 'used them'), that short answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sì"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "はい"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sim"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用过"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用過"
+          }
+        }
+      }
+    },
+    "Onboarding.OtherApps.Title" : {
+      "comment" : "Onboarding, the other-apps page - the tour's fourth question, straight after the page that answers the reader's obstacles. Has the reader used other step-counting or habit-tracking apps before? They answer yes, or no, Pixfin is their first; a yes finds the readers who have given one up, whom the tour goes on to ask why. A direct, friendly question to the reader in the register the tour uses. It must not use an adjective or participle that agrees with the reader's gender. Name the apps in the words your readers use for them - step counters or pedometers, and habit trackers - rather than 'similar apps': somebody who used a plain step counter has to know it counts. It is a large title: keep it as short as that allows. In Japanese and Chinese keep it to nine characters or fewer, so it stays on one line there rather than splitting a word across two; name the step apps alone there if both do not fit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hast du schon eine Schrittzähler- oder Gewohnheits-App genutzt?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Have you tried other step or habit apps?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Has probado otras apps de pasos o de hábitos?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avez-vous déjà utilisé une app de marche ou d’habitudes ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hai già provato altre app contapassi o per le abitudini?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数アプリ経験は？"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você já usou outros apps de passos ou de hábitos?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用过计步 App 吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用過計步 App 嗎？"
+          }
+        }
+      }
+    },
     "Onboarding.Pace.Connected.Subtitle" : {
       "comment" : "The pace page, under 'You're all set': from here on, the reader's steps are what grows their creature. Use the companion word from Paywall.Benefit.Species.Title.",
       "extractionState" : "manual",

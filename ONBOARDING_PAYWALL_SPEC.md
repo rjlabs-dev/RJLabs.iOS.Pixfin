@@ -40,7 +40,7 @@ The reference app spends 28 screens and about five minutes before a price, 16 of
 |   6 | `activity`          | How active are your days?                | question                      | Built                            | `IMG_0487`                    |
 |   7 | `obstacles`         | What gets in the way of walking more?    | question, multiple            | Built                            | `IMG_0496`                    |
 |   8 | `how_it_helps`      | Here's how {name} helps                  | payoff                        | Built                            | `IMG_0491`                    |
-|   9 | `other_apps`        | Have you tried other step or habit apps? | question                      | Planned                          | `IMG_0490`                    |
+|   9 | `other_apps`        | Have you tried other step or habit apps? | question                      | Built                            | `IMG_0490`                    |
 |  10 | `other_apps_reason` | What made you stop?                      | question, after Yes only      | Planned                          | none                          |
 |  11 | `different`         | Pixfin works differently                 | payoff                        | Planned                          | first recording, results page |
 |  12 | `source`            | Where did you hear about Pixfin?         | question                      | Planned                          | `IMG_0489`                    |
@@ -355,7 +355,7 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 **As built:**
 
 - **Where things live.** `OnboardingHowItHelpsScreen.swift` holds the page, its card (`OnboardingHowItHelpsCard`) and what each card says, on `OnboardingProfile.Obstacle` (`helpSymbol`, `helpLine`, `helpSentence(name:)`, `helpCardAccessibilityID`). The page reads `State.keptObstacles`, the answers in the obstacle page's order, and `keptCompanionName`, the meet page's rule: what Continue kept, not the ticks still on the obstacles page.
-- **The first page on the path only after an answer.** `OnboardingFlow.path` takes the kept answers (`answers:`, none by default) and asks `OnboardingFlow.isOnPath` of each page, a switch every later page has to answer. The obstacles page's Continue keeps the obstacles before it advances, so this page joins the path as that Continue leads to it: the bar reads "Step 7 of 10" while the reader ticks and "Step 8 of 11" here, filling further, never back. Build 10 (`triedOtherApps` is yes) and build 16 (`walkTime` has a time) add their cases to the same switch. Existing baselines keep "of 10", since no other page's snapshot keeps obstacles.
+- **The first page on the path only after an answer.** `OnboardingFlow.path` takes the kept answers (`answers:`, none by default) and asks `OnboardingFlow.isOnPath` of each page, a switch every later page has to answer. The obstacles page's Continue keeps the obstacles before it advances, so this page joins the path as that Continue leads to it: with build 9 the bar reads "Step 7 of 11" while the reader ticks and "Step 8 of 12" here, filling further, never back. Build 10 (`triedOtherApps` is yes) and build 16 (`walkTime` has a time) add their cases to the same switch. A page whose snapshot keeps no obstacles counts the path without this one.
 - **The card symbols are the answer's, never the obstacle's**: `bell.fill` for the struck-through bell, `timer`, `house.fill`, `sparkles`, `heart.fill` and `chart.line.uptrend.xyaxis`. A test holds them distinct and unlike their obstacle's.
 - **The card is a question row without its mark**: the rows' clear glass and thin stroke, never the chosen row's accent. Its disc is 40 pt with a 12 pt gap, where a row has 44 and 16, so the longest English lines (*A plan that starts where you are*, 252 pt in the headline font) stay on one line from a 390 pt phone up. One element to VoiceOver, its line and sentence read together; the symbol is decorative.
 - **Continue is the shell's `onboarding.continue`, never disabled**, and sends `nextTapped`, the meet page's shape.
@@ -364,7 +364,7 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 
 ## 9. `other_apps` - Have you tried other step or habit apps?
 
-- **Status:** Planned (build 9).
+- **Status:** Built (build 9). The decisions it left open are under *As built*, at the end of this section.
 - **Reference:** `IMG_0490` (*"Have you tried other calorie tracking apps?"*).
 - **Job:** find the readers who have quit something before, so `different` can answer why.
 - **Screen:** title **"Have you tried other step or habit apps?"**. Single choice:
@@ -378,6 +378,14 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **Analytics:** `onboarding_question_answered { question: other_apps, answer }`.
 - **Accessibility ids:** `onboarding.other-apps`, `onboarding.other-apps.option.<option>`.
 - **README to fix:** nothing.
+
+**As built:**
+
+- **The activity page's shape, with an answer that leaves the device.** `OnboardingOtherAppsQuestion.swift` conforms `OnboardingProfile.OtherApps`; the answer is `State.otherApps`, seeded from the profile; a row sends `otherAppsTapped`, refused off the page; Continue, refused while nothing is chosen, writes `triedOtherApps` and reports `question` and `answer` (`yes` or `no`), with no `answer_count` on a page taking one answer.
+- **`triedOtherApps` is an enum, `OnboardingProfile.OtherApps` (`yes`, `no`), where build 0 declared a `Bool?`.** Every other answer's stored value is its option id, which is also its analytics answer and the end of its row's id, and a Bool would have spelled this one's two ways. Nothing had written the field, so no stored profile changes. Build 10 puts `other_apps_reason` on the path when `triedOtherApps == .yes`, in `OnboardingFlow.isOnPath`; until then Continue leads to the widget page whichever the answer.
+- **No subtitle**, as the reference's page has none: a yes-or-no question needs no instruction. `OnboardingQuestionScreen` draws none when given none.
+- **The strings**, measured with the Mac's system font at the page's widths. The English title is two lines on every phone; Spanish, Italian and Portuguese three. German and French keep "step or habit" rather than saying "similar apps", which would lose the reader who used a plain step counter, and so run long: German four lines on every phone, French four on a 375 pt phone and three from a 6.1-inch one up (*Hast du schon eine Schrittzähler- oder Gewohnheits-App genutzt?*, *Avez-vous déjà utilisé une app de marche ou d’habitudes ?*). With two rows under it, the page has the room. The Japanese and Chinese name step apps alone to stay within nine characters (*歩数アプリ経験は？*, *用过计步 App 吗？*), and the Chinese answers yes with the question's verb (*用过*). The no row makes the app first, never the reader, so where "first" agrees it agrees with the word for app (*la primera*, *la première*, *la prima*, *o primeiro*, *meine erste*); it runs to two lines on a 375 pt phone in German, French and Portuguese. The Traditional Chinese is OpenCC's `s2twp` with nothing to correct.
+- **Snapshots:** the step-by-step test opens the page with nothing chosen over the jellyfish's water, with obstacles kept, so the bar reads "Step 9 of 12"; `otherApps-answered` chooses the longer row, *No, Pixfin is my first*, over the pond turtle's Petal Raft, pink water no other question page's baseline draws, bright in Light mode. Every baseline drawing the progress bar changes with the longer path: "of 11" on the pages opened without obstacles kept, "of 12" on the how-it-helps page.
 
 ## 10. `other_apps_reason` - What made you stop?
 

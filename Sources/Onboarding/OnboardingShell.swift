@@ -256,6 +256,16 @@ struct OnboardingScreenContent: View {
                 name: store.keptCompanionName,
                 focusedStep: $focusedStep
             )
+        case .otherApps:
+            // No line under the title, as the reference app's page has none: a yes-or-no
+            // question needs no instruction.
+            OnboardingQuestionScreen(
+                title: Text("Onboarding.OtherApps.Title", bundle: .module),
+                selection: store.otherApps,
+                step: .otherApps,
+                focusedStep: $focusedStep,
+                onTap: { store.send(.otherAppsTapped($0)) }
+            )
         case .surface:
             OnboardingPitchScreen(
                 art: .widget,
@@ -789,6 +799,15 @@ struct OnboardingStepControls: View {
                 accessibilityID: AccessibilityID.Onboarding.continueButton
             ) {
                 store.send(.nextTapped)
+            }
+        case .otherApps:
+            // Disabled until an answer is chosen: nothing is chosen for the reader.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                isEnabled: store.otherApps.isAnswered
+            ) {
+                store.send(.continueTapped)
             }
         case .surface:
             OnboardingForwardButton(

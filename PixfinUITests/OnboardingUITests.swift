@@ -4,8 +4,9 @@ import XCTest
 
 /// End-to-end onboarding tests (XCUITest): the first-launch scene, the tour's shell (its back
 /// arrow and progress bar), page one's way out for somebody who already pays, the companion,
-/// naming and meet pages, the goal, activity and obstacles questions and the page answering the
-/// obstacles, the Health page and the pace page after it, and every way the tour completes.
+/// naming and meet pages, the goal, activity and obstacles questions, the page answering the
+/// obstacles and the other-apps question, the Health page and the pace page after it, and every
+/// way the tour completes.
 /// (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
@@ -254,8 +255,8 @@ final class OnboardingUITests: PixfinUITestCase {
     /// The page after the obstacles hands each one back with what Pixfin does about it: a card
     /// for every obstacle ticked and none for the rest, under the name the reader gave their
     /// companion. It asks for nothing, so its Continue never waits, and it leads on to the
-    /// widget page; the arrow back finds the page answering the same obstacles. Only the rows a
-    /// small phone shows above the pinned bar are ticked.
+    /// other-apps question; the arrow back finds the page answering the same obstacles. Only the
+    /// rows a small phone shows above the pinned bar are ticked.
     func testHowItHelpsPageAnswersEachObstacleTicked() {
         launch(onboardingSeen: false)
         walkToObstaclesPage(name: "Pip")
@@ -280,14 +281,46 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(continueButton.isEnabled, "The page asks for nothing, so its Continue never waits")
 
         continueButton.tap()
-        let surfaceNext = app.buttons[AccessibilityID.Onboarding.surfaceNext]
-        XCTAssertTrue(surfaceNext.waitForExistence(timeout: 5), "Continue should lead on to the widget page")
+        XCTAssertTrue(otherAppsPage.waitForExistence(timeout: 5), "Continue should lead on to the other-apps question")
 
         backArrow.tap()
         XCTAssertTrue(howItHelpsPage.waitForExistence(timeout: 5), "The back arrow should return to the page")
         XCTAssertTrue(howItHelpsCard(.forget).waitForExistence(timeout: 5), "The page should answer the same obstacles")
         XCTAssertTrue(howItHelpsCard(.weather).exists, "The page should answer the same obstacles")
+        XCTAssertTrue(otherAppsPage.waitForNonExistence(timeout: 5), "The other-apps page did not leave")
+    }
+
+    /// The tour's fourth question, which takes one answer: whether the reader has tried other
+    /// step or habit apps. Nothing is chosen for the reader, so Continue waits for one; the other
+    /// row tapped replaces it. The answer is kept, so the back arrow finds the page as the reader
+    /// left it. It leads on to the widget page.
+    func testOtherAppsPageTakesOneAnswerThenMovesOn() {
+        launch(onboardingSeen: false)
+        walkToOtherAppsPage()
+
+        XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
+
+        let yes = otherAppsRow(.yes)
+        yes.tap()
+        XCTAssertTrue(waitUntilSelected(yes, timeout: 5), "A tapped answer should read as chosen")
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "An answer chosen should enable Continue")
+
+        let no = otherAppsRow(.no)
+        no.tap()
+        XCTAssertTrue(waitUntilSelected(no, timeout: 5), "The other answer tapped should be chosen")
+        XCTAssertTrue(waitUntilSelected(yes, false, timeout: 5), "It should replace the answer before it")
+        continueButton.tap()
+
+        let surfaceNext = app.buttons[AccessibilityID.Onboarding.surfaceNext]
+        XCTAssertTrue(surfaceNext.waitForExistence(timeout: 5),
+                      "Continue should keep the answer and move on to the widget page")
+
+        backArrow.tap()
+        XCTAssertTrue(otherAppsPage.waitForExistence(timeout: 5), "The back arrow should return to the other-apps page")
+        XCTAssertTrue(waitUntilSelected(no, timeout: 5), "The answer chosen should still be chosen")
+        XCTAssertFalse(yes.isSelected, "Only the answer kept should be chosen")
         XCTAssertTrue(surfaceNext.waitForNonExistence(timeout: 5), "The widget page did not leave")
+        XCTAssertTrue(continueButton.isEnabled, "The answer kept can be kept again")
     }
 
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
@@ -610,13 +643,24 @@ final class OnboardingUITests: PixfinUITestCase {
         element(AccessibilityID.Onboarding.howItHelpsCard(obstacle.rawValue.replacingOccurrences(of: "_", with: "-")))
     }
 
+    /// The other-apps page's root, which the shell puts on it. Type-agnostic: it is a container.
+    private var otherAppsPage: XCUIElement { element(AccessibilityID.Onboarding.page("other-apps")) }
+
+    /// A row on the other-apps page. Its id takes the option's raw value, hyphenated.
+    private func otherAppsRow(_ answer: OnboardingProfile.OtherApps) -> XCUIElement {
+        app.buttons[AccessibilityID.Onboarding.option(
+            page: "other-apps",
+            option: answer.rawValue.replacingOccurrences(of: "_", with: "-")
+        )]
+    }
+
     // MARK: - Flow helpers
 
     /// Advances through the pages before Health - the first page, the companion page with a
     /// creature chosen, the naming page, the meet page, the goal page with a goal ticked, the
     /// activity page with an answer chosen, the obstacles page with an obstacle ticked, the page
-    /// answering it and the widget page - leaving the HealthKit screen showing. The creature
-    /// keeps its species name unless `name` gives it one.
+    /// answering it, the other-apps page with an answer chosen and the widget page - leaving the
+    /// HealthKit screen showing. The creature keeps its species name unless `name` gives it one.
     private func walkPitchScreens(name: String? = nil) {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
@@ -628,6 +672,7 @@ final class OnboardingUITests: PixfinUITestCase {
         answerActivity()
         answerObstacles()
         passHowItHelps()
+        answerOtherApps()
         tapButton(AccessibilityID.Onboarding.surfaceNext)
     }
 
@@ -731,6 +776,36 @@ final class OnboardingUITests: PixfinUITestCase {
     /// nothing.
     private func passHowItHelps(file: StaticString = #filePath, line: UInt = #line) {
         waitForHowItHelpsPage(file: file, line: line)
+        continueButton.tap()
+    }
+
+    /// Advances to the other-apps page, past the obstacles page with an obstacle ticked and the
+    /// page answering it, and waits for that page to have gone. The companion keeps its species
+    /// name unless `name` gives it one.
+    private func walkToOtherAppsPage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+        walkToObstaclesPage(name: name, file: file, line: line)
+        answerObstacles(file: file, line: line)
+        passHowItHelps(file: file, line: line)
+        waitForOtherAppsPage(file: file, line: line)
+    }
+
+    /// Waits for the other-apps page, and for the how-it-helps page to have gone - for
+    /// `waitForGoalPage`'s reason: the two pages' Continues take the same id, and cross-fade in
+    /// the pinned bar while the pages slide.
+    private func waitForOtherAppsPage(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(otherAppsPage.waitForExistence(timeout: 5), "The other-apps page did not appear",
+                      file: file, line: line)
+        XCTAssertTrue(howItHelpsPage.waitForNonExistence(timeout: 5), "The how-it-helps page did not leave",
+                      file: file, line: line)
+    }
+
+    /// Passes the other-apps page answering No, the answer after which the tour asks nothing
+    /// more about other apps.
+    private func answerOtherApps(file: StaticString = #filePath, line: UInt = #line) {
+        waitForOtherAppsPage(file: file, line: line)
+        otherAppsRow(.no).tap()
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "An answer chosen should enable Continue",
+                      file: file, line: line)
         continueButton.tap()
     }
 

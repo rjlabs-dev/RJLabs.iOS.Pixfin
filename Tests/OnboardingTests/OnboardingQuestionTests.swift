@@ -171,6 +171,7 @@ struct OnboardingQuestionTests {
         (OnboardingProfile.Goal.questionID, OnboardingProfile.Goal.allCases.map(\.symbol)),
         (OnboardingProfile.Activity.questionID, OnboardingProfile.Activity.allCases.map(\.symbol)),
         (OnboardingProfile.Obstacle.questionID, OnboardingProfile.Obstacle.allCases.map(\.symbol)),
+        (OnboardingProfile.OtherApps.questionID, OnboardingProfile.OtherApps.allCases.map(\.symbol)),
     ]
 
     /// The mark at the end of a row is what says it is chosen. An option leading with one as
@@ -308,6 +309,38 @@ struct OnboardingQuestionTests {
                 .question: .string("obstacles"),
                 .answer: .string("forget,weather,start"),
                 .answerCount: .int(3),
+                .isReplay: .bool(false),
+            ]
+        )))
+    }
+
+    /// The other-apps page asks whether the reader has tried other step or habit apps and takes
+    /// one answer, which may leave the device: it is not data about the reader's body. Its two
+    /// rows are named for XCUITest by the answer's stored value, yes first.
+    @Test("the other-apps question takes one answer, lets it leave the device, and names its rows")
+    func otherAppsQuestion() {
+        typealias OtherApps = OnboardingProfile.OtherApps
+        #expect(OtherApps.questionID == "other_apps")
+        #expect(OtherApps.mode == .single)
+        #expect(OtherApps.answersLeaveTheDevice)
+        #expect(OtherApps.allCases.map(\.accessibilityID) == [
+            "onboarding.other-apps.option.yes",
+            "onboarding.other-apps.option.no",
+        ])
+        #expect(OtherApps.allCases.map(\.symbol) == ["hand.thumbsup.fill", "sparkles"])
+    }
+
+    /// Whichever row was chosen, the answer reports the question and that answer, and no count,
+    /// which on a page taking one answer would always be 1.
+    @Test("an other-apps answer reports the question and the answer, with no count", arguments: OnboardingProfile.OtherApps.allCases)
+    func otherAppsAnswerLeavesTheDevice(answer: OnboardingProfile.OtherApps) {
+        var selection = OnboardingSelection<OnboardingProfile.OtherApps>()
+        selection.tap(answer)
+        #expect(OnboardingFeature.questionAnswered(selection, state: OnboardingFeature.State()) == .track(.init(
+            id: .onboardingQuestionAnswered,
+            properties: [
+                .question: .string("other_apps"),
+                .answer: .string(answer.rawValue),
                 .isReplay: .bool(false),
             ]
         )))
