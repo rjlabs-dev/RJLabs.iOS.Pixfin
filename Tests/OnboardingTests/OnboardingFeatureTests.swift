@@ -44,8 +44,8 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.nextTapped) { $0.step = .surface; $0.stepChangedByControl = true }
-        await store.send(.nextTapped) { $0.step = .healthKit; $0.stepChangedByControl = true }
+        await store.send(.nextTapped) { $0.step = .surface }
+        await store.send(.nextTapped) { $0.step = .healthKit }
 
         // nextTapped on healthKit is a no-op — that screen uses Connect/Skip, not Next.
         // The analytics event still fires (mapping is unconditional on .nextTapped).
@@ -157,7 +157,7 @@ struct OnboardingFeatureTests {
         }
 
         await store.send(.conceptGrowthBegan) { $0.conceptGrowth = .holding }
-        await store.send(.nextTapped) { $0.step = .surface; $0.stepChangedByControl = true }
+        await store.send(.nextTapped) { $0.step = .surface }
 
         await clock.advance(by: OnboardingFeature.ConceptGrowth.hold)
         await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToMiddle }
@@ -166,7 +166,7 @@ struct OnboardingFeatureTests {
         await clock.advance(by: OnboardingFeature.ConceptGrowth.stageUpHold)
         await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .fillingToFull }
         await clock.advance(by: OnboardingFeature.ConceptGrowth.beat)
-        // Still grows, so the page shows the adult if they swipe back.
+        // Still grows, so the page shows the adult if they come back to it.
         await store.receive(\.conceptGrowthAdvanced) { $0.conceptGrowth = .grown }
 
         await store.finish()
@@ -270,7 +270,6 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = true
         }
         await store.receive(\.healthAuthResponse.success) {
-            $0.showsPacePage = true
             $0.isLoadingPace = true
         }
         await store.receive(\.paceLoaded) {
@@ -278,7 +277,6 @@ struct OnboardingFeatureTests {
             $0.isLoadingPace = false
             $0.healthKitConnected = true
             $0.step = .pace
-            $0.stepChangedByControl = true
         }
         #expect(store.state.paceContent == .connected)
 
@@ -314,7 +312,6 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = true
         }
         await store.receive(\.healthAuthResponse.success) {
-            $0.showsPacePage = true
             $0.isLoadingPace = true
         }
         // 25,800 steps over the six days that recorded any is 4,300 a day, which plans
@@ -326,7 +323,6 @@ struct OnboardingFeatureTests {
             $0.healthKitConnected = true
             $0.stepPace = pace
             $0.step = .pace
-            $0.stepChangedByControl = true
         }
         #expect(store.state.paceContent == .numbers(pace))
 
@@ -397,17 +393,15 @@ struct OnboardingFeatureTests {
             $0.isRequestingPermission = true
         }
         await store.receive(\.healthAuthResponse.success) {
-            $0.showsPacePage = true
             $0.isLoadingPace = true
         }
         await store.receive(\.paceLoaded) {
             $0.isRequestingPermission = false
             $0.isLoadingPace = false
-            // Decided and not readable: a swipe back to the Health page finds the Open
+            // Decided and not readable: a step back to the Health page finds the Open
             // Health route rather than a request that would return without a sheet.
             $0.healthKitAccessBlocked = true
             $0.step = .pace
-            $0.stepChangedByControl = true
         }
         #expect(store.state.paceContent == .noSteps)
 
@@ -518,14 +512,14 @@ struct OnboardingFeatureTests {
         // moves them on. `.healthKit` is the one step with no skip affordance, so a
         // dismissal that left them here would be a dead end. A failed request has
         // nothing for the pace page to show - and this is the path App Review's managed
-        // devices take - so what the dismissal owes is the completion itself, with the
-        // pace page never added to the pager.
+        // devices take - so what the dismissal owes is the completion itself, from the
+        // Health page, without ever moving on to the pace page.
         await store.send(.errorAlert(.alert(.presented(.ok)))) {
             $0.errorAlert.alert = nil
             $0.advancesAfterErrorAlert = false
         }
         await store.receive(\.delegate.completed)
-        #expect(store.state.showsPacePage == false)
+        #expect(store.state.step == .healthKit)
         // Health is reported ungranted rather than quietly assumed - moving on is
         // about not stranding the user, never about pretending the grant happened.
         #expect(store.state.healthKitConnected == false)
@@ -622,19 +616,15 @@ struct OnboardingFeatureTests {
 
     /// The reason the funnel is built on arrivals rather than on the buttons that cause them.
     ///
-    /// The tour is a paged `TabView` bound to `store.step`, so a swipe moves the user forward
-    /// while touching no reducer case at all - `onboarding_next_tapped` never fires. A real
-    /// session showed exactly that: taps recorded for `surface` and `depth`, nothing for
-    /// `concept`, because the first page was swiped past. Two other advances are also
-    /// buttonless: the Health sheet resolving auto-advances, and its error alert advances on
-    /// dismissal.
-    ///
-    /// `stepAppeared` is what the view sends for every one of those, so counting unique users
-    /// per `step` gives drop-off that does not depend on how the user moved.
-    @Test("a forward step arrival is tracked however the user got there",
+    /// The tour moves from several places, and not all of them are buttons: the Health sheet
+    /// resolving moves it on, its error alert completes it on dismissal, and the back arrow
+    /// moves it the other way. `stepAppeared` is what the view sends for every one of those,
+    /// so counting unique users per `step` gives drop-off that does not depend on how the
+    /// reader moved.
+    @Test("a forward step arrival is tracked however the reader got there, with no via",
           arguments: OnboardingFeature.Step.allCases.dropFirst())
     func stepArrivalIsTracked(step: OnboardingFeature.Step) async throws {
-        let from = try #require(OnboardingFeature.Step(rawValue: step.rawValue - 1))
+        let from = try #require(OnboardingFeature.Step.allCases.before(step))
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
@@ -649,37 +639,27 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
+        // Exactly these properties: `via` is retired with the pager whose swipe it counted.
         #expect(recorded == [
             .track(.init(
                 id: .onboardingStepViewed,
                 properties: [
                     .step:      .string(step.analyticsName),
                     .direction: .string("forward"),
-                    // Nothing set the control flag, which is exactly what a pager swipe
-                    // looks like - and what these cases are standing in for.
-                    .via:       .string("swipe"),
                     .isReplay:  .bool(false),
                 ]
             )),
         ])
     }
 
-    /// The pager swipes backwards too, and an arrival from behind is not a funnel stage. A
-    /// replay in the 2026-09-04 device log ran notifications, health_kit, depth, surface,
-    /// depth, health_kit, notifications - so `depth` reported three arrivals and `surface`
-    /// two, from someone who had already seen every screen and was only browsing.
-    ///
-    /// One `onChange` still stands in for every route, which is the whole point of reporting
-    /// arrival rather than taps; the direction is what stops that generality from turning a
-    /// back-swipe into a stage.
-    ///
-    /// Every step with a page after it, read off the enum. The Health page lost its
-    /// successor when the notifications page went, and the list written out by hand here
-    /// kept it anyway; it has one again, the pace page, which the enum already says.
-    @Test("a backward arrival says so, so a back-swipe is not read as a funnel stage",
+    /// The back arrow moves the tour backwards, and an arrival from behind is not a funnel
+    /// stage. One `onChange` still stands in for every route, which is the whole point of
+    /// reporting arrival rather than taps; the direction is what stops that generality from
+    /// turning a step back into a stage.
+    @Test("a backward arrival says so, so a step back is not read as a funnel stage",
           arguments: OnboardingFeature.Step.allCases.dropLast())
     func backwardStepArrivalIsMarked(step: OnboardingFeature.Step) async throws {
-        let from = try #require(OnboardingFeature.Step(rawValue: step.rawValue + 1))
+        let from = try #require(OnboardingFeature.Step.allCases.after(step))
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
@@ -698,32 +678,46 @@ struct OnboardingFeatureTests {
                 properties: [
                     .step:      .string(step.analyticsName),
                     .direction: .string("back"),
-                    // Nothing set the control flag, which is exactly what a pager swipe
-                    // looks like - and what these cases are standing in for.
-                    .via:       .string("swipe"),
                     .isReplay:  .bool(false),
                 ]
             )),
         ])
     }
 
-    /// The whole reason `via` exists: a screen crossed by swipe emits **nothing** of its
-    /// own - no prompt, no resolve, no skip, no continue - so a page could go unseen with
-    /// nothing in the stream to say so. A device log went `step_viewed { health_kit }` →
-    /// `step_viewed { notifications }` with no event between them, which left
-    /// `onboarding_health_kit_prompted` - the denominator for `resolved` - blind to those
-    /// users, and `onboarding_completed { healthKitGranted: false }` indistinguishable from
-    /// a decline.
-    ///
-    /// The pager moves one page at a time, so this arrival names the screen that was left:
-    /// a forward arrival at `health_kit` IS a depth screen crossed.
-    ///
-    /// Note what this can no longer catch. A swipe past Health's *request* has no arrival
-    /// to report: the pace page after it is only in the pager once Health has answered,
-    /// so the pager cannot reach it by swiping - a tour abandoned on the Health page emits
-    /// no completion at all, which is its own readable signal but a different one.
-    @Test("a screen crossed by swipe reports itself as a swipe")
-    func swipingPastAScreenIsCountable() async {
+    /// The Settings replay skips the widget page, so its arrival at the Health page comes
+    /// straight from the first page - still forward, read off the tour's order rather than
+    /// off a neighbour in the enum.
+    @Test("an arrival that skips a page reads its direction off the tour's order")
+    func arrivalSkippingAPageKeepsItsDirection() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(showsCloseButton: true)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepAppeared(from: .concept, to: .healthKit))
+        await store.send(.stepAppeared(from: .healthKit, to: .concept))
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingStepViewed, properties: [
+                .step: .string("health_kit"), .direction: .string("forward"), .isReplay: .bool(true),
+            ])),
+            .track(.init(id: .onboardingStepViewed, properties: [
+                .step: .string("concept"), .direction: .string("back"), .isReplay: .bool(true),
+            ])),
+        ])
+    }
+
+    // MARK: - The shell's back arrow
+
+    /// Back to the page before, noted as a step back so the page transition slides the right
+    /// way; the next move forward notes forward again. The arrival itself is reported by the
+    /// view, so the tap tracks nothing of its own.
+    @Test("backTapped returns to the page before and marks the move as back; the next move forward marks forward; not tracked")
+    func backTappedReturnsToThePreviousPage() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
@@ -732,32 +726,106 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        // The binding already moved; the view reports the arrival. No control ran.
-        await store.send(.stepAppeared(from: .surface, to: .healthKit))
+        await store.send(.backTapped) {
+            $0.step = .surface
+            $0.moveDirection = .back
+        }
+        await store.send(.backTapped) {
+            $0.step = .concept
+        }
+        await store.send(.nextTapped) {
+            $0.step = .surface
+            $0.moveDirection = .forward
+        }
 
         await store.finish()
         #expect(await recorder.commands == [
-            .track(.init(
-                id: .onboardingStepViewed,
-                properties: [
-                    .step:      .string("health_kit"),
-                    .direction: .string("forward"),
-                    .via:       .string("swipe"),
-                    .isReplay:  .bool(false),
-                ]
-            )),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
         ])
     }
 
-    /// The other half: leaving the same screen by its own control reports `control`, so the
-    /// two are separable rather than the swipe being inferred from an absence. That inference
-    /// was once unsafe because ordering held only within one action; it holds across actions
-    /// now, but it would still need every exit event known by name and delivered, which the
-    /// property does not.
-    @Test("leaving a screen by its own control reports the arrival as a control")
-    func leavingByControlReportsAControl() async {
+    /// The first page has nothing behind it, and the pace page - the tour's plan page - draws
+    /// no arrow either. A stray tap there moves nothing.
+    @Test("backTapped on a page without the arrow changes nothing",
+          arguments: [OnboardingFeature.Step.concept, .pace])
+    func backTappedWithoutTheArrowDoesNothing(step: OnboardingFeature.Step) async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .surface)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: step)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.backTapped)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// Apple's sheet, or the week's read after it, ends on the pace page by itself. A reader
+    /// taken back in the middle of either would have the answer land behind them, so the
+    /// arrow waits them out.
+    @Test("backTapped on the Health page while the sheet or the week's read is under way changes nothing",
+          arguments: [false, true])
+    func backTappedWhileBusyDoesNothing(readingTheWeek: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = OnboardingFeature.State(startingOn: .healthKit)
+        if readingTheWeek {
+            initial.healthKitConnected = true
+            initial.isLoadingPace = true
+        } else {
+            initial.isRequestingPermission = true
+        }
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.backTapped)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// Going back never undoes a system answer. A reader who allowed Health, went back and
+    /// came forward again finds the page confirming the connection - its Continue leads on
+    /// with no second sheet - rather than a request.
+    @Test("a Health page gone back to and returned to keeps what Health answered")
+    func goingBackKeepsTheHealthAnswer() async {
+        var initial = OnboardingFeature.State(startingOn: .healthKit)
+        initial.healthKitConnected = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.backTapped) {
+            $0.step = .surface
+            $0.moveDirection = .back
+        }
+        await store.send(.nextTapped) {
+            $0.step = .healthKit
+            $0.moveDirection = .forward
+        }
+        #expect(store.state.healthKitConnected)
+
+        await store.finish()
+    }
+
+    // MARK: - The Settings replay
+
+    /// The replay reaches the Health sheet for someone who never saw it, and re-reads the
+    /// plan. It does not pitch the app to somebody already using it, so the widget page is
+    /// not on its path, going forward or back.
+    @Test("the Settings replay goes from the first page straight to the Health page, and back")
+    func replaySkipsTheWidgetPage() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(showsCloseButton: true)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
@@ -766,27 +834,16 @@ struct OnboardingFeatureTests {
 
         await store.send(.nextTapped) {
             $0.step = .healthKit
-            $0.stepChangedByControl = true
         }
-        // The view's `onChange` follows the binding the reducer just moved.
-        await store.send(.stepAppeared(from: .surface, to: .healthKit)) {
-            $0.stepChangedByControl = false
+        await store.send(.backTapped) {
+            $0.step = .concept
+            $0.moveDirection = .back
         }
 
         await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded.contains(.track(.init(
-            id: .onboardingStepViewed,
-            properties: [
-                .step:      .string("health_kit"),
-                .direction: .string("forward"),
-                .via:       .string("control"),
-                .isReplay:  .bool(false),
-            ]
-        ))))
-        // And the flag is spent by the arrival that read it, so a swipe straight afterwards
-        // is not mistaken for the control that moved the step before it.
-        #expect(store.state.stepChangedByControl == false)
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(true)])),
+        ])
     }
 
     /// The tour runs twice from one install: on first launch, and again from Settings then
@@ -809,7 +866,8 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.nextTapped) { $0.step = .surface; $0.stepChangedByControl = true }
+        // The replay's path has no widget page, so its first page leads to Health.
+        await store.send(.nextTapped) { $0.step = isReplay ? .healthKit : .surface }
 
         await store.finish()
         let recorded = await recorder.commands
@@ -1114,14 +1172,12 @@ struct OnboardingFeatureTests {
         }
 
         await store.send(.continueTapped) {
-            $0.showsPacePage = true
             $0.isLoadingPace = true
         }
         await store.receive(\.paceLoaded) {
             $0.isLoadingPace = false
             $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
             $0.step = .pace
-            $0.stepChangedByControl = true
         }
 
         await store.finish()
@@ -1140,7 +1196,6 @@ struct OnboardingFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         var initial = OnboardingFeature.State(startingOn: .healthKit)
         initial.healthKitConnected = true
-        initial.showsPacePage = true
         initial.isLoadingPace = true
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
@@ -1184,13 +1239,13 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// A reader who swiped back while the week was being read is not pulled forward when
-    /// it arrives: the numbers wait on the pace page, which is in the pager for a swipe.
-    @Test("paceLoaded after the reader swiped back keeps the pager where they are; not tracked")
-    func paceLoadedDoesNotPullASwipedBackReaderForward() async {
+    /// A read only moves the tour from the page it started on. The back arrow is held while
+    /// one is under way, so the reader should never be elsewhere when it lands - but if they
+    /// are, it keeps its numbers for the pace page and leaves them where they are.
+    @Test("paceLoaded with the reader off the Health page keeps them where they are; not tracked")
+    func paceLoadedOffTheHealthPageDoesNotMoveTheReader() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = OnboardingFeature.State(startingOn: .surface)
-        initial.showsPacePage = true
         initial.isRequestingPermission = true
         initial.isLoadingPace = true
         let store = TestStore(initialState: initial) {
@@ -1233,16 +1288,6 @@ struct OnboardingFeatureTests {
         #expect(state.paceContent == .numbers(pace))
     }
 
-    /// A tour opened on the pace page has to have it in the pager, or the pager would be
-    /// selecting a page it does not draw. Every other page starts without it.
-    @Test("a tour opened on the pace page has it in the pager; no other page does")
-    func startingOnThePacePageShowsIt() {
-        for step in OnboardingFeature.Step.allCases {
-            #expect(OnboardingFeature.State(startingOn: step).showsPacePage == (step == .pace))
-        }
-        #expect(OnboardingFeature.State().showsPacePage == false)
-    }
-
     @Test("continueTapped on a pitch screen is a no-op (the button only appears on granted permission screens); not tracked")
     func continueOnPitchScreenIsNoop() async {
         let recorder = RecordingAnalyticsProvider()
@@ -1278,13 +1323,12 @@ struct OnboardingFeatureTests {
 
         let expectedResult = OnboardingFeature.OnboardingResult(healthKitGranted: true)
 
-        await store.send(.nextTapped) { $0.step = .surface; $0.stepChangedByControl = true }
-        await store.send(.nextTapped) { $0.step = .healthKit; $0.stepChangedByControl = true }
+        await store.send(.nextTapped) { $0.step = .surface }
+        await store.send(.nextTapped) { $0.step = .healthKit }
         await store.send(.connectHealthTapped) {
             $0.isRequestingPermission = true
         }
         await store.receive(\.healthAuthResponse.success) {
-            $0.showsPacePage = true
             $0.isLoadingPace = true
         }
         await store.receive(\.paceLoaded) {
@@ -1428,5 +1472,20 @@ private func stepWeek(_ counts: [Int]) -> [DayCount] {
     return counts.enumerated().map { offset, count in
         let day = end.addingTimeInterval(Double(offset - counts.count) * 86_400)
         return DayCount(day: DayKey(day), count: count)
+    }
+}
+
+private extension Array where Element: Equatable {
+
+    /// The element just before `element`, or `nil` when it is the first or absent.
+    func before(_ element: Element) -> Element? {
+        guard let index = firstIndex(of: element), index > startIndex else { return nil }
+        return self[index - 1]
+    }
+
+    /// The element just after `element`, or `nil` when it is the last or absent.
+    func after(_ element: Element) -> Element? {
+        guard let index = firstIndex(of: element), index + 1 < endIndex else { return nil }
+        return self[index + 1]
     }
 }

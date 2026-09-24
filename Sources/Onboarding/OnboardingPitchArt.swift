@@ -79,10 +79,13 @@ extension OnboardingPitchArt {
         /// frame draws too.
         static let extraLargeWidgetCanvas = TankWidgetShowcase.extraLargeCanvas
 
-        /// The tallest page the pager gets on a phone: the 6.9-inch iPhone's 956 pt
-        /// screen, less its 62 pt status bar and 34 pt home indicator. The canvases
-        /// above were drawn for it, and a creature picture grows past them only on a
-        /// page taller than this, so no phone's pictures change size.
+        /// The tallest screen the tour gets on a phone: the 6.9-inch iPhone's 956 pt
+        /// screen, less its 62 pt status bar and 34 pt home indicator. The canvases above
+        /// were drawn for it, and a creature picture grows past them only on a screen
+        /// taller than this, so no phone's pictures change size. It is the screen's height
+        /// rather than the page's that is compared (`OnboardingPitchScreen.screenHeight`):
+        /// the scale was tuned when the page filled the screen, before the shell's top band
+        /// and pinned bar took their share of it.
         static let largestPhonePageHeight: CGFloat = 860
 
         /// The most a creature picture grows past its nominal canvas. A 13-inch iPad's
@@ -157,10 +160,11 @@ extension OnboardingPitchArt {
         /// `motionRoom` this grows with the picture.
         ///
         /// **The extra room runs down over the steps bar and the headline**, and that is
-        /// safe: the scene is transparent and draws nothing there but the passing ring,
-        /// nothing it covers takes a tap, and a pager swipe that starts on it still turns
-        /// the page. It stops short of the Next button, which is always the bar, a
-        /// headline of at least two lines and two of the page's gaps further down.
+        /// safe: the scene is transparent and draws nothing there but the passing ring, and
+        /// nothing it covers takes a tap. It stops short of the Next button, which is always
+        /// the bar, a headline of at least two lines and two of the page's gaps further
+        /// down - further still now the button is in the shell's pinned bar below the page,
+        /// which the shell draws above the page besides.
         @MainActor
         static func growthMotionRoom(forCanvas canvas: CGSize) -> EdgeInsets {
             let creature = CreatureShowcaseView.restingBounds(
@@ -472,7 +476,7 @@ enum OnboardingShowcase {
         static let startedDaysAgo = 3
         /// 32,000 of a first tank's 40,000 steps, 8,000 a day: past the third of the
         /// betta's four growth lines, so it is the blue and red sub-adult page one turns
-        /// it into at 30,000. A reader who swipes on before that leaves the pale juvenile
+        /// it into at 30,000. A reader who moves on before that leaves the pale juvenile
         /// behind and finds it coloured up here.
         ///
         /// **Short of the adult, on purpose.** The adult is a full bar, and a full bar is
@@ -540,7 +544,7 @@ struct OnboardingPitchArtView: View {
     /// it, to centre its betta and bar from the top of the screen
     /// (`OnboardingPitchArt.growthLift`).
     let waterTopInset: CGFloat
-    /// Reduce Motion, passed down from the pager to the showcase, which calms a
+    /// Reduce Motion, passed down from the shell to the showcase, which calms a
     /// crackling creature's sparks with it. No pitch page draws one, so for now it
     /// changes nothing on screen.
     let reduceMotion: Bool
@@ -600,7 +604,7 @@ struct OnboardingPitchArtView: View {
     /// canvas's size with the bar hidden under it, which is the bar's height whatever the
     /// text size, and the reader over that draws the pair, lifted. Read in the same pass,
     /// the pair never shows a frame at its laid-out height first; read in the page's own
-    /// coordinate space, it stays still while the pager slides the page sideways.
+    /// coordinate space, it stays still while the shell pushes the page sideways.
     ///
     /// **An `.offset`, not a `visualEffect`.** The betta answers taps through its
     /// scene's own recognizers, and an offset moves the scene they sit on with it.

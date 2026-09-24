@@ -8,7 +8,9 @@ import UIKit
 
 /// The page after Connect Health, and the tour's last: what the reader's own walking
 /// would mean for the companion they are about to raise - or, when no steps came
-/// back, what they are missing and where to turn it on.
+/// back, what they are missing and where to turn it on. Its controls - Done, or Open
+/// Health with "Not now" beside it - are in the shell's pinned bar below the page
+/// (`OnboardingStepControls`).
 ///
 /// **Why it exists.** Of the first 60 real users to finish the tour, 22 did so without
 /// readable steps, and 5 of them ever fixed it. Pixfin does nothing without steps, and
@@ -42,7 +44,7 @@ struct OnboardingPaceScreen: View {
     var forcedIsPad: Bool? = nil
 
     /// Not `private`: a private stored property would make the memberwise initializer
-    /// private too, out of reach of the pager that builds this screen.
+    /// private too, out of reach of the shell that builds this screen.
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
 
     var body: some View {
@@ -77,10 +79,6 @@ struct OnboardingPaceScreen: View {
             }
 
             Spacer()
-
-            controls(for: content)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 56)
         }
     }
 
@@ -130,59 +128,6 @@ struct OnboardingPaceScreen: View {
             return isPad
                 ? Text("Onboarding.Pace.NoSteps.Pad", bundle: .module)
                 : Text("Onboarding.Pace.NoSteps.Subtitle", bundle: .module)
-        }
-    }
-
-    @ViewBuilder
-    private func controls(for content: OnboardingFeature.State.PaceContent) -> some View {
-        switch content {
-        case .numbers, .connected:
-            // "Done" because this is the last page: the tour ends here and hands over
-            // to the paywall, or closes a replay.
-            Button {
-                store.send(.continueTapped)
-            } label: {
-                Text("Onboarding.Common.Done", bundle: .module)
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-            }
-            .glassButtonStyle(tint: .accentColor)
-            .controlSize(.large)
-            .accessibilityIdentifier(AccessibilityID.Onboarding.paceDone)
-
-        case .noSteps:
-            VStack(spacing: 12) {
-                // The page's whole job when no steps came back, so it takes the accent
-                // like every forward control in the tour. Health cannot be asked again -
-                // its sheet shows once - so the Health app is the only route, and the
-                // foreground re-read (`refreshPermissionStatus`) is what brings the
-                // numbers in when the reader comes back with Steps on.
-                Button {
-                    store.send(.openHealthSettingsTapped)
-                } label: {
-                    Text("Onboarding.HealthKit.OpenHealth", bundle: .module)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                }
-                .glassButtonStyle(tint: .accentColor)
-                .controlSize(.large)
-                .accessibilityIdentifier(AccessibilityID.Onboarding.paceOpenHealth)
-
-                // The way past. Quieter than Open Health, never hidden: it is what keeps
-                // this page an ask rather than a lock (see the type's doc). A full-height
-                // target despite the small type, so it is as easy to hit as to read.
-                Button {
-                    store.send(.skipTapped)
-                } label: {
-                    Text("Onboarding.Common.NotNow", bundle: .module)
-                        .font(.subheadline)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .sceneOverlayForegroundStyle(secondary: true)
-                .accessibilityIdentifier(AccessibilityID.Onboarding.paceNotNow)
-            }
         }
     }
 }

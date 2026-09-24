@@ -17,8 +17,9 @@ import SwiftUI
 ///
 /// **It is a view rather than four loose arguments because four surfaces paint
 /// it**, and the whole point is that they cannot drift into different "no choice
-/// yet" scenes: the first onboarding page, the theme step of the new-tank flow
-/// before a theme is picked, and the App Store deck's glance-showcase frame.
+/// yet" scenes: the onboarding tour until the reader has a companion, the theme
+/// step of the new-tank flow before a theme is picked, and the App Store deck's
+/// glance-showcase frame.
 /// (The empty tank was the original and is gone - the Tank tab with no tank is
 /// the theme step now.) Each passes its own `progress`, and nothing else.
 public struct StillWaterBackground: View {
@@ -35,7 +36,8 @@ public struct StillWaterBackground: View {
     ///   - reduceMotion: Clamps the field to its calm ceiling and drops the
     ///     step-driven flow current.
     ///   - showsDepthLayer: Adds the procedural far-plane depth blob. Off by
-    ///     default - only onboarding opts in, because its other three pages do.
+    ///     default - only onboarding opts in, and it draws the blob over a
+    ///     companion's journey too, so the tour's water keeps one depth throughout.
     public init(
         progress: Double = StillWaterScene.progress,
         reduceMotion: Bool,

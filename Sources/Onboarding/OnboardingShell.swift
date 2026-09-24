@@ -1,0 +1,688 @@
+import AppDependencies
+import ComposableArchitecture
+import CreatureSimulation
+import Models
+import SharedUI
+import SwiftUI
+import TankBackground
+
+// MARK: - The shell
+
+/// The tour's screen: one page at a time, over one backdrop, under the shell's top band
+/// and above its pinned bar of controls. The reference app's chrome over Pixfin's water.
+///
+/// **It replaced a paged `TabView`, and the swipe went with it.** A swipe could cross the
+/// Health page without Apple's sheet ever being shown, which is what the old `via`
+/// property existed to count and why the pace page had to be kept out of the pager until
+/// Health had answered. Only the controls move the reader now: forward on each page's own,
+/// back on the arrow in the top band, with a horizontal push between pages
+/// (`OnboardingPushTransition`), and a cross-fade under Reduce Motion.
+///
+/// **One backdrop, owned here rather than by the pages**: Still Water until the reader has
+/// a companion, then the water that creature's carousel tank was drawn in. The pages used
+/// to draw a journey each.
+///
+/// Extracted from `OnboardingView` so snapshot tests can render it with
+/// `reduceMotion: true` and still the water: `accessibilityReduceMotion` is read-only, so
+/// the suite cannot inject it through the environment. The Settings replay's close button
+/// lives in `OnboardingView`'s toolbar, which is the one thing this does not cover.
+struct OnboardingScreenContent: View {
+
+    @Bindable var store: StoreOf<OnboardingFeature>
+
+    /// Stills the backdrop's particles and turns the push between pages into a cross-fade,
+    /// and on the pitch pages calms a crackling creature's sparks (none of them draws one).
+    let reduceMotion: Bool
+
+    /// Forces the pace page's iPad wording in snapshots. `nil` reads the real device,
+    /// which is what ships - the simulator running the suite must not decide which string
+    /// is under test.
+    let forcedIsPad: Bool?
+
+    /// Moves VoiceOver focus to the arriving page's title, so a move announces the new
+    /// page instead of leaving focus behind on the old one.
+    @AccessibilityFocusState private var focusedStep: OnboardingFeature.Step?
+
+    /// Re-probe permission status when the app returns to the foreground, so a reader who
+    /// allowed access in the Health app (from the blocked Health page, or the pace page)
+    /// sees the page update - on the pace page, into their numbers.
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// Spelled out rather than left to the memberwise init: Swift makes that one `private`
+    /// when any stored property is, and the two wrappers above are - so without this the
+    /// snapshot suite (a different module) couldn't construct it.
+    init(store: StoreOf<OnboardingFeature>, reduceMotion: Bool, forcedIsPad: Bool? = nil) {
+        self.store = store
+        self.reduceMotion = reduceMotion
+        self.forcedIsPad = forcedIsPad
+    }
+
+    var body: some View {
+        // The width is what a page slides across, and the height is the whole screen the
+        // tour gets, which grows the pitch pages' pictures on an iPad. The top inset is how
+        // far the water runs on up past the top of the page - under the status bar and the
+        // shell's top band on first launch, under the sheet's toolbar as well in the
+        // Settings replay - which the growth page centres its betta from, since a page
+        // cannot see past its own top.
+        GeometryReader { container in
+            OnboardingShellColumn(
+                topBar: topBar,
+                onBack: { store.send(.backTapped) },
+                page: {
+                    pages(
+                        screen: container.size,
+                        waterTopInset: container.safeAreaInsets.top + OnboardingTopBar.Metrics.height
+                    )
+                },
+                bar: { OnboardingStepControls(store: store) }
+            )
+        }
+        .background {
+            OnboardingBackdrop(journeyID: store.profile.companionJourneyID, reduceMotion: reduceMotion)
+                .ignoresSafeArea()
+        }
+        // Declares the water's brightness so the over-water text on every page and in both
+        // bars adapts: white over Still Water in either appearance, and dark in Light mode
+        // over a companion's journey that is bright there.
+        .sceneOverlayBackdrop(
+            brightInLightMode: OnboardingBackdrop.isBrightInLightMode(journeyID: store.profile.companionJourneyID)
+        )
+        // Every move animates: the page pushes (or fades), the progress bar fills, and the
+        // bars swap their controls.
+        .animation(.smooth(duration: 0.35), value: store.step)
+        // A container of its own, so the root id stays on it. An identifier on a plain
+        // stack would be handed down to every element inside and replace their own ids.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(AccessibilityID.Onboarding.root)
+        .onChange(of: store.step) { _, newStep in
+            // Move VoiceOver focus to the arriving page's title.
+            focusedStep = newStep
+        }
+        // A second `onChange` rather than a line in the one above: that one is an
+        // accessibility side effect, this one is the funnel's arrival signal, and they
+        // should be readable (and removable) apart. No `initial: true` - the first arrival
+        // rides `.onLoad`, so it lands *after* the screen event rather than before it,
+        // which for the Settings replay is the difference between the first step being
+        // attributed to `onboarding` or to `settings`.
+        .onChange(of: store.step) { oldStep, newStep in
+            store.send(.stepAppeared(from: oldStep, to: newStep))
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            // Returning from the Health app (e.g. the reader turned Steps on there)
+            // re-reads permission status so the page reflects it.
+            if newPhase == .active { store.send(.refreshPermissionStatus) }
+        }
+        .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
+        .onLoad { store.send(.onLoad) }
+    }
+
+    // MARK: Pages
+
+    /// The page on screen, pushed in and out as the reader moves. Keyed by its step, so a
+    /// move replaces the page rather than updating it in place, and that replacement is
+    /// what the transition animates.
+    private func pages(screen: CGSize, waterTopInset: CGFloat) -> some View {
+        ZStack {
+            page(for: store.step, screenHeight: screen.height, waterTopInset: waterTopInset)
+                // Its own container, for the page's root id - on every page, from here,
+                // so no page has to remember to set one.
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier(AccessibilityID.Onboarding.page(store.step.accessibilityName))
+                .id(store.step)
+                .transition(OnboardingPushTransition(store: store, width: screen.width, reduceMotion: reduceMotion))
+        }
+    }
+
+    @ViewBuilder
+    private func page(for step: OnboardingFeature.Step, screenHeight: CGFloat, waterTopInset: CGFloat) -> some View {
+        switch step {
+        case .concept:
+            OnboardingPitchScreen(
+                art: .growth,
+                reduceMotion: reduceMotion,
+                onCreatureGesture: creatureGestureHandler,
+                growth: store.conceptGrowth,
+                // Starts the growth. Not animated: the bar holds its starting steps first,
+                // and the reducer animates every fill from its own clock.
+                onGrowthReady: { store.send(.conceptGrowthBegan) },
+                waterTopInset: waterTopInset,
+                screenHeight: screenHeight,
+                // "Walk more": the promise, as the headline. Half the people on this page
+                // leave it within 1.5 seconds, reading little past the headline, and it
+                // still stands on its own where the line under it is dropped. The betta
+                // growing above says what the walking buys.
+                titleKey: "Onboarding.Concept.Title",
+                // "With a plan made for you.": the daily step plan, the strongest reason to
+                // subscribe. Only a promise here, since nothing has been read from Health
+                // yet - the pace page and the paywall show the plan itself.
+                subtitleKey: "Onboarding.Concept.Subtitle",
+                step: .concept,
+                focusedStep: $focusedStep
+            )
+        case .surface:
+            OnboardingPitchScreen(
+                art: .widget,
+                reduceMotion: reduceMotion,
+                onCreatureGesture: creatureGestureHandler,
+                screenHeight: screenHeight,
+                titleKey: "Onboarding.Surface.Title",
+                subtitleKey: "Onboarding.Surface.Subtitle",
+                step: .surface,
+                focusedStep: $focusedStep
+            )
+        case .healthKit:
+            OnboardingHealthKitScreen(focusedStep: $focusedStep)
+        case .pace:
+            OnboardingPaceScreen(store: store, focusedStep: $focusedStep, forcedIsPad: forcedIsPad)
+        }
+    }
+
+    /// Forwards a touch on a pitch page's creature into the reducer, which counts it. The
+    /// reaction itself has already played in the scene.
+    private func creatureGestureHandler(
+        _ creature: CreatureShowcaseView.Creature,
+        _ gesture: CreatureShowcaseView.Gesture
+    ) {
+        store.send(.pitchCreatureTouched(species: creature.species, stage: creature.stage, gesture: gesture))
+    }
+
+    // MARK: Top band
+
+    private var topBar: OnboardingTopBar.Model {
+        let path = OnboardingFlow.path(isReplay: store.showsCloseButton)
+        let progress = OnboardingFlow.progress(of: store.step, on: path)
+        return OnboardingTopBar.Model(
+            showsChrome: OnboardingFlow.showsTopChrome(on: store.step),
+            position: progress?.position ?? 1,
+            count: progress?.count ?? path.count,
+            isBackEnabled: !store.isBusy
+        )
+    }
+
+}
+
+// MARK: - The backdrop
+
+/// The tour's one backdrop: Still Water until the reader has a companion - the app's
+/// "nothing chosen yet" water, which the theme step of the new-tank flow draws for the same
+/// reason - and then that companion's water, the journey its carousel tank was drawn in,
+/// which is also the tank the purchase starts.
+///
+/// Both carry the far-plane depth blob the live tank draws behind its creature (the
+/// background leaves it out wherever a scene draws light rays). A journey is drawn at
+/// `progress: 0`, a just-started tank: calm particles with no steps-driven current.
+struct OnboardingBackdrop: View {
+
+    /// The companion's journey (`OnboardingProfile.companionJourneyID`), `nil` before one
+    /// is chosen.
+    let journeyID: String?
+    let reduceMotion: Bool
+
+    var body: some View {
+        if let journey = Self.journey(id: journeyID) {
+            TankBackgroundView(
+                journey: journey,
+                progress: 0,
+                reduceMotion: reduceMotion,
+                showsDepthLayer: true
+            )
+        } else {
+            StillWaterBackground(reduceMotion: reduceMotion, showsDepthLayer: true)
+        }
+    }
+
+    /// Whether the water is bright enough in Light mode to need dark text over it. Still
+    /// Water is not - it is saturated in both appearances - and a journey asks the shared
+    /// rule by its id.
+    static func isBrightInLightMode(journeyID: String?) -> Bool {
+        journey(id: journeyID).map { SceneOverlay.isBrightInLightMode(journeyID: $0.id) }
+            ?? StillWaterScene.isBrightInLightMode
+    }
+
+    /// The journey to draw, or `nil` for Still Water: before a companion is chosen, and for
+    /// an id the bundled catalog cannot resolve. Pure bundled data, so it is read directly
+    /// rather than through a dependency.
+    private static func journey(id: String?) -> Journey? {
+        id.flatMap { BundledJourneyRepository().journey(id: $0) }
+    }
+}
+
+// MARK: - The column
+
+/// The shell's column: the top band, the page, and the pinned bar, stacked.
+///
+/// **The page ends where the bar begins, rather than running under it.** The bar's
+/// controls are clear glass over live water, so a page scrolling beneath them would show
+/// through them as doubled text - the new-tank flow's rule, and the reason this is a
+/// `VStack` rather than a safe-area inset.
+///
+/// **Both bars are drawn above the page**, so a page whose art spills past its frame - the
+/// growth page's betta scene reaches well above its canvas - draws beneath them and never
+/// takes their taps.
+///
+/// Its own view so the pitch-art tests measure the page inside the same column the tour
+/// draws it in.
+struct OnboardingShellColumn<Page: View, Bar: View>: View {
+
+    let topBar: OnboardingTopBar.Model
+    let onBack: () -> Void
+    let page: Page
+    let bar: Bar
+
+    init(
+        topBar: OnboardingTopBar.Model,
+        onBack: @escaping () -> Void,
+        @ViewBuilder page: () -> Page,
+        @ViewBuilder bar: () -> Bar
+    ) {
+        self.topBar = topBar
+        self.onBack = onBack
+        self.page = page()
+        self.bar = bar()
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            OnboardingTopBar(model: topBar, onBack: onBack)
+                .zIndex(1)
+            page
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            OnboardingBottomBar { bar }
+                .zIndex(1)
+        }
+    }
+}
+
+// MARK: - Top band
+
+/// The band along the top of the tour: the back arrow and the progress bar, the reference
+/// app's chrome.
+///
+/// **The band is there on every page, drawn or not.** The first page and the plan draw
+/// neither (`OnboardingFlow.showsTopChrome`), but keeping the band's height on them means no
+/// page moves when the chrome appears or goes, and the growth page's betta simply floats up
+/// into the empty band, water like the rest.
+struct OnboardingTopBar: View {
+
+    struct Model: Hashable, Sendable {
+        /// Whether this page draws the back arrow and the progress bar.
+        var showsChrome: Bool
+        /// The page's place on the reader's path, counting from 1.
+        var position: Int
+        /// The path's length.
+        var count: Int
+        /// False while Apple's Health sheet or the week's read is under way.
+        var isBackEnabled: Bool
+
+        /// How far the progress bar fills: the page's place over the path's length, so the
+        /// last page fills it.
+        var fraction: Double {
+            Double(position) / Double(max(1, count))
+        }
+    }
+
+    enum Metrics {
+        /// The band's height: the back arrow's 44 pt target and a little water around it.
+        static let height: CGFloat = 52
+        static let buttonSize: CGFloat = 44
+        static let horizontalMargin: CGFloat = 20
+        static let progressHeight: CGFloat = 4
+    }
+
+    let model: Model
+    let onBack: () -> Void
+
+    var body: some View {
+        HStack(spacing: 16) {
+            if model.showsChrome {
+                backButton
+                progressBar
+            }
+        }
+        .padding(.horizontal, Metrics.horizontalMargin)
+        .frame(maxWidth: .infinity, minHeight: Metrics.height, maxHeight: Metrics.height, alignment: .leading)
+    }
+
+    private var backButton: some View {
+        Button(action: onBack) {
+            Image(systemName: "chevron.left")
+                .font(.body.weight(.semibold))
+                .sceneOverlayForegroundStyle()
+                .frame(width: Metrics.buttonSize, height: Metrics.buttonSize)
+                .glassSurface(in: Circle(), interactive: true, clear: true)
+                // The glass fill takes no taps of its own.
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!model.isBackEnabled)
+        .opacity(model.isBackEnabled ? 1 : 0.4)
+        .accessibilityLabel(Text("Onboarding.Shell.Back", bundle: .module))
+        .accessibilityIdentifier(AccessibilityID.Onboarding.back)
+    }
+
+    private var progressBar: some View {
+        OnboardingProgressBar(fraction: model.fraction)
+            .accessibilityElement()
+            .accessibilityLabel(Text("Onboarding.Shell.Progress \(model.position) \(model.count)", bundle: .module))
+            .accessibilityIdentifier(AccessibilityID.Onboarding.progress)
+    }
+}
+
+/// A thin track filled to the reader's place on their path, in the water's own ink: white
+/// over dark water, dark over water that is bright in Light mode.
+struct OnboardingProgressBar: View {
+
+    let fraction: Double
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .opacity(0.25)
+                Capsule()
+                    .frame(width: proxy.size.width * min(1, max(0, fraction)))
+            }
+        }
+        .frame(height: OnboardingTopBar.Metrics.progressHeight)
+        .sceneOverlayForegroundStyle()
+    }
+}
+
+// MARK: - Pinned bar
+
+/// The bar pinned under the page, holding its controls: the one forward control, and on
+/// the pages that need them a line above it and a quiet way past below it.
+struct OnboardingBottomBar<Content: View>: View {
+
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            content
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
+        .padding(.bottom, 16)
+    }
+}
+
+/// A page's forward control: the accent-tinted glass capsule every forward control in the
+/// app wears. A clear capsule takes its colour from what is behind it, and behind this one
+/// is the water, so untinted the one control a page exists to collect a tap on had no
+/// colour of its own. None of the tour's controls carries the attention pulse.
+///
+/// **Disabled at 40%**, the style's own dimming, until the page can move on. **Busy keeps
+/// its label**, hidden under the spinner, so VoiceOver and XCUITest still find a named
+/// button while it waits.
+struct OnboardingForwardButton: View {
+
+    let titleKey: LocalizedStringKey
+    let accessibilityID: String
+    var isEnabled = true
+    var isBusy = false
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            // The style owns the label's font, width and padding, so it takes a bare Text.
+            Text(titleKey, bundle: .module)
+                .opacity(isBusy ? 0 : 1)
+                .overlay {
+                    if isBusy { ProgressView() }
+                }
+        }
+        .glassButtonStyle(tint: .accentColor)
+        .disabled(!isEnabled || isBusy)
+        .accessibilityIdentifier(accessibilityID)
+    }
+}
+
+/// The quiet way past beside Open Health: small type, never hidden, and a full-height
+/// target despite it, so it is as easy to hit as to read.
+struct OnboardingQuietButton: View {
+
+    let titleKey: LocalizedStringKey
+    let accessibilityID: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(titleKey, bundle: .module)
+                .font(.subheadline)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .sceneOverlayForegroundStyle(secondary: true)
+        .accessibilityIdentifier(accessibilityID)
+    }
+}
+
+// MARK: - Each page's controls
+
+/// The controls in the pinned bar for the page on screen.
+///
+/// **The tour's first pages keep the buttons and the ids they had**, moved out of the pages
+/// into the bar. The question pages' Continue is the shell's own
+/// (`AccessibilityID.Onboarding.continueButton`).
+struct OnboardingStepControls: View {
+
+    let store: StoreOf<OnboardingFeature>
+
+    var body: some View {
+        switch store.step {
+        case .concept:
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Next",
+                accessibilityID: AccessibilityID.Onboarding.conceptNext
+            ) {
+                store.send(.nextTapped)
+            }
+        case .surface:
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Next",
+                accessibilityID: AccessibilityID.Onboarding.surfaceNext
+            ) {
+                store.send(.nextTapped)
+            }
+        case .healthKit:
+            healthKitControls
+        case .pace:
+            paceControls
+        }
+    }
+
+    @ViewBuilder
+    private var healthKitControls: some View {
+        if store.healthKitConnected {
+            // Already granted (e.g. a Settings replay): confirm the connection and offer a
+            // plain forward button instead of a request.
+            //
+            // "Continue" rather than "Done": the pace page follows, with the reader's week
+            // on it. It says "Done".
+            OnboardingGrantedControls(
+                statusKey: "Onboarding.HealthKit.Connected",
+                continueKey: "Onboarding.Common.Continue",
+                continueID: AccessibilityID.Onboarding.healthKitContinue,
+                // The request too: a foreground re-probe can report the grant while Apple's
+                // sheet is still answering, and this button must not start a second read on
+                // top of the one that answer starts.
+                isBusy: store.isBusy,
+                action: { store.send(.continueTapped) }
+            )
+        } else if store.healthKitAccessBlocked {
+            // Access was decided earlier and steps aren't readable, so the system sheet
+            // won't reappear - a request would silently no-op. Explain and route to the
+            // Health app; the foreground refresh updates this page on return. (This recovery
+            // state is post-request, so a "Not now" here is fine - it isn't a pre-request
+            // message, which is what Guideline 5.1.1(iv) governs.)
+            Text("Onboarding.HealthKit.Disabled", bundle: .module)
+                .font(.subheadline)
+                .sceneOverlayForegroundStyle(secondary: true)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            // Tinted, like the pace page's own Open Health. It was kept clear on the
+            // argument that of two equally valid choices the accent is pressure, with tint
+            // to follow only on evidence the route was being missed. The evidence came: 22
+            // of the first 60 real users finished the tour without readable steps, and 5 of
+            // them ever fixed it. The choices are not equal for this app - nothing grows
+            // without steps - and "Not now" stays beside it, so this is emphasis rather than
+            // a lock.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.HealthKit.OpenHealth",
+                accessibilityID: AccessibilityID.Onboarding.healthKitOpenHealth
+            ) {
+                store.send(.openHealthSettingsTapped)
+            }
+
+            OnboardingQuietButton(
+                titleKey: "Onboarding.Common.NotNow",
+                accessibilityID: AccessibilityID.Onboarding.healthKitSkip
+            ) {
+                store.send(.skipTapped)
+            }
+        } else {
+            // A single neutral "Continue" that ALWAYS leads to Apple's Health permission
+            // sheet - no "Connect"/"Allow" verb on the button and no skip/exit affordance on
+            // this pre-request message, so the reader always reaches the system request (App
+            // Store Review Guideline 5.1.1(iv)). Declining still happens - in Apple's own
+            // sheet ("Don't Allow") - and the tour moves on from every outcome, so Health
+            // stays optional without an in-app skip. Do NOT add a "Not now" here: it was the
+            // exact thing App Review rejected. The sheet resolving leads to the pace page,
+            // which carries the post-request "Not now".
+            //
+            // "Every outcome" includes a throw, and that half is load-bearing rather than
+            // incidental: this is the one page with no skip, so a failure that left the
+            // reader here would leave them with no way forward at all. It used to, and App
+            // Review was the one that found it. A throw moves on at the error alert's
+            // dismissal rather than immediately, so the alert is read against this page; the
+            // tap is still what moves them on, just via OK instead of the sheet. If that path
+            // is ever narrowed, this button needs a fallback affordance in the same change.
+            //
+            // The spinner holds through the read of the reader's week, after the sheet has
+            // answered, so the button cannot be tapped again while the pace page is on its
+            // way.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.healthKitConnect,
+                isBusy: store.isBusy
+            ) {
+                store.send(.connectHealthTapped)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var paceControls: some View {
+        switch store.paceContent {
+        case .numbers, .connected:
+            // "Done" because this is the last page: the tour ends here and hands over to
+            // the paywall, or closes a replay.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Done",
+                accessibilityID: AccessibilityID.Onboarding.paceDone
+            ) {
+                store.send(.continueTapped)
+            }
+        case .noSteps:
+            // The page's whole job when no steps came back, so it takes the accent like
+            // every forward control in the tour. Health cannot be asked again - its sheet
+            // shows once - so the Health app is the only route, and the foreground re-read
+            // (`refreshPermissionStatus`) is what brings the numbers in when the reader comes
+            // back with Steps on.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.HealthKit.OpenHealth",
+                accessibilityID: AccessibilityID.Onboarding.paceOpenHealth
+            ) {
+                store.send(.openHealthSettingsTapped)
+            }
+
+            // The way past. Quieter than Open Health, never hidden: it is what keeps this
+            // page an ask rather than a lock (see `OnboardingPaceScreen`).
+            OnboardingQuietButton(
+                titleKey: "Onboarding.Common.NotNow",
+                accessibilityID: AccessibilityID.Onboarding.paceNotNow
+            ) {
+                store.send(.skipTapped)
+            }
+        }
+    }
+}
+
+/// The Health page's controls when access is **already granted**: a green confirmation
+/// line and a single forward button, in place of the request, so a replayed tour doesn't
+/// prompt for access the reader has already given.
+private struct OnboardingGrantedControls: View {
+
+    let statusKey: LocalizedStringKey
+    let continueKey: LocalizedStringKey
+    let continueID: String
+    /// While the reader's week is read on the way to the pace page.
+    var isBusy: Bool = false
+    let action: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Label {
+                Text(statusKey, bundle: .module)
+                    .sceneOverlayForegroundStyle()
+            } icon: {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            }
+            .font(.headline)
+
+            OnboardingForwardButton(
+                titleKey: continueKey,
+                accessibilityID: continueID,
+                isBusy: isBusy,
+                action: action
+            )
+        }
+    }
+}
+
+// MARK: - Moving between pages
+
+/// The move from one page to the next: a horizontal push, and a cross-fade under Reduce
+/// Motion.
+///
+/// **A full-width push, both pages moving together**, so the one arriving never overlaps
+/// the one leaving. Both are transparent over the same water, and any overlap would lay one
+/// page's text over the other's.
+///
+/// **It reads the move's direction off the store, when a page leaves as well as when one
+/// arrives.** SwiftUI takes a leaving page off with the transition it was last drawn with,
+/// and a page is last drawn before the move that removes it - so a page that came in going
+/// forward would leave going forward too, even when the back arrow removed it, sliding out
+/// on the side the page coming back slides in from. The store is a reference, so the
+/// transition a page was last drawn with still reads the move under way.
+struct OnboardingPushTransition: Transition {
+
+    let store: StoreOf<OnboardingFeature>
+    /// How far a page travels: the width of the tour, so it leaves the screen entirely.
+    let width: CGFloat
+    let reduceMotion: Bool
+
+    func body(content: Content, phase: TransitionPhase) -> some View {
+        content
+            .offset(x: reduceMotion ? 0 : offset(for: phase))
+            .opacity(reduceMotion && !phase.isIdentity ? 0 : 1)
+    }
+
+    private func offset(for phase: TransitionPhase) -> CGFloat {
+        // Forward, the next page waits on the right and the one leaving goes left; back,
+        // the other way round.
+        let ahead = store.moveDirection == .forward ? width : -width
+        switch phase {
+        case .willAppear: return ahead
+        case .identity: return 0
+        case .didDisappear: return -ahead
+        }
+    }
+}

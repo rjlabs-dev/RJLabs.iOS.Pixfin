@@ -32,15 +32,37 @@ public enum AccessibilityID {
         public static let settings = "tab.settings"
     }
 
-    /// `OnboardingFeature` — the four-screen first-run pager.
+    /// `OnboardingFeature` - the first-run tour: one page at a time inside the tour's
+    /// shell, which draws a back arrow and a progress bar above the page and a pinned
+    /// bar of controls below it.
     public enum Onboarding {
-        /// Root pager container; assert visible to confirm onboarding is showing.
+        /// The shell's container; assert visible to confirm onboarding is showing.
         public static let root = "onboarding"
 
-        /// "Next" CTAs on the two pitch screens. Distinct ids on purpose — a paged
-        /// `TabView` can keep off-screen pages in the hierarchy, so a shared id would be
-        /// ambiguous. `onboarding.depth.next` went with the third pitch screen and is
-        /// not reused.
+        /// The shell's back arrow, on the pages that draw one.
+        public static let back = "onboarding.back"
+        /// The shell's Continue on a question page, disabled until the page has an
+        /// answer. The pages the tour had before its questions keep their own ids below.
+        public static let continueButton = "onboarding.continue"
+        /// The shell's progress bar, which reads "Step 2 of 4".
+        public static let progress = "onboarding.progress"
+
+        /// The root of one page, by its kebab-case name (`health-kit`). The shell puts it
+        /// on every page, so a page does not put it on itself.
+        public static func page(_ page: String) -> String {
+            "onboarding.\(page)"
+        }
+
+        /// One option row on a question page, by the page's and the option's kebab-case
+        /// names (`onboarding.activity.option.on-feet`).
+        public static func option(page: String, option: String) -> String {
+            "onboarding.\(page).option.\(option)"
+        }
+
+        /// "Next" CTAs on the two pitch screens. Distinct ids from when a paged `TabView`
+        /// kept off-screen pages in the hierarchy, where a shared id was ambiguous; the
+        /// shell shows one page at a time now, and shipped ids stay frozen.
+        /// `onboarding.depth.next` went with the third pitch screen and is not reused.
         public static let conceptNext = "onboarding.concept.next"
         public static let surfaceNext = "onboarding.surface.next"
 
@@ -58,8 +80,8 @@ public enum AccessibilityID {
         /// average, which is what the headline showed before it became a plan, and a shipped
         /// id stays frozen. `paceDone` ends the tour from it (or from the "you're all set"
         /// state); `paceOpenHealth` / `paceNotNow` are the pair offered when no steps came
-        /// back. Distinct from the Health page's own pair, since a paged `TabView` keeps both
-        /// pages in the hierarchy.
+        /// back. Distinct from the Health page's own pair, which a paged `TabView` once kept
+        /// in the hierarchy beside them.
         public static let pacePlan = "onboarding.pace.average"
         public static let paceDone = "onboarding.pace.done"
         public static let paceOpenHealth = "onboarding.pace.open-health"

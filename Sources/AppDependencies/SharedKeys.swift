@@ -265,6 +265,23 @@ extension SharedReaderKey where Self == AppStorageKey<Int>.Default {
     }
 }
 
+// Identical in both configs (no DEBUG/#else split): the tour's answers record one
+// install's run through onboarding, not the user's progress, so they are never
+// CloudKit-mirrored. A reinstall or a second device runs its own tour, and a restored
+// answer would describe a tour the reader of that device never took.
+extension SharedReaderKey where Self == FileStorageKey<OnboardingProfile>.Default {
+
+    /// The reader's answers to the onboarding tour. Each question page writes its own
+    /// field when its Continue is tapped; the pages after it, the plan and the paywall
+    /// read them. Every field starts `nil`, which means "not asked".
+    public static var onboardingProfile: Self {
+        Self[
+            .fileStorage(AppGroup.containerURL.appending(path: "onboardingProfile.json")),
+            default: OnboardingProfile()
+        ]
+    }
+}
+
 // `iapEntitlements` is a *cache of StoreKit's truth*, not primary progress: the
 // launch reconcile re-derives it from `Transaction.currentEntitlements` every
 // launch, so it never needs CloudKit (StoreKit restores purchases across

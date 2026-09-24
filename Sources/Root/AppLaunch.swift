@@ -614,6 +614,7 @@ public enum AppLaunch {
     /// persisted slice must be reset here too, or it can leak across e2e runs.
     private static func resetPersistedSharedState() {
         Shared(wrappedValue: false, .appStorage("hasSeenOnboarding")).withLock { $0 = false }
+        Shared(wrappedValue: OnboardingProfile(), .onboardingProfile).withLock { $0 = OnboardingProfile() }
         Shared<Tank?>(wrappedValue: nil, .currentTank).withLock { $0 = nil }
         Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 0 }
         Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 0 }

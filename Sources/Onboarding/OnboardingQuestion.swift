@@ -1,0 +1,352 @@
+import Analytics
+import SharedUI
+import SwiftUI
+
+// MARK: - A question
+
+/// Whether a question takes one answer or several.
+enum OnboardingQuestionMode: Hashable, Sendable {
+    /// One answer. Tapping a row selects it, and the row's mark is a filled circle.
+    case single
+    /// Several. Tapping a row toggles it, and the row's mark is a check.
+    case multiple
+}
+
+/// A question the tour asks: one page, and its options, which are the cases of the
+/// conforming enum in the order the page lists them.
+///
+/// **A new question is an enum and its strings, not a new view.** Every question page
+/// draws `OnboardingQuestionScreen`, keeps its answer in an `OnboardingSelection` and
+/// reports it through `OnboardingFeature.questionAnswered`, and all three read what they
+/// need from here. The answer enums themselves live in `Models`, on `OnboardingProfile`,
+/// where the answers are stored; a page conforms its enum to this.
+protocol OnboardingQuestion: CaseIterable, Hashable, Sendable where AllCases: RandomAccessCollection {
+
+    /// The page that asks it, snake_case (`other_apps`): the `question` its answer is
+    /// reported under, and, hyphenated, the page segment of every row's accessibility id.
+    static var questionID: String { get }
+
+    /// One answer or several.
+    static var mode: OnboardingQuestionMode { get }
+
+    /// Whether the chosen options may ride analytics. `false` for anything about the
+    /// reader's body - their goals, their activity level - which stays on the device, so
+    /// the page reports only that it was answered.
+    static var answersLeaveTheDevice: Bool { get }
+
+    /// The option's id, snake_case (`on_feet`): its analytics `answer`, and, hyphenated,
+    /// the last segment of its row's accessibility id. An enum from `OnboardingProfile`
+    /// gets its raw value.
+    var optionID: String { get }
+
+    /// The SF Symbol leading the option's row.
+    var symbol: String { get }
+
+    /// The option's label.
+    @MainActor var label: Text { get }
+
+    /// A line under the label, on the pages whose options have one. `nil` by default.
+    @MainActor var caption: Text? { get }
+}
+
+extension OnboardingQuestion {
+
+    @MainActor var caption: Text? { nil }
+
+    /// The option's row: `onboarding.<page>.option.<option>`, both names hyphenated.
+    var accessibilityID: String {
+        AccessibilityID.Onboarding.option(page: Self.questionID.kebabCased, option: optionID.kebabCased)
+    }
+}
+
+extension OnboardingQuestion where Self: RawRepresentable, RawValue == String {
+
+    var optionID: String { rawValue }
+}
+
+extension String {
+
+    /// snake_case to kebab-case: an onboarding page's analytics name (`health_kit`) to its
+    /// accessibility name (`health-kit`), and an option's the same way.
+    var kebabCased: String {
+        replacingOccurrences(of: "_", with: "-")
+    }
+}
+
+// MARK: - The answer
+
+/// A question page's answer while the page is up: the options the reader has ticked.
+///
+/// **The tap rules live here, once.** Tapping a single-choice row selects it, replacing
+/// whatever was chosen; tapping a multiple-choice row toggles it. The page is answered
+/// once anything is chosen, which is when the shell enables its Continue.
+struct OnboardingSelection<Question: OnboardingQuestion>: Hashable, Sendable {
+
+    private(set) var chosen: Set<Question>
+
+    init() {
+        chosen = []
+    }
+
+    /// Seeded with an earlier answer, so a page the reader comes back to shows what they
+    /// chose on it.
+    init(_ chosen: Set<Question>) {
+        self.chosen = chosen
+    }
+
+    /// Whether the page has an answer, which is what enables its Continue.
+    var isAnswered: Bool {
+        !chosen.isEmpty
+    }
+
+    func contains(_ option: Question) -> Bool {
+        chosen.contains(option)
+    }
+
+    /// The chosen options in the order the page lists them: the order an answer is
+    /// reported in, so the same answer always reads the same.
+    var ordered: [Question] {
+        Question.allCases.filter(chosen.contains)
+    }
+
+    mutating func tap(_ option: Question) {
+        switch Question.mode {
+        case .single:
+            chosen = [option]
+        case .multiple:
+            if chosen.contains(option) {
+                chosen.remove(option)
+            } else {
+                chosen.insert(option)
+            }
+        }
+    }
+}
+
+// MARK: - Reporting it
+
+extension OnboardingFeature {
+
+    /// `onboarding_question_answered`, for a question page's Continue, built the same way
+    /// for every question.
+    ///
+    /// `question` always. `answer_count` only on a page that takes several answers - on
+    /// one that takes one it would always be 1. `answer` only where the page's answers may
+    /// leave the device: the chosen option's id, or on a multiple-choice page the ids in
+    /// the page's own order joined by `,`, so one answer always reads the same however it
+    /// was ticked. A page whose answers stay on the device still reports that it was
+    /// answered, so its drop-off can be read.
+    static func questionAnswered<Question: OnboardingQuestion>(
+        _ selection: OnboardingSelection<Question>,
+        state: State
+    ) -> AnalyticsCommand {
+        var properties: [AnalyticsParameterId: AnalyticsValue] = [
+            .question: .string(Question.questionID),
+        ]
+        if Question.mode == .multiple {
+            properties[.answerCount] = .int(selection.ordered.count)
+        }
+        if Question.answersLeaveTheDevice {
+            properties[.answer] = .string(selection.ordered.map(\.optionID).joined(separator: ","))
+        }
+        return event(.onboardingQuestionAnswered, state: state, properties)
+    }
+}
+
+// MARK: - The page
+
+/// The one layout every question page shares, after the reference app's: the title at
+/// the top leading edge, a line under it, and the option rows below, centred in the room
+/// the page has left and scrolling when it has none.
+///
+/// **The title is in the content, not the navigation bar.** A large navigation title does
+/// not take the over-water colour, so it would stay black over dark water.
+///
+/// **The page's Continue is the shell's**, in the pinned bar below the page
+/// (`AccessibilityID.Onboarding.continueButton`), disabled until the answer is in. So is
+/// its root id, which the shell puts on every page.
+struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
+
+    let title: Text
+    let subtitle: Text?
+    let selection: OnboardingSelection<Question>
+    /// The page, for the title's VoiceOver focus on arrival.
+    let step: OnboardingFeature.Step
+    var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
+    let onTap: (Question) -> Void
+
+    /// Counts taps, so every tap plays the selection haptic - a second tap on the chosen
+    /// row of a single-choice page included, which leaves the answer as it was and so could
+    /// not trigger it.
+    @State private var taps = 0
+
+    /// Spelled out because the private state above would otherwise make the memberwise
+    /// initializer private, out of reach of the shell.
+    init(
+        title: Text,
+        subtitle: Text? = nil,
+        selection: OnboardingSelection<Question>,
+        step: OnboardingFeature.Step,
+        focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding,
+        onTap: @escaping (Question) -> Void
+    ) {
+        self.title = title
+        self.subtitle = subtitle
+        self.selection = selection
+        self.step = step
+        self.focusedStep = focusedStep
+        self.onTap = onTap
+    }
+
+    var body: some View {
+        GeometryReader { viewport in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    header
+                    Spacer(minLength: OnboardingQuestionMetrics.headerGap)
+                    rows
+                    Spacer(minLength: OnboardingQuestionMetrics.bottomGap)
+                }
+                .padding(.horizontal, OnboardingQuestionMetrics.horizontalMargin)
+                .padding(.top, OnboardingQuestionMetrics.topPadding)
+                // At least as tall as the page, so the two spacers share out the room left
+                // under the title and the rows sit in the middle of it.
+                .frame(minHeight: viewport.size.height, alignment: .top)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .sensoryFeedback(.selection, trigger: taps)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            title
+                .font(.largeTitle.bold())
+                .sceneOverlayForegroundStyle()
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused(focusedStep, equals: step)
+
+            if let subtitle {
+                subtitle
+                    .font(.body)
+                    .sceneOverlayForegroundStyle(secondary: true)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var rows: some View {
+        VStack(spacing: OnboardingQuestionMetrics.rowSpacing) {
+            ForEach(Question.allCases, id: \.self) { option in
+                OnboardingQuestionRow(
+                    symbol: option.symbol,
+                    label: option.label,
+                    caption: option.caption,
+                    mode: Question.mode,
+                    isSelected: selection.contains(option),
+                    action: {
+                        taps += 1
+                        onTap(option)
+                    }
+                )
+                .accessibilityIdentifier(option.accessibilityID)
+            }
+        }
+    }
+}
+
+/// The question page's spacing. Outside `OnboardingQuestionScreen` because that screen is
+/// generic, and a type nested in a generic type cannot hold stored statics.
+enum OnboardingQuestionMetrics {
+    static let horizontalMargin: CGFloat = 24
+    /// Under the shell's top band, which already keeps the chrome clear.
+    static let topPadding: CGFloat = 8
+    /// The least room between the title and the rows.
+    static let headerGap: CGFloat = 32
+    /// The least room between the rows and the pinned bar.
+    static let bottomGap: CGFloat = 24
+    static let rowSpacing: CGFloat = 12
+}
+
+/// One option on a question page: the new-tank flow's glass row over water, with a symbol
+/// in a circle, a label, an optional caption, and a mark saying whether it is chosen.
+///
+/// **Chosen is a trait as well as a mark.** The mark is decorative to VoiceOver, which
+/// hears the row's `.isSelected` trait instead, so it says "selected" rather than reading
+/// the glyph out as "circle".
+struct OnboardingQuestionRow: View {
+
+    let symbol: String
+    let label: Text
+    let caption: Text?
+    let mode: OnboardingQuestionMode
+    let isSelected: Bool
+    let action: () -> Void
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 16, style: .continuous)
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 16) {
+                Image(systemName: symbol)
+                    .font(.title3)
+                    .symbolRenderingMode(.hierarchical)
+                    .frame(width: 44, height: 44)
+                    // A faint disc of the row's own ink, so it reads on the bright scenes
+                    // and the dark ones alike.
+                    .background(Circle().fill(.quaternary))
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    label
+                        .font(.headline)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let caption {
+                        caption
+                            .font(.subheadline)
+                            .sceneOverlayForegroundStyle(secondary: true)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                mark
+                    .accessibilityHidden(true)
+            }
+            .sceneOverlayForegroundStyle()
+            .padding(16)
+            // Clear glass over the water, the new-tank flow's rows' own; the stroke below
+            // marks the chosen row.
+            .glassSurface(in: shape, interactive: true, clear: true)
+            .overlay {
+                shape.strokeBorder(isSelected ? Color.accentColor : Color.secondary.opacity(0.2), lineWidth: isSelected ? 2 : 0.5)
+            }
+            // The glass fill takes no taps of its own, so the whole row is made the target.
+            .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private var mark: some View {
+        switch (mode, isSelected) {
+        case (.single, true):
+            Image(systemName: "circle.inset.filled")
+                .font(.title2)
+                .foregroundStyle(Color.accentColor)
+        case (.multiple, true):
+            Image(systemName: "checkmark.circle.fill")
+                .font(.title2)
+                .foregroundStyle(Color.accentColor)
+        case (_, false):
+            Image(systemName: "circle")
+                .font(.title2)
+                .sceneOverlayForegroundStyle(secondary: true)
+        }
+    }
+}

@@ -1,0 +1,241 @@
+import Analytics
+import SwiftUI
+import Testing
+
+@testable import Onboarding
+
+/// The question pages' shared rules - how a tap changes an answer, how an answer is
+/// reported, how a row is named for XCUITest - checked on fixture questions, since the
+/// tour's own questions ship one page at a time.
+struct OnboardingQuestionTests {
+
+    // MARK: Answering
+
+    @Test("a single-choice tap selects the row, replacing any other; tapping it again keeps it")
+    func singleChoiceTaps() {
+        var selection = OnboardingSelection<QuestionFixture.Single>()
+        #expect(!selection.isAnswered)
+
+        selection.tap(.onFeet)
+        #expect(selection.chosen == [.onFeet])
+        #expect(selection.isAnswered)
+
+        selection.tap(.sitting)
+        #expect(selection.chosen == [.sitting])
+
+        selection.tap(.sitting)
+        #expect(selection.chosen == [.sitting])
+    }
+
+    @Test("a multiple-choice tap toggles the row, and an answer untapped back to nothing is no answer")
+    func multipleChoiceTaps() {
+        var selection = OnboardingSelection<QuestionFixture.Multiple>()
+
+        selection.tap(.outside)
+        selection.tap(.energy)
+        #expect(selection.chosen == [.outside, .energy])
+        #expect(selection.isAnswered)
+
+        selection.tap(.outside)
+        #expect(selection.chosen == [.energy])
+
+        selection.tap(.energy)
+        #expect(!selection.isAnswered)
+    }
+
+    /// However the rows were ticked, an answer reads in the page's own order, so one answer
+    /// is always reported the same way.
+    @Test("the chosen options come back in the order the page lists them, not the order they were tapped")
+    func orderedFollowsThePage() {
+        var selection = OnboardingSelection<QuestionFixture.Multiple>()
+        selection.tap(.outside)
+        selection.tap(.habit)
+        selection.tap(.energy)
+        #expect(selection.ordered == [.energy, .habit, .outside])
+    }
+
+    @Test("a page seeded with an earlier answer shows it")
+    func seededSelection() {
+        let selection = OnboardingSelection<QuestionFixture.Multiple>([.mood, .energy])
+        #expect(selection.contains(.mood))
+        #expect(selection.contains(.energy))
+        #expect(!selection.contains(.habit))
+        #expect(selection.isAnswered)
+    }
+
+    // MARK: Reporting
+
+    /// A single-choice answer that may leave the device: the option's id, and no count,
+    /// which on a page taking one answer would always be 1.
+    @Test("a single-choice answer reports the question and the option, with no count")
+    func singleAnswerLeavingTheDevice() {
+        var selection = OnboardingSelection<QuestionFixture.Single>()
+        selection.tap(.onFeet)
+        #expect(OnboardingFeature.questionAnswered(selection, state: OnboardingFeature.State()) == .track(.init(
+            id: .onboardingQuestionAnswered,
+            properties: [
+                .question: .string("fixture_single"),
+                .answer: .string("on_feet"),
+                .isReplay: .bool(false),
+            ]
+        )))
+    }
+
+    /// Several answers that may leave the device: the ids in the page's order, joined by a
+    /// comma, and how many there were.
+    @Test("a multiple-choice answer reports the options in the page's order, joined by commas, and their count")
+    func multipleAnswerLeavingTheDevice() {
+        var selection = OnboardingSelection<QuestionFixture.Multiple>()
+        selection.tap(.outside)
+        selection.tap(.energy)
+        #expect(OnboardingFeature.questionAnswered(selection, state: OnboardingFeature.State()) == .track(.init(
+            id: .onboardingQuestionAnswered,
+            properties: [
+                .question: .string("fixture_multiple"),
+                .answer: .string("energy,outside"),
+                .answerCount: .int(2),
+                .isReplay: .bool(false),
+            ]
+        )))
+    }
+
+    /// An answer about the reader's body stays on the device. The page still reports that it
+    /// was answered - and on a page taking several answers, how many - so its drop-off can be
+    /// read, and nothing about what was chosen.
+    @Test("an answer that stays on the device reports the question, and a count where the page takes several, never the options",
+          arguments: [false, true])
+    func answerStayingOnTheDevice(multiple: Bool) {
+        let state = OnboardingFeature.State(showsCloseButton: true)
+        let command: AnalyticsCommand
+        var expected: [AnalyticsParameterId: AnalyticsValue] = [.isReplay: .bool(true)]
+        if multiple {
+            var selection = OnboardingSelection<QuestionFixture.PrivateMultiple>()
+            selection.tap(.weight)
+            selection.tap(.fitness)
+            command = OnboardingFeature.questionAnswered(selection, state: state)
+            expected[.question] = .string("fixture_private_multiple")
+            expected[.answerCount] = .int(2)
+        } else {
+            var selection = OnboardingSelection<QuestionFixture.PrivateSingle>()
+            selection.tap(.very)
+            command = OnboardingFeature.questionAnswered(selection, state: state)
+            expected[.question] = .string("fixture_private_single")
+        }
+        #expect(command == .track(.init(id: .onboardingQuestionAnswered, properties: expected)))
+    }
+
+    // MARK: Naming rows
+
+    @Test("a row's accessibility id names the page and the option in kebab-case")
+    func rowAccessibilityIDs() {
+        #expect(QuestionFixture.Single.onFeet.accessibilityID == "onboarding.fixture-single.option.on-feet")
+        #expect(QuestionFixture.Multiple.energy.accessibilityID == "onboarding.fixture-multiple.option.energy")
+    }
+}
+
+// MARK: - Fixture questions
+
+/// Questions shaped like the tour's own - one answer or several, answers that may leave the
+/// device or may not - with labels written out rather than localized, because they belong
+/// to no page. Each real page brings its own strings, in every language, and its own
+/// snapshot.
+enum QuestionFixture {
+
+    /// One answer, with captions, like a page asking how active the reader's days are.
+    enum Single: String, OnboardingQuestion {
+        case sitting
+        case some
+        case onFeet = "on_feet"
+        case very
+
+        static let questionID = "fixture_single"
+        static let mode = OnboardingQuestionMode.single
+        static let answersLeaveTheDevice = true
+
+        var symbol: String {
+            switch self {
+            case .sitting: "chair.fill"
+            case .some: "figure.walk"
+            case .onFeet: "figure.walk.motion"
+            case .very: "figure.run"
+            }
+        }
+
+        @MainActor var label: Text {
+            switch self {
+            case .sitting: Text(verbatim: "Mostly sitting")
+            case .some: Text(verbatim: "Some walking")
+            case .onFeet: Text(verbatim: "On my feet a lot")
+            case .very: Text(verbatim: "Very active")
+            }
+        }
+
+        @MainActor var caption: Text? {
+            switch self {
+            case .sitting: Text(verbatim: "Desk, car, sofa")
+            case .some: Text(verbatim: "A few short walks a day")
+            case .onFeet: Text(verbatim: "Errands, kids, a job on my feet")
+            case .very: Text(verbatim: "Long walks, runs, sport")
+            }
+        }
+    }
+
+    /// Several answers, without captions, like a page asking what the reader wants from
+    /// walking.
+    enum Multiple: String, OnboardingQuestion {
+        case energy
+        case mood
+        case habit
+        case outside
+
+        static let questionID = "fixture_multiple"
+        static let mode = OnboardingQuestionMode.multiple
+        static let answersLeaveTheDevice = true
+
+        var symbol: String {
+            switch self {
+            case .energy: "bolt.fill"
+            case .mood: "sun.max.fill"
+            case .habit: "checkmark.circle.fill"
+            case .outside: "leaf.fill"
+            }
+        }
+
+        @MainActor var label: Text {
+            switch self {
+            case .energy: Text(verbatim: "More energy")
+            case .mood: Text(verbatim: "A better mood")
+            case .habit: Text(verbatim: "A healthy daily habit")
+            case .outside: Text(verbatim: "More time outside")
+            }
+        }
+    }
+
+    /// One answer about the reader's body, which stays on the device.
+    enum PrivateSingle: String, OnboardingQuestion {
+        case some
+        case very
+
+        static let questionID = "fixture_private_single"
+        static let mode = OnboardingQuestionMode.single
+        static let answersLeaveTheDevice = false
+
+        var symbol: String { "figure.walk" }
+
+        @MainActor var label: Text { Text(verbatim: rawValue) }
+    }
+
+    /// Several answers about the reader's body, which stay on the device.
+    enum PrivateMultiple: String, OnboardingQuestion {
+        case weight
+        case fitness
+
+        static let questionID = "fixture_private_multiple"
+        static let mode = OnboardingQuestionMode.multiple
+        static let answersLeaveTheDevice = false
+
+        var symbol: String { "scalemass.fill" }
+
+        @MainActor var label: Text { Text(verbatim: rawValue) }
+    }
+}

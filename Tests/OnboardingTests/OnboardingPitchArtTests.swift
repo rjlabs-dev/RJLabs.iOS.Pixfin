@@ -163,6 +163,8 @@ struct OnboardingPitchArtTests {
     /// which take no taps. It has to stop above the Next button, or the scene would take
     /// the button's taps: on any phone the button is at least the bar, a two-line
     /// headline and two of the page's gaps below the canvas, at the default text size.
+    /// The button is in the shell's pinned bar now, further down than that and drawn above
+    /// the page besides, so this is a floor rather than the button's actual place.
     @Test("the growth page's scene stops above the Next button on a phone", arguments: [CGFloat(375), 402, 440])
     func growthSceneStopsAboveTheButton(pageWidth: CGFloat) {
         let art = OnboardingPitchArt.growth
@@ -188,7 +190,9 @@ struct OnboardingPitchArtTests {
     /// onboarding runs on, the page with both lines has to fit in every language.
     ///
     /// Measured the way `ViewThatFits` measures it, like the widget page's watch below,
-    /// because the copy is the part of the page whose height the language decides.
+    /// because the copy is the part of the page whose height the language decides - and
+    /// inside the shell's column, its top band and pinned bar included, since those are
+    /// what the page shares the screen with.
     @Test(
         "the growth page keeps both its lines on the first launch on an SE-sized phone, in every language",
         arguments: SnapshotLanguage.allCases
@@ -273,7 +277,9 @@ struct OnboardingPitchArtTests {
     /// Measured the way `ViewThatFits` measures it, at the page's width with no height
     /// to go by, and in every language, because the copy is the one part of the page
     /// whose height the language decides. Each page is measured with the tile its own
-    /// size gives it, which on the iPad is the extra-large one.
+    /// size gives it, which on the iPad is the extra-large one, and inside the shell's
+    /// column - its top band, where this page draws the back arrow and the progress bar,
+    /// and its pinned bar - since the screen is what the three share.
     @Test(
         "the widget page's watch fits the tightest pages onboarding shows it on, in every language",
         arguments: SnapshotLanguage.allCases
@@ -293,20 +299,14 @@ struct OnboardingPitchArtTests {
         }
     }
 
-    /// The pages the widget page's watch is tightest on: the two shortest phone pages,
-    /// both on a 375 pt-wide phone with the medium tile, and the shortest iPad page that
-    /// draws the extra-large one.
+    /// The screens the widget page's watch is tightest on: the shortest phone screen, on a
+    /// 375 pt-wide phone with the medium tile, and the shortest iPad screen that draws the
+    /// extra-large one. Each size is the whole screen the tour gets, which the shell splits
+    /// between its top band, the page and its pinned bar.
     ///
-    /// **The Settings replay on an SE-sized phone is left out on purpose.** Its sheet
-    /// leaves an estimated 570 pt, which holds the smallest watch only where the headline
-    /// and the subhead each take one line, as they should in English. Where either takes
-    /// two, the page keeps the plain layout, with too little water left over for the
-    /// missing watch to show as a gap, so it cannot be held for every language.
+    /// **The Settings replay is left out**, because the widget page is not on its path: the
+    /// replay goes from the first page straight to Health (`OnboardingFlow.replayPages`).
     private enum TightPage: CaseIterable, CustomStringConvertible {
-        /// Settings → Replay onboarding tour on a 5.4-inch phone (375 × 812): the sheet's
-        /// toolbar puts the top of the page at about 121 pt, and it ends above the home
-        /// indicator at 778 pt. Measured off a device capture.
-        case settingsReplayOnMini
         /// The first launch on an SE-sized phone (375 × 667): the whole screen under its
         /// 20 pt status bar, with no home indicator.
         case firstLaunchOnSE
@@ -319,7 +319,6 @@ struct OnboardingPitchArtTests {
 
         var size: CGSize {
             switch self {
-            case .settingsReplayOnMini: CGSize(width: 375, height: 657)
             case .firstLaunchOnSE: CGSize(width: 375, height: 647)
             case .landscapeOn13InchIPad: CGSize(width: 1366, height: 980)
             }
@@ -327,7 +326,6 @@ struct OnboardingPitchArtTests {
 
         var description: String {
             switch self {
-            case .settingsReplayOnMini: "the Settings replay on a 5.4-inch phone"
             case .firstLaunchOnSE: "the first launch on an SE-sized phone"
             case .landscapeOn13InchIPad: "the first launch on a 13-inch iPad in landscape"
             }
@@ -335,8 +333,9 @@ struct OnboardingPitchArtTests {
     }
 
     /// The height the widget page with its watch asks for at `width`, with the picture
-    /// grown by `pictureScale`: what `ViewThatFits(in: .vertical)` compares against the
-    /// height the page is given.
+    /// grown by `pictureScale`, inside the shell's column: what `ViewThatFits(in: .vertical)`
+    /// compares against the height the page is given, plus the band and the bar the shell
+    /// takes from the screen around it.
     private static func watchPageHeight(
         width: CGFloat,
         pictureScale: CGFloat,
@@ -544,8 +543,10 @@ struct OnboardingPitchArtTests {
 
 // MARK: - Measuring the watch page
 
-/// The widget page with its watch, built as the pager builds it. A view of its own
-/// because the page's headline binds to a focus state, which only a view can own.
+/// The widget page with its watch, inside the shell's column as the tour draws it: the top
+/// band with this page's back arrow and progress bar, the page, and the pinned bar with its
+/// Next button. A view of its own because the page's headline binds to a focus state,
+/// which only a view can own.
 private struct WatchPageHost: View {
 
     /// What the page's height grows the picture by, which the page reads off its own
@@ -559,25 +560,35 @@ private struct WatchPageHost: View {
     }
 
     var body: some View {
-        OnboardingPitchScreen(
-            art: .widget,
-            reduceMotion: true,
-            onCreatureGesture: { _, _ in },
-            // The pager's keys for this page, so the copy measured is the copy shipped.
-            titleKey: "Onboarding.Surface.Title",
-            subtitleKey: "Onboarding.Surface.Subtitle",
-            primaryKey: "Onboarding.Common.Next",
-            primaryID: AccessibilityID.Onboarding.surfaceNext,
-            step: .surface,
-            focusedStep: $focusedStep,
-            primaryAction: {}
+        OnboardingShellColumn(
+            topBar: OnboardingTopBar.Model(showsChrome: true, position: 2, count: 4, isBackEnabled: true),
+            onBack: {},
+            page: {
+                OnboardingPitchScreen(
+                    art: .widget,
+                    reduceMotion: true,
+                    onCreatureGesture: { _, _ in },
+                    // The shell's keys for this page, so the copy measured is the copy shipped.
+                    titleKey: "Onboarding.Surface.Title",
+                    subtitleKey: "Onboarding.Surface.Subtitle",
+                    step: .surface,
+                    focusedStep: $focusedStep
+                )
+                .watchPage(pictureScale: pictureScale)
+            },
+            bar: {
+                OnboardingForwardButton(
+                    titleKey: "Onboarding.Common.Next",
+                    accessibilityID: AccessibilityID.Onboarding.surfaceNext
+                ) {}
+            }
         )
-        .watchPage(pictureScale: pictureScale)
     }
 }
 
-/// The growth page with both its lines, built as the pager builds it, and at a phone's
-/// picture size, which is what every phone's page gets.
+/// The growth page with both its lines, inside the shell's column as the tour draws it -
+/// its top band empty, since the first page draws no chrome - and at a phone's picture
+/// size, which is what every phone's page gets.
 private struct GrowthPageHost: View {
 
     @AccessibilityFocusState var focusedStep: OnboardingFeature.Step?
@@ -585,20 +596,29 @@ private struct GrowthPageHost: View {
     init() {}
 
     var body: some View {
-        OnboardingPitchScreen(
-            art: .growth,
-            reduceMotion: true,
-            onCreatureGesture: { _, _ in },
-            // The pager's keys for this page, so the copy measured is the copy shipped.
-            titleKey: "Onboarding.Concept.Title",
-            subtitleKey: "Onboarding.Concept.Subtitle",
-            primaryKey: "Onboarding.Common.Next",
-            primaryID: AccessibilityID.Onboarding.conceptNext,
-            step: .concept,
-            focusedStep: $focusedStep,
-            primaryAction: {}
+        OnboardingShellColumn(
+            topBar: OnboardingTopBar.Model(showsChrome: false, position: 1, count: 4, isBackEnabled: true),
+            onBack: {},
+            page: {
+                OnboardingPitchScreen(
+                    art: .growth,
+                    reduceMotion: true,
+                    onCreatureGesture: { _, _ in },
+                    // The shell's keys for this page, so the copy measured is the copy shipped.
+                    titleKey: "Onboarding.Concept.Title",
+                    subtitleKey: "Onboarding.Concept.Subtitle",
+                    step: .concept,
+                    focusedStep: $focusedStep
+                )
+                .plainPage(pictureScale: 1)
+            },
+            bar: {
+                OnboardingForwardButton(
+                    titleKey: "Onboarding.Common.Next",
+                    accessibilityID: AccessibilityID.Onboarding.conceptNext
+                ) {}
+            }
         )
-        .plainPage(pictureScale: 1)
         // The betta at rest in SwiftUI rather than a SpriteKit scene, which renders
         // nothing offscreen and adds nothing to the height.
         .snapshotCreatureScenesDisabled()

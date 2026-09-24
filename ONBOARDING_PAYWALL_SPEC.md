@@ -57,7 +57,7 @@ The reference app spends 28 screens and about five minutes before a price, 16 of
 
 One conversation per build, in this order. It keeps the tour whole after every build, and puts the companion and its name first because nearly every later page says the name.
 
-- **Build 0:** the shell, `OnboardingProfile` and the question-page component (below), with today's four pages moved into the shell. The one build that is not a page.
+- **Build 0:** the shell, `OnboardingProfile` and the question-page component (below), with today's four pages moved into the shell. The one build that is not a page. *Built.*
 - **Builds 1 to 18:** page N is build N.
 - **Builds 19 to 21:** the paywall's P1, P2 and P3. P1 depends on nothing and can move earlier; P2 is best after build 16, when most readers have allowed notifications; P3 needs build 3's name.
 
@@ -71,6 +71,8 @@ One conversation per build, in this order. It keeps the tour whole after every b
 
 ### The shell (build 0)
 
+**Status:** Built. What later builds need to know is under *As built*, at the end of this section.
+
 The tour stops being a paged `TabView` and becomes a linear stepper: the reference app's chrome over Pixfin's water. Build 0 builds the shell, the answer profile and the question-page component, and moves today's four pages into the shell with their content unchanged.
 
 - **One page at a time, and no swipe.** Only controls move the reader, with a horizontal push transition (a cross-fade under Reduce Motion). The swipe was the pager's way round the Health page, and it cost the `via` property, the `showsPacePage` workaround and a page that had to be kept out of the pager until Health answered (README §3.10). With no swipe, all three retire.
@@ -83,6 +85,18 @@ The tour stops being a paged `TabView` and becomes a linear stepper: the referen
 - **VoiceOver.** Every page's title is a header and takes VoiceOver focus on arrival (`@AccessibilityFocusState`, as today); the progress bar reads *"Step 5 of 18"*; option rows are buttons carrying `.isSelected`.
 - **Strings** live in `Sources/Onboarding/Resources/Localizable.xcstrings` under `Onboarding.<Page>.*`, in all nine languages, written with the page that uses them.
 - **README to fix:** Stack §2.3 (an `onboardingProfile` row), Stack §3.1.1 (the onboarding row of the backdrop table), Conventions §13.5.2 (the reset list).
+
+**As built** (the decisions this section left open, and where the code is):
+
+- **Where things live.** `OnboardingFlow` (the pages, the path, which pages draw the chrome), `OnboardingShell.swift` (the screen, its column, the top band, the pinned bar, each page's controls, `OnboardingBackdrop`, the push transition), `OnboardingQuestion.swift` (the protocol, `OnboardingSelection`, `OnboardingQuestionScreen` and its row, and `OnboardingFeature.questionAnswered`). A new page is a `Step` case, an entry in `OnboardingFlow.pages`, a case in the shell's `page(for:)` and one in `OnboardingStepControls`.
+- **The top chrome is drawn only where the back arrow is.** `concept` and `pace` draw neither the arrow nor the progress bar, as the reference's first screen and results page don't, and `building` and `plan` will do the same. Both still count in "Step N of M". The band itself (52 pt) is kept on every page, so nothing moves when the chrome appears.
+- **`pace` has no back arrow already**, as the plan page: until the loader ships, the Health page behind it would only offer what `pace` offers.
+- **The Settings replay's path is built**: `concept`, `health_kit`, `pace`. Its close button stays in the sheet's toolbar, above the band.
+- **Today's pages keep their buttons and ids**, moved into the pinned bar (`onboarding.concept.next`, `onboarding.health-kit.connect`, `onboarding.pace.done` and the rest). `onboarding.continue` is the question pages' Continue, and `OnboardingForwardButton` is the button every page's bar uses.
+- **The shell puts `onboarding.<page>` on every page**, on a container of its own, so a page never sets its root id itself.
+- **The profile's answer enums are in `Models`**, on `OnboardingProfile`, with the option ids as raw values in each page's order. A question page conforms its enum to `OnboardingQuestion` in the Onboarding target, keeps its answer in an `OnboardingSelection`, writes the profile on Continue and reports through `questionAnswered`.
+- **`answer_count` rides only a multiple-choice question**, as the page examples below have it; on a single-choice page it would always be 1.
+- **A pitch page's picture grows from the screen's height, not the page's** (`OnboardingPitchScreen.screenHeight`), so the band and the bar left the iPad sizes as they were.
 
 ### The answers: `OnboardingProfile`
 

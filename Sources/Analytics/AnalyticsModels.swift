@@ -11,11 +11,14 @@ public enum AnalyticsEventId: String, Sendable {
     // MARK: Onboarding
     /// Arrival at an onboarding step - the funnel's backbone.
     ///
-    /// Emitted on every step change rather than on the button that caused one, because the
-    /// tour is a paged `TabView`: a swipe advances it and taps no button, so
-    /// `onboarding_next_tapped` silently undercounts. It also covers the advances no button
-    /// makes at all - the Health sheet resolving auto-advances, and its error alert advances
-    /// on dismissal. Count unique users per `step` for drop-off between stages.
+    /// Emitted on every step change rather than on the button that caused one, because
+    /// the tour moves from several places, some with no button behind them at all: the
+    /// Health sheet resolving moves it on, and so does the back arrow, the other way.
+    /// Count unique users per `step` for drop-off between stages.
+    ///
+    /// It carried `via` (`control` / `swipe`) while the tour was a paged `TabView`, whose
+    /// swipe could cross a page without a control. The tour moves on controls alone now,
+    /// so the property is retired, and rows recorded before then keep it.
     case onboardingStepViewed = "onboarding_step_viewed"
     /// Advanced past a permission screen that was *already* granted, so no system sheet was
     /// shown. The third way to leave a permission step, alongside prompted/resolved and
@@ -75,6 +78,15 @@ public enum AnalyticsEventId: String, Sendable {
     /// and against `resolved { granted: false }` how many who declined changed their
     /// mind. Carries `step`, the screen they came back to.
     case onboardingHealthKitRecovered      = "onboarding_health_kit_recovered"
+    /// Continue on one of the tour's question pages, in place of `onboarding_next_tapped`.
+    ///
+    /// Carries `question` (the page's id) always, `answer` only where that page's answers
+    /// may leave the device, and `answer_count` only on a page that takes several. The
+    /// answer is the chosen option's id, and a multiple-choice page's ids are joined by
+    /// `,` in the order the page lists them. A page whose answers stay on the device -
+    /// the reader's goals, their activity level - reports `question` and, where it takes
+    /// several, `answer_count`, so its drop-off can still be read.
+    case onboardingQuestionAnswered        = "onboarding_question_answered"
     case onboardingCompleted               = "onboarding_completed"
 
     // Six ids retired with the hard paywall (2.4.0), and never to be reused -
@@ -787,21 +799,23 @@ public enum AnalyticsParameterId: String, Sendable {
     /// as onboarding's own outcome when a replay only reports whatever the app
     /// holds by then. Every onboarding event carries it.
     case isReplay              = "is_replay"
-    /// Which way the onboarding pager moved to reach a step. It swipes both ways,
-    /// and an arrival from behind is not a funnel stage. Absent on the arrival
-    /// that opens the tour, which has no previous step to have come from.
+    /// Which way the onboarding tour moved to reach a step: `forward`, or `back` on the
+    /// shell's back arrow. An arrival from behind is not a funnel stage. Absent on the
+    /// arrival that opens the tour, which has no previous step to have come from.
     case direction             = "direction"
-    /// What moved the onboarding pager to reach a step - a control, or a swipe.
-    ///
-    /// The swipe is the reason it exists. Every deliberate exit from a permission screen
-    /// reports itself, but a swipe leaves one silently, so `health_kit` could be crossed
-    /// with Apple's sheet never presented and nothing in the stream to say so - leaving
-    /// `onboarding_health_kit_prompted`, the denominator for `resolved`, blind to them.
-    /// The pager moves one page at a time, so a forward arrival names the screen that was
-    /// left: `{ step: notifications, direction: forward, via: swipe }` is exactly a
-    /// HealthKit screen crossed without the prompt. Absent on the arrival that opens the
-    /// tour, alongside `direction`.
-    case via                   = "via"
+    // `via` is retired and never to be reused - PostHog properties are global, and older
+    // `onboarding_step_viewed` rows keep it. It said whether a control or a swipe moved the
+    // onboarding pager, because a swipe could cross the Health page with Apple's sheet
+    // never shown. The tour is no longer a pager and moves on controls alone.
+    /// The onboarding page a question was asked on, snake_case (`goal`, `other_apps`), on
+    /// `onboarding_question_answered`.
+    case question              = "question"
+    /// The option a reader chose on an onboarding question, by its id; on a page that
+    /// takes several, the ids in the page's order joined by `,`. Absent on a page whose
+    /// answers stay on the device.
+    case answer                = "answer"
+    /// How many options a reader chose on an onboarding question that takes several.
+    case answerCount           = "answer_count"
     case granted               = "granted"
     case enabled               = "enabled"
     /// The standing state of the ambient-soundscape preference, as reported by

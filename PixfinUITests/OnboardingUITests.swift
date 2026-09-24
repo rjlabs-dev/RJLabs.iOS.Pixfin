@@ -2,9 +2,9 @@ import Models
 import SharedUI
 import XCTest
 
-/// End-to-end onboarding tests (XCUITest): the first-launch scene, the Health page and the
-/// pace page after it, and every way the tour completes. (The Settings → Replay entry is
-/// covered by `SettingsUITests`.)
+/// End-to-end onboarding tests (XCUITest): the first-launch scene, the tour's shell (its back
+/// arrow and progress bar), the Health page and the pace page after it, and every way the
+/// tour completes. (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
 /// appStorage to a wiped, UITest-only `UserDefaults` suite, so `hasSeenOnboarding` starts `false`
@@ -16,7 +16,7 @@ final class OnboardingUITests: PixfinUITestCase {
 
     // MARK: - Tests
 
-    /// Onboarding is presented as the initial scene on a first launch — the standalone pager,
+    /// Onboarding is presented as the initial scene on a first launch - the standalone shell,
     /// not the Settings replay sheet (so there is no tab bar behind it).
     func testOnboardingShownOnFirstLaunch() {
         launch(onboardingSeen: false)
@@ -26,6 +26,31 @@ final class OnboardingUITests: PixfinUITestCase {
         // not offer an escape hatch.
         XCTAssertFalse(element(AccessibilityID.Onboarding.close).exists,
                        "First-launch onboarding must not show a close button")
+        // Nothing is behind the first page, so it draws neither the back arrow nor the
+        // progress bar.
+        XCTAssertFalse(backArrow.exists, "The first page must not draw a back arrow")
+        XCTAssertFalse(element(AccessibilityID.Onboarding.progress).exists,
+                       "The first page must not draw the progress bar")
+    }
+
+    /// The shell's top band: the back arrow and the progress bar on the pages between the
+    /// first and the plan, and the arrow taking the reader back a page. Only the controls
+    /// move the tour - there is no swipe - so this is the one way back.
+    func testBackArrowReturnsToThePreviousPage() {
+        launch(onboardingSeen: false)
+        XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
+        conceptNext.tap()
+
+        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.surfaceNext].waitForExistence(timeout: 5),
+                      "Next did not move on to the widget page")
+        XCTAssertTrue(backArrow.waitForExistence(timeout: 5), "The widget page should draw the back arrow")
+        XCTAssertTrue(element(AccessibilityID.Onboarding.progress).exists,
+                      "The widget page should draw the progress bar")
+
+        backArrow.tap()
+        XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "The back arrow did not return to the first page")
+        XCTAssertTrue(backArrow.waitForNonExistence(timeout: 5),
+                      "Back on the first page, the arrow should be gone again")
     }
 
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
@@ -64,6 +89,8 @@ final class OnboardingUITests: PixfinUITestCase {
                       "The tour must not end on the sheet any more - the pace page is next")
         XCTAssertFalse(element(AccessibilityID.Onboarding.pacePlan).exists,
                        "No steps came back, so there is no pace to show")
+        // The pace page is the tour's plan page, which draws no back arrow.
+        XCTAssertFalse(backArrow.exists, "The pace page must not draw a back arrow")
 
         tapButton(AccessibilityID.Onboarding.paceNotNow)
 
@@ -135,7 +162,7 @@ final class OnboardingUITests: PixfinUITestCase {
         launch(onboardingSeen: true)
         openTab(AccessibilityID.Tab.settings, label: "Settings")
         tapButton(AccessibilityID.Settings.replayOnboardingRow)
-        completeByProceeding()
+        completeReplayByProceeding()
 
         XCTAssertTrue(element(AccessibilityID.Onboarding.root).waitForNonExistence(timeout: 5))
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
@@ -227,6 +254,7 @@ final class OnboardingUITests: PixfinUITestCase {
 
     private var conceptNext: XCUIElement { app.buttons[AccessibilityID.Onboarding.conceptNext] }
     private var healthKitConnect: XCUIElement { app.buttons[AccessibilityID.Onboarding.healthKitConnect] }
+    private var backArrow: XCUIElement { app.buttons[AccessibilityID.Onboarding.back] }
 
     // MARK: - Flow helpers
 
@@ -244,6 +272,20 @@ final class OnboardingUITests: PixfinUITestCase {
     private func completeByProceeding() {
         walkPitchScreens()
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
+        healthKitConnect.tap()
+        tapButton(AccessibilityID.Onboarding.paceNotNow)
+    }
+
+    /// The Settings replay's own path: the first page, then Health, then the pace page. It
+    /// has no widget page - the replay is there to reach Health and re-read the plan - so
+    /// the first page's Next leads straight to the Health page.
+    private func completeReplayByProceeding() {
+        XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "The replay did not appear")
+        conceptNext.tap()
+        XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5),
+                      "The replay's first page should lead straight to the Health page")
+        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.surfaceNext].exists,
+                       "The replay should not show the widget page")
         healthKitConnect.tap()
         tapButton(AccessibilityID.Onboarding.paceNotNow)
     }
