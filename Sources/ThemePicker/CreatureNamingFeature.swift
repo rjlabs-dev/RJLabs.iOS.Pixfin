@@ -418,10 +418,15 @@ struct CreatureNamingScreenContent: View {
     var body: some View {
         VStack(spacing: 28) {
             header
-            VStack(spacing: 6) {
-                nameField
-                characterCount
-            }
+            // The field and its counter are the ones the onboarding tour's naming page
+            // draws too (`CompanionNameField`), so a creature is named under the same
+            // rules whichever way its tank starts.
+            CompanionNameField(
+                name: $store.creatureName,
+                placeholder: Text("ThemePicker.Naming.Placeholder", bundle: .module),
+                focus: $isNameFocused,
+                fieldAccessibilityID: AccessibilityID.CreateTank.nameField
+            )
             morphRow
         }
         .padding(.horizontal, 20)
@@ -568,62 +573,6 @@ struct CreatureNamingScreenContent: View {
         }
         .frame(width: 44, height: 44)
         .accessibilityHidden(true)
-    }
-
-    private var nameField: some View {
-        // `prompt:` plus a label closure rather than the title parameter — see
-        // the note on Feedback's message field: the title overload takes no
-        // `bundle:`, `String(localized:)` would read the process language
-        // rather than the environment locale, and an empty `""` title gets
-        // extracted into the catalog as a junk key.
-        TextField(
-            text: $store.creatureName,
-            prompt: Text("ThemePicker.Naming.Placeholder", bundle: .module),
-            // Vertical, so the field WRAPS instead of scrolling - the same fix
-            // the rename field needed, for the same reason. At `.title3` a
-            // 32-character name is ~350 pt against ~337 of field, so it only
-            // just overflows on one line; the point is that it never hides the
-            // tail behind a cursor.
-            axis: .vertical
-        ) {
-            Text("ThemePicker.Naming.Placeholder", bundle: .module)
-        }
-        .lineLimit(1...3)
-        .textFieldStyle(.roundedBorder)
-        .font(.title3)
-        .multilineTextAlignment(.center)
-        // Matching the rename field, which has always set both. A creature name
-        // is a proper noun, so autocorrect has nothing useful to offer and a lot
-        // to mangle - and with a hard cap in play it is worse than useless, since
-        // a correction can swap the text wholesale for something a different
-        // length while the field is mid-edit.
-        .textInputAutocapitalization(.words)
-        .autocorrectionDisabled(true)
-        // The key reads "Done" rather than the bare return arrow a wrapping field
-        // gets by default. It does not submit - see `dismissesOnReturn` below for
-        // what actually happens when it is pressed.
-        .submitLabel(.done)
-        .focused($isNameFocused)
-        .dismissesOnReturn(text: store.creatureName, focus: $isNameFocused)
-        .accessibilityIdentifier(AccessibilityID.CreateTank.nameField)
-    }
-
-    /// Says why the keyboard stops responding at 32 characters. The reducer
-    /// clamps the binding, so typing past the cap is already a no-op - which is
-    /// correct and, without this, indistinguishable from a stuck field.
-    ///
-    /// Trailing-aligned under a centered field, which is the usual place for one
-    /// and keeps it out of the way of the name itself.
-    private var characterCount: some View {
-        CharacterCountLabel(
-            count: store.creatureName.count,
-            limit: Tank.companionNameMaxLength
-        )
-        // The naming step renders over the water scene, so the counter takes the
-        // same adaptive treatment as this screen's other supporting text rather
-        // than a plain `.secondary`, which is unreadable on the bright journeys.
-        .sceneOverlayForegroundStyle(secondary: true)
-        .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
 }

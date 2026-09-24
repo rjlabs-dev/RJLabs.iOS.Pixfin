@@ -34,7 +34,7 @@ The reference app spends 28 screens and about five minutes before a price, 16 of
 | --: | ------------------- | ---------------------------------------- | ----------------------------- | -------------------------------- | ----------------------------- |
 |   1 | `concept`           | Walk more                                | picture                       | Built                            | `IMG_0485`                    |
 |   2 | `companion`         | Who will you walk with?                  | choice                        | Built                            | none                          |
-|   3 | `naming`            | Name your companion                      | input                         | Planned                          | none                          |
+|   3 | `naming`            | Name your companion                      | input                         | Built                            | none                          |
 |   4 | `meet`              | Say hi to {name}                         | payoff                        | Planned                          | `IMG_0499`                    |
 |   5 | `goal`              | What do you want from walking?           | question, multiple            | Planned                          | `IMG_0498`                    |
 |   6 | `activity`          | How active are your days?                | question                      | Planned                          | `IMG_0487`                    |
@@ -188,7 +188,7 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 
 ## 3. `naming` - Name your companion
 
-- **Status:** Planned (build 3).
+- **Status:** Built (build 3). The decisions it left open are under *As built*, at the end of this section.
 - **Reference:** none.
 - **Job:** ownership before the price. A creature the reader has named is theirs, and the name makes every later page personal. This reverses README §3.16's *Choosing, not naming*, which kept naming after the paywall because a name needs the keyboard and the tour was short; the tour is no longer short.
 - **Screen:** the chosen creature (its adult sprite in its water, as its carousel tank drew it) above a text field. Title **"Name your companion"**, subtitle **"You can rename it any time until it's fully grown."** The field is the new-tank flow's naming field with every README §3.12 rule: prefilled with `Species.defaultCompanionName`, capped at 32 characters with the "12/32" counter, newlines stripped, Return relabelled Done and dismissing the keyboard, and an over-long paste shortened one turn later. It takes focus on arrival, and the pinned Continue rides above the keyboard.
@@ -199,6 +199,18 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **Accessibility ids:** `onboarding.naming`, `onboarding.naming.field`, `onboarding.naming.counter`.
 - **Tests:** the empty-name refusal; the README §3.12 field rules through the shared component; the name reaching the tank the purchase starts.
 - **README to fix:** §3.12's *One tank skips the prompt*; §3.16's *Choosing, not naming* and *It carries its species name and its own colouring*.
+
+**As built:**
+
+- **Where things live.** `OnboardingNamingScreen.swift` holds the page and `OnboardingNamingLayout`. The field and its counter are `CompanionNameField` in `SharedUI`, which the new-tank flow's naming step now draws too, so the two cannot drift. The tank is `CreatureCarouselTank` in `CreatureCarousel`: one creature's carousel tank, alone. The reducer half is in `OnboardingFeature`: `companionName` is the feature's first binding, shortened a turn later by `enforceNameLimit`, and Continue keeps `committedCompanionName`.
+- **The tank is the carousel's without the row's parts**: no name plaque, ring, check or morph cycle, since the tank the purchase starts is in the creature's own colouring. It carries the chosen-creature disc's white rim instead, because from this page on the backdrop is the companion's own water and nothing else marks where the tank ends.
+- **The tank gives way to the keyboard.** With the keyboard down it is the carousel's size, a third of the screen. When the keyboard rises it takes what the header and the field leave, and below 64 pt (a small phone with the keyboard up) it gives its room up, so the field is never what is pushed under the keyboard. Where even that is not enough (the largest text sizes) the page scrolls, anchored to its bottom so the field stays in view. Its side is a whole number of device pixels, the carousel's rule for a particle layer that moves.
+- **The shell owns the field's focus**: it raises the keyboard 350 ms after the page arrives, and lowers it the moment the page starts to leave, so Continue or Back tapped with the keyboard up lowers it while the pages slide. Under VoiceOver the keyboard is not raised: the arrival moves VoiceOver to the title, and the field is the next swipe.
+- **The field is re-seeded when the companion changes.** The species name is a seed, so it follows the creature: choosing a goldfish after a betta puts "Goldfish" in the field. A name the reader typed stays. A tour relaunched after the naming page opens on the kept name, and one relaunched before it on the species name.
+- **Continue on a later visit reports again** (`onboarding_companion_named`), as a question page's does. The field keeps what the reader typed; the profile keeps it trimmed.
+- **The placeholder** (*"Your companion's name"*) shows only once the field is cleared, and is the field's label to VoiceOver.
+- **The paywall carries the name as `PaywallFeature.State.chosenName`**, read by `tourCompanion` and made into a name again, since the answers are a file. It is dropped if a creature is chosen on the paywall's own carousel, handed back in `Outcome.chosenName`, and `TankNavigationStackFeature.startChosenTank` starts the tank under it, falling back to the species name. Nothing on the paywall draws it yet: that is P3's hero (build 21).
+- **Snapshots show the prefill in English in every language.** It is `Species.defaultCompanionName`, resolved in the process language, the eager-string limit README Conventions §13.2 describes. The new-tank naming step's snapshots have the same limit.
 
 ## 4. `meet` - Say hi to {name}
 
@@ -506,7 +518,7 @@ Onboarding is the paywall's main road in, and the paywall is the tour's last few
 | P2   | `trial_reminder` | We'll remind you before your trial ends, and the reminder itself | `showsTrial`                                               | Planned (build 20)                      | `IMG_0513` |
 | P3   | `plans`          | The prices, under the named companion                            | Always                                                     | Built, changes planned (build 21)       | `IMG_0514` |
 | P4   | `recovery`       | The monthly offer after a real cancel                            | A real cancel from yearly                                  | Built                                   | none       |
-| P5   | `hand_off`       | The purchase starts the companion's tank                         | A purchase, a restore or a redeemed code                   | Built, changes planned (builds 3, 13)   | none       |
+| P5   | `hand_off`       | The purchase starts the companion's tank                         | A purchase, a restore or a redeemed code                   | Built, changes planned (build 13)       | none       |
 
 Arrivals after the first page shown report as `paywall_step_viewed { step }` with the ids above, as `plans` does today.
 
@@ -553,7 +565,7 @@ Built (README §3.16, *Transaction-abandonment recovery*). Unchanged.
 
 ### P5 `hand_off` - the purchase starts the companion's tank
 
-Built (README §3.16, *After the purchase, the chosen creature's tank is already running*). Build 3 starts the tank under the tour's `companionName` instead of `Species.defaultCompanionName`, and build 13 opens the widget how-to once the tank first shows (§13).
+Built (README §3.16, *After the purchase, the chosen creature's tank is already running*). Since build 3 the tank starts under the tour's `companionName` rather than `Species.defaultCompanionName` (§3, *As built*). Build 13 opens the widget how-to once the tank first shows (§13).
 
 ### The new-tank gate is the second chance
 

@@ -28,8 +28,11 @@ public struct OnboardingFeature {
     /// name is retired with it rather than reused. `companion` asks that question now,
     /// over every creature, and takes the answer: that page was a picture of four
     /// creatures nobody could choose.
+    ///
+    /// `naming` follows `companion`: the reader names the creature they chose before any
+    /// price, so every later page can say its name.
     public enum Step: Hashable, CaseIterable, Sendable {
-        case concept, companion, surface, healthKit, pace
+        case concept, companion, naming, surface, healthKit, pace
     }
 
     /// Which way the tour moved: forward on every control but the back arrow. Raw values
@@ -128,6 +131,19 @@ public struct OnboardingFeature {
         /// already holds a companion - one relaunched after its companion page - opens on
         /// that choice, since it is the reader's own and the water already shows it.
         var companion: Species?
+        /// What is in the naming page's field, which is what enables its Continue.
+        ///
+        /// **Seeded with the chosen creature's species name** (`Species.defaultCompanionName`,
+        /// the new-tank flow's prefill), so Continue is one tap for a reader happy with it.
+        /// The companion page's Continue re-seeds it when the creature changes, unless the
+        /// reader typed a name of their own (`reseedCompanionName`).
+        ///
+        /// **Held here until Continue, which writes it to the profile**, as every answer is.
+        /// Bound to the field, so it can briefly hold what the field wrote before the reducer
+        /// has made it into a name - past the cap, or with a newline - and `committedCompanionName`
+        /// is what Continue keeps. A tour opened on a profile that already holds a name opens
+        /// with that name in the field.
+        var companionName: String = ""
         /// Set once the reader has shown they already pay - a restore that found a purchase, or
         /// Skip ahead - which puts them on the returning subscriber's path
         /// (`OnboardingFlow.returningPages`). Never unset: going back to the first page does
@@ -157,12 +173,18 @@ public struct OnboardingFeature {
             self.advancesAfterErrorAlert = false
             self.showsCloseButton = showsCloseButton
             self.companion = profile.companionSpeciesID.flatMap { CreatureCarouselRoster.species(id: $0) }
+            self.companionName = profile.companionName ?? companion?.defaultCompanionName ?? ""
         }
     }
 
-    /// No binding: nothing on screen writes the step. Only the controls move the reader, and
-    /// each of them does it here.
-    public enum Action: Sendable {
+    /// One binding, the naming page's field, which writes `companionName` and nothing else.
+    /// Nothing on screen writes the step: only the controls move the reader, and each of them
+    /// does it here.
+    public enum Action: BindableAction, Sendable {
+        case binding(BindingAction<State>)
+        /// Shortens `companionName` to the cap and takes out any newline, one turn after the
+        /// field wrote it. See the note where it is sent.
+        case enforceNameLimit
         case onLoad
         /// Re-probe permission status — sent when the app returns to the foreground, so a
         /// user who granted Health access from the Health app sees the screen update on return.
@@ -217,7 +239,8 @@ public struct OnboardingFeature {
         /// The shell's back arrow: to the page before this one on the reader's path.
         case backTapped
         /// Forward without a request. On the companion page it keeps the chosen creature
-        /// and moves on. On the Health screen, when access is already granted, it opens
+        /// and moves on; on the naming page it keeps the name, refused while the name is
+        /// blank. On the Health screen, when access is already granted, it opens
         /// the pace page with no system sheet and without the "skip" connotation, or on
         /// the returning subscriber's path finishes the tour; on the pace page it is
         /// Done, and completes the tour.
@@ -286,10 +309,40 @@ public struct OnboardingFeature {
     }
 
     public var body: some ReducerOf<Self> {
+        BindingReducer()
         Scope(\.errorAlert, action: \.errorAlert) { ErrorAlert() }
 
         Reduce { state, action in
             switch action {
+
+            // An over-long or multi-line name is let INTO state and made into a name one
+            // turn later, rather than clamped here - the new-tank flow's naming step and the
+            // rename sheet do the same, for the same reason.
+            //
+            // Clamping here runs re-entrantly inside the `TextField`'s own setter:
+            // `BindingReducer()` is applying the write the field just made, so shortening the
+            // value now mutates it underneath a field that has not finished committing its
+            // text and will overwrite it on return. The state ends up right and the field
+            // does not - a counter reading 32/32 over a field holding forty-odd characters -
+            // and the net change is 32 -> 33 -> 32 inside one transaction, so nothing
+            // re-renders to correct it. Hopping through `.run` puts the shortening in a later
+            // transaction, once the setter's stack has unwound. The over-long text exists for
+            // that one turn, which is why Continue makes the name again itself: a paste
+            // followed straight away by Continue can outrun this.
+            case .binding(\.companionName):
+                guard state.companionName != Tank.sanitizedCompanionName(state.companionName) else {
+                    return .none
+                }
+                return .run { send in await send(.enforceNameLimit) }
+
+            // Counted in Characters, so an emoji or a flag costs the reader the one they see.
+            // Newlines go too: the field wraps, so its Return key inserts one.
+            case .enforceNameLimit:
+                state.companionName = Tank.sanitizedCompanionName(state.companionName)
+                return .none
+
+            case .binding:
+                return .none
 
             case .onLoad, .refreshPermissionStatus:
                 // Seed/refresh permission status so a *replayed* tour (Settings → Replay)
@@ -403,7 +456,7 @@ public struct OnboardingFeature {
                     state.advance()
                 case .surface:
                     state.advance()
-                case .companion, .healthKit, .pace:
+                case .companion, .naming, .healthKit, .pace:
                     break
                 }
                 return .none
@@ -490,6 +543,8 @@ public struct OnboardingFeature {
                 case .companion:
                     // Disabled until a tank is chosen, and refused here as well.
                     guard let species = state.companion else { return .none }
+                    // Read before the write below: the creature the name field was seeded for.
+                    let previous = state.profile.companionSpeciesID.flatMap { CreatureCarouselRoster.species(id: $0) }
                     // The companion and the water its carousel tank is drawn in, which
                     // is what the rest of the tour swims in and the tank the purchase
                     // starts.
@@ -497,6 +552,15 @@ public struct OnboardingFeature {
                         $0.companionSpeciesID = species.id
                         $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: species.id)
                     }
+                    state.reseedCompanionName(from: previous, to: species)
+                    state.advance()
+                    return .none
+                case .naming:
+                    // Disabled while the name is blank, and refused here as well.
+                    guard let name = state.committedCompanionName else { return .none }
+                    // The name P5 starts the tank under, and every later page can say. The
+                    // field keeps what the reader typed, so a page they come back to shows it.
+                    state.$profile.withLock { $0.companionName = name }
                     state.advance()
                     return .none
                 case .concept, .surface:
@@ -512,7 +576,7 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .healthKit, .pace:
                     return .send(.delegate(.completed(state.makeResult())))
-                case .concept, .companion, .surface:
+                case .concept, .companion, .naming, .surface:
                     return .none
                 }
 
@@ -714,8 +778,17 @@ public struct OnboardingFeature {
                 // Continue on the companion page reports nothing of its own either: the
                 // choice reported itself when it was made, and the arrival on the next page
                 // says the reader moved on with it.
+                //
+                // Continue on the naming page reports the name being kept, and only whether
+                // it is the species' own - never the name, which is the reader's own text.
+                // Guarded like the reducer, so a refused tap on a blank name records nothing.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
+                case .naming:
+                    guard let name = state.committedCompanionName else { return [] }
+                    return [Self.event(.onboardingCompanionNamed, state: state, [
+                        .renamed: .bool(name != state.companion?.defaultCompanionName),
+                    ])]
                 case .concept, .companion, .surface, .pace: return []
                 }
 
@@ -769,9 +842,14 @@ public struct OnboardingFeature {
 
             case .nextTapped:
                 // Guarded like the reducer: Get started waits out a restore, and a tap that
-                // moved nobody is not a funnel step. The companion page has no Next - its
-                // Continue is `continueTapped` - so a stray one there is not a step either.
-                guard !(state.step == .concept && state.isRestoring), state.step != .companion else { return [] }
+                // moved nobody is not a funnel step. The companion and naming pages have no
+                // Next - their Continue is `continueTapped` - so a stray one there is not a
+                // step either.
+                guard
+                    !(state.step == .concept && state.isRestoring),
+                    state.step != .companion,
+                    state.step != .naming
+                else { return [] }
                 return [Self.event(.onboardingNextTapped, state: state, [
                     .step: .string(state.step.analyticsName),
                 ])]
@@ -839,7 +917,7 @@ public struct OnboardingFeature {
                     return [Self.event(.onboardingHealthKitSkipped, state: state, [
                         .step: .string(state.step.analyticsName),
                     ])]
-                case .concept, .companion, .surface:
+                case .concept, .companion, .naming, .surface:
                     return []
                 }
 
@@ -950,6 +1028,7 @@ extension OnboardingFeature.Step {
         switch self {
         case .concept:       "concept"
         case .companion:     "companion"
+        case .naming:        "naming"
         case .surface:       "surface"
         case .healthKit:     "health_kit"
         case .pace:          "pace"
@@ -1159,6 +1238,32 @@ extension OnboardingFeature.State {
     mutating func goBack() {
         guard let previous = OnboardingFlow.page(before: step, on: path) else { return }
         move(to: previous, .back)
+    }
+
+    /// The name the naming page's Continue keeps: the field's text made into something a
+    /// creature name is allowed to be - no newline, at most 32 characters - and trimmed.
+    /// `nil` while that leaves nothing, which is what keeps Continue disabled.
+    ///
+    /// Made here rather than trusted from the field, because the field's own shortening
+    /// lands a turn after the write (`enforceNameLimit`) and a paste followed straight away
+    /// by Continue can outrun it. Shortened first, then trimmed, so what is kept is what the
+    /// field was showing rather than a longer string trimmed down to the cap.
+    var committedCompanionName: String? {
+        let name = Tank.sanitizedCompanionName(companionName).trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? nil : name
+    }
+
+    /// Seeds the name field for the creature the companion page is keeping, when it replaces
+    /// `previous`.
+    ///
+    /// **A name the reader typed is theirs, and stays** whichever creature it goes to. The
+    /// species name is a seed the app supplied, so it follows the creature: a reader who
+    /// chose a betta, came back and chose a goldfish meets "Goldfish" in the field, not
+    /// "Betta". A blank field is no answer either, and takes the new seed.
+    mutating func reseedCompanionName(from previous: Species?, to species: Species) {
+        let current = companionName.trimmingCharacters(in: .whitespaces)
+        guard current.isEmpty || current == previous?.defaultCompanionName else { return }
+        companionName = species.defaultCompanionName
     }
 
     func makeResult() -> OnboardingFeature.OnboardingResult {

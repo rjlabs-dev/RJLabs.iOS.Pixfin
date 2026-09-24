@@ -17,8 +17,10 @@ public enum AccessibilityID {
     /// `SharedUI` component several features mount.
     public enum Common {
         /// The "12/32" counter under a length-bounded text field (`CharacterCountLabel`).
-        /// Both creature-name fields show one, so a suite asserting on it must scope to the
-        /// screen it is on rather than assuming a single match app-wide.
+        /// The new-tank naming step and the rename field show one under this id, so a suite
+        /// asserting on it must scope to the screen it is on rather than assuming a single
+        /// match app-wide. The onboarding tour's naming page names its own
+        /// (`Onboarding.namingCounter`).
         public static let characterCount = "common.character-count"
     }
 
@@ -41,9 +43,9 @@ public enum AccessibilityID {
 
         /// The shell's back arrow, on the pages that draw one.
         public static let back = "onboarding.back"
-        /// The shell's Continue on a question page and on the companion page, disabled
-        /// until the page has an answer. The pages the tour had before its questions
-        /// keep their own ids below.
+        /// The shell's Continue on a question page and on the companion and naming pages,
+        /// disabled until the page has an answer. The pages the tour had before its
+        /// questions keep their own ids below.
         public static let continueButton = "onboarding.continue"
         /// The shell's progress bar, which reads "Step 2 of 4".
         public static let progress = "onboarding.progress"
@@ -84,6 +86,12 @@ public enum AccessibilityID {
         /// is under the tap at that moment, since the row drifts, and a tap that lands in
         /// the water between two tanks chooses nothing but stops the row for good.
         public static let companionCarousel = "onboarding.companion.carousel"
+
+        /// The naming page's name field, prefilled with the chosen creature's species name,
+        /// and the "12/32" counter under it. The page's Continue is the shell's
+        /// (`continueButton`), disabled while the name is blank.
+        public static let namingField = "onboarding.naming.field"
+        public static let namingCounter = "onboarding.naming.counter"
 
         /// HealthKit permission screen. `healthKitContinue` is the forward button shown
         /// instead of Connect when Health access is already granted (a replayed tour);

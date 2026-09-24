@@ -4,8 +4,8 @@ import XCTest
 
 /// End-to-end onboarding tests (XCUITest): the first-launch scene, the tour's shell (its back
 /// arrow and progress bar), page one's way out for somebody who already pays, the companion
-/// page, the Health page and the pace page after it, and every way the tour completes. (The
-/// Settings → Replay entry is covered by `SettingsUITests`.)
+/// and naming pages, the Health page and the pace page after it, and every way the tour
+/// completes. (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
 /// appStorage to a wiped, UITest-only `UserDefaults` suite, so `hasSeenOnboarding` starts `false`
@@ -55,21 +55,52 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// The tour's first decision. Nothing is chosen for the reader, so Continue waits for a
-    /// tank to be tapped, and then carries the choice on to the next page.
+    /// tank to be tapped, and then carries the choice on to the next page, where it is named.
     func testCompanionPageWaitsForAChoiceThenMovesOn() {
         launch(onboardingSeen: false)
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
 
         XCTAssertTrue(companionCarousel.waitForExistence(timeout: 5), "The companion page did not appear")
-        XCTAssertTrue(companionContinue.waitForExistence(timeout: 5), "The companion page has no Continue")
-        XCTAssertFalse(companionContinue.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
+        XCTAssertTrue(continueButton.waitForExistence(timeout: 5), "The companion page has no Continue")
+        XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
 
         chooseCompanion()
-        companionContinue.tap()
+        continueButton.tap()
+
+        XCTAssertTrue(namingField.waitForExistence(timeout: 5),
+                      "Continue should move on to naming the companion chosen")
+    }
+
+    /// The creature is named before any price. The field opens on the species' own name, so
+    /// keeping it is one tap; a blank name cannot be kept, and a name of the reader's own can.
+    /// The keyboard is up on arrival, and Continue rides above it.
+    func testNamingPageKeepsANameOfTheReadersOwn() {
+        launch(onboardingSeen: false)
+        XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
+        conceptNext.tap()
+        chooseCompanion()
+        continueButton.tap()
+
+        XCTAssertTrue(namingField.waitForExistence(timeout: 5), "The naming page did not appear")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
+                      "The naming page should raise the keyboard on arrival")
+        let prefill = (namingField.value as? String) ?? ""
+        XCTAssertFalse(prefill.isEmpty, "The field should open on the creature's own name")
+        XCTAssertTrue(continueButton.isEnabled, "The creature's own name can be kept as it is")
+        XCTAssertTrue(element(AccessibilityID.Onboarding.namingCounter).exists,
+                      "The counter under the field should say how much of the name is used")
+
+        namingField.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: prefill.count))
+        XCTAssertTrue(waitUntilEnabled(continueButton, false, timeout: 5), "A blank name cannot be kept")
+
+        namingField.typeText("Pip")
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A name of the reader's own can be kept")
+        XCTAssertTrue(continueButton.isHittable, "Continue should ride above the keyboard")
+        continueButton.tap()
 
         XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.surfaceNext].waitForExistence(timeout: 5),
-                      "Continue should move on to the widget page with the companion chosen")
+                      "Continue should keep the name and move on to the widget page")
     }
 
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
@@ -137,11 +168,11 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// The one way past the gate. Buying opens the app, and starts the tank of the companion
-    /// the tour chose: the cover comes down on that creature already swimming, rather than on
-    /// the new-tank flow asking the question again.
+    /// the tour chose, under the name the tour gave it: the cover comes down on that creature
+    /// already swimming, rather than on the new-tank flow asking the question again.
     func testPurchaseAtTheGateStartsTheCompanionsTank() {
         launch(onboardingSeen: false, freeTierSubscription: true)
-        completeByProceeding()
+        completeByProceeding(name: "Pip")
         assertHardGatePresented()
 
         tapButton(AccessibilityID.Paywall.subscribe)
@@ -152,6 +183,7 @@ final class OnboardingUITests: PixfinUITestCase {
                       "The purchase should start the tank of the companion the tour chose")
         XCTAssertFalse(element(AccessibilityID.CreateTank.themeRoot).exists,
                        "The new-tank flow must not ask for a companion the tour already chose")
+        assertLabel(app.buttons[AccessibilityID.Tank.creatureName], contains: "Pip")
     }
 
     func testPremiumOnboardingSkipsTheGate() {
@@ -340,18 +372,37 @@ final class OnboardingUITests: PixfinUITestCase {
     private var backArrow: XCUIElement { app.buttons[AccessibilityID.Onboarding.back] }
     /// The companion page's carousel. Type-agnostic: it is one adjustable element, not a button.
     private var companionCarousel: XCUIElement { element(AccessibilityID.Onboarding.companionCarousel) }
-    private var companionContinue: XCUIElement { app.buttons[AccessibilityID.Onboarding.continueButton] }
+    /// The shell's Continue, under the companion page and the naming page alike.
+    private var continueButton: XCUIElement { app.buttons[AccessibilityID.Onboarding.continueButton] }
+    private var namingField: XCUIElement { app.textFields[AccessibilityID.Onboarding.namingField] }
 
     // MARK: - Flow helpers
 
     /// Advances through the pages before Health - the first page, the companion page with a
-    /// creature chosen, and the widget page - leaving the HealthKit screen showing.
-    private func walkPitchScreens() {
+    /// creature chosen, the naming page, and the widget page - leaving the HealthKit screen
+    /// showing. The creature keeps its species name unless `name` gives it one.
+    private func walkPitchScreens(name: String? = nil) {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
         chooseCompanion()
-        companionContinue.tap()
+        continueButton.tap()
+        nameCompanion(name)
         tapButton(AccessibilityID.Onboarding.surfaceNext)
+    }
+
+    /// Passes the naming page: keeps the creature's own name, or types `name` in its place.
+    private func nameCompanion(_ name: String?, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(namingField.waitForExistence(timeout: 5), "The naming page did not appear",
+                      file: file, line: line)
+        if let name {
+            // The page raises the keyboard a beat after it arrives; typing waits for it.
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5),
+                          "The naming page should raise the keyboard", file: file, line: line)
+            clearAndType(namingField, name)
+        }
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "The name should be one Continue can keep",
+                      file: file, line: line)
+        continueButton.tap()
     }
 
     /// Chooses whichever creature's tank is under the tap on the companion page, and waits for
@@ -366,16 +417,17 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(companionCarousel.waitForExistence(timeout: 5), "The companion page did not appear",
                       file: file, line: line)
         companionCarousel.tap()
-        if !waitUntilEnabled(companionContinue, timeout: 2) {
+        if !waitUntilEnabled(continueButton, timeout: 2) {
             companionCarousel.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.5)).tap()
         }
-        XCTAssertTrue(waitUntilEnabled(companionContinue, timeout: 5), "Choosing a tank should enable Continue",
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "Choosing a tank should enable Continue",
                       file: file, line: line)
     }
 
-    private func waitUntilEnabled(_ element: XCUIElement, timeout: TimeInterval) -> Bool {
-        let enabled = NSPredicate(format: "isEnabled == true")
-        let expectation = XCTNSPredicateExpectation(predicate: enabled, object: element)
+    /// Waits until `element` is enabled - or, with `enabled` false, disabled.
+    private func waitUntilEnabled(_ element: XCUIElement, _ enabled: Bool = true, timeout: TimeInterval) -> Bool {
+        let predicate = NSPredicate(format: "isEnabled == %@", NSNumber(value: enabled))
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 
@@ -383,8 +435,8 @@ final class OnboardingUITests: PixfinUITestCase {
     /// pre-request screen has no in-app skip (the system sheet always shows, mocked in
     /// DEBUG) - then past the pace page. With no seed the mock has no steps to give, so the
     /// page asks for Health, and "Not now" is what ends the tour.
-    private func completeByProceeding() {
-        walkPitchScreens()
+    private func completeByProceeding(name: String? = nil) {
+        walkPitchScreens(name: name)
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
         healthKitConnect.tap()
         tapButton(AccessibilityID.Onboarding.paceNotNow)
@@ -401,6 +453,7 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.surfaceNext].exists,
                        "The replay should not show the widget page")
         XCTAssertFalse(companionCarousel.exists, "The replay should not ask for a companion")
+        XCTAssertFalse(namingField.exists, "The replay should not ask for a name")
         healthKitConnect.tap()
         tapButton(AccessibilityID.Onboarding.paceNotNow)
     }

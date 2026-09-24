@@ -10,9 +10,10 @@ import SwiftUI
 /// the limit - a counter that shows up only once you are in trouble arrives
 /// after the moment it was meant to explain.
 ///
-/// Lives in `SharedUI` because two features in two different targets need it
-/// (the new-tank naming step and the detail sheet's rename field), so a local
-/// copy in each would mean the same view and the same localized string twice.
+/// Lives in `SharedUI` because every creature-name field needs it - the new-tank
+/// naming step and the onboarding tour's naming page (both through
+/// `CompanionNameField`) and the detail sheet's rename field - so a local copy
+/// in each would mean the same view and the same localized string twice.
 ///
 /// **Colour is inherited, not set here.** One of the two call sites sits over
 /// the water scene and the other on a plain sheet background, so the component
@@ -25,10 +26,14 @@ public struct CharacterCountLabel: View {
 
     private let count: Int
     private let limit: Int
+    private let accessibilityID: String
 
-    public init(count: Int, limit: Int) {
+    /// `accessibilityID` defaults to the shared counter id. A screen whose ids are named
+    /// page by page passes its own - the onboarding tour's naming page does.
+    public init(count: Int, limit: Int, accessibilityID: String = AccessibilityID.Common.characterCount) {
         self.count = count
         self.limit = limit
+        self.accessibilityID = accessibilityID
     }
 
     private var isAtLimit: Bool { count >= limit }
@@ -56,6 +61,6 @@ public struct CharacterCountLabel: View {
                 Text("Common.CharacterCount \(count) \(limit)", bundle: .module)
             )
             // It reports the field's state and is never a target itself.
-            .accessibilityIdentifier(AccessibilityID.Common.characterCount)
+            .accessibilityIdentifier(accessibilityID)
     }
 }

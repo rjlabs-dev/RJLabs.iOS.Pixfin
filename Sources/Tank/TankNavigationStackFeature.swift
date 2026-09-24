@@ -8,7 +8,7 @@ import MorphOffer
 // entry point when asking Tank to present.
 import Paywall
 // For `Species.defaultCompanionName`, the name a tank started from the paywall's
-// choice is given.
+// choice is given when nobody named it.
 import SharedUI
 import SwiftUI
 import ThemePicker
@@ -313,10 +313,12 @@ public struct TankNavigationStackFeature {
         /// before paying - a creature in a scene - so walking them back through
         /// theme, scene, creature and name would ask four questions they have
         /// already answered or never needed to: they land on the creature they
-        /// chose rather than on a picker offering it again. It carries its species
-        /// name (`Species.defaultCompanionName`, the naming step's own prefill)
-        /// and the canonical colouring, and both stay open for the tank's whole
-        /// life - the name button renames it and the morph button recolours it.
+        /// chose rather than on a picker offering it again. It carries the name the
+        /// tour gave it on its naming page, or its species name
+        /// (`Species.defaultCompanionName`, the naming step's own prefill) when
+        /// nobody named it - a creature chosen on the paywall's own carousel - and
+        /// the canonical colouring. Both stay open for the tank's whole life: the
+        /// name button renames it and the morph button recolours it.
         ///
         /// Committed through `confirmNewTank`, the path the naming step's confirm
         /// takes, so the tank is built, anchored, counted and reported exactly as
@@ -330,6 +332,7 @@ public struct TankNavigationStackFeature {
         public mutating func startChosenTank(
             species: Species,
             journeyID: Journey.ID?,
+            name: String? = nil,
             using repository: any JourneyRepository
         ) -> Effect<TankFeature.Action> {
             guard canStartNewTank else { return .none }
@@ -347,7 +350,7 @@ public struct TankNavigationStackFeature {
                 theme: species.theme,
                 journey: journey,
                 species: species,
-                name: species.defaultCompanionName
+                name: name ?? species.defaultCompanionName
             )
         }
 
@@ -479,6 +482,7 @@ public struct TankNavigationStackFeature {
                     .startChosenTank(
                         species: species,
                         journeyID: outcome.chosenJourneyID,
+                        name: outcome.chosenName,
                         using: journeyRepository
                     )
                     .map(Action.tank)

@@ -1930,12 +1930,13 @@ extension PaywallFeatureTests {
 extension PaywallFeatureTests {
 
     /// What the companion page writes: the creature and the water its carousel tank is
-    /// drawn in.
-    private static func writeTourCompanion(_ speciesID: Species.ID?, journeyID: Journey.ID?) {
+    /// drawn in - and, once the naming page has been passed, the name it was given.
+    private static func writeTourCompanion(_ speciesID: Species.ID?, journeyID: Journey.ID?, name: String? = nil) {
         @Shared(.onboardingProfile) var profile: OnboardingProfile
         $profile.withLock {
             $0.companionSpeciesID = speciesID
             $0.companionJourneyID = journeyID
+            $0.companionName = name
         }
     }
 
@@ -1954,6 +1955,90 @@ extension PaywallFeatureTests {
         let chosen = try #require(state.chosenSpecies)
         #expect(chosen.id == "jellyfish")
         #expect(state.chosenJourneyID == Self.jellyfishWater)
+    }
+
+    /// The tour names its companion before any price, so the paywall it opens has the name
+    /// to say, and a purchase hands it back with the creature: the tank it starts carries the
+    /// name the reader gave, not the species'.
+    @Test("after a tour that named its companion, the paywall carries the name, and a purchase hands it back")
+    func tourNameRidesToTheOutcome() async throws {
+        Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater, name: "Pip")
+        let jellyfish = try #require(CreatureCarouselRoster.species(id: "jellyfish"))
+
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .onboardingCompleted,
+            presentation: .guided
+        )) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(
+                current: .notSubscribed,
+                purchase: .success(Self.trialEntitlement)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+        #expect(store.state.chosenName == "Pip")
+
+        await store.send(.subscribeTapped) { $0.isLoading = true }
+        await store.receive(\.purchaseComplete.success) {
+            $0.isLoading = false
+            $0.entitlement = Self.trialEntitlement
+        }
+        await store.receive(\.delegate.subscribed, .init(
+            entitlement: Self.trialEntitlement,
+            chosenSpecies: jellyfish,
+            chosenJourneyID: Self.jellyfishWater,
+            chosenName: "Pip"
+        ))
+
+        await store.finish()
+    }
+
+    /// A tour that chose and never reached its naming page leaves no name, and neither does
+    /// one whose stored name is blank: the tank starts under the species' own name. A stored
+    /// name is made into one a creature may carry, since the answers are a file.
+    @Test("a tour with no name, or a blank one, carries none; a stored name past the cap is shortened")
+    func tourNameIsMadeIntoAName() {
+        Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater)
+        #expect(PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided).chosenName == nil)
+
+        Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater, name: "   ")
+        #expect(PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided).chosenName == nil)
+
+        // Shortened first, then trimmed, as the naming page keeps a name: the leading space
+        // takes one of the 32 characters and is then trimmed away.
+        let atTheCap = String(repeating: "a", count: Tank.companionNameMaxLength)
+        Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater, name: " " + atTheCap + "overflow")
+        #expect(PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided).chosenName
+            == String(repeating: "a", count: Tank.companionNameMaxLength - 1))
+    }
+
+    /// The name belongs to the creature the tour gave it to. The launch and new-tank gates
+    /// ignore the tour altogether, and a creature chosen on the paywall's own carousel is
+    /// one nobody has named.
+    @Test("the tour's name goes nowhere but its own creature")
+    func tourNameStaysWithItsCreature() async throws {
+        Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater, name: "Pip")
+        #expect(PaywallFeature.State(entryPoint: .launchGate, presentation: .guided).chosenName == nil)
+        #expect(PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided).chosenName == nil)
+
+        let betta = try #require(CreatureCarouselRoster.species(id: "betta"))
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .onboardingCompleted,
+            presentation: .guided
+        )) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+        await store.send(.creatureChosen(betta)) {
+            $0.chosenSpecies = betta
+            $0.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "betta")
+            $0.chosenName = nil
+        }
+        #expect(store.state.outcome(.lifetime).chosenName == nil)
+
+        await store.finish()
     }
 
     @Test("after a tour that chose nothing, the paywall the tour opens shows the carousel")

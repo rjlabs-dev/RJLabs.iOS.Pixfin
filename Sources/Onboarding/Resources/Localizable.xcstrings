@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "Onboarding.Common.Continue" : {
-      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion page, which stays dimmed until the page has an answer. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the pace page. Use the language's standard word for continuing.",
+      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion and naming pages, which stays dimmed until the page has an answer. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the pace page. Use the language's standard word for continuing.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1377,6 +1377,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "連接「健康」"
+          }
+        }
+      }
+    },
+    "Onboarding.Naming.Placeholder" : {
+      "comment" : "Onboarding, the naming page - the placeholder in the name field while it is empty, which is also the field's label to VoiceOver. The field starts filled in with the creature's species name, so this shows only once the reader has cleared it. A short noun phrase, not a sentence, with the companion word from Onboarding.Naming.Title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name deines Begleiters"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your companion's name"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombre de tu compañero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom de votre compagnon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome del tuo compagno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相棒の名前"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nome do seu companheiro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "伙伴的名字"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "夥伴的名字"
+          }
+        }
+      }
+    },
+    "Onboarding.Naming.Subtitle" : {
+      "comment" : "Onboarding, the naming page - the line under its title 'Name your companion'. The name is not final: it can be changed from the tank at any time until the creature has grown up and its tank is finished. 'It' is the companion from the title, whatever animal it is. Use the words the tour's plan page uses for growing up (Onboarding.Pace.Plan.Days). One short sentence.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst ihn jederzeit umbenennen, bis er ausgewachsen ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can rename it any time until it's fully grown."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes cambiarle el nombre cuando quieras hasta que se haga adulto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pourrez le renommer à tout moment, jusqu’à ce qu’il devienne adulte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi cambiarne il nome quando vuoi, finché non raggiunge l’età adulta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大人になるまでは、いつでも名前を変えられます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode mudar o nome quando quiser, até ele ficar adulto."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在它长大之前，你随时可以改名。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在牠長大之前，你隨時可以改名。"
+          }
+        }
+      }
+    },
+    "Onboarding.Naming.Title" : {
+      "comment" : "Onboarding, the naming page - its title, at the top of the page, above the creature the reader chose on the page before (in its own tank) and a text field already filled in with that creature's species name. The reader gives the companion they will walk with a name of their own, or keeps the species name. Use the companion word the rest of the tour uses (Onboarding.Pace.Plan.Days), and the imperative or invitation your language uses for a page title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib deinem Begleiter einen Namen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name your companion"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponle nombre a tu compañero"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donnez un nom à votre compagnon"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dai un nome al tuo compagno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相棒に名前をつけよう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dê um nome ao seu companheiro"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "给你的伙伴起个名字"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "給你的夥伴起個名字"
           }
         }
       }

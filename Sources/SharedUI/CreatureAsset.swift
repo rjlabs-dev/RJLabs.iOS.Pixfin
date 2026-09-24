@@ -138,10 +138,11 @@ extension Species {
     /// The name a creature carries when nobody has typed one: its display name,
     /// made into something a creature name is allowed to be.
     ///
-    /// Two callers, which is why it lives here rather than in either. The naming
-    /// step prefills its field with it, and the tank started straight from the
-    /// paywall's choice - which has no naming step - is given it outright, to be
-    /// renamed from the tank's name button like any other.
+    /// Several callers, which is why it lives here rather than in any one. The
+    /// new-tank flow's naming step and the onboarding tour's naming page prefill
+    /// their fields with it, and a tank started straight from a creature chosen on
+    /// the paywall's own carousel - which nobody has named - is given it outright,
+    /// to be renamed from the tank's name button like any other.
     ///
     /// Eager, like `displayName`, because a name is data the tank persists rather
     /// than copy drawn on screen. And verbatim rather than re-cased: each catalog

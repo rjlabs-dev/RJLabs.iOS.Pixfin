@@ -44,6 +44,16 @@ struct OnboardingScreenContent: View {
     /// page instead of leaving focus behind on the old one.
     @AccessibilityFocusState private var focusedStep: OnboardingFeature.Step?
 
+    /// The naming page's field, held here rather than on the page because the shell is
+    /// what sees the page arrive and leave: it raises the keyboard a beat after the page
+    /// arrives and takes it down the moment the page starts to leave (`focusNameField`).
+    @FocusState private var isNameFieldFocused: Bool
+
+    /// Under VoiceOver the naming page's field is not focused on arrival: the arrival
+    /// moves VoiceOver to the page's title, and a field taking the keyboard would pull it
+    /// away before the page had been read out. The field is the next thing to swipe to.
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
+
     /// Re-probe permission status when the app returns to the foreground, so a reader who
     /// allowed access in the Health app (from the blocked Health page, or the pace page)
     /// sees the page update - on the pace page, into their numbers.
@@ -111,6 +121,7 @@ struct OnboardingScreenContent: View {
         .onChange(of: store.step) { oldStep, newStep in
             store.send(.stepAppeared(from: oldStep, to: newStep))
         }
+        .task(id: store.step) { await focusNameField() }
         .onChange(of: scenePhase) { _, newPhase in
             // Returning from the Health app (e.g. the reader turned Steps on there)
             // re-reads permission status so the page reflects it.
@@ -185,6 +196,15 @@ struct OnboardingScreenContent: View {
                 focusedStep: $focusedStep,
                 onChoose: { store.send(.companionChosen($0)) }
             )
+        case .naming:
+            OnboardingNamingScreen(
+                name: $store.companionName,
+                companion: store.companion,
+                reduceMotion: reduceMotion,
+                screenHeight: fullScreenHeight,
+                isNameFocused: $isNameFieldFocused,
+                focusedStep: $focusedStep
+            )
         case .surface:
             OnboardingPitchScreen(
                 art: .widget,
@@ -201,6 +221,26 @@ struct OnboardingScreenContent: View {
         case .pace:
             OnboardingPaceScreen(store: store, focusedStep: $focusedStep, forcedIsPad: forcedIsPad)
         }
+    }
+
+    /// Raises the naming page's keyboard a beat after the page arrives, and takes it down
+    /// the moment any other page does. Run on every move, and cancelled by the next one.
+    ///
+    /// **A beat after, because a focus set during the push is dropped**, as it is on a
+    /// freshly pushed screen in the new-tank flow. **Down at once**, so a Continue or a back
+    /// arrow tapped with the keyboard up lowers it while the pages slide, rather than
+    /// leaving it over the arriving page until the naming page has gone. And a Continue
+    /// tapped inside that beat cancels the wait, so the keyboard never rises over a page
+    /// on its way out.
+    private func focusNameField() async {
+        guard store.step == .naming else {
+            isNameFieldFocused = false
+            return
+        }
+        guard !voiceOverEnabled else { return }
+        try? await Task.sleep(for: .milliseconds(350))
+        guard !Task.isCancelled, store.step == .naming else { return }
+        isNameFieldFocused = true
     }
 
     /// Forwards a touch on a pitch page's creature into the reducer, which counts it. The
@@ -621,7 +661,8 @@ struct OnboardingConceptControls: View {
 ///
 /// **The tour's first pages keep the buttons and the ids they had**, moved out of the pages
 /// into the bar. The question pages' Continue is the shell's own
-/// (`AccessibilityID.Onboarding.continueButton`), and so is the companion page's.
+/// (`AccessibilityID.Onboarding.continueButton`), and so are the companion and naming
+/// pages'.
 struct OnboardingStepControls: View {
 
     let store: StoreOf<OnboardingFeature>
@@ -641,6 +682,16 @@ struct OnboardingStepControls: View {
             )
         case .companion:
             companionControls
+        case .naming:
+            // Disabled while the name is blank - an empty field, or one of spaces. The
+            // words stay "Continue": the name is on the page above it.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                isEnabled: store.committedCompanionName != nil
+            ) {
+                store.send(.continueTapped)
+            }
         case .surface:
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Next",

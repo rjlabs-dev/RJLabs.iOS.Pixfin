@@ -69,6 +69,15 @@ public enum AnalyticsEventId: String, Sendable {
     /// choice then rides the paywall the tour opens as `chosen_species_id`, from
     /// `paywall_viewed` on.
     case onboardingCompanionChosen         = "onboarding_companion_chosen"
+    /// Continue on the tour's naming page, which keeps the name the reader gave their
+    /// companion. `renamed` says whether that name differs from the species' own, which
+    /// the field is prefilled with: the share of readers who make the creature theirs with
+    /// a name, rather than keep what it came with.
+    ///
+    /// **The name itself never leaves the device**: it is the reader's own text. Continue
+    /// on a later visit to the page reports again, as a question page's does - each is an
+    /// answer kept.
+    case onboardingCompanionNamed          = "onboarding_companion_named"
     /// A creature on one of the pitch pages answered a tap. The pages' creatures float and
     /// react the way the tank's do, and this is what says whether anyone plays with them
     /// before they have a tank of their own - on pages most people otherwise pass in about
@@ -846,6 +855,10 @@ public enum AnalyticsParameterId: String, Sendable {
     /// Whether the onboarding tour's restore found a purchase, on
     /// `onboarding_restore_resolved`.
     case restored              = "restored"
+    /// Whether the name the reader kept on the onboarding tour's naming page differs from
+    /// the species' own, which the field is prefilled with, on
+    /// `onboarding_companion_named`. Never the name.
+    case renamed               = "renamed"
     case granted               = "granted"
     case enabled               = "enabled"
     /// The standing state of the ambient-soundscape preference, as reported by

@@ -239,8 +239,8 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
 }
 
 /// The title and the line under it at the top of a page that takes an answer: a question
-/// page, and the companion page, which lays itself out the same way with a row of tanks
-/// where the options go.
+/// page, and the companion and naming pages, which lay themselves out the same way with a
+/// row of tanks, or a tank and a name field, where the options go.
 ///
 /// **The title is a header, and takes VoiceOver focus when its page arrives**, so a move
 /// announces the new page instead of leaving focus behind on the old one.
@@ -276,7 +276,7 @@ struct OnboardingPageHeader: View {
     }
 }
 
-/// The question page's spacing, which the companion page shares. Outside
+/// The question page's spacing, which the companion and naming pages share. Outside
 /// `OnboardingQuestionScreen` because that screen is generic, and a type nested in a
 /// generic type cannot hold stored statics.
 enum OnboardingQuestionMetrics {

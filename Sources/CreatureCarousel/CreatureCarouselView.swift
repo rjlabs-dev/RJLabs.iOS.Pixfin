@@ -1020,7 +1020,10 @@ private struct CreatureCarouselNamePlaque: View {
 /// tank's. The field is wider than the cell - the eel is a long animal, and the
 /// reach is a fraction of its length - so the cell's rounded edge cuts it, the way
 /// a tank's glass cuts everything else in the water.
-private struct CreatureCarouselSprite: View {
+///
+/// Internal rather than private because the carousel's cells are not its only tanks:
+/// `CreatureCarouselTank` draws one creature's alone.
+struct CreatureCarouselSprite: View {
 
     let species: Species
     let variant: String?

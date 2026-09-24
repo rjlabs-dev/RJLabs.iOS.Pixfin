@@ -306,6 +306,14 @@ public struct PaywallFeature {
         /// Set with the choice and handed back with it in `Outcome`, so the tank a
         /// purchase starts is the one the reader saw.
         var chosenJourneyID: Journey.ID?
+        /// The name the tour gave `chosenSpecies` on its naming page, handed back with
+        /// the choice in `Outcome` so the tank a purchase starts carries it. `nil` for a
+        /// creature chosen here, on the carousel, which nobody has named yet: its tank
+        /// starts under its species name.
+        ///
+        /// Seeded so the pages the paywall is growing can say it too; nothing draws it yet.
+        /// Never reported - it is the reader's own text.
+        var chosenName: String?
         /// The reader's own walking over the last week and what it would mean for
         /// the next companion, read from Health on `.onLoad`. `nil` until that read
         /// lands, and for good when there is nothing honest to say - see
@@ -491,6 +499,7 @@ public struct PaywallFeature {
                 : GuidedStep.allCases.filter { $0 != .value }
             self.chosenSpecies = companion?.species
             self.chosenJourneyID = companion?.journeyID
+            self.chosenName = companion?.name
             self.selectedPlan = .yearly
             self.isLoading = false
             self.isRestoring = false
@@ -538,7 +547,10 @@ public struct PaywallFeature {
                 chosenSpecies: chosenSpecies,
                 // The water the choice was seen in, and the carousel's for that
                 // creature should the choice have arrived without one.
-                chosenJourneyID: chosenSpecies.flatMap { chosenJourneyID ?? CreatureCarouselRoster.journeyID(of: $0.id) }
+                chosenJourneyID: chosenSpecies.flatMap { chosenJourneyID ?? CreatureCarouselRoster.journeyID(of: $0.id) },
+                // A name belongs to the creature it was given to, so it travels only
+                // with one.
+                chosenName: chosenSpecies == nil ? nil : chosenName
             )
         }
     }
@@ -550,6 +562,9 @@ public struct PaywallFeature {
         /// The water the tour swam in once it chose, which is the tank the purchase
         /// starts.
         let journeyID: Journey.ID?
+        /// The name the tour gave it, which the tank the purchase starts carries. `nil`
+        /// for a tour that chose and never reached its naming page.
+        var name: String?
     }
 
     /// The companion the tour chose, for the paywall the tour opens, and `nil` for
@@ -571,8 +586,18 @@ public struct PaywallFeature {
         else { return nil }
         return TourCompanion(
             species: species,
-            journeyID: profile.companionJourneyID ?? CreatureCarouselRoster.journeyID(of: speciesID)
+            journeyID: profile.companionJourneyID ?? CreatureCarouselRoster.journeyID(of: speciesID),
+            name: profile.companionName.flatMap(tourName)
         )
+    }
+
+    /// A name read back from the tour's answers, made into one a creature is allowed to
+    /// carry, or `nil` where that leaves nothing. The naming page only ever writes such a
+    /// name; this is here because the answers are a file, and what a file holds is not
+    /// the page's to promise.
+    static func tourName(_ stored: String) -> String? {
+        let name = Tank.sanitizedCompanionName(stored).trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? nil : name
     }
 
     /// Purchase / restore failure as a case rather than resolved copy — see the
@@ -677,15 +702,22 @@ public struct PaywallFeature {
         /// `chosenSpecies` is, and the presenter falls back to that default when
         /// it cannot resolve this.
         public let chosenJourneyID: Journey.ID?
+        /// The name the tour gave that creature on its naming page, which the tank
+        /// the presenter starts carries. `nil` whenever `chosenSpecies` is, and for a
+        /// creature chosen on the paywall itself: that tank starts under its species
+        /// name.
+        public let chosenName: String?
 
         public init(
             entitlement: Entitlement,
             chosenSpecies: Species? = nil,
-            chosenJourneyID: Journey.ID? = nil
+            chosenJourneyID: Journey.ID? = nil,
+            chosenName: String? = nil
         ) {
             self.entitlement = entitlement
             self.chosenSpecies = chosenSpecies
             self.chosenJourneyID = chosenJourneyID
+            self.chosenName = chosenName
         }
     }
 
@@ -900,6 +932,8 @@ public struct PaywallFeature {
                 }
                 state.chosenSpecies = species
                 state.chosenJourneyID = CreatureCarouselRoster.journeyID(of: species.id)
+                // A name the tour gave one creature is not carried to another.
+                state.chosenName = nil
                 return .none
 
             case .purchaseComplete(.success(let entitlement)):

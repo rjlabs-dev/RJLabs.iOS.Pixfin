@@ -1166,6 +1166,9 @@ struct OnboardingFeatureTests {
             $0.moveDirection = .back
         }
         await store.send(.backTapped) {
+            $0.step = .naming
+        }
+        await store.send(.backTapped) {
             $0.step = .companion
         }
         await store.send(.backTapped) {
@@ -1745,7 +1748,7 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 5 screens with a companion chosen and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 6 screens with a companion chosen and named and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
@@ -1769,6 +1772,12 @@ struct OnboardingFeatureTests {
                 $0.companionSpeciesID = "jellyfish"
                 $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "jellyfish")
             }
+            $0.companionName = Self.jellyfish.defaultCompanionName
+            $0.step = .naming
+        }
+        await store.send(.binding(.set(\.companionName, "Pip"))) { $0.companionName = "Pip" }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.companionName = "Pip" }
             $0.step = .surface
         }
         await store.send(.nextTapped) { $0.step = .healthKit }
@@ -1795,6 +1804,7 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingCompanionChosen, properties: [
                 .chosenSpeciesId: .string("jellyfish"), .position: .int(1), .isReplay: .bool(false),
             ])),
+            .track(.init(id: .onboardingCompanionNamed, properties: [.renamed: .bool(true), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
@@ -1869,7 +1879,7 @@ struct OnboardingFeatureTests {
     /// Continue keeps the choice: the creature and the water its carousel tank is drawn in,
     /// which the shell's backdrop reads - so the next page swims in that water, and so does
     /// the rest of the tour. Continue reports nothing of its own: the choice already did.
-    @Test("Continue keeps the companion and its water, and moves on; the backdrop takes that water from the next page on")
+    @Test("Continue keeps the companion and its water, and moves on to naming it; the backdrop takes that water from the next page on")
     func continueKeepsTheCompanion() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = OnboardingFeature.State(startingOn: .companion)
@@ -1887,7 +1897,9 @@ struct OnboardingFeatureTests {
                 $0.companionSpeciesID = "poison-frog"
                 $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "poison-frog")
             }
-            $0.step = .surface
+            // The naming page opens on the creature's own name, ready to keep or change.
+            $0.companionName = Self.poisonFrog.defaultCompanionName
+            $0.step = .naming
         }
 
         await store.finish()
@@ -1915,7 +1927,8 @@ struct OnboardingFeatureTests {
                 $0.companionSpeciesID = "betta"
                 $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "betta")
             }
-            $0.step = .surface
+            $0.companionName = Self.betta.defaultCompanionName
+            $0.step = .naming
         }
         await store.send(.backTapped) {
             $0.step = .companion
@@ -1959,6 +1972,246 @@ struct OnboardingFeatureTests {
         // An id the carousel no longer carries reads as no choice.
         $profile.withLock { $0.companionSpeciesID = "not-a-creature" }
         #expect(OnboardingFeature.State().companion == nil)
+    }
+
+    // MARK: - The naming page
+
+    fileprivate static let goldfish = CreatureCarouselRoster.species(id: "goldfish")!
+
+    /// The naming page as the companion page's Continue leaves it: the creature chosen and
+    /// kept, and the field holding `name`.
+    fileprivate static func namingPage(_ companion: Species, name: String) -> OnboardingFeature.State {
+        var state = OnboardingFeature.State(startingOn: .naming)
+        state.companion = companion
+        state.companionName = name
+        return state
+    }
+
+    /// Continue keeps the name the field shows, trimmed - it is what P5 starts the tank under
+    /// and what every later page says - and reports that it was kept, with whether it is the
+    /// reader's own. The name itself never rides the event: it is the reader's own text.
+    @Test("Continue keeps the name, trimmed, and moves on; reports that the reader renamed it, never the name")
+    func namingContinueKeepsTheName() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.namingPage(Self.jellyfish, name: "  Pip  ")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.companionName = "Pip" }
+            $0.step = .surface
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingCompanionNamed, properties: [.renamed: .bool(true), .isReplay: .bool(false)])),
+        ])
+    }
+
+    /// The field opens on the species' own name, so keeping it is one tap - and it is still a
+    /// name kept, just not a renaming.
+    @Test("keeping the species' own name keeps it and reports renamed false")
+    func namingContinueWithTheSpeciesName() async {
+        let recorder = RecordingAnalyticsProvider()
+        let name = Self.jellyfish.defaultCompanionName
+        let store = TestStore(initialState: Self.namingPage(Self.jellyfish, name: name)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.companionName = name }
+            $0.step = .surface
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingCompanionNamed, properties: [.renamed: .bool(false), .isReplay: .bool(false)])),
+        ])
+    }
+
+    /// A blank name is no name: Continue is disabled on screen, and refused here as well, so
+    /// nothing is kept, nobody moves and nothing is reported.
+    @Test("Continue moves nobody and keeps nothing while the name is blank", arguments: ["", "   "])
+    func namingContinueRefusedWhileBlank(name: String) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.namingPage(Self.jellyfish, name: name)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        #expect(store.state.committedCompanionName == nil)
+
+        await store.send(.continueTapped)
+
+        await store.finish()
+        #expect(store.state.profile.companionName == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// The new-tank flow's rules for the field, in the reducer's half: a name past the cap,
+    /// or with the newline the wrapping field's Return inserts, is let into state and made
+    /// into a name one turn later - two transactions, so the field is never mutated under its
+    /// own setter. A name within the rules is left alone.
+    @Test("a name past the cap, or with a newline, is made into a name one turn after the field wrote it")
+    func namingFieldIsMadeIntoANameATurnLater() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.namingPage(Self.jellyfish, name: "")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        let tooLong = String(repeating: "a", count: Tank.companionNameMaxLength + 8)
+
+        await store.send(.binding(.set(\.companionName, tooLong))) { $0.companionName = tooLong }
+        await store.receive(\.enforceNameLimit) {
+            $0.companionName = String(repeating: "a", count: Tank.companionNameMaxLength)
+        }
+        await store.send(.binding(.set(\.companionName, "Pi\np"))) { $0.companionName = "Pi\np" }
+        await store.receive(\.enforceNameLimit) {
+            // Removed rather than replaced with a space: Return reads as a no-op.
+            $0.companionName = "Pip"
+        }
+        // Within the rules, so nothing follows.
+        await store.send(.binding(.set(\.companionName, "Pip!"))) { $0.companionName = "Pip!" }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// The field's shortening lands a turn after the write, so a paste followed straight away
+    /// by Continue can arrive first. Continue makes the name itself, so what is kept is never
+    /// past the cap. Seeded over-long rather than typed, which reproduces that window without
+    /// an effect in flight.
+    @Test("Continue makes the name itself, so a paste kept before the field's shortening lands is bounded")
+    func namingContinueBoundsAPaste() async {
+        let clamped = String(repeating: "a", count: Tank.companionNameMaxLength)
+        let store = TestStore(initialState: Self.namingPage(Self.jellyfish, name: clamped + "overflow")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.companionName = clamped }
+            $0.step = .surface
+        }
+
+        await store.finish()
+    }
+
+    /// The species' name is a seed the app supplied, so it follows the creature: a reader who
+    /// kept a betta, went back and chose a goldfish meets "Goldfish" in the field.
+    @Test("choosing another creature re-seeds a name the reader never changed")
+    func anotherCompanionReseedsTheSpeciesName() async {
+        var initial = OnboardingFeature.State(startingOn: .companion)
+        initial.companion = Self.betta
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock {
+                $0.companionSpeciesID = "betta"
+                $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "betta")
+            }
+            $0.companionName = Self.betta.defaultCompanionName
+            $0.step = .naming
+        }
+        await store.send(.backTapped) {
+            $0.step = .companion
+            $0.moveDirection = .back
+        }
+        await store.send(.companionChosen(Self.goldfish)) { $0.companion = Self.goldfish }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock {
+                $0.companionSpeciesID = "goldfish"
+                $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "goldfish")
+            }
+            $0.companionName = Self.goldfish.defaultCompanionName
+            $0.step = .naming
+            $0.moveDirection = .forward
+        }
+
+        await store.finish()
+    }
+
+    /// A name the reader typed is theirs, and stays whichever creature it goes to.
+    @Test("choosing another creature keeps a name the reader typed")
+    func anotherCompanionKeepsATypedName() async {
+        var initial = OnboardingFeature.State(startingOn: .companion)
+        initial.companion = Self.betta
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock {
+                $0.companionSpeciesID = "betta"
+                $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "betta")
+            }
+            $0.companionName = Self.betta.defaultCompanionName
+            $0.step = .naming
+        }
+        await store.send(.binding(.set(\.companionName, "Pip"))) { $0.companionName = "Pip" }
+        await store.send(.backTapped) {
+            $0.step = .companion
+            $0.moveDirection = .back
+        }
+        await store.send(.companionChosen(Self.goldfish)) { $0.companion = Self.goldfish }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock {
+                $0.companionSpeciesID = "goldfish"
+                $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "goldfish")
+            }
+            $0.step = .naming
+            $0.moveDirection = .forward
+        }
+        #expect(store.state.companionName == "Pip")
+
+        await store.finish()
+    }
+
+    /// A tour relaunched after its naming page opens with the name the reader kept, as the
+    /// companion page opens on the creature they chose; one relaunched before it opens on the
+    /// creature's own name.
+    @Test("a tour opened on a profile holding a name opens its naming page on that name")
+    func storedNameIsTheReadersOwn() {
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+        $profile.withLock {
+            $0.companionSpeciesID = "betta"
+            $0.companionJourneyID = CreatureCarouselRoster.journeyID(of: "betta")
+            $0.companionName = "Ember"
+        }
+        #expect(OnboardingFeature.State().companionName == "Ember")
+
+        $profile.withLock { $0.companionName = nil }
+        #expect(OnboardingFeature.State().companionName == Self.betta.defaultCompanionName)
+    }
+
+    /// The naming page's only forward control is its Continue, and it has no way past, so a
+    /// stray Next or Not now is not a step and moves nobody.
+    @Test("a stray Next or Not now on the naming page moves nothing and reports nothing")
+    func namingIgnoresOtherControls() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.namingPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped)
+        await store.send(.skipTapped)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
     }
 
     // MARK: - Close (replay-only)

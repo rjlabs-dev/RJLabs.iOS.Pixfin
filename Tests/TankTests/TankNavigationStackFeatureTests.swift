@@ -406,8 +406,9 @@ struct TankNavigationStackFeatureTests {
 
     /// The whole point of the choice: the person picked a tank before paying - a creature
     /// in its water - so the cover comes down on that tank, already running. No picker
-    /// offering the same creature again, and no naming step: it carries its species name,
-    /// renameable from the tank like any other.
+    /// offering the same creature again, and no naming step: a creature nobody named - one
+    /// chosen on the paywall's own carousel - carries its species name, renameable from the
+    /// tank like any other.
     ///
     /// And it is reported as the tank a finished flow reveals: the screen from here, then
     /// `tank_created` and `tank_viewed` from Tank once the tank exists - never an
@@ -462,6 +463,32 @@ struct TankNavigationStackFeatureTests {
         if let screenIndex = recorded.firstIndex(of: .screen(.tank)), let viewIndex = views.first?.offset {
             #expect(screenIndex < viewIndex, "the screen has to land first or PostHog stamps the view with the paywall")
         }
+    }
+
+    /// The tour names its companion before the price, so the tank its purchase starts carries
+    /// the name the reader gave rather than the species' own.
+    @Test("a purchase made with a creature the tour named starts its tank under that name")
+    func paywallChoiceStartsItsTankUnderTheToursName() async throws {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$currentTank.withLock { $0 = nil }
+        initial.tank.paywall = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        let store = Self.makeStore(initial)
+
+        await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.init(
+            entitlement: .lifetime,
+            chosenSpecies: Self.octopus,
+            chosenJourneyID: Self.moonlitReef,
+            chosenName: "Inky"
+        ))))))) {
+            $0.tank.paywall = nil
+        }
+
+        await store.finish()
+        await store.skipReceivedActions()
+        let tank = try #require(store.state.tank.currentTank, "the tank is running when the cover comes down")
+        #expect(tank.companionSpecies == Self.octopus)
+        #expect(tank.companionName == "Inky", "the name the tour gave it, not the species'")
     }
 
     /// Where the started tank swims. The carousel's scene when it is a real scene of the

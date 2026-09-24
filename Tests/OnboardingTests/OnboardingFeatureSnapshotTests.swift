@@ -27,7 +27,7 @@ struct OnboardingFeatureSnapshotTests {
                     $0.analyticsService = InertAnalyticsService()
                 } operation: {
                     Store(
-                        initialState: OnboardingFeature.State(startingOn: step),
+                        initialState: Self.opening(step),
                         reducer: { OnboardingFeature() }
                     )
                 }
@@ -40,9 +40,9 @@ struct OnboardingFeatureSnapshotTests {
                 // `forcedIsPad` so the iPad capture draws the pace page's iPad wording
                 // rather than whatever idiom the simulator running the suite has.
                 // `displayScale` pinned to the device the axis models, because the
-                // companion page's carousel rounds its tanks to whole device pixels, so
-                // an unpinned one would lay the row out differently on a 3x host than a
-                // 2x one. No other page reads it.
+                // companion page's carousel and the naming page's tank round their tanks
+                // to whole device pixels, so an unpinned one would lay them out
+                // differently on a 3x host than a 2x one. No other page reads it.
                 let host = UIHostingController(
                     rootView: OnboardingScreenContent(store: store, reduceMotion: true, forcedIsPad: device == .iPad)
                         .snapshotLanguage(language)
@@ -203,6 +203,57 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// The naming page with a name of the reader's own, as long as a name may be: the field
+    /// wrapped to a second line, the counter at the cap in its heavier weight, and the tank
+    /// giving up the room the second line takes. The step-by-step test above draws the page
+    /// as it opens, on the creature's own name.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotNamingStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in NamingVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .naming)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .environment(\.displayScale, device.displayScale)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
+    /// The page as the tour opens it. The naming page is only ever reached with a companion
+    /// chosen and kept, so the step-by-step test opens it on one, in that creature's water.
+    private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
+        var state = OnboardingFeature.State(startingOn: step)
+        if step == .naming { NamingVariant.opening.apply(to: &state) }
+        return state
+    }
+
     /// The pace page's other states. The step-by-step test above already draws its
     /// Open Health ask - a tour opened on the page has no steps - so these are the
     /// answers a week of steps can give: the reader's pace, the encouragement that
@@ -245,6 +296,38 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+}
+
+private enum NamingVariant: CaseIterable, Sendable {
+    /// As the page opens: the jellyfish chosen and kept, in its own water, and the field
+    /// holding its species name. Drawn by the step-by-step test rather than here.
+    case opening
+    /// A name of the reader's own at the 32-character cap.
+    case longName
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the companion page's Continue would have written it: the cases of
+        // a parameterized test share one store for a persisted key, and the water written
+        // here must not reach the pages drawn beside it.
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: "jellyfish",
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: "jellyfish")
+        ))
+        state.companion = Self.jellyfish
+        switch self {
+        case .opening:  state.companionName = Self.jellyfish.defaultCompanionName
+        case .longName: state.companionName = "Sir Reginald Bubblesworth Junior"
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .opening:  return "naming"
+        case .longName: return "naming-long-name"
+        }
+    }
 }
 
 private enum CompanionVariant: CaseIterable, Sendable {
@@ -374,6 +457,7 @@ extension OnboardingFeature.Step {
         switch self {
         case .concept:       return "concept"
         case .companion:     return "companion"
+        case .naming:        return "naming"
         case .surface:       return "surface"
         case .healthKit:     return "healthKit"
         case .pace:          return "pace"
