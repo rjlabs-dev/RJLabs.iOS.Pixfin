@@ -48,6 +48,10 @@ public struct OnboardingProfile: Codable, Hashable, Sendable {
     /// their first.
     public var triedOtherApps: OtherApps?
     /// What made the reader stop using them. Asked only after a yes.
+    ///
+    /// **It counts only while `triedOtherApps` is `yes`.** A reader who kept a reason, went
+    /// back and answered no keeps it here, since each page writes only its own field; answering
+    /// yes again finds it chosen. Whatever reads it has to check the yes as well.
     public var otherAppsReason: OtherAppsReason?
     /// Where the reader heard about Pixfin.
     public var source: Source?
@@ -130,7 +134,8 @@ extension OnboardingProfile {
         case no
     }
 
-    /// What made the reader stop using another step or habit app.
+    /// What made the reader stop using another step or habit app, asked after a yes. The page
+    /// after it answers the reason with how Pixfin works differently.
     public enum OtherAppsReason: String, Codable, CaseIterable, Hashable, Sendable {
         case streak
         case meaning

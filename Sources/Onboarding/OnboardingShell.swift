@@ -266,6 +266,17 @@ struct OnboardingScreenContent: View {
                 focusedStep: $focusedStep,
                 onTap: { store.send(.otherAppsTapped($0)) }
             )
+        case .otherAppsReason:
+            // One answer, so the line under the title asks for the reason that fits best rather
+            // than saying how many to pick: a reader may have stopped for more than one.
+            OnboardingQuestionScreen(
+                title: Text("Onboarding.OtherAppsReason.Title", bundle: .module),
+                subtitle: Text("Onboarding.OtherAppsReason.Subtitle", bundle: .module),
+                selection: store.otherAppsReason,
+                step: .otherAppsReason,
+                focusedStep: $focusedStep,
+                onTap: { store.send(.otherAppsReasonTapped($0)) }
+            )
         case .surface:
             OnboardingPitchScreen(
                 art: .widget,
@@ -806,6 +817,15 @@ struct OnboardingStepControls: View {
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 isEnabled: store.otherApps.isAnswered
+            ) {
+                store.send(.continueTapped)
+            }
+        case .otherAppsReason:
+            // Disabled until a reason is chosen: nothing is chosen for the reader.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                isEnabled: store.otherAppsReason.isAnswered
             ) {
                 store.send(.continueTapped)
             }

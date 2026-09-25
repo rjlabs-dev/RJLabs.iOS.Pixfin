@@ -1154,10 +1154,11 @@ struct OnboardingFeatureTests {
     @Test("backTapped returns to the page before and marks the move as back; the next move forward marks forward; not tracked")
     func backTappedReturnsToThePreviousPage() async {
         let recorder = RecordingAnalyticsProvider()
-        // A reader past the obstacles page, whose kept obstacles put the page answering them
-        // on the path. Value-backed, so the answer reaches no other test.
+        // A reader past the obstacles page and the other-apps page, whose kept obstacles put
+        // the page answering them on the path, and whose kept yes the question after it.
+        // Value-backed, so the answers reach no other test.
         var initial = OnboardingFeature.State(startingOn: .healthKit)
-        initial.$profile = Shared(value: OnboardingProfile(obstacles: [.busy]))
+        initial.$profile = Shared(value: OnboardingProfile(obstacles: [.busy], triedOtherApps: .yes))
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
@@ -1168,6 +1169,9 @@ struct OnboardingFeatureTests {
         await store.send(.backTapped) {
             $0.step = .surface
             $0.moveDirection = .back
+        }
+        await store.send(.backTapped) {
+            $0.step = .otherAppsReason
         }
         await store.send(.backTapped) {
             $0.step = .otherApps
@@ -1770,7 +1774,7 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 12 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps answered and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 13 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given, and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
@@ -1826,6 +1830,11 @@ struct OnboardingFeatureTests {
         await store.send(.otherAppsTapped(.yes)) { $0.otherApps = OnboardingSelection([.yes]) }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.triedOtherApps = .yes }
+            $0.step = .otherAppsReason
+        }
+        await store.send(.otherAppsReasonTapped(.streak)) { $0.otherAppsReason = OnboardingSelection([.streak]) }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.otherAppsReason = .streak }
             $0.step = .surface
         }
         await store.send(.nextTapped) { $0.step = .healthKit }
@@ -1867,6 +1876,9 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("how_it_helps"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("other_apps"), .answer: .string("yes"), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("other_apps_reason"), .answer: .string("streak"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
@@ -3139,11 +3151,11 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// Continue keeps the answer and moves on; until the question asked after a yes is built,
-    /// to the widget page, whichever the answer. It reports the question and the answer, since
-    /// whether somebody has used other apps is not data about their body, and no count, which on
-    /// a page taking one answer would always be 1.
-    @Test("Continue keeps the answer and moves on to the widget page; reports the question and the answer, with no count",
+    /// Continue keeps the answer and moves on: after a yes to the question asking what made the
+    /// reader stop, and after a no past it, to the widget page. It reports the question and the
+    /// answer, since whether somebody has used other apps is not data about their body, and no
+    /// count, which on a page taking one answer would always be 1.
+    @Test("Continue keeps the answer and moves on - a yes to the question after it, a no to the widget page; reports the question and the answer, with no count",
           arguments: OnboardingProfile.OtherApps.allCases)
     func otherAppsContinueKeepsTheAnswer(answer: OnboardingProfile.OtherApps) async {
         let recorder = RecordingAnalyticsProvider()
@@ -3155,7 +3167,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.triedOtherApps = answer }
-            $0.step = .surface
+            $0.step = answer == .yes ? .otherAppsReason : .surface
         }
 
         await store.finish()
@@ -3168,8 +3180,9 @@ struct OnboardingFeatureTests {
 
     /// A reader who comes back to the page finds the answer they chose, ready to keep or change,
     /// and a change is theirs until they leave with Continue again - which keeps the new answer
-    /// in place of the old. The arrow before the page leads to the how-it-helps page, which the
-    /// obstacles kept put on the path.
+    /// in place of the old. A yes changed to a no takes the question asked after a yes off the
+    /// path, so the widget page's arrow leads straight back here. The arrow before the page
+    /// leads to the how-it-helps page, which the obstacles kept put on the path.
     @Test("back to the other-apps page finds the answer chosen there, a changed answer replaces it, and back from it is the how-it-helps page")
     func goingBackKeepsTheOtherAppsAnswer() async {
         let recorder = RecordingAnalyticsProvider()
@@ -3181,7 +3194,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.triedOtherApps = .yes }
-            $0.step = .surface
+            $0.step = .otherAppsReason
         }
         await store.send(.backTapped) {
             $0.step = .otherApps
@@ -3262,6 +3275,251 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(store.state.step == .otherApps)
         #expect(store.state.profile.triedOtherApps == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    // MARK: - The other-apps-reason page
+
+    /// The other-apps-reason page as the other-apps page's Continue leaves it after a yes: the
+    /// companion, its name, a goal, an activity, two obstacles and the yes kept in the answers,
+    /// and `reason` chosen. Value-backed, so the answers written here reach no other test.
+    fileprivate static func otherAppsReasonPage(chosen reason: OnboardingProfile.OtherAppsReason? = nil) -> OnboardingFeature.State {
+        var state = Self.otherAppsPage(chosen: .yes)
+        state.$profile.withLock { $0.triedOtherApps = .yes }
+        state.step = .otherAppsReason
+        state.otherAppsReason = OnboardingSelection(reason)
+        return state
+    }
+
+    /// Nothing is chosen for the reader: a reason the app chose would be words put in their
+    /// mouth. So the page opens with none, and its Continue - disabled on screen - moves nobody,
+    /// keeps nothing and reports nothing until one is.
+    @Test("the other-apps-reason page opens with nothing chosen, and Continue moves nobody until a reason is")
+    func otherAppsReasonContinueWaitsForAReason() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.otherAppsReasonPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        #expect(!store.state.otherAppsReason.isAnswered)
+
+        await store.send(.continueTapped)
+
+        await store.finish()
+        #expect(store.state.step == .otherAppsReason)
+        #expect(store.state.profile.otherAppsReason == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// One answer: another row tapped replaces the one chosen, and the chosen row tapped again
+    /// stays chosen - there is no way to un-answer a question that takes one answer. Held on the
+    /// page until Continue, and a tap reports nothing.
+    @Test("tapping a reason chooses it, another replaces it, and the chosen one tapped again stays chosen; nothing is kept or reported until Continue")
+    func choosingWhatMadeTheReaderStop() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.otherAppsReasonPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.otherAppsReasonTapped(.streak)) { $0.otherAppsReason = OnboardingSelection([.streak]) }
+        await store.send(.otherAppsReasonTapped(.effort)) { $0.otherAppsReason = OnboardingSelection([.effort]) }
+        await store.send(.otherAppsReasonTapped(.effort))
+
+        await store.finish()
+        #expect(store.state.profile.otherAppsReason == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Continue keeps the reason and moves on - until the page answering it is built, to the
+    /// widget page. It reports the question and the reason, since why somebody gave up an app is
+    /// not data about their body, and no count, which on a page taking one answer would always
+    /// be 1.
+    @Test("Continue keeps the reason and moves on to the widget page; reports the question and the reason, with no count",
+          arguments: OnboardingProfile.OtherAppsReason.allCases)
+    func otherAppsReasonContinueKeepsTheReason(reason: OnboardingProfile.OtherAppsReason) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.otherAppsReasonPage(chosen: reason)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.otherAppsReason = reason }
+            $0.step = .surface
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("other_apps_reason"), .answer: .string(reason.rawValue), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// A reader who comes back to the page finds the reason they chose, ready to keep or change,
+    /// and a change is theirs until they leave with Continue again - which keeps the new reason
+    /// in place of the old. The arrow before the page leads to the other-apps page, with the yes
+    /// that put this page on the path still chosen.
+    @Test("back to the other-apps-reason page finds the reason chosen there, a changed reason replaces it, and back from it is the other-apps page with its yes")
+    func goingBackKeepsTheOtherAppsReason() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.otherAppsReasonPage(chosen: .streak)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.otherAppsReason = .streak }
+            $0.step = .surface
+        }
+        await store.send(.backTapped) {
+            $0.step = .otherAppsReason
+            $0.moveDirection = .back
+        }
+        #expect(store.state.otherAppsReason.chosenOption == .streak)
+        await store.send(.otherAppsReasonTapped(.boring)) { $0.otherAppsReason = OnboardingSelection([.boring]) }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.otherAppsReason = .boring }
+            $0.step = .surface
+            $0.moveDirection = .forward
+        }
+        await store.send(.backTapped) {
+            $0.step = .otherAppsReason
+            $0.moveDirection = .back
+        }
+        await store.send(.backTapped) {
+            $0.step = .otherApps
+        }
+        #expect(store.state.otherApps.chosenOption == .yes)
+
+        await store.finish()
+        // Each Continue that kept a reason reports; going back is the view's to report.
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("other_apps_reason"), .answer: .string("streak"), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("other_apps_reason"), .answer: .string("boring"), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// The page is on the reader's path only after a yes, and the progress bar counts it only
+    /// then. A reader who gave a reason, went back and answered no moves on past the page to the
+    /// widget page, the bar's count losing the page they no longer see; one who then answers yes
+    /// again finds it back, with the reason they gave still chosen. Each page writes only its own
+    /// answer, so the no leaves the reason in the answers - which is why whatever reads it has to
+    /// check the yes as well.
+    @Test("the page is on the path after a yes and off it after a no, the bar's count following; a no leaves the reason kept")
+    func otherAppsReasonFollowsTheYes() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.otherAppsReasonPage(chosen: .meaning)
+        initial.$profile.withLock { $0.otherAppsReason = .meaning }
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        let onThePage = try #require(OnboardingFlow.progress(of: .otherAppsReason, on: store.state.path))
+        #expect(onThePage.position == 10)
+        #expect(onThePage.count == 13)
+
+        await store.send(.backTapped) {
+            $0.step = .otherApps
+            $0.moveDirection = .back
+        }
+        await store.send(.otherAppsTapped(.no)) { $0.otherApps = OnboardingSelection([.no]) }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.triedOtherApps = .no }
+            $0.step = .surface
+            $0.moveDirection = .forward
+        }
+        #expect(!store.state.path.contains(.otherAppsReason))
+        let pastIt = try #require(OnboardingFlow.progress(of: .surface, on: store.state.path))
+        #expect(pastIt.position == 10)
+        #expect(pastIt.count == 12)
+        #expect(store.state.profile.otherAppsReason == .meaning)
+
+        // The widget page's arrow leads straight back to the other-apps page.
+        await store.send(.backTapped) {
+            $0.step = .otherApps
+            $0.moveDirection = .back
+        }
+        await store.send(.otherAppsTapped(.yes)) { $0.otherApps = OnboardingSelection([.yes]) }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.triedOtherApps = .yes }
+            $0.step = .otherAppsReason
+            $0.moveDirection = .forward
+        }
+        #expect(store.state.otherAppsReason.chosenOption == .meaning)
+        let backOnIt = try #require(OnboardingFlow.progress(of: .otherAppsReason, on: store.state.path))
+        #expect(backOnIt.position == 10)
+        #expect(backOnIt.count == 13)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("other_apps"), .answer: .string("no"), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("other_apps"), .answer: .string("yes"), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Only the other-apps-reason page draws its rows, so a tap arriving anywhere else is stale -
+    /// one landing as the page slid away - and changes nothing. The other-apps page is the page it
+    /// would slide in over.
+    @Test("a reason tapped off the other-apps-reason page changes nothing; not tracked")
+    func otherAppsReasonTapOffThePageIsIgnored() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.otherAppsPage(chosen: .yes)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.otherAppsReasonTapped(.streak))
+
+        await store.finish()
+        #expect(!store.state.otherAppsReason.isAnswered)
+        #expect(await recorder.commands == [])
+    }
+
+    /// A tour relaunched after its other-apps-reason page opens on the reason the reader kept,
+    /// as the activity page opens on its answer; one relaunched before it opens with none.
+    @Test("a tour opened on a profile holding a reason opens its page on it")
+    func storedOtherAppsReasonIsTheReadersOwn() {
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+        $profile.withLock { $0.otherAppsReason = .effort }
+        #expect(OnboardingFeature.State().otherAppsReason.chosenOption == .effort)
+
+        $profile.withLock { $0.otherAppsReason = nil }
+        #expect(!OnboardingFeature.State().otherAppsReason.isAnswered)
+    }
+
+    /// The page's only forward control is its Continue, and it has no way past, so a stray
+    /// Next or Not now is not a step and moves nobody.
+    @Test("a stray Next or Not now on the other-apps-reason page moves nothing and reports nothing")
+    func otherAppsReasonIgnoresOtherControls() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.otherAppsReasonPage(chosen: .forgot)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped)
+        await store.send(.skipTapped)
+
+        await store.finish()
+        #expect(store.state.step == .otherAppsReason)
+        #expect(store.state.profile.otherAppsReason == nil)
         #expect(await recorder.commands == [])
     }
 

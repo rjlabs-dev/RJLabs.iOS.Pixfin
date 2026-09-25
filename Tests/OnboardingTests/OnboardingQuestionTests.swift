@@ -172,6 +172,7 @@ struct OnboardingQuestionTests {
         (OnboardingProfile.Activity.questionID, OnboardingProfile.Activity.allCases.map(\.symbol)),
         (OnboardingProfile.Obstacle.questionID, OnboardingProfile.Obstacle.allCases.map(\.symbol)),
         (OnboardingProfile.OtherApps.questionID, OnboardingProfile.OtherApps.allCases.map(\.symbol)),
+        (OnboardingProfile.OtherAppsReason.questionID, OnboardingProfile.OtherAppsReason.allCases.map(\.symbol)),
     ]
 
     /// The mark at the end of a row is what says it is chosen. An option leading with one as
@@ -341,6 +342,48 @@ struct OnboardingQuestionTests {
             properties: [
                 .question: .string("other_apps"),
                 .answer: .string(answer.rawValue),
+                .isReplay: .bool(false),
+            ]
+        )))
+    }
+
+    /// The other-apps-reason page asks what made the reader stop using the apps they tried and
+    /// takes one answer, which may leave the device: why somebody gave up an app is not data
+    /// about their body. Its rows are named for XCUITest by the reason's stored value, in the
+    /// page's own order. Forgetting and boredom wear the obstacles page's own symbols, since they
+    /// mean the same thing there.
+    @Test("the other-apps-reason question takes one answer, lets it leave the device, and names its rows")
+    func otherAppsReasonQuestion() {
+        typealias Reason = OnboardingProfile.OtherAppsReason
+        #expect(Reason.questionID == "other_apps_reason")
+        #expect(Reason.mode == .single)
+        #expect(Reason.answersLeaveTheDevice)
+        #expect(Reason.allCases.map(\.accessibilityID) == [
+            "onboarding.other-apps-reason.option.streak",
+            "onboarding.other-apps-reason.option.meaning",
+            "onboarding.other-apps-reason.option.forgot",
+            "onboarding.other-apps-reason.option.effort",
+            "onboarding.other-apps-reason.option.boring",
+        ])
+        #expect(Reason.allCases.map(\.symbol) == [
+            "flame.fill", "number", "bell.slash.fill", "list.bullet.clipboard.fill", "zzz",
+        ])
+        #expect(Reason.forgot.symbol == OnboardingProfile.Obstacle.forget.symbol)
+        #expect(Reason.boring.symbol == OnboardingProfile.Obstacle.boring.symbol)
+    }
+
+    /// Whichever reason was chosen, the answer reports the question and that reason, and no
+    /// count, which on a page taking one answer would always be 1.
+    @Test("an other-apps-reason answer reports the question and the reason, with no count",
+          arguments: OnboardingProfile.OtherAppsReason.allCases)
+    func otherAppsReasonAnswerLeavesTheDevice(reason: OnboardingProfile.OtherAppsReason) {
+        var selection = OnboardingSelection<OnboardingProfile.OtherAppsReason>()
+        selection.tap(reason)
+        #expect(OnboardingFeature.questionAnswered(selection, state: OnboardingFeature.State()) == .track(.init(
+            id: .onboardingQuestionAnswered,
+            properties: [
+                .question: .string("other_apps_reason"),
+                .answer: .string(reason.rawValue),
                 .isReplay: .bool(false),
             ]
         )))

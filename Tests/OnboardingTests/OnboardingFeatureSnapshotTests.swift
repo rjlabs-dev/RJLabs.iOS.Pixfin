@@ -505,10 +505,55 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// The other-apps-reason page's other state: the streak row chosen, and Continue lit, over
+    /// the giant salamander's Maple Fall, warm persimmon water no other question page's baseline
+    /// draws, which is bright in Light mode - so the title takes the dark ink there. The streak
+    /// row is the one chosen because it runs to two lines on a small phone in most languages. The
+    /// step-by-step test draws the page as it opens, with nothing chosen and Continue dimmed,
+    /// over the jellyfish's dark water.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotOtherAppsReasonStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in OtherAppsReasonVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .otherAppsReason)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
     /// The page as the tour opens it. The naming page is only ever reached with a companion
     /// chosen and kept, the meet page with a name kept as well, the goal, activity and
-    /// obstacles pages after both, and the how-it-helps and other-apps pages with obstacles
-    /// kept too, so the step-by-step test opens each on them, in that creature's water.
+    /// obstacles pages after both, the how-it-helps and other-apps pages with obstacles kept
+    /// too, and the other-apps-reason page with a yes kept as well, so the step-by-step test
+    /// opens each on them, in that creature's water.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
@@ -518,6 +563,7 @@ struct OnboardingFeatureSnapshotTests {
         if step == .obstacles { ObstaclesVariant.opening.apply(to: &state) }
         if step == .howItHelps { HowItHelpsVariant.opening.apply(to: &state) }
         if step == .otherApps { OtherAppsVariant.opening.apply(to: &state) }
+        if step == .otherAppsReason { OtherAppsReasonVariant.opening.apply(to: &state) }
         return state
     }
 
@@ -923,6 +969,63 @@ private enum OtherAppsVariant: CaseIterable, Sendable {
     }
 }
 
+private enum OtherAppsReasonVariant: CaseIterable, Sendable {
+    /// As the page opens: nothing chosen, so Continue is dimmed, in the water of the jellyfish
+    /// the tour kept. Drawn by the step-by-step test rather than here.
+    case opening
+    /// The streak row chosen, and Continue lit. Over the giant salamander's Maple Fall, which is
+    /// bright in Light mode.
+    case answered
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    static let giantSalamander = CreatureCarouselRoster.species(id: "giant-salamander")!
+
+    var companion: Species {
+        switch self {
+        case .opening:  Self.jellyfish
+        case .answered: Self.giantSalamander
+        }
+    }
+
+    var reason: OnboardingProfile.OtherAppsReason? {
+        switch self {
+        case .opening:  nil
+        case .answered: .streak
+        }
+    }
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the other-apps page's Continue would have left it after a yes: the
+        // cases of a parameterized test share one store for a persisted key, and the water
+        // written here must not reach the pages drawn beside it. The obstacles kept put the page
+        // answering them on the path, and the yes kept puts this page on it, which is what the
+        // progress bar counts: "Step 10 of 13". The page does not say the name.
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
+            companionName: "Pip",
+            goals: [.energy],
+            activity: .someWalking,
+            obstacles: [.forget, .weather],
+            triedOtherApps: .yes
+        ))
+        state.companion = companion
+        state.companionName = "Pip"
+        state.goals = OnboardingSelection([.energy])
+        state.activity = OnboardingSelection(OnboardingProfile.Activity.someWalking)
+        state.obstacles = OnboardingSelection([.forget, .weather])
+        state.otherApps = OnboardingSelection(OnboardingProfile.OtherApps.yes)
+        state.otherAppsReason = OnboardingSelection(reason)
+    }
+
+    var label: String {
+        switch self {
+        case .opening:  return "otherAppsReason"
+        case .answered: return "otherAppsReason-answered"
+        }
+    }
+}
+
 private enum CompanionVariant: CaseIterable, Sendable {
     /// The loop's first creature chosen, on the page it was chosen on.
     case chosen
@@ -1048,18 +1151,19 @@ private enum PermissionVariant: CaseIterable, Sendable {
 extension OnboardingFeature.Step {
     fileprivate var label: String {
         switch self {
-        case .concept:       return "concept"
-        case .companion:     return "companion"
-        case .naming:        return "naming"
-        case .meet:          return "meet"
-        case .goal:          return "goal"
-        case .activity:      return "activity"
-        case .obstacles:     return "obstacles"
-        case .howItHelps:    return "howItHelps"
-        case .otherApps:     return "otherApps"
-        case .surface:       return "surface"
-        case .healthKit:     return "healthKit"
-        case .pace:          return "pace"
+        case .concept:         return "concept"
+        case .companion:       return "companion"
+        case .naming:          return "naming"
+        case .meet:            return "meet"
+        case .goal:            return "goal"
+        case .activity:        return "activity"
+        case .obstacles:       return "obstacles"
+        case .howItHelps:      return "howItHelps"
+        case .otherApps:       return "otherApps"
+        case .otherAppsReason: return "otherAppsReason"
+        case .surface:         return "surface"
+        case .healthKit:       return "healthKit"
+        case .pace:            return "pace"
         }
     }
 }

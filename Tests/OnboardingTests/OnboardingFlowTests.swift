@@ -13,6 +13,14 @@ struct OnboardingFlowTests {
     /// on the path.
     static let obstaclesKept = OnboardingProfile(obstacles: [.busy])
 
+    /// The answers of a reader past the obstacles page who answered yes on the other-apps page,
+    /// which puts the question after a yes on the path as well: every page shown only after an
+    /// answer that is built so far.
+    static let yesKept = OnboardingProfile(obstacles: [.busy], triedOtherApps: .yes)
+
+    /// The same reader, answering no: Pixfin is their first app of the kind.
+    static let noKept = OnboardingProfile(obstacles: [.busy], triedOtherApps: .no)
+
     /// `Step` declares the tour's order, which an arrival's `direction` reads, and the flow
     /// lists its pages in the same order. A page added to one and not the other, or at a
     /// different place, is a page the funnel reports moving the wrong way to.
@@ -24,33 +32,56 @@ struct OnboardingFlowTests {
     /// The Settings replay is there to reach Apple's Health sheet for someone who never saw
     /// it and to re-read the plan, not to pitch the app to somebody already using it - and it
     /// asks no questions, so the companion, naming and meet pages, the goal, activity,
-    /// obstacles and other-apps questions and the page answering the obstacles are not on it
-    /// either, whatever the answers hold.
-    @Test("a first launch walks every page its answers put on it; the Settings replay skips the companion, naming, meet, goal, activity, obstacles, how-it-helps, other-apps and widget pages")
+    /// obstacles, other-apps and other-apps-reason questions and the page answering the
+    /// obstacles are not on it either, whatever the answers hold.
+    @Test("a first launch walks every page its answers put on it; the Settings replay skips the companion, naming, meet, goal, activity, obstacles, how-it-helps, other-apps, other-apps-reason and widget pages")
     func paths() {
+        #expect(OnboardingFlow.path(isReplay: false, answers: Self.yesKept)
+            == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .surface, .healthKit, .pace])
+        // A no on the other-apps page leaves the question asked after a yes off the path.
+        #expect(OnboardingFlow.path(isReplay: false, answers: Self.noKept)
+            == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .surface, .healthKit, .pace])
+        // So does no answer yet, which is where every reader choosing on that page stands.
         #expect(OnboardingFlow.path(isReplay: false, answers: Self.obstaclesKept)
             == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .surface, .healthKit, .pace])
         // Before the obstacles are kept, the page that answers them is not on the path.
         #expect(OnboardingFlow.path(isReplay: false)
             == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .surface, .healthKit, .pace])
         #expect(OnboardingFlow.path(isReplay: true) == [.concept, .healthKit, .pace])
-        #expect(OnboardingFlow.path(isReplay: true, answers: Self.obstaclesKept) == [.concept, .healthKit, .pace])
+        #expect(OnboardingFlow.path(isReplay: true, answers: Self.yesKept) == [.concept, .healthKit, .pace])
     }
 
     /// The how-it-helps page hands back each obstacle the reader kept, so it is on the path
     /// once there is one to hand back, and with none - unanswered, or an empty answer, which
-    /// the obstacles page's Continue never keeps - it has nothing to say. Every other page is
-    /// on the path whatever the answers say.
-    @Test("the how-it-helps page is on the path once an obstacle is kept, and no other page waits on an answer")
+    /// the obstacles page's Continue never keeps - it has nothing to say.
+    @Test("the how-it-helps page is on the path once an obstacle is kept")
     func howItHelpsWaitsForTheObstacles() {
         #expect(!OnboardingFlow.isOnPath(.howItHelps, answers: OnboardingProfile()))
         #expect(!OnboardingFlow.isOnPath(.howItHelps, answers: OnboardingProfile(obstacles: [])))
         #expect(OnboardingFlow.isOnPath(.howItHelps, answers: Self.obstaclesKept))
         #expect(OnboardingFlow.isOnPath(.howItHelps, answers: OnboardingProfile(obstacles: Set(OnboardingProfile.Obstacle.allCases))))
+    }
 
-        for step in Step.allCases where step != .howItHelps {
+    /// The other-apps-reason page asks what made the reader stop using the apps they tried, so
+    /// it is on the path once a yes is kept, and a no - or no answer yet - leaves it off. A
+    /// reason kept before a no does not put it back: it is the yes that counts.
+    @Test("the other-apps-reason page is on the path once a yes is kept, and never after a no")
+    func otherAppsReasonWaitsForAYes() {
+        #expect(!OnboardingFlow.isOnPath(.otherAppsReason, answers: OnboardingProfile()))
+        #expect(OnboardingFlow.isOnPath(.otherAppsReason, answers: OnboardingProfile(triedOtherApps: .yes)))
+        #expect(!OnboardingFlow.isOnPath(.otherAppsReason, answers: OnboardingProfile(triedOtherApps: .no)))
+        #expect(!OnboardingFlow.isOnPath(.otherAppsReason, answers: OnboardingProfile(triedOtherApps: .no, otherAppsReason: .streak)))
+        #expect(!OnboardingFlow.isOnPath(.otherAppsReason, answers: OnboardingProfile(otherAppsReason: .streak)))
+    }
+
+    /// Every page but the two shown only after an answer is on the path whatever the answers
+    /// say.
+    @Test("no other page waits on an answer")
+    func noOtherPageWaitsOnAnAnswer() {
+        for step in Step.allCases where step != .howItHelps && step != .otherAppsReason {
             #expect(OnboardingFlow.isOnPath(step, answers: OnboardingProfile()), "\(step)")
-            #expect(OnboardingFlow.isOnPath(step, answers: Self.obstaclesKept), "\(step)")
+            #expect(OnboardingFlow.isOnPath(step, answers: Self.yesKept), "\(step)")
+            #expect(OnboardingFlow.isOnPath(step, answers: Self.noKept), "\(step)")
         }
     }
 
@@ -74,12 +105,12 @@ struct OnboardingFlowTests {
 
         // And a subscriber is asked nothing, so answers kept before they took the path - a
         // reinstall that walked the questions, then restored - put nothing back on it.
-        #expect(OnboardingFlow.path(isReplay: false, isReturningSubscriber: true, answers: Self.obstaclesKept) == returning)
+        #expect(OnboardingFlow.path(isReplay: false, isReturningSubscriber: true, answers: Self.yesKept) == returning)
     }
 
     @Test("each page's neighbours on a path, and none past either end or off the path")
     func neighbours() {
-        let firstLaunch = OnboardingFlow.path(isReplay: false, answers: Self.obstaclesKept)
+        let firstLaunch = OnboardingFlow.path(isReplay: false, answers: Self.yesKept)
         #expect(OnboardingFlow.page(after: .concept, on: firstLaunch) == .companion)
         #expect(OnboardingFlow.page(after: .companion, on: firstLaunch) == .naming)
         #expect(OnboardingFlow.page(after: .naming, on: firstLaunch) == .meet)
@@ -88,7 +119,8 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.page(after: .activity, on: firstLaunch) == .obstacles)
         #expect(OnboardingFlow.page(after: .obstacles, on: firstLaunch) == .howItHelps)
         #expect(OnboardingFlow.page(after: .howItHelps, on: firstLaunch) == .otherApps)
-        #expect(OnboardingFlow.page(after: .otherApps, on: firstLaunch) == .surface)
+        #expect(OnboardingFlow.page(after: .otherApps, on: firstLaunch) == .otherAppsReason)
+        #expect(OnboardingFlow.page(after: .otherAppsReason, on: firstLaunch) == .surface)
         #expect(OnboardingFlow.page(after: .surface, on: firstLaunch) == .healthKit)
         #expect(OnboardingFlow.page(after: .healthKit, on: firstLaunch) == .pace)
         #expect(OnboardingFlow.page(after: .pace, on: firstLaunch) == nil)
@@ -101,8 +133,17 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.page(before: .obstacles, on: firstLaunch) == .activity)
         #expect(OnboardingFlow.page(before: .howItHelps, on: firstLaunch) == .obstacles)
         #expect(OnboardingFlow.page(before: .otherApps, on: firstLaunch) == .howItHelps)
-        #expect(OnboardingFlow.page(before: .surface, on: firstLaunch) == .otherApps)
+        #expect(OnboardingFlow.page(before: .otherAppsReason, on: firstLaunch) == .otherApps)
+        #expect(OnboardingFlow.page(before: .surface, on: firstLaunch) == .otherAppsReason)
         #expect(OnboardingFlow.page(before: .pace, on: firstLaunch) == .healthKit)
+
+        // After a no, the question asked after a yes is off the path, and the other-apps page
+        // and the widget page lead to each other.
+        let answeredNo = OnboardingFlow.path(isReplay: false, answers: Self.noKept)
+        #expect(OnboardingFlow.page(after: .otherApps, on: answeredNo) == .surface)
+        #expect(OnboardingFlow.page(before: .surface, on: answeredNo) == .otherApps)
+        #expect(OnboardingFlow.page(after: .otherAppsReason, on: answeredNo) == nil)
+        #expect(OnboardingFlow.page(before: .otherAppsReason, on: answeredNo) == nil)
 
         // Before the obstacles are kept, the page answering them is off the path, and the
         // obstacles page's neighbour on the way on is the other-apps page.
@@ -111,6 +152,7 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.page(before: .otherApps, on: unanswered) == .obstacles)
         #expect(OnboardingFlow.page(after: .howItHelps, on: unanswered) == nil)
         #expect(OnboardingFlow.page(before: .howItHelps, on: unanswered) == nil)
+        #expect(OnboardingFlow.page(after: .otherApps, on: unanswered) == .surface)
 
         let replay = OnboardingFlow.path(isReplay: true)
         #expect(OnboardingFlow.page(after: .concept, on: replay) == .healthKit)
@@ -132,6 +174,8 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.page(before: .howItHelps, on: replay) == nil)
         #expect(OnboardingFlow.page(after: .otherApps, on: replay) == nil)
         #expect(OnboardingFlow.page(before: .otherApps, on: replay) == nil)
+        #expect(OnboardingFlow.page(after: .otherAppsReason, on: replay) == nil)
+        #expect(OnboardingFlow.page(before: .otherAppsReason, on: replay) == nil)
 
         // Nor does a returning subscriber's: somebody who already pays is asked nothing.
         let returning = OnboardingFlow.path(isReplay: false, isReturningSubscriber: true)
@@ -145,6 +189,8 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.page(before: .howItHelps, on: returning) == nil)
         #expect(OnboardingFlow.page(after: .otherApps, on: returning) == nil)
         #expect(OnboardingFlow.page(before: .otherApps, on: returning) == nil)
+        #expect(OnboardingFlow.page(after: .otherAppsReason, on: returning) == nil)
+        #expect(OnboardingFlow.page(before: .otherAppsReason, on: returning) == nil)
     }
 
     /// The bar counts the reader's own path, so a replay is three steps and a first launch
@@ -192,6 +238,10 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.progress(of: .obstacles, on: replay) == nil)
         #expect(OnboardingFlow.progress(of: .howItHelps, on: replay) == nil)
         #expect(OnboardingFlow.progress(of: .otherApps, on: replay) == nil)
+        #expect(OnboardingFlow.progress(of: .otherAppsReason, on: replay) == nil)
+        // A page off the reader's own path has no place on it: here, the question asked after a
+        // yes, for a reader who has not answered yes.
+        #expect(OnboardingFlow.progress(of: .otherAppsReason, on: firstLaunch) == nil)
 
         let last = try #require(OnboardingFlow.progress(of: .pace, on: firstLaunch))
         let full = OnboardingTopBar.Model(showsChrome: false, position: last.position, count: last.count, isBackEnabled: true)
@@ -214,6 +264,44 @@ struct OnboardingFlowTests {
         let before = OnboardingTopBar.Model(showsChrome: true, position: ticking.position, count: ticking.count, isBackEnabled: true)
         let after = OnboardingTopBar.Model(showsChrome: true, position: kept.position, count: kept.count, isBackEnabled: true)
         #expect(after.fraction > before.fraction)
+    }
+
+    /// The question asked after a yes joins the path when the other-apps page's Continue keeps
+    /// the yes: that page reads "Step 9 of 12" while the reader chooses, and the page it leads to
+    /// "Step 10 of 13". A no leaves the count as it was, and the widget page follows at "Step 10
+    /// of 12". Either way the bar fills further, never back - and so it does for a reader who
+    /// comes back to the page with a yes kept, where it reads "Step 9 of 13", and changes it.
+    @Test("a yes adds the question after it to the bar's count and a no does not; moving on fills the bar further either way")
+    func answeringOtherAppsSetsTheBarsCount() throws {
+        let choosing = try #require(OnboardingFlow.progress(of: .otherApps, on: OnboardingFlow.path(isReplay: false, answers: Self.obstaclesKept)))
+        #expect(choosing.position == 9)
+        #expect(choosing.count == 12)
+
+        let afterYes = try #require(OnboardingFlow.progress(of: .otherAppsReason, on: OnboardingFlow.path(isReplay: false, answers: Self.yesKept)))
+        #expect(afterYes.position == 10)
+        #expect(afterYes.count == 13)
+
+        let afterNo = try #require(OnboardingFlow.progress(of: .surface, on: OnboardingFlow.path(isReplay: false, answers: Self.noKept)))
+        #expect(afterNo.position == 10)
+        #expect(afterNo.count == 12)
+
+        // Back on the page with a yes kept. With a no kept it reads as it did before any answer.
+        let backWithAYes = try #require(OnboardingFlow.progress(of: .otherApps, on: OnboardingFlow.path(isReplay: false, answers: Self.yesKept)))
+        #expect(backWithAYes.position == 9)
+        #expect(backWithAYes.count == 13)
+        let backWithANo = try #require(OnboardingFlow.progress(of: .otherApps, on: OnboardingFlow.path(isReplay: false, answers: Self.noKept)))
+        #expect(backWithANo.position == choosing.position)
+        #expect(backWithANo.count == choosing.count)
+
+        for leaving in [choosing, backWithAYes] {
+            #expect(Self.fill(afterYes) > Self.fill(leaving), "a yes from step \(leaving.position) of \(leaving.count)")
+            #expect(Self.fill(afterNo) > Self.fill(leaving), "a no from step \(leaving.position) of \(leaving.count)")
+        }
+    }
+
+    /// How far the progress bar fills at a place on a path.
+    private static func fill(_ progress: (position: Int, count: Int)) -> Double {
+        OnboardingTopBar.Model(showsChrome: true, position: progress.position, count: progress.count, isBackEnabled: true).fraction
     }
 
     /// A page shown only after an answer joins the path ahead of the reader when the answer
@@ -244,6 +332,7 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.showsTopChrome(on: .obstacles))
         #expect(OnboardingFlow.showsTopChrome(on: .howItHelps))
         #expect(OnboardingFlow.showsTopChrome(on: .otherApps))
+        #expect(OnboardingFlow.showsTopChrome(on: .otherAppsReason))
         #expect(OnboardingFlow.showsTopChrome(on: .surface))
         #expect(OnboardingFlow.showsTopChrome(on: .healthKit))
         #expect(!OnboardingFlow.showsTopChrome(on: .pace))
@@ -253,8 +342,8 @@ struct OnboardingFlowTests {
     /// difference between the two, so a page's ids can be read off its analytics name.
     @Test("a page's accessibility name is its analytics name, hyphenated")
     func accessibilityNames() {
-        #expect(Step.allCases.map(\.accessibilityName) == ["concept", "companion", "naming", "meet", "goal", "activity", "obstacles", "how-it-helps", "other-apps", "surface", "health-kit", "pace"])
-        #expect(Step.allCases.map(\.analyticsName) == ["concept", "companion", "naming", "meet", "goal", "activity", "obstacles", "how_it_helps", "other_apps", "surface", "health_kit", "pace"])
+        #expect(Step.allCases.map(\.accessibilityName) == ["concept", "companion", "naming", "meet", "goal", "activity", "obstacles", "how-it-helps", "other-apps", "other-apps-reason", "surface", "health-kit", "pace"])
+        #expect(Step.allCases.map(\.analyticsName) == ["concept", "companion", "naming", "meet", "goal", "activity", "obstacles", "how_it_helps", "other_apps", "other_apps_reason", "surface", "health_kit", "pace"])
     }
 
     /// Still Water is saturated in both appearances, so the text over it stays white. A

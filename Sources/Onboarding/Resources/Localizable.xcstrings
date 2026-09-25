@@ -4621,6 +4621,426 @@
         }
       }
     },
+    "Onboarding.OtherAppsReason.Option.Boring" : {
+      "comment" : "Onboarding, the other-apps-reason page - one of the five answers to 'What made you stop?' (Onboarding.OtherAppsReason.Title), asked only after the reader says they have tried other step or habit apps; the reader picks one, and the page after it answers that reason with how Pixfin works differently. The reader says it, in the first person where the English does, so choosing the row reads as saying it. It must not use an adjective or participle that agrees with the reader's gender: where 'bored' would agree, say that the app bored them instead. It is a row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. This one: the app got boring after a while.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde langweilig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It got boring"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me acabé aburriendo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est devenu ennuyeux"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla fine mi annoiava"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "飽きてしまった"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficou chato"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "渐渐觉得无聊了"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "漸漸覺得無聊了"
+          }
+        }
+      }
+    },
+    "Onboarding.OtherAppsReason.Option.Effort" : {
+      "comment" : "Onboarding, the other-apps-reason page - one of the five answers to 'What made you stop?' (Onboarding.OtherAppsReason.Title), asked only after the reader says they have tried other step or habit apps; the reader picks one, and the page after it answers that reason with how Pixfin works differently. The reader says it, in the first person where the English does, so choosing the row reads as saying it. It must not use an adjective or participle that agrees with the reader's gender: where 'bored' would agree, say that the app bored them instead. It is a row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. This one: keeping the app up - logging, checking in - was too much work.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es war mir zu aufwendig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It was too much work"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me daba demasiado trabajo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça demandait trop d’efforts"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiedeva troppo impegno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手間がかかりすぎた"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dava trabalho demais"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用起来太麻烦"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用起來太麻煩"
+          }
+        }
+      }
+    },
+    "Onboarding.OtherAppsReason.Option.Forgot" : {
+      "comment" : "Onboarding, the other-apps-reason page - one of the five answers to 'What made you stop?' (Onboarding.OtherAppsReason.Title), asked only after the reader says they have tried other step or habit apps; the reader picks one, and the page after it answers that reason with how Pixfin works differently. The reader says it, in the first person where the English does, so choosing the row reads as saying it. It must not use an adjective or participle that agrees with the reader's gender: where 'bored' would agree, say that the app bored them instead. It is a row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. This one: the reader kept forgetting to open the app. 'It' is the app: where your language needs the object, refer to the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe vergessen, sie zu öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I forgot to open it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se me olvidaba abrirla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’oubliais de l’ouvrir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi dimenticavo di aprirla"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを開き忘れていた"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esquecia de abrir o app"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "总是忘记打开"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "總是忘記打開"
+          }
+        }
+      }
+    },
+    "Onboarding.OtherAppsReason.Option.Meaning" : {
+      "comment" : "Onboarding, the other-apps-reason page - one of the five answers to 'What made you stop?' (Onboarding.OtherAppsReason.Title), asked only after the reader says they have tried other step or habit apps; the reader picks one, and the page after it answers that reason with how Pixfin works differently. The reader says it, in the first person where the English does, so choosing the row reads as saying it. It must not use an adjective or participle that agrees with the reader's gender: where 'bored' would agree, say that the app bored them instead. It is a row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. This one: the step counts and other numbers the app showed stopped meaning anything to the reader.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Zahlen haben mir nichts mehr gesagt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The numbers stopped meaning anything"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los números ya no me decían nada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les chiffres ne me disaient plus rien"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I numeri non mi dicevano più niente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数字が無意味に思えた"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os números perderam o sentido"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数字变得没有意义"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "數字變得沒有意義"
+          }
+        }
+      }
+    },
+    "Onboarding.OtherAppsReason.Option.Streak" : {
+      "comment" : "Onboarding, the other-apps-reason page - one of the five answers to 'What made you stop?' (Onboarding.OtherAppsReason.Title), asked only after the reader says they have tried other step or habit apps; the reader picks one, and the page after it answers that reason with how Pixfin works differently. The reader says it, in the first person where the English does, so choosing the row reads as saying it. It must not use an adjective or participle that agrees with the reader's gender: where 'bored' would agree, say that the app bored them instead. It is a row label beside an icon: keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer, so it stays on one line there rather than splitting a word across two. This one: the app counted a streak of days in a row, the reader missed a day and lost it, and gave up on the app. Use the word the apps your readers use have for a streak.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe meine Serie verloren und aufgehört"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I broke my streak and gave up"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perdí mi racha y lo dejé"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J’ai perdu ma série et j’ai abandonné"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho perso la serie e ho mollato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連続記録が途切れて挫折"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quebrei a sequência e desisti"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续打卡断了，就放弃了"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連續打卡斷了，就放棄了"
+          }
+        }
+      }
+    },
+    "Onboarding.OtherAppsReason.Subtitle" : {
+      "comment" : "Onboarding, the other-apps-reason page - the line under 'What made you stop?' (Onboarding.OtherAppsReason.Title), above five rows of which the reader picks one. It asks for the reason closest to theirs: a reader may have stopped for more than one, or for none of them exactly. One short, friendly sentence, one line on a small iPhone where it can be. Where your language's line under a question taking several answers leaves the word 'answer' implied (Onboarding.Common.PickAllThatApply), this one can too.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle, was am ehesten zutrifft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the one that fits best."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elige la que mejor encaje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez la réponse la plus proche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scegli quella più adatta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いちばん当てはまるものを選んでください。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha a que mais se encaixa."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选最符合的一项。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選最符合的一項。"
+          }
+        }
+      }
+    },
+    "Onboarding.OtherAppsReason.Title" : {
+      "comment" : "Onboarding, the other-apps-reason page - the question the tour asks only after the reader answers yes to 'Have you tried other step or habit apps?' (Onboarding.OtherApps.Title): what made them stop using those apps? They pick one of five reasons (a broken streak, numbers that stopped meaning anything, forgetting to open the app, too much work, boredom), and the page after it answers their reason with how Pixfin works differently. A direct, friendly question to the reader in the register the tour uses, about why they stopped rather than a failing of theirs: it must not read as blaming them. It must not use an adjective or participle that agrees with the reader's gender. It is a large title: keep it to two lines on a small iPhone. In Japanese and Chinese keep it to nine characters or fewer, so it stays on one line there rather than splitting a word across two.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum hast du aufgehört?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What made you stop?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué lo dejaste?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi avez-vous arrêté ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché hai smesso?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "やめたきっかけは？"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que fez você parar?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为什么不用了？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為什麼不用了？"
+          }
+        }
+      }
+    },
     "Onboarding.Pace.Connected.Subtitle" : {
       "comment" : "The pace page, under 'You're all set': from here on, the reader's steps are what grows their creature. Use the companion word from Paywall.Benefit.Species.Title.",
       "extractionState" : "manual",

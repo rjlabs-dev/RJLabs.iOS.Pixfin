@@ -10,11 +10,11 @@ import Models
 /// **The path is this reader's own**: the built pages, less any whose condition does not
 /// hold for them. Three conditions so far: the Settings replay, a returning subscriber, and
 /// the reader's own answers (`isOnPath`). A page shown only after an answer - the page that
-/// answers the obstacles, and to come a follow-up question after a yes and a reminder page
-/// after a time - joins the path once the answer is kept, and that is what keeps the progress
-/// bar from jumping backwards. The bar fills to the reader's place over the path's length,
-/// and a page joining just ahead adds one to each as the reader moves on to it, which can
-/// only fill the bar further.
+/// answers the obstacles, the question asked after a yes on the other-apps page, and to come
+/// a reminder page after a time - joins the path once the answer is kept, and that is what
+/// keeps the progress bar from jumping backwards. The bar fills to the reader's place over
+/// the path's length, and a page joining just ahead adds one to each as the reader moves on
+/// to it, which can only fill the bar further.
 enum OnboardingFlow {
 
     typealias Step = OnboardingFeature.Step
@@ -22,7 +22,7 @@ enum OnboardingFlow {
     /// Every built page, in tour order. `Step.allCases` holds the same pages in the same
     /// order, which an arrival's `direction` is read from; `OnboardingFlowTests` pins the
     /// two together.
-    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .surface, .healthKit, .pace]
+    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .surface, .healthKit, .pace]
 
     /// The Settings replay's pages: the hook, Apple's Health sheet for someone who never
     /// saw it, and the plan. It asks no questions and never writes the profile, so the
@@ -68,6 +68,13 @@ enum OnboardingFlow {
     /// the page joins the path just as that Continue leads to it, and the bar's count gains
     /// the page as the reader arrives on it.
     ///
+    /// **The other-apps-reason page waits for a yes.** It asks what made the reader stop using
+    /// the other apps they tried, which a reader who has tried none has no answer to. The
+    /// other-apps page's Continue keeps the answer before it moves on, so a yes puts the page
+    /// just ahead of the reader - "Step 9 of 12" while they choose, "Step 10 of 13" on the page
+    /// it leads to - and a no leaves it off, the widget page following at "Step 10 of 12". A
+    /// reader who comes back and changes their answer either way still only moves the bar on.
+    ///
     /// **Kept answers, never the ticks on a page still up.** A page that joined as the reader
     /// ticked would lengthen the path under them, and the bar would empty a little on the page
     /// they are on.
@@ -77,6 +84,8 @@ enum OnboardingFlow {
         switch step {
         case .howItHelps:
             !(answers.obstacles ?? []).isEmpty
+        case .otherAppsReason:
+            answers.triedOtherApps == .yes
         case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .surface, .healthKit, .pace:
             true
         }
@@ -118,7 +127,7 @@ enum OnboardingFlow {
     static func showsTopChrome(on step: Step) -> Bool {
         switch step {
         case .concept, .pace: false
-        case .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .surface, .healthKit: true
+        case .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .surface, .healthKit: true
         }
     }
 }
