@@ -892,6 +892,17 @@ public enum AnalyticsParameterId: String, Sendable {
     /// creature that *gated* the user in the rows recorded before the hard paywall -
     /// so one breakdown never mixes the two.
     case chosenSpeciesId       = "chosen_species_id"
+    /// Where the reader told the onboarding tour they heard about Pixfin, by the source
+    /// page's option id (`tiktok`, `instagram`, `youtube`, `app_store`, `friend`,
+    /// `other`). On `onboarding_completed` and on every `paywall_*` event, the dismissal
+    /// included, whichever gate opened the sheet; absent rather than blank when the tour
+    /// never asked, since an empty source would read as a channel of its own.
+    ///
+    /// The only per-reader channel data there is: no attribution SDK, and analytics
+    /// keeps no person profiles, so an answer given once reaches the events a channel's
+    /// conversion rate is read from only by riding on them. Its own name rather than
+    /// `answer`, which `onboarding_question_answered` uses for every question.
+    case acquisitionSource     = "acquisition_source"
     case journeyId             = "journey_id"
     /// Which surface presented the paywall - one of the thirteen `PaywallEntryPoint`
     /// cases. Seven are a tap on something gated (a locked theme, journey, biome,

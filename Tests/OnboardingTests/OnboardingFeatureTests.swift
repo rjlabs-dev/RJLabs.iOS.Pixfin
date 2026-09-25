@@ -1171,6 +1171,9 @@ struct OnboardingFeatureTests {
             $0.moveDirection = .back
         }
         await store.send(.backTapped) {
+            $0.step = .source
+        }
+        await store.send(.backTapped) {
             $0.step = .different
         }
         await store.send(.backTapped) {
@@ -1777,7 +1780,7 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 14 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 15 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, a source given, and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
@@ -1841,7 +1844,12 @@ struct OnboardingFeatureTests {
             $0.step = .different
         }
         #expect(store.state.keptOtherAppsReason == .streak)
-        await store.send(.nextTapped) { $0.step = .surface }
+        await store.send(.nextTapped) { $0.step = .source }
+        await store.send(.sourceTapped(.tiktok)) { $0.source = OnboardingSelection([.tiktok]) }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.source = .tiktok }
+            $0.step = .surface
+        }
         await store.send(.nextTapped) { $0.step = .healthKit }
         await store.send(.connectHealthTapped) {
             $0.isRequestingPermission = true
@@ -1886,6 +1894,9 @@ struct OnboardingFeatureTests {
                 .question: .string("other_apps_reason"), .answer: .string("streak"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("different"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("source"), .answer: .string("tiktok"), .isReplay: .bool(false),
+            ])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
@@ -1894,6 +1905,7 @@ struct OnboardingFeatureTests {
                 properties: [
                     .isReplay: .bool(false),
                     .healthKitGranted: .bool(true),
+                    .acquisitionSource: .string("tiktok"),
                 ]
             )),
         ])
@@ -3437,7 +3449,7 @@ struct OnboardingFeatureTests {
         }
         let onThePage = try #require(OnboardingFlow.progress(of: .otherAppsReason, on: store.state.path))
         #expect(onThePage.position == 10)
-        #expect(onThePage.count == 14)
+        #expect(onThePage.count == 15)
 
         await store.send(.backTapped) {
             $0.step = .otherApps
@@ -3452,7 +3464,7 @@ struct OnboardingFeatureTests {
         #expect(!store.state.path.contains(.otherAppsReason))
         let pastIt = try #require(OnboardingFlow.progress(of: .different, on: store.state.path))
         #expect(pastIt.position == 10)
-        #expect(pastIt.count == 13)
+        #expect(pastIt.count == 14)
         #expect(store.state.profile.otherAppsReason == .meaning)
         // The reason kept before the no does not lead the page after it.
         #expect(store.state.keptOtherAppsReason == nil)
@@ -3471,7 +3483,7 @@ struct OnboardingFeatureTests {
         #expect(store.state.otherAppsReason.chosenOption == .meaning)
         let backOnIt = try #require(OnboardingFlow.progress(of: .otherAppsReason, on: store.state.path))
         #expect(backOnIt.position == 10)
-        #expect(backOnIt.count == 14)
+        #expect(backOnIt.count == 15)
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -3564,9 +3576,9 @@ struct OnboardingFeatureTests {
     }
 
     /// The page takes no answer, so its Continue is the page's forward tap, reported as the
-    /// how-it-helps page reports its own. It leads on to the widget page, after a yes and after
+    /// how-it-helps page reports its own. It leads on to the source page, after a yes and after
     /// a no alike.
-    @Test("Continue on the different page moves on to the widget page; tracks onboarding_next_tapped with the page",
+    @Test("Continue on the different page moves on to the source page; tracks onboarding_next_tapped with the page",
           arguments: [true, false])
     func differentContinueMovesOn(afterAYes: Bool) async {
         let recorder = RecordingAnalyticsProvider()
@@ -3577,7 +3589,7 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.nextTapped) { $0.step = .surface }
+        await store.send(.nextTapped) { $0.step = .source }
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -3628,17 +3640,17 @@ struct OnboardingFeatureTests {
         #expect(Self.differentPage(name: nil).keptCompanionName == nil)
     }
 
-    /// Every new reader walks the page, and the bar counts it: "Step 11 of 14" after a yes and a
-    /// reason, "Step 10 of 13" after a no.
+    /// Every new reader walks the page, and the bar counts it: "Step 11 of 15" after a yes and a
+    /// reason, "Step 10 of 14" after a no.
     @Test("the different page is on the path after a yes and after a no, and the bar counts it")
     func differentIsOnEveryPath() throws {
         let afterAYes = try #require(OnboardingFlow.progress(of: .different, on: Self.differentPage().path))
         #expect(afterAYes.position == 11)
-        #expect(afterAYes.count == 14)
+        #expect(afterAYes.count == 15)
 
         let afterANo = try #require(OnboardingFlow.progress(of: .different, on: Self.differentPageAfterANo().path))
         #expect(afterANo.position == 10)
-        #expect(afterANo.count == 13)
+        #expect(afterANo.count == 14)
     }
 
     /// The page draws the back arrow, which leads to the question before it on the reader's own
@@ -3691,6 +3703,265 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(store.state.step == .different)
         #expect(await recorder.commands == [])
+    }
+
+    // MARK: - The source page
+
+    /// The source page as the different page's Continue leaves it after a yes and a reason: the
+    /// companion, its name, a goal, an activity, two obstacles, the yes and the streak kept in the
+    /// answers, and `source` chosen. Value-backed, so the answers written here reach no other test.
+    fileprivate static func sourcePage(chosen source: OnboardingProfile.Source? = nil) -> OnboardingFeature.State {
+        var state = Self.differentPage()
+        state.step = .source
+        state.source = OnboardingSelection(source)
+        return state
+    }
+
+    /// Nothing is chosen for the reader: a channel the app chose would credit the wrong one with
+    /// bringing them, which is the one thing the answer exists to say. So the page opens with
+    /// none, and its Continue - disabled on screen - moves nobody, keeps nothing and reports
+    /// nothing until one is.
+    @Test("the source page opens with nothing chosen, and Continue moves nobody until a source is")
+    func sourceContinueWaitsForASource() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.sourcePage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        #expect(!store.state.source.isAnswered)
+
+        await store.send(.continueTapped)
+
+        await store.finish()
+        #expect(store.state.step == .source)
+        #expect(store.state.profile.source == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// One answer: another row tapped replaces the one chosen, and the chosen row tapped again
+    /// stays chosen - there is no way to un-answer a question that takes one answer. Held on the
+    /// page until Continue, and a tap reports nothing.
+    @Test("tapping a source chooses it, another replaces it, and the chosen one tapped again stays chosen; nothing is kept or reported until Continue")
+    func choosingWhereTheReaderHeard() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.sourcePage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.sourceTapped(.instagram)) { $0.source = OnboardingSelection([.instagram]) }
+        await store.send(.sourceTapped(.appStore)) { $0.source = OnboardingSelection([.appStore]) }
+        await store.send(.sourceTapped(.appStore))
+
+        await store.finish()
+        #expect(store.state.profile.source == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Continue keeps the source and moves on to the widget page. It reports the question and the
+    /// source by its stored value, since where somebody heard about an app is not data about their
+    /// body, and no count, which on a page taking one answer would always be 1.
+    @Test("Continue keeps the source and moves on to the widget page; reports the question and the source, with no count",
+          arguments: OnboardingProfile.Source.allCases)
+    func sourceContinueKeepsTheSource(source: OnboardingProfile.Source) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.sourcePage(chosen: source)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.source = source }
+            $0.step = .surface
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("source"), .answer: .string(source.rawValue), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// A reader who comes back to the page finds the source they chose, ready to keep or change,
+    /// and a change is theirs until they leave with Continue again - which keeps the new source in
+    /// place of the old. The arrow before the page leads to the different page.
+    @Test("back to the source page finds the source chosen there, a changed source replaces it, and back from it is the different page")
+    func goingBackKeepsTheSource() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.sourcePage(chosen: .friend)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.source = .friend }
+            $0.step = .surface
+        }
+        await store.send(.backTapped) {
+            $0.step = .source
+            $0.moveDirection = .back
+        }
+        #expect(store.state.source.chosenOption == .friend)
+        await store.send(.sourceTapped(.youtube)) { $0.source = OnboardingSelection([.youtube]) }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.source = .youtube }
+            $0.step = .surface
+            $0.moveDirection = .forward
+        }
+        await store.send(.backTapped) {
+            $0.step = .source
+            $0.moveDirection = .back
+        }
+        await store.send(.backTapped) {
+            $0.step = .different
+        }
+
+        await store.finish()
+        // Each Continue that kept a source reports; going back is the view's to report.
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("source"), .answer: .string("friend"), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("source"), .answer: .string("youtube"), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Every new reader is asked, and the bar counts the page: "Step 12 of 15" after a yes and a
+    /// reason, "Step 11 of 14" after a no. The Settings replay and a returning subscriber are asked
+    /// nothing, so it is on neither of their paths.
+    @Test("the source page is on the path after a yes and after a no, and the bar counts it; not on the replay's or a subscriber's")
+    func sourceIsOnEveryNewReadersPath() throws {
+        var afterAYes = Self.differentPage()
+        afterAYes.step = .source
+        let yes = try #require(OnboardingFlow.progress(of: .source, on: afterAYes.path))
+        #expect(yes.position == 12)
+        #expect(yes.count == 15)
+
+        var afterANo = Self.differentPageAfterANo()
+        afterANo.step = .source
+        let no = try #require(OnboardingFlow.progress(of: .source, on: afterANo.path))
+        #expect(no.position == 11)
+        #expect(no.count == 14)
+
+        #expect(!OnboardingFlow.path(isReplay: true).contains(.source))
+        #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.source))
+    }
+
+    /// Only the source page draws its rows, so a tap arriving anywhere else is stale - one landing
+    /// as the page slid away - and changes nothing. The different page is the page it would slide
+    /// in over.
+    @Test("a source tapped off the source page changes nothing; not tracked")
+    func sourceTapOffThePageIsIgnored() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.differentPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.sourceTapped(.tiktok))
+
+        await store.finish()
+        #expect(!store.state.source.isAnswered)
+        #expect(await recorder.commands == [])
+    }
+
+    /// A tour relaunched after its source page opens on the source the reader kept, as the
+    /// activity page opens on its answer; one relaunched before it opens with none.
+    @Test("a tour opened on a profile holding a source opens its page on it")
+    func storedSourceIsTheReadersOwn() {
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+        $profile.withLock { $0.source = .appStore }
+        #expect(OnboardingFeature.State().source.chosenOption == .appStore)
+
+        $profile.withLock { $0.source = nil }
+        #expect(!OnboardingFeature.State().source.isAnswered)
+    }
+
+    /// The page's only forward control is its Continue, and it has no way past, so a stray
+    /// Next or Not now is not a step and moves nobody.
+    @Test("a stray Next or Not now on the source page moves nothing and reports nothing")
+    func sourceIgnoresOtherControls() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.sourcePage(chosen: .other)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped)
+        await store.send(.skipTapped)
+
+        await store.finish()
+        #expect(store.state.step == .source)
+        #expect(store.state.profile.source == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// The source is handed back on no page: it rides the tour's completion, as
+    /// `acquisition_source`, so completion can be read per channel without person profiles. The
+    /// Settings replay reports the answer its install gave, since where somebody heard about the
+    /// app does not change, and `is_replay` already sets the replay apart. A tour that never
+    /// reached the page - here, one whose answers hold no source - reports none, never a blank.
+    @Test("the tour's completion carries where the reader heard about Pixfin, a replay's included, and nothing when the page never asked")
+    func completionCarriesTheSource() async {
+        let recorder = RecordingAnalyticsProvider()
+        // Value-backed, so the answers written here reach no other test.
+        var answered = OnboardingFeature.State(startingOn: .pace)
+        answered.$profile = Shared(value: OnboardingProfile(source: .youtube))
+        let newReader = TestStore(initialState: answered) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        await newReader.send(.continueTapped)
+        await newReader.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false))
+        await newReader.finish()
+
+        var replayed = OnboardingFeature.State(showsCloseButton: true)
+        replayed.$profile = Shared(value: OnboardingProfile(source: .friend))
+        replayed.step = .pace
+        let replay = TestStore(initialState: replayed) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        await replay.send(.continueTapped)
+        await replay.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false))
+        await replay.finish()
+
+        var unasked = OnboardingFeature.State(startingOn: .pace)
+        unasked.$profile = Shared(value: OnboardingProfile())
+        let neverAsked = TestStore(initialState: unasked) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        await neverAsked.send(.continueTapped)
+        await neverAsked.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false))
+        await neverAsked.finish()
+
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingCompleted, properties: [
+                .healthKitGranted: .bool(false), .acquisitionSource: .string("youtube"), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingCompleted, properties: [
+                .healthKitGranted: .bool(false), .acquisitionSource: .string("friend"), .isReplay: .bool(true),
+            ])),
+            .track(.init(id: .onboardingCompleted, properties: [
+                .healthKitGranted: .bool(false), .isReplay: .bool(false),
+            ])),
+        ])
     }
 
     // MARK: - Close (replay-only)

@@ -173,6 +173,7 @@ struct OnboardingQuestionTests {
         (OnboardingProfile.Obstacle.questionID, OnboardingProfile.Obstacle.allCases.map(\.symbol)),
         (OnboardingProfile.OtherApps.questionID, OnboardingProfile.OtherApps.allCases.map(\.symbol)),
         (OnboardingProfile.OtherAppsReason.questionID, OnboardingProfile.OtherAppsReason.allCases.map(\.symbol)),
+        (OnboardingProfile.Source.questionID, OnboardingProfile.Source.allCases.map(\.symbol)),
     ]
 
     /// The mark at the end of a row is what says it is chosen. An option leading with one as
@@ -384,6 +385,48 @@ struct OnboardingQuestionTests {
             properties: [
                 .question: .string("other_apps_reason"),
                 .answer: .string(reason.rawValue),
+                .isReplay: .bool(false),
+            ]
+        )))
+    }
+
+    /// The source page asks where the reader heard about Pixfin and takes one answer, which may
+    /// leave the device: where somebody heard about an app is not data about their body, and it
+    /// is the only per-reader channel data there is. Its rows are named for XCUITest by the
+    /// source's stored value, hyphenated, in the page's own fixed order - so searching the App
+    /// Store is `app-store` whatever Swift calls it. The symbols are neutral ones, never a
+    /// brand's logo.
+    @Test("the source question takes one answer, lets it leave the device, and names its rows")
+    func sourceQuestion() {
+        typealias Source = OnboardingProfile.Source
+        #expect(Source.questionID == "source")
+        #expect(Source.mode == .single)
+        #expect(Source.answersLeaveTheDevice)
+        #expect(Source.allCases.map(\.accessibilityID) == [
+            "onboarding.source.option.tiktok",
+            "onboarding.source.option.instagram",
+            "onboarding.source.option.youtube",
+            "onboarding.source.option.app-store",
+            "onboarding.source.option.friend",
+            "onboarding.source.option.other",
+        ])
+        #expect(Source.allCases.map(\.symbol) == [
+            "music.note", "camera.fill", "play.rectangle.fill", "magnifyingglass", "person.2.fill", "ellipsis.circle.fill",
+        ])
+    }
+
+    /// Whichever source was chosen, the answer reports the question and that source by its
+    /// stored value, and no count, which on a page taking one answer would always be 1.
+    @Test("a source answer reports the question and the source, with no count",
+          arguments: OnboardingProfile.Source.allCases)
+    func sourceAnswerLeavesTheDevice(source: OnboardingProfile.Source) {
+        var selection = OnboardingSelection<OnboardingProfile.Source>()
+        selection.tap(source)
+        #expect(OnboardingFeature.questionAnswered(selection, state: OnboardingFeature.State()) == .track(.init(
+            id: .onboardingQuestionAnswered,
+            properties: [
+                .question: .string("source"),
+                .answer: .string(source.rawValue),
                 .isReplay: .bool(false),
             ]
         )))

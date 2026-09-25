@@ -6,8 +6,8 @@ import XCTest
 /// arrow and progress bar), page one's way out for somebody who already pays, the companion,
 /// naming and meet pages, the goal, activity and obstacles questions, the page answering the
 /// obstacles, the other-apps question and the question asked after a yes there, the page on how
-/// Pixfin works differently, the Health page and the pace page after it, and every way the tour
-/// completes.
+/// Pixfin works differently, the question asking where the reader heard about Pixfin, the Health
+/// page and the pace page after it, and every way the tour completes.
 /// (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
@@ -339,9 +339,9 @@ final class OnboardingUITests: PixfinUITestCase {
 
         answerOtherApps(.yes)
         waitForOtherAppsReasonPage()
-        // "Step 10 of 14": the page joins the count with the yes. The numbers are read rather
+        // "Step 10 of 15": the page joins the count with the yes. The numbers are read rather
         // than the words, which follow the simulator's language.
-        assertLabel(progress, contains: "14")
+        assertLabel(progress, contains: "15")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
 
         let streak = otherAppsReasonRow(.streak)
@@ -372,12 +372,12 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(otherAppsReasonPage.waitForNonExistence(timeout: 5), "The reason page did not leave")
 
         // A no takes the page off the reader's path: Continue leads straight on to the different
-        // page, and the bar's count loses the page - "Step 10 of 13".
+        // page, and the bar's count loses the page - "Step 10 of 14".
         answerOtherApps(.no)
         XCTAssertTrue(differentPage.waitForExistence(timeout: 5), "A no should lead straight on to the different page")
         XCTAssertFalse(otherAppsReasonPage.exists, "A no must not ask what made the reader stop")
-        assertLabel(progress, contains: "13")
-        XCTAssertFalse(progress.label.contains("14"), "The bar should no longer count the page asked after a yes")
+        assertLabel(progress, contains: "14")
+        XCTAssertFalse(progress.label.contains("15"), "The bar should no longer count the page asked after a yes")
 
         backArrow.tap()
         XCTAssertTrue(otherAppsPage.waitForExistence(timeout: 5),
@@ -389,9 +389,9 @@ final class OnboardingUITests: PixfinUITestCase {
     /// stopping: two cards, what most step apps do and what Pixfin does instead, a line on each
     /// led by that reason. The numbers-meant-nothing reason is given here, and its answer says
     /// the companion's name - the reader's own text, so the same in any language. The page asks
-    /// for nothing, so its Continue never waits, and it leads on to the widget page; the arrow
-    /// back finds the page, and behind it the reason still chosen. Only a row a small phone
-    /// shows above the pinned bar is tapped.
+    /// for nothing, so its Continue never waits, and it leads on to the question asking where the
+    /// reader heard about Pixfin; the arrow back finds the page, and behind it the reason still
+    /// chosen. Only a row a small phone shows above the pinned bar is tapped.
     func testDifferentPageAnswersTheReasonThenMovesOn() {
         launch(onboardingSeen: false)
         walkToOtherAppsPage(name: "Pip")
@@ -411,22 +411,65 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 11 of 14": after a yes, the reason page counts as well.
-        assertLabel(progress, contains: "14")
+        // "Step 11 of 15": after a yes, the reason page counts as well.
+        assertLabel(progress, contains: "15")
         XCTAssertTrue(continueButton.isEnabled, "The page asks for nothing, so its Continue never waits")
 
         continueButton.tap()
-        let surfaceNext = app.buttons[AccessibilityID.Onboarding.surfaceNext]
-        XCTAssertTrue(surfaceNext.waitForExistence(timeout: 5), "Continue should lead on to the widget page")
+        XCTAssertTrue(sourcePage.waitForExistence(timeout: 5),
+                      "Continue should lead on to the question asking where the reader heard about Pixfin")
 
         backArrow.tap()
         XCTAssertTrue(differentPage.waitForExistence(timeout: 5), "The back arrow should return to the page")
-        XCTAssertTrue(surfaceNext.waitForNonExistence(timeout: 5), "The widget page did not leave")
+        XCTAssertTrue(sourcePage.waitForNonExistence(timeout: 5), "The source page did not leave")
 
         backArrow.tap()
         XCTAssertTrue(otherAppsReasonPage.waitForExistence(timeout: 5),
                       "The back arrow should return to the page asking what made the reader stop")
         XCTAssertTrue(waitUntilSelected(meaning, timeout: 5), "The reason chosen should still be chosen")
+    }
+
+    /// The question after the page on how Pixfin works differently, which takes one answer: where
+    /// the reader heard about Pixfin. Nothing is chosen for the reader, so Continue waits for a
+    /// source; another row tapped replaces it. It leads on to the widget page, and the arrow back
+    /// finds the page as the reader left it, with the different page behind it. Only rows a small
+    /// phone shows above the pinned bar are tapped.
+    func testSourcePageTakesOneAnswerThenMovesOn() {
+        launch(onboardingSeen: false)
+        walkToSourcePage()
+
+        XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
+        let progress = element(AccessibilityID.Onboarding.progress)
+        XCTAssertTrue(progress.exists, "The page should draw the progress bar")
+        // "Step 12 of 15": after a yes and a reason, every page before it counts.
+        assertLabel(progress, contains: "12")
+        assertLabel(progress, contains: "15")
+        XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
+
+        let tiktok = sourceRow(.tiktok)
+        tiktok.tap()
+        XCTAssertTrue(waitUntilSelected(tiktok, timeout: 5), "A tapped source should read as chosen")
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A source chosen should enable Continue")
+
+        let youtube = sourceRow(.youtube)
+        youtube.tap()
+        XCTAssertTrue(waitUntilSelected(youtube, timeout: 5), "Another source tapped should be chosen")
+        XCTAssertTrue(waitUntilSelected(tiktok, false, timeout: 5), "It should replace the source before it")
+        continueButton.tap()
+
+        let surfaceNext = app.buttons[AccessibilityID.Onboarding.surfaceNext]
+        XCTAssertTrue(surfaceNext.waitForExistence(timeout: 5),
+                      "Continue should keep the source and move on to the widget page")
+
+        backArrow.tap()
+        XCTAssertTrue(sourcePage.waitForExistence(timeout: 5), "The back arrow should return to the source page")
+        XCTAssertTrue(waitUntilSelected(youtube, timeout: 5), "The source chosen should still be chosen")
+        XCTAssertFalse(tiktok.isSelected, "Only the source kept should be chosen")
+        XCTAssertTrue(surfaceNext.waitForNonExistence(timeout: 5), "The widget page did not leave")
+
+        backArrow.tap()
+        XCTAssertTrue(differentPage.waitForExistence(timeout: 5),
+                      "The back arrow should return to the page on how Pixfin works differently")
     }
 
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
@@ -775,14 +818,26 @@ final class OnboardingUITests: PixfinUITestCase {
     /// The different page's root, which the shell puts on it. Type-agnostic: it is a container.
     private var differentPage: XCUIElement { element(AccessibilityID.Onboarding.page("different")) }
 
+    /// The source page's root, which the shell puts on it. Type-agnostic: it is a container.
+    private var sourcePage: XCUIElement { element(AccessibilityID.Onboarding.page("source")) }
+
+    /// A row on the source page. Its id takes the source's raw value, hyphenated.
+    private func sourceRow(_ source: OnboardingProfile.Source) -> XCUIElement {
+        app.buttons[AccessibilityID.Onboarding.option(
+            page: "source",
+            option: source.rawValue.replacingOccurrences(of: "_", with: "-")
+        )]
+    }
+
     // MARK: - Flow helpers
 
     /// Advances through the pages before Health - the first page, the companion page with a
     /// creature chosen, the naming page, the meet page, the goal page with a goal ticked, the
     /// activity page with an answer chosen, the obstacles page with an obstacle ticked, the page
     /// answering it, the other-apps page answering yes, the question asked after a yes with a
-    /// reason chosen, the page answering that and the widget page - leaving the HealthKit screen
-    /// showing. The creature keeps its species name unless `name` gives it one.
+    /// reason chosen, the page answering that, the source page with a source chosen and the
+    /// widget page - leaving the HealthKit screen showing. The creature keeps its species name
+    /// unless `name` gives it one.
     private func walkPitchScreens(name: String? = nil) {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
@@ -797,6 +852,7 @@ final class OnboardingUITests: PixfinUITestCase {
         answerOtherApps(.yes)
         answerOtherAppsReason()
         passDifferent()
+        answerSource()
         tapButton(AccessibilityID.Onboarding.surfaceNext)
     }
 
@@ -924,7 +980,7 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// Passes the other-apps page with `answer`: a yes leads on to the question asking what made
-    /// the reader stop, and a no past it, to the widget page.
+    /// the reader stop, and a no past it, to the page on how Pixfin works differently.
     private func answerOtherApps(
         _ answer: OnboardingProfile.OtherApps,
         file: StaticString = #filePath,
@@ -975,6 +1031,37 @@ final class OnboardingUITests: PixfinUITestCase {
     /// waits: the page asks for nothing.
     private func passDifferent(file: StaticString = #filePath, line: UInt = #line) {
         waitForDifferentPage(leaving: otherAppsReasonPage, file: file, line: line)
+        continueButton.tap()
+    }
+
+    /// Advances to the source page, past the other-apps page answering yes, the question asked
+    /// after it with a reason chosen and the page answering that, and waits for that page to have
+    /// gone. The companion keeps its species name unless `name` gives it one.
+    private func walkToSourcePage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+        walkToOtherAppsPage(name: name, file: file, line: line)
+        answerOtherApps(.yes, file: file, line: line)
+        answerOtherAppsReason(file: file, line: line)
+        passDifferent(file: file, line: line)
+        waitForSourcePage(file: file, line: line)
+    }
+
+    /// Waits for the source page, and for the different page to have gone - for
+    /// `waitForGoalPage`'s reason: the two pages' Continues take the same id, and cross-fade in
+    /// the pinned bar while the pages slide.
+    private func waitForSourcePage(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(sourcePage.waitForExistence(timeout: 5), "The source page did not appear",
+                      file: file, line: line)
+        XCTAssertTrue(differentPage.waitForNonExistence(timeout: 5), "The different page did not leave",
+                      file: file, line: line)
+    }
+
+    /// Passes the source page with one source chosen: the first row, which a small phone shows
+    /// above the pinned bar.
+    private func answerSource(file: StaticString = #filePath, line: UInt = #line) {
+        waitForSourcePage(file: file, line: line)
+        sourceRow(.tiktok).tap()
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A source chosen should enable Continue",
+                      file: file, line: line)
         continueButton.tap()
     }
 

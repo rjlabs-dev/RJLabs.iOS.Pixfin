@@ -51,9 +51,13 @@ public struct OnboardingFeature {
     /// `different` follows them: how Pixfin works differently from most step apps, three pairs
     /// of lines led by the reason the reader gave for stopping, or the page's first three after
     /// a no. Every new reader walks it.
+    ///
+    /// `source` follows `different`: where the reader heard about Pixfin, the one question that
+    /// feeds Pixfin rather than the reader. Its answer comes back on no page; it rides the
+    /// tour's completion and the paywall's funnel as the channel that brought them.
     public enum Step: Hashable, CaseIterable, Sendable {
         case concept, companion, naming, meet, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, different,
-             surface, healthKit, pace
+             source, surface, healthKit, pace
     }
 
     /// Which way the tour moved: forward on every control but the back arrow. Raw values
@@ -200,6 +204,13 @@ public struct OnboardingFeature {
         /// **Held here until Continue, which writes it to the profile**, and seeded from the
         /// profile, as the activity page's answer is.
         var otherAppsReason = OnboardingSelection<OnboardingProfile.OtherAppsReason>()
+        /// Where the reader heard about Pixfin, chosen on the source page, which is what enables
+        /// its Continue. Nothing is chosen for the reader: a channel the app picked would credit
+        /// the wrong one with bringing them, which is the one thing the answer exists to say.
+        ///
+        /// **Held here until Continue, which writes it to the profile**, and seeded from the
+        /// profile, as the activity page's answer is.
+        var source = OnboardingSelection<OnboardingProfile.Source>()
         /// Set once the reader has shown they already pay - a restore that found a purchase, or
         /// Skip ahead - which puts them on the returning subscriber's path
         /// (`OnboardingFlow.returningPages`). Never unset: going back to the first page does
@@ -235,6 +246,7 @@ public struct OnboardingFeature {
             self.obstacles = OnboardingSelection(profile.obstacles ?? [])
             self.otherApps = OnboardingSelection(profile.triedOtherApps)
             self.otherAppsReason = OnboardingSelection(profile.otherAppsReason)
+            self.source = OnboardingSelection(profile.source)
         }
     }
 
@@ -306,6 +318,9 @@ public struct OnboardingFeature {
         /// A row on the other-apps-reason page was tapped, choosing that reason in place of any
         /// other; the chosen row tapped again stays chosen. Held on the page until its Continue.
         case otherAppsReasonTapped(OnboardingProfile.OtherAppsReason)
+        /// A row on the source page was tapped, choosing that source in place of any other; the
+        /// chosen row tapped again stays chosen. Held on the page until its Continue.
+        case sourceTapped(OnboardingProfile.Source)
         /// "Already subscribed? Restore" under page one's Get started.
         case restoreTapped
         /// What the restore answered. A purchase found takes the returning subscriber's
@@ -536,7 +551,8 @@ public struct OnboardingFeature {
                     state.advance()
                 case .meet, .howItHelps, .different, .surface:
                     state.advance()
-                case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .healthKit, .pace:
+                case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .healthKit,
+                     .pace:
                     break
                 }
                 return .none
@@ -582,6 +598,13 @@ public struct OnboardingFeature {
                 // any other page is stale, and changes nothing.
                 guard state.step == .otherAppsReason else { return .none }
                 state.otherAppsReason.tap(reason)
+                return .none
+
+            case let .sourceTapped(source):
+                // The source page's rows, on the goal page's rule: a tap arriving on any other
+                // page is stale, and changes nothing.
+                guard state.step == .source else { return .none }
+                state.source.tap(source)
                 return .none
 
             case .restoreTapped:
@@ -729,6 +752,16 @@ public struct OnboardingFeature {
                     state.$profile.withLock { $0.otherAppsReason = reason }
                     state.advance()
                     return .none
+                case .source:
+                    // Disabled until a source is chosen, and refused here as well.
+                    guard let source = state.source.chosenOption else { return .none }
+                    // Where the reader heard about Pixfin, which no page hands back: it rides the
+                    // tour's completion and every step of the paywall's funnel, which read it
+                    // from the answers. The page keeps its answer, so one the reader comes back
+                    // to shows it.
+                    state.$profile.withLock { $0.source = source }
+                    state.advance()
+                    return .none
                 case .concept, .meet, .howItHelps, .different, .surface:
                     return .none
                 }
@@ -743,7 +776,7 @@ public struct OnboardingFeature {
                 case .healthKit, .pace:
                     return .send(.delegate(.completed(state.makeResult())))
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .surface:
+                     .otherAppsReason, .different, .source, .surface:
                     return .none
                 }
 
@@ -976,6 +1009,10 @@ public struct OnboardingFeature {
                 // the other-apps page's shape: why somebody gave up an app is not data about
                 // their body, and which reason is most common is worth knowing. Guarded like the
                 // reducer as well.
+                //
+                // Continue on the source page reports the question and the source, the same
+                // shape: where somebody heard about the app is not data about their body, and it
+                // is the whole reason the page exists. Guarded like the reducer as well.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
                 case .naming:
@@ -998,6 +1035,9 @@ public struct OnboardingFeature {
                 case .otherAppsReason:
                     guard state.otherAppsReason.isAnswered else { return [] }
                     return [Self.questionAnswered(state.otherAppsReason, state: state)]
+                case .source:
+                    guard state.source.isAnswered else { return [] }
+                    return [Self.questionAnswered(state.source, state: state)]
                 case .concept, .companion, .meet, .howItHelps, .different, .surface, .pace: return []
                 }
 
@@ -1063,7 +1103,7 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .concept:
                     guard !state.isRestoring else { return [] }
-                case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason:
+                case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source:
                     return []
                 case .meet, .howItHelps, .different, .surface, .healthKit, .pace:
                     break
@@ -1136,7 +1176,7 @@ public struct OnboardingFeature {
                         .step: .string(state.step.analyticsName),
                     ])]
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .surface:
+                     .otherAppsReason, .different, .source, .surface:
                     return []
                 }
 
@@ -1150,9 +1190,22 @@ public struct OnboardingFeature {
                 // longer touches that permission, so reporting it here would describe
                 // something onboarding did not do. The walk-reminders schedule asks for
                 // it at the point of use, and Settings reports its standing state.
-                return [Self.event(.onboardingCompleted, state: state, [
+                //
+                // `acquisition_source` is where the reader said they heard about Pixfin,
+                // read from the answers the source page kept, so completion can be read per
+                // channel: analytics keeps no person profiles, so an answer given pages ago
+                // reaches this event only by riding on it. A Settings replay reports the answer
+                // its install gave, since where somebody heard about the app does not change,
+                // and `is_replay` already sets the replay apart. Absent rather than blank when
+                // the page never asked - a returning subscriber's path, or an install whose tour
+                // never reached it - since an empty source would read as a channel of its own.
+                var properties: [AnalyticsParameterId: AnalyticsValue] = [
                     .healthKitGranted: .bool(result.healthKitGranted),
-                ])]
+                ]
+                if let source = state.profile.source {
+                    properties[.acquisitionSource] = .string(source.rawValue)
+                }
+                return [Self.event(.onboardingCompleted, state: state, properties)]
 
             default:
                 return []
@@ -1256,6 +1309,7 @@ extension OnboardingFeature.Step {
         case .otherApps:       "other_apps"
         case .otherAppsReason: "other_apps_reason"
         case .different:       "different"
+        case .source:          "source"
         case .surface:         "surface"
         case .healthKit:       "health_kit"
         case .pace:            "pace"

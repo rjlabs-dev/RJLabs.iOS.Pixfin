@@ -596,12 +596,57 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// The source page's other state: "Searching the App Store" chosen, and Continue lit, over the
+    /// blacktip reef shark's Sunset Reef, warm gold dusk water no other question page's baseline
+    /// draws, which is bright in Light mode - so the title takes the dark ink there. That row is
+    /// the one chosen because it is the page's longest, two lines on a small phone in Spanish,
+    /// French and Portuguese, where a no-break space keeps "App Store" on one of them. The
+    /// step-by-step test draws the page as it opens, with nothing chosen and Continue dimmed, over
+    /// the jellyfish's dark water.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotSourceStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in SourceVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .source)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
     /// The page as the tour opens it. The naming page is only ever reached with a companion
     /// chosen and kept, the meet page with a name kept as well, the goal, activity and
     /// obstacles pages after both, the how-it-helps and other-apps pages with obstacles kept
-    /// too, the other-apps-reason page with a yes kept as well, and the different page with a
-    /// reason kept after the yes, so the step-by-step test opens each on them, in that
-    /// creature's water.
+    /// too, the other-apps-reason page with a yes kept as well, and the different and source
+    /// pages with a reason kept after the yes, so the step-by-step test opens each on them, in
+    /// that creature's water.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
@@ -613,6 +658,7 @@ struct OnboardingFeatureSnapshotTests {
         if step == .otherApps { OtherAppsVariant.opening.apply(to: &state) }
         if step == .otherAppsReason { OtherAppsReasonVariant.opening.apply(to: &state) }
         if step == .different { DifferentVariant.opening.apply(to: &state) }
+        if step == .source { SourceVariant.opening.apply(to: &state) }
         return state
     }
 
@@ -1048,7 +1094,7 @@ private enum OtherAppsReasonVariant: CaseIterable, Sendable {
         // cases of a parameterized test share one store for a persisted key, and the water
         // written here must not reach the pages drawn beside it. The obstacles kept put the page
         // answering them on the path, and the yes kept puts this page on it, which is what the
-        // progress bar counts: "Step 10 of 14". The page does not say the name.
+        // progress bar counts: "Step 10 of 15". The page does not say the name.
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1132,7 +1178,7 @@ private enum DifferentVariant: CaseIterable, Sendable {
         // test share one store for a persisted key, and the water, the name and the answers
         // written here must not reach the pages drawn beside it. The obstacles kept put the page
         // answering them on the path, and a yes the reason page as well, which is what the
-        // progress bar counts: "Step 11 of 14" after a yes, "Step 10 of 13" after the no.
+        // progress bar counts: "Step 11 of 15" after a yes, "Step 10 of 14" after the no.
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1158,6 +1204,65 @@ private enum DifferentVariant: CaseIterable, Sendable {
         case .answeredNoNoName: return "different-no-no-name"
         case .effortLongName:   return "different-effort-long-name"
         case .boring:           return "different-boring"
+        }
+    }
+}
+
+private enum SourceVariant: CaseIterable, Sendable {
+    /// As the page opens after a yes and the streak: nothing chosen, so Continue is dimmed, in
+    /// the water of the jellyfish the tour kept. Drawn by the step-by-step test rather than here.
+    case opening
+    /// "Searching the App Store" chosen, and Continue lit. Over the blacktip reef shark's Sunset
+    /// Reef, which is bright in Light mode.
+    case answered
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    static let blacktipReefShark = CreatureCarouselRoster.species(id: "blacktip-reef-shark")!
+
+    var companion: Species {
+        switch self {
+        case .opening:  Self.jellyfish
+        case .answered: Self.blacktipReefShark
+        }
+    }
+
+    var source: OnboardingProfile.Source? {
+        switch self {
+        case .opening:  nil
+        case .answered: .appStore
+        }
+    }
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the different page's Continue would have left it after a yes and the
+        // streak: the cases of a parameterized test share one store for a persisted key, and the
+        // water written here must not reach the pages drawn beside it. The obstacles kept put the
+        // page answering them on the path, and the yes kept the reason page, which is what the
+        // progress bar counts: "Step 12 of 15". The page does not say the name.
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
+            companionName: "Pip",
+            goals: [.energy],
+            activity: .someWalking,
+            obstacles: [.forget, .weather],
+            triedOtherApps: .yes,
+            otherAppsReason: .streak
+        ))
+        state.companion = companion
+        state.companionName = "Pip"
+        state.goals = OnboardingSelection([.energy])
+        state.activity = OnboardingSelection(OnboardingProfile.Activity.someWalking)
+        state.obstacles = OnboardingSelection([.forget, .weather])
+        state.otherApps = OnboardingSelection(OnboardingProfile.OtherApps.yes)
+        state.otherAppsReason = OnboardingSelection(OnboardingProfile.OtherAppsReason.streak)
+        state.source = OnboardingSelection(source)
+    }
+
+    var label: String {
+        switch self {
+        case .opening:  return "source"
+        case .answered: return "source-answered"
         }
     }
 }
@@ -1298,6 +1403,7 @@ extension OnboardingFeature.Step {
         case .otherApps:       return "otherApps"
         case .otherAppsReason: return "otherAppsReason"
         case .different:       return "different"
+        case .source:          return "source"
         case .surface:         return "surface"
         case .healthKit:       return "healthKit"
         case .pace:            return "pace"

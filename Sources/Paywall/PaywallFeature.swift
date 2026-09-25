@@ -177,6 +177,38 @@ public struct PaywallFeature {
         ]
     }
 
+    /// Where the reader told the onboarding tour they heard about Pixfin, as
+    /// `acquisition_source`, or nothing when the tour never asked - carried on every
+    /// funnel event, as the tank is.
+    ///
+    /// **The only per-reader channel data there is.** Pixfin has no attribution SDK,
+    /// and analytics runs with person profiles off, so nothing can join a purchase back
+    /// to the TikTok video or the friend that brought the reader in. The tour's source
+    /// page asks instead, and the answer rides the events a channel's conversion rate is
+    /// read from: the impression and the purchase, and the dismissal it is weighed
+    /// against.
+    ///
+    /// **On every gate, not only the one the tour opens.** Where somebody heard about the
+    /// app does not change when their trial lapses or their tank grows up, so a
+    /// `launch_gate` or `new_tank_gate` presentation carries it too - which is how a
+    /// channel is credited with the readers who buy at a later gate, not only with those
+    /// who buy the moment the tour ends.
+    ///
+    /// Read at event time from the tour's answers rather than stored on `State`, for
+    /// `tankContext()`'s reasons: it is needed at the analytics moments and nowhere in the
+    /// view, and `Shared` is not `Hashable`. It cannot move while a presentation lasts -
+    /// the tour has ended by the time any gate shuts, and the Settings replay never
+    /// writes the answers.
+    ///
+    /// Absent, never blank, when the page never asked - an install whose tour ended before
+    /// it, or a returning subscriber, who skips the questions - since an empty source
+    /// would read as a channel of its own.
+    static func acquisitionSource() -> [AnalyticsParameterId: AnalyticsValue] {
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+        guard let source = profile.source else { return [:] }
+        return [.acquisitionSource: .string(source.rawValue)]
+    }
+
     /// Everything a funnel event carries whatever else it reports: what gated
     /// the user (`State.attribution`), the tank in hand (`tankContext()`), and
     /// which shape the sheet took (`presentation`).
@@ -215,10 +247,16 @@ public struct PaywallFeature {
     /// on. Its own name rather than `species_id`, which on this funnel still means
     /// the creature that *gated* the user in the rows recorded before the hard
     /// paywall.
+    ///
+    /// **And where the reader heard about Pixfin**, as `acquisition_source`, once the
+    /// tour's source page has asked (`acquisitionSource()`): the funnel's only channel
+    /// split, since nothing else joins a sale to what brought the reader in.
     static func funnelProperties(state: State) -> [AnalyticsParameterId: AnalyticsValue] {
         // Disjoint keys today. The gate wins a collision anyway, because the gate
         // is the one thing on this funnel that nothing else can recover.
-        var properties = state.attribution.merging(tankContext()) { gate, _ in gate }
+        var properties = state.attribution
+            .merging(tankContext()) { gate, _ in gate }
+            .merging(acquisitionSource()) { gate, _ in gate }
         properties[.presentation] = .string(state.presentation.rawValue)
         if let chosen = state.chosenSpecies {
             properties[.chosenSpeciesId] = .string(chosen.id)

@@ -22,7 +22,7 @@ enum OnboardingFlow {
     /// Every built page, in tour order. `Step.allCases` holds the same pages in the same
     /// order, which an arrival's `direction` is read from; `OnboardingFlowTests` pins the
     /// two together.
-    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .surface, .healthKit, .pace]
+    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .surface, .healthKit, .pace]
 
     /// The Settings replay's pages: the hook, Apple's Health sheet for someone who never
     /// saw it, and the plan. It asks no questions and never writes the profile, so the
@@ -77,7 +77,8 @@ enum OnboardingFlow {
     ///
     /// **The different page waits for nothing.** It answers a reason when the reader gave one
     /// and leads with the page's first three when they did not, so every new reader walks it,
-    /// after a yes and after a no alike.
+    /// after a yes and after a no alike. **Nor does the source page**, which asks every new
+    /// reader where they heard about Pixfin whatever they answered before it.
     ///
     /// **Kept answers, never the ticks on a page still up.** A page that joined as the reader
     /// ticked would lengthen the path under them, and the bar would empty a little on the page
@@ -90,8 +91,8 @@ enum OnboardingFlow {
             !(answers.obstacles ?? []).isEmpty
         case .otherAppsReason:
             answers.triedOtherApps == .yes
-        case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .different, .surface, .healthKit,
-             .pace:
+        case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .different, .source, .surface,
+             .healthKit, .pace:
             true
         }
     }
@@ -133,7 +134,7 @@ enum OnboardingFlow {
         switch step {
         case .concept, .pace: false
         case .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different,
-             .surface, .healthKit:
+             .source, .surface, .healthKit:
             true
         }
     }

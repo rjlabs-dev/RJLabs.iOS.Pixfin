@@ -286,6 +286,18 @@ struct OnboardingScreenContent: View {
                 name: store.keptCompanionName,
                 focusedStep: $focusedStep
             )
+        case .source:
+            // One answer, so the line under the title says why the question is asked rather
+            // than how many to pick: it is the one question that feeds Pixfin rather than the
+            // reader, and it says so.
+            OnboardingQuestionScreen(
+                title: Text("Onboarding.Source.Title", bundle: .module),
+                subtitle: Text("Onboarding.Source.Subtitle", bundle: .module),
+                selection: store.source,
+                step: .source,
+                focusedStep: $focusedStep,
+                onTap: { store.send(.sourceTapped($0)) }
+            )
         case .surface:
             OnboardingPitchScreen(
                 art: .widget,
@@ -835,6 +847,15 @@ struct OnboardingStepControls: View {
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
                 isEnabled: store.otherAppsReason.isAnswered
+            ) {
+                store.send(.continueTapped)
+            }
+        case .source:
+            // Disabled until a source is chosen: nothing is chosen for the reader.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                isEnabled: store.source.isAnswered
             ) {
                 store.send(.continueTapped)
             }

@@ -388,6 +388,68 @@ struct PaywallFeatureTests {
         )))
     }
 
+    /// Where the reader told the onboarding tour they heard about Pixfin, on every step of the
+    /// funnel and on the dismissal: the only per-reader channel data there is, since nothing
+    /// else can join a sale to the TikTok video or the friend that brought the reader in, with
+    /// person profiles off.
+    ///
+    /// On a gate the tour does not open, because where somebody heard about the app does not
+    /// change when their trial lapses - which is how a channel is credited with the readers who
+    /// buy at a later gate. The absent half is every other test in this suite: the tour's
+    /// answers are cleared for each, and each asserts an exact payload with no source in it.
+    @Test("where the reader heard about Pixfin rides the whole funnel, the dismissal included")
+    func acquisitionSourceRidesTheWholeFunnel() async {
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+        $profile.withLock { $0.source = .tiktok }
+
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: PaywallFeature.State(entryPoint: .launchGate, presentation: .guided)) {
+            PaywallFeature()
+        } withDependencies: {
+            // `.onLoad` also reads the last week of steps. None here, so no card.
+            $0.healthKitService = StubStepHistory()
+            $0.date.now = Self.fixedNow
+            $0.subscriptionService = StubSubscriptionService(
+                current: .notSubscribed,
+                purchase: .success(Self.trialEntitlement)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.onLoad)
+        await store.receive(\.productsResponse.success)
+        await store.receive(\.entitlementResolved)
+        await store.send(.planSelected(.monthly))
+        await store.send(.subscribeTapped)
+        await store.receive(\.purchaseComplete.success)
+        await store.receive(\.delegate.subscribed)
+
+        await store.finish()
+        let recorded = await recorder.commands
+        let tracked = recorded.compactMap { command -> AnalyticsEvent? in
+            guard case let .track(event) = command else { return nil }
+            return event
+        }
+        #expect(tracked.map(\.id) == [
+            .paywallViewed, .paywallPlanSelected, .paywallSubscribeTapped, .paywallPurchaseSucceeded,
+        ])
+        for event in tracked {
+            #expect(
+                event.properties[.acquisitionSource] == .string("tiktok"),
+                "\(event.id.rawValue) should carry where the reader heard about Pixfin"
+            )
+        }
+        #expect(PaywallFeature.dismissedCommand(state: store.state) == .track(.init(
+            id: .paywallDismissed,
+            properties: [
+                .entryPoint:        .string("launch_gate"),
+                .presentation:      .string("guided"),
+                .acquisitionSource: .string("tiktok"),
+            ]
+        )))
+    }
+
     /// What gated the user, on every step of the funnel rather than the
     /// impression alone - a gate on the view gives a count of views per biome
     /// and no rate, and the locked-tap event that names the same biome and
