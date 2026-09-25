@@ -722,7 +722,7 @@
       }
     },
     "Onboarding.Common.NotNow" : {
-      "comment" : "The quiet way past beside 'Open Health' - on the Health screen when access was already decided, and on the pace page when no steps came back. Moves on without turning anything on: from the Health screen to the page after it, and from the pace page out of the tour. Use Apple's own wording for \"Not Now\" in the language.",
+      "comment" : "The quiet way past beside 'Open Health' - on the Health screen when access was already decided, and on the pace page when no steps came back - and beside 'Open Settings' on the reminders page when notifications were turned off before it. Moves on without turning anything on: from the Health screen and the reminders page to the page after each, and from the pace page out of the tour. Use Apple's own wording for \"Not Now\" in the language.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -7029,6 +7029,306 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "讓你的夥伴住在哪裡？"
+          }
+        }
+      }
+    },
+    "Onboarding.Reminders.Disabled" : {
+      "comment" : "Onboarding, the reminders page - shown above 'Open Settings' (Onboarding.Reminders.OpenSettings) and 'Not now' when notifications were turned off before the page: iOS will not ask a second time, so the reader has to turn them on in the iOS Settings app. The reminders sheet's words for the same state (WalkReminders.AuthDenied.Subtitle), in the tour's own word for a reminder; 'Settings' is the iOS app, named as Apple names it in each language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitteilungen sind ausgeschaltet. Schalte sie in den Einstellungen ein, um deine Erinnerungen zu bekommen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications are turned off. Turn them on in Settings to get your reminders."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las notificaciones están desactivadas. Actívalas en Ajustes para recibir tus recordatorios."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les notifications sont désactivées. Activez-les dans les Réglages pour recevoir vos rappels."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le notifiche sono disattivate. Attivale in Impostazioni per ricevere i tuoi promemoria."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知がオフになっています。設定でオンにすると、お知らせが届くようになります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As notificações estão desativadas. Ative-as nos Ajustes para receber seus lembretes."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知已关闭。在「设置」中打开，就能收到提醒。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通知已關閉。在「設定」中開啟，就能收到提醒。"
+          }
+        }
+      }
+    },
+    "Onboarding.Reminders.OpenSettings" : {
+      "comment" : "Onboarding, the reminders page - opens Pixfin's notification settings in the iOS Settings app, shown when notifications were turned off before the page, with 'Not now' beside it. The reminders sheet's button for the same state (WalkReminders.AuthDenied.CTA); 'Settings' is the iOS app, named as Apple names it in each language.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Ajustes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les Réglages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri Impostazioni"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定を開く"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir os Ajustes"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开「设置」"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開「設定」"
+          }
+        }
+      }
+    },
+    "Onboarding.Reminders.Subtitle" : {
+      "comment" : "Onboarding, the reminders page - the line under its title ('Pip will remind you at 12:30', Onboarding.Reminders.Title %@ %@). What the reminder is: one notification a day, at the time the reader chose, stating that day's step goal - the goal the app sets from the reader's own walking - and the reader can change it or turn it off whenever they like. 'A nudge' is a friendly little push, not an alarm: use the word the tour's other reminder lines use (Onboarding.HowItHelps.Forget.Line, Onboarding.WalkTime.Subtitle %@). Promise nothing more. Two sentences, three lines at most on a small iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Schubs am Tag, mit deinem Schrittziel für heute. Du kannst ihn jederzeit ändern oder ausschalten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One nudge a day, with today’s step goal. Change it or turn it off any time."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un empujoncito al día, con tu objetivo de pasos de hoy. Puedes cambiarlo o desactivarlo cuando quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit rappel quotidien, avec votre objectif de pas du jour. Vous pouvez le modifier ou le désactiver à tout moment."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una spintarella al giorno, con il tuo obiettivo di passi di oggi. Puoi cambiarla o disattivarla quando vuoi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日1回、今日の歩数目標と一緒にお知らせします。いつでも時間を変えたり、オフにしたりできます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um empurrãozinho por dia, com sua meta de passos de hoje. Você pode mudar ou desativar quando quiser."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天提醒一次，附上今天的步数目标。随时可以更改或关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天提醒一次，附上今天的步數目標。隨時可以更改或關閉。"
+          }
+        }
+      }
+    },
+    "Onboarding.Reminders.Title %@ %@" : {
+      "comment" : "Onboarding, the reminders page - its title, straight after the page asking when the reader can usually walk (Onboarding.WalkTime.Title), where they chose the time of their daily walk reminder. Above a picture of that reminder as it lands on the Lock Screen, and the line under the title (Onboarding.Reminders.Subtitle); the page's Continue then shows Apple's prompt asking to allow notifications. %1$@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. %2$@ is the time the reminder is set for, already formatted in the reader's own 12- or 24-hour clock ('12:30', '12:30 PM', '中午12:30'); it can be any time of day. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing it. A promise that the companion will remind the reader at that time, every day. Keep the preposition and the time together with a no-break space (U+00A0), so the time never starts a line on its own. In Japanese and Chinese a name and a time will not fit one line of the large title, so a line break splits it where a phrase ends rather than inside a word; keep a space between a Latin name and the characters beside it. Onboarding.Reminders.Title.NoName %@ is the same title without a name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ erinnert dich um %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ will remind you at %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ te avisará a las %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vous le rappellera à %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ te lo ricorderà alle %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ から\n%2$@ にお知らせ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vai lembrar você às %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@，\n%1$@ 会提醒你"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@，\n%1$@ 會提醒你"
+          }
+        }
+      }
+    },
+    "Onboarding.Reminders.Title.NoName %@" : {
+      "comment" : "Onboarding, the reminders page - its title when the reader kept no name for their companion: the tour will remind them at the time they chose. %@ is that time, already formatted in the reader's own 12- or 24-hour clock ('12:30', '12:30 PM', '中午12:30'). 'We' is Pixfin, as in the tour's other lines without a name (Onboarding.WalkTime.Subtitle.NoName). Keep the preposition and the time together with a no-break space (U+00A0); in Japanese and Chinese, a line break splits the title where a phrase ends. Onboarding.Reminders.Title %@ %@ is the same title with the companion's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erinnern dich um %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We’ll remind you at %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te avisaremos a las %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous vous le rappellerons à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te lo ricorderemo alle %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に\nお知らせします"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos lembrar você às %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，\n我们会提醒你"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，\n我們會提醒你"
           }
         }
       }

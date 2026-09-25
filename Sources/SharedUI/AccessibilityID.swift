@@ -123,6 +123,14 @@ public enum AccessibilityID {
         /// Continue is the shell's (`continueButton`).
         public static let walkTimePicker = "onboarding.walk-time.picker"
 
+        /// The reminders page's pair when notifications were declined before it, and iOS will
+        /// not show its prompt again: Open Settings, to Pixfin's notification settings, and Not
+        /// now beside it. Both lead on. Otherwise the page's one control is the shell's Continue
+        /// (`continueButton`), which presents Apple's prompt, or sets the reminder at once when
+        /// notifications are already allowed.
+        public static let remindersOpenSettings = "onboarding.reminders.open-settings"
+        public static let remindersNotNow = "onboarding.reminders.not-now"
+
         /// The pace page, the tour's last. `pacePlan` is the reader's daily plan, set from their
         /// average and present only when a week of steps came back - its value still says
         /// average, which is what the headline showed before it became a plan, and a shipped

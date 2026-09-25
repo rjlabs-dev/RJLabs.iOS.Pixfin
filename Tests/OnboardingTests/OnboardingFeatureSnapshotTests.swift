@@ -737,8 +737,9 @@ struct OnboardingFeatureSnapshotTests {
     /// obstacles pages after both, the how-it-helps and other-apps pages with obstacles kept
     /// too, the other-apps-reason page with a yes kept as well, the different, source and
     /// placement pages with a reason kept after the yes, the Health page with a place kept
-    /// after those, and the walk-time page with Health answered as well, so the step-by-step
-    /// test opens each on them, in that creature's water.
+    /// after those, the walk-time page with Health answered as well, and the reminders page
+    /// with a time kept on top, so the step-by-step test opens each on them, in that creature's
+    /// water.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
@@ -754,6 +755,7 @@ struct OnboardingFeatureSnapshotTests {
         if step == .placement { PlacementVariant.opening.apply(to: &state) }
         if step == .healthKit { HealthKitVariant.opening.apply(to: &state) }
         if step == .walkTime { WalkTimeVariant.opening.apply(to: &state) }
+        if step == .reminders { RemindersVariant.opening.apply(to: &state) }
         return state
     }
 
@@ -771,6 +773,52 @@ struct OnboardingFeatureSnapshotTests {
             for device in language.devices(for: theme) {
                 for variant in WalkTimeVariant.allCases where variant != .opening {
                     var state = OnboardingFeature.State(startingOn: .walkTime)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
+    /// The reminders page's other states: declined before the page, under a name at the
+    /// 32-character cap - the longest title the page can have - so the reminders sheet's words for
+    /// the state and Open Settings and Not now stand in for Continue, over the octopus's Moonlit
+    /// Reef, which no other onboarding baseline draws; and no name kept, so the title says "We'll
+    /// remind you at 7:45 PM", over the seahorse's Tropical Reef Swim, bright in Light. The English
+    /// baselines draw the time in the 12-hour clock and the rest in the 24-hour one. The
+    /// step-by-step test draws the page as it opens, never asked, under "Pip" in the jellyfish's
+    /// water.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotRemindersStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in RemindersVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .reminders)
                     variant.apply(to: &state)
 
                     let store = withDependencies {
@@ -1640,6 +1688,94 @@ private enum WalkTimeVariant: CaseIterable, Sendable {
     }
 }
 
+private enum RemindersVariant: CaseIterable, Sendable {
+    /// As the page opens after a time kept, never asked: "Pip will remind you at 12:30 PM" over
+    /// the reminder as it lands on the Lock Screen, and a Continue that asks for notifications,
+    /// in the jellyfish Pip's water. Drawn by the step-by-step test rather than here.
+    case opening
+    /// Declined before the page, under a name at the 32-character cap: the reminders sheet's
+    /// words for the state, with Open Settings and Not now. Over the octopus's Moonlit Reef.
+    case declinedLongName
+    /// No name kept, and the evening row moved to 19:45. Over the seahorse's Tropical Reef Swim.
+    case noName
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    static let octopus = CreatureCarouselRoster.species(id: "octopus")!
+    static let seahorse = CreatureCarouselRoster.species(id: "seahorse")!
+
+    var companion: Species {
+        switch self {
+        case .opening:          Self.jellyfish
+        case .declinedLongName: Self.octopus
+        case .noName:           Self.seahorse
+        }
+    }
+
+    var name: String? {
+        switch self {
+        case .opening:          "Pip"
+        case .declinedLongName: "Sir Reginald Bubblesworth Junior"
+        case .noName:           nil
+        }
+    }
+
+    var walkTime: OnboardingProfile.WalkTime {
+        switch self {
+        case .opening:          OnboardingProfile.WalkTime(option: .lunch, hour: 12, minute: 30)
+        case .declinedLongName: OnboardingProfile.WalkTime(option: .morning, hour: 8, minute: 0)
+        case .noName:           OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 45)
+        }
+    }
+
+    var authorization: NotificationAuthorization {
+        self == .declinedLongName ? .denied : .notDetermined
+    }
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the walk-time page's Continue would have left it after a yes, the
+        // streak, a source, a place, Health's yes and a time: the cases of a parameterized test
+        // share one store for a persisted key, and the water, the name and the answers written
+        // here must not reach the pages drawn beside it. The time kept puts this page on the
+        // path, which is what the progress bar counts: "Step 16 of 17".
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
+            companionName: name,
+            goals: [.energy],
+            activity: .someWalking,
+            obstacles: [.forget, .weather],
+            triedOtherApps: .yes,
+            otherAppsReason: .streak,
+            source: .tiktok,
+            placements: [.homeScreen],
+            walkTime: walkTime
+        ))
+        state.$reminderSchedule = Shared(value: [])
+        state.companion = companion
+        state.companionName = name ?? ""
+        state.goals = OnboardingSelection([.energy])
+        state.activity = OnboardingSelection(OnboardingProfile.Activity.someWalking)
+        state.obstacles = OnboardingSelection([.forget, .weather])
+        state.otherApps = OnboardingSelection(OnboardingProfile.OtherApps.yes)
+        state.otherAppsReason = OnboardingSelection(OnboardingProfile.OtherAppsReason.streak)
+        state.source = OnboardingSelection(OnboardingProfile.Source.tiktok)
+        state.watchPairing = .notPaired
+        state.placements = OnboardingSelection([.homeScreen])
+        // Health's answer draws nothing on this page; it is set as the tour would leave it.
+        state.healthKitConnected = true
+        state.walkTime = walkTime
+        state.notificationAuthorization = authorization
+    }
+
+    var label: String {
+        switch self {
+        case .opening:          return "reminders"
+        case .declinedLongName: return "reminders-declined-long-name"
+        case .noName:           return "reminders-no-name"
+        }
+    }
+}
+
 private enum CompanionVariant: CaseIterable, Sendable {
     /// The loop's first creature chosen, on the page it was chosen on.
     case chosen
@@ -1779,6 +1915,7 @@ extension OnboardingFeature.Step {
         case .placement:       return "placement"
         case .healthKit:       return "healthKit"
         case .walkTime:        return "walkTime"
+        case .reminders:       return "reminders"
         case .pace:            return "pace"
         }
     }

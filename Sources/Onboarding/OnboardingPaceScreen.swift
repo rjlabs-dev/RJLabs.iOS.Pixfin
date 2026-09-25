@@ -6,11 +6,11 @@ import SwiftUI
 import UIKit
 #endif
 
-/// The tour's last page, after the walk-time page (after the Health page in the Settings
-/// replay): what the reader's own walking would mean for the companion they are about to
-/// raise - or, when no steps came back, what they are missing and where to turn it on. Its
-/// controls - Done, or Open Health with "Not now" beside it - are in the shell's pinned bar
-/// below the page (`OnboardingStepControls`).
+/// The tour's last page, after the reminders page, or the walk-time page when no reminder was
+/// set (after the Health page in the Settings replay): what the reader's own walking would mean
+/// for the companion they are about to raise - or, when no steps came back, what they are
+/// missing and where to turn it on. Its controls - Done, or Open Health with "Not now" beside
+/// it - are in the shell's pinned bar below the page (`OnboardingStepControls`).
 ///
 /// **Why it exists.** Of the first 60 real users to finish the tour, 22 did so without
 /// readable steps, and 5 of them ever fixed it. Pixfin does nothing without steps, and

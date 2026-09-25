@@ -10,8 +10,8 @@ import Models
 /// **The path is this reader's own**: the built pages, less any whose condition does not
 /// hold for them. Three conditions so far: the Settings replay, a returning subscriber, and
 /// the reader's own answers (`isOnPath`). A page shown only after an answer - the page that
-/// answers the obstacles, the question asked after a yes on the other-apps page, and to come
-/// a reminder page after a time on the walk-time page - joins the path once the answer is
+/// answers the obstacles, the question asked after a yes on the other-apps page, and the
+/// reminders page after a time on the walk-time page - joins the path once the answer is
 /// kept, and that is what keeps the progress bar from jumping backwards. The bar fills to the
 /// reader's place over the path's length, and a page joining just ahead adds one to each as
 /// the reader moves on to it, which can only fill the bar further.
@@ -22,15 +22,15 @@ enum OnboardingFlow {
     /// Every built page, in tour order. `Step.allCases` holds the same pages in the same
     /// order, which an arrival's `direction` is read from; `OnboardingFlowTests` pins the
     /// two together.
-    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .pace]
+    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .reminders, .pace]
 
     /// The Settings replay's pages: the hook, Apple's Health sheet for someone who never
     /// saw it, and the plan. It asks no questions and never writes the profile, so the
     /// companion, naming and meet pages are not among them, nor any question page or the
     /// pages that hand the answers back - the placement page among them, since the replay is
     /// there to reach Health and re-read the plan, not to ask somebody already using the app
-    /// where it should live, and the walk-time page too, since their reminders are set in the
-    /// app's own reminders sheet. So the plan follows Health directly here.
+    /// where it should live, and the walk-time and reminders pages too, since their reminders
+    /// are set in the app's own reminders sheet. So the plan follows Health directly here.
     static let replayPages: Set<Step> = [.concept, .healthKit, .pace]
 
     /// The returning subscriber's pages: the first, and Apple's Health sheet for someone whose
@@ -85,6 +85,12 @@ enum OnboardingFlow {
     /// the walk-time page**, which asks every new reader when they can walk, whatever Health
     /// answered on the page before it.
     ///
+    /// **The reminders page waits for a time.** It asks for notifications so the walk reminder
+    /// set on the walk-time page can reach the reader, so it is on the path once that page's
+    /// Continue has kept a time of day, and "It changes day to day", which sets none, leaves it
+    /// off: "Step 15 of 16" while the reader chooses, then "Step 16 of 17" on the reminders page
+    /// after a time, and the plan straight after "It changes day to day".
+    ///
     /// **Kept answers, never the ticks on a page still up.** A page that joined as the reader
     /// ticked would lengthen the path under them, and the bar would empty a little on the page
     /// they are on.
@@ -96,6 +102,8 @@ enum OnboardingFlow {
             !(answers.obstacles ?? []).isEmpty
         case .otherAppsReason:
             answers.triedOtherApps == .yes
+        case .reminders:
+            answers.walkTime?.timeOfDay != nil
         case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .different, .source, .placement,
              .healthKit, .walkTime, .pace:
             true
@@ -128,10 +136,11 @@ enum OnboardingFlow {
     /// **Neither is drawn on the tour's first page or on its last**, which is how the
     /// reference app's own first screen and its results page look. Nothing is behind the
     /// first. The pace page is the tour's plan page, and once the loader ships, the loader
-    /// will be behind it, which nobody goes back to. Until then the walk-time page is, and in
-    /// the Settings replay the Health page; the arrow stays off, as it will once the loader is
-    /// in place, rather than being drawn and then taken away. Both still count in "Step 2 of
-    /// 4", so the bar's numbers match the tour's.
+    /// will be behind it, which nobody goes back to. Until then the reminders page is, or the
+    /// walk-time page after "It changes day to day", and in the Settings replay the Health
+    /// page; the arrow stays off, as it will once the loader is in place, rather than being
+    /// drawn and then taken away. Both still count in "Step 2 of 4", so the bar's numbers
+    /// match the tour's.
     ///
     /// The band the chrome sits in is kept on every page, drawn or not
     /// (`OnboardingTopBar`), so no page moves when the chrome appears.
@@ -139,7 +148,7 @@ enum OnboardingFlow {
         switch step {
         case .concept, .pace: false
         case .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different,
-             .source, .placement, .healthKit, .walkTime:
+             .source, .placement, .healthKit, .walkTime, .reminders:
             true
         }
     }

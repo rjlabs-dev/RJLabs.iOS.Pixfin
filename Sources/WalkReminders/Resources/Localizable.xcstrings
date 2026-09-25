@@ -843,7 +843,7 @@
       }
     },
     "WalkReminders.Notification.Body" : {
-      "comment" : "Body of a walk reminder when the app does not know the day's step goal yet (no step history read). Says what walking does: every step grows the user's creature. Use the companion word from the paywall and onboarding.",
+      "comment" : "Body of a walk reminder when the app does not know the day's step goal yet (no step history read). Says what walking does: every step grows the user's creature. Use the companion word from the paywall and onboarding. Onboarding's reminders page also draws it, in a picture of the reminder as it lands on the Lock Screen: a reminder set there is queued with this body.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -963,7 +963,7 @@
       }
     },
     "WalkReminders.Notification.Title" : {
-      "comment" : "Title of the notification fired by a scheduled walk reminder. Short and warm; it is the banner's first line.",
+      "comment" : "Title of the notification fired by a scheduled walk reminder. Short and warm; it is the banner's first line. Onboarding's reminders page also draws it, in a picture of the reminder as it lands on the Lock Screen.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

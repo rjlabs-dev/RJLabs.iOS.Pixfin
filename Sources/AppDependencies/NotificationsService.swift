@@ -152,8 +152,8 @@ public struct MockNotificationsService: NotificationsService {
     /// Settings "Enabled" row). Raw keys mirror `UITestLaunchArgument` (this target
     /// can't import `SharedUI`), so keep the strings in sync.
     ///
-    /// The walk-reminders schedule is the only surface that still requests this
-    /// permission: onboarding's notifications page went with the tank-completion push.
+    /// Two surfaces request this permission: the walk-reminders schedule, and onboarding's
+    /// reminders page, for the reminder the reader has just set on the page before it.
     public func authorizationStatus() async -> NotificationAuthorization {
         if UserDefaults.standard.bool(forKey: "uitest-deny-permissions") { return .denied }
         if UserDefaults.standard.bool(forKey: "uitest-notifications-not-determined") { return .notDetermined }

@@ -131,19 +131,20 @@ public enum UITestLaunchArgument: String {
 
     /// Make the DEBUG permission mocks report permissions as denied, surfacing the
     /// denied-permission UI: Stats' "Connect Apple Health" prompt, Settings' "Not connected" /
-    /// "Disabled" rows, and the walk-reminders card's "Open Settings" route. The mocks read this
+    /// "Disabled" rows, the walk-reminders card's "Open Settings" route, and onboarding's
+    /// blocked Health page and its reminders page's Open Settings and Not now. The mocks read this
     /// flag's raw key from `UserDefaults.standard` (the launch arg's NSArgumentDomain) since
     /// `AppDependencies` can't import this enum - keep the key in sync.
     case denyPermissions = "uitest-deny-permissions"
 
     /// Make the DEBUG notifications mock report `.notDetermined` (never asked) so the
-    /// walk-reminders schedule shows its "Allow" prompt card. Without it the mock defaults to
+    /// walk-reminders schedule shows its "Allow" prompt card, and onboarding's reminders page
+    /// asks rather than setting the reminder at once. Without it the mock defaults to
     /// `.authorized`, which renders the schedule as already usable. Distinct from
     /// `denyPermissions`, which reports `.denied`. Read via its raw key from
     /// `UserDefaults.standard` by `MockNotificationsService` (which can't import this enum).
     ///
-    /// It served onboarding's notifications page until that page was removed; the reminders
-    /// schedule is now the only surface that asks for this permission.
+    /// The mock's request answers yes without a dialog, so the prompt path runs to a grant.
     case notificationsNotDetermined = "uitest-notifications-not-determined"
 
     /// Make the DEBUG HealthKit mock's `requestAuthorization()` **throw**, reproducing a sheet

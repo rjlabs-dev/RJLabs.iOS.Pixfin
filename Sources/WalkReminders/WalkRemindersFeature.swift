@@ -531,11 +531,27 @@ extension WalkRemindersFeature {
         )
     }
 
+    /// The title as a `Text`, for a picture of a reminder rather than the reminder itself:
+    /// onboarding's reminders page draws one as it lands on the Lock Screen. The same catalog
+    /// entry `notificationTitle` resolves, so the picture cannot say something the reminder
+    /// does not - but resolved through the environment's locale, as anything drawn is, where
+    /// the reminder's own copy is resolved in-process to be baked into the request.
+    @MainActor public static var notificationTitleText: Text {
+        Text("WalkReminders.Notification.Title", bundle: .module)
+    }
+
+    /// The body a reminder carries without a goal, as a `Text`, for the same picture. It is the
+    /// one a reminder set during onboarding is queued with: the tank has read no goal yet, and
+    /// re-queues the reminder with one once it has.
+    @MainActor public static var notificationBodyWithoutGoalText: Text {
+        Text("WalkReminders.Notification.Body", bundle: .module)
+    }
+
     /// Queues `reminders` with the copy they should carry for `goal`.
     ///
-    /// The one way a reminder is scheduled, so the three places that do it - this sheet,
-    /// the tank when the goal moves, and launch - cannot queue different text for the same
-    /// schedule.
+    /// The one way a reminder is scheduled, so the places that do it - this sheet, the tank
+    /// when the goal moves, launch, and onboarding's reminders page - cannot queue different
+    /// text for the same schedule.
     public static func schedule(
         _ reminders: [WalkReminder],
         goal: Int,
@@ -558,10 +574,11 @@ extension WalkRemindersFeature {
     /// every state; this one is only ever offered on a denial, and a denial means the
     /// app has asked before, so the notifications page exists and the user lands on
     /// the switch itself rather than on a list with the switch one row down.
+    /// Onboarding's reminders page offers it on the same denial.
     ///
     /// `os(iOS)` rather than `canImport(UIKit)`: watchOS imports UIKit and has no
     /// `UIApplication`.
-    static var notificationSettingsURL: URL? {
+    public static var notificationSettingsURL: URL? {
         #if os(iOS)
         URL(string: UIApplication.openNotificationSettingsURLString)
         #else

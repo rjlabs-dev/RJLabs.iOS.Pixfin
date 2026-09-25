@@ -127,6 +127,30 @@ public enum AnalyticsEventId: String, Sendable {
     /// the reader's goals, their activity level - reports `question` and, where it takes
     /// several, `answer_count`, so its drop-off can still be read.
     case onboardingQuestionAnswered        = "onboarding_question_answered"
+    /// Continue on the tour's reminders page, which presents Apple's notification prompt: the
+    /// reader has just set a walk reminder on the page before, and the prompt is what lets it
+    /// reach them. The ids of the notifications page the tour dropped are retired (below), and
+    /// these are new rather than reused: that page asked for a push the app had stopped
+    /// sending, and this one asks for the reminder the reader has just chosen.
+    case onboardingRemindersPrompted       = "onboarding_reminders_prompted"
+    /// What Apple's notification prompt answered: `granted`, and `error_code` on a request that
+    /// threw, so a failure is never read as a reader who declined - the restore's shape. A grant
+    /// is what sets the reminder.
+    case onboardingRemindersResolved       = "onboarding_reminders_resolved"
+    /// Continue on the reminders page with notifications already allowed, so no prompt was shown
+    /// and the reminder was set at once: the third way to leave the page forwards, beside
+    /// prompted/resolved and skipped, as `onboarding_health_kit_continued` is the Health page's.
+    /// iOS keeps the permission across a delete-and-reinstall inside its grace window, which is
+    /// who reaches this.
+    case onboardingRemindersContinued      = "onboarding_reminders_continued"
+    /// "Not now" on the reminders page, beside Open Settings: drawn only when notifications
+    /// were declined before the page, when iOS will not show its prompt again. Leads on with
+    /// nothing set.
+    case onboardingRemindersSkipped        = "onboarding_reminders_skipped"
+    /// "Open Settings" on the same page, which opens Pixfin's notification settings. The
+    /// reader's return leads on, with the reminder set if notifications are on by then - which
+    /// `onboarding_completed`'s `reminders_granted` says.
+    case onboardingRemindersSettingsOpened = "onboarding_reminders_settings_opened"
     case onboardingCompleted               = "onboarding_completed"
 
     // Six ids retired with the hard paywall (2.4.0), and never to be reused -
@@ -174,11 +198,13 @@ public enum AnalyticsEventId: String, Sendable {
     // in the next one. Read the handful of rows it produced as what they say -
     // a backgrounded completion that pushed nothing - and nothing more.
     //
-    // Onboarding's notifications page went with it: the only thing still asking
-    // for that permission is the walk-reminders schedule, which asks at the
-    // point of use. `notifications_granted` went with `onboarding_completed`'s
-    // payload for the same reason - the tour no longer touches the permission,
-    // so reporting it at completion described something onboarding did not do.
+    // Onboarding's notifications page went with it, and
+    // `notifications_granted` went with `onboarding_completed`'s payload for the
+    // same reason: reporting it at completion described something onboarding
+    // did not do. The tour asks for the permission again on its reminders page,
+    // for the walk reminder the reader has just set, under new ids
+    // (`onboarding_reminders_*`) and a new completion property
+    // (`reminders_granted`) rather than these.
 
     // MARK: Encyclopedia
     case encyclopediaCatalogViewed         = "encyclopedia_catalog_viewed"
@@ -872,6 +898,12 @@ public enum AnalyticsParameterId: String, Sendable {
     case soundEnabled          = "sound_enabled"
     case mode                  = "mode"
     case healthKitGranted      = "health_kit_granted"
+    /// Whether the onboarding tour's reminders page left notifications allowed, with the
+    /// reader's walk reminder set, on `onboarding_completed`. Absent when the page was not left
+    /// in that run of the tour - "It changes day to day" chosen, the Settings replay, a
+    /// returning subscriber - since the tour did not touch the permission then, the reason
+    /// `notifications_granted` was retired.
+    case remindersGranted      = "reminders_granted"
     /// A tank theme, kebab-case (`SpeciesTheme.analyticsName`). It means two
     /// related things depending on the event, and the event id is what says
     /// which: on `tank_created` / `tank_archived_to_gallery` it is the biome the

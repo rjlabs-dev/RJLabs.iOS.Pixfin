@@ -9,6 +9,7 @@ import Models
 import Progression
 import SharedUI
 import Testing
+import WalkReminders
 
 @testable import Onboarding
 
@@ -724,12 +725,12 @@ struct OnboardingFeatureTests {
     }
 
     /// Steps readable, but no week to speak of - a phone that stayed on a desk, or a new one: the
-    /// pace page the walk-time page's Continue leads to says the reader is all set rather than
-    /// quoting a pace.
+    /// pace page the walk-time page's Continue leads to after "It changes day to day" says the
+    /// reader is all set rather than quoting a pace.
     @Test("steps readable but no week to speak of: the walk-time page's Continue opens the pace page's all-set copy")
     func readableWithoutAWeekShowsAllSet() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: Self.walkTimePage(chosen: .suggested(.morning))) {
+        let store = TestStore(initialState: Self.walkTimePage(chosen: .suggested(.varies))) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 5_000)
@@ -738,7 +739,7 @@ struct OnboardingFeatureTests {
         }
 
         await store.send(.continueTapped) {
-            $0.$profile.withLock { $0.walkTime = .suggested(.morning) }
+            $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
             $0.isLoadingPace = true
         }
         await store.receive(\.paceLoaded) {
@@ -750,7 +751,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("walk_time"), .answer: .string("morning"), .isReplay: .bool(false),
+                .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
         ])
     }
@@ -758,7 +759,9 @@ struct OnboardingFeatureTests {
     /// The reason the page exists: the reader's own week, projected onto the tank they
     /// start next, on the screen before the paywall. And the one thing it must not do is
     /// report any of it - a step average is a HealthKit-derived measurement of the user.
-    /// Health's answer leads to the walk-time page, and that page's Continue reads the week.
+    /// Health's answer leads to the walk-time page, and that page's Continue reads the week
+    /// after "It changes day to day"; after a time, the reminders page's way on does, which
+    /// the happy path walks.
     @Test("a week of steps comes back: the pace page shows the reader's plan, average and days, and reports none of it")
     func connectHealthGrantedWithAWeekShowsThePace() async {
         let recorder = RecordingAnalyticsProvider()
@@ -787,11 +790,11 @@ struct OnboardingFeatureTests {
             $0.step = .walkTime
         }
         #expect(history.requestedWindows.value.isEmpty)
-        await store.send(.walkTimeTapped(.lunch)) {
-            $0.walkTime = .suggested(.lunch)
+        await store.send(.walkTimeTapped(.varies)) {
+            $0.walkTime = .suggested(.varies)
         }
         await store.send(.continueTapped) {
-            $0.$profile.withLock { $0.walkTime = .suggested(.lunch) }
+            $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
             $0.isLoadingPace = true
         }
         // 25,800 steps over the six days that recorded any is 4,300 a day, which plans
@@ -814,7 +817,7 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("walk_time"), .answer: .string("lunch"), .isReplay: .bool(false),
+                .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
         ])
     }
@@ -833,12 +836,12 @@ struct OnboardingFeatureTests {
         // 4,800 a day that a 4,300 average plans.
         for (tanksStarted, days) in [(0, 8), (1, 10), (2, 13), (7, 13)] {
             $lifetimeTanksStarted.withLock { $0 = tanksStarted }
-            // The walk-time page, whose Continue reads the week. Value-backed, so the walk time
-            // it keeps reaches no other test.
+            // The walk-time page, whose Continue reads the week after "It changes day to day".
+            // Value-backed, so the walk time it keeps reaches no other test.
             var initial = OnboardingFeature.State(startingOn: .walkTime)
             initial.$profile = Shared(value: OnboardingProfile())
             initial.healthKitConnected = true
-            initial.walkTime = .suggested(.evening)
+            initial.walkTime = .suggested(.varies)
             let store = TestStore(initialState: initial) {
                 OnboardingFeature()
             } withDependencies: {
@@ -1025,13 +1028,13 @@ struct OnboardingFeatureTests {
         // about not stranding the user, never about pretending the grant happened.
         #expect(store.state.healthKitConnected == false)
 
-        // The walk-time page asks nothing of Health either, and its Continue leads to the pace
-        // page with nothing read, since nothing is readable.
-        await store.send(.walkTimeTapped(.evening)) {
-            $0.walkTime = .suggested(.evening)
+        // The walk-time page asks nothing of Health either, and after "It changes day to day"
+        // its Continue leads to the pace page with nothing read, since nothing is readable.
+        await store.send(.walkTimeTapped(.varies)) {
+            $0.walkTime = .suggested(.varies)
         }
         await store.send(.continueTapped) {
-            $0.$profile.withLock { $0.walkTime = .suggested(.evening) }
+            $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
             $0.isLoadingPace = true
         }
         await store.receive(\.paceLoaded) {
@@ -1060,7 +1063,7 @@ struct OnboardingFeatureTests {
                 ]
             )),
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("walk_time"), .answer: .string("evening"), .isReplay: .bool(false),
+                .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingHealthKitSkipped, properties: [
                 .step: .string("pace"), .isReplay: .bool(false),
@@ -2098,9 +2101,10 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 16 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, a source given, a place ticked, Health granted, a time to walk chosen and moved, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 17 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, a source given, a place ticked, Health granted, a time to walk chosen and moved, notifications allowed with the reminder set, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
+        let notifications = StubNotificationsService()
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
         } withDependencies: {
@@ -2109,11 +2113,12 @@ struct OnboardingFeatureTests {
                 cumulativeStepsValue: 5_000,
                 dailyStepsValue: Self.ordinaryWeek
             )
+            $0.notificationsService = notifications
             $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        let expectedResult = OnboardingFeature.OnboardingResult(healthKitGranted: true)
+        let expectedResult = OnboardingFeature.OnboardingResult(healthKitGranted: true, remindersGranted: true)
 
         await store.send(.nextTapped) { $0.step = .companion }
         await store.send(.companionChosen(Self.jellyfish)) { $0.companion = Self.jellyfish }
@@ -2198,6 +2203,25 @@ struct OnboardingFeatureTests {
         }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 0) }
+            $0.isLoadingNotifications = true
+        }
+        // Never asked, so the reminders page arrives offering Apple's prompt.
+        await store.receive(\.remindersLoaded) {
+            $0.isLoadingNotifications = false
+            $0.notificationAuthorization = .notDetermined
+            $0.step = .reminders
+        }
+        // "Pip will remind you at 1:00 PM".
+        #expect(store.state.keptCompanionName == "Pip")
+        #expect(store.state.keptWalkTimeOfDay?.hour == 13)
+        #expect(store.state.keptWalkTimeOfDay?.minute == 0)
+        await store.send(.continueTapped) {
+            $0.isRequestingNotifications = true
+        }
+        await store.receive(\.remindersAuthResponse.success) {
+            $0.isRequestingNotifications = false
+            $0.remindersGranted = true
+            $0.$reminderSchedule.withLock { $0 = [Self.tourReminder] }
             $0.isLoadingPace = true
         }
         await store.receive(\.paceLoaded) {
@@ -2209,6 +2233,8 @@ struct OnboardingFeatureTests {
         await store.receive(\.delegate.completed, expectedResult)
 
         await store.finish()
+        // The reminder reached the schedule the tank's reminders sheet keeps, and was queued.
+        #expect(notifications.scheduled.value.map(\.reminders) == [[Self.tourReminder]])
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
@@ -2248,11 +2274,14 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("walk_time"), .answer: .string("lunch"), .isReplay: .bool(false),
             ])),
+            .track(.init(id: .onboardingRemindersPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingRemindersResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
             .track(.init(
                 id: .onboardingCompleted,
                 properties: [
                     .isReplay: .bool(false),
                     .healthKitGranted: .bool(true),
+                    .remindersGranted: .bool(true),
                     .acquisitionSource: .string("tiktok"),
                 ]
             )),
@@ -4783,28 +4812,66 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// Continue keeps the answer - the option, and the time the picker holds, or none - and moves
-    /// on to the pace page, which never arrives without its numbers: the reader's week is read
-    /// first, and the tour moves when the read lands. When somebody can walk is not data about
-    /// their body, so the option rides the event by its stored value; the time is theirs, and
-    /// never does.
-    @Test("Continue keeps the option and its time, reads the week and moves on to the pace page; reports the question and the option, never the time",
-          arguments: OnboardingProfile.WalkTime.Option.allCases)
-    func walkTimeContinueKeepsTheAnswer(option: OnboardingProfile.WalkTime.Option) async {
+    /// Continue after a time keeps the answer - the option, and the time the picker holds - and
+    /// moves on to the reminders page, which never arrives without knowing what it can offer:
+    /// whether notifications are allowed is read first, and the tour moves when the read lands.
+    /// When somebody can walk is not data about their body, so the option rides the event by its
+    /// stored value; the time is theirs, and never does.
+    @Test("Continue after a time keeps the option and its time, reads whether notifications are allowed and moves on to the reminders page; reports the question and the option, never the time",
+          arguments: OnboardingProfile.WalkTime.Option.allCases.filter { $0 != .varies })
+    func walkTimeContinueKeepsTheAnswer(option: OnboardingProfile.WalkTime.Option) async throws {
         let recorder = RecordingAnalyticsProvider()
         // A time row's picker moved off its suggestion, so the time kept is the reader's own.
-        let walkTime = OnboardingProfile.WalkTime.suggested(option).at(hour: 6, minute: 45)
-            ?? OnboardingProfile.WalkTime.suggested(option)
+        let walkTime = try #require(OnboardingProfile.WalkTime.suggested(option).at(hour: 6, minute: 45))
         let store = TestStore(initialState: Self.walkTimePage(chosen: walkTime)) {
             OnboardingFeature()
         } withDependencies: {
-            $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
-            $0.date.now = Self.fixedNow
+            // The week is read later, on the way off the reminders page: any call fails the test.
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = StubNotificationsService(status: .notDetermined)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = walkTime }
+            $0.isLoadingNotifications = true
+        }
+        await store.receive(\.remindersLoaded) {
+            $0.isLoadingNotifications = false
+            $0.notificationAuthorization = .notDetermined
+            $0.step = .reminders
+        }
+        // The reminder the page offers is at the reader's own time.
+        #expect(store.state.keptWalkTimeOfDay?.hour == 6)
+        #expect(store.state.keptWalkTimeOfDay?.minute == 45)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("walk_time"), .answer: .string(option.rawValue), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// "It changes day to day" keeps no time, so there is nothing to remind the reader at and no
+    /// reminders page on their path: Continue asks nothing about notifications and moves on to the
+    /// pace page, which never arrives without its numbers - the reader's week is read first, and
+    /// the tour moves when the read lands.
+    @Test("Continue after \"It changes day to day\" asks nothing about notifications, reads the week and moves on to the pace page")
+    func walkTimeVariesLeadsToThePace() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.walkTimePage(chosen: .suggested(.varies))) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
+            // No reminder to set, so nothing is asked about notifications: any call fails the test.
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
             $0.isLoadingPace = true
         }
         let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
@@ -4818,18 +4885,19 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("walk_time"), .answer: .string(option.rawValue), .isReplay: .bool(false),
+                .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
         ])
     }
 
     /// With nothing readable - Health declined, or never answered - the page's Continue asks
-    /// nothing of Health and leads on to the pace page's ask, whose Not now is the rest of the way
-    /// out.
+    /// nothing of Health, and after "It changes day to day" leads on to the pace page's ask, whose
+    /// Not now is the rest of the way out. After a time the reminders page comes first, and
+    /// leaving it reads nothing either (`remindersLeaveWithoutStepsReadsNothing`).
     @Test("with nothing readable, Continue reads nothing and leads on to the pace page's ask")
     func walkTimeContinueWithoutStepsReadsNothing() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: Self.walkTimePage(chosen: .suggested(.morning), connected: false)) {
+        let store = TestStore(initialState: Self.walkTimePage(chosen: .suggested(.varies), connected: false)) {
             OnboardingFeature()
         } withDependencies: {
             // Nothing is readable, so nothing is asked of Health: any call fails the test.
@@ -4839,7 +4907,7 @@ struct OnboardingFeatureTests {
         }
 
         await store.send(.continueTapped) {
-            $0.$profile.withLock { $0.walkTime = .suggested(.morning) }
+            $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
             $0.isLoadingPace = true
         }
         await store.receive(\.paceLoaded) {
@@ -4851,25 +4919,32 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingQuestionAnswered, properties: [
-                .question: .string("walk_time"), .answer: .string("morning"), .isReplay: .bool(false),
+                .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
         ])
     }
 
-    /// The week's read after Continue moves the tour by itself when it lands, with the answer
-    /// already kept. So until then the page holds still: its Continue cannot start a second read,
-    /// its rows and picker cannot change an answer the page is leaving with, and its back arrow
-    /// cannot take the reader away from under the read. None of it is reported.
-    @Test("while the week's read is out, the page's Continue, rows, picker and back arrow change nothing and report nothing")
-    func walkTimeHoldsStillWhileReading() async {
+    /// The read after Continue - whether notifications are allowed after a time, the week after
+    /// "It changes day to day" - moves the tour by itself when it lands, with the answer already
+    /// kept. So until then the page holds still: its Continue cannot start a second read, its rows
+    /// and picker cannot change an answer the page is leaving with, and its back arrow cannot take
+    /// the reader away from under the read. None of it is reported.
+    @Test("while the page's read is out, its Continue, rows, picker and back arrow change nothing and report nothing",
+          arguments: [true, false])
+    func walkTimeHoldsStillWhileReading(readingNotifications: Bool) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = Self.walkTimePage(chosen: .suggested(.lunch))
         initial.$profile.withLock { $0.walkTime = .suggested(.lunch) }
-        initial.isLoadingPace = true
+        if readingNotifications {
+            initial.isLoadingNotifications = true
+        } else {
+            initial.isLoadingPace = true
+        }
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
+            $0.notificationsService = UnimplementedNotificationsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
@@ -4924,9 +4999,10 @@ struct OnboardingFeatureTests {
 
     /// Only the walk-time page draws its rows and its picker, so a tap or a time arriving anywhere
     /// else is stale - one landing as the page slid away - and changes nothing. The Health page is
-    /// the page it slides in over, and the pace page the one it slides away to.
+    /// the page it slides in over, and the reminders page and the pace page the ones it slides
+    /// away to.
     @Test("a row or a time arriving off the walk-time page changes nothing; not tracked",
-          arguments: [OnboardingFeature.Step.healthKit, .pace])
+          arguments: [OnboardingFeature.Step.healthKit, .reminders, .pace])
     func walkTimeOffThePageIsIgnored(step: OnboardingFeature.Step) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = Self.walkTimePage(chosen: .suggested(.lunch))
@@ -4982,9 +5058,11 @@ struct OnboardingFeatureTests {
     }
 
     /// Every new reader is asked, whatever Health answered, and the bar counts the page: "Step 15
-    /// of 16" after a yes and a reason, "Step 14 of 15" after a no. The Settings replay and a
-    /// returning subscriber are asked nothing, so it is on neither of their paths: the replay's
-    /// plan follows Health directly, and Health is a subscriber's last page.
+    /// of 16" after a yes and a reason, "Step 14 of 15" after a no - one more on each once a time
+    /// is kept, for the reminders page it puts on the path (`remindersIsOnThePathAfterATime`).
+    /// The Settings replay and a returning subscriber are asked nothing, so it is on neither of
+    /// their paths: the replay's plan follows Health directly, and Health is a subscriber's last
+    /// page.
     @Test("the walk-time page is on the path after a yes and after a no, and the bar counts it; not on the replay's or a subscriber's")
     func walkTimeIsOnEveryNewReadersPath() throws {
         let afterAYes = Self.walkTimePage()
@@ -5000,6 +5078,613 @@ struct OnboardingFeatureTests {
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.walkTime))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.walkTime))
+    }
+
+    // MARK: - The reminders page
+
+    /// The reminders page as the walk-time page's Continue leaves it: every answer before it
+    /// kept, Health answered - steps readable, or not, which is the blocked state - a time of day
+    /// kept, lunch moved to 13:00 on its picker, and whether notifications are allowed read.
+    /// Value-backed, answers and schedule both, so what these tests write reaches no other test.
+    fileprivate static func remindersPage(
+        _ authorization: NotificationAuthorization = .notDetermined,
+        connected: Bool = true,
+        schedule: [WalkReminder] = []
+    ) -> OnboardingFeature.State {
+        let walkTime = OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 0)
+        var state = Self.walkTimePage(chosen: walkTime, connected: connected)
+        state.$profile.withLock { $0.walkTime = walkTime }
+        state.$reminderSchedule = Shared(value: schedule)
+        state.notificationAuthorization = authorization
+        state.step = .reminders
+        return state
+    }
+
+    /// The reminder the page sets for the time `remindersPage` keeps: on, under the tour's own id.
+    fileprivate static let tourReminder = WalkReminder(
+        id: OnboardingFeature.tourReminderID,
+        hour: 13,
+        minute: 0,
+        isEnabled: true
+    )
+
+    /// What the reminders page can be waiting on.
+    enum RemindersWait: CaseIterable, Sendable {
+        /// Apple's prompt, up over the page.
+        case prompt
+        /// Whether notifications are on, read on the return from Settings.
+        case settingsReturn
+        /// The reader's week, read on the way to the pace page.
+        case week
+    }
+
+    /// Never asked: Continue is the page's one control, and it presents Apple's prompt with
+    /// nothing in front of it. A yes sets the reminder at the time the walk-time page kept, in the
+    /// schedule the tank's reminders sheet keeps, and queues it through the one function that
+    /// queues a reminder: the reminders' own title, and, since the tank has read no goal yet, the
+    /// body that says what every step does. Then the tour moves on to the pace page.
+    @Test("never asked: Continue presents Apple's prompt, and a yes sets and queues the reminder at the time kept, then moves on to the pace page; tracks prompted, resolved(true)")
+    func remindersPromptGrantedSetsTheReminder() async {
+        let recorder = RecordingAnalyticsProvider()
+        let notifications = StubNotificationsService(status: .notDetermined, granted: true)
+        let store = TestStore(initialState: Self.remindersPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.notificationsService = notifications
+            $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.isRequestingNotifications = true
+        }
+        await store.receive(\.remindersAuthResponse.success) {
+            $0.isRequestingNotifications = false
+            $0.remindersGranted = true
+            $0.$reminderSchedule.withLock { $0 = [Self.tourReminder] }
+            $0.isLoadingPace = true
+        }
+        // The page's controls keep what they drew until it slides away, so its Continue spins
+        // through the week's read rather than swapping for anything in the moment before.
+        #expect(store.state.notificationAuthorization == .notDetermined)
+        let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+        await store.receive(\.paceLoaded) {
+            $0.isLoadingPace = false
+            $0.stepPace = pace
+            $0.step = .pace
+        }
+
+        await store.finish()
+        #expect(notifications.requests.value == 1)
+        #expect(notifications.scheduled.value == [
+            StubNotificationsService.Scheduled(
+                reminders: [Self.tourReminder],
+                title: WalkRemindersFeature.notificationTitle,
+                body: WalkRemindersFeature.notificationBody(goal: 0)
+            ),
+        ])
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingRemindersPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingRemindersResolved, properties: [
+                .granted: .bool(true), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// A no is the reader's answer, and the page takes it: nothing is set or queued, and the tour
+    /// moves on to the pace page all the same. The reminders sheet on the tank asks again
+    /// whenever they want reminders.
+    @Test("never asked: a no at Apple's prompt sets nothing and moves on to the pace page; tracks prompted, resolved(false)")
+    func remindersPromptDeclinedSetsNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let notifications = StubNotificationsService(status: .notDetermined, granted: false)
+        let store = TestStore(initialState: Self.remindersPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.notificationsService = notifications
+            $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.isRequestingNotifications = true
+        }
+        await store.receive(\.remindersAuthResponse.success) {
+            $0.isRequestingNotifications = false
+            $0.remindersGranted = false
+            $0.isLoadingPace = true
+        }
+        await store.receive(\.paceLoaded) {
+            $0.isLoadingPace = false
+            $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+            $0.step = .pace
+        }
+
+        await store.finish()
+        #expect(store.state.reminderSchedule.isEmpty)
+        #expect(notifications.scheduled.value.isEmpty)
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingRemindersPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingRemindersResolved, properties: [
+                .granted: .bool(false), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// A request that could not be made at all is nothing the reader can fix, so it leads on as a
+    /// no does - nothing set, and no alert in the way - and the event carries the error's code,
+    /// so a failure never reads as a reader who said no.
+    @Test("never asked: a request that throws sets nothing, shows no alert and moves on to the pace page; tracks prompted, resolved(false) with the error's code")
+    func remindersPromptFailureLeadsOn() async {
+        let recorder = RecordingAnalyticsProvider()
+        let notifications = StubNotificationsService(status: .notDetermined, requestError: ForeignDomainError())
+        let store = TestStore(initialState: Self.remindersPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.notificationsService = notifications
+            $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.isRequestingNotifications = true
+        }
+        await store.receive(\.remindersAuthResponse.failure) {
+            $0.isRequestingNotifications = false
+            $0.remindersGranted = false
+            $0.isLoadingPace = true
+        }
+        await store.receive(\.paceLoaded) {
+            $0.isLoadingPace = false
+            $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+            $0.step = .pace
+        }
+        #expect(store.state.errorAlert.alert == nil)
+
+        await store.finish()
+        #expect(store.state.reminderSchedule.isEmpty)
+        #expect(notifications.scheduled.value.isEmpty)
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingRemindersPrompted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingRemindersResolved, properties: [
+                .granted: .bool(false),
+                .errorCode: .string("nscocoaerrordomain_4097"),
+                .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Allowed before the page - iOS keeps the permission across a delete-and-reinstall inside
+    /// its grace window, and a tour relaunched after a yes finds its own - so there is no prompt
+    /// to show: Continue sets the reminder and moves on, and reports a continue rather than a
+    /// prompt nobody saw. The relaunched tour is the case here: it moves the reminder it set the
+    /// first time rather than adding a second, and leaves the reader's own as it was. And the body
+    /// states the day's goal when the tank has read one, as the tank's own re-queue does.
+    @Test("already allowed: Continue sets and queues the reminder with no prompt, moving the one an earlier run set, and moves on; tracks continued")
+    func remindersAlreadyAllowedSetsTheReminder() async {
+        let recorder = RecordingAnalyticsProvider()
+        @Shared(.dailyWalkGoal) var dailyWalkGoal: Int
+        $dailyWalkGoal.withLock { $0 = 4_800 }
+        let earlierRun = WalkReminder(id: OnboardingFeature.tourReminderID, hour: 8, minute: 0, isEnabled: false)
+        let own = WalkReminder(
+            id: UUID(uuidString: "0C6B4F3A-6E1D-4B6C-9E1A-2F7D5C8B9A01")!,
+            hour: 18,
+            minute: 30,
+            isEnabled: true
+        )
+        let notifications = StubNotificationsService(status: .authorized)
+        let store = TestStore(initialState: Self.remindersPage(.authorized, schedule: [earlierRun, own])) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.notificationsService = notifications
+            $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.remindersGranted = true
+            $0.$reminderSchedule.withLock { $0 = [Self.tourReminder, own] }
+            $0.isLoadingPace = true
+        }
+        await store.receive(\.paceLoaded) {
+            $0.isLoadingPace = false
+            $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+            $0.step = .pace
+        }
+
+        await store.finish()
+        #expect(notifications.requests.value == 0)
+        #expect(notifications.scheduled.value == [
+            StubNotificationsService.Scheduled(
+                reminders: [Self.tourReminder, own],
+                title: WalkRemindersFeature.notificationTitle,
+                body: WalkRemindersFeature.notificationBody(goal: 4_800)
+            ),
+        ])
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingRemindersContinued, properties: [.isReplay: .bool(false)])),
+        ])
+    }
+
+    /// Declined before the page, and iOS will not show its prompt a second time, so the page draws
+    /// Open Settings and Not now in place of a Continue, and a stray Continue asks nothing, moves
+    /// nobody and reports nothing.
+    @Test("declined before: a stray Continue asks nothing and moves nobody; not tracked")
+    func remindersDeclinedIgnoresContinue() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.remindersPage(.denied)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped)
+
+        await store.finish()
+        #expect(store.state.step == .reminders)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Not now, beside Open Settings, is the reader's answer where iOS has already declined for
+    /// them: nothing is set, and the tour moves on to the pace page, whose Done finishes it with
+    /// the page's answer. Not the pre-request skip Guideline 5.1.1(iv) forbids: the permission was
+    /// decided before the page drew it.
+    @Test("declined before: Not now sets nothing and moves on to the pace page, and Done finishes with reminders not granted; tracks skipped, and reminders_granted false on completion")
+    func remindersNotNowLeadsOn() async {
+        let recorder = RecordingAnalyticsProvider()
+        let notifications = StubNotificationsService(status: .denied)
+        let store = TestStore(initialState: Self.remindersPage(.denied)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.notificationsService = notifications
+            $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.skipTapped) {
+            $0.remindersGranted = false
+            $0.isLoadingPace = true
+        }
+        await store.receive(\.paceLoaded) {
+            $0.isLoadingPace = false
+            $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+            $0.step = .pace
+        }
+        await store.send(.continueTapped)
+        await store.receive(
+            \.delegate.completed,
+            OnboardingFeature.OnboardingResult(healthKitGranted: true, remindersGranted: false)
+        )
+
+        await store.finish()
+        #expect(store.state.reminderSchedule.isEmpty)
+        #expect(notifications.requests.value == 0)
+        #expect(notifications.scheduled.value.isEmpty)
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingRemindersSkipped, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCompleted, properties: [
+                .healthKitGranted: .bool(true),
+                .remindersGranted: .bool(false),
+                .acquisitionSource: .string("tiktok"),
+                .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Open Settings sends the reader to Pixfin's notification settings, and their return is their
+    /// answer: turned on there, the reminder is set; left off, nothing is. Either way the tour
+    /// moves on, as Not now would, since a page that held them would only ask again. The return
+    /// is the foreground's re-read, which asks Health first, so the pace page reads the week from
+    /// Health's freshest answer.
+    @Test("declined before: Open Settings opens Pixfin's notification settings, and the return leads on, with the reminder set only when notifications were turned on; tracks settings_opened, and reminders_granted on completion",
+          arguments: [true, false])
+    func remindersOpenSettingsAndReturn(turnedOn: Bool) async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let notifications = StubNotificationsService(status: .denied)
+        let opened = LockIsolated<[URL]>([])
+        let store = TestStore(initialState: Self.remindersPage(.denied)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.notificationsService = notifications
+            // Readable, as the page found it: the return's probe changes nothing.
+            $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 5_000, dailyStepsValue: Self.ordinaryWeek)
+            $0.openURL = OpenURLEffect { url in
+                opened.withValue { $0.append(url) }
+                return true
+            }
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.openNotificationSettingsTapped) {
+            $0.awaitsNotificationSettings = true
+        }
+        // In Settings, the reader turns notifications on, or leaves them off, and comes back.
+        if turnedOn { notifications.status.setValue(.authorized) }
+        await store.send(.refreshPermissionStatus) {
+            $0.awaitsNotificationSettings = false
+            $0.isLoadingNotifications = true
+        }
+        await store.receive(\.permissionStatusResolved)
+        await store.receive(\.notificationSettingsReturned) {
+            $0.isLoadingNotifications = false
+            $0.remindersGranted = turnedOn
+            if turnedOn { $0.$reminderSchedule.withLock { $0 = [Self.tourReminder] } }
+            $0.isLoadingPace = true
+        }
+        await store.receive(\.paceLoaded) {
+            $0.isLoadingPace = false
+            $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+            $0.step = .pace
+        }
+        await store.send(.continueTapped)
+        await store.receive(
+            \.delegate.completed,
+            OnboardingFeature.OnboardingResult(healthKitGranted: true, remindersGranted: turnedOn)
+        )
+
+        await store.finish()
+        let settingsURL = try #require(WalkRemindersFeature.notificationSettingsURL)
+        #expect(opened.value == [settingsURL])
+        #expect(notifications.requests.value == 0)
+        #expect(notifications.scheduled.value.map(\.reminders) == (turnedOn ? [[Self.tourReminder]] : []))
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingRemindersSettingsOpened, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCompleted, properties: [
+                .healthKitGranted: .bool(true),
+                .remindersGranted: .bool(turnedOn),
+                .acquisitionSource: .string("tiktok"),
+                .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Apple's prompt takes the app inactive and back, and so does any trip away from the app,
+    /// so a return to the foreground only leads on from the page when the page sent the reader to
+    /// Settings. Any other return reads Health, as it does on every page, and asks nothing about
+    /// notifications.
+    @Test("a return to the foreground the page did not send the reader on reads Health alone and moves nobody; not tracked")
+    func remindersReturnWithoutSettingsReadsHealthAlone() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.remindersPage(.notDetermined)
+        initial.isRequestingNotifications = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.healthKitService = StubHealthKitService(cumulativeStepsValue: 5_000)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.refreshPermissionStatus)
+        await store.receive(\.permissionStatusResolved)
+
+        await store.finish()
+        #expect(store.state.step == .reminders)
+        #expect(await recorder.commands == [])
+    }
+
+    /// With nothing readable - Health declined - leaving the page asks nothing of Health either:
+    /// the pace page it leads to is the ask, whose Not now is the rest of the way out.
+    @Test("with nothing readable, leaving the reminders page reads nothing and leads on to the pace page's ask")
+    func remindersLeaveWithoutStepsReadsNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.remindersPage(.denied, connected: false)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.notificationsService = UnimplementedNotificationsService()
+            // Nothing is readable, so nothing is asked of Health: any call fails the test.
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.date.now = Self.fixedNow
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.skipTapped) {
+            $0.remindersGranted = false
+            $0.isLoadingPace = true
+        }
+        await store.receive(\.paceLoaded) {
+            $0.isLoadingPace = false
+            $0.step = .pace
+        }
+        #expect(store.state.paceContent == .noSteps)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingRemindersSkipped, properties: [.isReplay: .bool(false)])),
+        ])
+    }
+
+    /// Apple's prompt, and each read after it, lead on by themselves when they answer. So until
+    /// then the page holds still: its Continue cannot ask twice, its Not now and Open Settings
+    /// cannot move a reader a read is about to move, and its back arrow cannot take them away
+    /// from under it. None of it is reported.
+    @Test("while the prompt is up or a read is out, the page's controls and back arrow change nothing and report nothing",
+          arguments: RemindersWait.allCases)
+    func remindersHoldStillWhileWaiting(wait: RemindersWait) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial: OnboardingFeature.State
+        switch wait {
+        case .prompt:
+            initial = Self.remindersPage(.notDetermined)
+            initial.isRequestingNotifications = true
+        case .settingsReturn:
+            initial = Self.remindersPage(.denied)
+            initial.isLoadingNotifications = true
+        case .week:
+            initial = Self.remindersPage(.denied)
+            initial.remindersGranted = false
+            initial.isLoadingPace = true
+        }
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            // Nothing is asked and nothing is opened: any call fails the test.
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped)
+        await store.send(.skipTapped)
+        await store.send(.openNotificationSettingsTapped)
+        await store.send(.backTapped)
+
+        await store.finish()
+        #expect(store.state.step == .reminders)
+        #expect(store.state.reminderSchedule.isEmpty)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Back from the page is the walk-time page, with the time still chosen. Its Continue reads
+    /// notifications afresh - they can have changed meanwhile - and returns to the page, forgetting
+    /// a Settings visit the page sent the reader on earlier, since only a return to the page that
+    /// sent them may lead on.
+    @Test("back from the reminders page is the walk-time page, still answered, and its Continue reads notifications afresh and returns")
+    func remindersBackAndOnAgain() async {
+        let recorder = RecordingAnalyticsProvider()
+        let notifications = StubNotificationsService(status: .denied)
+        var initial = Self.remindersPage(.denied)
+        initial.awaitsNotificationSettings = true
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.notificationsService = notifications
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.backTapped) {
+            $0.step = .walkTime
+            $0.moveDirection = .back
+        }
+        #expect(store.state.walkTime == OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 0))
+        // Turned on in Settings since the page read it.
+        notifications.status.setValue(.authorized)
+        await store.send(.continueTapped) {
+            $0.isLoadingNotifications = true
+            $0.awaitsNotificationSettings = false
+        }
+        await store.receive(\.remindersLoaded) {
+            $0.isLoadingNotifications = false
+            $0.notificationAuthorization = .authorized
+            $0.step = .reminders
+            $0.moveDirection = .forward
+        }
+
+        await store.finish()
+        // The walk-time page's Continue reports its answer again, as it does every time it is
+        // tapped; the back arrow and the arrival report nothing of their own.
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("walk_time"), .answer: .string("lunch"), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Only the declined state draws Open Settings and Not now, and the page has no Next, so each
+    /// arriving where the page does not draw it is stale, and asks nothing and moves nobody.
+    @Test("a Next, or a Not now or Open Settings the page does not draw, moves nothing and reports nothing",
+          arguments: [NotificationAuthorization.notDetermined, .authorized])
+    func remindersIgnoresOtherControls(authorization: NotificationAuthorization) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.remindersPage(authorization)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped)
+        await store.send(.skipTapped)
+        await store.send(.openNotificationSettingsTapped)
+
+        await store.finish()
+        #expect(store.state.step == .reminders)
+        #expect(store.state.remindersGranted == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Each of the page's answers lands where it was asked - the prompt's and the return's on the
+    /// page, the first read on the walk-time page before it - so one landing anywhere else is
+    /// stale: it moves nobody and sets nothing, and Open Settings arriving there opens nothing.
+    @Test("a read or a control of the reminders page arriving on another page moves nobody and sets nothing; not tracked")
+    func remindersOffThePageIsIgnored() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.remindersPage(.denied)
+        initial.step = .pace
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.notificationsService = UnimplementedNotificationsService()
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.openNotificationSettingsTapped)
+        await store.send(.remindersLoaded(.authorized)) {
+            $0.notificationAuthorization = .authorized
+        }
+        await store.send(.notificationSettingsReturned(.authorized))
+
+        await store.finish()
+        #expect(store.state.step == .pace)
+        #expect(store.state.remindersGranted == nil)
+        #expect(store.state.reminderSchedule.isEmpty)
+        #expect(await recorder.commands == [])
+    }
+
+    /// The tour's reminder has an id of its own, so a tour run again moves the reminder it set
+    /// rather than adding a second, and leaves every reminder the reader set in the sheet as it
+    /// was.
+    @Test("the tour's reminder is added once: appended to a schedule without it, moved in place and switched back on in one with it, every other reminder left as it was")
+    func tourReminderIsAddedOnce() {
+        let own = WalkReminder(
+            id: UUID(uuidString: "0C6B4F3A-6E1D-4B6C-9E1A-2F7D5C8B9A01")!,
+            hour: 8,
+            minute: 0,
+            isEnabled: false
+        )
+        let earlierRun = WalkReminder(id: OnboardingFeature.tourReminderID, hour: 7, minute: 30, isEnabled: false)
+
+        #expect(OnboardingFeature.schedule([], withTourReminderAt: 13, 0) == [Self.tourReminder])
+        #expect(OnboardingFeature.schedule([own], withTourReminderAt: 13, 0) == [own, Self.tourReminder])
+        #expect(OnboardingFeature.schedule([own, earlierRun], withTourReminderAt: 13, 0) == [own, Self.tourReminder])
+    }
+
+    /// A reminder needs a time to be at, so the page joins the reader's path once the walk-time
+    /// page has kept one, and the bar counts it: "Step 16 of 17" after a yes and a reason, "Step 15
+    /// of 16" after a no. "It changes day to day" keeps none and takes the page off again; the
+    /// Settings replay and a returning subscriber are asked nothing, so it is on neither of their
+    /// paths.
+    @Test("the reminders page is on the path once a time is kept, after a yes and after a no, and the bar counts it; not after \"It changes day to day\", nor on the replay's or a subscriber's")
+    func remindersIsOnThePathAfterATime() throws {
+        let afterAYes = Self.remindersPage()
+        let yes = try #require(OnboardingFlow.progress(of: .reminders, on: afterAYes.path))
+        #expect(yes.position == 16)
+        #expect(yes.count == 17)
+
+        var afterANo = Self.differentPageAfterANo()
+        afterANo.$profile.withLock { $0.walkTime = OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 30) }
+        afterANo.step = .reminders
+        let no = try #require(OnboardingFlow.progress(of: .reminders, on: afterANo.path))
+        #expect(no.position == 15)
+        #expect(no.count == 16)
+
+        var varies = Self.remindersPage()
+        varies.$profile.withLock { $0.walkTime = .suggested(.varies) }
+        #expect(!varies.path.contains(.reminders))
+
+        #expect(!OnboardingFlow.path(isReplay: true).contains(.reminders))
+        #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.reminders))
     }
 
     // MARK: - Close (replay-only)
@@ -5106,6 +5791,56 @@ private struct StubHealthKitService: HealthKitService {
     }
     func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
+}
+
+/// The reminders page's notification permission, as scripted, and everything asked of it: how
+/// many times Apple's prompt was asked for, and every schedule queued. Models all three states
+/// rather than the yes / no the protocol's default derives from `isAuthorized()`, which can never
+/// answer `.denied` - the state the page's Open Settings exists for. The state can be changed, so a
+/// test can turn notifications on in Settings while the reader is away.
+private struct StubNotificationsService: NotificationsService {
+
+    /// One call to `scheduleReminders`.
+    struct Scheduled: Equatable, Sendable {
+        let reminders: [WalkReminder]
+        let title: String
+        let body: String
+    }
+
+    let status: LockIsolated<NotificationAuthorization>
+    /// What Apple's prompt answers.
+    let granted: Bool
+    /// Takes precedence over `granted` when set, so a test can make the request throw - the
+    /// second channel `StubHealthKitService` has, for the same reason.
+    let requestError: (any Error & Sendable)?
+    let requests = LockIsolated(0)
+    let scheduled = LockIsolated<[Scheduled]>([])
+
+    init(
+        status: NotificationAuthorization = .notDetermined,
+        granted: Bool = true,
+        requestError: (any Error & Sendable)? = nil
+    ) {
+        self.status = LockIsolated(status)
+        self.granted = granted
+        self.requestError = requestError
+    }
+
+    func requestAuthorization() async throws -> Bool {
+        requests.withValue { $0 += 1 }
+        if let requestError { throw requestError }
+        return granted
+    }
+
+    func isAuthorized() async -> Bool { status.value == .authorized }
+
+    func authorizationStatus() async -> NotificationAuthorization { status.value }
+
+    func scheduleReminders(_ reminders: [WalkReminder], title: String, body: String) async throws {
+        scheduled.withValue { $0.append(Scheduled(reminders: reminders, title: title, body: body)) }
+    }
+
+    func cancelAllReminders() async {}
 }
 
 /// Page one's restore, answering as scripted. Nothing else on the service is the tour's

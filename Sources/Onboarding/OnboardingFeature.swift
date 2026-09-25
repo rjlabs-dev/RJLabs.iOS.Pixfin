@@ -8,6 +8,7 @@ import Models
 import Progression
 import SharedUI
 import SwiftUI
+import WalkReminders
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -66,11 +67,16 @@ public struct OnboardingFeature {
     /// `walkTime` follows `healthKit`: when the reader can usually walk, and at what time - the
     /// time their walk reminder is set for. Every way off the Health page leads to it, except on
     /// the returning subscriber's path, which Health ends, and in the Settings replay, which asks
-    /// nothing. It is the page the pace page is reached from, so its Continue is where the
-    /// reader's week is read.
+    /// nothing.
+    ///
+    /// `reminders` follows `walkTime` once a time is kept there: "Pip will remind you at 12:30",
+    /// and the ask for notifications that lets the reminder reach the reader. It is on the
+    /// reader's path only after a time (`OnboardingFlow.isOnPath`), so "It changes day to day"
+    /// leads straight on to the pace page. Whichever of the two the pace page is reached from
+    /// is where the reader's week is read.
     public enum Step: Hashable, CaseIterable, Sendable {
         case concept, companion, naming, meet, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, different,
-             source, placement, healthKit, walkTime, pace
+             source, placement, healthKit, walkTime, reminders, pace
     }
 
     /// Whether an Apple Watch is paired with this iPhone, which decides whether the placement
@@ -93,9 +99,15 @@ public struct OnboardingFeature {
 
     public struct OnboardingResult: Hashable, Sendable {
         public let healthKitGranted: Bool
+        /// Whether the reminders page left notifications allowed, with the reader's walk
+        /// reminder set. `nil` when this run of the tour did not leave that page - "It changes
+        /// day to day" chosen, the Settings replay, a returning subscriber - since it did not
+        /// touch the permission then.
+        public let remindersGranted: Bool?
 
-        public init(healthKitGranted: Bool) {
+        public init(healthKitGranted: Bool, remindersGranted: Bool? = nil) {
             self.healthKitGranted = healthKitGranted
+            self.remindersGranted = remindersGranted
         }
     }
 
@@ -155,10 +167,39 @@ public struct OnboardingFeature {
         /// read with nothing honest to say (see `StepPace`). Never reported.
         var stepPace: StepPace?
         /// True while that week is being read: on the way to the pace page from the page
-        /// before it - the walk-time page, or the Health page in the Settings replay - which
-        /// waits for it rather than show the pace page without its numbers, and on a return
-        /// from the Health app with Steps turned on.
+        /// before it - the reminders page, the walk-time page after "It changes day to day", or
+        /// the Health page in the Settings replay - which waits for it rather than show the pace
+        /// page without its numbers, and on a return from the Health app with Steps turned on.
         var isLoadingPace: Bool = false
+        /// What iOS said about notifications as the reader reached the reminders page, read on
+        /// the way to it (`remindersLoaded`): never asked, which the page's Continue asks;
+        /// already allowed, which it sets the reminder for without a prompt; or declined, which
+        /// iOS will not ask again, so the page offers Pixfin's notification settings and Not now
+        /// instead. `nil` until read.
+        ///
+        /// **It decides what the page offers, and nothing the page's own answers do changes
+        /// it**, so the page never swaps its controls in front of the reader in the moment
+        /// before it slides away: a prompt declined leaves Continue where it was, spinning
+        /// through the week's read. What the reader answered is `remindersGranted`. Each way to
+        /// the page reads it afresh, so a page gone back to and returned to says what iOS says
+        /// then.
+        var notificationAuthorization: NotificationAuthorization?
+        /// True while that answer is read: on the way to the reminders page from the walk-time
+        /// page, which waits for it rather than show the page offering something it cannot do,
+        /// and on the reader's return from iOS Settings, which leads on.
+        var isLoadingNotifications: Bool = false
+        /// True while Apple's notification prompt is up, from the reminders page's Continue.
+        var isRequestingNotifications: Bool = false
+        /// Set by the reminders page's Open Settings, which sends the reader to Pixfin's
+        /// notification settings: their return to the app leads on, with the reminder set if
+        /// notifications are on by then. Cleared on the return, and on every way to the page.
+        var awaitsNotificationSettings: Bool = false
+        /// Whether the reminders page left notifications allowed, with the reader's reminder
+        /// set - a grant, allowed already, or turned on in Settings - or not: declined, a
+        /// request that threw, or Not now. `nil` until the page is left in this run of the tour,
+        /// which is also what a reader who never reaches it keeps. The completion reports it
+        /// (`OnboardingResult.remindersGranted`).
+        var remindersGranted: Bool?
         var errorAlert: ErrorAlert.State
         /// Set when a Health request threw, so dismissing the resulting alert leads the reader
         /// on from the Health page, as every way off it does. Deferred to the dismissal rather
@@ -283,6 +324,10 @@ public struct OnboardingFeature {
         /// (`readersCompanionName`). A first launch has none: a reinstall's tank comes back
         /// through CloudKit only once the tour is over.
         @Shared(.currentTank) var currentTank: Tank?
+        /// The walk-reminder schedule, the file the reminders sheet keeps. The reminders page
+        /// writes its one reminder here when notifications are allowed (`tourReminderID`), and
+        /// nothing else in the tour touches it.
+        @Shared(.fileStorage(URL.walkReminders)) var reminderSchedule: [WalkReminder] = []
 
         public init(showsCloseButton: Bool = false) {
             self.step = .concept
@@ -404,15 +449,21 @@ public struct OnboardingFeature {
         /// Forward without a request. On the companion page it keeps the chosen creature
         /// and moves on; on the naming page it keeps the name, refused while the name is
         /// blank; on a question page it keeps the answer, refused while there is none - and
-        /// on the walk-time page reads the reader's week before the pace page after it. On
-        /// the Health screen, when access is already granted, it leads on with no system
-        /// sheet and without the "skip" connotation, or on the returning subscriber's path
-        /// finishes the tour; on the pace page it is Done, and completes the tour.
+        /// on the walk-time page reads what the page after it needs first: whether
+        /// notifications are allowed, for the reminders page after a time, or the reader's
+        /// week, for the pace page after "It changes day to day". On the Health screen, when
+        /// access is already granted, it leads on with no system sheet and without the "skip"
+        /// connotation, or on the returning subscriber's path finishes the tour. On the
+        /// reminders page it presents Apple's notification prompt, or with notifications
+        /// already allowed sets the reminder and leads on; on the pace page it is Done, and
+        /// completes the tour.
         case continueTapped
         /// "Not now" beside Open Health - on the Health screen when access was decided
-        /// before the tour, and on the pace page when no steps came back. It is the way past
-        /// that keeps both from being a lock: on the Health screen it leads on, as every way
-        /// off that page does, and on the pace page, the last, it completes the tour.
+        /// before the tour, and on the pace page when no steps came back - and beside Open
+        /// Settings on the reminders page when notifications were declined before it. It is
+        /// the way past that keeps each from being a lock: on the Health screen and the
+        /// reminders page it leads on, as every way off those pages does, and on the pace
+        /// page, the last, it completes the tour.
         case skipTapped
         case closeTapped
         case connectHealthTapped
@@ -426,6 +477,20 @@ public struct OnboardingFeature {
         /// open the Health app (the only place to re-enable; iOS Settings has no Health pane).
         /// Sent from the blocked Health screen and from the pace page when no steps came back.
         case openHealthSettingsTapped
+        /// Whether notifications are allowed has been read, on the way to the reminders page
+        /// from the walk-time page's Continue. The tour moves when it lands, so the page arrives
+        /// offering what it can do.
+        case remindersLoaded(NotificationAuthorization)
+        /// What Apple's notification prompt answered, from the reminders page's Continue. Every
+        /// answer leads on: a grant sets the reader's reminder first.
+        case remindersAuthResponse(Result<Bool, Error>)
+        /// Open Settings on the reminders page, drawn when notifications were declined before
+        /// it and iOS will not ask again: opens Pixfin's notification settings, and the
+        /// reader's return leads on (`notificationSettingsReturned`).
+        case openNotificationSettingsTapped
+        /// Whether notifications are allowed, read on the reader's return from the Settings the
+        /// reminders page sent them to. Leads on, with the reminder set if they are.
+        case notificationSettingsReturned(NotificationAuthorization)
         case errorAlert(ErrorAlert.Action)
         case delegate(Delegate)
     }
@@ -439,6 +504,8 @@ public struct OnboardingFeature {
     }
 
     @Dependency(\.healthKitService)     var healthKitService
+    // The reminders page's ask, and the reminder it sets.
+    @Dependency(\.notificationsService) var notificationsService
     @Dependency(\.subscriptionService)  var subscriptionService
     // Only to ask whether an Apple Watch is paired, for the placement page's watch row.
     @Dependency(\.watchSyncService)     var watchSyncService
@@ -526,7 +593,7 @@ public struct OnboardingFeature {
                 // opened and a failed read means nothing. This one serves a tour someone is
                 // looking at, so the device is unlocked, and if a tour's view ever did load
                 // out of sight, the re-read on its first activation replaces the answer.
-                return .run { [healthKitService] send in
+                let probe: Effect<Action> = .run { [healthKitService] send in
                     async let stepsReadableTask = healthKitService.hasReadableSteps()
                     async let healthRequestStatusTask = healthKitService.requestStatusForAuthorization()
                     let stepsReadable = await stepsReadableTask
@@ -539,6 +606,25 @@ public struct OnboardingFeature {
                         healthBlocked: healthBlocked
                     ))
                 }
+                // Back from the Settings the reminders page's Open Settings sent the reader to:
+                // read whether notifications are on now, and lead on either way. Only then, on
+                // that page: every other return to the foreground - Apple's own notification
+                // prompt takes the app inactive and back, for one - is not the reader coming
+                // back from Settings, and must not move them.
+                //
+                // After Health's probe rather than beside it, so the pace page the return leads
+                // to reads the week from Health's freshest answer.
+                guard
+                    case .refreshPermissionStatus = action,
+                    state.step == .reminders,
+                    state.awaitsNotificationSettings,
+                    !state.isBusy
+                else { return probe }
+                state.awaitsNotificationSettings = false
+                state.isLoadingNotifications = true
+                return .concatenate(probe, .run { [notificationsService] send in
+                    await send(.notificationSettingsReturned(await notificationsService.authorizationStatus()))
+                })
 
             case let .permissionStatusResolved(healthKitConnected, healthBlocked):
                 // Only upgrade false → true (never downgrade a grant the user just completed
@@ -629,7 +715,7 @@ public struct OnboardingFeature {
                     state.advance()
                     return .none
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
-                     .healthKit, .walkTime, .pace:
+                     .healthKit, .walkTime, .reminders, .pace:
                     return .none
                 }
 
@@ -763,11 +849,11 @@ public struct OnboardingFeature {
                 return takeReturningPath(&state)
 
             case .backTapped:
-                // Only where the page draws the arrow, and never while Apple's sheet or the
-                // week's read is under way: either one leads on by itself - the sheet off the
-                // Health page, the read onto the pace page - and a reader taken back in the
-                // middle of it would have the answer land behind them. The view disables the
-                // arrow then as well.
+                // Only where the page draws the arrow, and never while one of Apple's prompts or
+                // a read is under way: each leads on by itself - the Health sheet off the Health
+                // page, the notification prompt off the reminders page, the reads onto the
+                // reminders and pace pages - and a reader taken back in the middle of it would
+                // have the answer land behind them. The view disables the arrow then as well.
                 //
                 // Going back never undoes a system answer. The Health page a reader comes
                 // back to draws what Health said - connected, or the way to the Health app
@@ -888,23 +974,54 @@ public struct OnboardingFeature {
                     return .none
                 case .walkTime:
                     // Disabled until a time of day is chosen, and refused here as well - and while
-                    // the week's read below is out, so a second tap cannot start a second read.
+                    // the read below is out, so a second tap cannot start a second read.
                     guard !state.isBusy, let walkTime = state.walkTime else { return .none }
                     // When the reader can walk, and the time they are reminded at: what the page
-                    // asking for notifications will set, and the hour the plan and the trial
-                    // reminder use. The time never leaves the device. The page keeps its answer,
-                    // so one the reader comes back to shows it.
+                    // asking for notifications sets, and the hour the plan and the trial reminder
+                    // use. The time never leaves the device. The page keeps its answer, so one the
+                    // reader comes back to shows it.
+                    //
+                    // Kept first, since the reminders page joins the reader's path only once a
+                    // time is kept (`OnboardingFlow.isOnPath`), and "It changes day to day" takes
+                    // it off again, so `moveOn` reads what the page it leads to needs.
                     state.$profile.withLock { $0.walkTime = walkTime }
                     return moveOn(&state)
+                case .reminders:
+                    // Not while the prompt is up or the week's read is out: each leads on by
+                    // itself, and a second tap would ask twice or read twice.
+                    guard !state.isBusy else { return .none }
+                    switch state.notificationAuthorization {
+                    case .authorized:
+                        // Allowed before the page - iOS keeps the permission across a
+                        // delete-and-reinstall inside its grace window - so there is no prompt to
+                        // show: the reminder is set, and the tour leads on.
+                        return leaveRemindersPage(&state, granted: true)
+                    case .denied:
+                        // Declined before the page. iOS will not show its prompt a second time,
+                        // so the page draws Open Settings and Not now in place of a Continue, and
+                        // a stray one does nothing.
+                        return .none
+                    case .notDetermined, nil:
+                        // Apple's prompt, with nothing in front of it: the page's one control is
+                        // this Continue, the rule Guideline 5.1.1(iv) sets. Every answer leads on.
+                        state.isRequestingNotifications = true
+                        return .run { [notificationsService] send in
+                            await send(.remindersAuthResponse(Result {
+                                try await notificationsService.requestAuthorization()
+                            }))
+                        }
+                    }
                 case .concept, .meet, .howItHelps, .different:
                     return .none
                 }
 
             case .skipTapped:
                 // "Not now" beside Open Health: on the Health screen in its blocked state,
-                // and on the pace page when no steps came back. Neither is the pre-request
-                // skip Guideline 5.1.1(iv) forbids - access is already decided by the time
-                // either renders - and a way past is what keeps each ask from being a lock.
+                // and on the pace page when no steps came back; and beside Open Settings on
+                // the reminders page when notifications were declined before it. None is the
+                // pre-request skip Guideline 5.1.1(iv) forbids - the permission is already
+                // decided by the time any renders - and a way past is what keeps each ask from
+                // being a lock.
                 switch state.step {
                 case .healthKit:
                     // Leads on, as every way off the Health page does, rather than finishing
@@ -918,6 +1035,13 @@ public struct OnboardingFeature {
                     // would start a second read.
                     guard !state.isBusy else { return .none }
                     return leaveHealthKitPage(&state, readable: state.healthKitConnected)
+                case .reminders:
+                    // Leads on with nothing set, which is where declining leaves a reader too:
+                    // the reminders sheet on the tank asks again whenever they want reminders.
+                    // Only beside Open Settings, drawn once iOS has declined for them, never in
+                    // front of Apple's prompt, and not while a read is out.
+                    guard state.notificationAuthorization == .denied, !state.isBusy else { return .none }
+                    return leaveRemindersPage(&state, granted: false)
                 case .pace:
                     // The pace page is the last page, so its way past finishes the tour.
                     return .send(.delegate(.completed(state.makeResult())))
@@ -970,10 +1094,11 @@ public struct OnboardingFeature {
                 state.stepPace = pace
                 state.noteHealthAnswer(stepsReadable: stepsReadable)
                 // Only moves the tour if the reader is still on the page the read started
-                // from: the page before the pace page on their path - the walk-time page for a
-                // new reader, the Health page in the Settings replay. A return from the Health
-                // app reads the week while the pace page is already up, and that read must
-                // leave the reader where they are.
+                // from: the page before the pace page on their path - for a new reader the
+                // reminders page, or the walk-time page after "It changes day to day"; the
+                // Health page in the Settings replay. A return from the Health app reads the
+                // week while the pace page is already up, and that read must leave the reader
+                // where they are.
                 if OnboardingFlow.page(after: state.step, on: state.path) == .pace {
                     state.move(to: .pace, .forward)
                 }
@@ -1051,6 +1176,58 @@ public struct OnboardingFeature {
                     guard let url = URL(string: "x-apple-health://") else { return }
                     _ = await openURL(url)
                 }
+
+            case let .remindersLoaded(authorization):
+                state.isLoadingNotifications = false
+                state.notificationAuthorization = authorization
+                // Only moves the tour if the reader is still on the page the read started from:
+                // the page before the reminders page on their path, the walk-time page. Nothing
+                // moves them off it while the read is out, but a read landing anywhere else must
+                // leave them where they are.
+                if OnboardingFlow.page(after: state.step, on: state.path) == .reminders {
+                    state.move(to: .reminders, .forward)
+                }
+                return .none
+
+            case let .remindersAuthResponse(.success(granted)):
+                // Every answer leads on. The page's controls stay as they are until it slides
+                // away - `notificationAuthorization` keeps what it was - so Continue spins
+                // through the week's read rather than swapping for the declined state's pair in
+                // the moment before the page goes.
+                state.isRequestingNotifications = false
+                return leaveRemindersPage(&state, granted: granted)
+
+            case .remindersAuthResponse(.failure):
+                // A request that could not be made at all, rather than a decline, which answers
+                // `false`. Nothing about it is the reader's to fix, and the reminders sheet on
+                // the tank asks again whenever they want reminders, so it leads on as a decline
+                // does, with nothing set and no alert. The event says it threw.
+                state.isRequestingNotifications = false
+                return leaveRemindersPage(&state, granted: false)
+
+            case .openNotificationSettingsTapped:
+                // Only where the page draws it - once iOS has declined for the reader, since
+                // its prompt will not show a second time - and not while a read is out. The
+                // reader's return leads on (`refreshPermissionStatus`).
+                guard
+                    state.step == .reminders,
+                    state.notificationAuthorization == .denied,
+                    !state.isBusy
+                else { return .none }
+                state.awaitsNotificationSettings = true
+                return .run { [openURL] _ in
+                    guard let url = WalkRemindersFeature.notificationSettingsURL else { return }
+                    _ = await openURL(url)
+                }
+
+            case let .notificationSettingsReturned(authorization):
+                state.isLoadingNotifications = false
+                // Only on the page that sent the reader to Settings. Turned on there, the
+                // reminder is set; left off, the tour leads on all the same, as Not now would:
+                // going to Settings and coming back is the reader's answer, and a page that held
+                // them would only ask it again.
+                guard state.step == .reminders else { return .none }
+                return leaveRemindersPage(&state, granted: authorization == .authorized)
 
             case .errorAlert:
                 return .none
@@ -1160,8 +1337,14 @@ public struct OnboardingFeature {
                 // Continue on the walk-time page reports the question and the part of the day
                 // chosen, the source page's shape, and never the time: when somebody can walk is
                 // not data about their body, but the time they set is theirs to the minute, and
-                // stays on the device. Guarded like the reducer, a tap during the week's read
+                // stays on the device. Guarded like the reducer, a tap during the read after it
                 // included.
+                //
+                // Continue on the reminders page reports what it does: Apple's prompt shown, or
+                // with notifications already allowed the reminder set without one, the Health
+                // page's `continued`. The prompt's answer reports itself. Guarded like the
+                // reducer, so a tap while a read is out, or one on a page offering Open Settings
+                // instead, records nothing.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
                 case .naming:
@@ -1194,6 +1377,13 @@ public struct OnboardingFeature {
                 case .walkTime:
                     guard !state.isBusy, state.walkTime != nil else { return [] }
                     return [Self.questionAnswered(state.walkTimeSelection, state: state)]
+                case .reminders:
+                    guard !state.isBusy else { return [] }
+                    switch state.notificationAuthorization {
+                    case .authorized:           return [Self.event(.onboardingRemindersContinued, state: state)]
+                    case .notDetermined, nil:   return [Self.event(.onboardingRemindersPrompted, state: state)]
+                    case .denied:               return []
+                    }
                 case .concept, .companion, .meet, .howItHelps, .different, .pace: return []
                 }
 
@@ -1260,7 +1450,7 @@ public struct OnboardingFeature {
                 case .concept:
                     guard !state.isRestoring else { return [] }
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
-                     .walkTime:
+                     .walkTime, .reminders:
                     return []
                 case .meet, .howItHelps, .different, .healthKit, .pace:
                     break
@@ -1330,6 +1520,10 @@ public struct OnboardingFeature {
                 //
                 // On the Health page, guarded like the reducer: a Not now refused while the
                 // request or the week's read is under way moved nobody.
+                //
+                // On the reminders page it has an event of its own, since what is turned down
+                // there is notifications: guarded like the reducer, so only the Not now the page
+                // draws, beside Open Settings, and never while a read is out.
                 switch state.step {
                 case .healthKit where state.isBusy:
                     return []
@@ -1337,6 +1531,9 @@ public struct OnboardingFeature {
                     return [Self.event(.onboardingHealthKitSkipped, state: state, [
                         .step: .string(state.step.analyticsName),
                     ])]
+                case .reminders:
+                    guard state.notificationAuthorization == .denied, !state.isBusy else { return [] }
+                    return [Self.event(.onboardingRemindersSkipped, state: state)]
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
                      .otherAppsReason, .different, .source, .placement, .walkTime:
                     return []
@@ -1347,11 +1544,38 @@ public struct OnboardingFeature {
                     .step: .string(state.step.analyticsName),
                 ])]
 
+            case let .remindersAuthResponse(.success(granted)):
+                return [Self.event(.onboardingRemindersResolved, state: state, [
+                    .granted: .bool(granted),
+                ])]
+
+            case let .remindersAuthResponse(.failure(error)):
+                // A throw, not a decline - a decline answers `granted: false` above - so it
+                // carries the error's code, the restore's shape, and a failure never reads as a
+                // reader who said no.
+                return [Self.event(.onboardingRemindersResolved, state: state, [
+                    .granted: .bool(false),
+                    .errorCode: .string(Self.notificationFailureCode(for: error)),
+                ])]
+
+            case .openNotificationSettingsTapped:
+                // Guarded like the reducer. What the reader did there shows on their return, as
+                // `onboarding_completed`'s `reminders_granted`.
+                guard
+                    state.step == .reminders,
+                    state.notificationAuthorization == .denied,
+                    !state.isBusy
+                else { return [] }
+                return [Self.event(.onboardingRemindersSettingsOpened, state: state)]
+
             case let .delegate(.completed(result)):
-                // `notifications_granted` went with the notifications page: the tour no
-                // longer touches that permission, so reporting it here would describe
-                // something onboarding did not do. The walk-reminders schedule asks for
-                // it at the point of use, and Settings reports its standing state.
+                // `notifications_granted` went with the notifications page, which asked for a
+                // push the app had stopped sending, and is never reused. `reminders_granted` is
+                // the reminders page's answer - whether it left notifications allowed, with the
+                // reader's reminder set - and only where this run of the tour left that page. A
+                // tour that never asked, after "It changes day to day" or in the Settings replay,
+                // reports nothing, since the standing permission is not onboarding's doing -
+                // the reason the retired property went.
                 //
                 // `acquisition_source` is where the reader said they heard about Pixfin,
                 // read from the answers the source page kept, so completion can be read per
@@ -1364,6 +1588,9 @@ public struct OnboardingFeature {
                 var properties: [AnalyticsParameterId: AnalyticsValue] = [
                     .healthKitGranted: .bool(result.healthKitGranted),
                 ]
+                if let remindersGranted = result.remindersGranted {
+                    properties[.remindersGranted] = .bool(remindersGranted)
+                }
                 if let source = state.profile.source {
                     properties[.acquisitionSource] = .string(source.rawValue)
                 }
@@ -1442,18 +1669,74 @@ public struct OnboardingFeature {
         return .none
     }
 
-    /// Forward from a page the pace page may follow: the walk-time page's Continue.
+    /// Forward from a page the reminders page or the pace page may follow: the walk-time page's
+    /// Continue, and every way off the reminders page.
     ///
-    /// **The pace page never arrives without its numbers**, so when it is next the reader's
-    /// week is read first, from what Health has said, and the tour moves when the read lands
-    /// (`paceLoaded`), holding the page's Continue and back arrow meanwhile (`isBusy`). Any other
-    /// page is moved to at once.
+    /// **Neither page arrives without what it shows**, so the tour moves when a read lands,
+    /// holding the page's controls and back arrow meanwhile (`isBusy`). For the reminders page
+    /// that is whether notifications are allowed (`remindersLoaded`), which decides what it
+    /// offers; for the pace page the reader's week, from what Health has said (`paceLoaded`).
+    /// Any other page is moved to at once.
     private func moveOn(_ state: inout State) -> Effect<Action> {
-        guard OnboardingFlow.page(after: state.step, on: state.path) == .pace else {
+        switch OnboardingFlow.page(after: state.step, on: state.path) {
+        case .reminders:
+            return openRemindersPage(&state)
+        case .pace:
+            return openPacePage(&state, readable: state.healthKitConnected)
+        default:
             state.advance()
             return .none
         }
-        return openPacePage(&state, readable: state.healthKitConnected)
+    }
+
+    /// Reads whether notifications are allowed, for the reminders page. The tour moves onto the
+    /// page when the answer comes back (`remindersLoaded`), so it arrives offering what it can
+    /// do: Apple's prompt, the reminder set at once, or Pixfin's notification settings - never a
+    /// Continue that would ask iOS for a prompt it will not show again.
+    ///
+    /// **Read afresh on every way to the page**, and a Settings visit the page sent the reader on
+    /// earlier is forgotten, since only a return to the page that sent them may lead on.
+    private func openRemindersPage(_ state: inout State) -> Effect<Action> {
+        state.isLoadingNotifications = true
+        state.awaitsNotificationSettings = false
+        return .run { [notificationsService] send in
+            await send(.remindersLoaded(await notificationsService.authorizationStatus()))
+        }
+    }
+
+    /// Leaves the reminders page forward, which is where every way off it leads: Apple's prompt
+    /// answering either way or failing, Continue with notifications already allowed, Not now, and
+    /// the return from Settings. `granted` is whether notifications are allowed now, and with
+    /// them the reader's walk reminder is set (`setTourReminder`) before the tour moves on.
+    private func leaveRemindersPage(_ state: inout State, granted: Bool) -> Effect<Action> {
+        state.remindersGranted = granted
+        let reminder = granted ? setTourReminder(&state) : .none
+        return .merge(reminder, moveOn(&state))
+    }
+
+    /// Sets the reader's walk reminder at the time the walk-time page kept, in the schedule the
+    /// reminders sheet keeps, and queues the schedule through `WalkRemindersFeature.schedule`, the
+    /// one function that queues a reminder - so it carries the reminders' own title, and the body
+    /// for the day's goal the tank last read. On a first launch the tank has read none, so the
+    /// body says what every step does, the one the reminders page's picture shows; the tank
+    /// re-queues it with the goal once it has one, and launch re-queues it every time.
+    ///
+    /// **Enabled, under the tour's own id** (`tourReminderID`): a tour run again moves the
+    /// reminder it set rather than adding a second.
+    ///
+    /// **A failure to queue is left alone**, as the tank leaves its own: the reminder is in the
+    /// schedule, and the next launch queues it again.
+    private func setTourReminder(_ state: inout State) -> Effect<Action> {
+        guard let time = state.keptWalkTimeOfDay else { return .none }
+        state.$reminderSchedule.withLock {
+            $0 = Self.schedule($0, withTourReminderAt: time.hour, time.minute)
+        }
+        let reminders = state.reminderSchedule
+        @Shared(.dailyWalkGoal) var dailyWalkGoal: Int
+        let goal = dailyWalkGoal
+        return .run { [notificationsService] _ in
+            try? await WalkRemindersFeature.schedule(reminders, goal: goal, using: notificationsService)
+        }
     }
 
     /// Reads the reader's week for the pace page. The tour moves onto the page when the
@@ -1522,6 +1805,9 @@ extension OnboardingFeature.Step {
     /// `depth`, `notifications` and `surface` are retired with the pages they named, and
     /// never reused: rows that carry them describe pages that no longer exist. `surface` was
     /// the widget page, which the placement page replaced at the same place in the tour.
+    /// `reminders` asks for the permission `notifications` did, under a name of its own: that
+    /// page asked for a push the app had stopped sending, and this one for the walk reminder the
+    /// reader has just set, later in the tour.
     var analyticsName: String {
         switch self {
         case .concept:         "concept"
@@ -1539,6 +1825,7 @@ extension OnboardingFeature.Step {
         case .placement:       "placement"
         case .healthKit:       "health_kit"
         case .walkTime:        "walk_time"
+        case .reminders:       "reminders"
         case .pace:            "pace"
         }
     }
@@ -1560,6 +1847,40 @@ extension OnboardingFeature {
 
     static let errorTitle = TextState("Onboarding.Error.Title", bundle: .module)
     static let healthKitErrorMessage = TextState("Onboarding.Error.HealthKit", bundle: .module)
+
+    /// The id of the walk reminder the tour sets, the same on every run.
+    ///
+    /// **Fixed, so a tour run twice sets one reminder.** A tour relaunched before it finished
+    /// walks its pages again with the answers kept, and the reminders page's Continue sets the
+    /// reminder again - at the same time, or at the one the walk-time page kept this time. Under
+    /// a fresh id each run would leave a reminder for every run, some at a time the reader has
+    /// since taken back; under this one the second run moves the first run's reminder.
+    ///
+    /// **Once set it is the reader's**, like every reminder in the schedule: the reminders sheet
+    /// on the tank changes, switches off and deletes it by this id like any other, and nothing
+    /// but the tour ever sets it again.
+    static let tourReminderID = UUID(uuidString: "DAF5B4CE-05F8-45D1-AABC-0693F8A25149")!
+
+    /// `reminders` with the tour's reminder at `hour`:`minute` and switched on: the reminder set
+    /// on an earlier run moved there, where it sat in the schedule, or a new one at the end.
+    /// Every other reminder is left as it is.
+    static func schedule(_ reminders: [WalkReminder], withTourReminderAt hour: Int, _ minute: Int) -> [WalkReminder] {
+        let reminder = WalkReminder(id: tourReminderID, hour: hour, minute: minute, isEnabled: true)
+        guard let index = reminders.firstIndex(where: { $0.id == tourReminderID }) else {
+            return reminders + [reminder]
+        }
+        var schedule = reminders
+        schedule[index] = reminder
+        return schedule
+    }
+
+    /// Why a notification request threw, for `onboarding_reminders_resolved`: the error's domain
+    /// and number (`unerrordomain_1`), never its text, which is localized and unbounded. The
+    /// shape the Health page's failures take for an error from outside HealthKit.
+    static func notificationFailureCode(for error: any Error) -> String {
+        let error = error as NSError
+        return HealthAuthorizationFailure.unknown(domain: error.domain, code: error.code).analyticsCode
+    }
 
     /// Page one's betta growing up while the tank's steps bar fills under it: a
     /// juvenile over a bar at 20,000 of a first tank's 40,000 steps, a sub-adult when
@@ -1725,12 +2046,20 @@ extension OnboardingFeature.State {
         return entitlement.isPremium && !isRestoring ? .skipAhead : .restore
     }
 
-    /// While Apple's Health sheet is up or the reader's week is being read. Both lead on by
-    /// themselves - the sheet off the Health page, the read onto the pace page - so the back
-    /// arrow waits them out, and the button that started either shows a spinner: the Health
-    /// page's, or the walk-time page's Continue.
+    /// While one of Apple's sheets is up - Health's, or the notification prompt - or a read that
+    /// leads on is out: the reader's week, or whether notifications are allowed. Each leads on by
+    /// itself - a sheet off its page, a read onto the page it is for - so the back arrow waits
+    /// them out, and the button that started one shows a spinner: the Health page's, or the
+    /// walk-time or reminders page's Continue.
     var isBusy: Bool {
-        isRequestingPermission || isLoadingPace
+        isRequestingPermission || isLoadingPace || isLoadingNotifications || isRequestingNotifications
+    }
+
+    /// The time of day the walk-time page kept: what the reminders page promises the reminder at,
+    /// and what a reminder it sets fires at. `nil` before one is kept, and after "It changes day
+    /// to day", when the reminders page is off the reader's path.
+    var keptWalkTimeOfDay: (hour: Int, minute: Int)? {
+        profile.walkTime?.timeOfDay
     }
 
     /// Notes what Health has said about steps, in the update that moves the tour off the Health
@@ -1881,7 +2210,7 @@ extension OnboardingFeature.State {
     }
 
     func makeResult() -> OnboardingFeature.OnboardingResult {
-        OnboardingFeature.OnboardingResult(healthKitGranted: healthKitConnected)
+        OnboardingFeature.OnboardingResult(healthKitGranted: healthKitConnected, remindersGranted: remindersGranted)
     }
 }
 

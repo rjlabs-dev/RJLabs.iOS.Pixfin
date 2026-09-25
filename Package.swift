@@ -176,6 +176,12 @@ let package = Package(
                 // lifted into a target of its own so the tour can draw it without
                 // linking the paywall.
                 "CreatureCarousel",
+                // The reminders page sets the reader's walk reminder through
+                // `WalkRemindersFeature.schedule`, the one function that queues a
+                // reminder, into the schedule file the reminders sheet keeps, and its
+                // picture draws the reminder's own strings. A leaf that presents
+                // nothing the tour could present back.
+                "WalkReminders",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -660,6 +666,8 @@ let package = Package(
                 "Progression",
                 // The companion page's choice is the carousel's creature and water.
                 "CreatureCarousel",
+                // The reminders page queues the reminder with the reminders sheet's copy.
+                "WalkReminders",
                 "Models",
                 "SharedUI",
                 "AppDependencies",

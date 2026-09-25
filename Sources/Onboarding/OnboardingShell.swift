@@ -56,7 +56,8 @@ struct OnboardingScreenContent: View {
 
     /// Re-probe permission status when the app returns to the foreground, so a reader who
     /// allowed access in the Health app (from the blocked Health page, or the pace page)
-    /// sees the page update - on the pace page, into their numbers.
+    /// sees the page update - on the pace page, into their numbers - and a reader back from
+    /// the notification settings the reminders page sent them to is led on.
     @Environment(\.scenePhase) private var scenePhase
 
     /// Spelled out rather than left to the memberwise init: Swift makes that one `private`
@@ -124,7 +125,8 @@ struct OnboardingScreenContent: View {
         .task(id: store.step) { await focusNameField() }
         .onChange(of: scenePhase) { _, newPhase in
             // Returning from the Health app (e.g. the reader turned Steps on there)
-            // re-reads permission status so the page reflects it.
+            // re-reads permission status so the page reflects it, and returning from the
+            // notification settings the reminders page opened leads on.
             if newPhase == .active { store.send(.refreshPermissionStatus) }
         }
         .alert($store.scope(\.errorAlert.alert, action: \.errorAlert.alert))
@@ -334,6 +336,17 @@ struct OnboardingScreenContent: View {
                     }
                 },
                 onTap: { store.send(.walkTimeTapped($0)) }
+            )
+        case .reminders:
+            // The name and the time as the tour kept them. The page is on the path only once a
+            // time is kept, so the time is always there; the walk-time page's lunch suggestion,
+            // 12:30, stands in only for a state the tour cannot reach.
+            let time = store.keptWalkTimeOfDay ?? (hour: 12, minute: 30)
+            OnboardingRemindersScreen(
+                name: store.keptCompanionName,
+                hour: time.hour,
+                minute: time.minute,
+                focusedStep: $focusedStep
             )
         case .pace:
             OnboardingPaceScreen(store: store, focusedStep: $focusedStep, forcedIsPad: forcedIsPad)
@@ -897,8 +910,8 @@ struct OnboardingStepControls: View {
             healthKitControls
         case .walkTime:
             // Disabled until a time of day is chosen: nothing is chosen for the reader. Busy while
-            // the reader's week is read on the way to the pace page, which never arrives without
-            // its numbers.
+            // the page after it reads what it needs before it arrives: whether notifications are
+            // allowed, for the reminders page, or the reader's week, for the pace page.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
@@ -907,8 +920,61 @@ struct OnboardingStepControls: View {
             ) {
                 store.send(.continueTapped)
             }
+        case .reminders:
+            remindersControls
         case .pace:
             paceControls
+        }
+    }
+
+    /// The reminders page's controls: Continue, which presents Apple's notification prompt or,
+    /// with notifications already allowed, sets the reminder at once - or, when they were declined
+    /// before the page, Open Settings with Not now beside it, since iOS will not show its prompt
+    /// a second time.
+    ///
+    /// **What they offer is what iOS said as the reader arrived** (`notificationAuthorization`),
+    /// which nothing on the page changes, so they never swap in the moment before the page
+    /// slides away.
+    @ViewBuilder
+    private var remindersControls: some View {
+        if store.notificationAuthorization == .denied {
+            // The reminders sheet's own words for the same state. A post-request state, so a Not
+            // now here is not the pre-request skip Guideline 5.1.1(iv) forbids.
+            Text("Onboarding.Reminders.Disabled", bundle: .module)
+                .font(.subheadline)
+                .sceneOverlayForegroundStyle(secondary: true)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            // Tinted, as the Health page's Open Health is, and for its reason: the choices are
+            // not equal - the reminder the reader has just set cannot reach them without it - and
+            // Not now stays beside it, so this is emphasis rather than a lock. Both lead on: the
+            // reader's return from Settings moves the tour, with the reminder set if they turned
+            // notifications on.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Reminders.OpenSettings",
+                accessibilityID: AccessibilityID.Onboarding.remindersOpenSettings
+            ) {
+                store.send(.openNotificationSettingsTapped)
+            }
+
+            OnboardingQuietButton(
+                titleKey: "Onboarding.Common.NotNow",
+                accessibilityID: AccessibilityID.Onboarding.remindersNotNow
+            ) {
+                store.send(.skipTapped)
+            }
+        } else {
+            // One neutral Continue that always leads to Apple's prompt, with nothing beside it -
+            // the Health page's rule, and App Store Guideline 5.1.1(iv)'s. Busy while the prompt
+            // is up and through the week's read after it, which leads on by itself.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                isBusy: store.isBusy
+            ) {
+                store.send(.continueTapped)
+            }
         }
     }
 
@@ -991,7 +1057,8 @@ struct OnboardingStepControls: View {
             // sheet ("Don't Allow") - and the tour moves on from every outcome, so Health
             // stays optional without an in-app skip. Do NOT add a "Not now" here: it was the
             // exact thing App Review rejected. The sheet resolving leads on, through the
-            // walk-time page to the pace page, which carries the post-request "Not now".
+            // walk-time page (and after a time the reminders page) to the pace page, which
+            // carries the post-request "Not now".
             //
             // "Every outcome" includes a throw, and that half is load-bearing rather than
             // incidental: this is the one page with no skip, so a failure that left the
