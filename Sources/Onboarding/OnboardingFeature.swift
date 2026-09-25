@@ -72,11 +72,23 @@ public struct OnboardingFeature {
     /// `reminders` follows `walkTime` once a time is kept there: "Pip will remind you at 12:30",
     /// and the ask for notifications that lets the reminder reach the reader. It is on the
     /// reader's path only after a time (`OnboardingFlow.isOnPath`), so "It changes day to day"
-    /// leads straight on to the pace page. Whichever of the two the pace page is reached from
-    /// is where the reader's week is read.
+    /// leads straight on to the loader.
+    ///
+    /// `building` follows whichever of the two the reader left last: "Building Pip's plan", the
+    /// loader, which reads the reader's week from Apple Health while a checklist of what the app
+    /// does on the way to the plan ticks through, and moves on to the pace page by itself
+    /// (`PlanLoader`). Every new reader walks it; the Settings replay's plan follows Health
+    /// directly, and reads the week there.
     public enum Step: Hashable, CaseIterable, Sendable {
         case concept, companion, naming, meet, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, different,
-             source, placement, healthKit, walkTime, reminders, pace
+             source, placement, healthKit, walkTime, reminders, building, pace
+    }
+
+    /// The effects that can be cut short.
+    enum CancelID: Hashable, Sendable {
+        /// The building page's clock. Opening the page starts it afresh, so a stale one can
+        /// never tick a loader it did not start.
+        case planLoader
     }
 
     /// Whether an Apple Watch is paired with this iPhone, which decides whether the placement
@@ -166,11 +178,14 @@ public struct OnboardingFeature {
         /// The reader's last week of walking, once read. `nil` until then, and after a
         /// read with nothing honest to say (see `StepPace`). Never reported.
         var stepPace: StepPace?
-        /// True while that week is being read: on the way to the pace page from the page
-        /// before it - the reminders page, the walk-time page after "It changes day to day", or
-        /// the Health page in the Settings replay - which waits for it rather than show the pace
-        /// page without its numbers, and on a return from the Health app with Steps turned on.
+        /// True while that week is being read: on the building page, whose last row waits for
+        /// it; on the way to the pace page from the Health page in the Settings replay, which
+        /// waits for it rather than show the pace page without its numbers; and on a return
+        /// from the Health app with Steps turned on.
         var isLoadingPace: Bool = false
+        /// The building page's loader: the rows it ticks, and how far its clock has got. `nil`
+        /// until the page opens, which decides its rows (`openBuildingPage`).
+        var planLoader: OnboardingFeature.PlanLoader?
         /// What iOS said about notifications as the reader reached the reminders page, read on
         /// the way to it (`remindersLoaded`): never asked, which the page's Continue asks;
         /// already allowed, which it sets the reminder for without a prompt; or declined, which
@@ -179,8 +194,8 @@ public struct OnboardingFeature {
         ///
         /// **It decides what the page offers, and nothing the page's own answers do changes
         /// it**, so the page never swaps its controls in front of the reader in the moment
-        /// before it slides away: a prompt declined leaves Continue where it was, spinning
-        /// through the week's read. What the reader answered is `remindersGranted`. Each way to
+        /// before it slides away: a prompt declined leaves Continue where it was as the loader
+        /// slides in. What the reader answered is `remindersGranted`. Each way to
         /// the page reads it afresh, so a page gone back to and returned to says what iOS says
         /// then.
         var notificationAuthorization: NotificationAuthorization?
@@ -449,9 +464,9 @@ public struct OnboardingFeature {
         /// Forward without a request. On the companion page it keeps the chosen creature
         /// and moves on; on the naming page it keeps the name, refused while the name is
         /// blank; on a question page it keeps the answer, refused while there is none - and
-        /// on the walk-time page reads what the page after it needs first: whether
-        /// notifications are allowed, for the reminders page after a time, or the reader's
-        /// week, for the pace page after "It changes day to day". On the Health screen, when
+        /// on the walk-time page reads whether notifications are allowed first, for the
+        /// reminders page after a time, or after "It changes day to day" opens the loader,
+        /// which reads the reader's week itself. On the Health screen, when
         /// access is already granted, it leads on with no system sheet and without the "skip"
         /// connotation, or on the returning subscriber's path finishes the tour. On the
         /// reminders page it presents Apple's notification prompt, or with notifications
@@ -468,11 +483,19 @@ public struct OnboardingFeature {
         case closeTapped
         case connectHealthTapped
         case healthAuthResponse(Result<Bool, Error>)
-        /// The reader's week of steps has been read, on the way to the pace page from the page
-        /// before it or on a return from the Health app while it is up. `stepsReadable` is the
-        /// Health answer the read started from; `pace` is `nil` for a read with nothing honest
-        /// to say, or no read at all because no steps were readable.
+        /// The reader's week of steps has been read: on the building page, whose last row waits
+        /// for it; on the way to the pace page from the Health page in the Settings replay; or on
+        /// a return from the Health app while either page is up. `stepsReadable` is the Health
+        /// answer the read started from; `pace` is `nil` for a read with nothing honest to say,
+        /// or no read at all because no steps were readable.
         case paceLoaded(stepsReadable: Bool, pace: StepPace?)
+        /// A beat of the building page's clock: the row being worked on ticks and the next one
+        /// begins - sent with that row's slow, linear fill - or, past the last row, the clock is
+        /// through it. See `PlanLoader`.
+        case planLoaderAdvanced
+        /// The building page has held at 100% for `PlanLoader.finishHold`, every row ticked:
+        /// the tour moves on to the pace page.
+        case planLoaderFinished
         /// Health access was previously decided, so `requestAuthorization()` can't re-prompt —
         /// open the Health app (the only place to re-enable; iOS Settings has no Health pane).
         /// Sent from the blocked Health screen and from the pace page when no steps came back.
@@ -612,8 +635,8 @@ public struct OnboardingFeature {
                 // prompt takes the app inactive and back, for one - is not the reader coming
                 // back from Settings, and must not move them.
                 //
-                // After Health's probe rather than beside it, so the pace page the return leads
-                // to reads the week from Health's freshest answer.
+                // After Health's probe rather than beside it, so the loader the return leads to
+                // reads the week - and decides whether to say so - from Health's freshest answer.
                 guard
                     case .refreshPermissionStatus = action,
                     state.step == .reminders,
@@ -636,8 +659,14 @@ public struct OnboardingFeature {
                 // Back from the Health app with Steps on while the pace page is up: read
                 // the week, so the page trades its Open Health ask for the numbers it
                 // promised. The page stays where it is - the reader is already on it.
+                //
+                // On the loader too, which read nothing with nothing readable: a reader who left
+                // the app while it ran and turned Steps on meanwhile would otherwise reach the
+                // pace page connected and unread, which says "You're all set" over a week it
+                // never looked at. The loader's last row waits for this read as it waits for its
+                // own (`paceLoaded`).
                 guard
-                    state.step == .pace,
+                    state.step == .pace || state.step == .building,
                     !wasConnected,
                     state.healthKitConnected,
                     !state.isLoadingPace
@@ -715,7 +744,7 @@ public struct OnboardingFeature {
                     state.advance()
                     return .none
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
-                     .healthKit, .walkTime, .reminders, .pace:
+                     .healthKit, .walkTime, .reminders, .building, .pace:
                     return .none
                 }
 
@@ -786,9 +815,9 @@ public struct OnboardingFeature {
 
             case let .walkTimeTapped(option):
                 // The walk-time page's rows, on the goal page's rule: a tap arriving on any other
-                // page is stale, and changes nothing. Nor does one while the week's read after its
-                // Continue is out: the answer is kept by then, and the page it leaves must not show
-                // another.
+                // page is stale, and changes nothing. Nor does one while the read after its
+                // Continue is out - whether notifications are allowed, for the reminders page: the
+                // answer is kept by then, and the page it leaves must not show another.
                 guard state.step == .walkTime, !state.isBusy else { return .none }
                 // The chosen row tapped again keeps the time the reader set on its picker. Any
                 // other row replaces the answer, at its own suggestion - the time its picker opens
@@ -800,7 +829,7 @@ public struct OnboardingFeature {
             case let .walkTimeChanged(hour, minute):
                 // Only the chosen row draws the picker, and only a row with a time, so a change
                 // arriving with no time held - nothing chosen, or "It changes day to day" - or off
-                // the page, or while the week's read is out, is stale.
+                // the page, or while the read after its Continue is out, is stale.
                 guard
                     state.step == .walkTime,
                     !state.isBusy,
@@ -849,11 +878,12 @@ public struct OnboardingFeature {
                 return takeReturningPath(&state)
 
             case .backTapped:
-                // Only where the page draws the arrow, and never while one of Apple's prompts or
-                // a read is under way: each leads on by itself - the Health sheet off the Health
-                // page, the notification prompt off the reminders page, the reads onto the
-                // reminders and pace pages - and a reader taken back in the middle of it would
-                // have the answer land behind them. The view disables the arrow then as well.
+                // Only where the page draws the arrow - never on the loader, which moves on by
+                // itself - and never while one of Apple's prompts or a read is under way: each
+                // leads on by itself - the Health sheet off the Health page, the notification
+                // prompt off the reminders page, the reads onto the reminders page and, in the
+                // Settings replay, the pace page - and a reader taken back in the middle of it
+                // would have the answer land behind them. The view disables the arrow then as well.
                 //
                 // Going back never undoes a system answer. The Health page a reader comes
                 // back to draws what Health said - connected, or the way to the Health app
@@ -987,8 +1017,8 @@ public struct OnboardingFeature {
                     state.$profile.withLock { $0.walkTime = walkTime }
                     return moveOn(&state)
                 case .reminders:
-                    // Not while the prompt is up or the week's read is out: each leads on by
-                    // itself, and a second tap would ask twice or read twice.
+                    // Not while the prompt is up or a read is out: each leads on by itself, and a
+                    // second tap would ask twice or read twice.
                     guard !state.isBusy else { return .none }
                     switch state.notificationAuthorization {
                     case .authorized:
@@ -1012,6 +1042,9 @@ public struct OnboardingFeature {
                         }
                     }
                 case .concept, .meet, .howItHelps, .different:
+                    return .none
+                case .building:
+                    // The loader draws no control: it moves on to the plan by itself.
                     return .none
                 }
 
@@ -1046,7 +1079,7 @@ public struct OnboardingFeature {
                     // The pace page is the last page, so its way past finishes the tour.
                     return .send(.delegate(.completed(state.makeResult())))
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement, .walkTime:
+                     .otherAppsReason, .different, .source, .placement, .walkTime, .building:
                     return .none
                 }
 
@@ -1093,15 +1126,37 @@ public struct OnboardingFeature {
                 state.isLoadingPace = false
                 state.stepPace = pace
                 state.noteHealthAnswer(stepsReadable: stepsReadable)
-                // Only moves the tour if the reader is still on the page the read started
-                // from: the page before the pace page on their path - for a new reader the
-                // reminders page, or the walk-time page after "It changes day to day"; the
-                // Health page in the Settings replay. A return from the Health app reads the
-                // week while the pace page is already up, and that read must leave the reader
-                // where they are.
+                // On the loader the read is its last row's to wait on, and the loader moves the
+                // tour itself: the row ticks now if the clock is already through it, and
+                // otherwise the clock ticks it when it gets there.
+                if state.step == .building {
+                    return finishPlanLoaderIfReady(&state)
+                }
+                // Anywhere else it only moves the tour if the reader is still on the page the
+                // read started from: the page before the pace page on their path, which is the
+                // Health page in the Settings replay - a new reader's is the loader, above. A
+                // return from the Health app reads the week while the pace page is already up,
+                // and that read must leave the reader where they are.
                 if OnboardingFlow.page(after: state.step, on: state.path) == .pace {
                     state.move(to: .pace, .forward)
                 }
+                return .none
+
+            case .planLoaderAdvanced:
+                // Only on the loader, and only while it runs: a beat arriving anywhere else, or
+                // after every row has ticked, is stale.
+                guard state.step == .building, var loader = state.planLoader, !loader.isFinished else {
+                    return .none
+                }
+                loader.advance(readLanded: !state.isLoadingPace)
+                state.planLoader = loader
+                return loader.isFinished ? holdThePlanLoader() : .none
+
+            case .planLoaderFinished:
+                // Every row ticked and the hold over: on to the plan. Guarded like a beat, so a
+                // finish arriving off the loader, or for a loader not finished, moves nobody.
+                guard state.step == .building, state.planLoader?.isFinished == true else { return .none }
+                state.advance()
                 return .none
 
             case .healthAuthResponse(.failure):
@@ -1131,8 +1186,9 @@ public struct OnboardingFeature {
                 // **The dismissal leads on, as every way off this page does.** It used to
                 // finish the tour and skip the pace page, which had nothing to show a
                 // request that never happened. The rest of the tour is still the reader's,
-                // though: the walk-time page, which needs nothing from Health, and then the
-                // pace page, whose own "Not now" is the way past its ask where Open Health
+                // though: the walk-time page, which needs nothing from Health, the loader, which
+                // reads nothing with nothing readable, and then the pace page, whose own "Not
+                // now" is the way past its ask where Open Health
                 // cannot help - Health restricted on the device, the usual cause, and the
                 // path App Review's managed devices take (18 of their 23 passes on record).
                 // So they reach the paywall they are there to review a few taps later, with
@@ -1190,10 +1246,9 @@ public struct OnboardingFeature {
                 return .none
 
             case let .remindersAuthResponse(.success(granted)):
-                // Every answer leads on. The page's controls stay as they are until it slides
-                // away - `notificationAuthorization` keeps what it was - so Continue spins
-                // through the week's read rather than swapping for the declined state's pair in
-                // the moment before the page goes.
+                // Every answer leads on, to the loader. The page's controls stay as they are
+                // until it slides away - `notificationAuthorization` keeps what it was - rather
+                // than swapping for the declined state's pair in the moment before the page goes.
                 state.isRequestingNotifications = false
                 return leaveRemindersPage(&state, granted: granted)
 
@@ -1345,6 +1400,9 @@ public struct OnboardingFeature {
                 // page's `continued`. The prompt's answer reports itself. Guarded like the
                 // reducer, so a tap while a read is out, or one on a page offering Open Settings
                 // instead, records nothing.
+                //
+                // The loader draws no Continue, so nothing arriving from it is a step: its
+                // arrival is all it reports.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
                 case .naming:
@@ -1384,7 +1442,7 @@ public struct OnboardingFeature {
                     case .notDetermined, nil:   return [Self.event(.onboardingRemindersPrompted, state: state)]
                     case .denied:               return []
                     }
-                case .concept, .companion, .meet, .howItHelps, .different, .pace: return []
+                case .concept, .companion, .meet, .howItHelps, .different, .building, .pace: return []
                 }
 
             case let .permissionStatusResolved(healthKitConnected, _):
@@ -1450,7 +1508,7 @@ public struct OnboardingFeature {
                 case .concept:
                     guard !state.isRestoring else { return [] }
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
-                     .walkTime, .reminders:
+                     .walkTime, .reminders, .building:
                     return []
                 case .meet, .howItHelps, .different, .healthKit, .pace:
                     break
@@ -1535,7 +1593,7 @@ public struct OnboardingFeature {
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return [] }
                     return [Self.event(.onboardingRemindersSkipped, state: state)]
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement, .walkTime:
+                     .otherAppsReason, .different, .source, .placement, .walkTime, .building:
                     return []
                 }
 
@@ -1669,23 +1727,78 @@ public struct OnboardingFeature {
         return .none
     }
 
-    /// Forward from a page the reminders page or the pace page may follow: the walk-time page's
+    /// Forward from a page the reminders page or the loader may follow: the walk-time page's
     /// Continue, and every way off the reminders page.
     ///
-    /// **Neither page arrives without what it shows**, so the tour moves when a read lands,
-    /// holding the page's controls and back arrow meanwhile (`isBusy`). For the reminders page
-    /// that is whether notifications are allowed (`remindersLoaded`), which decides what it
-    /// offers; for the pace page the reader's week, from what Health has said (`paceLoaded`).
+    /// **The reminders page never arrives without knowing what it can offer**, so the tour moves
+    /// there when whether notifications are allowed has been read (`remindersLoaded`), holding
+    /// the page's controls and back arrow meanwhile (`isBusy`). **The loader opens at once**, and
+    /// reads the reader's week itself (`openBuildingPage`). The pace page, should it ever follow
+    /// one of these pages directly, would wait for the week as it does in the Settings replay.
     /// Any other page is moved to at once.
     private func moveOn(_ state: inout State) -> Effect<Action> {
         switch OnboardingFlow.page(after: state.step, on: state.path) {
         case .reminders:
             return openRemindersPage(&state)
+        case .building:
+            return openBuildingPage(&state)
         case .pace:
             return openPacePage(&state, readable: state.healthKitConnected)
         default:
             state.advance()
             return .none
+        }
+    }
+
+    /// Opens the building page: its rows decided for this reader (`State.planLoaderRows`), and
+    /// both of its halves started together - the reader's week read from Apple Health, which the
+    /// last row waits for, and the clock that ticks the rows (`runPlanLoader`).
+    ///
+    /// **The read is the plan's real one** (`loadPace`), the read the pace page shows the
+    /// numbers of: with nothing readable it asks Health nothing and answers at once, and the
+    /// loader draws no Health row.
+    private func openBuildingPage(_ state: inout State) -> Effect<Action> {
+        let loader = PlanLoader(rows: state.planLoaderRows)
+        state.planLoader = loader
+        state.isLoadingPace = true
+        state.advance()
+        return .merge(
+            loadPace(readable: state.healthKitConnected),
+            runPlanLoader(rowCount: loader.rows.count)
+        )
+    }
+
+    /// The building page's clock: a hold at 0, a beat for each row - each sent with that row's
+    /// slow, linear fill, which the bar and the count follow - and one more once the clock is
+    /// through the last row, which ticks it if the read is in (`PlanLoader`).
+    private func runPlanLoader(rowCount: Int) -> Effect<Action> {
+        .run { [clock] send in
+            try await clock.sleep(for: PlanLoader.startHold)
+            for _ in 0..<rowCount {
+                await send(.planLoaderAdvanced, animation: PlanLoader.rowAnimation(rowCount: rowCount))
+                try await clock.sleep(for: PlanLoader.rowDuration(rowCount: rowCount))
+            }
+            await send(.planLoaderAdvanced)
+        }
+        .cancellable(id: CancelID.planLoader, cancelInFlight: true)
+    }
+
+    /// Ticks the loader's last row once the read has landed, if the clock is already through
+    /// it, and holds the page at 100% before the plan. Nothing while the clock is still counting:
+    /// its own beat ticks the row then.
+    private func finishPlanLoaderIfReady(_ state: inout State) -> Effect<Action> {
+        guard var loader = state.planLoader, !loader.isFinished else { return .none }
+        loader.readLanded()
+        state.planLoader = loader
+        return loader.isFinished ? holdThePlanLoader() : .none
+    }
+
+    /// The loader's hold at 100%, every row ticked, before the pace page: long enough to see it
+    /// done, and for VoiceOver to say the plan is ready.
+    private func holdThePlanLoader() -> Effect<Action> {
+        .run { [clock] send in
+            try await clock.sleep(for: PlanLoader.finishHold)
+            await send(.planLoaderFinished)
         }
     }
 
@@ -1739,9 +1852,10 @@ public struct OnboardingFeature {
         }
     }
 
-    /// Reads the reader's week for the pace page. The tour moves onto the page when the
-    /// read comes back (`paceLoaded`), so the page never arrives without its numbers and
-    /// then changes under the reader.
+    /// Reads the reader's week for the pace page, where no loader comes before it - the
+    /// Settings replay, from its Health page. The tour moves onto the page when the read comes
+    /// back (`paceLoaded`), so the page never arrives without its numbers and then changes
+    /// under the reader.
     private func openPacePage(_ state: inout State, readable: Bool) -> Effect<Action> {
         state.isLoadingPace = true
         return loadPace(readable: readable)
@@ -1750,9 +1864,10 @@ public struct OnboardingFeature {
     /// Reads the week before today and projects it onto the tank the reader starts
     /// next, exactly as the paywall's walking card does, so the two cannot disagree.
     ///
-    /// **Always an effect, even with nothing to read**, so every way onto the pace page
-    /// arrives the same way, through `paceLoaded`. With no steps readable there is nothing
-    /// to read - a denied read returns zeros - so it answers `nil` without asking Health.
+    /// **Always an effect, even with nothing to read**, so every way onto the pace page - the
+    /// loader's last row among them - arrives the same way, through `paceLoaded`. With no steps
+    /// readable there is nothing to read - a denied read returns zeros - so it answers `nil`
+    /// without asking Health.
     private func loadPace(readable: Bool) -> Effect<Action> {
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         let stepsBudget = ProgressionBudgets.stepsBudget(forTankOrdinal: lifetimeTanksStarted + 1)
@@ -1826,6 +1941,7 @@ extension OnboardingFeature.Step {
         case .healthKit:       "health_kit"
         case .walkTime:        "walk_time"
         case .reminders:       "reminders"
+        case .building:        "building"
         case .pace:            "pace"
         }
     }
@@ -2047,12 +2163,24 @@ extension OnboardingFeature.State {
     }
 
     /// While one of Apple's sheets is up - Health's, or the notification prompt - or a read that
-    /// leads on is out: the reader's week, or whether notifications are allowed. Each leads on by
-    /// itself - a sheet off its page, a read onto the page it is for - so the back arrow waits
-    /// them out, and the button that started one shows a spinner: the Health page's, or the
-    /// walk-time or reminders page's Continue.
+    /// leads on is out: whether notifications are allowed, or the reader's week. Each leads on by
+    /// itself - a sheet off its page, a read onto the page it is for, the week's read on the
+    /// loader through its last row - so the back arrow waits them out, and the button that
+    /// started one shows a spinner: the Health page's, or the walk-time or reminders page's
+    /// Continue.
     var isBusy: Bool {
         isRequestingPermission || isLoadingPace || isLoadingNotifications || isRequestingNotifications
+    }
+
+    /// The rows the building page's loader ticks for this reader
+    /// (`PlanLoader.rows(stepsReadable:reminderSet:)`): the Health row with steps readable, and
+    /// the reminder row when the reminders page set one in this run of the tour - allowed, with
+    /// a time kept to set it at.
+    var planLoaderRows: [OnboardingFeature.PlanLoader.Row] {
+        OnboardingFeature.PlanLoader.rows(
+            stepsReadable: healthKitConnected,
+            reminderSet: remindersGranted == true && keptWalkTimeOfDay != nil
+        )
     }
 
     /// The time of day the walk-time page kept: what the reminders page promises the reminder at,

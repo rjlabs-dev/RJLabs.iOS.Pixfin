@@ -8,7 +8,8 @@ import XCTest
 /// obstacles, the other-apps question and the question asked after a yes there, the page on how
 /// Pixfin works differently, the question asking where the reader heard about Pixfin, the one
 /// asking where their companion should live, the Health page, the question asking when the reader
-/// can walk and the pace page after it, and every way the tour completes.
+/// can walk, the reminders page after a time, the loader that builds the plan and the pace page
+/// after it, and every way the tour completes.
 /// (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
@@ -340,9 +341,9 @@ final class OnboardingUITests: PixfinUITestCase {
 
         answerOtherApps(.yes)
         waitForOtherAppsReasonPage()
-        // "Step 10 of 16": the page joins the count with the yes. The numbers are read rather
+        // "Step 10 of 17": the page joins the count with the yes. The numbers are read rather
         // than the words, which follow the simulator's language.
-        assertLabel(progress, contains: "16")
+        assertLabel(progress, contains: "17")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
 
         let streak = otherAppsReasonRow(.streak)
@@ -373,12 +374,12 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(otherAppsReasonPage.waitForNonExistence(timeout: 5), "The reason page did not leave")
 
         // A no takes the page off the reader's path: Continue leads straight on to the different
-        // page, and the bar's count loses the page - "Step 10 of 15".
+        // page, and the bar's count loses the page - "Step 10 of 16".
         answerOtherApps(.no)
         XCTAssertTrue(differentPage.waitForExistence(timeout: 5), "A no should lead straight on to the different page")
         XCTAssertFalse(otherAppsReasonPage.exists, "A no must not ask what made the reader stop")
-        assertLabel(progress, contains: "15")
-        XCTAssertFalse(progress.label.contains("16"), "The bar should no longer count the page asked after a yes")
+        assertLabel(progress, contains: "16")
+        XCTAssertFalse(progress.label.contains("17"), "The bar should no longer count the page asked after a yes")
 
         backArrow.tap()
         XCTAssertTrue(otherAppsPage.waitForExistence(timeout: 5),
@@ -412,8 +413,8 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 11 of 16": after a yes, the reason page counts as well.
-        assertLabel(progress, contains: "16")
+        // "Step 11 of 17": after a yes, the reason page counts as well.
+        assertLabel(progress, contains: "17")
         XCTAssertTrue(continueButton.isEnabled, "The page asks for nothing, so its Continue never waits")
 
         continueButton.tap()
@@ -442,9 +443,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 12 of 16": after a yes and a reason, every page before it counts.
+        // "Step 12 of 17": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "12")
-        assertLabel(progress, contains: "16")
+        assertLabel(progress, contains: "17")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
 
         let tiktok = sourceRow(.tiktok)
@@ -488,9 +489,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 13 of 16": after a yes and a reason, every page before it counts.
+        // "Step 13 of 17": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "13")
-        assertLabel(progress, contains: "16")
+        assertLabel(progress, contains: "17")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is ticked for the reader, so Continue must wait")
 
         let home = placementRow(.homeScreen)
@@ -531,10 +532,10 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// The Health page asks in the companion's name - "Let Pip see your steps" - which is the
-    /// reader's own text, so the same in any language. It is the third-to-last step, with the
+    /// reader's own text, so the same in any language. It is the fourth-to-last step, with the
     /// back arrow still drawn, and its Continue still opens Apple's sheet (mocked in DEBUG; with
     /// no seed it has no steps to give), after which the tour leads on to the question asking when
-    /// the reader can walk - not to the pace page, whose week is read from that page.
+    /// the reader can walk - not to the pace page, whose week is read on the loader before it.
     func testHealthPageAsksInTheCompanionsName() {
         launch(onboardingSeen: false)
         walkPitchScreens(name: "Pip")
@@ -545,9 +546,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The Health page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The Health page should draw the progress bar")
-        // "Step 14 of 16": after a yes and a reason, every page before it counts.
+        // "Step 14 of 17": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "14")
-        assertLabel(progress, contains: "16")
+        assertLabel(progress, contains: "17")
 
         healthKitConnect.tap()
         XCTAssertTrue(walkTimePage.waitForExistence(timeout: 5),
@@ -571,9 +572,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 15 of 16": after a yes and a reason, every page before it counts.
+        // "Step 15 of 17": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "15")
-        assertLabel(progress, contains: "16")
+        assertLabel(progress, contains: "17")
         let subtitle = walkTimePage.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
         XCTAssertTrue(subtitle.waitForExistence(timeout: 5), "The page should say the companion's name")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
@@ -616,9 +617,10 @@ final class OnboardingUITests: PixfinUITestCase {
     /// The page after a time: "Pip will remind you at 12:30 PM" - the name the reader's own text,
     /// so the same in any language - over the reminder as it lands on the Lock Screen. Never asked,
     /// its one control is Continue, which presents Apple's prompt (mocked in DEBUG, which grants
-    /// without a dialog) with nothing in front of it, and the tour leads on to the pace page. The
-    /// time kept puts the page on the path, so it counts as "Step 16 of 17", with the back arrow
-    /// drawn: back is the walk-time page, still answered, whose Continue returns.
+    /// without a dialog) with nothing in front of it, and the tour leads on through the loader to
+    /// the pace page. The time kept puts the page on the path, so it counts as "Step 16 of 18",
+    /// with the back arrow drawn: back is the walk-time page, still answered, whose Continue
+    /// returns.
     func testRemindersPageAsksThenLeadsOn() {
         launch(onboardingSeen: false, notificationsNotDetermined: true)
         walkToWalkTimePage(name: "Pip")
@@ -631,7 +633,7 @@ final class OnboardingUITests: PixfinUITestCase {
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
         assertLabel(progress, contains: "16")
-        assertLabel(progress, contains: "17")
+        assertLabel(progress, contains: "18")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.remindersNotNow].exists,
                        "Nothing may stand in front of Apple's prompt, Not now included")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.remindersOpenSettings].exists,
@@ -644,16 +646,18 @@ final class OnboardingUITests: PixfinUITestCase {
         waitForRemindersPage()
 
         continueButton.tap()
+        waitThroughTheLoader()
         XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.paceNotNow].waitForExistence(timeout: 5),
-                      "Apple's prompt answering should lead on to the pace page")
+                      "Apple's prompt answering should lead on through the loader to the pace page")
         XCTAssertFalse(backArrow.exists, "The pace page must not draw a back arrow")
     }
 
     /// Notifications declined before the page, and iOS will not show its prompt a second time,
     /// so the page offers Pixfin's notification settings in place of Continue, with Not now beside
-    /// it, which leads on to the pace page. (Open Settings isn't tapped: it would background the
-    /// app to Settings.) `denyPermissions` makes the mocks report notifications declined, and
-    /// Health too, which the Health page's own Not now answers.
+    /// it, which leads on through the loader - with no reminder row, since none was set - to the
+    /// pace page. (Open Settings isn't tapped: it would background the app to Settings.)
+    /// `denyPermissions` makes the mocks report notifications declined, and Health too, which the
+    /// Health page's own Not now answers.
     func testRemindersDeclinedOffersSettingsWithAWayPast() {
         launch(onboardingSeen: false, denyPermissions: true)
         walkPitchScreens()
@@ -667,8 +671,12 @@ final class OnboardingUITests: PixfinUITestCase {
                        "A Continue would ask iOS for a prompt it will not show again")
 
         tapButton(AccessibilityID.Onboarding.remindersNotNow)
+        XCTAssertTrue(buildingPage.waitForExistence(timeout: 5), "Not now should lead on to the loader")
+        XCTAssertFalse(buildingRow("reminder").exists, "No reminder was set, so the loader has no reminder row")
+        XCTAssertFalse(buildingRow("health").exists, "Nothing is readable, so the loader reads nothing from Health")
+        waitThroughTheLoader()
         XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.paceNotNow].waitForExistence(timeout: 5),
-                      "Not now should lead on to the pace page")
+                      "The loader should lead on to the pace page")
         tapButton(AccessibilityID.Onboarding.paceNotNow)
         assertOnboardingDismissed()
     }
@@ -690,10 +698,11 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The app must not be reachable behind the gate")
     }
 
-    /// The sheet resolving does not end the tour: past the walk-time and reminders pages, it lands
-    /// on the pace page. With no steps coming back (the unseeded mock has none, which is what a decline looks
-    /// like), the page asks for Health - and offers a way past, since a page that locked the
-    /// reader in would trap everyone the steps check is wrong about, App Review among them.
+    /// The sheet resolving does not end the tour: past the walk-time and reminders pages and the
+    /// loader, it lands on the pace page. With no steps coming back (the unseeded mock has none,
+    /// which is what a decline looks like), the page asks for Health - and offers a way past, since
+    /// a page that locked the reader in would trap everyone the steps check is wrong about, App
+    /// Review among them.
     func testPacePageWithoutStepsAsksForHealthWithAWayPast() {
         launch(onboardingSeen: false, premium: false)
         walkPitchScreens()
@@ -702,6 +711,7 @@ final class OnboardingUITests: PixfinUITestCase {
         healthKitConnect.tap()
         answerWalkTime()
         passReminders()
+        waitThroughTheLoader()
 
         // The ask, not the paywall. (Open Health isn't tapped: it would background the app
         // to the Health app.)
@@ -724,7 +734,7 @@ final class OnboardingUITests: PixfinUITestCase {
     /// a daily plan set from their own week and how long walking it would take to raise a
     /// companion, on the screen before the paywall. `screenshotStats` gives the HealthKit mock readable steps
     /// and a varied week, so the Health page opens already connected. The week is read on the
-    /// reminders page's way on, on the way to the pace page.
+    /// loader, on the way to the pace page.
     func testPacePageShowsTheReadersWeek() {
         launch(onboardingSeen: false, screenshotStats: true)
         walkPitchScreens()
@@ -732,12 +742,45 @@ final class OnboardingUITests: PixfinUITestCase {
         tapButton(AccessibilityID.Onboarding.healthKitContinue)
         answerWalkTime()
         passReminders()
+        waitThroughTheLoader()
 
         XCTAssertTrue(element(AccessibilityID.Onboarding.pacePlan).waitForExistence(timeout: 5),
                       "A week of steps should put the reader's daily plan on the pace page")
         XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.paceOpenHealth].exists,
                        "Steps came back, so the page has nothing to ask for")
 
+        tapButton(AccessibilityID.Onboarding.paceDone)
+        assertOnboardingDismissed()
+    }
+
+    /// The page after the last question builds the reader's plan: a count and a bar over a
+    /// checklist of what the app does on the way to it - the week read from Health, the usual
+    /// pace, today's goal, the reminder the reminders page set and the companion's tank - each
+    /// ticking in turn. The tank row says the companion's name, the reader's own text, so the same
+    /// in any language. It draws no controls, no back arrow and not the tour's progress bar, and
+    /// moves on to the plan by itself. `screenshotStats` gives the HealthKit mock readable steps
+    /// and a week, so the Health row is among the rows.
+    func testBuildingPageBuildsThePlanThenMovesOn() {
+        launch(onboardingSeen: false, screenshotStats: true)
+        walkPitchScreens(name: "Pip")
+        tapButton(AccessibilityID.Onboarding.healthKitContinue)
+        answerWalkTime()
+        passReminders()
+
+        XCTAssertTrue(buildingPage.waitForExistence(timeout: 5), "The reminders page should lead on to the loader")
+        XCTAssertTrue(remindersPage.waitForNonExistence(timeout: 5), "The reminders page did not leave")
+        for row in ["health", "pace", "goal", "reminder", "tank"] {
+            XCTAssertTrue(buildingRow(row).exists, "The loader should draw its \(row) row")
+        }
+        assertLabel(buildingRow("tank"), contains: "Pip")
+        XCTAssertFalse(backArrow.exists, "The loader must not draw a back arrow")
+        XCTAssertFalse(element(AccessibilityID.Onboarding.progress).exists,
+                       "The loader must not draw the tour's progress bar")
+        XCTAssertFalse(continueButton.exists, "The loader draws no controls")
+
+        XCTAssertTrue(buildingPage.waitForNonExistence(timeout: 10), "The loader should move on by itself")
+        XCTAssertTrue(element(AccessibilityID.Onboarding.pacePlan).waitForExistence(timeout: 5),
+                      "The loader should lead on to the reader's plan")
         tapButton(AccessibilityID.Onboarding.paceDone)
         assertOnboardingDismissed()
     }
@@ -821,8 +864,9 @@ final class OnboardingUITests: PixfinUITestCase {
     /// to re-enable). `denyPermissions` makes the mock report `.unnecessary` + not-readable.
     /// (The button isn't tapped: it would background the app to the Health app.) The "Not now"
     /// beside it leads on rather than ending the tour, as every way off the Health page does - to
-    /// the walk-time page, and past it, after "It changes day to day", which sets no reminder, to
-    /// the pace page - and that page's own "Not now" is the rest of the way out.
+    /// the walk-time page, and past it, after "It changes day to day", which sets no reminder,
+    /// through the loader to the pace page - and that page's own "Not now" is the rest of the way
+    /// out.
     func testHealthDeniedShowsOpenHealth() {
         launch(onboardingSeen: false, denyPermissions: true)
         walkPitchScreens()
@@ -839,8 +883,13 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(element(AccessibilityID.Onboarding.root).exists,
                       "Not now on the Health page must not end the tour")
         answerWalkTime(.varies)
+        XCTAssertTrue(buildingPage.waitForExistence(timeout: 5),
+                      "After \"It changes day to day\" the walk-time page should lead straight on to the loader")
+        XCTAssertFalse(remindersPage.exists, "It changes day to day sets no time, so there is no reminder to ask about")
+        XCTAssertFalse(buildingRow("reminder").exists, "No reminder was set, so the loader has no reminder row")
+        waitThroughTheLoader()
         XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.paceNotNow].waitForExistence(timeout: 5),
-                      "The walk-time page should lead on to the pace page's ask")
+                      "The loader should lead on to the pace page's ask")
 
         tapButton(AccessibilityID.Onboarding.paceNotNow)
         assertOnboardingDismissed()
@@ -878,16 +927,18 @@ final class OnboardingUITests: PixfinUITestCase {
 
         // Dismissing is what moves them on - and it has to, because this step has no skip.
         // It leads on as every way off the Health page does, to the walk-time page, which needs
-        // nothing from Health, and past it and the reminders page to the pace page, whose own
-        // "Not now" needs nothing Health can refuse: not being trapped is only worth anything if
-        // the user actually reaches the app. This is the path App Review's managed devices take.
+        // nothing from Health, and past it, the reminders page and the loader to the pace page,
+        // whose own "Not now" needs nothing Health can refuse: not being trapped is only worth
+        // anything if the user actually reaches the app. This is the path App Review's managed
+        // devices take.
         alertOK.tap()
         XCTAssertTrue(walkTimePage.waitForExistence(timeout: 5),
                       "Dismissing the alert should lead on to the walk-time page")
         answerWalkTime()
         passReminders()
+        waitThroughTheLoader()
         XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.paceNotNow].waitForExistence(timeout: 5),
-                      "The reminders page should lead on to the pace page's ask")
+                      "The loader should lead on to the pace page's ask")
         tapButton(AccessibilityID.Onboarding.paceNotNow)
         assertOnboardingDismissed()
     }
@@ -904,7 +955,7 @@ final class OnboardingUITests: PixfinUITestCase {
 
         // HealthKit already connected → Continue, not Connect / Not now. The walk-time page
         // follows it, then the reminders page, where the notifications mock reports them already
-        // allowed, then the pace page, and that page's Done ends the tour.
+        // allowed, then the loader and the pace page, and that page's Done ends the tour.
         let healthKitContinue = app.buttons[AccessibilityID.Onboarding.healthKitContinue]
         XCTAssertTrue(healthKitContinue.waitForExistence(timeout: 5),
                       "HealthKit screen should confirm the connection with a forward button")
@@ -913,6 +964,7 @@ final class OnboardingUITests: PixfinUITestCase {
         healthKitContinue.tap()
         answerWalkTime()
         passReminders()
+        waitThroughTheLoader()
 
         tapButton(AccessibilityID.Onboarding.paceDone)
         assertOnboardingDismissed()
@@ -1082,6 +1134,16 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// The reminders page's root, which the shell puts on it. Type-agnostic: it is a container.
     private var remindersPage: XCUIElement { element(AccessibilityID.Onboarding.page("reminders")) }
+
+    /// The loader's root, which the shell puts on it. Type-agnostic: it is a container.
+    private var buildingPage: XCUIElement { element(AccessibilityID.Onboarding.page("building")) }
+
+    /// A row on the loader's checklist, by the row's name (`health`, `pace`, `goal`, `reminder`,
+    /// `tank`). Type-agnostic: a row is one element, its words and whether it is done read
+    /// together.
+    private func buildingRow(_ row: String) -> XCUIElement {
+        element(AccessibilityID.Onboarding.buildingRow(row))
+    }
 
     /// The walk-time page's time picker, drawn on the chosen row when it has a time. Type-agnostic:
     /// a compact date picker is its own kind of element.
@@ -1413,15 +1475,25 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// Passes the reminders page with its Continue. The DEBUG notifications mock reports
     /// notifications already allowed unless a launch flag says otherwise, so Continue sets the
-    /// reminder and leads on to the pace page with no prompt.
+    /// reminder and leads on to the loader with no prompt.
     private func passReminders(file: StaticString = #filePath, line: UInt = #line) {
         waitForRemindersPage(file: file, line: line)
         continueButton.tap()
     }
 
+    /// Waits out the loader, which takes no taps and moves on to the plan by itself in about four
+    /// seconds: its page, and then its page gone. Ten seconds for the second, for a slow
+    /// simulator.
+    private func waitThroughTheLoader(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(buildingPage.waitForExistence(timeout: 5), "The loader did not appear",
+                      file: file, line: line)
+        XCTAssertTrue(buildingPage.waitForNonExistence(timeout: 10), "The loader did not move on by itself",
+                      file: file, line: line)
+    }
+
     /// Passes the walk-time page with `option` chosen, at the time its row suggests: the lunch
     /// row by default, which every phone shows above the pinned bar. A time leads on to the
-    /// reminders page, and "It changes day to day" to the pace page.
+    /// reminders page, and "It changes day to day" to the loader.
     private func answerWalkTime(
         _ option: OnboardingProfile.WalkTime.Option = .lunch,
         file: StaticString = #filePath,
@@ -1510,15 +1582,16 @@ final class OnboardingUITests: PixfinUITestCase {
     /// From the first onboarding screen, proceeds through HealthKit via "Continue" - its
     /// pre-request screen has no in-app skip (the system sheet always shows, mocked in
     /// DEBUG) - then past the walk-time page with the lunch row chosen, the reminders page, where
-    /// the mock reports notifications allowed, so Continue sets the reminder, and the pace page.
-    /// With no seed the mock has no steps to give, so the pace page asks for Health, and "Not
-    /// now" is what ends the tour.
+    /// the mock reports notifications allowed, so Continue sets the reminder, the loader, which
+    /// moves on by itself, and the pace page. With no seed the mock has no steps to give, so the
+    /// pace page asks for Health, and "Not now" is what ends the tour.
     private func completeByProceeding(name: String? = nil) {
         walkPitchScreens(name: name)
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
         healthKitConnect.tap()
         answerWalkTime()
         passReminders()
+        waitThroughTheLoader()
         tapButton(AccessibilityID.Onboarding.paceNotNow)
     }
 
@@ -1542,6 +1615,7 @@ final class OnboardingUITests: PixfinUITestCase {
                       "The replay's plan should follow the Health page directly")
         XCTAssertFalse(walkTimePage.exists, "The replay should not ask when the reader can walk")
         XCTAssertFalse(remindersPage.exists, "The replay should not set a reminder")
+        XCTAssertFalse(buildingPage.exists, "The replay's plan should not be built again")
         tapButton(AccessibilityID.Onboarding.paceNotNow)
     }
 

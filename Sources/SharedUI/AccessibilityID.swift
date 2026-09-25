@@ -131,6 +131,15 @@ public enum AccessibilityID {
         public static let remindersOpenSettings = "onboarding.reminders.open-settings"
         public static let remindersNotNow = "onboarding.reminders.not-now"
 
+        /// One row on the building page's checklist, by its name (`onboarding.building.row.health`).
+        /// A row is one element, its words and whether it is done read together, and not a button,
+        /// so a UI test finds it type-agnostically. Only the rows this reader's loader ticks are
+        /// there: the Health row with steps readable, and the reminder row after the reminders
+        /// page set one. The page has no control: it moves on to the pace page by itself.
+        public static func buildingRow(_ row: String) -> String {
+            "onboarding.building.row.\(row)"
+        }
+
         /// The pace page, the tour's last. `pacePlan` is the reader's daily plan, set from their
         /// average and present only when a week of steps came back - its value still says
         /// average, which is what the headline showed before it became a plan, and a shipped

@@ -601,6 +601,798 @@
         }
       }
     },
+    "Onboarding.Building.Line %@" : {
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. The line under the bar while a row is worked on: %@ is that row's own words (Onboarding.Building.Row.*), and this adds only what shows the work is under way - an ellipsis, written and spaced the way your language writes one after a phrase (German puts a no-break space before it; French, Italian, Spanish and Portuguese none; Chinese uses its two-character ellipsis).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@…"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@……"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@……"
+          }
+        }
+      }
+    },
+    "Onboarding.Building.Ready" : {
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. The line under the bar once every row has ticked, for the moment before the plan appears, and what VoiceOver announces then. The plan is the reader's daily step plan: make any adjective agree with the word for the plan, never with the reader.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan ist fertig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan is ready"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan está listo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan est prêt"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo piano è pronto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランの準備ができました"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano está pronto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的计划已就绪"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的計畫已就緒"
+          }
+        }
+      }
+    },
+    "Onboarding.Building.Row.Done" : {
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. VoiceOver only: read after a checklist row once it has its check - the row is done. A short status word, not a button title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hecho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fatto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concluído"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已完成"
+          }
+        }
+      }
+    },
+    "Onboarding.Building.Row.Goal" : {
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. One row on the checklist, which gets a check when it is done; the same words, with an ellipsis, are the line under the bar while the row is worked on (Onboarding.Building.Line %@). Every row is something the app really does, so keep it plain and never promise more. Write it as a short task label that reads right both beside a check and as the line under the bar: an activity (English 'Reading...', 'Finding...'), a noun ('Lecture de...') or an infinitive ('...lesen'), whichever your language uses for a progress step. At most three lines on a small iPhone. This row: setting the day's step goal, the reader's usual pace plus a few minutes of walking - the plan the next page leads with. Use the tour's words for today's step goal (Onboarding.Reminders.Subtitle). A no-break space (U+00A0) keeps a short last word with the word before it where it would otherwise be left alone on a line (German 'heute festlegen', Spanish 'de hoy').",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Schrittziel für heute festlegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setting today’s step goal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fijando tu objetivo de pasos de hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Définition de votre objectif de pas du jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazione del tuo obiettivo di passi di oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日の歩数目標を設定"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definindo sua meta de passos de hoje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设定今天的步数目标"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定今天的步數目標"
+          }
+        }
+      }
+    },
+    "Onboarding.Building.Row.Health %lld" : {
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. One row on the checklist, which gets a check when it is done; the same words, with an ellipsis, are the line under the bar while the row is worked on (Onboarding.Building.Line %@). Every row is something the app really does, so keep it plain and never promise more. Write it as a short task label that reads right both beside a check and as the line under the bar: an activity (English 'Reading...', 'Finding...'), a noun ('Lecture de...') or an infinitive ('...lesen'), whichever your language uses for a progress step. At most three lines on a small iPhone. This row: reading the reader's steps from Apple Health, which really happens while the page is up. %lld is how many days are read - 7, the whole days before today - so the 'other' form is the one shown. Use the Health app's name your language uses in the tour's other lines (Onboarding.HealthKit.Subtitle %@).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Schritte des letzten %lld Tages aus Apple Health lesen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Schritte der letzten %lld Tage aus Apple Health lesen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reading your last %lld day from Apple Health"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reading your last %lld days from Apple Health"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Leyendo tu último %lld día desde la app Salud"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Leyendo tus últimos %lld días desde la app Salud"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lecture de %lld jour dans Apple Santé"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lecture de vos %lld derniers jours dans Apple Santé"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lettura dell’ultimo %lld giorno dall’app Salute"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lettura degli ultimi %lld giorni dall’app Salute"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ヘルスケアから過去%lld日間の歩数を読み込み"
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lendo seu último %lld dia do Apple Saúde"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lendo seus últimos %lld dias do Apple Saúde"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Apple 健康读取最近 %lld 天的步数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從 Apple 健康讀取最近 %lld 天的步數"
+          }
+        }
+      }
+    },
+    "Onboarding.Building.Row.InProgress" : {
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. VoiceOver only: read after the checklist row being worked on, which shows a spinner. A short status word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Arbeit"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In progress"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En curso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In corso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "処理中"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em andamento"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进行中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "進行中"
+          }
+        }
+      }
+    },
+    "Onboarding.Building.Row.Pace" : {
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. One row on the checklist, which gets a check when it is done; the same words, with an ellipsis, are the line under the bar while the row is worked on (Onboarding.Building.Line %@). Every row is something the app really does, so keep it plain and never promise more. Write it as a short task label that reads right both beside a check and as the line under the bar: an activity (English 'Reading...', 'Finding...'), a noun ('Lecture de...') or an infinitive ('...lesen'), whichever your language uses for a progress step. At most three lines on a small iPhone. This row: working out how much the reader usually walks in a day, from the week just read (or, with no week to read, from how active they said their days are). Use the tour's word for 'usual' (Onboarding.Pace.Plan.Usual %@).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein übliches Tempo ermitteln"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finding your usual pace"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculando tu ritmo habitual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcul de votre rythme habituel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcolo del tuo ritmo abituale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつものペースを計算"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculando seu ritmo de sempre"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计算你平时的节奏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計算你平時的節奏"
+          }
+        }
+      }
+    },
+    "Onboarding.Building.Row.Reminder %@" : {
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. One row on the checklist, which gets a check when it is done; the same words, with an ellipsis, are the line under the bar while the row is worked on (Onboarding.Building.Line %@). Every row is something the app really does, so keep it plain and never promise more. Write it as a short task label that reads right both beside a check and as the line under the bar: an activity (English 'Reading...', 'Finding...'), a noun ('Lecture de...') or an infinitive ('...lesen'), whichever your language uses for a progress step. At most three lines on a small iPhone. This row, shown only when the reader allowed notifications on the page before: scheduling their daily walk reminder. %@ is the time the reader's daily walk reminder fires, already formatted in their own 12- or 24-hour clock ('12:30', '12:30 PM'); keep the word in front of it and the time together with a no-break space (U+00A0), as Onboarding.Reminders.Title does, and where a single word follows the time (English 'reminder', German 'einrichten'), keep it with the time the same way, so it is never left alone on a line. Use the tour's word for the reminder (Onboarding.Reminders.Disabled).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Erinnerung um %@ einrichten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheduling your %@ reminder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programando tu recordatorio de las %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmation de votre rappel de %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmazione del promemoria delle %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ のお知らせを設定"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agendando seu lembrete das %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 %@ 的提醒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 %@ 的提醒"
+          }
+        }
+      }
+    },
+    "Onboarding.Building.Row.Tank %@" : {
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. One row on the checklist, which gets a check when it is done; the same words, with an ellipsis, are the line under the bar while the row is worked on (Onboarding.Building.Line %@). Every row is something the app really does, so keep it plain and never promise more. Write it as a short task label that reads right both beside a check and as the line under the bar: an activity (English 'Reading...', 'Finding...'), a noun ('Lecture de...') or an infinitive ('...lesen'), whichever your language uses for a progress step. At most three lines on a small iPhone. This row, the last: getting ready the tank the reader's companion will live in, which starts once they subscribe. %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name, so it has no grammatical gender - nothing may agree with it. Say it without a possessive ending on the name (German adds an -s, French elides 'de' before a vowel): 'the tank for {name}' is fine. Use the app's word for the tank (AppRoot.Tab.Tank). A no-break space (U+00A0) keeps a short last word with the word before it where it would otherwise be left alone on a line (English 'tank ready', French 'pour {name}'). Onboarding.Building.Row.Tank.NoName is the same row without a name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Becken für %@ vorbereiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting %@’s tank ready"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando el acuario de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation de l’aquarium pour %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparazione dell’acquario di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ の水槽を準備"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando o aquário de %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为 %@ 准备鱼缸"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為 %@ 準備魚缸"
+          }
+        }
+      }
+    },
+    "Onboarding.Building.Row.Tank.NoName" : {
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. One row on the checklist, which gets a check when it is done; the same words, with an ellipsis, are the line under the bar while the row is worked on (Onboarding.Building.Line %@). Every row is something the app really does, so keep it plain and never promise more. Write it as a short task label that reads right both beside a check and as the line under the bar: an activity (English 'Reading...', 'Finding...'), a noun ('Lecture de...') or an infinitive ('...lesen'), whichever your language uses for a progress step. At most three lines on a small iPhone. This row, the last, when the reader kept no name for their companion: getting their tank ready. Onboarding.Building.Row.Tank %@ is the same row with the companion's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Becken vorbereiten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting your tank ready"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando tu acuario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation de votre aquarium"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparazione del tuo acquario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽を準備"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparando seu aquário"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "准备你的鱼缸"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "準備你的魚缸"
+          }
+        }
+      }
+    },
+    "Onboarding.Building.Title %@" : {
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. Its title, above the bar. %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name, so it has no grammatical gender - nothing may agree with it. Say it without a possessive ending on the name where that would change the name or depend on how it ends (German adds an -s, French elides 'de' before a vowel): 'the plan for {name}' is fine. The plan is the reader's daily step plan, the word Onboarding.Pace.Plan uses. A no-break space (U+00A0) keeps the name with the word before it, or the word for the plan with the name, so neither is left alone on a line; in Japanese a line break splits the title where a phrase ends. Onboarding.Building.Title.NoName is the same title without a name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Plan für %@ entsteht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Building %@’s plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creando el plan de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Création du plan pour %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creazione del piano di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ の\nプランを作成中"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criando o plano de %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的计划制定中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的計畫制定中"
+          }
+        }
+      }
+    },
+    "Onboarding.Building.Title.NoName" : {
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. Its title when the reader kept no name for their companion. The plan is the reader's daily step plan, the word Onboarding.Pace.Plan uses. Onboarding.Building.Title %@ is the same title with the companion's name. A no-break space (U+00A0) keeps the word for the plan with the word before it, so it is never left alone on a line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan entsteht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Building your plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creando tu plan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Création de votre plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Creazione del tuo piano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランを作成中"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Criando seu plano"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在制定你的计划"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在制定你的計畫"
+          }
+        }
+      }
+    },
     "Onboarding.Common.Continue" : {
       "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion and naming pages, which stays dimmed until the page has an answer, and under its how-it-helps page, which asks for nothing. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the pace page. Use the language's standard word for continuing.",
       "extractionState" : "manual",

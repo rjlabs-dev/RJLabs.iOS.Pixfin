@@ -348,6 +348,17 @@ struct OnboardingScreenContent: View {
                 minute: time.minute,
                 focusedStep: $focusedStep
             )
+        case .building:
+            // The loader the reducer opened the page with, its rows decided then. The name and
+            // the reminder's time as the tour kept them; the reminder row is drawn only when the
+            // reminders page set one, so its time is always the kept one. A page opened without a
+            // loader - which the tour never does - draws this reader's rows, none begun.
+            OnboardingBuildingScreen(
+                loader: store.planLoader ?? OnboardingFeature.PlanLoader(rows: store.planLoaderRows),
+                name: store.keptCompanionName,
+                reminderTime: store.keptWalkTimeOfDay.map { OnboardingWalkTimeClock.date(hour: $0.hour, minute: $0.minute) },
+                focusedStep: $focusedStep
+            )
         case .pace:
             OnboardingPaceScreen(store: store, focusedStep: $focusedStep, forcedIsPad: forcedIsPad)
         }
@@ -495,8 +506,8 @@ struct OnboardingShellColumn<Page: View, Bar: View>: View {
 /// The band along the top of the tour: the back arrow and the progress bar, the reference
 /// app's chrome.
 ///
-/// **The band is there on every page, drawn or not.** The first page and the plan draw
-/// neither (`OnboardingFlow.showsTopChrome`), but keeping the band's height on them means no
+/// **The band is there on every page, drawn or not.** The first page, the loader and the plan
+/// draw neither (`OnboardingFlow.showsTopChrome`), but keeping the band's height on them means no
 /// page moves when the chrome appears or goes, and the growth page's betta simply floats up
 /// into the empty band, water like the rest.
 struct OnboardingTopBar: View {
@@ -566,10 +577,13 @@ struct OnboardingTopBar: View {
 }
 
 /// A thin track filled to the reader's place on their path, in the water's own ink: white
-/// over dark water, dark over water that is bright in Light mode.
+/// over dark water, dark over water that is bright in Light mode. The building page draws a
+/// heavier one for its loader.
 struct OnboardingProgressBar: View {
 
     let fraction: Double
+    /// The track's thickness: the top band's hairline, unless a page asks for more.
+    var height: CGFloat = OnboardingTopBar.Metrics.progressHeight
 
     var body: some View {
         GeometryReader { proxy in
@@ -580,7 +594,7 @@ struct OnboardingProgressBar: View {
                     .frame(width: proxy.size.width * min(1, max(0, fraction)))
             }
         }
-        .frame(height: OnboardingTopBar.Metrics.progressHeight)
+        .frame(height: height)
         .sceneOverlayForegroundStyle()
     }
 }
@@ -910,8 +924,9 @@ struct OnboardingStepControls: View {
             healthKitControls
         case .walkTime:
             // Disabled until a time of day is chosen: nothing is chosen for the reader. Busy while
-            // the page after it reads what it needs before it arrives: whether notifications are
-            // allowed, for the reminders page, or the reader's week, for the pace page.
+            // the reminders page after a time reads what it needs before it arrives: whether
+            // notifications are allowed. After "It changes day to day" the loader follows at
+            // once, and reads the reader's week itself.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
@@ -922,6 +937,10 @@ struct OnboardingStepControls: View {
             }
         case .reminders:
             remindersControls
+        case .building:
+            // None: the loader moves on to the plan by itself, and a control here could only
+            // take the reader away from the read its last row waits for.
+            EmptyView()
         case .pace:
             paceControls
         }
@@ -967,7 +986,7 @@ struct OnboardingStepControls: View {
         } else {
             // One neutral Continue that always leads to Apple's prompt, with nothing beside it -
             // the Health page's rule, and App Store Guideline 5.1.1(iv)'s. Busy while the prompt
-            // is up and through the week's read after it, which leads on by itself.
+            // is up, whose answer leads on to the loader by itself.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton,
@@ -1057,8 +1076,8 @@ struct OnboardingStepControls: View {
             // sheet ("Don't Allow") - and the tour moves on from every outcome, so Health
             // stays optional without an in-app skip. Do NOT add a "Not now" here: it was the
             // exact thing App Review rejected. The sheet resolving leads on, through the
-            // walk-time page (and after a time the reminders page) to the pace page, which
-            // carries the post-request "Not now".
+            // walk-time page (and after a time the reminders page) and the loader to the pace
+            // page, which carries the post-request "Not now".
             //
             // "Every outcome" includes a throw, and that half is load-bearing rather than
             // incidental: this is the one page with no skip, so a failure that left the

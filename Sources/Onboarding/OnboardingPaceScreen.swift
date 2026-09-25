@@ -6,8 +6,8 @@ import SwiftUI
 import UIKit
 #endif
 
-/// The tour's last page, after the reminders page, or the walk-time page when no reminder was
-/// set (after the Health page in the Settings replay): what the reader's own walking would mean
+/// The tour's last page, after the loader, which reads the reader's week (after the Health page
+/// in the Settings replay): what the reader's own walking would mean
 /// for the companion they are about to raise - or, when no steps came back, what they are
 /// missing and where to turn it on. Its controls - Done, or Open Health with "Not now" beside
 /// it - are in the shell's pinned bar below the page (`OnboardingStepControls`).

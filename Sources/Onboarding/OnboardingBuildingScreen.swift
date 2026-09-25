@@ -1,0 +1,475 @@
+import Progression
+import SharedUI
+import SwiftUI
+
+/// The tour's seventeenth page, after the reminders page, or the walk-time page when no
+/// reminder was set: "Building Pip's plan", a percentage counting up over a bar, the line being
+/// worked on under it, and a checklist whose rows tick in order. It moves on to the pace page by
+/// itself, and draws neither the back arrow nor the progress bar, nor any control.
+///
+/// **Every line is something the app does on the way to the plan** (`OnboardingFeature.PlanLoader`),
+/// and the first of them really runs while the page is up: the reader's week is read from Apple
+/// Health here, and the last row waits for it. The reference app's loader said "Applying BMR
+/// formula" and "Estimating your metabolic age"; this one says only what is true, and seeing it
+/// worked out makes the plan on the next page worth more.
+///
+/// **It scrolls only when it must**, the Health page's rule: the title and a row carry a name of
+/// up to 32 characters, which a larger text size can push past the page.
+struct OnboardingBuildingScreen: View {
+
+    /// Where the loader is: which rows tick, and how far the bar and the count have got.
+    let loader: OnboardingFeature.PlanLoader
+    /// The name the tour kept, or `nil` for the page's no-name copy.
+    let name: String?
+    /// The time the reminder the reminders page set fires at, which its row says. `nil` when
+    /// none was set, and then the loader draws no reminder row.
+    let reminderTime: Date?
+    var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
+
+    /// The count's size: a number to glance at rather than read, but held to the reader's text
+    /// size like everything else on the page.
+    @ScaledMetric(relativeTo: .largeTitle) private var percentSize: CGFloat = 64
+
+    /// Spelled out because the private metric above would otherwise make the memberwise
+    /// initializer private, out of reach of the shell that builds this screen.
+    init(
+        loader: OnboardingFeature.PlanLoader,
+        name: String?,
+        reminderTime: Date?,
+        focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
+    ) {
+        self.loader = loader
+        self.name = name
+        self.reminderTime = reminderTime
+        self.focusedStep = focusedStep
+    }
+
+    var body: some View {
+        ViewThatFits(in: .vertical) {
+            page
+            ScrollView {
+                page
+                    .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        // "Your plan is ready", once, when the last row ticks: the rows tick where VoiceOver's
+        // focus is not, so without it a reader who cannot see them hears nothing between the
+        // title and the plan. Posted outside `ViewThatFits`, which lays out both of its pages.
+        .onChange(of: loader.isFinished) { _, isFinished in
+            guard isFinished else { return }
+            AccessibilityNotification.Announcement(
+                AttributedString(localized: "Onboarding.Building.Ready", bundle: .module)
+            ).post()
+        }
+    }
+
+    private var page: some View {
+        VStack(spacing: 28) {
+            Spacer(minLength: 0)
+
+            VStack(spacing: 16) {
+                OnboardingBuildingPercent(fraction: loader.fraction, size: percentSize)
+                    .sceneOverlayForegroundStyle()
+                    // The rows and the announcement say how far it has got in words; a number
+                    // counting up under VoiceOver's finger would only interrupt them.
+                    .accessibilityHidden(true)
+
+                title
+                    .font(.largeTitle.bold())
+                    .sceneOverlayForegroundStyle()
+                    .multilineTextAlignment(.center)
+                    // The forward button's margin, as the Health page's title keeps: a long name
+                    // would otherwise run the title edge to edge.
+                    .padding(.horizontal, OnboardingPitchArt.Metrics.horizontalMargin)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused(focusedStep, equals: .building)
+
+                VStack(spacing: 12) {
+                    OnboardingProgressBar(fraction: loader.fraction, height: Self.barHeight)
+                    currentLine
+                }
+                .padding(.horizontal, OnboardingQuestionMetrics.horizontalMargin)
+                // The row it names says the same, with whether it is done.
+                .accessibilityHidden(true)
+            }
+
+            OnboardingBuildingChecklist(loader: loader, name: name, reminderTime: reminderTime)
+                .padding(.horizontal, OnboardingQuestionMetrics.horizontalMargin)
+
+            Spacer(minLength: 0)
+        }
+        // About a card's width on an iPad, where the page's width would stretch the bar and the
+        // checklist into strips.
+        .frame(maxWidth: Self.maxWidth)
+        .frame(maxWidth: .infinity)
+        // The last row ticking fills the bar's last stretch and counts the last few points in a
+        // moment rather than over a row's length: it is the one change no row's clock sends
+        // with an animation of its own, since the read can be what ticks it.
+        .animation(.easeOut(duration: 0.3), value: loader.isFinished)
+    }
+
+    /// "Building Pip's plan", or "Building your plan" with no name. The name is the reader's own
+    /// text, so it goes in as an argument, never as part of a key.
+    private var title: Text {
+        guard let name else { return Text("Onboarding.Building.Title.NoName", bundle: .module) }
+        return Text("Onboarding.Building.Title \(name)", bundle: .module)
+    }
+
+    /// The row being worked on, with the catalog's own ellipsis - or the first, before the clock
+    /// has started it - and "Your plan is ready" once every row has ticked. Two lines' room kept
+    /// always, so the checklist under it never moves as the lines change length.
+    private var currentLine: some View {
+        Group {
+            if let row = loader.currentRow {
+                Text("Onboarding.Building.Line \(row.text(name: name, reminderTime: reminderTime))", bundle: .module)
+            } else {
+                Text("Onboarding.Building.Ready", bundle: .module)
+            }
+        }
+        .font(.subheadline)
+        .sceneOverlayForegroundStyle(secondary: true)
+        .multilineTextAlignment(.center)
+        .lineLimit(2, reservesSpace: true)
+        .contentTransition(.opacity)
+        // The line changes on the beat a row ticks, which carries the next row's slow, linear
+        // fill; the line itself changes quickly.
+        .animation(.easeInOut(duration: 0.2), value: loader.currentRow)
+    }
+
+    /// Thicker than the top band's hairline: the bar is what this page is about.
+    static let barHeight: CGFloat = 8
+    /// The widest the page's block is drawn, on an iPad.
+    static let maxWidth: CGFloat = 460
+}
+
+/// The count over the building page's bar: the bar's fill as a percentage, from 0 to 100.
+///
+/// **It counts with the bar rather than jumping to where the bar is going.** Each row sends the
+/// bar on a slow, linear fill, and text cannot animate on its own, so this view is `Animatable`
+/// over the same fraction: SwiftUI hands it every value in between, and the number is read off
+/// that, the way the tank's steps bar counts its steps (`AnimatedStepsBarView`).
+///
+/// **Formatted through the environment's locale**, which spaces the percent sign where the
+/// language does ("64 %" in French and German).
+struct OnboardingBuildingPercent: View, Animatable {
+
+    /// How far the bar has filled, `0...1`, fractional while it travels.
+    var fraction: Double
+    let size: CGFloat
+
+    /// `nonisolated` because `Animatable` is not main-actor-bound and this view is. It only reads
+    /// and writes a `Double`.
+    nonisolated var animatableData: Double {
+        get { fraction }
+        set { fraction = newValue }
+    }
+
+    var body: some View {
+        Text(min(1, max(0, fraction)), format: .percent.precision(.fractionLength(0)))
+            .font(.system(size: size, weight: .bold, design: .rounded))
+            // Every digit the same width, so the number does not shiver as it counts.
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+    }
+}
+
+/// The building page's checklist: a row for each thing the loader does, ticking in order.
+///
+/// **The tour's cards' glass**: the question rows' clear glass and thin stroke over the water,
+/// as the how-it-helps and different pages' cards have.
+///
+/// **Read as a list**: each row is its own VoiceOver element, its words and whether it is done
+/// read together, where the tour's other cards read as one.
+struct OnboardingBuildingChecklist: View {
+
+    let loader: OnboardingFeature.PlanLoader
+    let name: String?
+    let reminderTime: Date?
+
+    private var shape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 16, style: .continuous)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ForEach(Array(loader.rows.enumerated()), id: \.element) { index, row in
+                OnboardingBuildingRow(
+                    text: row.text(name: name, reminderTime: reminderTime),
+                    progress: loader.progress(ofRowAt: index)
+                )
+                .accessibilityIdentifier(AccessibilityID.Onboarding.buildingRow(row.accessibilityName))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .sceneOverlayForegroundStyle()
+        .padding(16)
+        .glassSurface(in: shape, clear: true)
+        .overlay {
+            shape.strokeBorder(Color.secondary.opacity(0.2), lineWidth: 0.5)
+        }
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// One row on the checklist: a mark - an empty circle, a spinner while the row is worked on, a
+/// check once it is done - and what the row does.
+///
+/// **The marks are shapes, never colour alone**, the different page's rule: the check is in the
+/// accent, but a reader who sees no colour still tells a check from a circle.
+struct OnboardingBuildingRow: View {
+
+    let text: Text
+    let progress: OnboardingFeature.PlanLoader.RowProgress
+
+    /// The marks' column, and the first line's height the mark is centred in, so a row of two
+    /// lines keeps its mark beside the first. Scaled with the text beside them.
+    @ScaledMetric(relativeTo: .body) private var markWidth: CGFloat = 22
+    @ScaledMetric(relativeTo: .body) private var lineHeight: CGFloat = 22
+
+    /// Spelled out because the private metrics above would otherwise make the memberwise
+    /// initializer private, out of reach of the checklist.
+    init(text: Text, progress: OnboardingFeature.PlanLoader.RowProgress) {
+        self.text = text
+        self.progress = progress
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            mark
+                .frame(width: markWidth, height: lineHeight)
+                .accessibilityHidden(true)
+
+            text
+                .font(.body)
+                .fixedSize(horizontal: false, vertical: true)
+                // Rows the loader has not reached yet sit back; the rest read at full strength.
+                .opacity(progress == .waiting ? 0.6 : 1)
+        }
+        // A tick lands quickly, whatever the fill it arrives with: the row's clock sends the next
+        // row's slow, linear fill on the same beat.
+        .animation(.snappy(duration: 0.25), value: progress)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
+        .accessibilityValue(value)
+    }
+
+    @ViewBuilder
+    private var mark: some View {
+        switch progress {
+        case .waiting:
+            Image(systemName: "circle")
+                .font(.body)
+                .sceneOverlayForegroundStyle(secondary: true)
+        case .working:
+            ProgressView()
+                .controlSize(.small)
+        case .done:
+            Image(systemName: "checkmark.circle.fill")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Color.accentColor)
+                .transition(.scale.combined(with: .opacity))
+        }
+    }
+
+    /// Whether the row is done, in words: VoiceOver hears the mark's meaning rather than its
+    /// shape. Nothing for a row the loader has not reached.
+    private var value: Text {
+        switch progress {
+        case .waiting: Text(verbatim: "")
+        case .working: Text("Onboarding.Building.Row.InProgress", bundle: .module)
+        case .done:    Text("Onboarding.Building.Row.Done", bundle: .module)
+        }
+    }
+}
+
+// MARK: - The loader
+
+extension OnboardingFeature {
+
+    /// The building page's loader: the rows it ticks, how far its clock has got, and how far
+    /// the bar has filled.
+    ///
+    /// **About four seconds, and the plan's read really runs in them.** The page opens with the
+    /// reader's week being read from Apple Health (`loadPace`); a clock holds the bar at 0 for
+    /// `startHold`, gives each row an equal share of `rowsMilliseconds` - a row begins on one beat
+    /// and ticks on the next, when the row after it begins - then holds at 100% for
+    /// `finishHold` before the pace page. **The last row waits for the read**: a clock through
+    /// every row before the read has landed leaves the last one working, the bar a little short
+    /// of full, until the read ticks it.
+    ///
+    /// **Here rather than in the view, because two things have to move together**, the rows and
+    /// the bar, and the page has to move on by itself: the reducer runs the clock
+    /// (`OnboardingFeature.runPlanLoader`), the tank's-bar rule page one's growth keeps
+    /// (`ConceptGrowth`). A beat either begins a row, sent with the row's slow, linear fill, or
+    /// is the clock through the last row.
+    ///
+    /// **Its rows are decided as the page opens** (`rows(stepsReadable:reminderSet:)`), so a
+    /// row never appears or goes while the clock counts through them.
+    struct PlanLoader: Hashable, Sendable {
+
+        /// One row on the checklist, each something the app does on the way to the plan, in the
+        /// order they tick.
+        enum Row: String, CaseIterable, Hashable, Sendable {
+            /// "Reading your last 7 days from Apple Health": the plan's read of the week before
+            /// today (`StepPace.window`), which runs while the page is up. Only with steps
+            /// readable: a read with nothing readable asks Health nothing.
+            case health
+            /// "Finding your usual pace": the week's average (`StepPace.averageSteps`), or where
+            /// the activity page's answer starts the plan when the week has too little to say.
+            case pace
+            /// "Setting today's step goal": the average plus a few minutes of walking
+            /// (`DailyWalkGoal`), the plan the next page leads with.
+            case goal
+            /// "Scheduling your 12:30 reminder": the walk reminder the reminders page set, at its
+            /// time. Only when it set one.
+            case reminder
+            /// "Getting Pip's tank ready": the plan projected onto the budget of the tank the
+            /// purchase starts (`StepPace.daysToGrowUp`). The row the read is waited out on.
+            case tank
+
+            /// The row's name in its accessibility id (`onboarding.building.row.health`).
+            var accessibilityName: String { rawValue }
+
+            /// What the row says. The Health row says how many days are read, the reminder row
+            /// the reminder's time in the reader's own clock, and the tank row the companion's
+            /// name, or "your tank" with no name kept (`nil`). The name is the reader's own
+            /// text, so it goes in as an argument, never as part of a key.
+            @MainActor func text(name: String?, reminderTime: Date?) -> Text {
+                switch self {
+                case .health:
+                    return Text("Onboarding.Building.Row.Health \(StepPace.windowDays)", bundle: .module)
+                case .pace:
+                    return Text("Onboarding.Building.Row.Pace", bundle: .module)
+                case .goal:
+                    return Text("Onboarding.Building.Row.Goal", bundle: .module)
+                case .reminder:
+                    // The row is drawn only after a reminder was set, so the time is always there;
+                    // the walk-time page's lunch suggestion stands in only for a state the tour
+                    // cannot reach, as on the reminders page.
+                    let time = reminderTime ?? OnboardingWalkTimeClock.date(hour: 12, minute: 30)
+                    return Text("Onboarding.Building.Row.Reminder \(time, format: .dateTime.hour().minute())", bundle: .module)
+                case .tank:
+                    guard let name else { return Text("Onboarding.Building.Row.Tank.NoName", bundle: .module) }
+                    return Text("Onboarding.Building.Row.Tank \(name)", bundle: .module)
+                }
+            }
+        }
+
+        /// Where one row is.
+        enum RowProgress: Hashable, Sendable {
+            /// Not reached yet: an empty circle.
+            case waiting
+            /// Being worked on: a spinner, and its words on the line under the bar.
+            case working
+            /// Done: a check.
+            case done
+        }
+
+        /// The rows this reader's loader ticks, in order.
+        let rows: [Row]
+        /// How many rows have begun. The one being worked on is the last begun and not ticked.
+        private(set) var begun = 0
+        /// How many rows have ticked: always the first `ticked`.
+        private(set) var ticked = 0
+        /// Whether the clock has spent the last row's time, which then waits on the read alone.
+        private(set) var isClockThrough = false
+
+        init(rows: [Row]) {
+            self.rows = rows
+        }
+
+        /// The rows for this reader: the Health row only with steps readable, since with none
+        /// nothing is read, and the reminder row only when the reminders page set a reminder.
+        /// Every other row is on every loader.
+        static func rows(stepsReadable: Bool, reminderSet: Bool) -> [Row] {
+            Row.allCases.filter { row in
+                switch row {
+                case .health:             stepsReadable
+                case .reminder:           reminderSet
+                case .pace, .goal, .tank: true
+                }
+            }
+        }
+
+        /// Every row has ticked: the bar is full, and the page moves on after `finishHold`.
+        var isFinished: Bool { ticked == rows.count }
+
+        /// The row the line under the bar names: the one being worked on, or the first before
+        /// the clock has begun it. `nil` once every row has ticked, when the line says the plan
+        /// is ready.
+        var currentRow: Row? {
+            guard !isFinished else { return nil }
+            return begun > ticked ? rows[begun - 1] : rows[ticked]
+        }
+
+        /// Where the row at `index` is.
+        func progress(ofRowAt index: Int) -> RowProgress {
+            if index < ticked { return .done }
+            if index < begun { return .working }
+            return .waiting
+        }
+
+        /// How far the bar has filled, `0...1`: nothing before the first row begins, each row's
+        /// end as it is worked on, and a little short of full while the last row is worked on,
+        /// the rest of it filling as that row ticks. So the count never reads 100% while a row
+        /// is still waiting on the read.
+        var fraction: Double {
+            guard !isFinished else { return 1 }
+            guard begun > 0, !rows.isEmpty else { return 0 }
+            let count = Double(rows.count)
+            let working = Double(begun - 1)
+            let share = begun == rows.count ? Self.lastRowShare : 1
+            return (working + share) / count
+        }
+
+        /// One beat of the clock: the row being worked on ticks and the next one begins, or,
+        /// past the last row, the clock is through it, and the last row ticks if the read
+        /// (`readLanded`) is in.
+        mutating func advance(readLanded: Bool) {
+            guard !isFinished else { return }
+            guard begun == rows.count else {
+                ticked = begun
+                begun += 1
+                return
+            }
+            isClockThrough = true
+            if readLanded { ticked = rows.count }
+        }
+
+        /// The read has landed: the last row ticks if the clock is already through it, and
+        /// otherwise the clock ticks it when it gets there.
+        mutating func readLanded() {
+            guard isClockThrough, !isFinished else { return }
+            ticked = rows.count
+        }
+
+        /// How long the bar holds at 0 before the first row begins: the page's slide in, and a
+        /// moment more, so the count is seen starting from nothing - a fill sent as a page
+        /// arrives lands without animating, the lesson page one's growth learned.
+        static let startHold: Duration = .milliseconds(400)
+
+        /// The rows' time, shared out equally, so the loader takes about the same four seconds
+        /// with three rows as with five.
+        static let rowsMilliseconds = 3_000
+
+        /// How long each of `rowCount` rows is worked on.
+        static func rowDuration(rowCount: Int) -> Duration {
+            .milliseconds(rowsMilliseconds / max(1, rowCount))
+        }
+
+        /// The fill across one row: linear, so the bar climbs at one steady pace.
+        static func rowAnimation(rowCount: Int) -> Animation {
+            .linear(duration: Double(rowsMilliseconds / max(1, rowCount)) / 1_000)
+        }
+
+        /// How long the page holds at 100% before the pace page: long enough to see every row
+        /// ticked, and for VoiceOver to say the plan is ready before its focus moves on.
+        static let finishHold: Duration = .milliseconds(800)
+
+        /// How much of the last row's share of the bar fills while it is worked on. The rest
+        /// fills as it ticks, which the read may hold up.
+        static let lastRowShare = 0.85
+    }
+}

@@ -737,9 +737,10 @@ struct OnboardingFeatureSnapshotTests {
     /// obstacles pages after both, the how-it-helps and other-apps pages with obstacles kept
     /// too, the other-apps-reason page with a yes kept as well, the different, source and
     /// placement pages with a reason kept after the yes, the Health page with a place kept
-    /// after those, the walk-time page with Health answered as well, and the reminders page
-    /// with a time kept on top, so the step-by-step test opens each on them, in that creature's
-    /// water.
+    /// after those, the walk-time page with Health answered as well, the reminders page with a
+    /// time kept on top, and the loader with the reminder set, so the step-by-step test opens
+    /// each on them, in that creature's water. The loader is drawn part of the way through,
+    /// which shows each of its rows' marks at once.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
@@ -756,6 +757,7 @@ struct OnboardingFeatureSnapshotTests {
         if step == .healthKit { HealthKitVariant.opening.apply(to: &state) }
         if step == .walkTime { WalkTimeVariant.opening.apply(to: &state) }
         if step == .reminders { RemindersVariant.opening.apply(to: &state) }
+        if step == .building { BuildingVariant.opening.apply(to: &state) }
         return state
     }
 
@@ -819,6 +821,52 @@ struct OnboardingFeatureSnapshotTests {
             for device in language.devices(for: theme) {
                 for variant in RemindersVariant.allCases where variant != .opening {
                     var state = OnboardingFeature.State(startingOn: .reminders)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
+    /// The loader's other states: every row ticked and the bar at 100%, under a name at the
+    /// 32-character cap - the longest title and tank row the page can have - with the reminder at
+    /// 7:45 PM, over the blue tang's Sunset Reef, bright in Light; and the page's first frame, at
+    /// 0% with nothing begun, after Health declined and "It changes day to day" with no name kept,
+    /// so its three rows are the ones with nothing to read and no reminder, over the arapaima's
+    /// Blackwater Night. The English baselines draw the time in the 12-hour clock and the rest in
+    /// the 24-hour one. The step-by-step test draws the page part of the way through, under "Pip"
+    /// in the jellyfish's water.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotBuildingStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in BuildingVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .building)
                     variant.apply(to: &state)
 
                     let store = withDependencies {
@@ -1283,7 +1331,7 @@ private enum OtherAppsReasonVariant: CaseIterable, Sendable {
         // cases of a parameterized test share one store for a persisted key, and the water
         // written here must not reach the pages drawn beside it. The obstacles kept put the page
         // answering them on the path, and the yes kept puts this page on it, which is what the
-        // progress bar counts: "Step 10 of 16". The page does not say the name.
+        // progress bar counts: "Step 10 of 17". The page does not say the name.
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1367,7 +1415,7 @@ private enum DifferentVariant: CaseIterable, Sendable {
         // test share one store for a persisted key, and the water, the name and the answers
         // written here must not reach the pages drawn beside it. The obstacles kept put the page
         // answering them on the path, and a yes the reason page as well, which is what the
-        // progress bar counts: "Step 11 of 16" after a yes, "Step 10 of 15" after the no.
+        // progress bar counts: "Step 11 of 17" after a yes, "Step 10 of 16" after the no.
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1427,7 +1475,7 @@ private enum SourceVariant: CaseIterable, Sendable {
         // streak: the cases of a parameterized test share one store for a persisted key, and the
         // water written here must not reach the pages drawn beside it. The obstacles kept put the
         // page answering them on the path, and the yes kept the reason page, which is what the
-        // progress bar counts: "Step 12 of 16". The page does not say the name.
+        // progress bar counts: "Step 12 of 17". The page does not say the name.
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1505,7 +1553,7 @@ private enum PlacementVariant: CaseIterable, Sendable {
         // streak: the cases of a parameterized test share one store for a persisted key, and the
         // water, the name and the answers written here must not reach the pages drawn beside it.
         // The obstacles kept put the page answering them on the path, and the yes kept the reason
-        // page, which is what the progress bar counts: "Step 13 of 16".
+        // page, which is what the progress bar counts: "Step 13 of 17".
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1570,7 +1618,7 @@ private enum HealthKitVariant: CaseIterable, Sendable {
         // streak and a source: the cases of a parameterized test share one store for a persisted
         // key, and the water, the name and the answers written here must not reach the pages
         // drawn beside it. The obstacles kept put the page answering them on the path, and the
-        // yes kept the reason page, which is what the progress bar counts: "Step 14 of 16".
+        // yes kept the reason page, which is what the progress bar counts: "Step 14 of 17".
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1650,7 +1698,7 @@ private enum WalkTimeVariant: CaseIterable, Sendable {
         // and a place: the cases of a parameterized test share one store for a persisted key, and
         // the water, the name and the answers written here must not reach the pages drawn beside
         // it. The obstacles kept put the page answering them on the path, and the yes kept the
-        // reason page, which is what the progress bar counts: "Step 15 of 16".
+        // reason page, which is what the progress bar counts: "Step 15 of 17".
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1736,7 +1784,7 @@ private enum RemindersVariant: CaseIterable, Sendable {
         // streak, a source, a place, Health's yes and a time: the cases of a parameterized test
         // share one store for a persisted key, and the water, the name and the answers written
         // here must not reach the pages drawn beside it. The time kept puts this page on the
-        // path, which is what the progress bar counts: "Step 16 of 17".
+        // path, which is what the progress bar counts: "Step 16 of 18".
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1772,6 +1820,112 @@ private enum RemindersVariant: CaseIterable, Sendable {
         case .opening:          return "reminders"
         case .declinedLongName: return "reminders-declined-long-name"
         case .noName:           return "reminders-no-name"
+        }
+    }
+}
+
+private enum BuildingVariant: CaseIterable, Sendable {
+    /// Part of the way through, after a yes, the streak, a source, a place, Health's yes, a lunch
+    /// walk at 12:30 and the reminder set: "Building Pip's plan" over 60%, the Health and pace rows
+    /// ticked, the goal row being worked on and named on the line under the bar, and the reminder
+    /// and tank rows waiting, in the jellyfish Pip's water. Drawn by the step-by-step test rather
+    /// than here.
+    case opening
+    /// Every row ticked and the bar at 100%, "Your plan is ready" on the line, under a name at the
+    /// 32-character cap and with the reminder at 19:45. Over the blue tang's Sunset Reef.
+    case finishedLongName
+    /// The page's first frame: 0%, nothing begun, and the line naming the first row. Health
+    /// declined and "It changes day to day", so there is no Health row and no reminder row, and no
+    /// name kept. Over the arapaima's Blackwater Night.
+    case startNoName
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    static let blueTang = CreatureCarouselRoster.species(id: "blue-tang")!
+    static let arapaima = CreatureCarouselRoster.species(id: "arapaima")!
+
+    var companion: Species {
+        switch self {
+        case .opening:          Self.jellyfish
+        case .finishedLongName: Self.blueTang
+        case .startNoName:      Self.arapaima
+        }
+    }
+
+    var name: String? {
+        switch self {
+        case .opening:          "Pip"
+        case .finishedLongName: "Sir Reginald Bubblesworth Junior"
+        case .startNoName:      nil
+        }
+    }
+
+    var walkTime: OnboardingProfile.WalkTime {
+        switch self {
+        case .opening:          OnboardingProfile.WalkTime(option: .lunch, hour: 12, minute: 30)
+        case .finishedLongName: OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 45)
+        case .startNoName:      OnboardingProfile.WalkTime(option: .varies)
+        }
+    }
+
+    /// Health's answer, which decides whether the loader has a Health row.
+    var stepsReadable: Bool { self != .startNoName }
+
+    /// How many of the clock's beats have arrived. Each begins the next row, ticking the one
+    /// before it, and the one past the last row ticks that, the read being in.
+    var beats: Int {
+        switch self {
+        case .opening:          3
+        case .finishedLongName: 6
+        case .startNoName:      0
+        }
+    }
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the reminders page, or the walk-time page after "It changes day to
+        // day", would have left it after a yes, the streak, a source and a place: the cases of a
+        // parameterized test share one store for a persisted key, and the water, the name and the
+        // answers written here must not reach the pages drawn beside it. The page draws no
+        // progress bar, but counts as "Step 17 of 18" after a reminders page and "Step 16 of 17"
+        // without one.
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
+            companionName: name,
+            goals: [.energy],
+            activity: .someWalking,
+            obstacles: [.forget, .weather],
+            triedOtherApps: .yes,
+            otherAppsReason: .streak,
+            source: .tiktok,
+            placements: [.homeScreen],
+            walkTime: walkTime
+        ))
+        state.$reminderSchedule = Shared(value: [])
+        state.companion = companion
+        state.companionName = name ?? ""
+        state.goals = OnboardingSelection([.energy])
+        state.activity = OnboardingSelection(OnboardingProfile.Activity.someWalking)
+        state.obstacles = OnboardingSelection([.forget, .weather])
+        state.otherApps = OnboardingSelection(OnboardingProfile.OtherApps.yes)
+        state.otherAppsReason = OnboardingSelection(OnboardingProfile.OtherAppsReason.streak)
+        state.source = OnboardingSelection(OnboardingProfile.Source.tiktok)
+        state.watchPairing = .notPaired
+        state.placements = OnboardingSelection([.homeScreen])
+        state.healthKitConnected = stepsReadable
+        state.healthKitAccessBlocked = !stepsReadable
+        state.walkTime = walkTime
+        // A time kept means the reminders page came before, and it set the reminder.
+        if walkTime.timeOfDay != nil { state.remindersGranted = true }
+        var loader = OnboardingFeature.PlanLoader(rows: state.planLoaderRows)
+        for _ in 0..<beats { loader.advance(readLanded: true) }
+        state.planLoader = loader
+    }
+
+    var label: String {
+        switch self {
+        case .opening:          return "building"
+        case .finishedLongName: return "building-finished-long-name"
+        case .startNoName:      return "building-start-no-name"
         }
     }
 }
@@ -1916,6 +2070,7 @@ extension OnboardingFeature.Step {
         case .healthKit:       return "healthKit"
         case .walkTime:        return "walkTime"
         case .reminders:       return "reminders"
+        case .building:        return "building"
         case .pace:            return "pace"
         }
     }
