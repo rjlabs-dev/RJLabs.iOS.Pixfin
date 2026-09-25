@@ -45,9 +45,9 @@ public enum AccessibilityID {
         public static let back = "onboarding.back"
         /// The shell's Continue on a question page and on the companion and naming pages,
         /// disabled until the page has an answer, and the meet page's Let's go and the
-        /// how-it-helps page's Continue, which have no answer to wait for. Every page built for
-        /// the question tour takes it, whatever its button says; the pages the tour had before
-        /// its questions keep their own ids below.
+        /// how-it-helps and different pages' Continue, which have no answer to wait for. Every
+        /// page built for the question tour takes it, whatever its button says; the pages the
+        /// tour had before its questions keep their own ids below.
         public static let continueButton = "onboarding.continue"
         /// The shell's progress bar, which reads "Step 2 of 4".
         public static let progress = "onboarding.progress"
@@ -70,6 +70,13 @@ public enum AccessibilityID {
         public static func howItHelpsCard(_ obstacle: String) -> String {
             "onboarding.how-it-helps.card.\(obstacle)"
         }
+
+        /// The different page's two cards: what most step apps do, and what Pixfin does
+        /// instead, with a line on each for the same reasons. A card is one element, its title
+        /// and its lines read together, and not a button, so a UI test finds it
+        /// type-agnostically.
+        public static let differentMostApps = "onboarding.different.most-apps"
+        public static let differentPixfin = "onboarding.different.pixfin"
 
         /// The forward CTAs on the two pitch screens: "Get started" on the first, "Next" on
         /// the widget page. Distinct ids from when a paged `TabView` kept off-screen pages in

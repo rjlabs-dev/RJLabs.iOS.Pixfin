@@ -277,6 +277,15 @@ struct OnboardingScreenContent: View {
                 focusedStep: $focusedStep,
                 onTap: { store.send(.otherAppsReasonTapped($0)) }
             )
+        case .different:
+            // The reason and the name as the tour kept them, read back from the answers, as the
+            // how-it-helps page reads its obstacles: the reason only while the yes that asked
+            // for it stands.
+            OnboardingDifferentScreen(
+                reason: store.keptOtherAppsReason,
+                name: store.keptCompanionName,
+                focusedStep: $focusedStep
+            )
         case .surface:
             OnboardingPitchScreen(
                 art: .widget,
@@ -734,7 +743,7 @@ struct OnboardingConceptControls: View {
 /// **The tour's first pages keep the buttons and the ids they had**, moved out of the pages
 /// into the bar. The question pages' Continue is the shell's own
 /// (`AccessibilityID.Onboarding.continueButton`), and so are the companion and naming
-/// pages', the meet page's Let's go and the how-it-helps page's Continue.
+/// pages', the meet page's Let's go and the how-it-helps and different pages' Continue.
 struct OnboardingStepControls: View {
 
     let store: StoreOf<OnboardingFeature>
@@ -801,8 +810,8 @@ struct OnboardingStepControls: View {
             ) {
                 store.send(.continueTapped)
             }
-        case .howItHelps:
-            // "Continue", never dimmed: the page hands answers back and asks for nothing, so
+        case .howItHelps, .different:
+            // "Continue", never dimmed: each page hands answers back and asks for nothing, so
             // it moves on as the pages that show something do, with `nextTapped`. The shell's
             // own id, as the meet page's Let's go takes.
             OnboardingForwardButton(

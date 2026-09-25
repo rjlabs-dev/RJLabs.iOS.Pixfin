@@ -5,8 +5,9 @@ import XCTest
 /// End-to-end onboarding tests (XCUITest): the first-launch scene, the tour's shell (its back
 /// arrow and progress bar), page one's way out for somebody who already pays, the companion,
 /// naming and meet pages, the goal, activity and obstacles questions, the page answering the
-/// obstacles, the other-apps question and the question asked after a yes there, the Health page
-/// and the pace page after it, and every way the tour completes.
+/// obstacles, the other-apps question and the question asked after a yes there, the page on how
+/// Pixfin works differently, the Health page and the pace page after it, and every way the tour
+/// completes.
 /// (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
@@ -293,8 +294,8 @@ final class OnboardingUITests: PixfinUITestCase {
     /// The tour's fourth question, which takes one answer: whether the reader has tried other
     /// step or habit apps. Nothing is chosen for the reader, so Continue waits for one; the other
     /// row tapped replaces it. The answer is kept, so the back arrow finds the page as the reader
-    /// left it. A no leads on to the widget page; a yes leads to the question asked after it,
-    /// which `testOtherAppsReasonPageFollowsOnlyAYes` covers.
+    /// left it. A no leads on to the page on how Pixfin works differently; a yes leads to the
+    /// question asked after it, which `testOtherAppsReasonPageFollowsOnlyAYes` covers.
     func testOtherAppsPageTakesOneAnswerThenMovesOn() {
         launch(onboardingSeen: false)
         walkToOtherAppsPage()
@@ -312,24 +313,25 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilSelected(yes, false, timeout: 5), "It should replace the answer before it")
         continueButton.tap()
 
-        let surfaceNext = app.buttons[AccessibilityID.Onboarding.surfaceNext]
-        XCTAssertTrue(surfaceNext.waitForExistence(timeout: 5),
-                      "Continue should keep the answer and move on to the widget page")
+        XCTAssertTrue(differentPage.waitForExistence(timeout: 5),
+                      "Continue should keep the answer and move on to the page on how Pixfin works differently")
 
         backArrow.tap()
         XCTAssertTrue(otherAppsPage.waitForExistence(timeout: 5), "The back arrow should return to the other-apps page")
         XCTAssertTrue(waitUntilSelected(no, timeout: 5), "The answer chosen should still be chosen")
         XCTAssertFalse(yes.isSelected, "Only the answer kept should be chosen")
-        XCTAssertTrue(surfaceNext.waitForNonExistence(timeout: 5), "The widget page did not leave")
+        // Gone before Continue is read: the different page's Continue takes the same id, and the
+        // two cross-fade in the pinned bar while the pages slide.
+        XCTAssertTrue(differentPage.waitForNonExistence(timeout: 5), "The different page did not leave")
         XCTAssertTrue(continueButton.isEnabled, "The answer kept can be kept again")
     }
 
     /// The question asked only after a yes: what made the reader stop using the apps they tried.
     /// Nothing is chosen for the reader, so Continue waits for a reason; another row tapped
-    /// replaces it. It leads on to the widget page, and the arrow back finds the reason kept and,
-    /// behind it, the yes. A no instead leads straight on to the widget page, and the progress
-    /// bar counts the page only while the yes stands. Only the rows a small phone shows above the
-    /// pinned bar are tapped.
+    /// replaces it. It leads on to the page answering it, and the arrow back finds the reason
+    /// kept and, behind it, the yes. A no instead leads straight on to that page, and the
+    /// progress bar counts the question only while the yes stands. Only the rows a small phone
+    /// shows above the pinned bar are tapped.
     func testOtherAppsReasonPageFollowsOnlyAYes() {
         launch(onboardingSeen: false)
         walkToOtherAppsPage()
@@ -337,9 +339,9 @@ final class OnboardingUITests: PixfinUITestCase {
 
         answerOtherApps(.yes)
         waitForOtherAppsReasonPage()
-        // "Step 10 of 13": the page joins the count with the yes. The numbers are read rather
+        // "Step 10 of 14": the page joins the count with the yes. The numbers are read rather
         // than the words, which follow the simulator's language.
-        assertLabel(progress, contains: "13")
+        assertLabel(progress, contains: "14")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
 
         let streak = otherAppsReasonRow(.streak)
@@ -353,15 +355,14 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilSelected(streak, false, timeout: 5), "It should replace the reason before it")
         continueButton.tap()
 
-        let surfaceNext = app.buttons[AccessibilityID.Onboarding.surfaceNext]
-        XCTAssertTrue(surfaceNext.waitForExistence(timeout: 5),
-                      "Continue should keep the reason and move on to the widget page")
+        XCTAssertTrue(differentPage.waitForExistence(timeout: 5),
+                      "Continue should keep the reason and move on to the page answering it")
 
         backArrow.tap()
         XCTAssertTrue(otherAppsReasonPage.waitForExistence(timeout: 5),
                       "The back arrow should return to the page asking what made the reader stop")
         XCTAssertTrue(waitUntilSelected(meaning, timeout: 5), "The reason chosen should still be chosen")
-        XCTAssertTrue(surfaceNext.waitForNonExistence(timeout: 5), "The widget page did not leave")
+        XCTAssertTrue(differentPage.waitForNonExistence(timeout: 5), "The different page did not leave")
 
         backArrow.tap()
         XCTAssertTrue(otherAppsPage.waitForExistence(timeout: 5), "The back arrow should return to the other-apps page")
@@ -370,18 +371,62 @@ final class OnboardingUITests: PixfinUITestCase {
         // cross-fade in the pinned bar while the pages slide.
         XCTAssertTrue(otherAppsReasonPage.waitForNonExistence(timeout: 5), "The reason page did not leave")
 
-        // A no takes the page off the reader's path: Continue leads straight on to the widget
-        // page, and the bar's count loses the page - "Step 10 of 12".
+        // A no takes the page off the reader's path: Continue leads straight on to the different
+        // page, and the bar's count loses the page - "Step 10 of 13".
         answerOtherApps(.no)
-        XCTAssertTrue(surfaceNext.waitForExistence(timeout: 5), "A no should lead straight on to the widget page")
+        XCTAssertTrue(differentPage.waitForExistence(timeout: 5), "A no should lead straight on to the different page")
         XCTAssertFalse(otherAppsReasonPage.exists, "A no must not ask what made the reader stop")
-        assertLabel(progress, contains: "12")
-        XCTAssertFalse(progress.label.contains("13"), "The bar should no longer count the page asked after a yes")
+        assertLabel(progress, contains: "13")
+        XCTAssertFalse(progress.label.contains("14"), "The bar should no longer count the page asked after a yes")
 
         backArrow.tap()
         XCTAssertTrue(otherAppsPage.waitForExistence(timeout: 5),
-                      "After a no, the arrow back from the widget page should lead to the other-apps page")
+                      "After a no, the arrow back from the different page should lead to the other-apps page")
         XCTAssertFalse(otherAppsReasonPage.exists, "After a no, the page asked after a yes stays off the path")
+    }
+
+    /// The page after the questions about other apps answers the reason the reader gave for
+    /// stopping: two cards, what most step apps do and what Pixfin does instead, a line on each
+    /// led by that reason. The numbers-meant-nothing reason is given here, and its answer says
+    /// the companion's name - the reader's own text, so the same in any language. The page asks
+    /// for nothing, so its Continue never waits, and it leads on to the widget page; the arrow
+    /// back finds the page, and behind it the reason still chosen. Only a row a small phone
+    /// shows above the pinned bar is tapped.
+    func testDifferentPageAnswersTheReasonThenMovesOn() {
+        launch(onboardingSeen: false)
+        walkToOtherAppsPage(name: "Pip")
+        answerOtherApps(.yes)
+        waitForOtherAppsReasonPage()
+        let meaning = otherAppsReasonRow(.meaning)
+        meaning.tap()
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A reason chosen should enable Continue")
+        continueButton.tap()
+
+        waitForDifferentPage(leaving: otherAppsReasonPage)
+        XCTAssertTrue(element(AccessibilityID.Onboarding.differentMostApps).exists,
+                      "The page should say what most step apps do")
+        // The answer to the numbers says the name: the reader's own text, so the same in any
+        // language.
+        assertLabel(element(AccessibilityID.Onboarding.differentPixfin), contains: "Pip")
+        XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
+        let progress = element(AccessibilityID.Onboarding.progress)
+        XCTAssertTrue(progress.exists, "The page should draw the progress bar")
+        // "Step 11 of 14": after a yes, the reason page counts as well.
+        assertLabel(progress, contains: "14")
+        XCTAssertTrue(continueButton.isEnabled, "The page asks for nothing, so its Continue never waits")
+
+        continueButton.tap()
+        let surfaceNext = app.buttons[AccessibilityID.Onboarding.surfaceNext]
+        XCTAssertTrue(surfaceNext.waitForExistence(timeout: 5), "Continue should lead on to the widget page")
+
+        backArrow.tap()
+        XCTAssertTrue(differentPage.waitForExistence(timeout: 5), "The back arrow should return to the page")
+        XCTAssertTrue(surfaceNext.waitForNonExistence(timeout: 5), "The widget page did not leave")
+
+        backArrow.tap()
+        XCTAssertTrue(otherAppsReasonPage.waitForExistence(timeout: 5),
+                      "The back arrow should return to the page asking what made the reader stop")
+        XCTAssertTrue(waitUntilSelected(meaning, timeout: 5), "The reason chosen should still be chosen")
     }
 
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
@@ -727,14 +772,17 @@ final class OnboardingUITests: PixfinUITestCase {
         )]
     }
 
+    /// The different page's root, which the shell puts on it. Type-agnostic: it is a container.
+    private var differentPage: XCUIElement { element(AccessibilityID.Onboarding.page("different")) }
+
     // MARK: - Flow helpers
 
     /// Advances through the pages before Health - the first page, the companion page with a
     /// creature chosen, the naming page, the meet page, the goal page with a goal ticked, the
     /// activity page with an answer chosen, the obstacles page with an obstacle ticked, the page
     /// answering it, the other-apps page answering yes, the question asked after a yes with a
-    /// reason chosen and the widget page - leaving the HealthKit screen showing. The creature
-    /// keeps its species name unless `name` gives it one.
+    /// reason chosen, the page answering that and the widget page - leaving the HealthKit screen
+    /// showing. The creature keeps its species name unless `name` gives it one.
     private func walkPitchScreens(name: String? = nil) {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
@@ -748,6 +796,7 @@ final class OnboardingUITests: PixfinUITestCase {
         passHowItHelps()
         answerOtherApps(.yes)
         answerOtherAppsReason()
+        passDifferent()
         tapButton(AccessibilityID.Onboarding.surfaceNext)
     }
 
@@ -905,6 +954,27 @@ final class OnboardingUITests: PixfinUITestCase {
         otherAppsReasonRow(.streak).tap()
         XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A reason chosen should enable Continue",
                       file: file, line: line)
+        continueButton.tap()
+    }
+
+    /// Waits for the different page, and for the page before it to have gone - the reason page
+    /// after a yes, the other-apps page after a no - for `waitForGoalPage`'s reason: the two
+    /// pages' Continues take the same id, and cross-fade in the pinned bar while the pages slide.
+    private func waitForDifferentPage(
+        leaving previous: XCUIElement,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertTrue(differentPage.waitForExistence(timeout: 5), "The different page did not appear",
+                      file: file, line: line)
+        XCTAssertTrue(previous.waitForNonExistence(timeout: 5), "The page before it did not leave",
+                      file: file, line: line)
+    }
+
+    /// Passes the different page, reached after a yes and a reason, with its Continue, which never
+    /// waits: the page asks for nothing.
+    private func passDifferent(file: StaticString = #filePath, line: UInt = #line) {
+        waitForDifferentPage(leaving: otherAppsReasonPage, file: file, line: line)
         continueButton.tap()
     }
 

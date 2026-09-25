@@ -47,8 +47,13 @@ public struct OnboardingFeature {
     /// apps, which finds the readers who have quit one before. `otherAppsReason` follows
     /// `otherApps`, and asks those readers what made them stop. It is on the reader's path only
     /// once a yes is kept there (`OnboardingFlow.isOnPath`).
+    ///
+    /// `different` follows them: how Pixfin works differently from most step apps, three pairs
+    /// of lines led by the reason the reader gave for stopping, or the page's first three after
+    /// a no. Every new reader walks it.
     public enum Step: Hashable, CaseIterable, Sendable {
-        case concept, companion, naming, meet, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, surface, healthKit, pace
+        case concept, companion, naming, meet, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, different,
+             surface, healthKit, pace
     }
 
     /// Which way the tour moved: forward on every control but the back arrow. Raw values
@@ -279,8 +284,8 @@ public struct OnboardingFeature {
         /// full. Sent by the growth's own clock.
         case conceptGrowthAdvanced
         /// Forward on a page that shows something rather than asking for anything: Get
-        /// started on the first, Let's go on the meet page, Continue on the how-it-helps page,
-        /// Next on the widget page.
+        /// started on the first, Let's go on the meet page, Continue on the how-it-helps and
+        /// different pages, Next on the widget page.
         case nextTapped
         /// A tank on the companion page was tapped, or activated under VoiceOver, choosing
         /// its creature. Tapping another changes the choice; tapping the chosen one again
@@ -529,7 +534,7 @@ public struct OnboardingFeature {
                     // later visit back to this page.
                     state.restoreMessage = nil
                     state.advance()
-                case .meet, .howItHelps, .surface:
+                case .meet, .howItHelps, .different, .surface:
                     state.advance()
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .healthKit, .pace:
                     break
@@ -724,7 +729,7 @@ public struct OnboardingFeature {
                     state.$profile.withLock { $0.otherAppsReason = reason }
                     state.advance()
                     return .none
-                case .concept, .meet, .howItHelps, .surface:
+                case .concept, .meet, .howItHelps, .different, .surface:
                     return .none
                 }
 
@@ -738,7 +743,7 @@ public struct OnboardingFeature {
                 case .healthKit, .pace:
                     return .send(.delegate(.completed(state.makeResult())))
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .surface:
+                     .otherAppsReason, .different, .surface:
                     return .none
                 }
 
@@ -959,8 +964,8 @@ public struct OnboardingFeature {
                 // reader's body, and which obstacle is most common is worth knowing. Guarded
                 // like the reducer as well.
                 //
-                // The how-it-helps page's Continue is `nextTapped`, since that page takes no
-                // answer, so nothing arriving here from it is a step.
+                // The how-it-helps and different pages' Continue is `nextTapped`, since neither
+                // page takes an answer, so nothing arriving here from them is a step.
                 //
                 // Continue on the other-apps page reports the question and the answer, `yes`
                 // or `no`: whether somebody has used other apps is not data about their body,
@@ -993,7 +998,7 @@ public struct OnboardingFeature {
                 case .otherAppsReason:
                     guard state.otherAppsReason.isAnswered else { return [] }
                     return [Self.questionAnswered(state.otherAppsReason, state: state)]
-                case .concept, .companion, .meet, .howItHelps, .surface, .pace: return []
+                case .concept, .companion, .meet, .howItHelps, .different, .surface, .pace: return []
                 }
 
             case let .permissionStatusResolved(healthKitConnected, _):
@@ -1050,9 +1055,9 @@ public struct OnboardingFeature {
                 // companion and naming pages and every question - have no Next: their
                 // Continue is `continueTapped`, which reports the answer, so a stray one
                 // there is not a step either. The meet page's Let's go is one, since that
-                // page takes no answer: `onboarding_next_tapped { step: meet }`. So is the
-                // how-it-helps page's Continue, which only hands answers back:
-                // `onboarding_next_tapped { step: how_it_helps }`.
+                // page takes no answer: `onboarding_next_tapped { step: meet }`. So are the
+                // how-it-helps and different pages' Continues, which only hand answers back:
+                // `onboarding_next_tapped { step: how_it_helps }` and `{ step: different }`.
                 //
                 // A switch rather than a guard, so a page added later has to say which it is.
                 switch state.step {
@@ -1060,7 +1065,7 @@ public struct OnboardingFeature {
                     guard !state.isRestoring else { return [] }
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason:
                     return []
-                case .meet, .howItHelps, .surface, .healthKit, .pace:
+                case .meet, .howItHelps, .different, .surface, .healthKit, .pace:
                     break
                 }
                 return [Self.event(.onboardingNextTapped, state: state, [
@@ -1131,7 +1136,7 @@ public struct OnboardingFeature {
                         .step: .string(state.step.analyticsName),
                     ])]
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .surface:
+                     .otherAppsReason, .different, .surface:
                     return []
                 }
 
@@ -1250,6 +1255,7 @@ extension OnboardingFeature.Step {
         case .howItHelps:      "how_it_helps"
         case .otherApps:       "other_apps"
         case .otherAppsReason: "other_apps_reason"
+        case .different:       "different"
         case .surface:         "surface"
         case .healthKit:       "health_kit"
         case .pace:            "pace"
@@ -1512,6 +1518,19 @@ extension OnboardingFeature.State {
     var keptObstacles: [OnboardingProfile.Obstacle] {
         let kept = profile.obstacles ?? []
         return OnboardingProfile.Obstacle.allCases.filter(kept.contains)
+    }
+
+    /// The reason the other-apps-reason page's Continue kept, while the yes that asked for it
+    /// stands: what the different page leads with. `nil` after a no, or before either is kept,
+    /// when that page leads with its first three instead.
+    ///
+    /// **Only while the kept answer is yes.** Each page writes only its own field, so a reader
+    /// who gave a reason, went back and answered no keeps the reason in the answers, off the
+    /// path. Read without the yes, it would lead the page for a reader who has just said they
+    /// never used another app.
+    var keptOtherAppsReason: OnboardingProfile.OtherAppsReason? {
+        guard profile.triedOtherApps == .yes else { return nil }
+        return profile.otherAppsReason
     }
 
     /// Seeds the name field for the creature the companion page is keeping, when it replaces

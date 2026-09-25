@@ -1561,6 +1561,846 @@
         }
       }
     },
+    "Onboarding.Different.Boring.MostApps" : {
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on the first card: a short phrase describing what those apps are like, not a full sentence, never naming a real app. The line at the same place on Pixfin's card answers it. At most two lines on a small iPhone. It must not use an adjective or participle that agrees with the reader's gender. This one pairs with the reason 'It got boring' (Onboarding.OtherAppsReason.Option.Boring): the app shows the same screen every day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden Tag derselbe Bildschirm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The same screen every day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La misma pantalla todos los días"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le même écran tous les jours"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni giorno la stessa schermata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎日同じ画面"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A mesma tela todo dia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天都是同一个画面"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天都是同一個畫面"
+          }
+        }
+      }
+    },
+    "Onboarding.Different.Boring.Pixfin" : {
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on Pixfin's card, answering the line at the same place on the first card. Every line on this card states something the app really does, so keep what the English claims, and claim nothing more. At most three lines on a small iPhone, a long name aside. It must not use an adjective or participle that agrees with the reader's gender. This one answers 'The same screen every day' (Onboarding.Different.Boring.MostApps): every few days the reader's companion reaches a new growth stage and swims somewhere new, the scenery changing as the steps come in. Use the tour's words for a growth stage and for every few days, as the how-it-helps page does (Onboarding.HowItHelps.Boring.Line, Onboarding.HowItHelps.Boring.Sentence %@).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle paar Tage eine neue Phase und ein neuer Ort zum Schwimmen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new growth stage, and a new place to swim, every few days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada pocos días, una nueva etapa y un lugar nuevo donde nadar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les deux ou trois jours, un nouveau stade et un nouvel endroit où nager."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni due o tre giorni, una nuova fase e un nuovo posto dove nuotare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数日ごとに、新しいステージと新しい泳ぎ場が待っています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A cada poucos dias, uma nova fase e um novo lugar para nadar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每隔几天，就有新的成长阶段和新的地方可以游。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每隔幾天，就有新的成長階段和新的地方可以游。"
+          }
+        }
+      }
+    },
+    "Onboarding.Different.Effort.MostApps" : {
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on the first card: a short phrase describing what those apps are like, not a full sentence, never naming a real app. The line at the same place on Pixfin's card answers it. At most two lines on a small iPhone. It must not use an adjective or participle that agrees with the reader's gender. This one pairs with the reason 'It was too much work' (Onboarding.OtherAppsReason.Option.Effort): one more thing the reader has to enter by hand.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch etwas zum Eintragen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One more thing to log"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una cosa más que registrar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore une chose à saisir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un’altra cosa da registrare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録する手間がひとつ増える"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais uma coisa para registrar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "又多一件要记录的事"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "又多一件要記錄的事"
+          }
+        }
+      }
+    },
+    "Onboarding.Different.Effort.Pixfin" : {
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on Pixfin's card, answering the line at the same place on the first card. Every line on this card states something the app really does, so keep what the English claims, and claim nothing more. At most three lines on a small iPhone, a long name aside. It must not use an adjective or participle that agrees with the reader's gender. This one answers 'One more thing to log' (Onboarding.Different.Effort.MostApps): there is nothing to enter, since the reader's steps arrive from Apple Health by themselves. Use each locale's own name for the Health app, as the other Health strings do (Onboarding.HealthKit.Subtitle), and your language's usual punctuation after a colon.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts zum Eintragen: Deine Schritte kommen von selbst aus Apple Health."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to log: your steps come from Apple Health by themselves."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada que registrar: tus pasos llegan solos desde la app Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien à saisir : vos pas arrivent tout seuls depuis Apple Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niente da registrare: i tuoi passi arrivano da soli dall’app Salute."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記録は不要です。歩数はヘルスケアから自動で届きます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nada para registrar: seus passos chegam sozinhos do Apple Saúde."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "什么都不用记录：步数会自动从 Apple 健康同步过来。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "什麼都不用記錄：步數會自動從 Apple 健康同步過來。"
+          }
+        }
+      }
+    },
+    "Onboarding.Different.Forgot.MostApps" : {
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on the first card: a short phrase describing what those apps are like, not a full sentence, never naming a real app. The line at the same place on Pixfin's card answers it. At most two lines on a small iPhone. It must not use an adjective or participle that agrees with the reader's gender. This one pairs with the reason 'I forgot to open it' (Onboarding.OtherAppsReason.Option.Forgot): such apps are easy to forget about.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leicht zu vergessen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Easy to forget"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fácil de olvidar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facile à oublier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facile da dimenticare"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "つい忘れてしまう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fácil de esquecer"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "很容易忘记"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "很容易忘記"
+          }
+        }
+      }
+    },
+    "Onboarding.Different.Forgot.Pixfin %@" : {
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on Pixfin's card, answering the line at the same place on the first card. Every line on this card states something the app really does, so keep what the English claims, and claim nothing more. At most three lines on a small iPhone, a long name aside. It must not use an adjective or participle that agrees with the reader's gender. This one answers 'Easy to forget' (Onboarding.Different.Forgot.MostApps): a walk reminder at a time the reader chooses, and their companion waiting on their Home Screen, in the widget. Use your platform's own name for the Home Screen, as the widget page does (Onboarding.Surface.Subtitle). %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing the companion. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do, since a name is often in Latin letters. Onboarding.Different.Forgot.Pixfin.NoName is the same line with 'your companion' in the name's place: keep the two the same apart from that.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Erinnerung zu deiner Zeit und %@ auf deinem Home-Bildschirm."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reminder at your time, and %@ on your Home Screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recordatorio a tu hora y %@ en tu pantalla de inicio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un rappel à l’heure de votre choix, et %@ sur votre écran d’accueil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un promemoria all’ora che scegli, e %@ sulla schermata Home."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好きな時間にお知らせが届き、ホーム画面では %@ が待っています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um lembrete na hora que você preferir, e %@ na tela de início."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你选的时间提醒你，%@ 还会在主屏幕上等你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你選的時間提醒你，%@ 還會在主畫面上等你。"
+          }
+        }
+      }
+    },
+    "Onboarding.Different.Forgot.Pixfin.NoName" : {
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on Pixfin's card, answering the line at the same place on the first card. Every line on this card states something the app really does, so keep what the English claims, and claim nothing more. At most three lines on a small iPhone, a long name aside. It must not use an adjective or participle that agrees with the reader's gender. Onboarding.Different.Forgot.Pixfin %@, answering 'Easy to forget': a walk reminder at a time the reader chooses, and their companion waiting on their Home Screen, in the widget. Use your platform's own name for the Home Screen, as the widget page does (Onboarding.Surface.Subtitle). A fallback for a tour that kept no name, with 'your companion' in the name's place: keep the two the same apart from that. Use the companion word the rest of the tour uses (Onboarding.Naming.Title), as the reader's companion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Erinnerung zu deiner Zeit und dein Begleiter auf deinem Home-Bildschirm."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reminder at your time, and your companion on your Home Screen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un recordatorio a tu hora y tu compañero en tu pantalla de inicio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un rappel à l’heure de votre choix, et votre compagnon sur votre écran d’accueil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un promemoria all’ora che scegli, e il tuo compagno sulla schermata Home."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好きな時間にお知らせが届き、ホーム画面では相棒が待っています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um lembrete na hora que você preferir, e seu companheiro na tela de início."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你选的时间提醒你，你的伙伴还会在主屏幕上等你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在你選的時間提醒你，你的夥伴還會在主畫面上等你。"
+          }
+        }
+      }
+    },
+    "Onboarding.Different.Meaning.MostApps" : {
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on the first card: a short phrase describing what those apps are like, not a full sentence, never naming a real app. The line at the same place on Pixfin's card answers it. At most two lines on a small iPhone. It must not use an adjective or participle that agrees with the reader's gender. This one pairs with the reason 'The numbers stopped meaning anything' (Onboarding.OtherAppsReason.Option.Meaning): the app shows a step count, and the number says little.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Zahl, die dir wenig sagt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A number that doesn't mean much"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un número que no te dice mucho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un chiffre qui ne veut pas dire grand-chose"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un numero che non dice granché"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あまり意味のない数字"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um número que não diz muita coisa"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数字没什么意义"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "數字沒什麼意義"
+          }
+        }
+      }
+    },
+    "Onboarding.Different.Meaning.Pixfin %@" : {
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on Pixfin's card, answering the line at the same place on the first card. Every line on this card states something the app really does, so keep what the English claims, and claim nothing more. At most three lines on a small iPhone, a long name aside. It must not use an adjective or participle that agrees with the reader's gender. This one answers 'A number that doesn't mean much' (Onboarding.Different.Meaning.MostApps): every step the reader takes grows their companion, so the step count means something. %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing the companion. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do, since a name is often in Latin letters. Onboarding.Different.Meaning.Pixfin.NoName is the same line with 'your companion' in the name's place: keep the two the same apart from that.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Schritt lässt %@ wachsen, darum sagt dir die Zahl etwas."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every step grows %@, so the number means something."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada paso hace crecer a %@, así que el número sí te dice algo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque pas fait grandir %@, et le chiffre prend tout son sens."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni passo fa crescere %@, così il numero ha un senso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一歩ごとに %@ が育つので、数字に意味が生まれます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada passo faz %@ crescer, e o número ganha sentido."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都让 %@ 长大，数字也就有了意义。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都讓 %@ 長大，數字也就有了意義。"
+          }
+        }
+      }
+    },
+    "Onboarding.Different.Meaning.Pixfin.NoName" : {
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on Pixfin's card, answering the line at the same place on the first card. Every line on this card states something the app really does, so keep what the English claims, and claim nothing more. At most three lines on a small iPhone, a long name aside. It must not use an adjective or participle that agrees with the reader's gender. Onboarding.Different.Meaning.Pixfin %@, answering 'A number that doesn't mean much': every step the reader takes grows their companion, so the step count means something. A fallback for a tour that kept no name, with 'your companion' in the name's place: keep the two the same apart from that. Use the companion word the rest of the tour uses (Onboarding.Naming.Title), as the reader's companion.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Schritt lässt deinen Begleiter wachsen, darum sagt dir die Zahl etwas."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every step grows your companion, so the number means something."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada paso hace crecer a tu compañero, así que el número sí te dice algo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque pas fait grandir votre compagnon, et le chiffre prend tout son sens."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni passo fa crescere il tuo compagno, così il numero ha un senso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一歩ごとに相棒が育つので、数字に意味が生まれます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada passo faz seu companheiro crescer, e o número ganha sentido."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都让你的伙伴长大，数字也就有了意义。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都讓你的夥伴長大，數字也就有了意義。"
+          }
+        }
+      }
+    },
+    "Onboarding.Different.MostApps" : {
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is the title of the first card, above its three lines: the step-counting apps the reader may have tried and given up. The second card's title is 'Pixfin', which is not translated. Name the apps in the words your readers use for them, as the other-apps page does (Onboarding.OtherApps.Title): step counters or pedometers. A card title in bold: keep it to one line on a small iPhone. Where a literal 'most' does not fit, 'the usual step apps' or 'typical step apps' does the same job; never claim more than 'most'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die meisten Schrittzähler"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most step apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mayoría de apps de pasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La plupart des podomètres"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le solite app contapassi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よくある歩数アプリ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A maioria dos apps de passos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大多数计步 App"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大多數計步 App"
+          }
+        }
+      }
+    },
+    "Onboarding.Different.Streak.MostApps" : {
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on the first card: a short phrase describing what those apps are like, not a full sentence, never naming a real app. The line at the same place on Pixfin's card answers it. At most two lines on a small iPhone. It must not use an adjective or participle that agrees with the reader's gender. This one pairs with the reason 'I broke my streak and gave up' (Onboarding.OtherAppsReason.Option.Streak): the app counts days in a row, and one missed day wipes the count, and the progress it stood for with it. Use the word for a streak of days in a row that the tour's other lines use (Onboarding.OtherAppsReason.Option.Streak).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Serie, die reißt und deinen Fortschritt mitnimmt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A streak that breaks and takes your progress with it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una racha que se rompe y se lleva tu progreso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une série qui se brise et emporte vos progrès"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una serie che si interrompe e si porta via i tuoi progressi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "途切れると成果まで消える連続記録"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma sequência que se quebra e leva seu progresso junto"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续打卡一断，之前的进度就没了"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連續打卡一斷，之前的進度就沒了"
+          }
+        }
+      }
+    },
+    "Onboarding.Different.Streak.Pixfin" : {
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on Pixfin's card, answering the line at the same place on the first card. Every line on this card states something the app really does, so keep what the English claims, and claim nothing more. At most three lines on a small iPhone, a long name aside. It must not use an adjective or participle that agrees with the reader's gender. This one answers 'A streak that breaks and takes your progress with it' (Onboarding.Different.Streak.MostApps): Pixfin keeps no streak, so a day without walking takes nothing away. Two short sentences. Use the word for a streak of days in a row that the tour's other lines use (Onboarding.OtherAppsReason.Option.Streak).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Serien. Lässt du einen Tag aus, verlierst du nichts."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No streaks. Miss a day and lose nothing."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin rachas. Si un día no caminas, no pierdes nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune série. Si vous sautez un jour, vous ne perdez rien."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niente serie. Se salti un giorno, non perdi nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連続記録はありません。1日休んでも、何も失いません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem sequências. Se você pular um dia, não perde nada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有连续打卡。哪天没走，也不会有任何损失。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有連續打卡。哪天沒走，也不會有任何損失。"
+          }
+        }
+      }
+    },
+    "Onboarding.Different.Title" : {
+      "comment" : "Onboarding, the different page - its title, after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. Under it are two cards: what most step apps do, and what Pixfin does instead, a line on each for the same three reasons, led by the reason the reader gave. It says that Pixfin works in another way from the apps the reader may have given up. Never translate 'Pixfin', and put the article your language uses before an app's name where it takes one ('o Pixfin' in Portuguese, as the app's other lines do). It must not use an adjective that agrees with Pixfin: say how it works rather than what it is. A large title at the top of the page: keep it short. In Japanese and Chinese keep it to one line on a small iPhone, as the tour's other titles are: 'Pixfin' takes about three characters' width there.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin funktioniert anders"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin works differently"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin funciona de otra manera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin fonctionne autrement"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin funziona diversamente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin はここが違う"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pixfin funciona de outro jeito"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 与众不同"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 與眾不同"
+          }
+        }
+      }
+    },
     "Onboarding.Error.HealthKit" : {
       "comment" : "Error message when HealthKit authorization request fails",
       "extractionState" : "manual",
