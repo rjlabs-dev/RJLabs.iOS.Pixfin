@@ -59,6 +59,14 @@ public protocol WatchSyncService: Sendable {
     /// the local cache. Fire-and-forget - the phone answers with an ordinary
     /// `pushSprite`, so there is nothing to await.
     func requestSprite(key: String) async
+    /// Phone side: whether an Apple Watch is paired with this iPhone. The
+    /// onboarding tour's placement page offers the watch only when one is.
+    ///
+    /// `WCSession` only answers once it is active, so this activates the
+    /// session first when nothing has yet, and waits a moment for the
+    /// activation to land. `false` where no watch can be paired - an iPad, the
+    /// watch itself - and when the session never activates.
+    func isWatchPaired() async -> Bool
     /// A stream of inbound events from the counterpart device.
     func events() -> AsyncStream<WatchSyncEvent>
 }
@@ -168,6 +176,33 @@ public final class WatchSyncServiceImpl: NSObject, WatchSyncService, @unchecked 
         } else {
             session.transferUserInfo(payload)
         }
+        #endif
+    }
+
+    /// How long `isWatchPaired` waits for an activation it started, polled in short
+    /// steps. On a device activation lands in a fraction of a second; the simulator
+    /// never activates at all, and answers `false` when this runs out.
+    private static let pairingActivationPolls = 40
+    private static let pairingActivationPollInterval: Duration = .milliseconds(50)
+
+    public func isWatchPaired() async -> Bool {
+        #if os(iOS) && canImport(WatchConnectivity)
+        guard WCSession.isSupported() else { return false }
+        let session = WCSession.default
+        // Activated here when nothing has yet, with this service as the delegate,
+        // exactly as `activate()` does - the session has one delegate, and it is
+        // this one. The onboarding tour asks long after launch, so the handshake
+        // never lands in the launch window `WatchSyncFeature` defers its own past.
+        if session.activationState == .notActivated {
+            session.delegate = self
+            session.activate()
+        }
+        for _ in 0..<Self.pairingActivationPolls where session.activationState != .activated {
+            try? await Task.sleep(for: Self.pairingActivationPollInterval)
+        }
+        return session.activationState == .activated && session.isPaired
+        #else
+        return false
         #endif
     }
 
@@ -334,6 +369,7 @@ struct NoopWatchSyncService: WatchSyncService {
     func pushSnapshot(_ snapshot: WatchTankSnapshot) async {}
     func pushSprite(_ pngData: Data, key: String) async -> Bool { false }
     func requestSprite(key: String) async {}
+    func isWatchPaired() async -> Bool { false }
     func events() -> AsyncStream<WatchSyncEvent> { AsyncStream { $0.finish() } }
 }
 

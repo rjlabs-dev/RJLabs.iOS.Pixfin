@@ -491,6 +491,68 @@ struct TankNavigationStackFeatureTests {
         #expect(tank.companionName == "Inky", "the name the tour gave it, not the species'")
     }
 
+    /// The tour's placement page promised to show the reader how to put their companion where
+    /// they said ("We'll show you how"), so the purchase the tour led to owes the tank the widget
+    /// how-to for those places. Owed rather than shown: Tank puts it up once the tank is in
+    /// front of the reader, a beat after the cover comes down on the companion swimming, and in
+    /// this test the tank is never on screen.
+    @Test("a purchase made after the tour's placement page owes the widget how-to for the places it hands back")
+    func paywallPlacesOweTheWidgetGuide() async throws {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$currentTank.withLock { $0 = nil }
+        initial.tank.paywall = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        let store = Self.makeStore(initial)
+        let guide = try #require(WidgetGuide(placements: [.homeScreen, .watch]))
+
+        await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.init(
+            entitlement: .lifetime,
+            chosenSpecies: Self.octopus,
+            chosenJourneyID: Self.moonlitReef,
+            chosenName: "Inky",
+            placements: [.homeScreen, .watch]
+        ))))))) {
+            $0.tank.paywall = nil
+            $0.tank.widgetGuideOwed = guide
+        }
+
+        await store.finish()
+        await store.skipReceivedActions()
+        #expect(store.state.tank.currentTank != nil, "the tank is running when the cover comes down")
+        #expect(store.state.tank.widgetGuideOwed == guide)
+        #expect(store.state.tank.widgetGuide == nil, "nothing slides up over a tank nobody is looking at")
+    }
+
+    /// "Just in the app" asks for no how-to, and a purchase the tour did not lead to hands back
+    /// no places at all. And the places are owed whether or not the purchase starts a tank: an
+    /// entitlement slice lagging the purchase leaves the reader on the theme step, and the
+    /// how-to then waits for the first tank they start.
+    @Test("a purchase owes the how-to for the places it hands back, with or without a creature, and none for Just in the app or no places")
+    func paywallPlacesOweOnlyWhatWasAskedFor() async {
+        let cases: [(placements: Set<OnboardingProfile.Placement>?, owed: WidgetGuide?)] = [
+            ([.lockScreen], WidgetGuide(placements: [.lockScreen])),
+            ([.appOnly], nil),
+            (nil, nil),
+        ]
+        for (placements, owed) in cases {
+            var initial = TankNavigationStackFeature.State()
+            initial.tank.paywall = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+            initial.tank.$entitlement.withLock { $0 = .lifetime }
+            let store = Self.makeStore(initial)
+
+            // No creature, so nothing starts: the owed how-to is all this purchase leaves.
+            await store.send(.tank(.paywall(.presented(.delegate(.subscribed(.init(
+                entitlement: .lifetime,
+                placements: placements
+            ))))))) {
+                $0.tank.paywall = nil
+            }
+
+            await store.finish()
+            #expect(store.state.tank.widgetGuideOwed == owed, "\(String(describing: placements))")
+        }
+    }
+
     /// Where the started tank swims. The carousel's scene when it is a real scene of the
     /// creature's own biome; the theme's default when the presenter named none, named one
     /// the catalog does not have, or named another biome's - a poison frog in deep-sea

@@ -298,16 +298,20 @@ struct OnboardingScreenContent: View {
                 focusedStep: $focusedStep,
                 onTap: { store.send(.sourceTapped($0)) }
             )
-        case .surface:
-            OnboardingPitchScreen(
-                art: .widget,
-                reduceMotion: reduceMotion,
-                onCreatureGesture: creatureGestureHandler,
+        case .placement:
+            // The companion, its name and its water as the tour kept them, read back from the
+            // answers as the meet page reads them, on the widget and the watch above the rows.
+            // The rows are the ones on offer - no Apple Watch without a watch paired - and the
+            // ticks the ones among them.
+            OnboardingPlacementScreen(
+                companion: store.keptCompanion,
+                name: store.keptCompanionName,
+                journeyID: store.profile.companionJourneyID,
+                options: store.placementOptions,
+                selection: store.offeredPlacements,
                 screenHeight: screenHeight,
-                titleKey: "Onboarding.Surface.Title",
-                subtitleKey: "Onboarding.Surface.Subtitle",
-                step: .surface,
-                focusedStep: $focusedStep
+                focusedStep: $focusedStep,
+                onTap: { store.send(.placementTapped($0)) }
             )
         case .healthKit:
             OnboardingHealthKitScreen(focusedStep: $focusedStep)
@@ -859,12 +863,15 @@ struct OnboardingStepControls: View {
             ) {
                 store.send(.continueTapped)
             }
-        case .surface:
+        case .placement:
+            // Disabled until a place is ticked: nothing is ticked for the reader. Only the
+            // rows on offer count.
             OnboardingForwardButton(
-                titleKey: "Onboarding.Common.Next",
-                accessibilityID: AccessibilityID.Onboarding.surfaceNext
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                isEnabled: store.offeredPlacements.isAnswered
             ) {
-                store.send(.nextTapped)
+                store.send(.continueTapped)
             }
         case .healthKit:
             healthKitControls

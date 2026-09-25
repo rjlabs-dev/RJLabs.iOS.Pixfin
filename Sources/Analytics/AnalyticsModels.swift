@@ -43,7 +43,9 @@ public enum AnalyticsEventId: String, Sendable {
     case onboardingHealthKitContinued = "onboarding_health_kit_continued"
     /// Forward on a page that shows something rather than asking for an answer, carrying
     /// `step`: Get started on the first page, Let's go on the meet page (which greets the
-    /// named companion before the questions), Next on the widget page.
+    /// named companion before the questions), and Continue on the how-it-helps and different
+    /// pages. Next on the widget page was one, as `step: surface`, until the placement page
+    /// replaced that page with a question, whose Continue is `onboarding_question_answered`.
     case onboardingNextTapped              = "onboarding_next_tapped"
     /// "Already subscribed? Restore", under Get started on the tour's first page - the
     /// reference app's "Already have an account? Sign in". A reinstalling subscriber runs the

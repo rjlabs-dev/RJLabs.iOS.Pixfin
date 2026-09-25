@@ -6,8 +6,9 @@ import XCTest
 /// arrow and progress bar), page one's way out for somebody who already pays, the companion,
 /// naming and meet pages, the goal, activity and obstacles questions, the page answering the
 /// obstacles, the other-apps question and the question asked after a yes there, the page on how
-/// Pixfin works differently, the question asking where the reader heard about Pixfin, the Health
-/// page and the pace page after it, and every way the tour completes.
+/// Pixfin works differently, the question asking where the reader heard about Pixfin, the one
+/// asking where their companion should live, the Health page and the pace page after it, and
+/// every way the tour completes.
 /// (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
@@ -431,9 +432,9 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// The question after the page on how Pixfin works differently, which takes one answer: where
     /// the reader heard about Pixfin. Nothing is chosen for the reader, so Continue waits for a
-    /// source; another row tapped replaces it. It leads on to the widget page, and the arrow back
-    /// finds the page as the reader left it, with the different page behind it. Only rows a small
-    /// phone shows above the pinned bar are tapped.
+    /// source; another row tapped replaces it. It leads on to the placement page, and the arrow
+    /// back finds the page as the reader left it, with the different page behind it. Only rows a
+    /// small phone shows above the pinned bar are tapped.
     func testSourcePageTakesOneAnswerThenMovesOn() {
         launch(onboardingSeen: false)
         walkToSourcePage()
@@ -457,19 +458,76 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(waitUntilSelected(tiktok, false, timeout: 5), "It should replace the source before it")
         continueButton.tap()
 
-        let surfaceNext = app.buttons[AccessibilityID.Onboarding.surfaceNext]
-        XCTAssertTrue(surfaceNext.waitForExistence(timeout: 5),
-                      "Continue should keep the source and move on to the widget page")
+        XCTAssertTrue(placementPage.waitForExistence(timeout: 5),
+                      "Continue should keep the source and move on to the placement page")
 
         backArrow.tap()
         XCTAssertTrue(sourcePage.waitForExistence(timeout: 5), "The back arrow should return to the source page")
         XCTAssertTrue(waitUntilSelected(youtube, timeout: 5), "The source chosen should still be chosen")
         XCTAssertFalse(tiktok.isSelected, "Only the source kept should be chosen")
-        XCTAssertTrue(surfaceNext.waitForNonExistence(timeout: 5), "The widget page did not leave")
+        XCTAssertTrue(placementPage.waitForNonExistence(timeout: 5), "The placement page did not leave")
 
         backArrow.tap()
         XCTAssertTrue(differentPage.waitForExistence(timeout: 5),
                       "The back arrow should return to the page on how Pixfin works differently")
+    }
+
+    /// The question after the source page: where the reader's companion should live, over that
+    /// companion on the home-screen widget. Several answers - nothing is ticked for the reader, so
+    /// Continue waits for a place, and a tick comes off when tapped again - and "Just in the app"
+    /// stands alone, clearing the rest and cleared by them. It leads on to the Health page, and
+    /// the arrow back finds the page as the reader left it, with the source page behind it.
+    ///
+    /// Whether the page offers the Apple Watch depends on whether the simulator has a watch
+    /// paired, so only the rows it draws either way are tapped, scrolled into view first: the
+    /// tile above them pushes the last below the pinned bar on the smaller phones.
+    func testPlacementPageTakesSeveralAnswersThenMovesOn() {
+        launch(onboardingSeen: false)
+        walkToPlacementPage(name: "Pip")
+
+        XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
+        let progress = element(AccessibilityID.Onboarding.progress)
+        XCTAssertTrue(progress.exists, "The page should draw the progress bar")
+        // "Step 13 of 15": after a yes and a reason, every page before it counts.
+        assertLabel(progress, contains: "13")
+        assertLabel(progress, contains: "15")
+        XCTAssertFalse(continueButton.isEnabled, "Nothing is ticked for the reader, so Continue must wait")
+
+        let home = placementRow(.homeScreen)
+        scrollIntoView(home)
+        home.tap()
+        XCTAssertTrue(waitUntilSelected(home, timeout: 5), "A tapped place should read as ticked")
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A place ticked should enable Continue")
+
+        let lock = placementRow(.lockScreen)
+        scrollIntoView(lock)
+        lock.tap()
+        XCTAssertTrue(waitUntilSelected(lock, timeout: 5), "Another place tapped should be ticked as well")
+        XCTAssertTrue(home.isSelected, "The page takes several places, so the first stays ticked")
+
+        lock.tap()
+        XCTAssertTrue(waitUntilSelected(lock, false, timeout: 5), "A ticked place tapped again should come off")
+
+        let appOnly = placementRow(.appOnly)
+        scrollIntoView(appOnly)
+        appOnly.tap()
+        XCTAssertTrue(waitUntilSelected(appOnly, timeout: 5), "Just in the app should read as ticked")
+        XCTAssertTrue(waitUntilSelected(home, false, timeout: 5), "Just in the app stands alone, clearing the rest")
+
+        scrollIntoView(home)
+        home.tap()
+        XCTAssertTrue(waitUntilSelected(appOnly, false, timeout: 5), "Another place should clear Just in the app")
+        continueButton.tap()
+
+        XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5),
+                      "Continue should keep the place and move on to the Health page")
+
+        backArrow.tap()
+        XCTAssertTrue(placementPage.waitForExistence(timeout: 5), "The back arrow should return to the placement page")
+        XCTAssertTrue(waitUntilSelected(placementRow(.homeScreen), timeout: 5), "The place kept should still be ticked")
+
+        backArrow.tap()
+        XCTAssertTrue(sourcePage.waitForExistence(timeout: 5), "The back arrow should return to the source page")
     }
 
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
@@ -538,7 +596,8 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// The one way past the gate. Buying opens the app, and starts the tank of the companion
     /// the tour chose, under the name the tour gave it: the cover comes down on that creature
-    /// already swimming, rather than on the new-tank flow asking the question again.
+    /// already swimming, rather than on the new-tank flow asking the question again. A beat
+    /// later the how-to the placement page promised slides up, for the place ticked there.
     func testPurchaseAtTheGateStartsTheCompanionsTank() {
         launch(onboardingSeen: false, freeTierSubscription: true)
         completeByProceeding(name: "Pip")
@@ -553,6 +612,19 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertFalse(element(AccessibilityID.CreateTank.themeRoot).exists,
                        "The new-tank flow must not ask for a companion the tour already chose")
         assertLabel(app.buttons[AccessibilityID.Tank.creatureName], contains: "Pip")
+
+        // "We'll show you how": the tour ticked the Home Screen, so its how-to slides up over the
+        // tank once the tank has been seen, and explains that place and no other.
+        let guide = element(AccessibilityID.Settings.widgetGuideSheet)
+        XCTAssertTrue(guide.waitForExistence(timeout: 10),
+                      "The how-to for the place the tour asked about should slide up over the tank")
+        XCTAssertTrue(element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.homeScreen.accessibilityName)).exists,
+                      "The how-to should explain the Home Screen the reader ticked")
+        XCTAssertFalse(element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.lockScreen.accessibilityName)).exists,
+                       "The how-to should explain only the places the reader ticked")
+        tapButton(AccessibilityID.Settings.widgetGuideClose)
+        XCTAssertTrue(guide.waitForNonExistence(timeout: 5), "Close should take the how-to down")
+        XCTAssertTrue(element(AccessibilityID.Tank.root).exists, "Under the how-to is the companion's tank")
     }
 
     func testPremiumOnboardingSkipsTheGate() {
@@ -685,8 +757,8 @@ final class OnboardingUITests: PixfinUITestCase {
         // Ten seconds: the mock restore takes one, and the page waits for it.
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 10),
                       "A restore that found a purchase should lead straight to Health")
-        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.surfaceNext].exists,
-                       "A returning subscriber must not be walked through the pitch")
+        XCTAssertFalse(placementPage.exists,
+                       "A returning subscriber must not be asked where the companion should live")
         XCTAssertFalse(companionCarousel.exists,
                        "A returning subscriber must not be asked to choose a companion")
         XCTAssertFalse(meetPage.exists, "A returning subscriber has no companion to meet")
@@ -821,6 +893,17 @@ final class OnboardingUITests: PixfinUITestCase {
     /// The source page's root, which the shell puts on it. Type-agnostic: it is a container.
     private var sourcePage: XCUIElement { element(AccessibilityID.Onboarding.page("source")) }
 
+    /// The placement page's root, which the shell puts on it. Type-agnostic: it is a container.
+    private var placementPage: XCUIElement { element(AccessibilityID.Onboarding.page("placement")) }
+
+    /// A row on the placement page. Its id takes the place's raw value, hyphenated.
+    private func placementRow(_ placement: OnboardingProfile.Placement) -> XCUIElement {
+        app.buttons[AccessibilityID.Onboarding.option(
+            page: "placement",
+            option: placement.rawValue.replacingOccurrences(of: "_", with: "-")
+        )]
+    }
+
     /// A row on the source page. Its id takes the source's raw value, hyphenated.
     private func sourceRow(_ source: OnboardingProfile.Source) -> XCUIElement {
         app.buttons[AccessibilityID.Onboarding.option(
@@ -836,8 +919,8 @@ final class OnboardingUITests: PixfinUITestCase {
     /// activity page with an answer chosen, the obstacles page with an obstacle ticked, the page
     /// answering it, the other-apps page answering yes, the question asked after a yes with a
     /// reason chosen, the page answering that, the source page with a source chosen and the
-    /// widget page - leaving the HealthKit screen showing. The creature keeps its species name
-    /// unless `name` gives it one.
+    /// placement page with the Home Screen ticked - leaving the HealthKit screen showing. The
+    /// creature keeps its species name unless `name` gives it one.
     private func walkPitchScreens(name: String? = nil) {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
         conceptNext.tap()
@@ -853,7 +936,7 @@ final class OnboardingUITests: PixfinUITestCase {
         answerOtherAppsReason()
         passDifferent()
         answerSource()
-        tapButton(AccessibilityID.Onboarding.surfaceNext)
+        answerPlacement()
     }
 
     /// Advances to the goal page, with a companion chosen and kept under its species name
@@ -1065,6 +1148,36 @@ final class OnboardingUITests: PixfinUITestCase {
         continueButton.tap()
     }
 
+    /// Advances to the placement page, past the source page with a source chosen, and waits for
+    /// that page to have gone. The companion keeps its species name unless `name` gives it one.
+    private func walkToPlacementPage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+        walkToSourcePage(name: name, file: file, line: line)
+        answerSource(file: file, line: line)
+        waitForPlacementPage(file: file, line: line)
+    }
+
+    /// Waits for the placement page, and for the source page to have gone - for
+    /// `waitForGoalPage`'s reason: the two pages' Continues take the same id, and cross-fade in
+    /// the pinned bar while the pages slide.
+    private func waitForPlacementPage(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(placementPage.waitForExistence(timeout: 5), "The placement page did not appear",
+                      file: file, line: line)
+        XCTAssertTrue(sourcePage.waitForNonExistence(timeout: 5), "The source page did not leave",
+                      file: file, line: line)
+    }
+
+    /// Passes the placement page with the Home Screen ticked: its first row, which every phone
+    /// shows above the pinned bar, under the tile.
+    private func answerPlacement(file: StaticString = #filePath, line: UInt = #line) {
+        waitForPlacementPage(file: file, line: line)
+        let home = placementRow(.homeScreen)
+        scrollIntoView(home)
+        home.tap()
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A place ticked should enable Continue",
+                      file: file, line: line)
+        continueButton.tap()
+    }
+
     /// Passes the meet page with its Let's go.
     ///
     /// **It waits for the naming page to have gone first.** The meet page's Let's go takes the
@@ -1141,15 +1254,15 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// The Settings replay's own path: the first page, then Health, then the pace page. It
-    /// has no companion page and no widget page - the replay is there to reach Health and
+    /// has no companion page and asks no questions - the replay is there to reach Health and
     /// re-read the plan - so the first page's Next leads straight to the Health page.
     private func completeReplayByProceeding() {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "The replay did not appear")
         conceptNext.tap()
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5),
                       "The replay's first page should lead straight to the Health page")
-        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.surfaceNext].exists,
-                       "The replay should not show the widget page")
+        XCTAssertFalse(placementPage.exists,
+                       "The replay should not ask where the companion should live")
         XCTAssertFalse(companionCarousel.exists, "The replay should not ask for a companion")
         XCTAssertFalse(namingField.exists, "The replay should not ask for a name")
         XCTAssertFalse(meetPage.exists, "The replay has no companion to meet")

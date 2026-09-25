@@ -5,11 +5,12 @@ import Synchronization
 
 // MARK: - Recording watch-sync service
 //
-// Captures every `activate` / `pushSnapshot` / `pushSprite` / `requestSprite`
-// call, in arrival order, so a reducer test asserts exactly what a feature sent
-// over the WCSession bridge — without a live `WCSession`. `emit(_:)` lets the
-// test simulate inbound events from the counterpart device (a phone snapshot, a
-// watch's sprite request):
+// Captures every `activate` / `pushSnapshot` / `pushSprite` / `requestSprite` /
+// `isWatchPaired` call, in arrival order, so a reducer test asserts exactly what a
+// feature sent over the WCSession bridge — without a live `WCSession`. `emit(_:)`
+// lets the test simulate inbound events from the counterpart device (a phone
+// snapshot, a watch's sprite request), and `init(watchPaired:)` sets what
+// `isWatchPaired` answers:
 //
 //     let sync = RecordingWatchSyncService()
 //     let store = TestStore(...) { WatchAppFeature() } withDependencies: {
@@ -32,6 +33,7 @@ public final class RecordingWatchSyncService: WatchSyncService, @unchecked Senda
         // sprite was sent and how often, never the pixels.
         case pushSprite(key: String)
         case requestSprite(key: String)
+        case isWatchPaired
     }
 
     private struct Storage {
@@ -41,7 +43,12 @@ public final class RecordingWatchSyncService: WatchSyncService, @unchecked Senda
 
     private let storage = Mutex<Storage>(Storage())
 
-    public init() {}
+    /// What `isWatchPaired` answers.
+    private let watchPaired: Bool
+
+    public init(watchPaired: Bool = false) {
+        self.watchPaired = watchPaired
+    }
 
     /// Every call the service received, in order.
     public var calls: [Call] { storage.withLock { $0.calls } }
@@ -61,6 +68,11 @@ public final class RecordingWatchSyncService: WatchSyncService, @unchecked Senda
 
     public func requestSprite(key: String) async {
         storage.withLock { $0.calls.append(.requestSprite(key: key)) }
+    }
+
+    public func isWatchPaired() async -> Bool {
+        storage.withLock { $0.calls.append(.isWatchPaired) }
+        return watchPaired
     }
 
     public func events() -> AsyncStream<WatchSyncEvent> {

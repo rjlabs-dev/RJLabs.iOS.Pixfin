@@ -641,12 +641,58 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// The placement page's other states: the Apple Watch's row drawn for a paired watch, with the
+    /// Home Screen and the watch ticked under a name at the 32-character cap - the longest title
+    /// the page can have, and four rows under the tile - over the electric eel's River Storm,
+    /// bright in Light mode; and "Just in the app" ticked alone with no name kept, so the title
+    /// says "your companion" and the tile the species' own name, over the sea pig's cold Marine
+    /// Snow. The step-by-step
+    /// test draws the page as it opens, with no watch paired, nothing ticked and Continue dimmed,
+    /// over the jellyfish's dark water.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotPlacementStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in PlacementVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .placement)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
     /// The page as the tour opens it. The naming page is only ever reached with a companion
     /// chosen and kept, the meet page with a name kept as well, the goal, activity and
     /// obstacles pages after both, the how-it-helps and other-apps pages with obstacles kept
-    /// too, the other-apps-reason page with a yes kept as well, and the different and source
-    /// pages with a reason kept after the yes, so the step-by-step test opens each on them, in
-    /// that creature's water.
+    /// too, the other-apps-reason page with a yes kept as well, and the different, source and
+    /// placement pages with a reason kept after the yes, so the step-by-step test opens each on
+    /// them, in that creature's water.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
@@ -659,6 +705,7 @@ struct OnboardingFeatureSnapshotTests {
         if step == .otherAppsReason { OtherAppsReasonVariant.opening.apply(to: &state) }
         if step == .different { DifferentVariant.opening.apply(to: &state) }
         if step == .source { SourceVariant.opening.apply(to: &state) }
+        if step == .placement { PlacementVariant.opening.apply(to: &state) }
         return state
     }
 
@@ -1267,6 +1314,88 @@ private enum SourceVariant: CaseIterable, Sendable {
     }
 }
 
+private enum PlacementVariant: CaseIterable, Sendable {
+    /// As the page opens after a yes, the streak and a source, with no watch paired: three rows,
+    /// nothing ticked, so Continue is dimmed, under the jellyfish Pip the tour kept, on the
+    /// widget tile and in its water. Drawn by the step-by-step test rather than here.
+    case opening
+    /// A watch paired, so the Apple Watch's row is drawn, and the Home Screen and the watch
+    /// ticked, under a name at the 32-character cap. Over the electric eel's water.
+    case answeredLongName
+    /// "Just in the app" ticked alone, with no name kept: the title says "your companion" and
+    /// the tile the species' own name. Over the sea pig's Marine Snow.
+    case appOnlyNoName
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    static let electricEel = CreatureCarouselRoster.species(id: "electric-eel")!
+    static let seaPig = CreatureCarouselRoster.species(id: "sea-pig")!
+
+    var companion: Species {
+        switch self {
+        case .opening:          Self.jellyfish
+        case .answeredLongName: Self.electricEel
+        case .appOnlyNoName:    Self.seaPig
+        }
+    }
+
+    var name: String? {
+        switch self {
+        case .opening:          "Pip"
+        case .answeredLongName: "Sir Reginald Bubblesworth Junior"
+        case .appOnlyNoName:    nil
+        }
+    }
+
+    var pairing: OnboardingFeature.WatchPairing {
+        self == .answeredLongName ? .paired : .notPaired
+    }
+
+    var placements: Set<OnboardingProfile.Placement> {
+        switch self {
+        case .opening:          []
+        case .answeredLongName: [.homeScreen, .watch]
+        case .appOnlyNoName:    [.appOnly]
+        }
+    }
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the source page's Continue would have left it after a yes and the
+        // streak: the cases of a parameterized test share one store for a persisted key, and the
+        // water, the name and the answers written here must not reach the pages drawn beside it.
+        // The obstacles kept put the page answering them on the path, and the yes kept the reason
+        // page, which is what the progress bar counts: "Step 13 of 15".
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
+            companionName: name,
+            goals: [.energy],
+            activity: .someWalking,
+            obstacles: [.forget, .weather],
+            triedOtherApps: .yes,
+            otherAppsReason: .streak,
+            source: .tiktok
+        ))
+        state.companion = companion
+        state.companionName = name ?? ""
+        state.goals = OnboardingSelection([.energy])
+        state.activity = OnboardingSelection(OnboardingProfile.Activity.someWalking)
+        state.obstacles = OnboardingSelection([.forget, .weather])
+        state.otherApps = OnboardingSelection(OnboardingProfile.OtherApps.yes)
+        state.otherAppsReason = OnboardingSelection(OnboardingProfile.OtherAppsReason.streak)
+        state.source = OnboardingSelection(OnboardingProfile.Source.tiktok)
+        state.watchPairing = pairing
+        state.placements = OnboardingSelection(placements)
+    }
+
+    var label: String {
+        switch self {
+        case .opening:          return "placement"
+        case .answeredLongName: return "placement-answered-long-name"
+        case .appOnlyNoName:    return "placement-app-only-no-name"
+        }
+    }
+}
+
 private enum CompanionVariant: CaseIterable, Sendable {
     /// The loop's first creature chosen, on the page it was chosen on.
     case chosen
@@ -1404,7 +1533,7 @@ extension OnboardingFeature.Step {
         case .otherAppsReason: return "otherAppsReason"
         case .different:       return "different"
         case .source:          return "source"
-        case .surface:         return "surface"
+        case .placement:       return "placement"
         case .healthKit:       return "healthKit"
         case .pace:            return "pace"
         }

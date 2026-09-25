@@ -404,6 +404,24 @@ public struct TankFeature {
         public var morphOffers: [CreatureVariant]
         @Presents public var stats: StatsFeature.State?
 
+        /// The how-to for putting Pixfin outside the app - on the Home Screen, the Lock
+        /// Screen, the Apple Watch - over the tank. Settings' sheet (`WidgetGuideSheet`),
+        /// presented here once, after the purchase the onboarding tour led to, on the places
+        /// the reader picked on its placement page. Store-less, so a plain value the sheet's
+        /// binding clears on the way down.
+        public var widgetGuide: WidgetGuide?
+
+        /// The how-to the tour's answers asked for, waiting for the tank to be in front of
+        /// somebody (`isWidgetGuideShowable`). Owed by the purchase that started the tour's
+        /// companion's tank (`reduce(widgetGuideOwed:)`), and paid - moved into `widgetGuide`
+        /// - once, a beat after the tank first shows. Held in memory: it belongs to the
+        /// moment the tank first shows after the purchase, not to a later launch.
+        var widgetGuideOwed: WidgetGuide?
+
+        /// Whether the beat before an owed how-to goes up is under way, so asking after every
+        /// action starts it once.
+        var isWidgetGuideScheduled = false
+
         public init(
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
             lifetimeSteps: Shared<Int> = Shared(wrappedValue: 0, .currentLifetimeSteps),
@@ -639,7 +657,7 @@ public struct TankFeature {
             )
         }
 
-        /// Nothing is presented over the tank - none of the four sheets this feature
+        /// Nothing is presented over the tank - none of the five sheets this feature
         /// presents, nor the creature's detail sheet. The cheer waits for this: a loop
         /// played behind a sheet is a loop nobody saw.
         var isTankUncovered: Bool {
@@ -647,7 +665,32 @@ public struct TankFeature {
                 && paywall == nil
                 && morphOffer == nil
                 && stats == nil
+                && widgetGuide == nil
                 && !simulation.isPresentingCreatureDetail
+        }
+
+        /// Whether an owed widget how-to may go up: a tank, on screen and in front of
+        /// somebody, with nothing over it and nothing playing on it - no travelling bar, no
+        /// reaction, no stage-up.
+        ///
+        /// **The tank first, then the sheet.** The purchase that owes it takes the paywall's
+        /// cover down onto the companion already swimming, and the reader sees that before
+        /// anything slides up over it. It also keeps the sheet off a cover still on its way
+        /// down, which is the paywall's own full-screen presentation.
+        var isWidgetGuideShowable: Bool {
+            currentTank != nil
+                && canAnimateScene
+                && isTankUncovered
+                && stepsBarTravel == nil
+                && simulation.activeReaction == nil
+                && simulation.activeStageTransition == nil
+        }
+
+        /// Owes the widget how-to for the places the tour's reader picked, which goes up once
+        /// the tank is in front of them (`isWidgetGuideShowable`). Called by the navigation
+        /// stack when the purchase the tour led to hands back those places.
+        public mutating func reduce(widgetGuideOwed guide: WidgetGuide) {
+            widgetGuideOwed = guide
         }
     }
 
@@ -778,6 +821,11 @@ public struct TankFeature {
         /// itself.
         case refreshDailyWalk
 
+        /// The beat before an owed widget how-to has passed. It goes up if the tank is still
+        /// in front of somebody with nothing over it; if not, it waits for the next moment
+        /// that is true (`isWidgetGuideShowable`).
+        case widgetGuideDue
+
         // Effect results
         /// Today's walk came back from Health: today's steps and the day's goal, from one
         /// read of the goal's week and today.
@@ -902,7 +950,9 @@ public struct TankFeature {
             // every action is what lets it go the moment they have - with no hook of its own
             // on each of the ways a travel or a flourish can end.
             let cheer = self.cheerDailyWalkIfDue(state: &state)
-            return .merge(effect, cheer)
+            // An owed widget how-to waits for the same moment, asked the same way.
+            let widgetGuide = self.scheduleWidgetGuideIfDue(state: &state)
+            return .merge(effect, cheer, widgetGuide)
         }
         .ifLet(\.$walkReminders, action: \.walkReminders) { WalkRemindersFeature() }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
@@ -1551,6 +1601,18 @@ extension TankFeature {
             state.$dailyWalkGoal.withLock { $0 = walk.goal }
             return requeueWalkReminders(state: state, goal: walk.goal)
 
+        // MARK: The widget how-to
+
+        case .widgetGuideDue:
+            state.isWidgetGuideScheduled = false
+            // Checked again rather than trusted from when the beat began: a tab switch, a
+            // backgrounding or a sheet in the meantime puts it off, and asking after every
+            // action starts the beat again once the tank is clear.
+            guard let guide = state.widgetGuideOwed, state.isWidgetGuideShowable else { return .none }
+            state.widgetGuideOwed = nil
+            state.widgetGuide = guide
+            return .none
+
         // MARK: Effect results
 
         case let .dailyEffortComputed(tankID, .success(effort)):
@@ -1664,6 +1726,32 @@ extension TankFeature {
             .send(.simulation(.dailyWalkMet)),
             .run { [hapticsService] _ in await hapticsService.dailyWalkMet() }
         )
+    }
+
+    /// How long the tank shows before an owed widget how-to slides up over it: long enough
+    /// to see the companion swimming in the tank the purchase started, and for the paywall's
+    /// cover to finish coming down.
+    static let widgetGuideDelay: Duration = .seconds(1.5)
+
+    /// Starts the beat before an owed widget how-to goes up, the first time the tank can be
+    /// seen with nothing over it (`State.isWidgetGuideShowable`).
+    ///
+    /// Asked after every action, the cheer's way, so it needs no hook of its own on each of
+    /// the ways the tank comes into view - the cover coming down, a return to the tab or to
+    /// the foreground, a sheet closing, a reaction ending. The beat is started once, and
+    /// `widgetGuideDue` checks again when it ends.
+    private func scheduleWidgetGuideIfDue(state: inout State) -> Effect<Action> {
+        guard
+            state.widgetGuideOwed != nil,
+            !state.isWidgetGuideScheduled,
+            state.isWidgetGuideShowable
+        else { return .none }
+        state.isWidgetGuideScheduled = true
+        return .run { [clock] send in
+            try await clock.sleep(for: Self.widgetGuideDelay)
+            await send(.widgetGuideDue)
+        }
+        .cancellable(id: CancelID.widgetGuide, cancelInFlight: true)
     }
 }
 
@@ -2859,6 +2947,10 @@ extension TankFeature {
         /// The read of today's walk in flight. Replaced by each read that follows it:
         /// every trigger asks the same question, and the newest answer is the one to keep.
         case dailyWalk
+        /// The beat before an owed widget how-to goes up. Started once at a time
+        /// (`State.isWidgetGuideScheduled`), and ending in `widgetGuideDue`, which checks
+        /// the tank is still clear.
+        case widgetGuide
     }
 }
 
@@ -3189,6 +3281,11 @@ public struct TankView: View {
         }
         .sheet(item: $store.scope(\.stats, action: \.stats)) { childStore in
             StatsView(store: childStore)
+        }
+        // The widget how-to, once, after the purchase the onboarding tour led to: Settings'
+        // sheet, on the places the reader picked on the tour's placement page.
+        .sheet(item: $store.widgetGuide) { guide in
+            WidgetGuideSheet(guide: guide)
         }
         .onChange(of: reduceMotion, initial: true) { _, new in
             store.send(.reduceMotionChanged(new))

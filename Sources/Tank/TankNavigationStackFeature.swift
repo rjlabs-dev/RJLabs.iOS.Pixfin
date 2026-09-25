@@ -8,7 +8,8 @@ import MorphOffer
 // entry point when asking Tank to present.
 import Paywall
 // For `Species.defaultCompanionName`, the name a tank started from the paywall's
-// choice is given when nobody named it.
+// choice is given when nobody named it, and `WidgetGuide`, the how-to that purchase
+// owes the tank when the tour asked where the companion should live.
 import SharedUI
 import SwiftUI
 import ThemePicker
@@ -477,6 +478,16 @@ public struct TankNavigationStackFeature {
             // `canStartNewTank` inside the helper, so a slice that lags the purchase
             // leaves them on the tank tab rather than putting the gate back up.
             case let .tank(.paywall(.presented(.delegate(.subscribed(outcome))))):
+                // The widget how-to the tour's placement page promised ("We'll show you
+                // how"), owed to the tank this purchase starts and shown once it is in
+                // front of the reader - after the cover has come down on the companion
+                // swimming. Only the paywall the tour opened hands back places, and "Just
+                // in the app" asks for no how-to at all. Owed whether or not the tank below
+                // starts: an entitlement slice lagging the purchase leaves the reader on the
+                // theme step, and the how-to then waits for the first tank they start.
+                if let placements = outcome.placements, let guide = WidgetGuide(placements: placements) {
+                    state.tank.reduce(widgetGuideOwed: guide)
+                }
                 guard let species = outcome.chosenSpecies else { return .none }
                 return state
                     .startChosenTank(

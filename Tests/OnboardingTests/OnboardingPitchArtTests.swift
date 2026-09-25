@@ -1,3 +1,4 @@
+import AppDependencies
 import AppTesting
 import Foundation
 import GlanceShowcase
@@ -12,12 +13,13 @@ import WidgetKit
 @testable import CreatureSimulation
 @testable import Onboarding
 
-/// The pictures on onboarding's two pitch pages, and the choices behind them that no
-/// snapshot baseline would notice being undone.
+/// The pictures on onboarding's growth page and placement page, and the choices behind them
+/// that no snapshot baseline would notice being undone.
 ///
 /// A baseline records whatever creature a page draws. What it cannot say is that the
-/// widget was meant to show the growth page's creature, or that the growth page's betta
-/// has started changing size as it grows. Those are the assertions here.
+/// placement page's tile was meant to show the reader's own companion a stage short of
+/// grown, whatever its ladder, or that the growth page's betta has started changing size as
+/// it grows. Those are the assertions here.
 @MainActor
 struct OnboardingPitchArtTests {
 
@@ -189,10 +191,9 @@ struct OnboardingPitchArtTests {
     /// text sizes, not for a new reader: on the first launch on the smallest phone
     /// onboarding runs on, the page with both lines has to fit in every language.
     ///
-    /// Measured the way `ViewThatFits` measures it, like the widget page's watch below,
-    /// because the copy is the part of the page whose height the language decides - and
-    /// inside the shell's column, its top band and pinned bar included, since those are
-    /// what the page shares the screen with.
+    /// Measured the way `ViewThatFits` measures it, because the copy is the part of the page
+    /// whose height the language decides - and inside the shell's column, its top band and
+    /// pinned bar included, since those are what the page shares the screen with.
     @Test(
         "the growth page keeps both its lines on the first launch on an SE-sized phone, in every language",
         arguments: SnapshotLanguage.allCases
@@ -208,47 +209,115 @@ struct OnboardingPitchArtTests {
         )
     }
 
-    // MARK: Widget page
+    /// The tightest page the growth page is drawn on, which is the whole screen the tour gets,
+    /// split by the shell between its top band, the page and its pinned bar.
+    ///
+    /// **The Settings replay is left out**, since the page with both lines is promised to a new
+    /// reader rather than to somebody replaying the tour: the replay's sheet leaves an estimated
+    /// 570 pt on an SE-sized phone, where the page may drop its second line.
+    private enum TightPage: CustomStringConvertible {
+        /// The first launch on an SE-sized phone (375 × 667): the whole screen under its
+        /// 20 pt status bar, with no home indicator.
+        case firstLaunchOnSE
 
-    /// Page two is where the reader finds page one's creature again, on the home screen
-    /// and the wrist. A different species there would be a stranger, on a page most
-    /// people leave within two seconds. The tile draws a look page one grows it through,
-    /// short of the adult: a look page one never shows is one the reader has not met,
-    /// and the adult's full bar would make the tile a completion card.
-    @Test("the widget page shows the growth page's creature, in a look the growth page shows it in")
-    func widgetShowsTheGrowthPagesCreature() throws {
-        let species = try #require(OnboardingShowcase.widgetSpecies)
-        #expect(species.id == OnboardingShowcase.widgetSpeciesID)
-        #expect(species.id == OnboardingShowcase.growthSpeciesID)
+        var size: CGSize {
+            switch self {
+            case .firstLaunchOnSE: CGSize(width: 375, height: 647)
+            }
+        }
 
-        let snapshot = OnboardingShowcase.widgetSnapshot(now: Date(timeIntervalSince1970: 1_800_000_000))
-        let tank = try #require(snapshot.tank)
-        let stage = tank.companionSpecies.growthStage(at: snapshot.stageIndex)
-        #expect(
-            OnboardingShowcase.growthStages.dropLast().contains(stage),
-            "the tile draws the \(stage.id), which is not one of page one's looks short of the adult"
-        )
+        var description: String {
+            switch self {
+            case .firstLaunchOnSE: "the first launch on an SE-sized phone"
+            }
+        }
     }
 
-    @Test("the widget page's tile is a tank still in progress, drawn under the species' own name")
-    func widgetTankIsInProgress() throws {
+    // MARK: Placement page
+
+    /// The placement page asks where the reader's companion should live, over that companion on
+    /// the home-screen widget and the wrist, so the tank it draws is the reader's own: the
+    /// species they chose, a stage short of grown whatever its ladder. Grown is a full bar, and
+    /// a full bar is a finished tank, whose tile reads "Tank complete!" - an ending, on a page
+    /// about where the companion will go on living.
+    @Test("the placement page draws every companion a stage short of grown, in a first tank still in progress, on day 4")
+    func placementTankIsAStageShortOfGrown() throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
-        let snapshot = OnboardingShowcase.widgetSnapshot(now: now)
-        let tank = try #require(snapshot.tank)
-
-        #expect(tank.companionSpecies.id == OnboardingShowcase.widgetSpeciesID)
-        #expect(tank.tankOrdinal == OnboardingShowcase.WidgetTank.tankOrdinal)
-        #expect(!tank.isCompleted, "a completed tank turns the tile into a completion card")
-        #expect(snapshot.dayNumber == OnboardingShowcase.WidgetTank.startedDaysAgo + 1)
-        // Unnamed is what makes the tile draw the localized species name; any name
-        // set here would read as English in every language.
-        #expect(tank.companionName.isEmpty)
+        let catalog = BundledSpeciesRepository().allSpecies()
+        #expect(!catalog.isEmpty)
+        for species in catalog {
+            let snapshot = OnboardingShowcase.placementSnapshot(species: species, name: "Pip", journeyID: nil, now: now)
+            let tank = try #require(snapshot.tank, "\(species.id) draws no tank")
+            #expect(tank.companionSpecies == species)
+            #expect(tank.tankOrdinal == OnboardingShowcase.PlacementTank.tankOrdinal)
+            #expect(!tank.isCompleted, "\(species.id)'s tank is complete, which turns the tile into a completion card")
+            #expect(
+                snapshot.stageIndex == species.stageCount - 2,
+                "\(species.id) is drawn at stage \(snapshot.stageIndex) of \(species.stageCount)"
+            )
+            #expect(snapshot.dayNumber == OnboardingShowcase.PlacementTank.startedDaysAgo + 1)
+            #expect(snapshot.dayNumber == 4)
+        }
     }
 
-    @Test("only the widget page puts a watch under its copy")
-    func onlyTheWidgetPageShowsAWatch() {
-        #expect(OnboardingPitchArt.widget.showsWatch)
-        #expect(!OnboardingPitchArt.growth.showsWatch)
+    /// For page one's betta, the second-to-last stage is the sub-adult page one turns it into,
+    /// the look a reader who watched page one has already met.
+    @Test("the betta's placement tank is one of page one's looks short of the adult")
+    func placementBettaIsAPageOneLook() throws {
+        let species = try #require(OnboardingShowcase.growthSpecies)
+        let snapshot = OnboardingShowcase.placementSnapshot(
+            species: species,
+            name: "Pip",
+            journeyID: nil,
+            now: Date(timeIntervalSince1970: 1_800_000_000)
+        )
+        let stage = species.growthStage(at: snapshot.stageIndex)
+        #expect(OnboardingShowcase.growthStages.dropLast().contains(stage))
+    }
+
+    /// The tile and the glance carry the name the tour kept, so the page's picture says who it
+    /// is asking about. Unnamed, the tank carries none, which is what makes the tile draw the
+    /// species' localized name, as it does for any unnamed creature.
+    @Test("the placement tank carries the kept name, and none without one")
+    func placementTankCarriesTheName() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let species = try #require(OnboardingShowcase.growthSpecies)
+        let named = try #require(OnboardingShowcase.placementSnapshot(species: species, name: "Pip", journeyID: nil, now: now).tank)
+        #expect(named.companionName == "Pip")
+        let unnamed = try #require(OnboardingShowcase.placementSnapshot(species: species, name: nil, journeyID: nil, now: now).tank)
+        #expect(unnamed.companionName.isEmpty)
+    }
+
+    /// The tank swims in the water the companion's carousel tank was drawn in, which is the
+    /// water the tour has been in since. A journey the catalog does not know falls back to the
+    /// theme's default, as every render path does, and so does no journey at all.
+    @Test("the placement tank swims in the companion's own water, or its theme's default")
+    func placementTankSwimsInTheCompanionsWater() throws {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let repository = BundledJourneyRepository()
+        let seaPig = try #require(BundledSpeciesRepository().species(id: "sea-pig"))
+        let fallback = repository.defaultJourney(for: seaPig.theme)
+
+        let own = try #require(OnboardingShowcase.placementSnapshot(species: seaPig, name: nil, journeyID: "marine-snow", now: now).tank)
+        #expect(own.journeyID == "marine-snow")
+        let unknown = try #require(OnboardingShowcase.placementSnapshot(species: seaPig, name: nil, journeyID: "not-a-journey", now: now).tank)
+        #expect(unknown.journeyID == fallback.id)
+        let none = try #require(OnboardingShowcase.placementSnapshot(species: seaPig, name: nil, journeyID: nil, now: now).tank)
+        #expect(none.journeyID == fallback.id)
+    }
+
+    /// The tour always keeps a companion before the placement page, so this is a fallback: the
+    /// betta page one grows, rather than an empty tile.
+    @Test("with no companion kept, the placement tank is page one's betta")
+    func placementTankFallsBackToTheBetta() throws {
+        let snapshot = OnboardingShowcase.placementSnapshot(
+            species: nil,
+            name: nil,
+            journeyID: nil,
+            now: Date(timeIntervalSince1970: 1_800_000_000)
+        )
+        let tank = try #require(snapshot.tank)
+        #expect(tank.companionSpecies.id == OnboardingShowcase.growthSpeciesID)
     }
 
     /// The watch shrinks to the room the page has, so both ends of its range are held
@@ -267,83 +336,6 @@ struct OnboardingPitchArtTests {
         #expect(metrics.watchMinimumHeight < metrics.watchMaximumHeight)
         // Taller than the maximum would magnify: the ceiling is the real one.
         #expect(glanceScale(atHeight: metrics.watchMaximumHeight + 10) > 1.0)
-    }
-
-    /// The page with the watch has to fit the tightest pages onboarding shows it on, or
-    /// `ViewThatFits` quietly falls back to the page without one. It did on both phone
-    /// pages below, which the page with the watch asked about 700 pt of, and that left a
-    /// band of empty water under the copy where the watch belonged.
-    ///
-    /// Measured the way `ViewThatFits` measures it, at the page's width with no height
-    /// to go by, and in every language, because the copy is the one part of the page
-    /// whose height the language decides. Each page is measured with the tile its own
-    /// size gives it, which on the iPad is the extra-large one, and inside the shell's
-    /// column - its top band, where this page draws the back arrow and the progress bar,
-    /// and its pinned bar - since the screen is what the three share.
-    @Test(
-        "the widget page's watch fits the tightest pages onboarding shows it on, in every language",
-        arguments: SnapshotLanguage.allCases
-    )
-    func watchPageFitsTheTightestPages(language: SnapshotLanguage) throws {
-        for page in TightPage.allCases {
-            let scale = OnboardingPitchArt.Metrics.pictureScale(forPageHeight: page.size.height)
-            let needed = try #require(Self.watchPageHeight(
-                width: page.size.width,
-                pictureScale: scale,
-                language: language
-            ))
-            #expect(
-                needed <= page.size.height,
-                "In \(language.label) the page with the watch needs \(needed) pt, and \(page) leaves \(page.size.height) pt"
-            )
-        }
-    }
-
-    /// The screens the widget page's watch is tightest on: the shortest phone screen, on a
-    /// 375 pt-wide phone with the medium tile, and the shortest iPad screen that draws the
-    /// extra-large one. Each size is the whole screen the tour gets, which the shell splits
-    /// between its top band, the page and its pinned bar.
-    ///
-    /// **The Settings replay is left out**, because the widget page is not on its path: the
-    /// replay goes from the first page straight to Health (`OnboardingFlow.replayPages`).
-    private enum TightPage: CaseIterable, CustomStringConvertible {
-        /// The first launch on an SE-sized phone (375 × 667): the whole screen under its
-        /// 20 pt status bar, with no home indicator.
-        case firstLaunchOnSE
-        /// The first launch on a 12.9-inch iPad in landscape (1366 × 1024), less its 24 pt
-        /// status bar and 20 pt home indicator: the shortest full-screen iPad page that
-        /// is taller than a phone's, and so the shortest that draws the extra-large tile.
-        /// Every shorter iPad page, an 11-inch one in landscape among them, draws the
-        /// medium one.
-        case landscapeOn13InchIPad
-
-        var size: CGSize {
-            switch self {
-            case .firstLaunchOnSE: CGSize(width: 375, height: 647)
-            case .landscapeOn13InchIPad: CGSize(width: 1366, height: 980)
-            }
-        }
-
-        var description: String {
-            switch self {
-            case .firstLaunchOnSE: "the first launch on an SE-sized phone"
-            case .landscapeOn13InchIPad: "the first launch on a 13-inch iPad in landscape"
-            }
-        }
-    }
-
-    /// The height the widget page with its watch asks for at `width`, with the picture
-    /// grown by `pictureScale`, inside the shell's column: what `ViewThatFits(in: .vertical)`
-    /// compares against the height the page is given, plus the band and the bar the shell
-    /// takes from the screen around it.
-    private static func watchPageHeight(
-        width: CGFloat,
-        pictureScale: CGFloat,
-        language: SnapshotLanguage
-    ) -> CGFloat? {
-        idealHeight(width: width, language: language) {
-            WatchPageHost(pictureScale: pictureScale)
-        }
     }
 
     /// The height `content` asks for at `width` in `language`, with no height to go by.
@@ -490,10 +482,10 @@ struct OnboardingPitchArtTests {
     }
 
     /// On a 13-inch iPad's page the growth page's picture grows with the page, at its
-    /// proportions, with the gap under it. The widget page swaps its medium tile for the
+    /// proportions, with the gap under it. The placement page swaps its medium tile for the
     /// extra-large family's, at that family's own canvas: a medium tile grown to fill the
     /// space would be a widget the app never renders.
-    @Test("an iPad's page grows the creature picture and gives the widget page the extra-large tile")
+    @Test("an iPad's page grows the creature picture and gives the placement page the extra-large tile")
     func canvasOnAnIPad() {
         let metrics = OnboardingPitchArt.Metrics.self
         let width: CGFloat = 1032
@@ -519,7 +511,7 @@ struct OnboardingPitchArtTests {
     /// The extra-large tile needs a page taller than any phone's and wide enough to hold
     /// it with its margins. A phone never gets it, nor does a page that is wide but no
     /// taller than a phone's, nor an iPad mini's, too narrow for it.
-    @Test("the widget page keeps its medium tile unless the page is taller than a phone's and wide enough for the extra-large one")
+    @Test("the placement page keeps its medium tile unless the page is taller than a phone's and wide enough for the extra-large one")
     func extraLargeTileNeedsAnIPadPage() {
         let metrics = OnboardingPitchArt.Metrics.self
         let widget = OnboardingPitchArt.widget
@@ -541,50 +533,7 @@ struct OnboardingPitchArtTests {
     }
 }
 
-// MARK: - Measuring the watch page
-
-/// The widget page with its watch, inside the shell's column as the tour draws it: the top
-/// band with this page's back arrow and progress bar, the page, and the pinned bar with its
-/// Next button. A view of its own because the page's headline binds to a focus state,
-/// which only a view can own.
-private struct WatchPageHost: View {
-
-    /// What the page's height grows the picture by, which the page reads off its own
-    /// size: the measurement proposes no height, so the test supplies it.
-    let pictureScale: CGFloat
-
-    @AccessibilityFocusState var focusedStep: OnboardingFeature.Step?
-
-    init(pictureScale: CGFloat) {
-        self.pictureScale = pictureScale
-    }
-
-    var body: some View {
-        OnboardingShellColumn(
-            topBar: OnboardingTopBar.Model(showsChrome: true, position: 2, count: 4, isBackEnabled: true),
-            onBack: {},
-            page: {
-                OnboardingPitchScreen(
-                    art: .widget,
-                    reduceMotion: true,
-                    onCreatureGesture: { _, _ in },
-                    // The shell's keys for this page, so the copy measured is the copy shipped.
-                    titleKey: "Onboarding.Surface.Title",
-                    subtitleKey: "Onboarding.Surface.Subtitle",
-                    step: .surface,
-                    focusedStep: $focusedStep
-                )
-                .watchPage(pictureScale: pictureScale)
-            },
-            bar: {
-                OnboardingForwardButton(
-                    titleKey: "Onboarding.Common.Next",
-                    accessibilityID: AccessibilityID.Onboarding.surfaceNext
-                ) {}
-            }
-        )
-    }
-}
+// MARK: - Measuring the growth page
 
 /// The growth page with both its lines, inside the shell's column as the tour draws it -
 /// its top band empty, since the first page draws no chrome, and its pinned bar holding Get

@@ -112,7 +112,7 @@ private struct QuestionPageHost: View {
                 selection: variant == .singleAnswered
                     ? OnboardingSelection<QuestionFixture.Single>([.onFeet])
                     : OnboardingSelection<QuestionFixture.Single>(),
-                step: .surface,
+                step: .activity,
                 focusedStep: $focusedStep,
                 onTap: { _ in }
             )
@@ -121,7 +121,7 @@ private struct QuestionPageHost: View {
                 title: Text(verbatim: "What do you want from walking?"),
                 subtitle: Text(verbatim: "Pick all that apply."),
                 selection: OnboardingSelection<QuestionFixture.Multiple>([.energy, .outside]),
-                step: .surface,
+                step: .goal,
                 focusedStep: $focusedStep,
                 onTap: { _ in }
             )

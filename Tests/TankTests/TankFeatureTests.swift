@@ -3883,6 +3883,133 @@ extension TankFeatureTests {
     }
 }
 
+// MARK: - The widget how-to
+
+extension TankFeatureTests {
+
+    /// The purchase the onboarding tour led to owes the widget how-to for the places the reader
+    /// picked. It goes up a beat after the tank is in front of them - the cover down, the
+    /// companion swimming - and once: dismissing it leaves nothing owed, so nothing comes back.
+    @Test("an owed widget how-to goes up a beat after the tank is in front of somebody, and only once")
+    func owedWidgetGuideGoesUpAfterABeat() async throws {
+        let clock = TestClock()
+        let guide = try #require(WidgetGuide(placements: [.homeScreen, .lockScreen]))
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            continuousClock: clock,
+            configureState: {
+                $0.isSceneVisible = true
+                $0.reduce(widgetGuideOwed: guide)
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        // Asked after every action: the tank is on screen with nothing over it, so any action
+        // starts the beat.
+        await store.send(.reduceMotionChanged(true))
+        #expect(store.state.isWidgetGuideScheduled)
+        #expect(store.state.widgetGuide == nil)
+
+        let shortOfTheBeat: Duration = .milliseconds(100)
+        await clock.advance(by: TankFeature.widgetGuideDelay - shortOfTheBeat)
+        #expect(store.state.widgetGuide == nil, "the how-to slid up before the tank had been seen")
+
+        await clock.advance(by: shortOfTheBeat)
+        await store.receive(\.widgetGuideDue)
+        #expect(store.state.widgetGuide == guide)
+        #expect(store.state.widgetGuideOwed == nil)
+        #expect(!store.state.isTankUncovered, "the how-to covers the tank, so the cheer waits for it")
+
+        await store.send(.binding(.set(\.widgetGuide, nil)))
+        #expect(store.state.widgetGuide == nil)
+        #expect(!store.state.isWidgetGuideScheduled)
+        await store.finish()
+    }
+
+    /// Owed is not shown: the how-to waits for a tank - the purchase may have started none, on
+    /// an entitlement slice lagging it - for the tank to be on screen, and for nothing to be
+    /// over it. Each of those clearing is an action, and asking after every action is what
+    /// starts the beat when the last of them clears.
+    @Test("an owed widget how-to waits while there is no tank, the tank is out of sight or a sheet is over it")
+    func owedWidgetGuideWaitsForAClearTank() async throws {
+        let guide = try #require(WidgetGuide(placements: [.watch]))
+
+        let noTank = Self.makeStore(
+            currentTank: nil,
+            configureState: {
+                $0.isSceneVisible = true
+                $0.reduce(widgetGuideOwed: guide)
+            }
+        )
+        noTank.exhaustivity = .off(showSkippedAssertions: false)
+        await noTank.send(.reduceMotionChanged(true))
+        #expect(!noTank.state.isWidgetGuideScheduled)
+        #expect(noTank.state.widgetGuide == nil)
+        #expect(noTank.state.widgetGuideOwed == guide)
+        await noTank.finish()
+
+        let outOfSight = Self.makeStore(
+            currentTank: Self.activeTank(),
+            configureState: {
+                $0.isSceneVisible = false
+                $0.reduce(widgetGuideOwed: guide)
+            }
+        )
+        outOfSight.exhaustivity = .off(showSkippedAssertions: false)
+        await outOfSight.send(.reduceMotionChanged(true))
+        #expect(!outOfSight.state.isWidgetGuideScheduled)
+        await outOfSight.send(.sceneVisibilityChanged(true))
+        await outOfSight.receive(\.widgetGuideDue)
+        #expect(outOfSight.state.widgetGuide == guide)
+        await outOfSight.finish()
+
+        let covered = Self.makeStore(
+            currentTank: Self.activeTank(),
+            configureState: {
+                $0.isSceneVisible = true
+                $0.stats = StatsFeature.State()
+                $0.reduce(widgetGuideOwed: guide)
+            }
+        )
+        covered.exhaustivity = .off(showSkippedAssertions: false)
+        await covered.send(.reduceMotionChanged(true))
+        #expect(!covered.state.isWidgetGuideScheduled)
+        await covered.send(.stats(.presented(.delegate(.dismissed))))
+        await covered.receive(\.widgetGuideDue)
+        #expect(covered.state.widgetGuide == guide)
+        await covered.finish()
+    }
+
+    /// The beat is checked again when it ends rather than trusted from when it began: a tank that
+    /// left the screen in the meantime keeps the how-to owed, and the next time it is clear the
+    /// beat starts over.
+    @Test("an owed widget how-to whose tank leaves the screen during the beat stays owed")
+    func owedWidgetGuideRechecksAtTheEndOfTheBeat() async throws {
+        let clock = TestClock()
+        let guide = try #require(WidgetGuide(placements: [.homeScreen]))
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(),
+            continuousClock: clock,
+            configureState: {
+                $0.isSceneVisible = true
+                $0.reduce(widgetGuideOwed: guide)
+            }
+        )
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.reduceMotionChanged(true))
+        #expect(store.state.isWidgetGuideScheduled)
+        await store.send(.foregroundChanged(false))
+
+        await clock.advance(by: TankFeature.widgetGuideDelay)
+        await store.receive(\.widgetGuideDue)
+        #expect(store.state.widgetGuide == nil)
+        #expect(store.state.widgetGuideOwed == guide)
+        #expect(!store.state.isWidgetGuideScheduled)
+        await store.finish()
+    }
+}
+
 // MARK: - Fixtures
 
 extension TankFeatureTests {

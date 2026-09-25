@@ -721,66 +721,6 @@
         }
       }
     },
-    "Onboarding.Common.Next" : {
-      "comment" : "Forward button on the onboarding tour's widget page (screen 2). The first screen's reads 'Get started' (Onboarding.Concept.GetStarted).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weiter"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Siguiente"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suivant"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avanti"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "次へ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Avançar"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下一步"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "下一步"
-          }
-        }
-      }
-    },
     "Onboarding.Common.NotNow" : {
       "comment" : "The quiet way past beside 'Open Health' - on the Health screen when access was already decided, and on the pace page when no steps came back. Finishes the tour without turning anything on. Use Apple's own wording for \"Not Now\" in the language.",
       "extractionState" : "manual",
@@ -1862,7 +1802,7 @@
       }
     },
     "Onboarding.Different.Forgot.Pixfin %@" : {
-      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on Pixfin's card, answering the line at the same place on the first card. Every line on this card states something the app really does, so keep what the English claims, and claim nothing more. At most three lines on a small iPhone, a long name aside. It must not use an adjective or participle that agrees with the reader's gender. This one answers 'Easy to forget' (Onboarding.Different.Forgot.MostApps): a walk reminder at a time the reader chooses, and their companion waiting on their Home Screen, in the widget. Use your platform's own name for the Home Screen, as the widget page does (Onboarding.Surface.Subtitle). %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing the companion. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do, since a name is often in Latin letters. Onboarding.Different.Forgot.Pixfin.NoName is the same line with 'your companion' in the name's place: keep the two the same apart from that.",
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on Pixfin's card, answering the line at the same place on the first card. Every line on this card states something the app really does, so keep what the English claims, and claim nothing more. At most three lines on a small iPhone, a long name aside. It must not use an adjective or participle that agrees with the reader's gender. This one answers 'Easy to forget' (Onboarding.Different.Forgot.MostApps): a walk reminder at a time the reader chooses, and their companion waiting on their Home Screen, in the widget. Use your platform's own name for the Home Screen, as the placement page's Home Screen row does (Onboarding.Placement.Option.HomeScreen). %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing the companion. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do, since a name is often in Latin letters. Onboarding.Different.Forgot.Pixfin.NoName is the same line with 'your companion' in the name's place: keep the two the same apart from that.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1922,7 +1862,7 @@
       }
     },
     "Onboarding.Different.Forgot.Pixfin.NoName" : {
-      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on Pixfin's card, answering the line at the same place on the first card. Every line on this card states something the app really does, so keep what the English claims, and claim nothing more. At most three lines on a small iPhone, a long name aside. It must not use an adjective or participle that agrees with the reader's gender. Onboarding.Different.Forgot.Pixfin %@, answering 'Easy to forget': a walk reminder at a time the reader chooses, and their companion waiting on their Home Screen, in the widget. Use your platform's own name for the Home Screen, as the widget page does (Onboarding.Surface.Subtitle). A fallback for a tour that kept no name, with 'your companion' in the name's place: keep the two the same apart from that. Use the companion word the rest of the tour uses (Onboarding.Naming.Title), as the reader's companion.",
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on Pixfin's card, answering the line at the same place on the first card. Every line on this card states something the app really does, so keep what the English claims, and claim nothing more. At most three lines on a small iPhone, a long name aside. It must not use an adjective or participle that agrees with the reader's gender. Onboarding.Different.Forgot.Pixfin %@, answering 'Easy to forget': a walk reminder at a time the reader chooses, and their companion waiting on their Home Screen, in the widget. Use your platform's own name for the Home Screen, as the placement page's Home Screen row does (Onboarding.Placement.Option.HomeScreen). A fallback for a tour that kept no name, with 'your companion' in the name's place: keep the two the same apart from that. Use the companion word the rest of the tour uses (Onboarding.Naming.Title), as the reader's companion.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -3662,7 +3602,7 @@
       }
     },
     "Onboarding.HowItHelps.Forget.Sentence %@" : {
-      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. The sentence under 'A nudge at your time' (Onboarding.HowItHelps.Forget.Line), answering 'I forget': the companion sends a walk reminder at a time that suits the reader, and is always there on their Home Screen, in the widget, and on their Apple Watch. Say plainly that the reminder is to go for a walk where your language needs to say what it reminds of. Keep 'Apple Watch' untranslated, and use your platform's own name for the Home Screen, as the widget page does (Onboarding.Surface.Subtitle). %@ is the name the reader gave their companion. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing the companion. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do, since a name is often in Latin letters. Onboarding.HowItHelps.Forget.Sentence.NoName is the same sentence with 'your companion' in the name's place. One or two short sentences: at most four lines on a small iPhone, three where it fits. ",
+      "comment" : "Onboarding, the how-it-helps page - one of the cards under its title (Onboarding.HowItHelps.Title %@). The page comes straight after the obstacles page and draws a card for each obstacle the reader ticked there, saying what Pixfin does about it: a bold line of a few words, and one sentence under it. Every card states something the app really does, so keep what the English claims, and claim nothing more. The sentence under 'A nudge at your time' (Onboarding.HowItHelps.Forget.Line), answering 'I forget': the companion sends a walk reminder at a time that suits the reader, and is always there on their Home Screen, in the widget, and on their Apple Watch. Say plainly that the reminder is to go for a walk where your language needs to say what it reminds of. Keep 'Apple Watch' untranslated, and use your platform's own name for the Home Screen, as the placement page's Home Screen row does (Onboarding.Placement.Option.HomeScreen). %@ is the name the reader gave their companion. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing the companion. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do, since a name is often in Latin letters. Onboarding.HowItHelps.Forget.Sentence.NoName is the same sentence with 'your companion' in the name's place. One or two short sentences: at most four lines on a small iPhone, three where it fits. ",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6553,6 +6493,426 @@
         }
       }
     },
+    "Onboarding.Placement.Option.AppOnly" : {
+      "comment" : "Onboarding, the placement page - the tour's question straight after 'Where did you hear about Pixfin?': where does the reader want the companion they named to live? Above its rows, the reader's own companion on a home-screen widget, and on an Apple Watch where the page has room. The reader ticks any of the Home Screen, the Lock Screen and the Apple Watch, or 'Just in the app' on its own, and after they subscribe the app shows them how to put it where they picked. One of its rows, a row label beside an icon. The reader speaks, in the first person where the English does, so ticking the row reads as saying it. Keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer. It must not use an adjective or participle that agrees with the reader's gender. Use your platform's own names for the places. This one: nowhere but inside the app. Ticking it clears the other rows, and ticking another clears it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur in der App"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just in the app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo en la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement dans l’app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo nell’app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリの中だけで"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só no app"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只在 App 里"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只在 App 裡"
+          }
+        }
+      }
+    },
+    "Onboarding.Placement.Option.HomeScreen" : {
+      "comment" : "Onboarding, the placement page - the tour's question straight after 'Where did you hear about Pixfin?': where does the reader want the companion they named to live? Above its rows, the reader's own companion on a home-screen widget, and on an Apple Watch where the page has room. The reader ticks any of the Home Screen, the Lock Screen and the Apple Watch, or 'Just in the app' on its own, and after they subscribe the app shows them how to put it where they picked. One of its rows, a row label beside an icon. The reader speaks, in the first person where the English does, so ticking the row reads as saying it. Keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer. It must not use an adjective or participle that agrees with the reader's gender. Use your platform's own names for the places. This one: on the Home Screen, as a widget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf meinem Home-Bildschirm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On my Home Screen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mi pantalla de inicio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur mon écran d’accueil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulla mia schermata Home"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ホーム画面で"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na minha tela de início"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的主屏幕"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的主畫面"
+          }
+        }
+      }
+    },
+    "Onboarding.Placement.Option.LockScreen" : {
+      "comment" : "Onboarding, the placement page - the tour's question straight after 'Where did you hear about Pixfin?': where does the reader want the companion they named to live? Above its rows, the reader's own companion on a home-screen widget, and on an Apple Watch where the page has room. The reader ticks any of the Home Screen, the Lock Screen and the Apple Watch, or 'Just in the app' on its own, and after they subscribe the app shows them how to put it where they picked. One of its rows, a row label beside an icon. The reader speaks, in the first person where the English does, so ticking the row reads as saying it. Keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer. It must not use an adjective or participle that agrees with the reader's gender. Use your platform's own names for the places. This one: on the Lock Screen, as a widget.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf meinem Sperrbildschirm"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On my Lock Screen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mi pantalla bloqueada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur mon écran verrouillé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sulla mia schermata di blocco"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ロック画面で"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na minha tela bloqueada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的锁定屏幕"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的鎖定畫面"
+          }
+        }
+      }
+    },
+    "Onboarding.Placement.Option.Watch" : {
+      "comment" : "Onboarding, the placement page - the tour's question straight after 'Where did you hear about Pixfin?': where does the reader want the companion they named to live? Above its rows, the reader's own companion on a home-screen widget, and on an Apple Watch where the page has room. The reader ticks any of the Home Screen, the Lock Screen and the Apple Watch, or 'Just in the app' on its own, and after they subscribe the app shows them how to put it where they picked. One of its rows, a row label beside an icon. The reader speaks, in the first person where the English does, so ticking the row reads as saying it. Keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer. It must not use an adjective or participle that agrees with the reader's gender. Use your platform's own names for the places. This one: on the Apple Watch, a product name, never translated. Shown only when an Apple Watch is paired.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf meiner Apple Watch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On my Apple Watch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mi Apple Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur mon Apple Watch"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sul mio Apple Watch"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch で"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No meu Apple Watch"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的 Apple Watch"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的 Apple Watch"
+          }
+        }
+      }
+    },
+    "Onboarding.Placement.Subtitle" : {
+      "comment" : "Onboarding, the placement page - the tour's question straight after 'Where did you hear about Pixfin?': where does the reader want the companion they named to live? Above its rows, the reader's own companion on a home-screen widget, and on an Apple Watch where the page has room. The reader ticks any of the Home Screen, the Lock Screen and the Apple Watch, or 'Just in the app' on its own, and after they subscribe the app shows them how to put it where they picked. The line under its title. The first sentence tells the reader they may tick more than one - in the words the other pages taking several answers use (Onboarding.Common.PickAllThatApply) where the whole line still fits, and in a shorter phrasing where it would not; the second promises that the app will show them how to put the companion where they picked, which it does after they subscribe. One line on a small iPhone: the widget picture sits under it, so a second line pushes the rows further down.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle beliebig viele. Wir zeigen dir, wie."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick all that apply. We'll show you how."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puedes elegir varias. Te enseñamos cómo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plusieurs choix possibles. On vous guide."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puoi sceglierne più di una. Ti guidiamo noi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "複数選べます。やり方はご案内します。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escolha quantas quiser. Mostramos como."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以多选。我们会告诉你怎么做。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以多選。我們會告訴你怎麼做。"
+          }
+        }
+      }
+    },
+    "Onboarding.Placement.Title %@" : {
+      "comment" : "Onboarding, the placement page - the tour's question straight after 'Where did you hear about Pixfin?': where does the reader want the companion they named to live? Above its rows, the reader's own companion on a home-screen widget, and on an Apple Watch where the page has room. The reader ticks any of the Home Screen, the Lock Screen and the Apple Watch, or 'Just in the app' on its own, and after they subscribe the app shows them how to put it where they picked. Its title. %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. A direct, friendly question in the register the tour uses, in which the reader decides. The name has no grammatical gender, so nothing in the sentence may agree with it: no pronoun standing for it (French 'devrait-il'), and no adjective or participle describing it. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do. Onboarding.Placement.Title.NoName is the same question with 'your companion' in the name's place. A large title: keep it to two lines on a small iPhone with a short name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo soll %@ wohnen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where should %@ live?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dónde vivirá %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où va vivre %@ ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove vivrà %@?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ はどこで暮らす？"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onde %@ vai morar?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让 %@ 住在哪里？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓 %@ 住在哪裡？"
+          }
+        }
+      }
+    },
+    "Onboarding.Placement.Title.NoName" : {
+      "comment" : "Onboarding, the placement page - the tour's question straight after 'Where did you hear about Pixfin?': where does the reader want the companion they named to live? Above its rows, the reader's own companion on a home-screen widget, and on an Apple Watch where the page has room. The reader ticks any of the Home Screen, the Lock Screen and the Apple Watch, or 'Just in the app' on its own, and after they subscribe the app shows them how to put it where they picked. Its title when no name was kept, which the tour always keeps, so this is a fallback: Onboarding.Placement.Title %@ with 'your companion' in the name's place. Keep the two the same apart from that, and use the companion word the rest of the tour uses (Onboarding.Meet.Title.NoName).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo soll dein Begleiter wohnen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where should your companion live?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Dónde vivirá tu compañero?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où va vivre votre compagnon ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove vivrà il tuo compagno?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相棒はどこで暮らす？"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onde vai morar seu companheiro?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让你的伙伴住在哪里？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓你的夥伴住在哪裡？"
+          }
+        }
+      }
+    },
     "Onboarding.Shell.Back" : {
       "comment" : "VoiceOver label for the onboarding tour's back arrow, a chevron at the top left that returns to the previous page. Never shown as text. Use the platform's standard word for going back.",
       "extractionState" : "manual",
@@ -6969,126 +7329,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "從哪裡知道 Pixfin？"
-          }
-        }
-      }
-    },
-    "Onboarding.Surface.Subtitle" : {
-      "comment" : "Onboarding screen 2 - subhead, under the headline and above an Apple Watch. Says plainly where the creature is: on the home screen, which the widget above shows, and on the Apple Watch below. Keep \"Apple Watch\" untranslated and use your platform's own name for the Home Screen. One line where it fits, and never more than two on a small iPhone: every line it gains is taken out of the watch below it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf deinem Home-Bildschirm und deiner Apple Watch."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On your home screen and Apple Watch."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En tu pantalla de inicio y en tu Apple Watch."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sur votre écran d’accueil et sur votre Apple Watch."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sulla schermata Home e sul tuo Apple Watch."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ホーム画面でも、Apple Watch でも。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Na tela de início e no seu Apple Watch."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在你的主屏幕和 Apple Watch 上。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在你的主畫面和 Apple Watch 上。"
-          }
-        }
-      }
-    },
-    "Onboarding.Surface.Title" : {
-      "comment" : "Onboarding screen 2 - headline, between a home-screen widget above it and an Apple Watch below it. Both show the betta the reader has just watched grow on screen 1, four days on. Says the feeling rather than the places, which the subhead and the two pictures already give: the creature the reader has met stays with them. \"By your side\" is where a companion is, and the paywall calls the creature the reader's walking companion (\"Your walking companion\"), so use your language's own phrase for someone who is always there beside you. Keep it to two lines on a small iPhone, one where it fits: every line it gains is taken out of the watch below it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Immer an deiner Seite"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Always by your side"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Siempre a tu lado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toujours à vos côtés"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sempre al tuo fianco"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "いつも、そばに"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sempre ao seu lado"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一直陪在你身边"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一直陪在你身邊"
           }
         }
       }

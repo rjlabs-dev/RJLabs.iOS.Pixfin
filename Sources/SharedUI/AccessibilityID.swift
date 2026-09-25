@@ -78,14 +78,13 @@ public enum AccessibilityID {
         public static let differentMostApps = "onboarding.different.most-apps"
         public static let differentPixfin = "onboarding.different.pixfin"
 
-        /// The forward CTAs on the two pitch screens: "Get started" on the first, "Next" on
-        /// the widget page. Distinct ids from when a paged `TabView` kept off-screen pages in
-        /// the hierarchy, where a shared id was ambiguous; the shell shows one page at a time
-        /// now, and shipped ids stay frozen - the first page's keeps `next` although its
-        /// button reads "Get started". `onboarding.depth.next` went with the third pitch
-        /// screen and is not reused.
+        /// The first page's forward CTA, "Get started". A distinct id from when a paged
+        /// `TabView` kept off-screen pages in the hierarchy, where a shared id was ambiguous;
+        /// the shell shows one page at a time now, and shipped ids stay frozen - it keeps
+        /// `next` although its button reads "Get started". `onboarding.depth.next` went with
+        /// the third pitch screen and `onboarding.surface.next` with the widget page, which
+        /// the placement page replaced, and neither is reused.
         public static let conceptNext = "onboarding.concept.next"
-        public static let surfaceNext = "onboarding.surface.next"
 
         /// The line under the first page's Get started, for somebody who already pays:
         /// "Already subscribed? Restore", swapped for "Welcome back. Skip ahead" once StoreKit
@@ -580,9 +579,18 @@ public enum AccessibilityID {
         /// "Write a Review" row — deep-links out to the App Store review composer (leaves the app),
         /// so an e2e tap is not driven; tagged for presence assertions only.
         public static let writeReviewRow = "settings.write-review"
-        /// The "How to add widget" instructional sheet (root) and its close button.
+        /// The "How to add widget" instructional sheet (root) and its close button. The tank
+        /// presents the same sheet once, after the purchase the onboarding tour led to, and it
+        /// keeps these ids there: they shipped with the sheet and stay frozen.
         public static let widgetGuideSheet = "settings.widget-guide-sheet"
         public static let widgetGuideClose = "settings.widget-guide-sheet.close"
+
+        /// One place's section on that sheet, by the place's kebab-case name
+        /// (`settings.widget-guide-sheet.section.home-screen`): the Home Screen, the Lock
+        /// Screen or the Apple Watch. A container, so a UI test finds it type-agnostically.
+        public static func widgetGuideSection(_ place: String) -> String {
+            "settings.widget-guide-sheet.section.\(place)"
+        }
     }
 
     /// `FeedbackFeature` — the feedback sheet reached from Settings → Send feedback.

@@ -26,14 +26,16 @@ import Widgets
 ///
 /// **There were three pitch pages.** The third drew four paywalled creatures under
 /// "Who will you raise first?", and went because the paywall's first page asks that
-/// over every creature in the app while nobody lingered on it.
+/// over every creature in the app while nobody lingered on it. The second was the widget
+/// page, whose picture the placement page now draws above its rows, with the reader's own
+/// companion in it.
 ///
 /// The two permission pages keep their glyphs: their button is the whole job.
 enum OnboardingPitchArt: Hashable, Sendable {
     /// Page one: one creature growing up while the tank's steps bar fills under it.
     case growth
-    /// Page two: page one's creature again, on the real home-screen widget and on a
-    /// watch under the copy.
+    /// The placement page: the reader's companion on the real home-screen widget, with a
+    /// watch under it where the page has room (`OnboardingPlacementScreen`).
     case widget
 }
 
@@ -43,12 +45,12 @@ extension OnboardingPitchArt {
     /// read the same numbers.
     enum Metrics {
 
-        /// A medium widget's canvas on a large phone. The widget page draws the real
+        /// A medium widget's canvas on a large phone. The placement page draws the real
         /// medium family, so it takes these proportions exactly.
         static let widgetCanvas = CGSize(width: 364, height: 170)
 
         /// The growth page's canvas, which holds its creature alone: the width the
-        /// widget page's tile takes, and tall enough that the adult fits at the width
+        /// placement page's tile takes, and tall enough that the adult fits at the width
         /// its slot gives every stage (`OnboardingShowcase.growthFrame`). The steps bar
         /// goes under it, `growthBarGap` below.
         ///
@@ -74,7 +76,7 @@ extension OnboardingPitchArt {
         /// again it is already wider than the phone.
         static let growthRingBloom: CGFloat = 1.5
 
-        /// The widget page's tile on an iPad-sized page: the extra-large family, at the
+        /// The placement page's tile on an iPad-sized page: the extra-large family, at the
         /// canvas that family has on a 13-inch iPad, which is the tile the App Store
         /// frame draws too.
         static let extraLargeWidgetCanvas = TankWidgetShowcase.extraLargeCanvas
@@ -211,25 +213,15 @@ extension OnboardingPitchArt {
         }
     }
 
-    /// Whether the page puts a watch under its copy as well as a picture above it.
-    ///
-    /// Only the widget page does. The watch shows the widget's tank, as the App Store
-    /// frame's does, so the page shows the same creature on the home screen and the
-    /// wrist. It goes under the copy because the empty water there is the only room
-    /// the page has, and a page that cannot spare enough of it leaves the watch out.
-    var showsWatch: Bool {
-        self == .widget
-    }
-
-    /// How far the headline keeps from the page's edges.
+    /// How far a pitch page's headline keeps from the page's edges.
     ///
     /// **The growth page's keeps to the forward button's margin**, so its headline
     /// never runs wider than the button under it. Its first plan headline, a full
     /// sentence, ran edge to edge on two lines.
     ///
-    /// **The widget page's headline keeps the page's full width**, which it was written
-    /// to fit. Inset, its German would take a second line out of the watch's room on an
-    /// SE-sized phone.
+    /// **The widget picture has no pitch headline under it any more**: the placement page
+    /// draws the question pages' title above it instead. Its full width is what the widget
+    /// page's headline took.
     var headlineMargin: CGFloat {
         switch self {
         case .growth: Metrics.horizontalMargin
@@ -319,7 +311,7 @@ extension OnboardingPitchArt {
         Metrics.growthBarGap * drawnScale(forCanvasWidth: width)
     }
 
-    /// The family the widget page's tile draws on a canvas `width` points wide.
+    /// The family the placement page's tile draws on a canvas `width` points wide.
     ///
     /// `canvasSize` only hands the tile a canvas wider than the phone's medium one when
     /// that canvas is the extra-large family's, so the width alone says which it is.
@@ -380,7 +372,7 @@ extension OnboardingPitchArt {
 // MARK: - Which creatures
 
 /// The creatures the pitch pages and the meet page draw, where each one floats, and the
-/// tank on the widget page's tile.
+/// tank on the placement page's tile and watch.
 ///
 /// Frames are unit rects of each picture's canvas, origin top-left.
 enum OnboardingShowcase {
@@ -467,65 +459,75 @@ enum OnboardingShowcase {
         return CreatureShowcaseView.Creature(species: species, stage: stage, frame: CGRect(x: 0, y: 0, width: 1, height: 1))
     }
 
-    // MARK: Widget page
+    // MARK: Placement page
 
-    /// The widget page's creature: page one's betta, so the creature the reader has just
-    /// watched grow is the one they find again on the home screen and the wrist. The
-    /// page says it is always by their side, which needs a creature they already know,
-    /// and most people leave the page within two seconds: no time to meet a new one.
+    /// The tank on the placement page, which its tile and its watch both show: the reader's
+    /// own companion, four days into a first tank, a stage short of grown.
     ///
-    /// **It was a clownfish**, picked as a paywalled creature and the most recognisable
-    /// fish the catalog has, while the free tier kept the betta. The hard paywall took
-    /// the free tier away, so the betta is behind the same door as every other creature,
-    /// and the reason to show a different one here went with it.
-    static let widgetSpeciesID = growthSpeciesID
-
-    static var widgetSpecies: Species? { catalog.species(id: widgetSpeciesID) }
-
-    /// The tank on the widget page, which its tile and its watch both show: four days
-    /// in, at a pace a little under the one the budgets are tuned for.
-    enum WidgetTank {
+    /// **The widget page drew page one's betta here**, unnamed, because it came before the
+    /// reader had a creature of their own. The placement page comes after they chose one and
+    /// named it, so the home screen and the wrist it pictures are theirs: "Where should Pip
+    /// live?" over Pip.
+    enum PlacementTank {
         /// The budgets of a first tank.
         static let tankOrdinal = 1
         /// Three days ago, so the tile reads Day 4.
         static let startedDaysAgo = 3
-        /// 32,000 of a first tank's 40,000 steps, 8,000 a day: past the third of the
-        /// betta's four growth lines, so it is the blue and red sub-adult page one turns
-        /// it into at 30,000. A reader who moves on before that leaves the pale juvenile
-        /// behind and finds it coloured up here.
-        ///
-        /// **Short of the adult, on purpose.** The adult is a full bar, and a full bar is
-        /// a finished tank, whose tile reads "Tank complete!" - an ending, on the page
-        /// that says the creature stays. 28,000 steps would have drawn the juvenile.
-        static let lifetimeSteps = 32_000
         static let daysActive = 4
+
+        /// The steps that put `species` at its second-to-last growth stage: past the last
+        /// line but one on a first tank's bar, a fifth of the way on towards a full bar. For
+        /// the betta, with four growth lines, that is 32,000 of 40,000 - the sub-adult page
+        /// one turns it into at 30,000, and the tank the widget page drew.
+        ///
+        /// **Short of grown, on purpose, whatever the species.** Grown is a full bar, and a
+        /// full bar is a finished tank, whose tile reads "Tank complete!" - an ending, on a
+        /// page about where the companion will go on living. Worked out from the ladder
+        /// rather than written down, since ladders run from three stages to seven.
+        static func lifetimeSteps(for species: Species) -> Int {
+            let budget = ProgressionBudgets.stepsBudget(forTankOrdinal: tankOrdinal)
+            let segments = max(1, species.stageCount - 1)
+            let lastLineButOne = segments - 1
+            // Rounded up, so the steps are never a step short of the line.
+            let line = (budget * lastLineButOne + segments - 1) / segments
+            return line + (budget - line) / 5
+        }
     }
 
-    /// The widget page's snapshot, drawn by the tile and by the watch under the copy,
-    /// so the home screen and the wrist show one creature.
+    /// The placement page's snapshot, drawn by its tile and by the watch under it, so the
+    /// home screen and the wrist show one creature: `species` in `journeyID`'s water under
+    /// `name`.
     ///
-    /// **Left unnamed.** An unnamed creature's tile and glance both draw its species'
-    /// localized name, which follows the page's language, where any name written here
-    /// would be the same English word in all nine.
-    static func widgetSnapshot(now: Date) -> WatchTankSnapshot {
-        guard let species = widgetSpecies else { return .empty }
-        let journey = BundledJourneyRepository().defaultJourney(for: species.theme)
+    /// **Without a companion it draws page one's betta**, which is what the widget page
+    /// drew. The tour always keeps a companion before this page, so that is a fallback.
+    /// **Without a name** the tile and the glance draw the species' localized name, as they
+    /// do for any unnamed creature.
+    static func placementSnapshot(
+        species: Species?,
+        name: String?,
+        journeyID: Journey.ID?,
+        now: Date
+    ) -> WatchTankSnapshot {
+        guard let species = species ?? growthSpecies else { return .empty }
+        let repository = BundledJourneyRepository()
+        let journey = journeyID.flatMap { repository.journey(id: $0) } ?? repository.defaultJourney(for: species.theme)
         let startedAt = Calendar.current
-            .date(byAdding: .day, value: -WidgetTank.startedDaysAgo, to: now) ?? now
+            .date(byAdding: .day, value: -PlacementTank.startedDaysAgo, to: now) ?? now
         let tank = Tank(
             startedAt: startedAt,
             tankStartStepsSnapshot: 0,
-            tankOrdinal: WidgetTank.tankOrdinal,
+            tankOrdinal: PlacementTank.tankOrdinal,
             companionSpecies: species,
             journeyID: journey.id,
             growthSegmentsPerBar: max(1, species.stageCount - 1),
-            stepsSegmentsPerBar: journey.segmentsPerBar
+            stepsSegmentsPerBar: journey.segmentsPerBar,
+            companionName: name ?? ""
         )
         return .make(
             tank: tank,
-            currentLifetimeSteps: WidgetTank.lifetimeSteps,
+            currentLifetimeSteps: PlacementTank.lifetimeSteps(for: species),
             creaturesRaised: 0,
-            daysActive: WidgetTank.daysActive,
+            daysActive: PlacementTank.daysActive,
             now: now
         )
     }
@@ -533,12 +535,12 @@ enum OnboardingShowcase {
 
 // MARK: - Views
 
-/// A pitch page's picture: a creature growing over the tank's steps bar on the growth
-/// page, the widget tile on the widget page.
+/// A page's picture: a creature growing over the tank's steps bar on the growth page, the
+/// widget tile on the placement page.
 ///
 /// **Bigger on an iPad.** A creature picture grows with a page taller than any
-/// phone's (`Metrics.pictureScale`), and the widget page swaps its medium tile for
-/// the extra-large family (`OnboardingPitchArt.canvasSize`). They were drawn at a
+/// phone's (`Metrics.pictureScale`), and the widget tile swaps the medium family for
+/// the extra-large one (`OnboardingPitchArt.canvasSize`). They were drawn at a
 /// phone's size everywhere, which on a 13-inch iPad left each a third of the page's
 /// width in a sea of water. Every phone draws them as it always did.
 ///
@@ -567,12 +569,15 @@ struct OnboardingPitchArtView: View {
     let growth: OnboardingFeature.ConceptGrowth
     /// Called when the growth page's creature is first on screen.
     let onGrowthReady: @MainActor () -> Void
+    /// The tank the widget tile draws: the placement page's companion
+    /// (`OnboardingShowcase.placementSnapshot`). The growth page ignores it.
+    let widgetSnapshot: WatchTankSnapshot
     let onCreatureGesture: @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Spelled out because the private environment property above would otherwise make
-    /// the memberwise initializer private, out of reach of the pitch screen.
+    /// the memberwise initializer private, out of reach of the pages.
     init(
         art: OnboardingPitchArt,
         pictureScale: CGFloat,
@@ -580,6 +585,7 @@ struct OnboardingPitchArtView: View {
         reduceMotion: Bool,
         growth: OnboardingFeature.ConceptGrowth = .waiting,
         onGrowthReady: @escaping @MainActor () -> Void = {},
+        widgetSnapshot: WatchTankSnapshot = .empty,
         onCreatureGesture: @escaping @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
     ) {
         self.art = art
@@ -588,6 +594,7 @@ struct OnboardingPitchArtView: View {
         self.reduceMotion = reduceMotion
         self.growth = growth
         self.onGrowthReady = onGrowthReady
+        self.widgetSnapshot = widgetSnapshot
         self.onCreatureGesture = onCreatureGesture
     }
 
@@ -664,7 +671,10 @@ struct OnboardingPitchArtView: View {
             // The canvas says which family: extra-large on an iPad-sized page, medium
             // everywhere else.
             GeometryReader { proxy in
-                OnboardingWidgetTile(family: OnboardingPitchArt.widgetFamily(forCanvasWidth: proxy.size.width))
+                OnboardingWidgetTile(
+                    snapshot: widgetSnapshot,
+                    family: OnboardingPitchArt.widgetFamily(forCanvasWidth: proxy.size.width)
+                )
             }
             .clipShape(RoundedRectangle(cornerRadius: OnboardingPitchArt.Metrics.widgetCornerRadius, style: .continuous))
             .shadow(color: .black.opacity(0.22), radius: 14, y: 6)
@@ -723,25 +733,18 @@ struct OnboardingCreatureCanvas: View {
     }
 }
 
-/// Page two's picture: the shipped widget view, not a drawing of one.
+/// The placement page's picture: the shipped widget view, not a drawing of one.
 ///
 /// `TankWidgetShowcase` wraps the same `TankWidgetView` the home screen runs, so the
 /// tile cannot show a widget the app does not actually render. It stays still, as a
 /// widget on a home screen does.
 private struct OnboardingWidgetTile: View {
 
+    /// The tank it draws, which the page resolves once rather than on every render, and
+    /// with it the day counter.
+    let snapshot: WatchTankSnapshot
     /// Medium on a phone, extra-large on an iPad-sized page.
     let family: WidgetFamily
-
-    /// In `@State` so the fixture's `now`, and with it the day counter, is resolved
-    /// once rather than on every render.
-    @State private var snapshot = OnboardingShowcase.widgetSnapshot(now: Date())
-
-    /// Spelled out because the private state above would otherwise make the memberwise
-    /// initializer private, out of reach of the picture that draws the tile.
-    init(family: WidgetFamily) {
-        self.family = family
-    }
 
     var body: some View {
         TankWidgetShowcase(
@@ -791,24 +794,24 @@ private struct OnboardingGrowthBar: View {
     }
 }
 
-/// Page two's second picture: an Apple Watch under the copy, showing the tank on the
-/// widget above it.
+/// The placement page's second picture: an Apple Watch under the widget tile, showing the
+/// tank on it.
 ///
 /// It is `WatchGlanceMockup`, the App Store frame's own watch, so the glance on it is
 /// the shipped watch page rather than a drawing of one.
 ///
-/// **It fills the room it is given.** The pitch screen hands it the water between the
-/// copy and the button, and it draws the watch that tall, between
-/// `Metrics.watchMinimumHeight` and `Metrics.watchMaximumHeight`. Whether the page can
-/// spare even the minimum is the screen's call; this view only draws.
+/// **It fills the room it is given.** The page hands it the water it has to spare, and it
+/// draws the watch that tall, between `Metrics.watchMinimumHeight` and
+/// `Metrics.watchMaximumHeight`. Whether the page can spare even the minimum is the page's
+/// call; this view only draws.
 ///
 /// **Decorative to VoiceOver**, and held to the default type size so the glance's text
-/// cannot outgrow its fixed canvas, for the reasons the picture above it is.
+/// cannot outgrow its fixed canvas, for the reasons the tile above it is.
 struct OnboardingWatchArtView: View {
 
-    /// In `@State` for the tile's reason: the fixture's day counter is resolved once
-    /// rather than on every render.
-    @State private var snapshot = OnboardingShowcase.widgetSnapshot(now: Date())
+    /// The tile's tank, which the page resolves once, so the home screen and the wrist show
+    /// one creature on one day.
+    let snapshot: WatchTankSnapshot
 
     var body: some View {
         Color.clear

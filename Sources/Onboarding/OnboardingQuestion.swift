@@ -47,11 +47,18 @@ protocol OnboardingQuestion: CaseIterable, Hashable, Sendable where AllCases: Ra
 
     /// A line under the label, on the pages whose options have one. `nil` by default.
     @MainActor var caption: Text? { get }
+
+    /// Whether the option stands only on its own, on a page that takes several answers:
+    /// ticking it clears the others, and ticking another clears it. `false` by default. The
+    /// placement page's "Just in the app" is one, since it contradicts every other row.
+    var isExclusive: Bool { get }
 }
 
 extension OnboardingQuestion {
 
     @MainActor var caption: Text? { nil }
+
+    var isExclusive: Bool { false }
 
     /// The option's row: `onboarding.<page>.option.<option>`, both names hyphenated.
     var accessibilityID: String {
@@ -78,8 +85,9 @@ extension String {
 /// A question page's answer while the page is up: the options the reader has ticked.
 ///
 /// **The tap rules live here, once.** Tapping a single-choice row selects it, replacing
-/// whatever was chosen; tapping a multiple-choice row toggles it. The page is answered
-/// once anything is chosen, which is when the shell enables its Continue.
+/// whatever was chosen; tapping a multiple-choice row toggles it, and an exclusive one
+/// (`OnboardingQuestion.isExclusive`) stands alone when ticked. The page is answered once
+/// anything is chosen, which is when the shell enables its Continue.
 struct OnboardingSelection<Question: OnboardingQuestion>: Hashable, Sendable {
 
     private(set) var chosen: Set<Question>
@@ -123,6 +131,13 @@ struct OnboardingSelection<Question: OnboardingQuestion>: Hashable, Sendable {
         Question.allCases.filter(chosen.contains)
     }
 
+    /// The answer with only the options a page offers: what a page drawing fewer rows than
+    /// its question has shows ticked, and what its Continue keeps - so a row it is not
+    /// drawing can neither enable Continue nor be kept by it.
+    func restricted(to options: [Question]) -> OnboardingSelection {
+        OnboardingSelection(chosen.intersection(options))
+    }
+
     mutating func tap(_ option: Question) {
         switch Question.mode {
         case .single:
@@ -130,7 +145,10 @@ struct OnboardingSelection<Question: OnboardingQuestion>: Hashable, Sendable {
         case .multiple:
             if chosen.contains(option) {
                 chosen.remove(option)
+            } else if option.isExclusive {
+                chosen = [option]
             } else {
+                chosen = chosen.filter { !$0.isExclusive }
                 chosen.insert(option)
             }
         }
@@ -189,13 +207,6 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
     let onTap: (Question) -> Void
 
-    /// Counts taps, so every tap plays the selection haptic - a second tap on the chosen
-    /// row of a single-choice page included, which leaves the answer as it was and so could
-    /// not trigger it.
-    @State private var taps = 0
-
-    /// Spelled out because the private state above would otherwise make the memberwise
-    /// initializer private, out of reach of the shell.
     init(
         title: Text,
         subtitle: Text? = nil,
@@ -218,7 +229,7 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingPageHeader(title: title, subtitle: subtitle, step: step, focusedStep: focusedStep)
                     Spacer(minLength: OnboardingQuestionMetrics.headerGap)
-                    rows
+                    OnboardingQuestionRows(options: Array(Question.allCases), selection: selection, onTap: onTap)
                     Spacer(minLength: OnboardingQuestionMetrics.bottomGap)
                 }
                 .padding(.horizontal, OnboardingQuestionMetrics.horizontalMargin)
@@ -235,12 +246,36 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
             // has no indicator to flash.
             .scrollIndicatorsFlash(onAppear: true)
         }
-        .sensoryFeedback(.selection, trigger: taps)
+    }
+}
+
+/// A question's rows, stacked: `OnboardingQuestionScreen`'s, and the placement page's under
+/// its picture. Each row carries its option's id and plays the selection haptic.
+///
+/// **`options` rather than every case**, because the placement page draws fewer rows than
+/// its question has: no Apple Watch without a watch paired.
+struct OnboardingQuestionRows<Question: OnboardingQuestion>: View {
+
+    let options: [Question]
+    let selection: OnboardingSelection<Question>
+    let onTap: (Question) -> Void
+
+    /// Counts taps, so every tap plays the selection haptic - a second tap on the chosen
+    /// row of a single-choice page included, which leaves the answer as it was and so could
+    /// not trigger it.
+    @State private var taps = 0
+
+    /// Spelled out because the private state above would otherwise make the memberwise
+    /// initializer private, out of reach of the pages.
+    init(options: [Question], selection: OnboardingSelection<Question>, onTap: @escaping (Question) -> Void) {
+        self.options = options
+        self.selection = selection
+        self.onTap = onTap
     }
 
-    private var rows: some View {
+    var body: some View {
         VStack(spacing: OnboardingQuestionMetrics.rowSpacing) {
-            ForEach(Question.allCases, id: \.self) { option in
+            ForEach(options, id: \.self) { option in
                 OnboardingQuestionRow(
                     symbol: option.symbol,
                     label: option.label,
@@ -255,6 +290,7 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
                 .accessibilityIdentifier(option.accessibilityID)
             }
         }
+        .sensoryFeedback(.selection, trigger: taps)
     }
 }
 

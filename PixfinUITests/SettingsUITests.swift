@@ -121,13 +121,20 @@ final class SettingsUITests: PixfinUITestCase {
                       "Did not return to Settings after the deep link")
     }
 
-    /// The "How to add widget" row opens the instructional sheet; its close button dismisses it.
+    /// The "How to add widget" row opens the instructional sheet, on both kinds of widget and
+    /// without the watch app's step, which is not a widget; its close button dismisses it.
     func testWidgetGuideOpensAndCloses() {
         openSettings()
 
         tapButton(AccessibilityID.Settings.widgetGuideRow)
         let sheet = element(AccessibilityID.Settings.widgetGuideSheet)
         XCTAssertTrue(sheet.waitForExistence(timeout: 5), "Widget guide row did not open the sheet")
+        for place in [WidgetGuide.Place.homeScreen, .lockScreen] {
+            XCTAssertTrue(element(AccessibilityID.Settings.widgetGuideSection(place.accessibilityName)).exists,
+                          "The guide should explain the \(place.accessibilityName) widget")
+        }
+        XCTAssertFalse(element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.watch.accessibilityName)).exists,
+                       "Settings' guide is about widgets, so it has no watch section")
 
         tapButton(AccessibilityID.Settings.widgetGuideClose)
         XCTAssertTrue(sheet.waitForNonExistence(timeout: 5), "Close did not dismiss the widget guide")

@@ -460,5 +460,6 @@ private struct QueuingWatchSyncService: WatchSyncService {
     func pushSnapshot(_ snapshot: WatchTankSnapshot) async {}
     func pushSprite(_ pngData: Data, key: String) async -> Bool { false }
     func requestSprite(key: String) async {}
+    func isWatchPaired() async -> Bool { false }
     func events() -> AsyncStream<WatchSyncEvent> { AsyncStream { $0.finish() } }
 }

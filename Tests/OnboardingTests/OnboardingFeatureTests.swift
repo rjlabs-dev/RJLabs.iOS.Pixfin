@@ -66,25 +66,24 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    @Test("nextTapped advances surface → healthKit, then stops if invoked further on healthKit; tracks one event per tap with the originating step")
-    func nextTappedAdvancesPitchScreens() async {
+    /// The Health page's way on is its Connect or its Continue, so a Next arriving there moves
+    /// nobody. It is still reported, as it always has been: the analytics map lets a Next on
+    /// the Health and pace pages through. (It used to arrive from the widget page's Next, the
+    /// one pitch page before Health, which the placement page's question replaced.)
+    @Test("nextTapped on the Health page moves nobody; the tap still reports itself with the page")
+    func nextTappedOnTheHealthPageMovesNobody() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .surface)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .healthKit)) {
             OnboardingFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.nextTapped) { $0.step = .healthKit }
-
-        // nextTapped on healthKit is a no-op — that screen uses Connect/Skip, not Next.
-        // The analytics event still fires (mapping is unconditional on .nextTapped).
         await store.send(.nextTapped)
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("health_kit"), .isReplay: .bool(false)])),
         ])
     }
@@ -491,7 +490,7 @@ struct OnboardingFeatureTests {
     @Test("a restore's answer arriving off page one moves nobody")
     func restoreAnswerOffPageOneMovesNobody() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = OnboardingFeature.State(startingOn: .surface)
+        var initial = OnboardingFeature.State(startingOn: .placement)
         initial.isRestoring = true
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
@@ -1119,8 +1118,8 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// The Settings replay skips the widget page, so its arrival at the Health page comes
-    /// straight from the first page - still forward, read off the tour's order rather than
+    /// The Settings replay skips every page between the first and Health, so its arrival at
+    /// the Health page comes straight from the first page - still forward, read off the tour's order rather than
     /// off a neighbour in the enum.
     @Test("an arrival that skips a page reads its direction off the tour's order")
     func arrivalSkippingAPageKeepsItsDirection() async {
@@ -1167,7 +1166,7 @@ struct OnboardingFeatureTests {
         }
 
         await store.send(.backTapped) {
-            $0.step = .surface
+            $0.step = .placement
             $0.moveDirection = .back
         }
         await store.send(.backTapped) {
@@ -1268,7 +1267,11 @@ struct OnboardingFeatureTests {
     /// with no second sheet - rather than a request.
     @Test("a Health page gone back to and returned to keeps what Health answered")
     func goingBackKeepsTheHealthAnswer() async {
+        // A reader who kept a place on the page before Health, whose ticks it shows again.
+        // Value-backed, so the answer reaches no other test.
         var initial = OnboardingFeature.State(startingOn: .healthKit)
+        initial.$profile = Shared(value: OnboardingProfile(placements: [.homeScreen]))
+        initial.placements = OnboardingSelection([.homeScreen])
         initial.healthKitConnected = true
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
@@ -1278,10 +1281,10 @@ struct OnboardingFeatureTests {
         }
 
         await store.send(.backTapped) {
-            $0.step = .surface
+            $0.step = .placement
             $0.moveDirection = .back
         }
-        await store.send(.nextTapped) {
+        await store.send(.continueTapped) {
             $0.step = .healthKit
             $0.moveDirection = .forward
         }
@@ -1293,10 +1296,11 @@ struct OnboardingFeatureTests {
     // MARK: - The Settings replay
 
     /// The replay reaches the Health sheet for someone who never saw it, and re-reads the
-    /// plan. It does not pitch the app to somebody already using it, so the widget page is
-    /// not on its path, going forward or back.
+    /// plan. It asks nothing of somebody already using the app, so none of the pages between
+    /// the first and Health - the placement page among them - is on its path, going forward
+    /// or back.
     @Test("the Settings replay goes from the first page straight to the Health page, and back")
-    func replaySkipsTheWidgetPage() async {
+    func replaySkipsToTheHealthPage() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(showsCloseButton: true)) {
             OnboardingFeature()
@@ -1339,7 +1343,7 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        // The replay's path has neither the companion page nor the widget page, so its first
+        // The replay's path has neither the companion page nor any question, so its first
         // page leads to Health.
         await store.send(.nextTapped) { $0.step = isReplay ? .healthKit : .companion }
 
@@ -1719,7 +1723,7 @@ struct OnboardingFeatureTests {
     @Test("paceLoaded with the reader off the Health page keeps them where they are; not tracked")
     func paceLoadedOffTheHealthPageDoesNotMoveTheReader() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = OnboardingFeature.State(startingOn: .surface)
+        var initial = OnboardingFeature.State(startingOn: .placement)
         initial.isRequestingPermission = true
         initial.isLoadingPace = true
         let store = TestStore(initialState: initial) {
@@ -1735,7 +1739,7 @@ struct OnboardingFeatureTests {
             $0.healthKitConnected = true
             $0.stepPace = pace
         }
-        #expect(store.state.step == .surface)
+        #expect(store.state.step == .placement)
 
         await store.finish()
         // The week never leaves the device, on its way in or anywhere else.
@@ -1780,7 +1784,7 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 15 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, a source given, and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 15 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, a source given, a place ticked, and Health granted, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State()) {
@@ -1814,7 +1818,13 @@ struct OnboardingFeatureTests {
         }
         #expect(store.state.keptCompanion == Self.jellyfish)
         #expect(store.state.keptCompanionName == "Pip")
-        await store.send(.nextTapped) { $0.step = .goal }
+        // Let's go asks whether a watch is paired, for the placement page's rows; the test
+        // service has none.
+        await store.send(.nextTapped) {
+            $0.step = .goal
+            $0.watchPairing = .asking
+        }
+        await store.receive(\.watchPairingResolved) { $0.watchPairing = .notPaired }
         await store.send(.goalTapped(.energy)) { $0.goals = OnboardingSelection([.energy]) }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.goals = [.energy] }
@@ -1848,9 +1858,14 @@ struct OnboardingFeatureTests {
         await store.send(.sourceTapped(.tiktok)) { $0.source = OnboardingSelection([.tiktok]) }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.source = .tiktok }
-            $0.step = .surface
+            $0.step = .placement
         }
-        await store.send(.nextTapped) { $0.step = .healthKit }
+        #expect(store.state.placementOptions == [.homeScreen, .lockScreen, .appOnly])
+        await store.send(.placementTapped(.homeScreen)) { $0.placements = OnboardingSelection([.homeScreen]) }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.placements = [.homeScreen] }
+            $0.step = .healthKit
+        }
         await store.send(.connectHealthTapped) {
             $0.isRequestingPermission = true
         }
@@ -1897,7 +1912,10 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingQuestionAnswered, properties: [
                 .question: .string("source"), .answer: .string("tiktok"), .isReplay: .bool(false),
             ])),
-            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("surface"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("placement"), .answer: .string("home_screen"), .answerCount: .int(1),
+                .isReplay: .bool(false),
+            ])),
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
             .track(.init(
@@ -2037,7 +2055,7 @@ struct OnboardingFeatureTests {
     @Test("a choice arriving off the companion page changes nothing; not tracked")
     func choiceOffTheCompanionPageIsIgnored() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .surface)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .placement)) {
             OnboardingFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -2325,8 +2343,10 @@ struct OnboardingFeatureTests {
     }
 
     /// The page takes no answer, so Let's go is the page's forward tap, reported as the pitch
-    /// pages report theirs. It leads into the questions, which open on the goal page.
-    @Test("Let's go on the meet page moves on to the goal page; tracks onboarding_next_tapped with the page")
+    /// pages report theirs. It leads into the questions, which open on the goal page, and asks
+    /// whether a watch is paired on the way, for the placement page's rows - nine pages ahead,
+    /// so the answer is in long before that page is.
+    @Test("Let's go on the meet page moves on to the goal page and asks whether a watch is paired; tracks onboarding_next_tapped with the page")
     func meetLetsGoMovesOn() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
@@ -2335,7 +2355,12 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.nextTapped) { $0.step = .goal }
+        await store.send(.nextTapped) {
+            $0.step = .goal
+            $0.watchPairing = .asking
+        }
+        // The test service has no watch.
+        await store.receive(\.watchPairingResolved) { $0.watchPairing = .notPaired }
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -2556,7 +2581,7 @@ struct OnboardingFeatureTests {
     @Test("a goal tapped off the goal page changes nothing; not tracked")
     func goalTapOffTheGoalPageIsIgnored() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .surface)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .placement)) {
             OnboardingFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -3760,10 +3785,10 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// Continue keeps the source and moves on to the widget page. It reports the question and the
-    /// source by its stored value, since where somebody heard about an app is not data about their
-    /// body, and no count, which on a page taking one answer would always be 1.
-    @Test("Continue keeps the source and moves on to the widget page; reports the question and the source, with no count",
+    /// Continue keeps the source and moves on to the placement page. It reports the question and
+    /// the source by its stored value, since where somebody heard about an app is not data about
+    /// their body, and no count, which on a page taking one answer would always be 1.
+    @Test("Continue keeps the source and moves on to the placement page; reports the question and the source, with no count",
           arguments: OnboardingProfile.Source.allCases)
     func sourceContinueKeepsTheSource(source: OnboardingProfile.Source) async {
         let recorder = RecordingAnalyticsProvider()
@@ -3775,7 +3800,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.source = source }
-            $0.step = .surface
+            $0.step = .placement
         }
 
         await store.finish()
@@ -3800,7 +3825,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.source = .friend }
-            $0.step = .surface
+            $0.step = .placement
         }
         await store.send(.backTapped) {
             $0.step = .source
@@ -3810,7 +3835,7 @@ struct OnboardingFeatureTests {
         await store.send(.sourceTapped(.youtube)) { $0.source = OnboardingSelection([.youtube]) }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.source = .youtube }
-            $0.step = .surface
+            $0.step = .placement
             $0.moveDirection = .forward
         }
         await store.send(.backTapped) {
@@ -3962,6 +3987,362 @@ struct OnboardingFeatureTests {
                 .healthKitGranted: .bool(false), .isReplay: .bool(false),
             ])),
         ])
+    }
+
+    // MARK: - The placement page
+
+    /// The placement page as the source page's Continue leaves it after a yes and a reason: the
+    /// companion, its name, a goal, an activity, two obstacles, the yes, the streak and a source
+    /// kept in the answers, the watch question answered `pairing`, and `ticked` ticked.
+    /// Value-backed, so the answers written here reach no other test.
+    fileprivate static func placementPage(
+        ticked placements: Set<OnboardingProfile.Placement> = [],
+        pairing: OnboardingFeature.WatchPairing = .notPaired
+    ) -> OnboardingFeature.State {
+        var state = Self.sourcePage(chosen: .tiktok)
+        state.$profile.withLock { $0.source = .tiktok }
+        state.step = .placement
+        state.watchPairing = pairing
+        state.placements = OnboardingSelection(placements)
+        return state
+    }
+
+    /// Nothing is ticked for the reader: a place the app ticked would promise a how-to they never
+    /// asked for. So the page opens with none, and its Continue - disabled on screen - moves
+    /// nobody, keeps nothing and reports nothing until one is.
+    @Test("the placement page opens with nothing ticked, and Continue moves nobody until a place is")
+    func placementContinueWaitsForAPlace() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.placementPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        #expect(!store.state.offeredPlacements.isAnswered)
+
+        await store.send(.continueTapped)
+
+        await store.finish()
+        #expect(store.state.step == .placement)
+        #expect(store.state.profile.placements == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Several answers: a row toggles, so ticks gather and a tick tapped again comes off. "Just in
+    /// the app" contradicts every other row, so it stands alone - ticking it clears the rest, and
+    /// ticking another clears it. Held on the page until Continue, and a tap reports nothing.
+    @Test("places tick and untick, several at once; Just in the app stands alone, clearing the others and cleared by them; nothing is kept or reported until Continue")
+    func tickingPlaces() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.placementPage(pairing: .paired)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.placementTapped(.homeScreen)) { $0.placements = OnboardingSelection([.homeScreen]) }
+        await store.send(.placementTapped(.watch)) { $0.placements = OnboardingSelection([.homeScreen, .watch]) }
+        await store.send(.placementTapped(.homeScreen)) { $0.placements = OnboardingSelection([.watch]) }
+        await store.send(.placementTapped(.appOnly)) { $0.placements = OnboardingSelection([.appOnly]) }
+        await store.send(.placementTapped(.lockScreen)) { $0.placements = OnboardingSelection([.lockScreen]) }
+        await store.send(.placementTapped(.lockScreen)) { $0.placements = OnboardingSelection() }
+
+        await store.finish()
+        #expect(store.state.profile.placements == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Continue keeps the place and moves on to the Health page. Where somebody wants their
+    /// companion to live is not data about their body, so the answer rides the event by its
+    /// stored value, with the count a page taking several answers reports.
+    @Test("Continue keeps a lone place and moves on to the Health page; reports the question, the place and a count of one",
+          arguments: OnboardingProfile.Placement.allCases)
+    func placementContinueKeepsAPlace(placement: OnboardingProfile.Placement) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.placementPage(ticked: [placement], pairing: .paired)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.placements = [placement] }
+            $0.step = .healthKit
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("placement"), .answer: .string(placement.rawValue), .answerCount: .int(1),
+                .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Several places are reported in the page's order however they were ticked, so one answer
+    /// always reads the same.
+    @Test("Continue with several places reports them in the page's order, with how many")
+    func placementContinueReportsThePageOrder() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.placementPage(pairing: .paired)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.placementTapped(.watch)) { $0.placements = OnboardingSelection([.watch]) }
+        await store.send(.placementTapped(.lockScreen)) { $0.placements = OnboardingSelection([.watch, .lockScreen]) }
+        await store.send(.placementTapped(.homeScreen)) {
+            $0.placements = OnboardingSelection([.watch, .lockScreen, .homeScreen])
+        }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.placements = [.homeScreen, .lockScreen, .watch] }
+            $0.step = .healthKit
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("placement"), .answer: .string("home_screen,lock_screen,watch"),
+                .answerCount: .int(3), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// A reader who comes back to the page finds the places they ticked, ready to keep or change,
+    /// and a change is theirs until they leave with Continue again - which keeps the new answer in
+    /// place of the old. The arrow before the page leads to the source page.
+    @Test("back to the placement page finds the places ticked there, a change replaces them, and back from it is the source page")
+    func goingBackKeepsThePlaces() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.placementPage(ticked: [.lockScreen])) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.placements = [.lockScreen] }
+            $0.step = .healthKit
+        }
+        await store.send(.backTapped) {
+            $0.step = .placement
+            $0.moveDirection = .back
+        }
+        #expect(store.state.offeredPlacements.chosen == [.lockScreen])
+        await store.send(.placementTapped(.homeScreen)) {
+            $0.placements = OnboardingSelection([.lockScreen, .homeScreen])
+        }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.placements = [.homeScreen, .lockScreen] }
+            $0.step = .healthKit
+            $0.moveDirection = .forward
+        }
+        await store.send(.backTapped) {
+            $0.step = .placement
+            $0.moveDirection = .back
+        }
+        await store.send(.backTapped) {
+            $0.step = .source
+        }
+
+        await store.finish()
+        // Each Continue that kept an answer reports; going back is the view's to report.
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("placement"), .answer: .string("lock_screen"), .answerCount: .int(1),
+                .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("placement"), .answer: .string("home_screen,lock_screen"),
+                .answerCount: .int(2), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// The Apple Watch's row is drawn only once the phone has said a watch is paired: a watch
+    /// pictured for somebody who has none would be a promise the page cannot keep. So until then
+    /// - the question not yet asked, still out, or answered no - the page offers three rows, and
+    /// a tap on the watch, which it is not drawing, changes nothing.
+    @Test("with no watch paired, or no answer yet, the page offers no watch, and a tap on one changes nothing; not tracked",
+          arguments: [OnboardingFeature.WatchPairing.unknown, .asking, .notPaired])
+    func noWatchRowWithoutAPairedWatch(pairing: OnboardingFeature.WatchPairing) async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.placementPage(pairing: pairing)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        #expect(store.state.placementOptions == [.homeScreen, .lockScreen, .appOnly])
+
+        await store.send(.placementTapped(.watch))
+
+        await store.finish()
+        #expect(!store.state.placements.isAnswered)
+        #expect(await recorder.commands == [])
+    }
+
+    /// With a watch paired the page offers every row, the watch third, in the order the question
+    /// lists them.
+    @Test("with a watch paired the page offers all four rows, in the question's order")
+    func watchRowWithAPairedWatch() {
+        let state = Self.placementPage(pairing: .paired)
+        #expect(state.placementOptions == [.homeScreen, .lockScreen, .watch, .appOnly])
+        #expect(state.placementOptions == OnboardingProfile.Placement.allCases)
+    }
+
+    /// A tour relaunched on a phone whose watch has gone since the page was answered opens on the
+    /// answers it kept, less the watch it can no longer offer: the tick is not drawn, does not
+    /// enable Continue and is not kept again. A kept watch alone leaves the page unanswered.
+    @Test("a watch kept on an earlier run, with no watch paired now, shows no tick and is not kept again; the rest of the answer is")
+    func placementKeepsOnlyTheRowsOnOffer() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.placementPage(ticked: [.homeScreen, .watch])) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+        #expect(store.state.offeredPlacements.chosen == [.homeScreen])
+
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.placements = [.homeScreen] }
+            $0.step = .healthKit
+        }
+
+        let watchOnly = Self.placementPage(ticked: [.watch])
+        #expect(!watchOnly.offeredPlacements.isAnswered)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("placement"), .answer: .string("home_screen"), .answerCount: .int(1),
+                .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// Only the placement page draws its rows, so a tap arriving anywhere else is stale - one
+    /// landing as the page slid away - and changes nothing. The source page is the page it would
+    /// slide in over.
+    @Test("a place tapped off the placement page changes nothing; not tracked")
+    func placementTapOffThePageIsIgnored() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.sourcePage(chosen: .tiktok)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.placementTapped(.homeScreen))
+
+        await store.finish()
+        #expect(!store.state.placements.isAnswered)
+        #expect(await recorder.commands == [])
+    }
+
+    /// A tour relaunched after its placement page opens on the places the reader kept, as the
+    /// goal page opens on its goals; one relaunched before it opens with none.
+    @Test("a tour opened on a profile holding places opens its page on them")
+    func storedPlacementsAreTheReadersOwn() {
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+        $profile.withLock { $0.placements = [.homeScreen, .lockScreen] }
+        #expect(OnboardingFeature.State().placements.chosen == [.homeScreen, .lockScreen])
+
+        $profile.withLock { $0.placements = nil }
+        #expect(!OnboardingFeature.State().placements.isAnswered)
+    }
+
+    /// The page's only forward control is its Continue, and it has no way past, so a stray Next or
+    /// Not now is not a step and moves nobody.
+    @Test("a stray Next or Not now on the placement page moves nothing and reports nothing")
+    func placementIgnoresOtherControls() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.placementPage(ticked: [.homeScreen])) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.nextTapped)
+        await store.send(.skipTapped)
+
+        await store.finish()
+        #expect(store.state.step == .placement)
+        #expect(store.state.profile.placements == nil)
+        #expect(await recorder.commands == [])
+    }
+
+    /// Every new reader is asked, and the bar counts the page: "Step 13 of 15" after a yes and a
+    /// reason, "Step 12 of 14" after a no. The Settings replay and a returning subscriber are asked
+    /// nothing, so it is on neither of their paths.
+    @Test("the placement page is on the path after a yes and after a no, and the bar counts it; not on the replay's or a subscriber's")
+    func placementIsOnEveryNewReadersPath() throws {
+        let afterAYes = Self.placementPage()
+        let yes = try #require(OnboardingFlow.progress(of: .placement, on: afterAYes.path))
+        #expect(yes.position == 13)
+        #expect(yes.count == 15)
+
+        var afterANo = Self.differentPageAfterANo()
+        afterANo.step = .placement
+        let no = try #require(OnboardingFlow.progress(of: .placement, on: afterANo.path))
+        #expect(no.position == 12)
+        #expect(no.count == 14)
+
+        #expect(!OnboardingFlow.path(isReplay: true).contains(.placement))
+        #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.placement))
+    }
+
+    /// Whether a watch is paired is asked at the meet page's Let's go, well clear of launch - the
+    /// watch link's activation stalls a launch - and nine pages before the answer is needed. It is
+    /// asked once: a reader who goes back to the meet page and on again asks nothing twice.
+    @Test("Let's go asks once whether a watch is paired, and a paired watch puts the Apple Watch among the placement page's rows")
+    func watchPairingIsAskedOnce() async {
+        let sync = RecordingWatchSyncService(watchPaired: true)
+        let store = TestStore(initialState: Self.meetPage(Self.jellyfish, name: "Pip")) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.watchSyncService = sync
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.nextTapped) {
+            $0.step = .goal
+            $0.watchPairing = .asking
+        }
+        await store.receive(\.watchPairingResolved) { $0.watchPairing = .paired }
+        #expect(store.state.placementOptions == OnboardingProfile.Placement.allCases)
+
+        await store.send(.backTapped) {
+            $0.step = .meet
+            $0.moveDirection = .back
+        }
+        await store.send(.nextTapped) {
+            $0.step = .goal
+            $0.moveDirection = .forward
+        }
+
+        await store.finish()
+        #expect(sync.calls == [.isWatchPaired])
+    }
+
+    /// The Settings replay and a returning subscriber never reach the meet page, so neither asks:
+    /// their tours have no placement page for the answer to serve.
+    @Test("the Settings replay's first page leads on without asking whether a watch is paired")
+    func replayNeverAsksAboutAWatch() async {
+        let sync = RecordingWatchSyncService(watchPaired: true)
+        let store = TestStore(initialState: OnboardingFeature.State(showsCloseButton: true)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.watchSyncService = sync
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.nextTapped) { $0.step = .healthKit }
+
+        await store.finish()
+        #expect(store.state.watchPairing == .unknown)
+        #expect(sync.calls == [])
     }
 
     // MARK: - Close (replay-only)

@@ -22,13 +22,14 @@ enum OnboardingFlow {
     /// Every built page, in tour order. `Step.allCases` holds the same pages in the same
     /// order, which an arrival's `direction` is read from; `OnboardingFlowTests` pins the
     /// two together.
-    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .surface, .healthKit, .pace]
+    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .pace]
 
     /// The Settings replay's pages: the hook, Apple's Health sheet for someone who never
     /// saw it, and the plan. It asks no questions and never writes the profile, so the
     /// companion, naming and meet pages are not among them, nor any question page or the
-    /// pages that hand the answers back, and neither is the widget page - the replay is there
-    /// to reach Health and re-read the plan, not to pitch the app to somebody already using it.
+    /// pages that hand the answers back - the placement page among them, since the replay is
+    /// there to reach Health and re-read the plan, not to ask somebody already using the app
+    /// where it should live.
     static let replayPages: Set<Step> = [.concept, .healthKit, .pace]
 
     /// The returning subscriber's pages: the first, and Apple's Health sheet for someone whose
@@ -78,7 +79,8 @@ enum OnboardingFlow {
     /// **The different page waits for nothing.** It answers a reason when the reader gave one
     /// and leads with the page's first three when they did not, so every new reader walks it,
     /// after a yes and after a no alike. **Nor does the source page**, which asks every new
-    /// reader where they heard about Pixfin whatever they answered before it.
+    /// reader where they heard about Pixfin whatever they answered before it, **or the
+    /// placement page**, which asks every new reader where their companion should live.
     ///
     /// **Kept answers, never the ticks on a page still up.** A page that joined as the reader
     /// ticked would lengthen the path under them, and the bar would empty a little on the page
@@ -91,7 +93,7 @@ enum OnboardingFlow {
             !(answers.obstacles ?? []).isEmpty
         case .otherAppsReason:
             answers.triedOtherApps == .yes
-        case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .different, .source, .surface,
+        case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .different, .source, .placement,
              .healthKit, .pace:
             true
         }
@@ -134,7 +136,7 @@ enum OnboardingFlow {
         switch step {
         case .concept, .pace: false
         case .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different,
-             .source, .surface, .healthKit:
+             .source, .placement, .healthKit:
             true
         }
     }

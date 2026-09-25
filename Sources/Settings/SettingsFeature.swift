@@ -890,8 +890,11 @@ public struct SettingsView: View {
         .sheet(item: $store.scope(\.onboarding, action: \.onboarding)) { childStore in
             OnboardingView(store: childStore)
         }
+        // Both kinds of widget, the Home Screen's and the Lock Screen's. The tank presents
+        // the same sheet once after the purchase the onboarding tour led to, on the places
+        // the reader picked there.
         .sheet(isPresented: $store.widgetGuidePresented) {
-            WidgetGuideSheet()
+            WidgetGuideSheet(guide: .widgets)
         }
         .sheet(item: $store.scope(\.feedback, action: \.feedback)) { childStore in
             FeedbackView(store: childStore)
@@ -1539,85 +1542,6 @@ struct SettingsSelectionRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-// MARK: - Widget guide sheet
-
-struct WidgetGuideSheet: View {
-
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    WidgetGuideStep(
-                        number: 1,
-                        icon: "hand.tap",
-                        textKey: "Settings.WidgetGuide.Step1"
-                    )
-                    WidgetGuideStep(
-                        number: 2,
-                        icon: "pencil",
-                        textKey: "Settings.WidgetGuide.Step2"
-                    )
-                    WidgetGuideStep(
-                        number: 3,
-                        icon: "plus.app",
-                        textKey: "Settings.WidgetGuide.Step3"
-                    )
-                }
-                .padding(20)
-            }
-            .background(.background)
-            .accessibilityIdentifier(AccessibilityID.Settings.widgetGuideSheet)
-            .navigationTitle(Text("Settings.WidgetGuide.Title", bundle: .module))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) {
-                        dismiss()
-                    }
-                    .accessibilityIdentifier(AccessibilityID.Settings.widgetGuideClose)
-                }
-            }
-        }
-    }
-}
-
-private struct WidgetGuideStep: View {
-
-    let number: Int
-    let icon: String
-    let textKey: LocalizedStringKey
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            ZStack {
-                Circle()
-                    .fill(.tint.opacity(0.15))
-                    .frame(width: 40, height: 40)
-                Text(verbatim: "\(number)")
-                    .font(.headline)
-                    .foregroundStyle(.tint)
-            }
-
-            VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: icon)
-                    .font(.title2)
-                    .foregroundStyle(.tint)
-                    .symbolRenderingMode(.hierarchical)
-                    .accessibilityHidden(true)
-                Text(textKey, bundle: .module)
-                    .font(.body)
-                    .foregroundStyle(.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        // Read each step as one element ("1, <instruction>") rather than number + icon + text.
-        .accessibilityElement(children: .combine)
     }
 }
 

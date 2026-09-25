@@ -200,6 +200,9 @@ public struct InertWatchSyncService: WatchSyncService {
     public func requestSprite(key: String) async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
+    public func isWatchPaired() async -> Bool {
+        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
+    }
     // Never-finishing stream: a consuming `for await` suspends forever, so no
     // inbound event can mutate state mid-render.
     public func events() -> AsyncStream<WatchSyncEvent> { AsyncStream { _ in } }

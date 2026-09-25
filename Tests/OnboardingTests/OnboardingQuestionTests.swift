@@ -94,6 +94,45 @@ struct OnboardingQuestionTests {
         #expect(multiple.chosenOption == nil)
     }
 
+    /// A page taking several answers can hold one that contradicts every other - the placement
+    /// page's "Just in the app". Ticking it clears the rest, ticking another clears it, and
+    /// tapped again it comes off like any tick.
+    @Test("an exclusive option stands alone: ticking it clears the others, ticking another clears it, and tapping it again unticks it")
+    func exclusiveOptionStandsAlone() {
+        var selection = OnboardingSelection<QuestionFixture.Exclusive>()
+        selection.tap(.home)
+        selection.tap(.lock)
+        #expect(selection.chosen == [.home, .lock])
+
+        selection.tap(.alone)
+        #expect(selection.chosen == [.alone])
+
+        selection.tap(.home)
+        #expect(selection.chosen == [.home])
+
+        selection.tap(.alone)
+        selection.tap(.alone)
+        #expect(!selection.isAnswered)
+    }
+
+    @Test("no option stands alone unless its question says so")
+    func optionsAreNotExclusiveByDefault() {
+        #expect(QuestionFixture.Single.allCases.allSatisfy { !$0.isExclusive })
+        #expect(QuestionFixture.Multiple.allCases.allSatisfy { !$0.isExclusive })
+        #expect(QuestionFixture.Exclusive.allCases.filter(\.isExclusive) == [.alone])
+    }
+
+    /// A page drawing fewer rows than its question has - the placement page, with no watch
+    /// paired - shows and keeps only the rows it draws, so a row it is not drawing can neither
+    /// enable its Continue nor be kept by it.
+    @Test("an answer restricted to the rows on offer keeps only those")
+    func restrictedToTheRowsOnOffer() {
+        let selection = OnboardingSelection<QuestionFixture.Multiple>([.energy, .habit])
+        #expect(selection.restricted(to: [.energy, .mood]).chosen == [.energy])
+        #expect(!selection.restricted(to: [.mood, .outside]).isAnswered)
+        #expect(selection.restricted(to: QuestionFixture.Multiple.allCases) == selection)
+    }
+
     // MARK: Reporting
 
     /// A single-choice answer that may leave the device: the option's id, and no count,
@@ -174,6 +213,7 @@ struct OnboardingQuestionTests {
         (OnboardingProfile.OtherApps.questionID, OnboardingProfile.OtherApps.allCases.map(\.symbol)),
         (OnboardingProfile.OtherAppsReason.questionID, OnboardingProfile.OtherAppsReason.allCases.map(\.symbol)),
         (OnboardingProfile.Source.questionID, OnboardingProfile.Source.allCases.map(\.symbol)),
+        (OnboardingProfile.Placement.questionID, OnboardingProfile.Placement.allCases.map(\.symbol)),
     ]
 
     /// The mark at the end of a row is what says it is chosen. An option leading with one as
@@ -431,6 +471,45 @@ struct OnboardingQuestionTests {
             ]
         )))
     }
+
+    /// The placement page asks where the reader wants their companion to live and takes several
+    /// answers, which may leave the device: where somebody keeps an app is not data about their
+    /// body. "Just in the app" is the one that stands alone. Its rows are named for XCUITest by
+    /// the place's stored value, hyphenated, in the page's own order - the Apple Watch third,
+    /// where the page draws it once a watch is paired.
+    @Test("the placement question takes several answers, lets them leave the device, stands Just in the app alone, and names its rows")
+    func placementQuestion() {
+        typealias Placement = OnboardingProfile.Placement
+        #expect(Placement.questionID == "placement")
+        #expect(Placement.mode == .multiple)
+        #expect(Placement.answersLeaveTheDevice)
+        #expect(Placement.allCases.filter(\.isExclusive) == [.appOnly])
+        #expect(Placement.allCases.map(\.accessibilityID) == [
+            "onboarding.placement.option.home-screen",
+            "onboarding.placement.option.lock-screen",
+            "onboarding.placement.option.watch",
+            "onboarding.placement.option.app-only",
+        ])
+        #expect(Placement.allCases.map(\.symbol) == ["apps.iphone", "lock.fill", "applewatch", "iphone"])
+    }
+
+    /// Which places were ticked, in the page's order however they were tapped, joined by commas,
+    /// and how many.
+    @Test("a placement answer reports the places in the page's order and how many")
+    func placementAnswerLeavesTheDevice() {
+        var selection = OnboardingSelection<OnboardingProfile.Placement>()
+        selection.tap(.watch)
+        selection.tap(.homeScreen)
+        #expect(OnboardingFeature.questionAnswered(selection, state: OnboardingFeature.State()) == .track(.init(
+            id: .onboardingQuestionAnswered,
+            properties: [
+                .question: .string("placement"),
+                .answer: .string("home_screen,watch"),
+                .answerCount: .int(2),
+                .isReplay: .bool(false),
+            ]
+        )))
+    }
 }
 
 // MARK: - Fixture questions
@@ -523,6 +602,30 @@ enum QuestionFixture {
         static let answersLeaveTheDevice = false
 
         var symbol: String { "figure.walk" }
+
+        @MainActor var label: Text { Text(verbatim: rawValue) }
+    }
+
+    /// Several answers, one of which contradicts every other and stands alone, like a page
+    /// asking where the reader's companion should live.
+    enum Exclusive: String, OnboardingQuestion {
+        case home
+        case lock
+        case alone
+
+        static let questionID = "fixture_exclusive"
+        static let mode = OnboardingQuestionMode.multiple
+        static let answersLeaveTheDevice = true
+
+        var symbol: String {
+            switch self {
+            case .home: "apps.iphone"
+            case .lock: "lock.fill"
+            case .alone: "iphone"
+            }
+        }
+
+        var isExclusive: Bool { self == .alone }
 
         @MainActor var label: Text { Text(verbatim: rawValue) }
     }

@@ -1992,13 +1992,20 @@ extension PaywallFeatureTests {
 extension PaywallFeatureTests {
 
     /// What the companion page writes: the creature and the water its carousel tank is
-    /// drawn in - and, once the naming page has been passed, the name it was given.
-    private static func writeTourCompanion(_ speciesID: Species.ID?, journeyID: Journey.ID?, name: String? = nil) {
+    /// drawn in - and, once the naming page has been passed, the name it was given, and once
+    /// the placement page has, where the reader wants it to live.
+    private static func writeTourCompanion(
+        _ speciesID: Species.ID?,
+        journeyID: Journey.ID?,
+        name: String? = nil,
+        placements: Set<OnboardingProfile.Placement>? = nil
+    ) {
         @Shared(.onboardingProfile) var profile: OnboardingProfile
         $profile.withLock {
             $0.companionSpeciesID = speciesID
             $0.companionJourneyID = journeyID
             $0.companionName = name
+            $0.placements = placements
         }
     }
 
@@ -2101,6 +2108,65 @@ extension PaywallFeatureTests {
         #expect(store.state.outcome(.lifetime).chosenName == nil)
 
         await store.finish()
+    }
+
+    /// The tour's placement page promised to show the reader how to put their companion where
+    /// they said, so a purchase hands the places back with the creature, and the tank the
+    /// purchase starts opens the widget how-to for them once it shows.
+    @Test("after a tour that asked where its companion should live, a purchase hands the places back")
+    func tourPlacementsRideToTheOutcome() async throws {
+        Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater, name: "Pip", placements: [.homeScreen, .watch])
+        let jellyfish = try #require(CreatureCarouselRoster.species(id: "jellyfish"))
+
+        let store = TestStore(initialState: PaywallFeature.State(
+            entryPoint: .onboardingCompleted,
+            presentation: .guided
+        )) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.subscriptionService = StubSubscriptionService(
+                current: .notSubscribed,
+                purchase: .success(Self.trialEntitlement)
+            )
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+        #expect(store.state.tourPlacements == [.homeScreen, .watch])
+
+        await store.send(.subscribeTapped) { $0.isLoading = true }
+        await store.receive(\.purchaseComplete.success) {
+            $0.isLoading = false
+            $0.entitlement = Self.trialEntitlement
+        }
+        await store.receive(\.delegate.subscribed, .init(
+            entitlement: Self.trialEntitlement,
+            chosenSpecies: jellyfish,
+            chosenJourneyID: Self.jellyfishWater,
+            chosenName: "Pip",
+            placements: [.homeScreen, .watch]
+        ))
+
+        await store.finish()
+    }
+
+    /// The places are an answer about the reader, not about the creature, so they ride out of
+    /// the paywall the tour opens however that presentation ends. The launch and new-tank gates
+    /// meet a reader long after their tour, and the standard sheet is no tour's, so none of them
+    /// carries a how-to the reader asked for weeks ago.
+    @Test("the tour's places ride out of the paywall the tour opens, and out of no other")
+    func tourPlacementsStayWithTheTour() {
+        Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater, placements: [.lockScreen])
+        let tour = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        #expect(tour.outcome(.lifetime).placements == [.lockScreen])
+
+        let others: [(PaywallEntryPoint, PaywallFeature.Presentation)] = [
+            (.launchGate, .guided),
+            (.newTankGate, .guided),
+            (.onboardingCompleted, .standard),
+        ]
+        for (entryPoint, presentation) in others {
+            let state = PaywallFeature.State(entryPoint: entryPoint, presentation: presentation)
+            #expect(state.outcome(.lifetime).placements == nil, "\(entryPoint) \(presentation)")
+        }
     }
 
     @Test("after a tour that chose nothing, the paywall the tour opens shows the carousel")

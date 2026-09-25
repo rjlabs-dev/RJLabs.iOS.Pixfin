@@ -352,6 +352,14 @@ public struct PaywallFeature {
         /// Seeded so the pages the paywall is growing can say it too; nothing draws it yet.
         /// Never reported - it is the reader's own text.
         var chosenName: String?
+        /// Where the tour's reader said they want their companion to live, on its placement
+        /// page, handed back in `Outcome` so the tank the purchase starts can open the widget
+        /// how-to that page promised. `nil` for every presentation the tour did not open, and
+        /// for a tour that never asked.
+        ///
+        /// **The reader's, not the creature's**, so unlike `chosenName` it stays whatever is
+        /// chosen here. Nothing on the paywall draws it.
+        var tourPlacements: Set<OnboardingProfile.Placement>?
         /// The reader's own walking over the last week and what it would mean for
         /// the next companion, read from Health on `.onLoad`. `nil` until that read
         /// lands, and for good when there is nothing honest to say - see
@@ -538,6 +546,7 @@ public struct PaywallFeature {
             self.chosenSpecies = companion?.species
             self.chosenJourneyID = companion?.journeyID
             self.chosenName = companion?.name
+            self.tourPlacements = companion?.placements
             self.selectedPlan = .yearly
             self.isLoading = false
             self.isRestoring = false
@@ -588,7 +597,9 @@ public struct PaywallFeature {
                 chosenJourneyID: chosenSpecies.flatMap { chosenJourneyID ?? CreatureCarouselRoster.journeyID(of: $0.id) },
                 // A name belongs to the creature it was given to, so it travels only
                 // with one.
-                chosenName: chosenSpecies == nil ? nil : chosenName
+                chosenName: chosenSpecies == nil ? nil : chosenName,
+                // The reader's own answer, so it travels whatever was chosen.
+                placements: tourPlacements
             )
         }
     }
@@ -603,6 +614,10 @@ public struct PaywallFeature {
         /// The name the tour gave it, which the tank the purchase starts carries. `nil`
         /// for a tour that chose and never reached its naming page.
         var name: String?
+        /// Where the reader said they want it to live, which the tank the purchase starts
+        /// acts on with the widget how-to. `nil` for a tour that never reached its
+        /// placement page.
+        var placements: Set<OnboardingProfile.Placement>?
     }
 
     /// The companion the tour chose, for the paywall the tour opens, and `nil` for
@@ -625,7 +640,8 @@ public struct PaywallFeature {
         return TourCompanion(
             species: species,
             journeyID: profile.companionJourneyID ?? CreatureCarouselRoster.journeyID(of: speciesID),
-            name: profile.companionName.flatMap(tourName)
+            name: profile.companionName.flatMap(tourName),
+            placements: profile.placements
         )
     }
 
@@ -745,17 +761,24 @@ public struct PaywallFeature {
         /// creature chosen on the paywall itself: that tank starts under its species
         /// name.
         public let chosenName: String?
+        /// Where the tour's reader said they want their companion to live, on its
+        /// placement page. The presenter opens the widget how-to for it once the tank
+        /// shows, which is what that page's "We'll show you how" promised. `nil` for
+        /// every presentation the tour did not open.
+        public let placements: Set<OnboardingProfile.Placement>?
 
         public init(
             entitlement: Entitlement,
             chosenSpecies: Species? = nil,
             chosenJourneyID: Journey.ID? = nil,
-            chosenName: String? = nil
+            chosenName: String? = nil,
+            placements: Set<OnboardingProfile.Placement>? = nil
         ) {
             self.entitlement = entitlement
             self.chosenSpecies = chosenSpecies
             self.chosenJourneyID = chosenJourneyID
             self.chosenName = chosenName
+            self.placements = placements
         }
     }
 

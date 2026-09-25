@@ -294,6 +294,10 @@ public struct UnimplementedWatchSyncService: WatchSyncService {
     public func requestSprite(key: String) async {
         Issue.record("WatchSyncService.requestSprite should not be called in this test")
     }
+    public func isWatchPaired() async -> Bool {
+        Issue.record("WatchSyncService.isWatchPaired should not be called in this test")
+        return false
+    }
     public func events() -> AsyncStream<WatchSyncEvent> {
         Issue.record("WatchSyncService.events should not be called in this test")
         return AsyncStream { $0.finish() }

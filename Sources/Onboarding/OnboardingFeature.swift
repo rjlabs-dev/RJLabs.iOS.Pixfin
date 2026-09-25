@@ -21,7 +21,7 @@ public struct OnboardingFeature {
     /// arrival's `direction` is read from; `OnboardingFlow` decides which of them a reader
     /// walks.
     ///
-    /// There was a third pitch page, `depth`, between `surface` and `healthKit`: four
+    /// There was a third pitch page, `depth`, between the widget page and `healthKit`: four
     /// creatures under "Who will you raise first?". It went because the paywall's first
     /// page asks the same question over every creature in the app, and nobody lingered
     /// on it - the tour's quickest page, with no creature ever tapped. Its analytics
@@ -55,9 +55,28 @@ public struct OnboardingFeature {
     /// `source` follows `different`: where the reader heard about Pixfin, the one question that
     /// feeds Pixfin rather than the reader. Its answer comes back on no page; it rides the
     /// tour's completion and the paywall's funnel as the channel that brought them.
+    ///
+    /// `placement` follows `source`: where the reader wants their companion to live - the Home
+    /// Screen, the Lock Screen, the Apple Watch, or just the app - under the widget-and-watch
+    /// picture the tour's widget page drew, redrawn with the reader's own companion. It
+    /// replaced that page, `surface`, whose pitch people passed in under two seconds; the
+    /// answer is acted on after the purchase, with the widget how-to. `surface` is retired
+    /// with the page rather than reused.
     public enum Step: Hashable, CaseIterable, Sendable {
         case concept, companion, naming, meet, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, different,
-             source, surface, healthKit, pace
+             source, placement, healthKit, pace
+    }
+
+    /// Whether an Apple Watch is paired with this iPhone, which decides whether the placement
+    /// page offers the watch. Asked once per tour, at the meet page's Let's go (see
+    /// `askWhetherAWatchIsPaired`).
+    enum WatchPairing: Hashable, Sendable {
+        /// Not asked yet.
+        case unknown
+        /// Asked, and the answer is not back.
+        case asking
+        case paired
+        case notPaired
     }
 
     /// Which way the tour moved: forward on every control but the back arrow. Raw values
@@ -211,6 +230,17 @@ public struct OnboardingFeature {
         /// **Held here until Continue, which writes it to the profile**, and seeded from the
         /// profile, as the activity page's answer is.
         var source = OnboardingSelection<OnboardingProfile.Source>()
+        /// Where the reader wants their companion to live, ticked on the placement page. Nothing
+        /// is ticked for the reader: a place the app ticked would promise a how-to they never
+        /// asked for. "Just in the app" stands only on its own (`OnboardingQuestion.isExclusive`).
+        ///
+        /// **Held here until Continue, which writes it to the profile**, and seeded from the
+        /// profile, as the goal page's answer is. **What the page shows and keeps is
+        /// `offeredPlacements`**: this restricted to the rows on offer, so a watch ticked on an
+        /// earlier run is never kept by a page drawing no watch row.
+        var placements = OnboardingSelection<OnboardingProfile.Placement>()
+        /// Whether an Apple Watch is paired, which the placement page's watch row waits for.
+        var watchPairing: OnboardingFeature.WatchPairing = .unknown
         /// Set once the reader has shown they already pay - a restore that found a purchase, or
         /// Skip ahead - which puts them on the returning subscriber's path
         /// (`OnboardingFlow.returningPages`). Never unset: going back to the first page does
@@ -247,6 +277,7 @@ public struct OnboardingFeature {
             self.otherApps = OnboardingSelection(profile.triedOtherApps)
             self.otherAppsReason = OnboardingSelection(profile.otherAppsReason)
             self.source = OnboardingSelection(profile.source)
+            self.placements = OnboardingSelection(profile.placements ?? [])
         }
     }
 
@@ -297,7 +328,7 @@ public struct OnboardingFeature {
         case conceptGrowthAdvanced
         /// Forward on a page that shows something rather than asking for anything: Get
         /// started on the first, Let's go on the meet page, Continue on the how-it-helps and
-        /// different pages, Next on the widget page.
+        /// different pages.
         case nextTapped
         /// A tank on the companion page was tapped, or activated under VoiceOver, choosing
         /// its creature. Tapping another changes the choice; tapping the chosen one again
@@ -321,6 +352,13 @@ public struct OnboardingFeature {
         /// A row on the source page was tapped, choosing that source in place of any other; the
         /// chosen row tapped again stays chosen. Held on the page until its Continue.
         case sourceTapped(OnboardingProfile.Source)
+        /// A row on the placement page was tapped, ticking that place or unticking it. Several
+        /// may be ticked, but "Just in the app" only on its own: ticking it clears the others,
+        /// and ticking another clears it. Held on the page until its Continue.
+        case placementTapped(OnboardingProfile.Placement)
+        /// Whether an Apple Watch is paired, asked at the meet page's Let's go. The placement
+        /// page offers the watch only when one is.
+        case watchPairingResolved(Bool)
         /// "Already subscribed? Restore" under page one's Get started.
         case restoreTapped
         /// What the restore answered. A purchase found takes the returning subscriber's
@@ -370,6 +408,8 @@ public struct OnboardingFeature {
 
     @Dependency(\.healthKitService)     var healthKitService
     @Dependency(\.subscriptionService)  var subscriptionService
+    // Only to ask whether an Apple Watch is paired, for the placement page's watch row.
+    @Dependency(\.watchSyncService)     var watchSyncService
     @Dependency(\.openURL)              var openURL
     @Dependency(\.continuousClock)      var clock
     @Dependency(\.hapticsService)       var hapticsService
@@ -549,13 +589,17 @@ public struct OnboardingFeature {
                     // later visit back to this page.
                     state.restoreMessage = nil
                     state.advance()
-                case .meet, .howItHelps, .different, .surface:
+                    return .none
+                case .meet:
                     state.advance()
-                case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .healthKit,
-                     .pace:
-                    break
+                    return askWhetherAWatchIsPaired(&state)
+                case .howItHelps, .different:
+                    state.advance()
+                    return .none
+                case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
+                     .healthKit, .pace:
+                    return .none
                 }
-                return .none
 
             case let .companionChosen(species):
                 // Only the companion page draws the carousel. The creature already chosen,
@@ -605,6 +649,21 @@ public struct OnboardingFeature {
                 // page is stale, and changes nothing.
                 guard state.step == .source else { return .none }
                 state.source.tap(source)
+                return .none
+
+            case let .placementTapped(placement):
+                // The placement page's rows, on the goal page's rule: a tap arriving on any
+                // other page is stale, and changes nothing. Nor does a tap on a row the page is
+                // not drawing - the watch, with no watch paired.
+                guard state.step == .placement, state.placementOptions.contains(placement) else { return .none }
+                state.placements.tap(placement)
+                return .none
+
+            case let .watchPairingResolved(paired):
+                // Nothing to clear when there is no watch: the page keeps only the rows it
+                // offers (`offeredPlacements`), so a watch ticked on an earlier run of the tour
+                // simply stops counting.
+                state.watchPairing = paired ? .paired : .notPaired
                 return .none
 
             case .restoreTapped:
@@ -762,7 +821,17 @@ public struct OnboardingFeature {
                     state.$profile.withLock { $0.source = source }
                     state.advance()
                     return .none
-                case .concept, .meet, .howItHelps, .different, .surface:
+                case .placement:
+                    // Disabled until a place is ticked, and refused here as well - counting only
+                    // the rows the page draws.
+                    let placements = state.offeredPlacements
+                    guard placements.isAnswered else { return .none }
+                    // What the tank the purchase starts acts on, with the widget how-to. The page
+                    // keeps its ticks, so one the reader comes back to shows them.
+                    state.$profile.withLock { $0.placements = placements.chosen }
+                    state.advance()
+                    return .none
+                case .concept, .meet, .howItHelps, .different:
                     return .none
                 }
 
@@ -776,7 +845,7 @@ public struct OnboardingFeature {
                 case .healthKit, .pace:
                     return .send(.delegate(.completed(state.makeResult())))
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .surface:
+                     .otherAppsReason, .different, .source, .placement:
                     return .none
                 }
 
@@ -1013,6 +1082,12 @@ public struct OnboardingFeature {
                 // Continue on the source page reports the question and the source, the same
                 // shape: where somebody heard about the app is not data about their body, and it
                 // is the whole reason the page exists. Guarded like the reducer as well.
+                //
+                // Continue on the placement page reports the question, the places ticked in the
+                // page's order and how many, the obstacles page's shape: where somebody wants the
+                // companion to live is not data about their body, and read against widget
+                // adoption later it says whether the how-to after the purchase works. Only the
+                // rows the page drew count, as in the reducer, which it is guarded like.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
                 case .naming:
@@ -1038,7 +1113,11 @@ public struct OnboardingFeature {
                 case .source:
                     guard state.source.isAnswered else { return [] }
                     return [Self.questionAnswered(state.source, state: state)]
-                case .concept, .companion, .meet, .howItHelps, .different, .surface, .pace: return []
+                case .placement:
+                    let placements = state.offeredPlacements
+                    guard placements.isAnswered else { return [] }
+                    return [Self.questionAnswered(placements, state: state)]
+                case .concept, .companion, .meet, .howItHelps, .different, .pace: return []
                 }
 
             case let .permissionStatusResolved(healthKitConnected, _):
@@ -1103,9 +1182,9 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .concept:
                     guard !state.isRestoring else { return [] }
-                case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source:
+                case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement:
                     return []
-                case .meet, .howItHelps, .different, .surface, .healthKit, .pace:
+                case .meet, .howItHelps, .different, .healthKit, .pace:
                     break
                 }
                 return [Self.event(.onboardingNextTapped, state: state, [
@@ -1176,7 +1255,7 @@ public struct OnboardingFeature {
                         .step: .string(state.step.analyticsName),
                     ])]
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .surface:
+                     .otherAppsReason, .different, .source, .placement:
                     return []
                 }
 
@@ -1229,6 +1308,23 @@ public struct OnboardingFeature {
         }
         state.advance()
         return .none
+    }
+
+    /// Asks whether an Apple Watch is paired, which the placement page's watch row waits for.
+    /// Once per tour: an answer, or a question still out, is left alone.
+    ///
+    /// **At the meet page's Let's go, nine pages ahead of the placement page**, so the answer
+    /// is in long before that page draws and its rows never shift under the reader's finger.
+    /// It is also long after launch: asking activates the watch session, whose handshake stalls
+    /// the main run loop when it lands in the launch window, which is why `WatchSyncFeature`
+    /// defers its own. Every new reader passes this button, and neither the Settings replay nor
+    /// a returning subscriber, whose paths have no placement page, ever reaches it.
+    private func askWhetherAWatchIsPaired(_ state: inout State) -> Effect<Action> {
+        guard state.watchPairing == .unknown else { return .none }
+        state.watchPairing = .asking
+        return .run { [watchSyncService] send in
+            await send(.watchPairingResolved(await watchSyncService.isWatchPaired()))
+        }
     }
 
     /// Reads the reader's week for the pace page. The tour moves onto the page when the
@@ -1294,8 +1390,9 @@ extension OnboardingFeature.Step {
     /// `onboarding_*` analytics events. Keep these strings stable across
     /// releases so funnel queries remain comparable over time.
     ///
-    /// `depth` and `notifications` are retired with the pages they named, and never
-    /// reused: rows that carry them describe pages that no longer exist.
+    /// `depth`, `notifications` and `surface` are retired with the pages they named, and
+    /// never reused: rows that carry them describe pages that no longer exist. `surface` was
+    /// the widget page, which the placement page replaced at the same place in the tour.
     var analyticsName: String {
         switch self {
         case .concept:         "concept"
@@ -1310,7 +1407,7 @@ extension OnboardingFeature.Step {
         case .otherAppsReason: "other_apps_reason"
         case .different:       "different"
         case .source:          "source"
-        case .surface:         "surface"
+        case .placement:       "placement"
         case .healthKit:       "health_kit"
         case .pace:            "pace"
         }
@@ -1587,6 +1684,20 @@ extension OnboardingFeature.State {
         return profile.otherAppsReason
     }
 
+    /// The rows the placement page draws, in its order: every place, less the Apple Watch
+    /// unless one is paired. Offering a watch to somebody without one would promise them a
+    /// how-to for a device they cannot use.
+    var placementOptions: [OnboardingProfile.Placement] {
+        OnboardingProfile.Placement.allCases.filter { $0 != .watch || watchPairing == .paired }
+    }
+
+    /// The places ticked on the placement page, among the rows it draws: what the page shows
+    /// ticked, what enables its Continue, and what that Continue keeps and reports. A watch
+    /// ticked on an earlier run of the tour, with no watch paired now, is not among them.
+    var offeredPlacements: OnboardingSelection<OnboardingProfile.Placement> {
+        placements.restricted(to: placementOptions)
+    }
+
     /// Seeds the name field for the creature the companion page is keeping, when it replaces
     /// `previous`.
     ///
@@ -1653,9 +1764,12 @@ public struct OnboardingView: View {
 /// A pitch page: a picture above a headline and a line under it. Its forward button is in
 /// the shell's pinned bar, below the page (`OnboardingStepControls`).
 ///
-/// Internal rather than private so `OnboardingPitchArtTests` can measure the page with
-/// the watch, `watchPage(pictureScale:)`, and the growth page with both its lines,
-/// `plainPage(pictureScale:showsSubtitle:)`, in the shell's column.
+/// **Only page one is one now.** The widget page was the other, with a watch under its copy;
+/// the placement page replaced it and draws that picture above its own rows
+/// (`OnboardingPlacementScreen`).
+///
+/// Internal rather than private so `OnboardingPitchArtTests` can measure the growth page with
+/// both its lines, `plainPage(pictureScale:showsSubtitle:)`, in the shell's column.
 struct OnboardingPitchScreen: View {
 
     /// A picture of the thing the page is about, not a glyph standing in for it -
@@ -1705,18 +1819,8 @@ struct OnboardingPitchScreen: View {
 
     @ViewBuilder
     private func layout(pictureScale: CGFloat) -> some View {
-        // At accessibility sizes the pictures are dropped, the watch with them.
-        if art.showsWatch && !dynamicTypeSize.isAccessibilitySize {
-            // The page with the watch while it fits, and the plain page when it does
-            // not: copy pushed past two lines by a larger text size, or the Settings
-            // replay on an SE-sized phone. What is measured is the watch at its
-            // smallest, so a page that cannot spare that lays out exactly as the
-            // other pitch pages do.
-            ViewThatFits(in: .vertical) {
-                watchPage(pictureScale: pictureScale)
-                plainPage(pictureScale: pictureScale)
-            }
-        } else if art == .growth && !dynamicTypeSize.isAccessibilitySize {
+        // At accessibility sizes the picture is dropped.
+        if art == .growth && !dynamicTypeSize.isAccessibilitySize {
             // Both lines where the page has room for them, and the headline alone where
             // it has not, rather than a headline squeezed into a truncated line. The
             // headline is the promise, "Walk more", which says what the app does on its
@@ -1735,9 +1839,8 @@ struct OnboardingPitchScreen: View {
         }
     }
 
-    /// The page every pitch screen draws, and the widget page's when its watch does
-    /// not fit. Without its subhead only as the growth page's fallback, on a page too
-    /// short for both its lines.
+    /// The page every pitch screen draws. Without its subhead only as the growth page's
+    /// fallback, on a page too short for both its lines.
     ///
     /// The two spacers split the water left over between the shell's top band and its
     /// pinned bar, which centres the picture and the copy as one block. The growth page
@@ -1753,39 +1856,6 @@ struct OnboardingPitchScreen: View {
             copy(showsSubtitle: showsSubtitle)
 
             Spacer()
-        }
-        .coordinateSpace(.named(OnboardingPitchArt.pageCoordinateSpace))
-    }
-
-    /// The widget page with a watch under its copy.
-    ///
-    /// The picture, the copy and the watch are one block that outranks the water around
-    /// it, so the watch takes that water, up to its tallest, and the space above the
-    /// picture only gets what the watch cannot use. Inside the block the copy keeps its
-    /// full height whatever it is offered, so the headline is never what gives way.
-    ///
-    /// **The water carries its own minimum rather than a stack gap**, which is what
-    /// brought the watch back to the smaller pages. In a stack spaced by `pageSpacing`,
-    /// a spacer collapsed to nothing still has a gap on each side, so this page used to
-    /// count 48 pt of water that was never there in the smallest height `ViewThatFits`
-    /// measures. With the old floor at half the glance's size that came to about 700 pt
-    /// on a 375 pt-wide page, where the Settings replay leaves 657 pt.
-    func watchPage(pictureScale: CGFloat) -> some View {
-        let spacing = OnboardingPitchArt.Metrics.pageSpacing
-        return VStack(spacing: 0) {
-            Spacer(minLength: spacing)
-
-            VStack(spacing: spacing) {
-                artView(pictureScale: pictureScale)
-
-                copy(showsSubtitle: true)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                OnboardingWatchArtView()
-            }
-            .layoutPriority(1)
-
-            Spacer(minLength: spacing)
         }
         .coordinateSpace(.named(OnboardingPitchArt.pageCoordinateSpace))
     }
