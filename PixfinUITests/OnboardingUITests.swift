@@ -805,7 +805,8 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// The one way past the gate. It opens on the free week, in the name the tour gave the
-    /// companion, and Try it free leads on to the prices. Buying opens the app, and starts the
+    /// companion; Try it free leads on to the trial reminder, whose first stop is that
+    /// companion's tank, and Continue for free to the prices. Buying opens the app, and starts the
     /// tank of the companion the tour chose, under that name: the cover comes down on that
     /// creature already swimming, rather than on the new-tank flow asking the question again. A
     /// beat later the how-to the placement page promised slides up, for the place ticked there.
@@ -822,6 +823,15 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(freeWeekLine.waitForExistence(timeout: 5),
                       "The free week should be the companion's, by the name the tour gave it")
         passTrialOffer()
+
+        // Any element rather than a static text: each stop on the timeline is one combined
+        // element, its moment and its sentence read together.
+        let todayStop = element(AccessibilityID.Paywall.trialReminder)
+            .descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
+        XCTAssertTrue(todayStop.waitForExistence(timeout: 5),
+                      "The trial reminder's first stop should be the companion's tank")
+        passTrialReminder()
 
         tapButton(AccessibilityID.Paywall.subscribe)
 
@@ -1669,16 +1679,25 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The gate must not ask for a companion the tour already chose", file: file, line: line)
     }
 
-    /// From the free week on to the prices. Try it free buys nothing: the purchase button on
-    /// the next page is what starts the week.
+    /// From the free week on to the trial reminder. Try it free buys nothing: the purchase
+    /// button on the prices page is what starts the week.
     private func passTrialOffer(file: StaticString = #filePath, line: UInt = #line) {
         tapButton(AccessibilityID.Paywall.trialOfferContinue, file: file, line: line)
-        // Hittable rather than merely present: the pager keeps the prices page in the tree
-        // beside the free week, so the purchase button exists before the page arrives.
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
-                      "Try it free should lead to the prices", file: file, line: line)
+        // Hittable rather than merely present: the pager keeps the next page in the tree
+        // beside the free week, so its button exists before the page arrives.
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.trialReminderContinue]),
+                      "Try it free should lead to the trial reminder", file: file, line: line)
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
                       "Try it free buys nothing: the gate is still up", file: file, line: line)
+    }
+
+    /// From the trial reminder on to the prices. Continue for free buys nothing either.
+    private func passTrialReminder(file: StaticString = #filePath, line: UInt = #line) {
+        tapButton(AccessibilityID.Paywall.trialReminderContinue, file: file, line: line)
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
+                      "Continue for free should lead to the prices", file: file, line: line)
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
+                      "Continue for free buys nothing: the gate is still up", file: file, line: line)
     }
 
     private func assertOnboardingDismissed(file: StaticString = #filePath, line: UInt = #line) {

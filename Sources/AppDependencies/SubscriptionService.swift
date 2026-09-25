@@ -21,6 +21,25 @@ public protocol SubscriptionService: Sendable {
     /// account's purchases yet. Fire-and-forget — it publishes to the shared
     /// slice rather than returning a value the caller must act on.
     func reconcileAtLaunch() async
+
+    /// Where the account stands with the yearly plan's free week: in it and set to
+    /// renew into the paid year, or not. Read at launch, for the trial reminder,
+    /// which is taken down once there is nothing left for it to warn about.
+    func freeTrialRenewal() async -> FreeTrialRenewal
+}
+
+/// Whether the yearly plan's free week will turn into a charge - the one thing the
+/// trial reminder exists to warn about.
+public enum FreeTrialRenewal: Sendable, Equatable {
+    /// In the free week, and set to renew into the paid year when it ends.
+    case willRenew
+    /// Not in a free week, or in one that will not renew: cancelled, refunded,
+    /// already over. Nothing is coming that a reminder could warn about.
+    case wontRenew
+    /// StoreKit could not say - offline, or a record that did not verify. Never
+    /// read as a "no": taking a promised reminder down on no answer would break the
+    /// promise for the reader who still needs it.
+    case unknown
 }
 
 extension SubscriptionService {
@@ -30,6 +49,13 @@ extension SubscriptionService {
     public func reconcileAtLaunch() async {
         _ = try? await refreshEntitlements()
         markEntitlementResolved()
+    }
+
+    /// Default: no answer, which leaves a queued trial reminder where it is. The
+    /// mocks have no StoreKit record to read; `SubscriptionServiceImpl` reads the
+    /// real one.
+    public func freeTrialRenewal() async -> FreeTrialRenewal {
+        .unknown
     }
 
     /// Fixture prices for the mock / preview / test conformers, so they don't
@@ -318,6 +344,45 @@ public final class SubscriptionServiceImpl: SubscriptionService {
             ))
         }
         return infos
+    }
+
+    /// Reads the subscription group's status rather than `Transaction.currentEntitlements`,
+    /// because the question is about what happens *next*, and only the renewal info says
+    /// that: a free week cancelled in Settings is still a current entitlement until it
+    /// ends, with `willAutoRenew` false. It is also the record that still has something
+    /// to say about a refund, which `currentEntitlements` simply drops - and an empty
+    /// read there is exactly what this service's own cache exists to distrust.
+    ///
+    /// Renewing means a status that is still subscribed, whose latest transaction is the
+    /// free week and whose renewal info says it renews. A crossgrade to monthly counts:
+    /// the free week still ends in a charge, only a different one. So does a Lifetime
+    /// bought during the week, which leaves the week running beside it - the reminder
+    /// is most worth having there.
+    public func freeTrialRenewal() async -> FreeTrialRenewal {
+        // Any plan's product reads the one group; the yearly is the one with a free week.
+        guard
+            let product = try? await Product.products(for: [SubscriptionPlan.yearly.productID]).first,
+            let statuses = try? await product.subscription?.status
+        else { return .unknown }
+        // "No" only when every record that could be the free week has said so. One that
+        // is still subscribed but does not verify could be it, and is no answer.
+        var answer = FreeTrialRenewal.wontRenew
+        for status in statuses where status.state == .subscribed {
+            guard case .verified(let transaction) = status.transaction else {
+                answer = .unknown
+                continue
+            }
+            guard
+                transaction.revocationDate == nil,
+                transaction.offer?.paymentMode == .freeTrial
+            else { continue }
+            guard case .verified(let renewal) = status.renewalInfo else {
+                answer = .unknown
+                continue
+            }
+            if renewal.willAutoRenew { return .willRenew }
+        }
+        return answer
     }
 
     /// A trial is available only when both halves hold: the product is

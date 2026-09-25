@@ -16,7 +16,8 @@ import UserNotifications
 /// time on the app being backgrounded, so it is never queued while the app is
 /// active — a milestone the user is watching gets the in-scene bloom instead of
 /// a banner. This delegate only changes what happens to notifications that were
-/// already scheduled and come due, which in practice means walk reminders.
+/// already scheduled and come due, which in practice means walk reminders and the
+/// trial reminder.
 ///
 /// Not `@MainActor`: `UNUserNotificationCenterDelegate`'s requirements are
 /// `@objc` and nonisolated, so a main-actor class cannot witness them. Neither
@@ -74,11 +75,12 @@ public final class NotificationPresenter: NSObject, UNUserNotificationCenterDele
 /// Which of Pixfin's notifications a tap came from, derived from the request
 /// identifier the scheduler stamped it with.
 ///
-/// Walk reminders are the only thing Pixfin schedules. The `milestone` case
-/// went with the tank-completion push: that push could only ever fire from a
-/// backgrounded process, and the case it existed for - a tank finishing while
-/// the app is dead - is the one iOS is least willing to relaunch for, so it was
-/// removed rather than left promising something it could not deliver. Historical
+/// Pixfin schedules two kinds: the walk reminders the user sets, and the one
+/// trial reminder a free week's purchase queues. The `milestone` case went with
+/// the tank-completion push: that push could only ever fire from a backgrounded
+/// process, and the case it existed for - a tank finishing while the app is dead
+/// - is the one iOS is least willing to relaunch for, so it was removed rather
+/// than left promising something it could not deliver. Historical
 /// `push_kind: milestone` rows keep their meaning; nothing emits that value now.
 public enum PushNotificationKind: String, Sendable, Hashable, CaseIterable {
     case walkReminder = "walk_reminder"
@@ -88,6 +90,10 @@ public enum PushNotificationKind: String, Sendable, Hashable, CaseIterable {
     /// and it should be counted as what it was rather than as a walk reminder or
     /// as `other`. Older rows carry this value and mean exactly this.
     case waterReminder = "water_reminder"
+    /// The reminder a free week's purchase queues for two days before the charge.
+    /// A tap on it opens the Settings tab, whose premium card manages the
+    /// subscription, rather than the tank a walk reminder opens.
+    case trialReminder = "trial_reminder"
     /// Something scheduled outside the known prefixes. Should not occur today;
     /// exists so an unrecognised identifier is visible as its own bucket rather
     /// than silently counted as a reminder.
@@ -100,6 +106,8 @@ public enum PushNotificationKind: String, Sendable, Hashable, CaseIterable {
             identifier.hasPrefix($0)
         }) {
             self = .waterReminder
+        } else if identifier.hasPrefix(NotificationsServiceImpl.trialReminderIdentifierPrefix) {
+            self = .trialReminder
         } else {
             self = .other
         }

@@ -441,16 +441,22 @@ public struct AppFeature {
                 guard let family = WidgetDeepLink.family(from: url) else { return .none }
                 return .send(.widgetOpened(family))
 
-            // A tapped notification lands on the tank — a walk reminder is the one
-            // habit prompt the app sends, and the Home tab is where the day's walk is
-            // drawn. Surfacing it mirrors the widget tap-through; `.analytics` records
-            // `push_opened`.
-            case .notificationOpened:
-                let switched = state.selectedTab != .tank
-                state.selectedTab = .tank
+            // A tapped walk reminder lands on the tank - it is the one habit prompt the
+            // app sends, and the Home tab is where the day's walk is drawn. Surfacing it
+            // mirrors the widget tap-through; `.analytics` records `push_opened`.
+            //
+            // The trial reminder lands on Settings instead: it says the free week ends in
+            // two days and where to cancel, and the premium card at the top of Settings is
+            // what manages the subscription.
+            case let .notificationOpened(kind):
+                let tab: Tab = kind == .trialReminder ? .settings : .tank
+                let switched = state.selectedTab != tab
+                state.selectedTab = tab
                 // Guarded: a cold launch from the tap already starts on Tank and the freshly
                 // loaded view announces itself, so an unguarded send would double-count it.
-                return switched ? .send(.tabAppeared(.tank)) : .none
+                // A first visit to Settings is silent there too (`tabAppeared`): its own view
+                // announces itself as it loads.
+                return switched ? .send(.tabAppeared(tab)) : .none
 
             case .widgetOpened:
                 let switched = state.selectedTab != .tank
@@ -662,8 +668,8 @@ public struct AppFeature {
             //
             // The creature context earns its place because a reminder can land at
             // any point in a tank, so "do reminders get opened when the creature
-            // is close to advancing" is a real question. It carried a second kind
-            // until the tank-completion push was removed.
+            // is close to advancing" is a real question. `push_kind` tells the walk
+            // reminders from the trial reminder, the one other kind the app queues.
             case let .notificationOpened(kind):
                 var properties = state.tank.tank.creatureContext
                 properties[.pushKind] = .string(kind.rawValue)

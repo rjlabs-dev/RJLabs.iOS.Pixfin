@@ -20,7 +20,8 @@ import XCTest
 /// CTA is pinned *outside* the scroll view - so `subscribe`, `relief`,
 /// `errorMessage` and the recovery card are on screen whatever the scroll position
 /// is, while `terms` and `privacy` are at the far end of the content. Both
-/// presentations draw the same thing; the guided one just reaches it on page three.
+/// presentations draw the same thing; the guided one just reaches it on page four,
+/// past the carousel and the two trial pages.
 final class PaywallUITests: PixfinUITestCase {
 
     /// **The "hard" in hard paywall.** A full-screen cover has no dismissal gesture
@@ -223,7 +224,8 @@ final class PaywallUITests: PixfinUITestCase {
 
     /// The free week has a page of its own between the carousel and the prices while the
     /// trial is on offer, which the mock StoreKit's is. It names no price, and its button
-    /// buys nothing: it leads to the prices, where the purchase button starts the free week.
+    /// buys nothing: it leads on to the trial reminder, and the prices after that, where the
+    /// purchase button starts the free week.
     func testTrialOfferComesBeforeThePrices() {
         launch(onboardingSeen: true, freeTierSubscription: true)
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
@@ -241,10 +243,50 @@ final class PaywallUITests: PixfinUITestCase {
                        "The purchase button is the next page's, not the trial offer's")
 
         tryItFree.tap()
-        XCTAssertTrue(waitUntilHittable(subscribe), "Try it free should lead to the prices")
-        XCTAssertTrue(yearly.isHittable, "The prices follow the trial offer")
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.trialReminderContinue]),
+                      "Try it free should lead to the trial reminder")
+        XCTAssertFalse(subscribe.isHittable, "The prices come after the trial reminder")
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
                       "Try it free buys nothing: the gate is still up")
+    }
+
+    /// The trial reminder sits between the trial offer and the prices: the promise of a
+    /// reminder two days before the charge, over the free week's timeline, with no price on
+    /// it. Its button buys nothing either. The mock notification service says notifications
+    /// are on, as the tour leaves them for most readers, so the line saying the reminder needs
+    /// them is not drawn.
+    func testTrialReminderComesBetweenTheTrialOfferAndThePrices() {
+        launch(onboardingSeen: true, freeTierSubscription: true)
+        reachTrialReminder()
+
+        XCTAssertTrue(element(AccessibilityID.Paywall.trialReminder).exists, "The trial reminder page should be up")
+        XCTAssertFalse(element(AccessibilityID.Paywall.trialReminderNotificationsOff).exists,
+                       "With notifications on there is no condition to state")
+        // Queried by existence first: the prices page may not be in the tree at all yet.
+        let yearly = app.buttons[AccessibilityID.Paywall.plan(.yearly)]
+        XCTAssertFalse(yearly.exists && yearly.isHittable, "The trial reminder names no price")
+        let subscribe = app.buttons[AccessibilityID.Paywall.subscribe]
+        XCTAssertFalse(subscribe.exists && subscribe.isHittable,
+                       "The purchase button is the prices page's, not the trial reminder's")
+
+        app.buttons[AccessibilityID.Paywall.trialReminderContinue].tap()
+        XCTAssertTrue(waitUntilHittable(subscribe), "Continue for free should lead to the prices")
+        XCTAssertTrue(yearly.isHittable, "The prices follow the trial reminder")
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
+                      "Continue for free buys nothing: the gate is still up")
+    }
+
+    /// The reminder is queued whatever the permission, and iOS shows it only if notifications
+    /// are on by the time it comes due - so a reader who never allowed them is told the one
+    /// condition on the promise, under the title.
+    func testTrialReminderSaysItNeedsNotificationsWhenTheyAreOff() {
+        launch(onboardingSeen: true, freeTierSubscription: true, notificationsNotDetermined: true)
+        reachTrialReminder()
+
+        let caption = element(AccessibilityID.Paywall.trialReminderNotificationsOff)
+        XCTAssertTrue(caption.waitForExistence(timeout: 5),
+                      "With notifications never allowed, the page should say the reminder needs them")
+        XCTAssertTrue(caption.isHittable, "The condition should be on screen with the promise")
     }
 
     /// All three plans are one stack now - Lifetime lost its "Prefer to pay once?"
@@ -412,28 +454,39 @@ final class PaywallUITests: PixfinUITestCase {
         return presentPaywall(presentation, file: file, line: line)
     }
 
-    /// Use the real entry points and walk past the guided flow's opening page and its trial
-    /// offer before querying plans; those controls are on neither. Every mock StoreKit here
-    /// offers the free week - the one whose price fetch fails stays optimistic - so the trial
-    /// offer is always on the flow.
+    /// Use the real entry points and walk past the guided flow's opening page and its two
+    /// trial pages before querying plans; those controls are on none of them. Every mock
+    /// StoreKit here offers the free week - the one whose price fetch fails stays optimistic -
+    /// so both trial pages are always on the flow.
     @discardableResult
     private func presentPaywall(_ presentation: Presentation,
                                 file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         let paywall = element(presentation.rootID)
+        reachTrialReminder(file: file, line: line)
+        app.buttons[AccessibilityID.Paywall.trialReminderContinue].tap()
+        // Hittable rather than merely present: the pager keeps the prices page in the tree
+        // beside the trial reminder, so the purchase button exists before the page arrives.
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
+                      "Paywall did not reach the plans", file: file, line: line)
+        return paywall
+    }
+
+    /// From a launch that shuts the gate to the trial reminder: past the carousel and the
+    /// trial offer, waiting on each page's own button, since the pager keeps its neighbours in
+    /// the tree before they are on screen.
+    private func reachTrialReminder(file: StaticString = #filePath, line: UInt = #line) {
         // Ten seconds rather than five: the gate is held until the launch
         // reconcile answers, which is the whole reason a subscriber is never
         // shown it by mistake.
-        XCTAssertTrue(paywall.waitForExistence(timeout: 10), "The gate did not shut", file: file, line: line)
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
+                      "The gate did not shut", file: file, line: line)
         tapButton(AccessibilityID.Paywall.guidedValueNext, file: file, line: line)
         let tryItFree = app.buttons[AccessibilityID.Paywall.trialOfferContinue]
         XCTAssertTrue(waitUntilHittable(tryItFree), "The trial offer should follow the carousel",
                       file: file, line: line)
         tryItFree.tap()
-        // Hittable rather than merely present: the pager keeps the prices page in the tree
-        // beside the trial offer, so the purchase button exists before the page arrives.
-        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
-                      "Paywall did not reach the plans", file: file, line: line)
-        return paywall
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.trialReminderContinue]),
+                      "The trial reminder should follow the trial offer", file: file, line: line)
     }
 
     /// Scrolls either way before tapping. Most targets need it in one direction

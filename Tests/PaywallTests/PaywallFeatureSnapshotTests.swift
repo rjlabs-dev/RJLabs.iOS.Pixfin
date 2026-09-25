@@ -161,13 +161,14 @@ struct PaywallFeatureSnapshotTests {
         var label: String { rawValue }
     }
 
-    /// The guided flow's opening page and its trial offer are viewport-sized (a `.page`
+    /// The guided flow's opening page and its two trial pages are viewport-sized (a `.page`
     /// TabView, as in onboarding), so they render through a hosting controller at device
     /// size rather than `.sizeThatFits`, composed behind the same backdrop `PaywallView`
-    /// uses. Those two pages are here, and the prices a tour opens on when the trial is used
-    /// up: the prices page is `PaywallScreenContent` under the pinned bar, which is what
-    /// every `Variant` above already renders at full height. Inert services keep `.onLoad`'s
-    /// fetch suspended, so the seeded prices drive the page.
+    /// uses. Those three pages are here, and the prices a tour opens on when the trial is
+    /// used up: the prices page is `PaywallScreenContent` under the pinned bar, which is what
+    /// every `Variant` above already renders at full height. Nothing here sends `.onLoad` -
+    /// `PaywallView` does, and it is not in these captures - so the seeded prices and the
+    /// seeded notification answer drive the pages.
     ///
     /// `displayScale` is pinned to the device the axis models because the opening
     /// page's carousel and the trial offer's tank round their sides to whole device
@@ -213,11 +214,11 @@ struct PaywallFeatureSnapshotTests {
         }
     }
 
-    /// The guided flow's opening page, its trial offer, and the flow after a tour that chose
-    /// for an account that has used its trial. The prices page is the standard sheet's
-    /// content under the same purchase bar, which the standard suite already covers. There
-    /// were `trial` and `valueTrialUsed` variants once, for the trial timeline the trial offer
-    /// has since replaced.
+    /// The guided flow's opening page, its trial offer, its trial reminder, and the flow after
+    /// a tour that chose for an account that has used its trial. The prices page is the
+    /// standard sheet's content under the same purchase bar, which the standard suite already
+    /// covers. There were `trial` and `valueTrialUsed` variants once, for the trial timeline
+    /// the trial offer and the trial reminder have since replaced.
     ///
     /// Every tour case is seeded through the init the tour's answers reach, rather than by
     /// writing them, so no case of this suite can seed another's; and the first-tank line is
@@ -244,6 +245,15 @@ struct PaywallFeatureSnapshotTests {
         /// A new-tank gate's reader who chose the octopus on the carousel and has raised
         /// creatures before: "Your next tank starts today", over the octopus's moonlit reef.
         case trialOfferNextTank
+        /// The tour's paywall one page on: the promise of a reminder over the free week's
+        /// timeline, whose first stop says Pip's tank starts. Notifications are on, as the
+        /// tour's page 16 leaves them for most readers, so there is no line under the title.
+        case trialReminder
+        /// The tallest the page gets: a name at the 32-character cap in the first stop, and
+        /// notifications off, so "As long as notifications are on" sits under the title.
+        case trialReminderLongName
+        /// A new-tank gate's reader with no name to say: "Your next tank starts."
+        case trialReminderNextTank
 
         var state: PaywallFeature.State {
             let species = BundledSpeciesRepository()
@@ -281,6 +291,25 @@ struct PaywallFeatureSnapshotTests {
                 state.chosenSpecies = species.species(id: "octopus")
                 state.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "octopus")
                 state.step = .trialOffer
+            case .trialReminder:
+                state = Self.tourState(jellyfish, name: "Pip")
+                state.step = .trialReminder
+                state.notificationAuthorization = .authorized
+            case .trialReminderLongName:
+                state = Self.tourState(species.species(id: "viperfish"), name: "Sir Reginald Bubblesworth Junior")
+                state.step = .trialReminder
+                state.notificationAuthorization = .denied
+            case .trialReminderNextTank:
+                state = PaywallFeature.State(
+                    entryPoint: .newTankGate,
+                    presentation: .guided,
+                    companion: nil,
+                    startsFirstTank: false
+                )
+                state.chosenSpecies = species.species(id: "octopus")
+                state.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "octopus")
+                state.step = .trialReminder
+                state.notificationAuthorization = .authorized
             }
             state.productInfos = SubscriptionProductInfo.mocksByPlan
             if self == .tourPlans {

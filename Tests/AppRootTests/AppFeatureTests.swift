@@ -490,12 +490,11 @@ struct AppFeatureTests {
         }
         await store.finish()
 
-        // The kind stays on the event even though walk reminders are the only
-        // thing Pixfin schedules now: `.other` has to stay distinguishable, a water
-        // reminder delivered before the update can still be tapped after it, and a
-        // second kind added later must not retro-pool with the reminders. The
-        // creature context is the same payload the widget tap and the tank view
-        // carry, so all three re-entry paths are comparable.
+        // The kind stays on the event: `.other` has to stay distinguishable, a water
+        // reminder delivered before the update can still be tapped after it, and the
+        // trial reminder - the one other kind the app queues - must not pool with the
+        // walk reminders. The creature context is the same payload the widget tap and
+        // the tank view carry, so all three re-entry paths are comparable.
         var expected = Self.expectedCreatureContext
         expected[.pushKind] = .string(kind.rawValue)
         // As with the widget tap: the switch away from Settings reveals the tank, and both
@@ -511,6 +510,56 @@ struct AppFeatureTests {
         else { Issue.record("expected tank_viewed after the screen") }
     }
 
+    /// The trial reminder says the free week ends in two days and where to cancel, so its tap
+    /// opens Settings, whose premium card manages the subscription, rather than the tank. The
+    /// event is the one every tap reports, creature context included: a free week's reader has
+    /// a tank running, and how far into it they are is part of what the reminder interrupted.
+    @Test("a trial reminder tap surfaces Settings and tracks push_opened as a trial reminder")
+    func trialReminderOpensSettings() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            // Settings has been open before, so its root does not announce itself again and
+            // the switch has to.
+            state.loadedTabs = [.tank, .settings]
+            Self.seedActiveTank(&state)
+        }
+
+        await store.send(.notificationOpened(.trialReminder)) {
+            $0.selectedTab = .settings
+        }
+        await store.finish()
+
+        var expected = Self.expectedCreatureContext
+        expected[.pushKind] = .string("trial_reminder")
+        let recorded = await recorder.commands
+        // `try #require` for the reason the tank tap's test gives: a short list would trap on
+        // `recorded[2]` and take the serialized suite down with it.
+        try #require(recorded.count == 3)
+        #expect(recorded.first == .track(.init(id: .pushOpened, properties: expected)))
+        #expect(recorded[1] == .screen(.settings))
+        if case let .track(event) = recorded[2] { #expect(event.id == .settingsViewed) }
+        else { Issue.record("expected settings_viewed after the screen") }
+    }
+
+    /// A first visit to Settings is announced by its own root as it loads, as it is for any
+    /// tab switch, so the tap reports itself and nothing more.
+    @Test("a trial reminder tap onto a Settings tab never opened leaves the announcing to it")
+    func trialReminderOntoAFirstVisitToSettings() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder) { state in
+            Self.seedActiveTank(&state)
+        }
+
+        await store.send(.notificationOpened(.trialReminder)) {
+            $0.selectedTab = .settings
+        }
+        await store.finish()
+
+        var expected = Self.expectedCreatureContext
+        expected[.pushKind] = .string("trial_reminder")
+        #expect(await recorder.commands == [.track(.init(id: .pushOpened, properties: expected))])
+    }
+
     @Test("a tapped notification is classified by the prefix its scheduler stamped on it")
     func pushKindDerivesFromIdentifierPrefix() {
         #expect(
@@ -523,11 +572,24 @@ struct AppFeatureTests {
         for prefix in NotificationsServiceImpl.legacyReminderIdentifierPrefixes {
             #expect(PushNotificationKind(identifier: prefix + UUID().uuidString) == .waterReminder)
         }
-        // The two prefixes must never overlap, or one kind would swallow the other.
-        #expect(!NotificationsServiceImpl.legacyReminderIdentifierPrefixes.contains {
-            $0.hasPrefix(NotificationsServiceImpl.reminderIdentifierPrefix)
-                || NotificationsServiceImpl.reminderIdentifierPrefix.hasPrefix($0)
-        })
+        // The trial reminder has a prefix of its own, which its tap is told apart by.
+        #expect(
+            PushNotificationKind(
+                identifier: NotificationsServiceImpl.trialReminderIdentifierPrefix + "yearly"
+            ) == .trialReminder
+        )
+        // No two prefixes may overlap, or one kind would swallow another - and a trial
+        // reminder under a walk-reminder prefix would also be cleared by the next walk
+        // reminder re-schedule, days before it was due.
+        let prefixes = [
+            NotificationsServiceImpl.reminderIdentifierPrefix,
+            NotificationsServiceImpl.trialReminderIdentifierPrefix,
+        ] + NotificationsServiceImpl.legacyReminderIdentifierPrefixes
+        for (index, prefix) in prefixes.enumerated() {
+            for other in prefixes[(index + 1)...] {
+                #expect(!prefix.hasPrefix(other) && !other.hasPrefix(prefix), "\(prefix) and \(other) overlap")
+            }
+        }
         // Anything unrecognised gets its own bucket rather than defaulting into
         // one of the real kinds and quietly inflating it.
         #expect(PushNotificationKind(identifier: "something.else") == .other)

@@ -266,8 +266,20 @@ public enum AnalyticsEventId: String, Sendable {
     case paywallRecoveryAccepted           = "paywall_recovery_accepted"
     /// A page of the guided paywall came on screen, by its button or by swipe.
     /// `paywall_viewed` covers the opening page; this reports the arrivals
-    /// after it, with `step` naming the page (`value`, `trial_offer`, `plans`).
+    /// after it, with `step` naming the page (`value`, `trial_offer`,
+    /// `trial_reminder`, `plans`).
     case paywallStepViewed                 = "paywall_step_viewed"
+    /// A purchase that started the yearly plan's free week queued the reminder the
+    /// trial reminder page promised, for two days before the charge. `authorized`
+    /// says whether notifications were allowed when it was queued, which is whether
+    /// it will actually show: a request is queued for a declined app all the same,
+    /// and nothing ever appears. Read against `paywall_purchase_succeeded` on the
+    /// yearly plan, it is how many free weeks the reminder can reach.
+    ///
+    /// Carries the funnel like every event the paywall sends. Never the time it is
+    /// due or the name it says: the time is the reader's walk time, which never
+    /// leaves the device, and the name is their own text.
+    case trialReminderScheduled            = "trial_reminder_scheduled"
     /// A creature was chosen on the guided paywall's first page, by tapping its
     /// tank in the carousel (or activating it under VoiceOver). `chosen_species_id`
     /// names it and `position` is its 1-based place in the carousel's loop, which
@@ -738,11 +750,14 @@ public enum AnalyticsEventId: String, Sendable {
     /// A notification was TAPPED - the half of the re-engagement loop that
     /// scheduling alone cannot report.
     ///
-    /// Walk reminders are the only thing Pixfin schedules, so `push_kind` reads
-    /// `walk_reminder` (or `other`) on every new row. `water_reminder` is a water
-    /// reminder - every row before 3.0.0, and afterwards only one already delivered
-    /// before the update and tapped later. Rows carrying `milestone` are from before
-    /// the tank-completion push was removed and still mean what they meant.
+    /// Pixfin schedules two kinds, so `push_kind` reads `walk_reminder` or
+    /// `trial_reminder` (or `other`) on every new row: the walk reminders the user
+    /// sets, which open the tank, and the one reminder a free week's purchase
+    /// queues for two days before the charge, which opens Settings. `water_reminder`
+    /// is a water reminder - every row before 3.0.0, and afterwards only one already
+    /// delivered before the update and tapped later. Rows carrying `milestone` are
+    /// from before the tank-completion push was removed and still mean what they
+    /// meant.
     case pushOpened                        = "push_opened"
 
     // MARK: Offer codes
@@ -891,6 +906,10 @@ public enum AnalyticsParameterId: String, Sendable {
     /// `onboarding_companion_named`. Never the name.
     case renamed               = "renamed"
     case granted               = "granted"
+    /// Whether notifications were allowed when the trial reminder was queued, on
+    /// `trial_reminder_scheduled`. Not `granted`, which answers a permission prompt:
+    /// nothing is asked here, the standing state is only read.
+    case authorized            = "authorized"
     case enabled               = "enabled"
     /// The standing state of the ambient-soundscape preference, as reported by
     /// a view event. Deliberately not the `enabled` above: that one is the state

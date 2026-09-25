@@ -82,6 +82,15 @@ public struct InertNotificationsService: NotificationsService {
     public func cancelAllReminders() async {
         await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
     }
+    public func scheduleTrialReminder(at date: Date, title: String, body: String) async throws {
+        try await withCheckedThrowingContinuation { (_: CheckedContinuation<Void, Error>) in }
+    }
+    public func hasPendingTrialReminder() async -> Bool {
+        await withCheckedContinuation { (_: CheckedContinuation<Bool, Never>) in }
+    }
+    public func cancelTrialReminder() async {
+        await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in }
+    }
 }
 
 public struct InertReviewPromptService: ReviewPromptService {
@@ -120,6 +129,9 @@ public struct InertSubscriptionService: SubscriptionService {
     }
     public func products() async throws -> [SubscriptionProductInfo] {
         try await withCheckedThrowingContinuation { (_: CheckedContinuation<[SubscriptionProductInfo], Error>) in }
+    }
+    public func freeTrialRenewal() async -> FreeTrialRenewal {
+        await withCheckedContinuation { (_: CheckedContinuation<FreeTrialRenewal, Never>) in }
     }
 }
 

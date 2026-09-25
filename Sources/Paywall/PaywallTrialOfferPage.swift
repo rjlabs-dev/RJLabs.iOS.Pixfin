@@ -7,12 +7,13 @@ import SwiftUI
 
 /// The trial offer: "Try Pixfin free for 7 days" over the companion swimming in its tank,
 /// the line "Pip's tank starts today, with everything unlocked.", a check row saying nothing
-/// is due now, and "Try it free", which moves on to the prices. There is no price on it.
+/// is due now, and "Try it free", which moves on to the trial reminder page
+/// (`PaywallTrialReminderPage`) and then the prices. There is no price on it.
 ///
 /// **Its job is to take the fear out of the price before the price is shown.** Everyone who
 /// reaches it can start the free week - the page is on the flow only while the yearly plan's
 /// trial is on offer (`State.showsTrial`), the rule every mention of the trial follows - so
-/// the next thing they meet is a set of prices they know they will not be charged today.
+/// the prices they meet two pages on are ones they know they will not be charged today.
 ///
 /// **The picture is the tank the purchase starts, on its first day.** The companion is at its
 /// first growth stage, as the tank draws it on day one, in the tank the reader tapped on the
@@ -30,7 +31,8 @@ import SwiftUI
 /// **"Try it free" buys nothing.** It moves on, as the carousel's Continue does, and the
 /// purchase is the prices page's; the button there starts the free week. It carries no
 /// chosen-creature disc, unlike the carousel's Continue and the purchase button: the tank
-/// above it is that creature, at its largest.
+/// above it is that creature, at its largest. The check row and the button are the bar the
+/// trial reminder page pins too (`PaywallTrialBar`).
 ///
 /// **Laid out as the tank above the copy, one block centred in the page** above the pinned
 /// check row and button (`PaywallTrialOfferLayout`), as the tour's meet page centres its
@@ -160,9 +162,33 @@ struct PaywallTrialOfferPage: View {
 
     // MARK: The pinned bar
 
-    /// "No payment due now" over "Try it free". Pinned under the page, as the prices page pins
-    /// its purchase bar, so the button is on screen whatever the text size.
+    /// "No payment due now" over "Try it free", which leads on to the trial reminder page.
     private var bar: some View {
+        PaywallTrialBar(
+            ctaKey: "Paywall.TrialOffer.CTA",
+            accessibilityID: AccessibilityID.Paywall.trialOfferContinue
+        ) {
+            store.send(.nextTapped)
+        }
+    }
+}
+
+// MARK: - The trial pages' bar
+
+/// "No payment due now" over the page's one button, pinned under both trial pages - the trial
+/// offer's "Try it free" and the trial reminder's "Continue for free" - as the prices page pins
+/// its purchase bar, so the button is on screen whatever the text size.
+///
+/// **One view for both, so the pager's slide from one to the other moves nothing in it** but the
+/// button's words: the reference app keeps the same line in the same place across the same two
+/// screens, and a check row that jumped between them would read as two different promises.
+struct PaywallTrialBar: View {
+
+    let ctaKey: LocalizedStringKey
+    let accessibilityID: String
+    let action: () -> Void
+
+    var body: some View {
         VStack(spacing: 16) {
             // The check is a symbol rather than a colour, in the line's own ink: over the
             // reef backdrop the accent would sink.
@@ -176,20 +202,19 @@ struct PaywallTrialOfferPage: View {
             .sceneOverlayForegroundStyle()
             .multilineTextAlignment(.center)
 
-            // Accent-tinted, like every primary control in the paywall presentation.
-            Button {
-                store.send(.nextTapped)
-            } label: {
-                Text("Paywall.TrialOffer.CTA", bundle: .module)
+            // Accent-tinted, like every primary control in the paywall presentation. Neither
+            // page's button buys anything: the purchase is the prices page's.
+            Button(action: action) {
+                Text(ctaKey, bundle: .module)
             }
             .glassButtonStyle(tint: .accentColor)
-            .accessibilityIdentifier(AccessibilityID.Paywall.trialOfferContinue)
+            .accessibilityIdentifier(accessibilityID)
         }
         .padding(.horizontal, PaywallTrialOfferLayout.Metrics.horizontalMargin)
         .padding(.top, 12)
-        // The pager draws its dots over the bottom of every page, and this page is never the
-        // only one - the prices always follow it - so it pays the room the carousel's button
-        // pays.
+        // The pager draws its dots over the bottom of every page, and neither trial page is
+        // ever the only one - the prices always follow them - so each pays the room the
+        // carousel's button pays.
         .padding(.bottom, 56)
     }
 }

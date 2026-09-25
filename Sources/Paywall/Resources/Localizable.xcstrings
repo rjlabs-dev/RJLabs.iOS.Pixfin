@@ -3554,7 +3554,7 @@
       }
     },
     "Paywall.Trial.NoPaymentDueNow": {
-      "comment": "The trial offer page: a line with a check mark directly above its button, before any price is shown. Starting the free trial costs nothing today. A short reassurance, not a statement of terms - the prices page and Apple's sheet state those. Keep it to one line on a small iPhone.",
+      "comment": "The two trial pages - the trial offer and the trial reminder - each carry this line with a check mark directly above their button, before any price is shown. Starting the free trial costs nothing today. A short reassurance, not a statement of terms - the prices page and Apple's sheet state those. Keep it to one line on a small iPhone.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -3614,7 +3614,7 @@
       }
     },
     "Paywall.TrialOffer.CTA": {
-      "comment": "The trial offer page's button, pinned at the bottom under 'No payment due now'. It moves on to the prices, where the purchase button starts the 7-day free trial; it buys nothing itself, but it is the reader's first step towards the free week, so it invites them to try the app free. A full-width button: keep it to one line on a small iPhone.",
+      "comment": "The trial offer page's button, pinned at the bottom under 'No payment due now'. It moves on to the trial reminder page and then the prices, where the purchase button starts the 7-day free trial; it buys nothing itself, but it is the reader's first step towards the free week, so it invites them to try the app free. A full-width button: keep it to one line on a small iPhone.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -3909,6 +3909,846 @@
           "stringUnit": {
             "state": "translated",
             "value": "免費試用 Pixfin 7 天"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.CTA": {
+      "comment": "The trial reminder page's button, pinned at the bottom under 'No payment due now' (Paywall.Trial.NoPaymentDueNow). It moves on to the prices, where the purchase button starts the 7-day free trial; it buys nothing itself. A full-width button: keep it to one line on a small iPhone.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis weiter"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue for free"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar gratis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer gratuitement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua gratis"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料で続ける"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar grátis"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费继续"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免費繼續"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.End": {
+      "comment": "The trial reminder page's timeline, the label of its last stop: seven days after today, when the free trial ends and the paid year begins. A no-break space (U+00A0) keeps the number with its unit.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 7 Tagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 7 days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En 7 días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans 7 jours"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tra 7 giorni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7日後"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em 7 dias"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 天后"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 天後"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.End.Line": {
+      "comment": "The trial reminder page's timeline, the sentence under 'In 7 days': the free trial ends, and nothing is charged if the reader cancels at least a day before. It must keep 'at least a day': Apple charges for a renewal within the last 24 hours of a period, so a cancellation later than a day before the end can be too late, and the auto-renewal disclosure on the prices page (Paywall.Disclosure.AutoRenewal) says the same. Never 'any time before then'. No-break spaces (U+00A0) keep the last short words together; Japanese and Chinese break after each clause, so no word splits in a narrow card.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Gratiswoche endet. Kündigst du mindestens einen Tag vorher, wird nichts berechnet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your trial ends. Nothing is charged if you cancel at least a day before."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina tu prueba. No se cobra nada si cancelas al menos un día antes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre essai se termine. Rien n’est débité si vous résiliez au moins un jour avant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La prova finisce. Non paghi nulla se annulli almeno un giorno prima."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トライアルが終了します。\n1日前までに解約すれば、\n料金はかかりません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu teste termina. Nada é cobrado se você cancelar pelo menos um dia antes."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试用结束。\n至少提前一天取消，\n就不会产生任何费用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試用結束。\n至少提前一天取消，\n就不會產生任何費用。"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.Notification.Body %@ %@": {
+      "comment": "The body of the free trial's reminder notification, under 'Your free week ends in 2 days'. %1$@ is the name the reader gave their companion: their own text of up to 32 characters, with no grammatical gender, so nothing may agree with it. %2$@ is the deadline, already formatted for the language with its weekday, month, day and time (for example 'Sunday, October 4 at 3:00 PM', 'Sonntag, 4. Oktober um 15:00', 'domingo, 4 de octubre, 15:00'): the last moment cancelling costs nothing, a day before the trial ends. Choose the preposition that reads naturally before that whole phrase, weekday first ('bis' in German, 'antes del' in Spanish, 'entro' in Italian). 'Settings' is where a subscription is cancelled - the Settings app, or Pixfin's own Settings tab, which a tap on the notification opens - so use the platform's own word for Settings. Paywall.TrialReminder.Notification.Body.NoName %@ is the same body without a name; keep the two alike.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geh weiter mit %1$@ spazieren oder kündige bis %2$@ in den Einstellungen. Bis dahin wird nichts berechnet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep walking with %1$@, or cancel in Settings before %2$@. Nothing is charged until then."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue caminando con %1$@ o cancela en Ajustes antes del %2$@. Hasta entonces no se cobra nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuez à marcher avec %1$@, ou résiliez dans Réglages avant %2$@. Rien n’est débité d’ici là."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua a camminare con %1$@, oppure annulla nelle Impostazioni entro %2$@. Fino ad allora non paghi nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ と歩き続けるか、%2$@ までに設定で解約してください。それまで料金はかかりません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue caminhando com %1$@ ou cancele nos Ajustes antes de %2$@. Até lá, nada é cobrado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续和 %1$@ 一起走路，或在 %2$@ 前到设置中取消。在此之前不会收取任何费用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續和 %1$@ 一起走路，或在 %2$@ 前到設定中取消。在此之前不會收取任何費用。"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.Notification.Body.NoName %@": {
+      "comment": "The body of the free trial's reminder notification when the reader gave their companion no name - a creature chosen at the paywall rather than named on the onboarding tour. %@ is the deadline, formatted for the language with its weekday, month, day and time: the last moment cancelling costs nothing, a day before the trial ends. 'Your companion' is the tour's word for the reader's creature. Paywall.TrialReminder.Notification.Body %@ %@ is the same body with a name; keep the two alike.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geh weiter mit deinem Begleiter spazieren oder kündige bis %@ in den Einstellungen. Bis dahin wird nichts berechnet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep walking with your companion, or cancel in Settings before %@. Nothing is charged until then."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue caminando con tu compañero o cancela en Ajustes antes del %@. Hasta entonces no se cobra nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuez à marcher avec votre compagnon, ou résiliez dans Réglages avant %@. Rien n’est débité d’ici là."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua a camminare con il tuo compagno, oppure annulla nelle Impostazioni entro %@. Fino ad allora non paghi nulla."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相棒と歩き続けるか、%@ までに設定で解約してください。それまで料金はかかりません。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue caminhando com seu companheiro ou cancele nos Ajustes antes de %@. Até lá, nada é cobrado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继续和你的伙伴一起走路，或在 %@ 前到设置中取消。在此之前不会收取任何费用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繼續和你的夥伴一起走路，或在 %@ 前到設定中取消。在此之前不會收取任何費用。"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.Notification.Title": {
+      "comment": "The title of the notification the app schedules when the reader starts the 7-day free trial, delivered two days before the charge: their free week ends in two days. It is at least two days and less than three when it arrives, so 'in 2 days' is always true. Resolved when the trial starts and shown by iOS later, on the Lock Screen and in Notification Center.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Gratiswoche endet in 2 Tagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your free week ends in 2 days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu semana gratis termina en 2 días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre semaine gratuite se termine dans 2 jours"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua settimana gratis finisce tra 2 giorni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料トライアルはあと2日で終了します"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua semana grátis termina em 2 dias"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的免费试用将在 2 天后结束"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的免費試用將在 2 天後結束"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.NotificationsOff": {
+      "comment": "The trial reminder page, a short line under its headline 'We'll remind you before your trial ends', shown only when notifications are off or have never been allowed: the reminder is scheduled either way, and appears only if notifications are on by the time it comes. A condition on the promise, not an instruction - it asks nothing of the reader. Keep it to one line on a small iPhone.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sofern Mitteilungen aktiviert sind"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As long as notifications are on"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si las notificaciones están activadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si les notifications sont activées"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purché le notifiche siano attive"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知がオンの場合に限ります"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se as notificações estiverem ativadas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前提是通知已开启"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前提是通知已開啟"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.Reminder": {
+      "comment": "The trial reminder page's timeline, the label of its second stop: five days into the 7-day free trial, when the app sends the reminder. The 5 and the 7 of the next stop follow the trial's length; if the trial ever changes length, every trial string changes with it. A no-break space (U+00A0) keeps the number with its unit.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 5 Tagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In 5 days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En 5 días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans 5 jours"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tra 5 giorni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5日後"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em 5 dias"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 天后"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 天後"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.Reminder.Line": {
+      "comment": "The trial reminder page's timeline, the sentence under 'In 5 days': the app sends the reader a notification reminding them the free trial is about to end. Plain and short: it is a promise the app keeps, and the next stop says what the reminder is for. Japanese says お知らせ, the tour's word for its reminders.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir schicken dir eine Erinnerung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We send you a reminder."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te enviamos un recordatorio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous vous envoyons un rappel."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti mandiamo un promemoria."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お知らせをお送りします。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enviamos um lembrete para você."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我们会给你发送提醒。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我們會傳送提醒給你。"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.Title": {
+      "comment": "The guided paywall's trial reminder page, its headline, over a timeline of the 7-day free trial (today, in 5 days, in 7 days) and before any price is shown. It promises the reminder the app really schedules when the free trial starts, two days before the charge. Shown only while this Apple ID can still start the trial. A no-break space (U+00A0) keeps the last short words together so none ends the headline alone on a small iPhone; Japanese and Chinese break the headline after its first clause.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir erinnern dich, bevor deine Gratiswoche endet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We’ll remind you before your trial ends"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Te avisaremos antes de que acabe la prueba"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous vous préviendrons avant la fin de l’essai"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti avviseremo prima della fine della prova"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "トライアル終了前に\nお知らせします"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vamos avisar você antes do fim do teste"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "试用结束前，\n我们会提醒你"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "試用結束前，\n我們會提醒你"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.Today": {
+      "comment": "The trial reminder page's timeline, the label of its first stop: the day the free trial starts, which is today. A bold label in a narrow card, beside a round icon.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd’hui"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oggi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoje"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.Today.Line %@": {
+      "comment": "The trial reminder page's timeline, the sentence under 'Today': the reader's companion's tank starts today, and every creature, theme and feature is unlocked for the free week. %@ is the name the reader gave their companion on the onboarding tour: their own text of up to 32 characters. It has no grammatical gender, so nothing in the sentence may agree with it - 'unlocked' agrees with 'everything' - and where the language would put a preposition that changes before a vowel next to it, choose one that does not (French 'pour'). Use the words of the trial offer page's line (Paywall.TrialOffer.Line %@) without its 'today', which the label above says. Paywall.TrialReminder.Today.Line.FirstTank and Paywall.TrialReminder.Today.Line.NextTank are the same sentence without a name; keep the three alike. No-break spaces (U+00A0) keep the second sentence whole, so it takes a line of its own in a narrow card; Japanese and Chinese break after the first clause and keep a space beside the name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Becken für %@ startet. Alles ist freigeschaltet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@’s tank starts. Everything is unlocked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza el acuario de %@. Todo queda desbloqueado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’aquarium pour %@ démarre. Tout est débloqué."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia l’acquario di %@. È tutto sbloccato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ の水槽がはじまり、\nすべての機能が使えます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começa o aquário de %@. Tudo fica desbloqueado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的鱼缸开始了，\n所有内容全部解锁。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的魚缸開始了，\n所有內容全部解鎖。"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.Today.Line.FirstTank": {
+      "comment": "The trial reminder page's timeline, the sentence under 'Today' when there is no companion's name to say and the reader has never started a tank: their first tank starts today, with every creature, theme and feature unlocked for the free week. Paywall.TrialReminder.Today.Line %@ is the same sentence with a name, and Paywall.TrialOffer.Line.FirstTank the trial offer page's version; keep them alike.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein erstes Becken startet. Alles ist freigeschaltet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first tank starts. Everything is unlocked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza tu primer acuario. Todo queda desbloqueado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre premier aquarium démarre. Tout est débloqué."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia il tuo primo acquario. È tutto sbloccato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初の水槽がはじまり、\nすべての機能が使えます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começa o seu primeiro aquário. Tudo fica desbloqueado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的第一个鱼缸开始了，\n所有内容全部解锁。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的第一個魚缸開始了，\n所有內容全部解鎖。"
+          }
+        }
+      }
+    },
+    "Paywall.TrialReminder.Today.Line.NextTank": {
+      "comment": "The trial reminder page's timeline, the sentence under 'Today' when there is no companion's name to say and the reader has started a tank before - someone the paywall meets again at launch, or when they ask for another tank: their next tank starts today, with every creature, theme and feature unlocked for the free week. Paywall.TrialReminder.Today.Line %@ is the same sentence with a name, and Paywall.TrialOffer.Line.NextTank the trial offer page's version; keep them alike.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein nächstes Becken startet. Alles ist freigeschaltet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your next tank starts. Everything is unlocked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza tu próximo acuario. Todo queda desbloqueado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre prochain aquarium démarre. Tout est débloqué."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inizia il tuo prossimo acquario. È tutto sbloccato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の水槽がはじまり、\nすべての機能が使えます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começa o seu próximo aquário. Tudo fica desbloqueado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的下一个鱼缸开始了，\n所有内容全部解锁。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的下一個魚缸開始了，\n所有內容全部解鎖。"
           }
         }
       }
