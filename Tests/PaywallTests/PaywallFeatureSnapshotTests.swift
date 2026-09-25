@@ -161,18 +161,22 @@ struct PaywallFeatureSnapshotTests {
         var label: String { rawValue }
     }
 
-    /// The guided flow's opening page is viewport-sized (a `.page` TabView, as in
-    /// onboarding), so it renders through a hosting controller at device size rather
-    /// than `.sizeThatFits`, composed behind the same backdrop `PaywallView` uses.
-    /// Only that page is here, and the flow after a tour that chose: the second page is
-    /// `PaywallScreenContent` under the pinned bar, which is what every `Variant` above
-    /// already renders at full height. Inert services keep `.onLoad`'s fetch suspended,
-    /// so the seeded prices drive the page.
+    /// The guided flow's opening page and its trial offer are viewport-sized (a `.page`
+    /// TabView, as in onboarding), so they render through a hosting controller at device
+    /// size rather than `.sizeThatFits`, composed behind the same backdrop `PaywallView`
+    /// uses. Those two pages are here, and the prices a tour opens on when the trial is used
+    /// up: the prices page is `PaywallScreenContent` under the pinned bar, which is what
+    /// every `Variant` above already renders at full height. Inert services keep `.onLoad`'s
+    /// fetch suspended, so the seeded prices drive the page.
     ///
     /// `displayScale` is pinned to the device the axis models because the opening
-    /// page's carousel rounds its cells to whole device pixels, so an unpinned one
-    /// would lay the row out differently on a 3x host than a 2x one. It pins the
-    /// layout only - the raster scale still comes from the runner.
+    /// page's carousel and the trial offer's tank round their sides to whole device
+    /// pixels, so an unpinned one would lay them out differently on a 3x host than a 2x
+    /// one. It pins the layout only - the raster scale still comes from the runner.
+    ///
+    /// The trial offer's companion swims in a `CreatureShowcaseView`, whose `SpriteView`
+    /// renders nothing offscreen, so the creature is drawn at rest
+    /// (`snapshotCreatureScenesDisabled`).
     @Test(arguments: GuidedVariant.allCases, SnapshotLanguage.allCases)
     func snapshotGuided(variant: GuidedVariant, language: SnapshotLanguage) {
         for theme in language.themes {
@@ -192,6 +196,7 @@ struct PaywallFeatureSnapshotTests {
                         .preferredColorScheme(theme.colorScheme)
                         .snapshotGlassDisabled()
                         .snapshotTankParticlesDisabled()
+                        .snapshotCreatureScenesDisabled()
                 )
                 host.overrideUserInterfaceStyle = theme.uiStyle
 
@@ -208,26 +213,41 @@ struct PaywallFeatureSnapshotTests {
         }
     }
 
-    /// The guided flow's opening page, and the flow after a tour that chose. Its second
-    /// page is the standard sheet's content under the same purchase bar, which the
-    /// standard suite already covers. There were `trial` and `valueTrialUsed` variants
-    /// too, until the trial page was removed and the flow stopped depending on whether a
-    /// trial is on offer.
+    /// The guided flow's opening page, its trial offer, and the flow after a tour that chose
+    /// for an account that has used its trial. The prices page is the standard sheet's
+    /// content under the same purchase bar, which the standard suite already covers. There
+    /// were `trial` and `valueTrialUsed` variants once, for the trial timeline the trial offer
+    /// has since replaced.
+    ///
+    /// Every tour case is seeded through the init the tour's answers reach, rather than by
+    /// writing them, so no case of this suite can seed another's; and the first-tank line is
+    /// passed in rather than read from the persisted counter, for the same reason.
     enum GuidedVariant: String, CaseIterable, Sendable {
         case value
         /// The first tank in the loop chosen: its ring and its check, and the creature on
         /// the Continue button. The row is at rest under the suite's Reduce Motion, so the
         /// jellyfish's tank is the one in view.
         case valueChosen
-        /// The paywall the tour opens once its companion page has chosen: the prices
-        /// alone, one page with no dots under it and no room kept for them, and the
-        /// tour's creature on the purchase button. Seeded through the init the tour's
-        /// answers reach, rather than by writing them, so no case of this suite can seed
-        /// another's.
+        /// The paywall the tour opens once its companion page has chosen, for an account
+        /// that has used its trial: the prices alone, one page with no dots under it and no
+        /// room kept for them, and the tour's creature on the purchase button.
         case tourPlans
+        /// The paywall the tour opens, on its first page: the free week, over the jellyfish
+        /// the tour named "Pip", at its first stage - a polyp - in its tank.
+        case trialOffer
+        /// The same page under a name at the 32-character cap, the longest line it can have,
+        /// over the viperfish's hatchling, the widest first stage in the catalog.
+        case trialOfferLongName
+        /// A launch gate's reader who chose nobody on the carousel and has never started a
+        /// tank: page one's betta in its tank, and "Your first tank starts today".
+        case trialOfferFirstTank
+        /// A new-tank gate's reader who chose the octopus on the carousel and has raised
+        /// creatures before: "Your next tank starts today", over the octopus's moonlit reef.
+        case trialOfferNextTank
 
         var state: PaywallFeature.State {
-            let jellyfish = BundledSpeciesRepository().species(id: "jellyfish")
+            let species = BundledSpeciesRepository()
+            let jellyfish = species.species(id: "jellyfish")
             var state: PaywallFeature.State
             switch self {
             case .value, .valueChosen:
@@ -237,17 +257,53 @@ struct PaywallFeatureSnapshotTests {
                     state.chosenSpecies = jellyfish
                 }
             case .tourPlans:
+                state = Self.tourState(jellyfish, name: nil)
+            case .trialOffer:
+                state = Self.tourState(jellyfish, name: "Pip")
+            case .trialOfferLongName:
+                state = Self.tourState(species.species(id: "viperfish"), name: "Sir Reginald Bubblesworth Junior")
+            case .trialOfferFirstTank:
                 state = PaywallFeature.State(
-                    entryPoint: .onboardingCompleted,
+                    entryPoint: .launchGate,
                     presentation: .guided,
-                    companion: jellyfish.map {
-                        .init(species: $0, journeyID: CreatureCarouselRoster.journeyID(of: $0.id))
-                    }
+                    companion: nil,
+                    startsFirstTank: true
                 )
+                state.step = .trialOffer
+            case .trialOfferNextTank:
+                state = PaywallFeature.State(
+                    entryPoint: .newTankGate,
+                    presentation: .guided,
+                    companion: nil,
+                    startsFirstTank: false
+                )
+                // Chosen on the carousel a page earlier, as `creatureChosen` seats it.
+                state.chosenSpecies = species.species(id: "octopus")
+                state.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "octopus")
+                state.step = .trialOffer
             }
             state.productInfos = SubscriptionProductInfo.mocksByPlan
+            if self == .tourPlans {
+                // The trial used up takes the trial offer off the flow and leaves the prices
+                // alone, which is what the reducer moves a reader to when StoreKit says so.
+                state.productInfos[.yearly] = SubscriptionProductInfo.mocksByPlan[.yearly]?.withTrialAvailable(false)
+                state.step = .plans
+            }
             state.priceLoadState = .loaded
             return state
+        }
+
+        /// The paywall a tour opens once its companion page has chosen `species` and, when
+        /// `name` is given, its naming page named it. On its first page: the trial offer.
+        private static func tourState(_ species: Species?, name: String?) -> PaywallFeature.State {
+            PaywallFeature.State(
+                entryPoint: .onboardingCompleted,
+                presentation: .guided,
+                companion: species.map {
+                    .init(species: $0, journeyID: CreatureCarouselRoster.journeyID(of: $0.id), name: name)
+                },
+                startsFirstTank: true
+            )
         }
 
         var label: String { rawValue }

@@ -221,6 +221,32 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertTrue(app.buttons[AccessibilityID.Paywall.guidedValueNext].isHittable)
     }
 
+    /// The free week has a page of its own between the carousel and the prices while the
+    /// trial is on offer, which the mock StoreKit's is. It names no price, and its button
+    /// buys nothing: it leads to the prices, where the purchase button starts the free week.
+    func testTrialOfferComesBeforeThePrices() {
+        launch(onboardingSeen: true, freeTierSubscription: true)
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
+                      "The gate did not shut")
+        tapButton(AccessibilityID.Paywall.guidedValueNext)
+
+        let tryItFree = app.buttons[AccessibilityID.Paywall.trialOfferContinue]
+        XCTAssertTrue(waitUntilHittable(tryItFree), "The trial offer should follow the carousel")
+        XCTAssertTrue(element(AccessibilityID.Paywall.trialOffer).exists, "The trial offer page should be up")
+        // Queried by existence first: the prices page may not be in the tree at all yet.
+        let yearly = app.buttons[AccessibilityID.Paywall.plan(.yearly)]
+        XCTAssertFalse(yearly.exists && yearly.isHittable, "The trial offer names no price")
+        let subscribe = app.buttons[AccessibilityID.Paywall.subscribe]
+        XCTAssertFalse(subscribe.exists && subscribe.isHittable,
+                       "The purchase button is the next page's, not the trial offer's")
+
+        tryItFree.tap()
+        XCTAssertTrue(waitUntilHittable(subscribe), "Try it free should lead to the prices")
+        XCTAssertTrue(yearly.isHittable, "The prices follow the trial offer")
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
+                      "Try it free buys nothing: the gate is still up")
+    }
+
     /// All three plans are one stack now - Lifetime lost its "Prefer to pay once?"
     /// header - and Yearly is the pre-selected middle row.
     func testAllThreePlansAreOnOneStackWithYearlyPreselected() {
@@ -386,8 +412,10 @@ final class PaywallUITests: PixfinUITestCase {
         return presentPaywall(presentation, file: file, line: line)
     }
 
-    /// Use the real entry points and walk past the guided flow's opening page before
-    /// querying plans; those controls are not on it.
+    /// Use the real entry points and walk past the guided flow's opening page and its trial
+    /// offer before querying plans; those controls are on neither. Every mock StoreKit here
+    /// offers the free week - the one whose price fetch fails stays optimistic - so the trial
+    /// offer is always on the flow.
     @discardableResult
     private func presentPaywall(_ presentation: Presentation,
                                 file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
@@ -397,7 +425,13 @@ final class PaywallUITests: PixfinUITestCase {
         // shown it by mistake.
         XCTAssertTrue(paywall.waitForExistence(timeout: 10), "The gate did not shut", file: file, line: line)
         tapButton(AccessibilityID.Paywall.guidedValueNext, file: file, line: line)
-        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.subscribe].waitForExistence(timeout: 5),
+        let tryItFree = app.buttons[AccessibilityID.Paywall.trialOfferContinue]
+        XCTAssertTrue(waitUntilHittable(tryItFree), "The trial offer should follow the carousel",
+                      file: file, line: line)
+        tryItFree.tap()
+        // Hittable rather than merely present: the pager keeps the prices page in the tree
+        // beside the trial offer, so the purchase button exists before the page arrives.
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
                       "Paywall did not reach the plans", file: file, line: line)
         return paywall
     }

@@ -804,15 +804,24 @@ final class OnboardingUITests: PixfinUITestCase {
         assertOnboardingDismissed()
     }
 
-    /// The one way past the gate. Buying opens the app, and starts the tank of the companion
-    /// the tour chose, under the name the tour gave it: the cover comes down on that creature
-    /// already swimming, rather than on the new-tank flow asking the question again. A beat
-    /// later the how-to the placement page promised slides up, for the place ticked there. And the
-    /// reminder the tour set is in the tank's schedule: its Reminders pill counts one.
+    /// The one way past the gate. It opens on the free week, in the name the tour gave the
+    /// companion, and Try it free leads on to the prices. Buying opens the app, and starts the
+    /// tank of the companion the tour chose, under that name: the cover comes down on that
+    /// creature already swimming, rather than on the new-tank flow asking the question again. A
+    /// beat later the how-to the placement page promised slides up, for the place ticked there.
+    /// And the reminder the tour set is in the tank's schedule: its Reminders pill counts one.
     func testPurchaseAtTheGateStartsTheCompanionsTank() {
         launch(onboardingSeen: false, freeTierSubscription: true)
         completeByProceeding(name: "Pip")
         assertHardGatePresented()
+
+        // The reader's own text, so the same in any language. Scoped to the free week's page,
+        // so the name is found there rather than anywhere in the gate.
+        let freeWeekLine = element(AccessibilityID.Paywall.trialOffer).staticTexts
+            .matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
+        XCTAssertTrue(freeWeekLine.waitForExistence(timeout: 5),
+                      "The free week should be the companion's, by the name the tour gave it")
+        passTrialOffer()
 
         tapButton(AccessibilityID.Paywall.subscribe)
 
@@ -1651,12 +1660,25 @@ final class OnboardingUITests: PixfinUITestCase {
         // shown it by mistake.
         XCTAssertTrue(element(AccessibilityID.Paywall.guided).waitForExistence(timeout: 10),
                       "Fresh-install onboarding must hand over to the hard gate", file: file, line: line)
-        // The tour chose a companion on its own carousel, so the gate opens on the prices
-        // rather than asking again.
-        XCTAssertTrue(app.buttons[AccessibilityID.Paywall.subscribe].waitForExistence(timeout: 5),
-                      "After a tour that chose a companion the gate must open on the prices", file: file, line: line)
+        // The tour chose a companion on its own carousel, so the gate skips its creatures and
+        // opens on the free week, which every mock StoreKit here offers. The prices follow it.
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.trialOfferContinue]),
+                      "After a tour that chose a companion the gate must open on the free week",
+                      file: file, line: line)
         XCTAssertFalse(app.buttons[AccessibilityID.Paywall.guidedValueNext].exists,
                        "The gate must not ask for a companion the tour already chose", file: file, line: line)
+    }
+
+    /// From the free week on to the prices. Try it free buys nothing: the purchase button on
+    /// the next page is what starts the week.
+    private func passTrialOffer(file: StaticString = #filePath, line: UInt = #line) {
+        tapButton(AccessibilityID.Paywall.trialOfferContinue, file: file, line: line)
+        // Hittable rather than merely present: the pager keeps the prices page in the tree
+        // beside the free week, so the purchase button exists before the page arrives.
+        XCTAssertTrue(waitUntilHittable(app.buttons[AccessibilityID.Paywall.subscribe]),
+                      "Try it free should lead to the prices", file: file, line: line)
+        XCTAssertTrue(element(AccessibilityID.Paywall.guided).exists,
+                      "Try it free buys nothing: the gate is still up", file: file, line: line)
     }
 
     private func assertOnboardingDismissed(file: StaticString = #filePath, line: UInt = #line) {

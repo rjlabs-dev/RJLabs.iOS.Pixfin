@@ -256,8 +256,8 @@ public enum AccessibilityID {
         public static let recovery = "paywall.recovery"
         /// The offer card's button - switches to monthly and opens the payment sheet.
         public static let recoveryAccept = "paywall.recovery.accept"
-        /// Root anchor of the guided (two-page) presentation the day-zero placement
-        /// opens - the paged container, not the standard `root` scroll view.
+        /// Root anchor of the guided (paged) presentation every gate opens - the paged
+        /// container, not the standard `root` scroll view.
         public static let guided = "paywall.guided"
         /// Continue on the guided flow's opening (value) page.
         public static let guidedValueNext = "paywall.guided.value.next"
@@ -271,6 +271,12 @@ public enum AccessibilityID {
         /// own identifier rather than `redeemCode`'s, because the plans page carries that
         /// one and a paged `TabView` keeps both pages in the tree at once.
         public static let guidedRedeemCode = "paywall.guided.value.redeem-code"
+        /// The trial offer page, "Try Pixfin free for 7 days" - on the guided flow only while
+        /// the yearly plan's free trial is on offer, between the carousel (when there is one)
+        /// and the prices. On the page's own container, so its button keeps its id.
+        public static let trialOffer = "paywall.trial-offer"
+        /// "Try it free" on the trial offer page. It moves on to the prices and buys nothing.
+        public static let trialOfferContinue = "paywall.trial-offer.continue"
         /// "Already subscribed? Restore purchase" - directly under the plan rows, so a
         /// returning user reaches it without reading a pitch aimed at somebody who has
         /// never paid. Assert it is hittable on arrival: above the fold is the whole

@@ -264,9 +264,9 @@ public enum AnalyticsEventId: String, Sendable {
     /// The offer's button was tapped. `plan` is the plan taken (monthly); the
     /// `paywall_subscribe_tapped` that follows carries the same plan.
     case paywallRecoveryAccepted           = "paywall_recovery_accepted"
-    /// A page of the guided (two-page) paywall came on screen, by Continue
-    /// or by swipe. `paywall_viewed` covers the opening page; this reports
-    /// the arrivals after it, with `step` naming the page.
+    /// A page of the guided paywall came on screen, by its button or by swipe.
+    /// `paywall_viewed` covers the opening page; this reports the arrivals
+    /// after it, with `step` naming the page (`value`, `trial_offer`, `plans`).
     case paywallStepViewed                 = "paywall_step_viewed"
     /// A creature was chosen on the guided paywall's first page, by tapping its
     /// tank in the carousel (or activating it under VoiceOver). `chosen_species_id`

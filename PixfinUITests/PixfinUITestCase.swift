@@ -262,6 +262,19 @@ class PixfinUITestCase: XCTestCase {
         XCTAssertEqual(result, .completed, "label never changed from \"\(old)\"", file: file, line: line)
     }
 
+    /// Waits until `element` can be tapped: on screen and not covered. For a control on a page
+    /// that slides in, which a paged `TabView` keeps in the tree - so it exists - well before the
+    /// page arrives.
+    ///
+    /// `exists` is checked first: asking a missing element whether it is hittable is answered
+    /// with a test failure rather than `false`, and the compound predicate stops at the first
+    /// clause that fails.
+    func waitUntilHittable(_ element: XCUIElement, timeout: TimeInterval = 5) -> Bool {
+        let predicate = NSPredicate(format: "exists == true AND hittable == true")
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
     /// Waits until `query` matches exactly `count` elements — for List-row assertions where the
     /// rows load (or change) asynchronously.
     func assertCount(_ query: XCUIElementQuery, equals count: Int, timeout: TimeInterval = 5,

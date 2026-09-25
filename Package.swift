@@ -206,6 +206,13 @@ let package = Package(
                 // The first page's carousel, and the chosen creature's disc on the
                 // flow's buttons. A leaf like `Progression`, presenting nothing.
                 "CreatureCarousel",
+                // The trial offer's companion swims in its tank through
+                // `CreatureShowcaseView`, the tank's own swim and reactions, as the
+                // tour's meet page draws it. Nothing it links depends back on the
+                // paywall, and it links no art catalog. It brings `CreatureDetail`
+                // and `Encyclopedia` along, as it does for the tour, so neither of
+                // those two may ever link the paywall: that would be a cycle.
+                "CreatureSimulation",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],

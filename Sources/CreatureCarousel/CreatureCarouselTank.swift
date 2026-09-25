@@ -19,19 +19,33 @@ import TankBackground
 /// its own water - the tour's backdrop is the companion's journey from the naming page on -
 /// where nothing else would mark where the tank ends.
 ///
+/// **A page can put its own creature in it** (`init(species:reduceMotion:inhabitant:)`): the
+/// paywall's trial offer draws the companion at its first stage, swimming, in the tank the
+/// reader chose, where the naming page draws the still adult. The water, the corners and the
+/// rim stay the tank's, so the two cannot drift apart.
+///
 /// **Square, and as large as it is offered**: it takes the largest square that fits the
 /// space its page gives it and centres itself there. A tank offered no room draws nothing,
 /// so a page can hide it by giving it none.
 ///
 /// Decorative to VoiceOver: the page around it names the creature.
-public struct CreatureCarouselTank: View {
+public struct CreatureCarouselTank<Inhabitant: View>: View {
 
     let species: Species
     let reduceMotion: Bool
+    /// What swims in the tank in place of the carousel's adult sprite, laid over the water
+    /// across the whole tank; `nil` for the carousel's own.
+    let inhabitant: Inhabitant?
 
-    public init(species: Species, reduceMotion: Bool) {
+    /// A tank whose creature the page draws itself. `inhabitant` is laid over the tank's
+    /// water, across the whole tank and clipped to its corners, so a creature that moves has
+    /// the tank's width to move in; `CreatureCarouselRoster.creatureInsetFraction` is the
+    /// water the carousel leaves around its own creature, for a caller that wants its
+    /// creature at the carousel's size.
+    public init(species: Species, reduceMotion: Bool, @ViewBuilder inhabitant: () -> Inhabitant) {
         self.species = species
         self.reduceMotion = reduceMotion
+        self.inhabitant = inhabitant()
     }
 
     public var body: some View {
@@ -48,8 +62,12 @@ public struct CreatureCarouselTank: View {
                         reduceMotion: reduceMotion
                     )
 
-                    CreatureCarouselSprite(species: entry.species, variant: nil, reduceMotion: reduceMotion)
-                        .padding(side * CreatureCarouselRoster.creatureInsetFraction)
+                    if let inhabitant {
+                        inhabitant
+                    } else {
+                        CreatureCarouselSprite(species: entry.species, variant: nil, reduceMotion: reduceMotion)
+                            .padding(side * CreatureCarouselRoster.creatureInsetFraction)
+                    }
                 }
                 .frame(width: side, height: side)
                 .clipShape(Self.shape(side: side))
@@ -64,7 +82,8 @@ public struct CreatureCarouselTank: View {
     }
 
     /// The rim's width: a little heavier than the disc's, for a tank many times its size.
-    static let rimWidth: CGFloat = 2
+    /// Computed rather than stored, since a generic type cannot hold a static stored property.
+    static var rimWidth: CGFloat { 2 }
 
     static func shape(side: CGFloat) -> RoundedRectangle {
         RoundedRectangle(cornerRadius: side * CreatureCarouselRoster.cornerRadiusFraction, style: .continuous)
@@ -74,6 +93,16 @@ public struct CreatureCarouselTank: View {
     /// which draws nothing, since there is no water to draw it in.
     static func entry(for species: Species) -> CreatureCarouselEntry? {
         CreatureCarouselRoster.entries.first { $0.species.id == species.id }
+    }
+}
+
+extension CreatureCarouselTank where Inhabitant == EmptyView {
+
+    /// The carousel's own tank: the creature's adult sprite, still, in its own colouring.
+    public init(species: Species, reduceMotion: Bool) {
+        self.species = species
+        self.reduceMotion = reduceMotion
+        self.inhabitant = nil
     }
 }
 

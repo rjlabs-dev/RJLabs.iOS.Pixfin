@@ -182,8 +182,8 @@ The last page is `plan`, and every way off every page leads towards it, so the t
 - **The page is the question pages' header over the row** (`OnboardingPageHeader`, lifted out of `OnboardingQuestionScreen`), with the row centred in the room left and run edge to edge. Its tanks are a third of the whole screen's height, safe areas included, as on P0. The subtitle is hidden from VoiceOver, whose hint on the row says how to choose.
 - **Continue is the question pages' `onboarding.continue`**, drawing `ChosenCreatureLabel` once a tank is chosen, with the creature's name as its VoiceOver value. `OnboardingForwardButton` takes a label for it.
 - **The choice is held in `OnboardingFeature.State.companion` and written on Continue**, as every page writes its answer. The state is read back from the profile, so Back to the page, and a tour run again after a relaunch, find the reader's own choice rather than an empty row.
-- **The paywall decides its pages at presentation** (`PaywallFeature.State.guidedSteps`): P0 and P3, or P3 alone when `PaywallFeature.tourCompanion` finds a companion. It reads the profile only for `onboarding_completed` on the guided flow, and through the carousel, so a stored id the carousel does not draw reads as no choice. A single page draws no dots and keeps no room for them.
-- **Reading the funnel:** a `paywall_viewed` that already carries `chosen_species_id` is one of these presentations. It opens on the prices, so neither `paywall_step_viewed` nor `paywall_creature_chosen` follows it; the tour's own choice is `onboarding_companion_chosen`.
+- **The paywall decides its pages** (`PaywallFeature.State.guidedSteps`): P0 only when `PaywallFeature.tourCompanion` finds no companion, then, since build 19, P1 while the trial is on offer, then P3 (P1, *As built*). It reads the profile only for `onboarding_completed` on the guided flow, and through the carousel, so a stored id the carousel does not draw reads as no choice. A single page - P3 alone, for an account that has used its trial - draws no dots and keeps no room for them.
+- **Reading the funnel:** a `paywall_viewed` that already carries `chosen_species_id` is one of these presentations. Since build 19 it opens on the free week, so `paywall_step_viewed { plans }` follows it when the reader goes on to the prices, or when the product fetch finds the trial used and moves them there (P1, *As built*). Neither `paywall_step_viewed { value }` nor `paywall_creature_chosen` ever follows it; the tour's own choice is `onboarding_companion_chosen`.
 - **Open: a subscriber who walks the whole tour.** A reader StoreKit already counts as premium who taps Get started rather than Skip ahead chooses a companion, but premium passes the gate, so no paywall opens and nothing starts that creature's tank: they land on the theme step, as they did before this build. Starting the tour's companion's tank at the handover for a premium reader would close it, and belongs with P5.
 
 ## 3. `naming` - Name your companion
@@ -715,7 +715,7 @@ Onboarding is the paywall's main road in, and the paywall is the tour's last few
 | Page | Id               | What it is                                                       | Shown when                                                 | Status                                  | Reference  |
 | ---- | ---------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------- | ---------- |
 | P0   | `value`          | The carousel: choose a companion                                 | The launch and new-tank gates, or a tour with no companion | Built                                   | none       |
-| P1   | `trial_offer`    | Try Pixfin free for 7 days                                       | `showsTrial`                                               | Planned (build 19)                      | `IMG_0512` |
+| P1   | `trial_offer`    | Try Pixfin free for 7 days                                       | `showsTrial`                                               | Built (build 19)                        | `IMG_0512` |
 | P2   | `trial_reminder` | We'll remind you before your trial ends, and the reminder itself | `showsTrial`                                               | Planned (build 20)                      | `IMG_0513` |
 | P3   | `plans`          | The prices, under the named companion                            | Always                                                     | Built, changes planned (build 21)       | `IMG_0514` |
 | P4   | `recovery`       | The monthly offer after a real cancel                            | A real cancel from yearly                                  | Built                                   | none       |
@@ -729,7 +729,7 @@ Built (README §3.16, *The value page opens on a carousel of the whole roster* a
 
 ### P1 `trial_offer` - Try Pixfin free for 7 days
 
-- **Status:** Planned (build 19).
+- **Status:** Built (build 19). The decisions it left open are under *As built*, at the end of this section.
 - **Job:** take the fear out of the price before the price is shown.
 - **Screen:** the companion swimming in its water at its first stage (as on `meet`), title **"Try Pixfin free for 7 days"**, the line **"{name}'s tank starts today, with everything unlocked."**, a check row **"No payment due now"**, and the pinned CTA **"Try it free"**, which moves on to P2. No price on this page.
 - **Shown only when `showsTrial`** (README §3.16, *The trial is promised only where it can be started*). The "7" must match the yearly product's introductory offer; if that ever changes length, every trial string changes with it.
@@ -737,6 +737,42 @@ Built (README §3.16, *The value page opens on a carousel of the whole roster* a
 - **Analytics:** `paywall_step_viewed { step: trial_offer }`.
 - **Accessibility ids:** `paywall.trial-offer`, `paywall.trial-offer.continue`.
 - **README to fix:** nothing outside §3.16.
+
+**As built:**
+
+- **Where things live.** `PaywallTrialOfferPage.swift` holds the page and `PaywallTrialOfferLayout`, and `PaywallGuidedContent` draws it for `GuidedStep.trialOffer`, whose raw value `trial_offer` is the analytics token. The retired trial timeline's `trial` is not reused. The copy is six keys in the paywall's catalog: `Paywall.TrialOffer.Title`, `.Line %@`, `.Line.FirstTank`, `.Line.NextTank` and `.CTA`, and `Paywall.Trial.NoPaymentDueNow`, named for P2 to share.
+- **The page list is worked out, not fixed at presentation.** `State.guidedSteps` is computed now: the carousel when `showsCarousel` (no tour companion), the trial offer while `showsTrial`, the prices always. The trial offer opens optimistic, as every mention of the trial does, so the product fetch is the moment it can go, and `leaveWithdrawnStep()` moves a reader standing on it on to the next page in that same update: a paged `TabView` left selecting a page it no longer has cannot recover by itself. On the gates the withdrawal goes unseen behind the carousel. On the tour's paywall, where the trial offer is the first page, an account that has used its trial sees it until the fetch lands. A failed fetch keeps it, since a failure is no answer.
+- **Try it free sends `nextTapped`**, as the carousel's Continue does. It buys nothing, and until P2 is built it leads straight to the prices; build 20 adds P2 to `GuidedStep` between them and nothing on this page changes.
+- **The picture is the tank the purchase starts, on its first day.** The companion is at its first growth stage in its carousel tank, in the same water: `CreatureCarouselTank` now takes an inhabitant, so a page can put its own creature in it. It swims and answers a tap and a double tap on `CreatureShowcaseView`, as `meet` draws it, and the taps report nothing. It rests in the water the carousel leaves around its own creature (`CreatureCarouselRoster.creatureInsetFraction`, now public), so the first stage is drawn at the size the carousel draws the grown-up one, the tank's rule that a creature changes form and never size. With no companion it is page one's betta, in its carousel water.
+- **The tank is the carousel's size**, `CreatureCarouselGeometry.side`, so a tank tapped on the carousel arrives here at the size it was tapped. It gives way to the copy: `PaywallTrialOfferLayout` measures the copy and gives the tank what is left, no wider than the button's margins and in whole device pixels, since the pager slides it and a particle layer that moves needs a whole-pixel size. Below 120 pt it gives its room up, the size `meet` gives its creature up at, and where the copy alone outgrows the page the page scrolls. The tank and the copy are one block, centred above the pinned bar.
+- **Without a name the line says first or next.** *"Your next tank starts today"* is new: a gate's reader has usually raised creatures, and *"first"* would be untrue there. `State.startsFirstTank` decides, read from `lifetimeTanksStarted` at presentation, which is nought on a reinstall until CloudKit brings it back (the gap the tour's plan page shares). The species name never stands in for the name: it is a common noun, which needs an article that agrees with it in five languages (README §3.16, *The words never change*).
+- **No disc on Try it free, and no redeem link.** The tank above the button is the creature at its largest. The redeem link stays under Restore, one page on, and on the carousel where there is one.
+- **The check row is a bold check mark in the headline's ink**, directly over the button in the pinned bar, where the reference puts its *"No Payment Due Now"*: the accent would sink into the reef backdrop. The bar keeps the 56 pt the pager's dots need, since the prices always follow this page.
+- **The strings**, measured with the Mac's system font at a 375 pt phone's widths. The title is at most two lines, one in Chinese; the line is two lines with a short name and three at the 32-character cap; the check row and the button are one line everywhere. No-break spaces keep the number with its unit, and in German and French the whole *7 Tage gratis* and *7 jours gratuits*, so a word never ends the title alone; English, Spanish, Italian and Portuguese tie the line's last two words for the same reason. Japanese breaks the title after *Pixfin を*, and Japanese and Chinese break the line after its first clause, keeping a space beside the name. The name has no gender to agree with: the word for *unlocked* agrees with *everything*, and German and French call it the tank *for* the companion (*für*, *pour*), as the tour's own tank row does, which in French also spares the elision *de* takes before a vowel; Spanish, Italian and Portuguese say *de* / *di*, as that row does. The 7 is in every title; if the yearly plan's introductory offer ever changes length, every trial string changes with it. `s2twp` needed no corrections.
+- **The dependency:** `Paywall` now links `CreatureSimulation`, as `Onboarding` does (README Stack §4.4). It brings `CreatureDetail` and `Encyclopedia` along; neither links the paywall, and neither may, since that would be a cycle.
+- **Analytics:** `paywall_step_viewed { step: trial_offer }` when the page arrives after the carousel. On the tour's paywall it is the first page, which `paywall_viewed` covers. The benefit rows the prices page reports while it waits off screen stay held until the prices arrive, as they were on the carousel. One reading caution: when the fetch moves an account that has used its trial off this page, the pager's step change reports `paywall_step_viewed { plans }` with nothing tapped, so it counts as a trial offer that went on to the prices. Only the tour's paywall can do that, for an Apple ID that has had a free week before.
+- **VoiceOver:** the title is a header and takes focus on arrival, the paywall's rule for each page. The tank is hidden. The check row reads as its words.
+- **Snapshots:** four new guided variants. `trialOffer` is the tour's first page, the jellyfish's polyp under "Pip". `trialOfferLongName` has a name at the cap over the viperfish's hatchling, the widest first stage. `trialOfferFirstTank` is a launch gate with nobody chosen: the betta, and *"Your first tank"*. `trialOfferNextTank` is a new-tank gate with the octopus chosen: *"Your next tank"*, in its moonlit reef. `tourPlans` now seats an account that has used its trial, the one way the tour's paywall still opens on the prices alone, so its button reads *Subscribe* rather than *Start my free week* and its baselines change. The creature is drawn at rest (`snapshotCreatureScenesDisabled`, added to the guided suite). Baselines are not recorded here.
+- **Tests:** reducer tests cover:
+  - the page list with and without the trial (Continue walks value, trial offer, prices, or value, prices)
+  - the tour's paywall opening on the trial offer
+  - a used trial moving a reader off it with nothing recorded, and leaving a carousel reader where they are
+  - a failed fetch keeping it
+  - the arrival event with its held rows
+  - the step names
+  - the first-tank read
+
+  `PaywallTrialOfferLayoutTests` pin the tank:
+  - the carousel's size where there is room, shrinking with the copy, and bounded by the width
+  - none under 120 pt
+  - whole pixels at 2x and 3x
+  - the block centred, and the page growing to hold copy that outgrows it
+
+  UI tests:
+  - the trial offer between the carousel and the prices, with no price on it, and Try it free buying nothing
+  - the tour's gate opening on it in the companion's name
+  - every paywall scenario walking through it
+- **Not seen on a device yet:** the companion swimming in its tank, and whether a dart or a flip cut off at the tank's rim reads as the tank's wall; a tour reader moved on when StoreKit says the trial is used; VoiceOver's focus on arrival.
 
 ### P2 `trial_reminder` - We'll remind you before your trial ends
 

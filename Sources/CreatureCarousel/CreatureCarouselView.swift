@@ -176,7 +176,10 @@ public enum CreatureCarouselRoster {
     /// The water left around the creature, as a fraction of the cell on each side.
     /// Smaller than a hero card would want, because a stage sprite is cropped to
     /// its creature: all of the breathing room is this.
-    static let creatureInsetFraction: CGFloat = 0.12
+    ///
+    /// Public for a page that puts its own creature in a `CreatureCarouselTank`, so it
+    /// can draw that creature at the size the carousel draws its own.
+    public static let creatureInsetFraction: CGFloat = 0.12
 
     /// The gap between a tank's name plaque and the tank's top and sides, as a
     /// fraction of the cell. Small, so the plaque sits in the water above the

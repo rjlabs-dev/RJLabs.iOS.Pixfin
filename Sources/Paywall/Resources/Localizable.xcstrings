@@ -3552,6 +3552,366 @@
           }
         }
       }
+    },
+    "Paywall.Trial.NoPaymentDueNow": {
+      "comment": "The trial offer page: a line with a check mark directly above its button, before any price is shown. Starting the free trial costs nothing today. A short reassurance, not a statement of terms - the prices page and Apple's sheet state those. Keep it to one line on a small iPhone.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt keine Zahlung fällig"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No payment due now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pagas nada ahora"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à payer maintenant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente da pagare ora"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "いまはお支払い不要です"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada a pagar agora"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在无需付款"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在無需付款"
+          }
+        }
+      }
+    },
+    "Paywall.TrialOffer.CTA": {
+      "comment": "The trial offer page's button, pinned at the bottom under 'No payment due now'. It moves on to the prices, where the purchase button starts the 7-day free trial; it buys nothing itself, but it is the reader's first step towards the free week, so it invites them to try the app free. A full-width button: keep it to one line on a small iPhone.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis testen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try it free"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pruébalo gratis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayer gratuitement"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Provalo gratis"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料で試す"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimente grátis"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费试用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免費試用"
+          }
+        }
+      }
+    },
+    "Paywall.TrialOffer.Line %@": {
+      "comment": "The trial offer page, the line under its headline 'Try Pixfin free for 7 days': the tank the free week starts is the reader's companion's, and every creature, theme and feature is unlocked for the week. %@ is the name the reader gave their companion on the onboarding tour: their own text of up to 32 characters, or the species name they kept, used as a name. It has no grammatical gender, so nothing in the sentence may agree with it - the word for 'unlocked' agrees with 'everything', never with the name - and where the language would put a preposition that changes before a vowel next to it, choose one that does not (French 'pour', as the tour's own tank row has it). Use the tour's word for the tank (Onboarding.Building.Row.Tank %@). Paywall.TrialOffer.Line.FirstTank and Paywall.TrialOffer.Line.NextTank are the same line without a name; keep the three alike. A no-break space (U+00A0) keeps the last short words together; Japanese and Chinese break the line after its first clause, and keep a space beside the name.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute startet das Becken für %@, und alles ist freigeschaltet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@’s tank starts today, with everything unlocked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El acuario de %@ empieza hoy, con todo desbloqueado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’aquarium pour %@ démarre aujourd’hui, et tout est débloqué."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’acquario di %@ inizia oggi, con tutto sbloccato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日から %@ の水槽がはじまり、\nすべての機能が使えます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O aquário de %@ começa hoje, com tudo desbloqueado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的鱼缸从今天开始，\n所有内容全部解锁。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 的魚缸從今天開始，\n所有內容全部解鎖。"
+          }
+        }
+      }
+    },
+    "Paywall.TrialOffer.Line.FirstTank": {
+      "comment": "The trial offer page, the line under its headline 'Try Pixfin free for 7 days' when there is no companion's name to say and the reader has never started a tank: their first tank starts today, with every creature, theme and feature unlocked for the free week. Paywall.TrialOffer.Line %@ is the same line with the companion's name, and Paywall.TrialOffer.Line.NextTank the one for a reader who has raised creatures before; keep the three alike.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute startet dein erstes Becken, und alles ist freigeschaltet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your first tank starts today, with everything unlocked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu primer acuario empieza hoy, con todo desbloqueado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre premier aquarium démarre aujourd’hui, et tout est débloqué."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo primo acquario inizia oggi, con tutto sbloccato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日から最初の水槽がはじまり、\nすべての機能が使えます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu primeiro aquário começa hoje, com tudo desbloqueado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的第一个鱼缸从今天开始，\n所有内容全部解锁。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的第一個魚缸從今天開始，\n所有內容全部解鎖。"
+          }
+        }
+      }
+    },
+    "Paywall.TrialOffer.Line.NextTank": {
+      "comment": "The trial offer page, the line under its headline 'Try Pixfin free for 7 days' when there is no companion's name to say and the reader has started a tank before - someone the paywall meets again at launch, or when they ask for another tank: their next tank starts today, with every creature, theme and feature unlocked for the free week. Paywall.TrialOffer.Line.FirstTank is the same line for a reader's first tank; keep the two alike.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heute startet dein nächstes Becken, und alles ist freigeschaltet."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your next tank starts today, with everything unlocked."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu próximo acuario empieza hoy, con todo desbloqueado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre prochain aquarium démarre aujourd’hui, et tout est débloqué."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo prossimo acquario inizia oggi, con tutto sbloccato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日から次の水槽がはじまり、\nすべての機能が使えます。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu próximo aquário começa hoje, com tudo desbloqueado."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的下一个鱼缸从今天开始，\n所有内容全部解锁。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的下一個魚缸從今天開始，\n所有內容全部解鎖。"
+          }
+        }
+      }
+    },
+    "Paywall.TrialOffer.Title": {
+      "comment": "The guided paywall's trial offer page, its headline, over the reader's companion swimming in its tank at its first growth stage, before any price is shown. Shown only while this Apple ID can still start the yearly plan's 7-day free trial; the page's button ('Try it free', Paywall.TrialOffer.CTA) moves on to the prices and buys nothing. The 7 must match the yearly plan's free trial, as Paywall.CTA.Relief.Trial's does. Pixfin is the app's name, the same in every language. A no-break space (U+00A0) keeps the number with its word; the Japanese carries a line break of its own where the phrase ends, since Japanese can break inside a word. A large title: keep it to two lines on a small iPhone.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teste Pixfin 7 Tage gratis"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try Pixfin free for 7 days"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba Pixfin gratis durante 7 días"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayez Pixfin 7 jours gratuits"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prova Pixfin gratis per 7 giorni"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pixfin を\n7日間無料で試そう"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimente o Pixfin grátis por 7 dias"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费试用 Pixfin 7 天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免費試用 Pixfin 7 天"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

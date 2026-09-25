@@ -275,8 +275,8 @@ public struct PaywallFeature {
         case failed
     }
 
-    /// Which shape the sheet takes. `.guided` is the two-page flow -
-    /// creatures, then prices - and it is what all
+    /// Which shape the sheet takes. `.guided` is the paged flow -
+    /// creatures, the free week, then prices - and it is what all
     /// three of the hard gate's moments use: value before price is the whole
     /// design of a screen somebody cannot walk past, and there is no longer a
     /// reader who arrived already knowing what they were being sold.
@@ -298,18 +298,20 @@ public struct PaywallFeature {
         case guided
     }
 
-    /// The pages of the guided flow, in order: the carousel, then the prices.
-    /// Raw values are the analytics `step` property. A presentation shows the ones
-    /// in `State.guidedSteps`, which leaves the carousel out when the tour has
-    /// already chosen.
+    /// The pages of the guided flow, in order: the carousel, the trial offer, then
+    /// the prices. Raw values are the analytics `step` property. A presentation shows
+    /// the ones in `State.guidedSteps`, which leaves the carousel out when the tour
+    /// has already chosen, and the trial offer out when the trial is not on offer.
     ///
-    /// **There was a third page, `trial`, between them** - a Today / Days 1-6 /
-    /// Day 7 timeline of the free week - removed by product call. The prices
-    /// page still promises the trial, on the yearly plan's row and in the line
-    /// under the purchase button. Its analytics value stays in the rows recorded
-    /// before; nothing reuses the name.
+    /// **There was a trial page before, `trial`** - a Today / Days 1-6 / Day 7
+    /// timeline of the free week between the carousel and the prices - removed by
+    /// product call. The trial offer is a different page under a name of its own,
+    /// `trial_offer`: the old value stays in the rows recorded before, and nothing
+    /// reuses it.
     public enum GuidedStep: String, Hashable, CaseIterable, Sendable {
-        case value, plans
+        case value
+        case trialOffer = "trial_offer"
+        case plans
     }
 
     @ObservableState
@@ -320,11 +322,16 @@ public struct PaywallFeature {
         /// See `Presentation`. Settings, onboarding and recurring tank prompts use `.guided`.
         public let presentation: Presentation
 
-        /// The guided flow's pages for this presentation, in order: the carousel
-        /// and the prices, or the prices alone after a tour that chose (see
-        /// `init(entryPoint:presentation:companion:speciesCount:)`). Fixed at
-        /// presentation, like the entry point. Meaningless under `.standard`.
-        public let guidedSteps: [GuidedStep]
+        /// Whether this presentation's guided flow opens on the carousel: every one but
+        /// the paywall a tour opens after choosing its companion on its own page (see
+        /// `init(entryPoint:presentation:companion:speciesCount:startsFirstTank:)`).
+        /// Fixed at presentation, like the entry point. Meaningless under `.standard`.
+        let showsCarousel: Bool
+        /// Whether the tank a free week would start is the reader's first: nobody has
+        /// started one on this install. The trial offer says "your first tank" or "your
+        /// next tank" by it when it has no name to say - a reader stopped at a later gate
+        /// has raised creatures before. Read once, at presentation.
+        let startsFirstTank: Bool
         /// The guided flow's current page, which starts on the first of
         /// `guidedSteps`. Meaningless under `.standard`, where it stays at
         /// `.value` and nothing reads it.
@@ -477,7 +484,7 @@ public struct PaywallFeature {
         let speciesCount: Int
 
         /// Whether the yearly plan's free-trial copy renders: the plan row's
-        /// caption and the CTA's relief line.
+        /// caption, the CTA's relief line, and the guided flow's trial offer page.
         /// Every mention withdraws together.
         ///
         /// Optimistic until the product fetch lands. The trial is the shipped
@@ -494,12 +501,51 @@ public struct PaywallFeature {
             return yearly.isTrialAvailable
         }
 
+        /// The guided flow's pages for this presentation, in order, each shown only
+        /// while its condition holds: the carousel when `showsCarousel`, the trial
+        /// offer while `showsTrial`, and the prices always. Meaningless under
+        /// `.standard`.
+        ///
+        /// **Worked out rather than fixed at presentation, because the trial offer
+        /// can go.** It opens optimistic, as every mention of the trial does, and the
+        /// product fetch is the moment StoreKit can say this Apple ID has used its
+        /// trial; `leaveWithdrawnStep()` moves on a reader who was standing on it.
+        public var guidedSteps: [GuidedStep] {
+            GuidedStep.allCases.filter { page in
+                switch page {
+                case .value:      showsCarousel
+                case .trialOffer: showsTrial
+                case .plans:      true
+                }
+            }
+        }
+
         /// The page after the current one on this presentation, or `nil` on the
         /// last.
         var nextGuidedStep: GuidedStep? {
             guard let index = guidedSteps.firstIndex(of: step) else { return nil }
             let next = guidedSteps.index(after: index)
             return next < guidedSteps.endIndex ? guidedSteps[next] : nil
+        }
+
+        /// Moves a reader standing on a page this presentation no longer shows onto
+        /// the next one it does, in the same update that withdrew it.
+        ///
+        /// The trial offer is the only page that can go while a presentation is up,
+        /// and a paged `TabView` whose selection names a page it no longer has cannot
+        /// recover on its own. On the carousel the withdrawal goes unseen - the
+        /// reader's Continue simply leads to the prices. On the paywall a tour opens,
+        /// where the trial offer is the first page, an account that has used its trial
+        /// sees the page until the fetch lands and is then moved on to the prices:
+        /// the one correction the optimism exists to make.
+        mutating func leaveWithdrawnStep() {
+            guard presentation == .guided else { return }
+            let shown = guidedSteps
+            let current = step
+            guard !shown.contains(current) else { return }
+            step = GuidedStep.allCases
+                .drop { $0 != current }
+                .first { shown.contains($0) } ?? shown.last ?? .plans
         }
 
         /// `speciesCount` is defaulted rather than fixed so a test can still
@@ -509,6 +555,8 @@ public struct PaywallFeature {
         /// **The companion the tour chose is read here**, for the one presentation
         /// the tour opens (`PaywallFeature.tourCompanion`), so every way the gate
         /// seats a paywall gets it without any presenter having to know about it.
+        /// So is whether the tank a free week starts would be the reader's first
+        /// (`PaywallFeature.startsFirstTank()`), for the trial offer's line.
         public init(
             entryPoint: PaywallEntryPoint,
             presentation: Presentation = .standard,
@@ -518,14 +566,16 @@ public struct PaywallFeature {
                 entryPoint: entryPoint,
                 presentation: presentation,
                 companion: PaywallFeature.tourCompanion(entryPoint: entryPoint, presentation: presentation),
-                speciesCount: speciesCount
+                speciesCount: speciesCount,
+                startsFirstTank: PaywallFeature.startsFirstTank()
             )
         }
 
         /// Seeded with a creature already chosen, which is what a tour that chose one
         /// hands over: the presentation leaves its carousel out and opens on the
-        /// prices, with the choice on the purchase button, on every funnel event from
-        /// `paywall_viewed` on, and in the `Outcome` that starts its tank.
+        /// trial offer, or on the prices when there is no trial to offer, with the
+        /// choice on the purchase button, on every funnel event from `paywall_viewed`
+        /// on, and in the `Outcome` that starts its tank.
         ///
         /// **Leaving the carousel out is the point, not a shortcut.** The reader has
         /// just chosen on the tour's own carousel, so asking again one screen later
@@ -535,14 +585,14 @@ public struct PaywallFeature {
             entryPoint: PaywallEntryPoint,
             presentation: Presentation,
             companion: TourCompanion?,
-            speciesCount: Int = BundledSpeciesRepository.catalogCount
+            speciesCount: Int = BundledSpeciesRepository.catalogCount,
+            startsFirstTank: Bool = true
         ) {
             self.speciesCount = speciesCount
             self.entryPoint = entryPoint
             self.presentation = presentation
-            self.guidedSteps = companion == nil
-                ? GuidedStep.allCases
-                : GuidedStep.allCases.filter { $0 != .value }
+            self.showsCarousel = companion == nil
+            self.startsFirstTank = startsFirstTank
             self.chosenSpecies = companion?.species
             self.chosenJourneyID = companion?.journeyID
             self.chosenName = companion?.name
@@ -645,6 +695,16 @@ public struct PaywallFeature {
         )
     }
 
+    /// Whether nobody has started a tank on this install, so the tank a free week starts
+    /// would be the reader's first. True on a fresh install; a reader stopped at the launch
+    /// or new-tank gate has usually raised creatures before. Read from the counter the
+    /// walking card projects its budget from, which is nought on a reinstall until CloudKit
+    /// has brought it back - the gap the tour's plan page shares.
+    static func startsFirstTank() -> Bool {
+        @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
+        return lifetimeTanksStarted == 0
+    }
+
     /// A name read back from the tour's answers, made into one a creature is allowed to
     /// carry, or `nil` where that leaves nothing. The naming page only ever writes such a
     /// name; this is here because the answers are a file, and what a file holds is not
@@ -714,8 +774,9 @@ public struct PaywallFeature {
         case redeemCodeResolved(Entitlement)
         case termsTapped
         case privacyTapped
-        /// Guided flow only: the Continue button on a page. Swiping drives
-        /// `step` through the binding instead; both routes arrive as
+        /// Guided flow only: the button that moves a page on - Continue on the
+        /// carousel, "Try it free" on the trial offer, which buys nothing. Swiping
+        /// drives `step` through the binding instead; both routes arrive as
         /// `stepAppeared`.
         case nextTapped
         /// Guided flow only: a page came on screen, by button or by swipe.
@@ -875,6 +936,11 @@ public struct PaywallFeature {
                 // An empty result is a soft failure (StoreKit returned nothing) —
                 // surface retry rather than stranding the cards on skeletons.
                 state.priceLoadState = infos.isEmpty ? .failed : .loaded
+                // The moment StoreKit can say the trial is used up, which takes the
+                // trial offer out of the flow - and a reader standing on it moves on
+                // in this same update, before the pager can be left pointing at a page
+                // it no longer has.
+                state.leaveWithdrawnStep()
                 return .none
 
             case .productsResponse(.failure):
@@ -2196,9 +2262,10 @@ private enum PaywallShowcase {
     }
 }
 
-/// The guided shape of the sheet: sell the creature, then show the prices - or
-/// the prices alone, after a tour that chose its companion on its own page
-/// (`State.guidedSteps`). The paging is a `.page` TabView driven by `store.step`,
+/// The guided shape of the sheet: sell the creature, offer the free week, then show
+/// the prices - leaving the carousel out after a tour that chose its companion on its
+/// own page, and the free week out where it cannot be started (`State.guidedSteps`).
+/// The paging is a `.page` TabView driven by `store.step`,
 /// VoiceOver focus moved to each page's title as it arrives, because it is a short
 /// linear pitch inside one presentation, not a navigation stack. The `.plans` page
 /// is the standard content under the same purchase bar, so the two shapes share
@@ -2255,6 +2322,13 @@ struct PaywallGuidedContent: View {
         switch step {
         case .value:
             PaywallGuidedValuePage(
+                store: store,
+                focusedStep: $focusedStep,
+                reduceMotion: reduceMotion,
+                screenHeight: screenHeight
+            )
+        case .trialOffer:
+            PaywallTrialOfferPage(
                 store: store,
                 focusedStep: $focusedStep,
                 reduceMotion: reduceMotion,
@@ -2318,9 +2392,10 @@ private struct PaywallRedeemCodeButton: View {
 /// **One headline, on purpose.** It used to carry a headline, a subtitle explaining
 /// the mechanic and a trial line. Everyone who reaches this page has been through
 /// onboarding or has raised a creature already, so the mechanic was news to
-/// nobody, and the fewer words there are, the more of them get read. The trial is
-/// promised on the prices page, on the yearly plan's row and in the line under
-/// the purchase button.
+/// nobody, and the fewer words there are, the more of them get read. The trial has
+/// the page after this one to itself (`PaywallTrialOfferPage`), and is promised again
+/// on the prices page, on the yearly plan's row and in the line under the purchase
+/// button.
 ///
 /// **The second line is not a subtitle creeping back.** The tanks became choices -
 /// tap one and it is the creature the purchase brings home - and a control nobody
