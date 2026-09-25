@@ -530,6 +530,30 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(sourcePage.waitForExistence(timeout: 5), "The back arrow should return to the source page")
     }
 
+    /// The Health page asks in the companion's name - "Let Pip see your steps" - which is the
+    /// reader's own text, so the same in any language. It is the second-to-last step, with the
+    /// back arrow still drawn, and its Continue still opens Apple's sheet (mocked in DEBUG; with
+    /// no seed it has no steps to give), after which the pace page asks for Health with a way
+    /// past.
+    func testHealthPageAsksInTheCompanionsName() {
+        launch(onboardingSeen: false)
+        walkPitchScreens(name: "Pip")
+
+        XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
+        let title = healthKitPage.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 5), "The Health page should ask in the companion's name")
+        XCTAssertTrue(backArrow.exists, "The Health page should draw the back arrow")
+        let progress = element(AccessibilityID.Onboarding.progress)
+        XCTAssertTrue(progress.exists, "The Health page should draw the progress bar")
+        // "Step 14 of 15": after a yes and a reason, every page before it counts.
+        assertLabel(progress, contains: "14")
+        assertLabel(progress, contains: "15")
+
+        healthKitConnect.tap()
+        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.paceNotNow].waitForExistence(timeout: 5),
+                      "Health answering without steps should lead on to the pace page's ask")
+    }
+
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
     /// pre-request screen (App Store Guideline 5.1.1(iv) — the user must always reach the
     /// system sheet), so Health proceeds via "Continue", and the pace page's "Not now" is
@@ -665,7 +689,9 @@ final class OnboardingUITests: PixfinUITestCase {
     /// When Health access was previously denied, the system sheet won't reappear — so the
     /// HealthKit screen replaces "Connect" with "Open Health" (the Health app is the only place
     /// to re-enable). `denyPermissions` makes the mock report `.unnecessary` + not-readable.
-    /// (The button isn't tapped: it would background the app to the Health app.)
+    /// (The button isn't tapped: it would background the app to the Health app.) The "Not now"
+    /// beside it leads on to the pace page rather than ending the tour, as every way off the
+    /// Health page does, and that page's own "Not now" is the rest of the way out.
     func testHealthDeniedShowsOpenHealth() {
         launch(onboardingSeen: false, denyPermissions: true)
         walkPitchScreens()
@@ -675,9 +701,18 @@ final class OnboardingUITests: PixfinUITestCase {
                       "Denied Health should show the 'Open Health' CTA")
         XCTAssertFalse(healthKitConnect.exists,
                        "The Connect CTA must not show when access was denied (it would silently no-op)")
+
+        tapButton(AccessibilityID.Onboarding.healthKitSkip)
+        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.paceNotNow].waitForExistence(timeout: 5),
+                      "Not now on the Health page should lead on to the pace page's ask")
+        XCTAssertTrue(element(AccessibilityID.Onboarding.root).exists,
+                      "Not now on the Health page must not end the tour")
+
+        tapButton(AccessibilityID.Onboarding.paceNotNow)
+        assertOnboardingDismissed()
     }
 
-    /// A Health request that **throws** must not strand the user: the tour still completes.
+    /// A Health request that **throws** must not strand the user: the tour still moves on.
     ///
     /// This is the regression for the trap App Review found. It belongs at this layer rather
     /// than in `TestStore` because the defect was navigational, not logical - the reducer test
@@ -708,12 +743,14 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(healthKitConnect.exists, "The alert must be read against the Health screen, not a screen the flow already moved to")
 
         // Dismissing is what moves them on - and it has to, because this step has no skip.
-        // A failed request skips the pace page - it has no answer to show - so moving on IS
-        // completing: not being trapped is only worth anything if the user actually reaches
-        // the app. This is the path App Review's managed devices take.
+        // It leads on as every way off the Health page does, to the pace page, whose own
+        // "Not now" needs nothing Health can refuse: not being trapped is only worth anything
+        // if the user actually reaches the app. This is the path App Review's managed devices
+        // take.
         alertOK.tap()
-        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.paceNotNow].exists,
-                       "A failed request has nothing for the pace page to show")
+        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.paceNotNow].waitForExistence(timeout: 5),
+                      "Dismissing the alert should lead on to the pace page's ask")
+        tapButton(AccessibilityID.Onboarding.paceNotNow)
         assertOnboardingDismissed()
     }
 
@@ -895,6 +932,9 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// The placement page's root, which the shell puts on it. Type-agnostic: it is a container.
     private var placementPage: XCUIElement { element(AccessibilityID.Onboarding.page("placement")) }
+
+    /// The Health page's root, which the shell puts on it. Type-agnostic: it is a container.
+    private var healthKitPage: XCUIElement { element(AccessibilityID.Onboarding.page("health-kit")) }
 
     /// A row on the placement page. Its id takes the place's raw value, hyphenated.
     private func placementRow(_ placement: OnboardingProfile.Placement) -> XCUIElement {

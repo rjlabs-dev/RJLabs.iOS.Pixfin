@@ -71,7 +71,8 @@ struct OnboardingFeatureSnapshotTests {
     /// that the pace page follows), blocked (the "Open Health" route, tinted since the pace
     /// page arrived), and a request that threw - still on the Health step, with the failure
     /// alert over it. Inert services keep `.onLoad`'s probe suspended, so the
-    /// seeded `healthKitConnected` / `healthKitAccessBlocked` drive the view.
+    /// seeded `healthKitConnected` / `healthKitAccessBlocked` drive the view. No name is
+    /// kept, so the page draws its no-name copy, "Connect Health", over Still Water.
     @Test(arguments: SnapshotLanguage.allCases)
     func snapshotPermissionStates(language: SnapshotLanguage) {
         for theme in language.themes {
@@ -687,12 +688,56 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// The Health page's other state worth a baseline: a name at the 32-character cap - the
+    /// longest title and line the page can have - under the tallest bar it draws, the blocked
+    /// state's explanation with Open Health and Not now, over the goldfish's Freshwater Drift,
+    /// bright in Light mode. On the smallest phone the page's copy can outgrow the room that
+    /// bar leaves, and then it scrolls. The step-by-step test draws the page as the tour opens
+    /// it, under "Pip" in the jellyfish's water, and the permission states its no-name copy.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotHealthKitStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in HealthKitVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .healthKit)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
     /// The page as the tour opens it. The naming page is only ever reached with a companion
     /// chosen and kept, the meet page with a name kept as well, the goal, activity and
     /// obstacles pages after both, the how-it-helps and other-apps pages with obstacles kept
-    /// too, the other-apps-reason page with a yes kept as well, and the different, source and
-    /// placement pages with a reason kept after the yes, so the step-by-step test opens each on
-    /// them, in that creature's water.
+    /// too, the other-apps-reason page with a yes kept as well, the different, source and
+    /// placement pages with a reason kept after the yes, and the Health page with a place kept
+    /// after those, so the step-by-step test opens each on them, in that creature's water.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
@@ -706,6 +751,7 @@ struct OnboardingFeatureSnapshotTests {
         if step == .different { DifferentVariant.opening.apply(to: &state) }
         if step == .source { SourceVariant.opening.apply(to: &state) }
         if step == .placement { PlacementVariant.opening.apply(to: &state) }
+        if step == .healthKit { HealthKitVariant.opening.apply(to: &state) }
         return state
     }
 
@@ -1396,6 +1442,72 @@ private enum PlacementVariant: CaseIterable, Sendable {
     }
 }
 
+private enum HealthKitVariant: CaseIterable, Sendable {
+    /// As the page opens after a yes, the streak, a source and a place: "Let Pip see your steps"
+    /// over the request's Continue, under the jellyfish Pip the tour kept, in its water. Drawn by
+    /// the step-by-step test rather than here.
+    case opening
+    /// A name at the 32-character cap, with Health decided before the tour, so the bar draws the
+    /// blocked state's explanation, Open Health and Not now. Over the goldfish's Freshwater Drift,
+    /// bright in Light mode, which no other onboarding baseline draws.
+    case longNameBlocked
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    static let goldfish = CreatureCarouselRoster.species(id: "goldfish")!
+
+    var companion: Species {
+        switch self {
+        case .opening:         Self.jellyfish
+        case .longNameBlocked: Self.goldfish
+        }
+    }
+
+    var name: String {
+        switch self {
+        case .opening:         "Pip"
+        case .longNameBlocked: "Sir Reginald Bubblesworth Junior"
+        }
+    }
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the placement page's Continue would have left it after a yes, the
+        // streak and a source: the cases of a parameterized test share one store for a persisted
+        // key, and the water, the name and the answers written here must not reach the pages
+        // drawn beside it. The obstacles kept put the page answering them on the path, and the
+        // yes kept the reason page, which is what the progress bar counts: "Step 14 of 15".
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
+            companionName: name,
+            goals: [.energy],
+            activity: .someWalking,
+            obstacles: [.forget, .weather],
+            triedOtherApps: .yes,
+            otherAppsReason: .streak,
+            source: .tiktok,
+            placements: [.homeScreen]
+        ))
+        state.companion = companion
+        state.companionName = name
+        state.goals = OnboardingSelection([.energy])
+        state.activity = OnboardingSelection(OnboardingProfile.Activity.someWalking)
+        state.obstacles = OnboardingSelection([.forget, .weather])
+        state.otherApps = OnboardingSelection(OnboardingProfile.OtherApps.yes)
+        state.otherAppsReason = OnboardingSelection(OnboardingProfile.OtherAppsReason.streak)
+        state.source = OnboardingSelection(OnboardingProfile.Source.tiktok)
+        state.watchPairing = .notPaired
+        state.placements = OnboardingSelection([.homeScreen])
+        state.healthKitAccessBlocked = self == .longNameBlocked
+    }
+
+    var label: String {
+        switch self {
+        case .opening:         return "healthKit"
+        case .longNameBlocked: return "healthKit-long-name-blocked"
+        }
+    }
+}
+
 private enum CompanionVariant: CaseIterable, Sendable {
     /// The loop's first creature chosen, on the page it was chosen on.
     case chosen
@@ -1481,8 +1593,7 @@ private enum PermissionVariant: CaseIterable, Sendable {
     /// Health didn't connect, and because this pairing is the fix for a real defect - an
     /// earlier cut moved on first, which put this alert over the screen that used to
     /// follow and changed the backdrop and page dots behind the modal. The copy has to
-    /// keep pointing at the Health app, since dismissing ends the tour rather than
-    /// retrying.
+    /// keep pointing at the Health app, since dismissing moves on rather than retrying.
     case healthFailedAlert
 
     /// Every variant is the Health screen now - it is the only permission page left.

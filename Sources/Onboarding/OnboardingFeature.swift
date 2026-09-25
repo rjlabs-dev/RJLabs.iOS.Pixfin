@@ -153,10 +153,11 @@ public struct OnboardingFeature {
         /// return from the Health app with Steps turned on.
         var isLoadingPace: Bool = false
         var errorAlert: ErrorAlert.State
-        /// Set when a Health request threw, so dismissing the resulting alert completes
-        /// the tour. The completion is deferred rather than immediate because the alert has
-        /// to be read against the screen the tap happened on: completing first tore the tour
-        /// down behind the modal, so the user never saw what they were being told about.
+        /// Set when a Health request threw, so dismissing the resulting alert leads the reader
+        /// on from the Health page, as every way off it does. Deferred to the dismissal rather
+        /// than done at once because the alert has to be read against the screen the tap
+        /// happened on: moving first changed the page behind the modal, so the reader never
+        /// saw what they were being told about.
         var advancesAfterErrorAlert: Bool
         /// While page one's restore is out: `AppStore.sync()` makes a round trip to the App
         /// Store and can put Apple's sign-in sheet up. Get started waits for it, so the answer
@@ -260,6 +261,11 @@ public struct OnboardingFeature {
         /// answer came before the page or while it was up. `SubscriptionService` is its one
         /// writer - the launch reconcile, and page one's own restore among the rest.
         @Shared(.iapEntitlements) var entitlement: Entitlement
+        /// The app's tank, read and never written. The Settings replay keeps no answers of its
+        /// own, so a page there that says the companion's name says the running tank's
+        /// (`readersCompanionName`). A first launch has none: a reinstall's tank comes back
+        /// through CloudKit only once the tour is over.
+        @Shared(.currentTank) var currentTank: Tank?
 
         public init(showsCloseButton: Bool = false) {
             self.step = .concept
@@ -379,8 +385,9 @@ public struct OnboardingFeature {
         /// Done, and completes the tour.
         case continueTapped
         /// "Not now" beside Open Health - on the Health screen when access was decided
-        /// before the tour, and on the pace page when no steps came back. Completes the
-        /// tour either way; it is the way past that keeps both from being a lock.
+        /// before the tour, and on the pace page when no steps came back. It is the way past
+        /// that keeps both from being a lock: on the Health screen it leads on, as every way
+        /// off that page does, and on the pace page, the last, it completes the tour.
         case skipTapped
         case closeTapped
         case connectHealthTapped
@@ -723,17 +730,14 @@ public struct OnboardingFeature {
                 case .healthKit:
                     // Reached only when access is already granted - a Settings replay, or
                     // a reinstall that kept its grant - so there is no sheet to show and
-                    // no request to make. The pace page is next, with the reader's week.
-                    // Not while a read or the request is already under way: either one
-                    // ends on the pace page by itself.
-                    guard !state.isLoadingPace, !state.isRequestingPermission else { return .none }
-                    // On the returning subscriber's path Health is the last page, so this
-                    // finishes the tour. It is reached there when the page's steps probe
-                    // answered after the reader had already left page one.
-                    guard !state.healthKitEndsTheTour else {
-                        return .send(.delegate(.completed(state.makeResult())))
-                    }
-                    return openPacePage(&state, readable: state.healthKitConnected)
+                    // no request to make. Not while a read or the request is already under
+                    // way: either one leads on by itself.
+                    //
+                    // On the returning subscriber's path this finishes the tour. It is
+                    // reached there when the page's steps probe answered after the reader
+                    // had already left page one.
+                    guard !state.isBusy else { return .none }
+                    return leaveHealthKitPage(&state, readable: state.healthKitConnected)
                 case .pace:
                     // Done: the pace page is the last page, so this finishes the tour.
                     return .send(.delegate(.completed(state.makeResult())))
@@ -839,10 +843,22 @@ public struct OnboardingFeature {
                 // "Not now" beside Open Health: on the Health screen in its blocked state,
                 // and on the pace page when no steps came back. Neither is the pre-request
                 // skip Guideline 5.1.1(iv) forbids - access is already decided by the time
-                // either renders - and both finish the tour: the pace page would only ask
-                // again, and a way past is what keeps the ask from being a lock.
+                // either renders - and a way past is what keeps each ask from being a lock.
                 switch state.step {
-                case .healthKit, .pace:
+                case .healthKit:
+                    // Leads on, as every way off the Health page does, rather than finishing
+                    // the tour: turning the Health app down leaves the rest of the tour the
+                    // reader's, and the pages after this one have their own way past. On the
+                    // returning subscriber's path it still finishes, since Health is their
+                    // last page.
+                    //
+                    // Not while the request or the week's read is under way, the rule
+                    // Continue keeps: either one leads on by itself, and a second way off
+                    // would start a second read.
+                    guard !state.isBusy else { return .none }
+                    return leaveHealthKitPage(&state, readable: state.healthKitConnected)
+                case .pace:
+                    // The pace page is the last page, so its way past finishes the tour.
                     return .send(.delegate(.completed(state.makeResult())))
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
                      .otherAppsReason, .different, .source, .placement:
@@ -884,12 +900,7 @@ public struct OnboardingFeature {
                 // Except on the returning subscriber's path, where Health is the last page:
                 // the answer finishes the tour, and the tour's screen goes with it, so there
                 // is no page left to swap anything in front of.
-                guard !state.healthKitEndsTheTour else {
-                    state.isRequestingPermission = false
-                    state.healthKitConnected = state.healthKitConnected || granted
-                    return .send(.delegate(.completed(state.makeResult())))
-                }
-                return openPacePage(&state, readable: granted)
+                return leaveHealthKitPage(&state, readable: granted)
 
             case let .paceLoaded(stepsReadable, pace):
                 state.isRequestingPermission = false
@@ -932,18 +943,18 @@ public struct OnboardingFeature {
                 // notifications page followed this one, the alert explaining the failure
                 // appeared over *that* screen, so the backdrop and page dots changed behind
                 // the modal and the transition the alert was announcing happened where
-                // nobody could see it. What the dismissal owes is the completion itself -
-                // and the same reasoning holds, since completing first would tear the tour
-                // down behind the modal. Acknowledging the message is also the more honest
+                // nobody could see it. Acknowledging the message is also the more honest
                 // trigger - the user moves on when they have read why, not while they are
                 // still reading it.
                 //
-                // **It skips the pace page, on purpose.** The request never happened, so
-                // there is no answer for that page to show, and its Open Health route
-                // cannot help where the usual cause is Health being restricted on the
-                // device. It is also the path App Review's managed devices take - 18 of
-                // their 23 passes on record - so it must go straight to the paywall they
-                // are there to review.
+                // **The dismissal leads on, as every way off this page does.** It used to
+                // finish the tour and skip the pace page, which had nothing to show a
+                // request that never happened. The rest of the tour is still the reader's,
+                // though, and the pace page's own "Not now" is the way past its ask where
+                // Open Health cannot help - Health restricted on the device, the usual
+                // cause, and the path App Review's managed devices take (18 of their 23
+                // passes on record). So they reach the paywall they are there to review
+                // one tap later, with nothing in the way that cannot be passed.
                 //
                 // This does not weaken the review rule the missing skip exists to satisfy.
                 // That rule governs the *pre-request* message - the app must put the user in
@@ -969,11 +980,11 @@ public struct OnboardingFeature {
                 // the current step, so an error alert raised anywhere else in the flow - now
                 // or added later - dismisses without moving the user. `ErrorAlert` has already
                 // cleared its own alert state by the time this runs; all that is left is what
-                // the dismissal owes, which is the completion itself rather than a step
-                // advance - a failed request has nothing for the pace page to show.
+                // the dismissal owes, which is leaving the Health page the way every other way
+                // off it does - or, on the returning subscriber's path, finishing the tour.
                 guard state.advancesAfterErrorAlert else { return .none }
                 state.advancesAfterErrorAlert = false
-                return .send(.delegate(.completed(state.makeResult())))
+                return leaveHealthKitPage(&state, readable: state.healthKitConnected)
 
             case .openHealthSettingsTapped:
                 // Access is already decided, so the sheet won't reappear — send the user to the
@@ -1249,7 +1260,12 @@ public struct OnboardingFeature {
             case .skipTapped:
                 // `step` because two screens offer this pair now. Neither had fired in
                 // production when the pace page arrived, so the property is on every row.
+                //
+                // On the Health page, guarded like the reducer: a Not now refused while the
+                // request or the week's read is under way moved nobody.
                 switch state.step {
+                case .healthKit where state.isBusy:
+                    return []
                 case .healthKit, .pace:
                     return [Self.event(.onboardingHealthKitSkipped, state: state, [
                         .step: .string(state.step.analyticsName),
@@ -1325,6 +1341,27 @@ public struct OnboardingFeature {
         return .run { [watchSyncService] send in
             await send(.watchPairingResolved(await watchSyncService.isWatchPaired()))
         }
+    }
+
+    /// Leaves the Health page forward, which is where every way off it leads: Apple's sheet
+    /// answering either way, Continue on a page already connected, the blocked state's Not
+    /// now, and OK on the alert a failed request raised. The page asks for the one permission
+    /// the plan cannot do without, and whatever Health says, the tour goes on. `readable` is
+    /// what Health has said about steps.
+    ///
+    /// **On the returning subscriber's path Health is the last page**, so leaving it finishes
+    /// the tour, with whatever Health answered (`healthKitEndsTheTour`).
+    ///
+    /// **Everywhere else the pace page is next, and it never arrives without its numbers**,
+    /// so the week is read first (`openPacePage`). A page added between Health and the pace
+    /// page is added here.
+    private func leaveHealthKitPage(_ state: inout State, readable: Bool) -> Effect<Action> {
+        guard !state.healthKitEndsTheTour else {
+            state.isRequestingPermission = false
+            state.healthKitConnected = state.healthKitConnected || readable
+            return .send(.delegate(.completed(state.makeResult())))
+        }
+        return openPacePage(&state, readable: readable)
     }
 
     /// Reads the reader's week for the pace page. The tour moves onto the page when the
@@ -1658,6 +1695,22 @@ extension OnboardingFeature.State {
         profile.companionName.flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    /// The companion's name on a page the Settings replay shares with the tour: the Health
+    /// page, so far. On a first launch it is `keptCompanionName`. In the replay it is the
+    /// running tank's creature's, since the replay keeps no answers of its own. `nil` for the
+    /// page's no-name copy.
+    ///
+    /// **The running tank's, not the answers', in the replay.** The answers are this install's
+    /// first tour, which may be months and several creatures ago, and the Health page promises
+    /// to grow the creature it names. A finished tank's creature has grown up already, so a
+    /// replay with no tank running takes the no-name copy too.
+    var readersCompanionName: String? {
+        guard showsCloseButton else { return keptCompanionName }
+        guard let tank = currentTank, !tank.isCompleted else { return nil }
+        let name = tank.companionName.trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? nil : name
+    }
+
     /// The obstacles the obstacles page's Continue kept, in that page's order: what the
     /// how-it-helps page answers, a card each. Empty before they are kept, when that page is
     /// off the reader's path (`OnboardingFlow.isOnPath`).
@@ -1893,15 +1946,37 @@ struct OnboardingPitchScreen: View {
     }
 }
 
-/// The Health page: a glyph, and what the steps are for. Its controls - the request, or
-/// the confirmation, or the way to the Health app - are in the shell's pinned bar below
-/// the page (`OnboardingStepControls`), where they draw whatever Health has already
-/// answered, so a reader who comes back to this page never meets a second request.
+/// The Health page: a glyph, and what the steps are for - "Let Pip see your steps", in the
+/// companion's name. Its controls - the request, or the confirmation, or the way to the
+/// Health app - are in the shell's pinned bar below the page (`OnboardingStepControls`),
+/// where they draw whatever Health has already answered, so a reader who comes back to this
+/// page never meets a second request.
+///
+/// **The name is the reader's companion's** (`State.readersCompanionName`), and without one
+/// the page says what it said before the tour had a companion to name: "Connect Health", and
+/// "your creature". Apple's own sheet after it cannot say the name either way: its purpose
+/// string is fixed in the app's Info.plist.
+///
+/// **It scrolls only when it must**, the meet page's rule: its copy carries a name of up to
+/// 32 characters, twice, which a larger text size can push past the page.
 struct OnboardingHealthKitScreen: View {
 
+    /// The name to say, or `nil` for the page's no-name copy.
+    let name: String?
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
 
     var body: some View {
+        ViewThatFits(in: .vertical) {
+            page
+            ScrollView {
+                page
+                    .frame(maxWidth: .infinity)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+
+    private var page: some View {
         VStack(spacing: 24) {
             Spacer()
 
@@ -1912,14 +1987,17 @@ struct OnboardingHealthKitScreen: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 12) {
-                Text("Onboarding.HealthKit.Title", bundle: .module)
+                title
                     .font(.largeTitle.bold())
                     .sceneOverlayForegroundStyle()
                     .multilineTextAlignment(.center)
+                    // The forward button's margin, as the pitch and meet pages' headlines
+                    // keep: a long name would otherwise run the title edge to edge.
+                    .padding(.horizontal, OnboardingPitchArt.Metrics.horizontalMargin)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityFocused(focusedStep, equals: .healthKit)
 
-                Text("Onboarding.HealthKit.Subtitle", bundle: .module)
+                subtitle
                     .font(.body)
                     .sceneOverlayForegroundStyle(secondary: true)
                     .multilineTextAlignment(.center)
@@ -1928,5 +2006,18 @@ struct OnboardingHealthKitScreen: View {
 
             Spacer()
         }
+    }
+
+    /// "Let Pip see your steps", or "Connect Health" with no name. The name is the reader's own
+    /// text, so it goes in as an argument, never as part of a key.
+    private var title: Text {
+        guard let name else { return Text("Onboarding.HealthKit.Title.NoName", bundle: .module) }
+        return Text("Onboarding.HealthKit.Title \(name)", bundle: .module)
+    }
+
+    /// What the steps are for: the step plan, and growing the companion it names.
+    private var subtitle: Text {
+        guard let name else { return Text("Onboarding.HealthKit.Subtitle.NoName", bundle: .module) }
+        return Text("Onboarding.HealthKit.Subtitle \(name)", bundle: .module)
     }
 }

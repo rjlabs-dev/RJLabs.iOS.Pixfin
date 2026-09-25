@@ -722,7 +722,7 @@
       }
     },
     "Onboarding.Common.NotNow" : {
-      "comment" : "The quiet way past beside 'Open Health' - on the Health screen when access was already decided, and on the pace page when no steps came back. Finishes the tour without turning anything on. Use Apple's own wording for \"Not Now\" in the language.",
+      "comment" : "The quiet way past beside 'Open Health' - on the Health screen when access was already decided, and on the pace page when no steps came back. Moves on without turning anything on: from the Health screen to the page after it, and from the pace page out of the tour. Use Apple's own wording for \"Not Now\" in the language.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1682,7 +1682,7 @@
       }
     },
     "Onboarding.Different.Effort.Pixfin" : {
-      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on Pixfin's card, answering the line at the same place on the first card. Every line on this card states something the app really does, so keep what the English claims, and claim nothing more. At most three lines on a small iPhone, a long name aside. It must not use an adjective or participle that agrees with the reader's gender. This one answers 'One more thing to log' (Onboarding.Different.Effort.MostApps): there is nothing to enter, since the reader's steps arrive from Apple Health by themselves. Use each locale's own name for the Health app, as the other Health strings do (Onboarding.HealthKit.Subtitle), and your language's usual punctuation after a colon.",
+      "comment" : "Onboarding, the different page (Onboarding.Different.Title), which comes after the reader has said whether they have tried other step or habit apps and, if they have, what made them stop. It draws two cards: 'Most step apps' (Onboarding.Different.MostApps), whose lines are marked with a cross, and 'Pixfin', the app's name, whose lines are marked with a check. The two cards have a line each for the same three reasons, in the same order, led by the reason the reader gave, in bold. This is a line on Pixfin's card, answering the line at the same place on the first card. Every line on this card states something the app really does, so keep what the English claims, and claim nothing more. At most three lines on a small iPhone, a long name aside. It must not use an adjective or participle that agrees with the reader's gender. This one answers 'One more thing to log' (Onboarding.Different.Effort.MostApps): there is nothing to enter, since the reader's steps arrive from Apple Health by themselves. Use each locale's own name for the Health app, as the other Health strings do (Onboarding.HealthKit.Subtitle %@), and your language's usual punctuation after a colon.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -3121,8 +3121,68 @@
         }
       }
     },
-    "Onboarding.HealthKit.Subtitle" : {
-      "comment" : "Onboarding screen 3 - subhead. Pixfin only reads steps from Apple Health and saves nothing to it, so promise nothing else. It reads them for two things, in this order: to set the reader's daily step plan - the plan the first screen promises and the next screen shows as 'Your plan: 4,800 steps a day' (Onboarding.Pace.Plan), so use those lines' word for 'plan' - and to grow their creature. The \"Connect Health\" headline already names Apple Health; use each locale's own name for the Health app, as the other Health strings do.",
+    "Onboarding.HealthKit.Subtitle %@" : {
+      "comment" : "Onboarding, the Health page - the line under its title 'Let %@ see your steps' (Onboarding.HealthKit.Title %@). %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. Pixfin only reads steps from Apple Health and saves nothing to it, so promise nothing else. It reads them for two things, in this order: to set the reader's daily step plan - the plan the first page promises and the pace page shows as 'Your plan: 4,800 steps a day' (Onboarding.Pace.Plan %@), so use those lines' word for 'plan' - and to grow the companion the title names. Use each locale's own name for the Health app, as the other Health strings do. The name has no grammatical gender, so nothing may agree with it. In Japanese and Chinese, keep a space between the name and the characters beside it. Onboarding.HealthKit.Subtitle.NoName is the same line with 'your creature' in the name's place: keep the two the same apart from that.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir lesen deine Schritte aus Apple Health, um deinen Schrittplan zu erstellen und %@ wachsen zu lassen. Wir geben diese Daten niemals weiter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We'll read your steps from Apple Health to set your step plan and grow %@. We never share this data."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leeremos tus pasos desde la app Salud para crear tu plan de pasos y hacer crecer a %@. Nunca compartimos estos datos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous lirons vos pas dans Apple Santé pour établir votre plan de pas et faire grandir %@. Ces données ne sont jamais partagées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leggeremo i tuoi passi dall’app Salute per creare il tuo piano di passi e far crescere %@. Non condividiamo mai questi dati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数プランを立てて %@ を育てるために、ヘルスケアから歩数を読み取ります。このデータを共有することはありません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos ler seus passos do Apple Saúde para montar seu plano de passos e fazer %@ crescer. Nunca compartilhamos esses dados."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我们会从 Apple 健康读取你的步数，为你制定步数计划，并让 %@ 成长。我们绝不会分享这些数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我們會從 Apple 健康讀取你的步數，為你制定步數計畫，並讓 %@ 成長。我們絕不會分享這些資料。"
+          }
+        }
+      }
+    },
+    "Onboarding.HealthKit.Subtitle.NoName" : {
+      "comment" : "Onboarding, the Health page - the line under its title when there is no companion's name to say (Onboarding.HealthKit.Title.NoName, 'Connect Health'). Pixfin only reads steps from Apple Health and saves nothing to it, so promise nothing else. It reads them for two things, in this order: to set the reader's daily step plan - the plan the first page promises and the pace page shows as 'Your plan: 4,800 steps a day' (Onboarding.Pace.Plan %@), so use those lines' word for 'plan' - and to grow their creature. The headline already names Apple Health; use each locale's own name for the Health app, as the other Health strings do. Onboarding.HealthKit.Subtitle %@ is the same line with the companion's name in place of 'your creature'.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -3181,8 +3241,68 @@
         }
       }
     },
-    "Onboarding.HealthKit.Title" : {
-      "comment" : "Onboarding screen 3 - headline",
+    "Onboarding.HealthKit.Title %@" : {
+      "comment" : "Onboarding, the Health page, straight after the placement page - its title, above a large heart and the line saying what the steps are for (Onboarding.HealthKit.Subtitle %@). The page's Continue opens Apple's Health permission sheet, which asks for Steps. %@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. Invites the reader to let their companion see their steps, which is what allowing Apple Health does: Pixfin reads the step count and nothing else, so promise nothing more. A direct, friendly invitation in the register the tour uses. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing it, and no pronoun standing for it. In Japanese and Chinese, keep a space between the name and the characters beside it, as the app's other lines that carry a name do, since a name is often in Latin letters. Onboarding.HealthKit.Title.NoName is the page's title without a name, 'Connect Health'. A large title: keep it to two lines on a small iPhone with a short name, and to one in Japanese and Chinese.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass %@ deine Schritte sehen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let %@ see your steps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja que %@ vea tus pasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissez %@ voir vos pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lascia che %@ veda i tuoi passi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に歩数を見せよう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deixe %@ ver seus passos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让 %@ 看你的步数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "讓 %@ 看你的步數"
+          }
+        }
+      }
+    },
+    "Onboarding.HealthKit.Title.NoName" : {
+      "comment" : "Onboarding, the Health page - its title when there is no companion's name to say: a returning subscriber who skipped the tour's questions, or the Settings replay with no tank running. Above a large heart and the line saying what the steps are for; the page's Continue opens Apple's Health permission sheet, which asks for Steps. Names Apple Health and asks the reader to connect it. Use each locale's own name for the Health app, as the other Health strings do. Onboarding.HealthKit.Title %@ is the page's title when it has a name to say, and says something else. A large title: keep it short.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

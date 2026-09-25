@@ -6,7 +6,7 @@ import SwiftUI
 import UIKit
 #endif
 
-/// The page after Connect Health, and the tour's last: what the reader's own walking
+/// The page after the Health page, and the tour's last: what the reader's own walking
 /// would mean for the companion they are about to raise - or, when no steps came
 /// back, what they are missing and where to turn it on. Its controls - Done, or Open
 /// Health with "Not now" beside it - are in the shell's pinned bar below the page

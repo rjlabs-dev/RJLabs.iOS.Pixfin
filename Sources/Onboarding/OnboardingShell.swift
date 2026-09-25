@@ -314,7 +314,9 @@ struct OnboardingScreenContent: View {
                 onTap: { store.send(.placementTapped($0)) }
             )
         case .healthKit:
-            OnboardingHealthKitScreen(focusedStep: $focusedStep)
+            // The name the tour kept, or in the Settings replay the running tank's creature's,
+            // which is the one the steps would grow there.
+            OnboardingHealthKitScreen(name: store.readersCompanionName, focusedStep: $focusedStep)
         case .pace:
             OnboardingPaceScreen(store: store, focusedStep: $focusedStep, forcedIsPad: forcedIsPad)
         }

@@ -122,7 +122,7 @@
       }
     },
     "NSHealthShareUsageDescription" : {
-      "comment" : "Permission prompt shown when Pixfin requests read access to step data from Apple Health. Says what the steps are for, in the order the onboarding page before it does (Onboarding.HealthKit.Subtitle): to set the reader's daily step plan, then to grow their creature. Use the same word for 'plan' as that page and the pace page after it ('Your plan: 4,800 steps a day').",
+      "comment" : "Permission prompt shown when Pixfin requests read access to step data from Apple Health. Says what the steps are for, in the order the onboarding page before it does (Onboarding.HealthKit.Subtitle %@): to set the reader's daily step plan, then to grow their creature. That page says the name the reader gave their companion; this string is fixed in the app and cannot, so it keeps 'your creature', as the page's own line does when it has no name to say (Onboarding.HealthKit.Subtitle.NoName). Use the same word for 'plan' as that page and the pace page after it ('Your plan: 4,800 steps a day').",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
