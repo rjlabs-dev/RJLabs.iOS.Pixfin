@@ -214,6 +214,7 @@ struct OnboardingQuestionTests {
         (OnboardingProfile.OtherAppsReason.questionID, OnboardingProfile.OtherAppsReason.allCases.map(\.symbol)),
         (OnboardingProfile.Source.questionID, OnboardingProfile.Source.allCases.map(\.symbol)),
         (OnboardingProfile.Placement.questionID, OnboardingProfile.Placement.allCases.map(\.symbol)),
+        (OnboardingProfile.WalkTime.Option.questionID, OnboardingProfile.WalkTime.Option.allCases.map(\.symbol)),
     ]
 
     /// The mark at the end of a row is what says it is chosen. An option leading with one as
@@ -509,6 +510,136 @@ struct OnboardingQuestionTests {
                 .isReplay: .bool(false),
             ]
         )))
+    }
+
+    /// The walk-time page asks when the reader can usually walk and takes one answer, whose
+    /// option may leave the device: when somebody can walk is not data about their body. Its
+    /// rows are named for XCUITest by the option's stored value, hyphenated, in the page's own
+    /// order - so after work is `after-work` whatever Swift calls it.
+    @Test("the walk-time question takes one answer, lets its option leave the device, and names its rows")
+    func walkTimeQuestion() {
+        typealias Option = OnboardingProfile.WalkTime.Option
+        #expect(Option.questionID == "walk_time")
+        #expect(Option.mode == .single)
+        #expect(Option.answersLeaveTheDevice)
+        #expect(Option.allCases.allSatisfy { !$0.isExclusive })
+        #expect(Option.allCases.map(\.accessibilityID) == [
+            "onboarding.walk-time.option.morning",
+            "onboarding.walk-time.option.lunch",
+            "onboarding.walk-time.option.after-work",
+            "onboarding.walk-time.option.evening",
+            "onboarding.walk-time.option.varies",
+        ])
+        #expect(Option.allCases.map(\.symbol) == ["sunrise.fill", "fork.knife", "briefcase.fill", "moon.fill", "shuffle"])
+    }
+
+    /// Every row says what choosing it sets: the time it suggests, or no reminder on the row that
+    /// suggests none. The chosen row draws its picker in the caption's place instead.
+    @Test("every answer on the walk-time page carries a caption")
+    @MainActor
+    func walkTimeRowsHaveCaptions() {
+        for option in OnboardingProfile.WalkTime.Option.allCases {
+            #expect(option.caption != nil, "\(option.optionID) has no caption")
+        }
+    }
+
+    /// Whichever row was chosen, the answer reports the question and the option by its stored
+    /// value, and no count, which on a page taking one answer would always be 1. The time is the
+    /// reader's own and never rides the event: a selection holds only the option.
+    @Test("a walk-time answer reports the question and the option, with no count and no time",
+          arguments: OnboardingProfile.WalkTime.Option.allCases)
+    func walkTimeAnswerLeavesTheDevice(option: OnboardingProfile.WalkTime.Option) {
+        var selection = OnboardingSelection<OnboardingProfile.WalkTime.Option>()
+        selection.tap(option)
+        #expect(OnboardingFeature.questionAnswered(selection, state: OnboardingFeature.State()) == .track(.init(
+            id: .onboardingQuestionAnswered,
+            properties: [
+                .question: .string("walk_time"),
+                .answer: .string(option.rawValue),
+                .isReplay: .bool(false),
+            ]
+        )))
+    }
+
+    /// A tap on a row gives its option at the time it suggests: ordinary times for each part of
+    /// the day, and none for the row that changes day to day, which sets no reminder.
+    @Test("each walk-time row suggests its own time, and the row that changes day to day suggests none")
+    func walkTimeSuggestions() {
+        typealias WalkTime = OnboardingProfile.WalkTime
+        #expect(WalkTime.suggested(.morning) == WalkTime(option: .morning, hour: 8, minute: 0))
+        #expect(WalkTime.suggested(.lunch) == WalkTime(option: .lunch, hour: 12, minute: 30))
+        #expect(WalkTime.suggested(.afterWork) == WalkTime(option: .afterWork, hour: 17, minute: 30))
+        #expect(WalkTime.suggested(.evening) == WalkTime(option: .evening, hour: 19, minute: 30))
+        #expect(WalkTime.suggested(.varies) == WalkTime(option: .varies))
+        for option in WalkTime.Option.allCases {
+            #expect(WalkTime.suggested(option).option == option)
+            #expect((WalkTime.suggested(option).timeOfDay == nil) == (option == .varies), "\(option)")
+        }
+    }
+
+    /// An answer holds a time of day only when it holds both halves of one.
+    @Test("an answer's time of day is its hour and minute, and none when either is missing")
+    func walkTimeTimeOfDay() throws {
+        typealias WalkTime = OnboardingProfile.WalkTime
+        let time = try #require(WalkTime(option: .lunch, hour: 13, minute: 5).timeOfDay)
+        #expect(time.hour == 13)
+        #expect(time.minute == 5)
+        #expect(WalkTime(option: .varies).timeOfDay == nil)
+        #expect(WalkTime(option: .morning, hour: 8).timeOfDay == nil)
+        #expect(WalkTime(option: .morning, minute: 15).timeOfDay == nil)
+    }
+
+    /// The picker moves the time and keeps the row: the same option at the new time. It has no
+    /// time to move on the row that changes day to day, which draws no picker, and a time no clock
+    /// shows is refused rather than kept.
+    @Test("moving the picker keeps the option at the new time, and refuses the row without a time or a time no clock shows")
+    func walkTimeMovedToAnotherTime() {
+        typealias WalkTime = OnboardingProfile.WalkTime
+        let lunch = WalkTime.suggested(.lunch)
+        #expect(lunch.at(hour: 13, minute: 15) == WalkTime(option: .lunch, hour: 13, minute: 15))
+        #expect(lunch.at(hour: 0, minute: 0) == WalkTime(option: .lunch, hour: 0, minute: 0))
+        #expect(lunch.at(hour: 23, minute: 59) == WalkTime(option: .lunch, hour: 23, minute: 59))
+
+        #expect(WalkTime.suggested(.varies).at(hour: 9, minute: 0) == nil)
+        #expect(lunch.at(hour: 24, minute: 0) == nil)
+        #expect(lunch.at(hour: -1, minute: 0) == nil)
+        #expect(lunch.at(hour: 12, minute: 60) == nil)
+        #expect(lunch.at(hour: 12, minute: -1) == nil)
+    }
+
+    /// The page draws a time of day as a date and reads the picker's date back as a time of day.
+    /// Every minute of the day comes back as it went in, midnight and a minute before it included.
+    @Test("every time of day survives the walk-time page's round trip through a date")
+    func walkTimeClockRoundTrip() {
+        for hour in 0..<24 {
+            for minute in 0..<60 {
+                let time = OnboardingWalkTimeClock.time(of: OnboardingWalkTimeClock.date(hour: hour, minute: minute))
+                #expect(time.hour == hour && time.minute == minute, "\(hour):\(minute)")
+            }
+        }
+    }
+
+    /// Only the chosen row draws a picker, and only when its answer holds a time, set to that time.
+    /// Every other row keeps its caption, so the page never shows two pickers, nor one on the row
+    /// that changes day to day.
+    @Test("only the chosen row with a time draws a picker, set to the time the answer holds")
+    @MainActor
+    func walkTimePickerOnlyOnTheChosenRow() throws {
+        typealias WalkTime = OnboardingProfile.WalkTime
+        let answer = WalkTime(option: .evening, hour: 20, minute: 45)
+        let chosen = OnboardingWalkTimePicker(row: .evening, answer: answer) { _, _ in }
+        let picker = try #require(chosen)
+        #expect(picker.hour == 20)
+        #expect(picker.minute == 45)
+
+        for row in WalkTime.Option.allCases where row != .evening {
+            let other = OnboardingWalkTimePicker(row: row, answer: answer) { _, _ in }
+            #expect(other == nil, "\(row)")
+        }
+        let unanswered = OnboardingWalkTimePicker(row: .evening, answer: nil) { _, _ in }
+        #expect(unanswered == nil)
+        let varies = OnboardingWalkTimePicker(row: .varies, answer: WalkTime.suggested(.varies)) { _, _ in }
+        #expect(varies == nil)
     }
 }
 

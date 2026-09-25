@@ -736,8 +736,9 @@ struct OnboardingFeatureSnapshotTests {
     /// chosen and kept, the meet page with a name kept as well, the goal, activity and
     /// obstacles pages after both, the how-it-helps and other-apps pages with obstacles kept
     /// too, the other-apps-reason page with a yes kept as well, the different, source and
-    /// placement pages with a reason kept after the yes, and the Health page with a place kept
-    /// after those, so the step-by-step test opens each on them, in that creature's water.
+    /// placement pages with a reason kept after the yes, the Health page with a place kept
+    /// after those, and the walk-time page with Health answered as well, so the step-by-step
+    /// test opens each on them, in that creature's water.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
@@ -752,7 +753,54 @@ struct OnboardingFeatureSnapshotTests {
         if step == .source { SourceVariant.opening.apply(to: &state) }
         if step == .placement { PlacementVariant.opening.apply(to: &state) }
         if step == .healthKit { HealthKitVariant.opening.apply(to: &state) }
+        if step == .walkTime { WalkTimeVariant.opening.apply(to: &state) }
         return state
+    }
+
+    /// The walk-time page's other states: the lunch row chosen, its picker in the caption's place
+    /// set to a time the reader moved it to, under a name at the 32-character cap - the longest
+    /// line under the title the page can have - over the genji firefly's Firefly Dusk, which no
+    /// other onboarding baseline draws; and "It changes day to day" chosen with no name kept, so
+    /// the line under the title says "We'll nudge you then." and no row draws a picker, over the
+    /// viperfish's Deep Sea Descent. The English baselines draw every time in the 12-hour clock
+    /// and the rest in the 24-hour one. The step-by-step test draws the page as it opens, nothing
+    /// chosen and Continue dimmed, under "Pip" in the jellyfish's water.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotWalkTimeStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in WalkTimeVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .walkTime)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
     }
 
     /// The pace page's other states. The step-by-step test above already draws its
@@ -1187,7 +1235,7 @@ private enum OtherAppsReasonVariant: CaseIterable, Sendable {
         // cases of a parameterized test share one store for a persisted key, and the water
         // written here must not reach the pages drawn beside it. The obstacles kept put the page
         // answering them on the path, and the yes kept puts this page on it, which is what the
-        // progress bar counts: "Step 10 of 15". The page does not say the name.
+        // progress bar counts: "Step 10 of 16". The page does not say the name.
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1271,7 +1319,7 @@ private enum DifferentVariant: CaseIterable, Sendable {
         // test share one store for a persisted key, and the water, the name and the answers
         // written here must not reach the pages drawn beside it. The obstacles kept put the page
         // answering them on the path, and a yes the reason page as well, which is what the
-        // progress bar counts: "Step 11 of 15" after a yes, "Step 10 of 14" after the no.
+        // progress bar counts: "Step 11 of 16" after a yes, "Step 10 of 15" after the no.
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1331,7 +1379,7 @@ private enum SourceVariant: CaseIterable, Sendable {
         // streak: the cases of a parameterized test share one store for a persisted key, and the
         // water written here must not reach the pages drawn beside it. The obstacles kept put the
         // page answering them on the path, and the yes kept the reason page, which is what the
-        // progress bar counts: "Step 12 of 15". The page does not say the name.
+        // progress bar counts: "Step 12 of 16". The page does not say the name.
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1409,7 +1457,7 @@ private enum PlacementVariant: CaseIterable, Sendable {
         // streak: the cases of a parameterized test share one store for a persisted key, and the
         // water, the name and the answers written here must not reach the pages drawn beside it.
         // The obstacles kept put the page answering them on the path, and the yes kept the reason
-        // page, which is what the progress bar counts: "Step 13 of 15".
+        // page, which is what the progress bar counts: "Step 13 of 16".
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1474,7 +1522,7 @@ private enum HealthKitVariant: CaseIterable, Sendable {
         // streak and a source: the cases of a parameterized test share one store for a persisted
         // key, and the water, the name and the answers written here must not reach the pages
         // drawn beside it. The obstacles kept put the page answering them on the path, and the
-        // yes kept the reason page, which is what the progress bar counts: "Step 14 of 15".
+        // yes kept the reason page, which is what the progress bar counts: "Step 14 of 16".
         state.$profile = Shared(value: OnboardingProfile(
             companionSpeciesID: companion.id,
             companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
@@ -1504,6 +1552,90 @@ private enum HealthKitVariant: CaseIterable, Sendable {
         switch self {
         case .opening:         return "healthKit"
         case .longNameBlocked: return "healthKit-long-name-blocked"
+        }
+    }
+}
+
+private enum WalkTimeVariant: CaseIterable, Sendable {
+    /// As the page opens after a yes, the streak, a source, a place and Health's yes: "When can you
+    /// usually walk?" over "Pip will nudge you then.", every row with its caption and nothing
+    /// chosen, so Continue is dimmed, in the jellyfish Pip's water. Drawn by the step-by-step test
+    /// rather than here.
+    case opening
+    /// The lunch row chosen and its picker moved to 13:15, under a name at the 32-character cap.
+    /// Over the genji firefly's Firefly Dusk.
+    case timeLongName
+    /// "It changes day to day" chosen, with no name kept, after Health declined: no picker on any
+    /// row. Over the viperfish's Deep Sea Descent.
+    case variesNoName
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    static let genjiFirefly = CreatureCarouselRoster.species(id: "genji-firefly")!
+    static let viperfish = CreatureCarouselRoster.species(id: "viperfish")!
+
+    var companion: Species {
+        switch self {
+        case .opening:      Self.jellyfish
+        case .timeLongName: Self.genjiFirefly
+        case .variesNoName: Self.viperfish
+        }
+    }
+
+    var name: String? {
+        switch self {
+        case .opening:      "Pip"
+        case .timeLongName: "Sir Reginald Bubblesworth Junior"
+        case .variesNoName: nil
+        }
+    }
+
+    var walkTime: OnboardingProfile.WalkTime? {
+        switch self {
+        case .opening:      nil
+        case .timeLongName: OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 15)
+        case .variesNoName: OnboardingProfile.WalkTime(option: .varies)
+        }
+    }
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the Health page would have left it after a yes, the streak, a source
+        // and a place: the cases of a parameterized test share one store for a persisted key, and
+        // the water, the name and the answers written here must not reach the pages drawn beside
+        // it. The obstacles kept put the page answering them on the path, and the yes kept the
+        // reason page, which is what the progress bar counts: "Step 15 of 16".
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: companion.id),
+            companionName: name,
+            goals: [.energy],
+            activity: .someWalking,
+            obstacles: [.forget, .weather],
+            triedOtherApps: .yes,
+            otherAppsReason: .streak,
+            source: .tiktok,
+            placements: [.homeScreen]
+        ))
+        state.companion = companion
+        state.companionName = name ?? ""
+        state.goals = OnboardingSelection([.energy])
+        state.activity = OnboardingSelection(OnboardingProfile.Activity.someWalking)
+        state.obstacles = OnboardingSelection([.forget, .weather])
+        state.otherApps = OnboardingSelection(OnboardingProfile.OtherApps.yes)
+        state.otherAppsReason = OnboardingSelection(OnboardingProfile.OtherAppsReason.streak)
+        state.source = OnboardingSelection(OnboardingProfile.Source.tiktok)
+        state.watchPairing = .notPaired
+        state.placements = OnboardingSelection([.homeScreen])
+        // Health's answer draws nothing on this page; it is set as the tour would leave it.
+        state.healthKitConnected = self != .variesNoName
+        state.healthKitAccessBlocked = self == .variesNoName
+        state.walkTime = walkTime
+    }
+
+    var label: String {
+        switch self {
+        case .opening:      return "walkTime"
+        case .timeLongName: return "walkTime-time-long-name"
+        case .variesNoName: return "walkTime-varies-no-name"
         }
     }
 }
@@ -1646,6 +1778,7 @@ extension OnboardingFeature.Step {
         case .source:          return "source"
         case .placement:       return "placement"
         case .healthKit:       return "healthKit"
+        case .walkTime:        return "walkTime"
         case .pace:            return "pace"
         }
     }

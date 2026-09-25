@@ -62,9 +62,15 @@ public struct OnboardingFeature {
     /// replaced that page, `surface`, whose pitch people passed in under two seconds; the
     /// answer is acted on after the purchase, with the widget how-to. `surface` is retired
     /// with the page rather than reused.
+    ///
+    /// `walkTime` follows `healthKit`: when the reader can usually walk, and at what time - the
+    /// time their walk reminder is set for. Every way off the Health page leads to it, except on
+    /// the returning subscriber's path, which Health ends, and in the Settings replay, which asks
+    /// nothing. It is the page the pace page is reached from, so its Continue is where the
+    /// reader's week is read.
     public enum Step: Hashable, CaseIterable, Sendable {
         case concept, companion, naming, meet, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, different,
-             source, placement, healthKit, pace
+             source, placement, healthKit, walkTime, pace
     }
 
     /// Whether an Apple Watch is paired with this iPhone, which decides whether the placement
@@ -148,9 +154,10 @@ public struct OnboardingFeature {
         /// The reader's last week of walking, once read. `nil` until then, and after a
         /// read with nothing honest to say (see `StepPace`). Never reported.
         var stepPace: StepPace?
-        /// True while that week is being read: on the way from the Health page, which
-        /// waits for it rather than show the pace page without its numbers, and on a
-        /// return from the Health app with Steps turned on.
+        /// True while that week is being read: on the way to the pace page from the page
+        /// before it - the walk-time page, or the Health page in the Settings replay - which
+        /// waits for it rather than show the pace page without its numbers, and on a return
+        /// from the Health app with Steps turned on.
         var isLoadingPace: Bool = false
         var errorAlert: ErrorAlert.State
         /// Set when a Health request threw, so dismissing the resulting alert leads the reader
@@ -240,6 +247,16 @@ public struct OnboardingFeature {
         /// `offeredPlacements`**: this restricted to the rows on offer, so a watch ticked on an
         /// earlier run is never kept by a page drawing no watch row.
         var placements = OnboardingSelection<OnboardingProfile.Placement>()
+        /// When the reader can usually walk, chosen on the walk-time page, at the time its row
+        /// suggests or the one the reader set on the picker under it - none for "It changes day
+        /// to day". `nil` until a row is tapped: nothing is chosen for the reader, since a time
+        /// the app picked would set their reminder for them.
+        ///
+        /// **Held here until Continue, which writes it to the profile**, and seeded from the
+        /// profile, as the activity page's answer is - the time with it, so a page the reader
+        /// comes back to shows the time they set. **Its rows read it as a selection**
+        /// (`walkTimeSelection`), since a time of day is not one of their options.
+        var walkTime: OnboardingProfile.WalkTime?
         /// Whether an Apple Watch is paired, which the placement page's watch row waits for.
         var watchPairing: OnboardingFeature.WatchPairing = .unknown
         /// Set once the reader has shown they already pay - a restore that found a purchase, or
@@ -284,6 +301,7 @@ public struct OnboardingFeature {
             self.otherAppsReason = OnboardingSelection(profile.otherAppsReason)
             self.source = OnboardingSelection(profile.source)
             self.placements = OnboardingSelection(profile.placements ?? [])
+            self.walkTime = profile.walkTime
         }
     }
 
@@ -365,6 +383,13 @@ public struct OnboardingFeature {
         /// Whether an Apple Watch is paired, asked at the meet page's Let's go. The placement
         /// page offers the watch only when one is.
         case watchPairingResolved(Bool)
+        /// A row on the walk-time page was tapped, choosing that time of day in place of any
+        /// other, at the time its row suggests. The chosen row tapped again stays chosen, and
+        /// keeps a time the reader set on its picker. Held on the page until its Continue.
+        case walkTimeTapped(OnboardingProfile.WalkTime.Option)
+        /// The time picker under the walk-time page's chosen row was moved to `hour`:`minute`.
+        /// Held on the page until its Continue.
+        case walkTimeChanged(hour: Int, minute: Int)
         /// "Already subscribed? Restore" under page one's Get started.
         case restoreTapped
         /// What the restore answered. A purchase found takes the returning subscriber's
@@ -378,11 +403,11 @@ public struct OnboardingFeature {
         case backTapped
         /// Forward without a request. On the companion page it keeps the chosen creature
         /// and moves on; on the naming page it keeps the name, refused while the name is
-        /// blank; on a question page it keeps the answer, refused while there is none. On
-        /// the Health screen, when access is already granted, it opens
-        /// the pace page with no system sheet and without the "skip" connotation, or on
-        /// the returning subscriber's path finishes the tour; on the pace page it is
-        /// Done, and completes the tour.
+        /// blank; on a question page it keeps the answer, refused while there is none - and
+        /// on the walk-time page reads the reader's week before the pace page after it. On
+        /// the Health screen, when access is already granted, it leads on with no system
+        /// sheet and without the "skip" connotation, or on the returning subscriber's path
+        /// finishes the tour; on the pace page it is Done, and completes the tour.
         case continueTapped
         /// "Not now" beside Open Health - on the Health screen when access was decided
         /// before the tour, and on the pace page when no steps came back. It is the way past
@@ -392,9 +417,9 @@ public struct OnboardingFeature {
         case closeTapped
         case connectHealthTapped
         case healthAuthResponse(Result<Bool, Error>)
-        /// The reader's week of steps has been read, on the way to the pace page or on a
-        /// return from the Health app while it is up. `stepsReadable` is the Health
-        /// answer the read started from; `pace` is `nil` for a read with nothing honest
+        /// The reader's week of steps has been read, on the way to the pace page from the page
+        /// before it or on a return from the Health app while it is up. `stepsReadable` is the
+        /// Health answer the read started from; `pace` is `nil` for a read with nothing honest
         /// to say, or no read at all because no steps were readable.
         case paceLoaded(stepsReadable: Bool, pace: StepPace?)
         /// Health access was previously decided, so `requestAuthorization()` can't re-prompt —
@@ -604,7 +629,7 @@ public struct OnboardingFeature {
                     state.advance()
                     return .none
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
-                     .healthKit, .pace:
+                     .healthKit, .walkTime, .pace:
                     return .none
                 }
 
@@ -673,6 +698,31 @@ public struct OnboardingFeature {
                 state.watchPairing = paired ? .paired : .notPaired
                 return .none
 
+            case let .walkTimeTapped(option):
+                // The walk-time page's rows, on the goal page's rule: a tap arriving on any other
+                // page is stale, and changes nothing. Nor does one while the week's read after its
+                // Continue is out: the answer is kept by then, and the page it leaves must not show
+                // another.
+                guard state.step == .walkTime, !state.isBusy else { return .none }
+                // The chosen row tapped again keeps the time the reader set on its picker. Any
+                // other row replaces the answer, at its own suggestion - the time its picker opens
+                // on, or none for "It changes day to day".
+                guard state.walkTime?.option != option else { return .none }
+                state.walkTime = .suggested(option)
+                return .none
+
+            case let .walkTimeChanged(hour, minute):
+                // Only the chosen row draws the picker, and only a row with a time, so a change
+                // arriving with no time held - nothing chosen, or "It changes day to day" - or off
+                // the page, or while the week's read is out, is stale.
+                guard
+                    state.step == .walkTime,
+                    !state.isBusy,
+                    let walkTime = state.walkTime?.at(hour: hour, minute: minute)
+                else { return .none }
+                state.walkTime = walkTime
+                return .none
+
             case .restoreTapped:
                 guard state.step == .concept, state.conceptLink == .restore, !state.isRestoring else {
                     return .none
@@ -714,9 +764,10 @@ public struct OnboardingFeature {
 
             case .backTapped:
                 // Only where the page draws the arrow, and never while Apple's sheet or the
-                // week's read is under way: either one ends on the pace page by itself, and
-                // a reader taken back in the middle of it would have the answer land behind
-                // them. The view disables the arrow then as well.
+                // week's read is under way: either one leads on by itself - the sheet off the
+                // Health page, the read onto the pace page - and a reader taken back in the
+                // middle of it would have the answer land behind them. The view disables the
+                // arrow then as well.
                 //
                 // Going back never undoes a system answer. The Health page a reader comes
                 // back to draws what Health said - connected, or the way to the Health app
@@ -835,6 +886,16 @@ public struct OnboardingFeature {
                     state.$profile.withLock { $0.placements = placements.chosen }
                     state.advance()
                     return .none
+                case .walkTime:
+                    // Disabled until a time of day is chosen, and refused here as well - and while
+                    // the week's read below is out, so a second tap cannot start a second read.
+                    guard !state.isBusy, let walkTime = state.walkTime else { return .none }
+                    // When the reader can walk, and the time they are reminded at: what the page
+                    // asking for notifications will set, and the hour the plan and the trial
+                    // reminder use. The time never leaves the device. The page keeps its answer,
+                    // so one the reader comes back to shows it.
+                    state.$profile.withLock { $0.walkTime = walkTime }
+                    return moveOn(&state)
                 case .concept, .meet, .howItHelps, .different:
                     return .none
                 }
@@ -861,7 +922,7 @@ public struct OnboardingFeature {
                     // The pace page is the last page, so its way past finishes the tour.
                     return .send(.delegate(.completed(state.makeResult())))
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement:
+                     .otherAppsReason, .different, .source, .placement, .walkTime:
                     return .none
                 }
 
@@ -886,16 +947,17 @@ public struct OnboardingFeature {
                 }
 
             case .healthAuthResponse(.success(let granted)):
-                // Apple's sheet resolving - granted or declined - moves the tour on to the
-                // pace page, which shows the reader's week, or asks for Steps with a way
-                // past. Declining is still a valid choice and is never punished: the pace
-                // page's "Not now" finishes the tour, and the tank says the same thing
-                // under its bar later.
+                // Apple's sheet resolving - granted or declined - moves the tour on: to the
+                // walk-time page for a new reader, and in the Settings replay to the pace page,
+                // which shows the reader's week, or asks for Steps with a way past. Declining is
+                // still a valid choice and is never punished: the pace page's "Not now" finishes
+                // the tour, and the tank says the same thing under its bar later.
                 //
-                // Nothing this page draws changes yet - not the spinner, not the connected
-                // or blocked flags. They move in `paceLoaded`, in the same update that
-                // moves the tour on, so this page does not swap its buttons in front of the
-                // reader in the moment before it slides away.
+                // Nothing this page draws changes before the move - not the spinner, not the
+                // connected or blocked flags. They change in the same update that moves the
+                // tour on (`leaveHealthKitPage`, or `paceLoaded` when the week is read first),
+                // so this page does not swap its buttons in front of the reader in the moment
+                // before it slides away.
                 //
                 // Except on the returning subscriber's path, where Health is the last page:
                 // the answer finishes the tour, and the tour's screen goes with it, so there
@@ -906,19 +968,13 @@ public struct OnboardingFeature {
                 state.isRequestingPermission = false
                 state.isLoadingPace = false
                 state.stepPace = pace
-                if stepsReadable {
-                    state.healthKitConnected = true
-                    state.healthKitAccessBlocked = false
-                } else if !state.healthKitConnected {
-                    // Decided now, and not readable, so a return to the Health page offers
-                    // the Health app rather than a request that would come straight back
-                    // without a sheet - the blocked state's own definition.
-                    state.healthKitAccessBlocked = true
-                }
+                state.noteHealthAnswer(stepsReadable: stepsReadable)
                 // Only moves the tour if the reader is still on the page the read started
-                // from. A return from the Health app reads the week while the pace page is
-                // already up, and that read must leave the reader where they are.
-                if state.step == .healthKit {
+                // from: the page before the pace page on their path - the walk-time page for a
+                // new reader, the Health page in the Settings replay. A return from the Health
+                // app reads the week while the pace page is already up, and that read must
+                // leave the reader where they are.
+                if OnboardingFlow.page(after: state.step, on: state.path) == .pace {
                     state.move(to: .pace, .forward)
                 }
                 return .none
@@ -950,11 +1006,12 @@ public struct OnboardingFeature {
                 // **The dismissal leads on, as every way off this page does.** It used to
                 // finish the tour and skip the pace page, which had nothing to show a
                 // request that never happened. The rest of the tour is still the reader's,
-                // though, and the pace page's own "Not now" is the way past its ask where
-                // Open Health cannot help - Health restricted on the device, the usual
-                // cause, and the path App Review's managed devices take (18 of their 23
-                // passes on record). So they reach the paywall they are there to review
-                // one tap later, with nothing in the way that cannot be passed.
+                // though: the walk-time page, which needs nothing from Health, and then the
+                // pace page, whose own "Not now" is the way past its ask where Open Health
+                // cannot help - Health restricted on the device, the usual cause, and the
+                // path App Review's managed devices take (18 of their 23 passes on record).
+                // So they reach the paywall they are there to review a few taps later, with
+                // nothing in the way that cannot be passed.
                 //
                 // This does not weaken the review rule the missing skip exists to satisfy.
                 // That rule governs the *pre-request* message - the app must put the user in
@@ -1099,6 +1156,12 @@ public struct OnboardingFeature {
                 // companion to live is not data about their body, and read against widget
                 // adoption later it says whether the how-to after the purchase works. Only the
                 // rows the page drew count, as in the reducer, which it is guarded like.
+                //
+                // Continue on the walk-time page reports the question and the part of the day
+                // chosen, the source page's shape, and never the time: when somebody can walk is
+                // not data about their body, but the time they set is theirs to the minute, and
+                // stays on the device. Guarded like the reducer, a tap during the week's read
+                // included.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
                 case .naming:
@@ -1128,6 +1191,9 @@ public struct OnboardingFeature {
                     let placements = state.offeredPlacements
                     guard placements.isAnswered else { return [] }
                     return [Self.questionAnswered(placements, state: state)]
+                case .walkTime:
+                    guard !state.isBusy, state.walkTime != nil else { return [] }
+                    return [Self.questionAnswered(state.walkTimeSelection, state: state)]
                 case .concept, .companion, .meet, .howItHelps, .different, .pace: return []
                 }
 
@@ -1193,7 +1259,8 @@ public struct OnboardingFeature {
                 switch state.step {
                 case .concept:
                     guard !state.isRestoring else { return [] }
-                case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement:
+                case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
+                     .walkTime:
                     return []
                 case .meet, .howItHelps, .different, .healthKit, .pace:
                     break
@@ -1271,7 +1338,7 @@ public struct OnboardingFeature {
                         .step: .string(state.step.analyticsName),
                     ])]
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement:
+                     .otherAppsReason, .different, .source, .placement, .walkTime:
                     return []
                 }
 
@@ -1352,16 +1419,41 @@ public struct OnboardingFeature {
     /// **On the returning subscriber's path Health is the last page**, so leaving it finishes
     /// the tour, with whatever Health answered (`healthKitEndsTheTour`).
     ///
-    /// **Everywhere else the pace page is next, and it never arrives without its numbers**,
-    /// so the week is read first (`openPacePage`). A page added between Health and the pace
-    /// page is added here.
+    /// **In the Settings replay the pace page is next, and it never arrives without its
+    /// numbers**, so the week is read first (`openPacePage`), and what Health said is noted in
+    /// the update that moves the tour, when the read lands (`paceLoaded`).
+    ///
+    /// **For a new reader the walk-time page is next**, which needs nothing read, so the tour
+    /// moves at once, and what Health said is noted in the same update: this page never swaps
+    /// its buttons in front of the reader before it slides away, and a step back to it finds it
+    /// answered - connected, or the way to the Health app - rather than asking again.
     private func leaveHealthKitPage(_ state: inout State, readable: Bool) -> Effect<Action> {
         guard !state.healthKitEndsTheTour else {
             state.isRequestingPermission = false
             state.healthKitConnected = state.healthKitConnected || readable
             return .send(.delegate(.completed(state.makeResult())))
         }
-        return openPacePage(&state, readable: readable)
+        guard OnboardingFlow.page(after: .healthKit, on: state.path) != .pace else {
+            return openPacePage(&state, readable: readable)
+        }
+        state.isRequestingPermission = false
+        state.noteHealthAnswer(stepsReadable: readable)
+        state.advance()
+        return .none
+    }
+
+    /// Forward from a page the pace page may follow: the walk-time page's Continue.
+    ///
+    /// **The pace page never arrives without its numbers**, so when it is next the reader's
+    /// week is read first, from what Health has said, and the tour moves when the read lands
+    /// (`paceLoaded`), holding the page's Continue and back arrow meanwhile (`isBusy`). Any other
+    /// page is moved to at once.
+    private func moveOn(_ state: inout State) -> Effect<Action> {
+        guard OnboardingFlow.page(after: state.step, on: state.path) == .pace else {
+            state.advance()
+            return .none
+        }
+        return openPacePage(&state, readable: state.healthKitConnected)
     }
 
     /// Reads the reader's week for the pace page. The tour moves onto the page when the
@@ -1446,6 +1538,7 @@ extension OnboardingFeature.Step {
         case .source:          "source"
         case .placement:       "placement"
         case .healthKit:       "health_kit"
+        case .walkTime:        "walk_time"
         case .pace:            "pace"
         }
     }
@@ -1632,11 +1725,34 @@ extension OnboardingFeature.State {
         return entitlement.isPremium && !isRestoring ? .skipAhead : .restore
     }
 
-    /// While Apple's Health sheet is up or the reader's week is being read. Both end on the
-    /// pace page by themselves, so the back arrow waits them out and the Health page's
-    /// button shows a spinner.
+    /// While Apple's Health sheet is up or the reader's week is being read. Both lead on by
+    /// themselves - the sheet off the Health page, the read onto the pace page - so the back
+    /// arrow waits them out, and the button that started either shows a spinner: the Health
+    /// page's, or the walk-time page's Continue.
     var isBusy: Bool {
         isRequestingPermission || isLoadingPace
+    }
+
+    /// Notes what Health has said about steps, in the update that moves the tour off the Health
+    /// page or onto the pace page: readable is a connection, and anything else, once Health has
+    /// been asked, is the blocked state - so a return to the Health page offers the Health app
+    /// rather than a request that would come straight back without a sheet.
+    ///
+    /// **A connection is never undone here.** A grant the reader made in this session stays
+    /// made, whatever a later answer says.
+    mutating func noteHealthAnswer(stepsReadable: Bool) {
+        if stepsReadable {
+            healthKitConnected = true
+            healthKitAccessBlocked = false
+        } else if !healthKitConnected {
+            healthKitAccessBlocked = true
+        }
+    }
+
+    /// The walk-time page's answer as its rows show it: the part of the day chosen, and none
+    /// before one is. The time with it is drawn by the chosen row's picker instead.
+    var walkTimeSelection: OnboardingSelection<OnboardingProfile.WalkTime.Option> {
+        OnboardingSelection(walkTime?.option)
     }
 
     /// Moves to `step`, noting which way the move went for the page transition.

@@ -317,6 +317,24 @@ struct OnboardingScreenContent: View {
             // The name the tour kept, or in the Settings replay the running tank's creature's,
             // which is the one the steps would grow there.
             OnboardingHealthKitScreen(name: store.readersCompanionName, focusedStep: $focusedStep)
+        case .walkTime:
+            // One answer, and a time with it: the chosen row draws the time picker in its
+            // caption's place, set to the time the reader keeps. The line under the title says
+            // who the time is for, in the name the tour kept - the replay never reaches this
+            // page, so the tour's own answers are the only ones to read.
+            OnboardingQuestionScreen(
+                title: Text("Onboarding.WalkTime.Title", bundle: .module),
+                subtitle: OnboardingWalkTimeCopy.subtitle(name: store.keptCompanionName),
+                selection: store.walkTimeSelection,
+                step: .walkTime,
+                focusedStep: $focusedStep,
+                detail: { option in
+                    OnboardingWalkTimePicker(row: option, answer: store.walkTime) { hour, minute in
+                        store.send(.walkTimeChanged(hour: hour, minute: minute))
+                    }
+                },
+                onTap: { store.send(.walkTimeTapped($0)) }
+            )
         case .pace:
             OnboardingPaceScreen(store: store, focusedStep: $focusedStep, forcedIsPad: forcedIsPad)
         }
@@ -877,6 +895,18 @@ struct OnboardingStepControls: View {
             }
         case .healthKit:
             healthKitControls
+        case .walkTime:
+            // Disabled until a time of day is chosen: nothing is chosen for the reader. Busy while
+            // the reader's week is read on the way to the pace page, which never arrives without
+            // its numbers.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.continueButton,
+                isEnabled: store.walkTime != nil,
+                isBusy: store.isBusy
+            ) {
+                store.send(.continueTapped)
+            }
         case .pace:
             paceControls
         }
@@ -909,8 +939,8 @@ struct OnboardingStepControls: View {
             // Already granted (e.g. a Settings replay): confirm the connection and offer a
             // plain forward button instead of a request.
             //
-            // "Continue" rather than "Done": the pace page follows, with the reader's week
-            // on it. It says "Done".
+            // "Continue" rather than "Done": more follows - the walk-time page, or in the
+            // replay the pace page, with the reader's week on it. That page says "Done".
             OnboardingGrantedControls(
                 statusKey: "Onboarding.HealthKit.Connected",
                 continueKey: "Onboarding.Common.Continue",
@@ -960,8 +990,8 @@ struct OnboardingStepControls: View {
             // Store Review Guideline 5.1.1(iv)). Declining still happens - in Apple's own
             // sheet ("Don't Allow") - and the tour moves on from every outcome, so Health
             // stays optional without an in-app skip. Do NOT add a "Not now" here: it was the
-            // exact thing App Review rejected. The sheet resolving leads to the pace page,
-            // which carries the post-request "Not now".
+            // exact thing App Review rejected. The sheet resolving leads on, through the
+            // walk-time page to the pace page, which carries the post-request "Not now".
             //
             // "Every outcome" includes a throw, and that half is load-bearing rather than
             // incidental: this is the one page with no skip, so a failure that left the
@@ -971,9 +1001,9 @@ struct OnboardingStepControls: View {
             // tap is still what moves them on, just via OK instead of the sheet. If that path
             // is ever narrowed, this button needs a fallback affordance in the same change.
             //
-            // The spinner holds through the read of the reader's week, after the sheet has
-            // answered, so the button cannot be tapped again while the pace page is on its
-            // way.
+            // In the Settings replay, where the pace page follows Health, the spinner holds
+            // through the read of the reader's week after the sheet has answered, so the
+            // button cannot be tapped again while the pace page is on its way.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.healthKitConnect,
@@ -1029,7 +1059,8 @@ private struct OnboardingGrantedControls: View {
     let statusKey: LocalizedStringKey
     let continueKey: LocalizedStringKey
     let continueID: String
-    /// While the reader's week is read on the way to the pace page.
+    /// While Apple's sheet is still answering, or in the Settings replay while the reader's week
+    /// is read on the way to the pace page.
     var isBusy: Bool = false
     let action: () -> Void
 

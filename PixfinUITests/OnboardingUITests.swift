@@ -7,8 +7,8 @@ import XCTest
 /// naming and meet pages, the goal, activity and obstacles questions, the page answering the
 /// obstacles, the other-apps question and the question asked after a yes there, the page on how
 /// Pixfin works differently, the question asking where the reader heard about Pixfin, the one
-/// asking where their companion should live, the Health page and the pace page after it, and
-/// every way the tour completes.
+/// asking where their companion should live, the Health page, the question asking when the reader
+/// can walk and the pace page after it, and every way the tour completes.
 /// (The Settings → Replay entry is covered by `SettingsUITests`.)
 ///
 /// Launch + element plumbing come from `PixfinUITestCase`. Determinism: each UITest run isolates
@@ -340,9 +340,9 @@ final class OnboardingUITests: PixfinUITestCase {
 
         answerOtherApps(.yes)
         waitForOtherAppsReasonPage()
-        // "Step 10 of 15": the page joins the count with the yes. The numbers are read rather
+        // "Step 10 of 16": the page joins the count with the yes. The numbers are read rather
         // than the words, which follow the simulator's language.
-        assertLabel(progress, contains: "15")
+        assertLabel(progress, contains: "16")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
 
         let streak = otherAppsReasonRow(.streak)
@@ -373,12 +373,12 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(otherAppsReasonPage.waitForNonExistence(timeout: 5), "The reason page did not leave")
 
         // A no takes the page off the reader's path: Continue leads straight on to the different
-        // page, and the bar's count loses the page - "Step 10 of 14".
+        // page, and the bar's count loses the page - "Step 10 of 15".
         answerOtherApps(.no)
         XCTAssertTrue(differentPage.waitForExistence(timeout: 5), "A no should lead straight on to the different page")
         XCTAssertFalse(otherAppsReasonPage.exists, "A no must not ask what made the reader stop")
-        assertLabel(progress, contains: "14")
-        XCTAssertFalse(progress.label.contains("15"), "The bar should no longer count the page asked after a yes")
+        assertLabel(progress, contains: "15")
+        XCTAssertFalse(progress.label.contains("16"), "The bar should no longer count the page asked after a yes")
 
         backArrow.tap()
         XCTAssertTrue(otherAppsPage.waitForExistence(timeout: 5),
@@ -412,8 +412,8 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 11 of 15": after a yes, the reason page counts as well.
-        assertLabel(progress, contains: "15")
+        // "Step 11 of 16": after a yes, the reason page counts as well.
+        assertLabel(progress, contains: "16")
         XCTAssertTrue(continueButton.isEnabled, "The page asks for nothing, so its Continue never waits")
 
         continueButton.tap()
@@ -442,9 +442,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 12 of 15": after a yes and a reason, every page before it counts.
+        // "Step 12 of 16": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "12")
-        assertLabel(progress, contains: "15")
+        assertLabel(progress, contains: "16")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
 
         let tiktok = sourceRow(.tiktok)
@@ -488,9 +488,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The page should draw the progress bar")
-        // "Step 13 of 15": after a yes and a reason, every page before it counts.
+        // "Step 13 of 16": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "13")
-        assertLabel(progress, contains: "15")
+        assertLabel(progress, contains: "16")
         XCTAssertFalse(continueButton.isEnabled, "Nothing is ticked for the reader, so Continue must wait")
 
         let home = placementRow(.homeScreen)
@@ -531,10 +531,10 @@ final class OnboardingUITests: PixfinUITestCase {
     }
 
     /// The Health page asks in the companion's name - "Let Pip see your steps" - which is the
-    /// reader's own text, so the same in any language. It is the second-to-last step, with the
+    /// reader's own text, so the same in any language. It is the third-to-last step, with the
     /// back arrow still drawn, and its Continue still opens Apple's sheet (mocked in DEBUG; with
-    /// no seed it has no steps to give), after which the pace page asks for Health with a way
-    /// past.
+    /// no seed it has no steps to give), after which the tour leads on to the question asking when
+    /// the reader can walk - not to the pace page, whose week is read from that page.
     func testHealthPageAsksInTheCompanionsName() {
         launch(onboardingSeen: false)
         walkPitchScreens(name: "Pip")
@@ -545,13 +545,73 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(backArrow.exists, "The Health page should draw the back arrow")
         let progress = element(AccessibilityID.Onboarding.progress)
         XCTAssertTrue(progress.exists, "The Health page should draw the progress bar")
-        // "Step 14 of 15": after a yes and a reason, every page before it counts.
+        // "Step 14 of 16": after a yes and a reason, every page before it counts.
         assertLabel(progress, contains: "14")
-        assertLabel(progress, contains: "15")
+        assertLabel(progress, contains: "16")
 
         healthKitConnect.tap()
+        XCTAssertTrue(walkTimePage.waitForExistence(timeout: 5),
+                      "Health answering should lead on to the question asking when the reader can walk")
+        XCTAssertFalse(app.buttons[AccessibilityID.Onboarding.paceNotNow].exists,
+                       "The pace page comes after the walk-time page, not straight after Health")
+    }
+
+    /// The question after the Health page, which takes one answer and a time: when the reader can
+    /// usually walk. Nothing is chosen for the reader, so Continue waits for a row. A time row
+    /// chosen draws a time picker in its caption's place, and "It changes day to day" draws none;
+    /// another row tapped replaces the answer. The line under the title says the companion's name
+    /// - the reader's own text, so the same in any language. The arrow back finds the Health page
+    /// answered, and its way on returns to the page with the answer still chosen; Continue leads
+    /// on to the pace page. Rows below the second are scrolled into view first, for the smaller
+    /// phones.
+    func testWalkTimePageTakesOneAnswerThenMovesOn() {
+        launch(onboardingSeen: false)
+        walkToWalkTimePage(name: "Pip")
+
+        XCTAssertTrue(backArrow.exists, "The page should draw the back arrow")
+        let progress = element(AccessibilityID.Onboarding.progress)
+        XCTAssertTrue(progress.exists, "The page should draw the progress bar")
+        // "Step 15 of 16": after a yes and a reason, every page before it counts.
+        assertLabel(progress, contains: "15")
+        assertLabel(progress, contains: "16")
+        let subtitle = walkTimePage.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
+        XCTAssertTrue(subtitle.waitForExistence(timeout: 5), "The page should say the companion's name")
+        XCTAssertFalse(continueButton.isEnabled, "Nothing is chosen for the reader, so Continue must wait")
+        XCTAssertFalse(walkTimePicker.exists, "With no row chosen, no row draws a picker")
+
+        let lunch = walkTimeRow(.lunch)
+        lunch.tap()
+        XCTAssertTrue(waitUntilSelected(lunch, timeout: 5), "A tapped row should read as chosen")
+        XCTAssertTrue(walkTimePicker.waitForExistence(timeout: 5), "A time row chosen should draw its picker")
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A row chosen should enable Continue")
+
+        let varies = walkTimeRow(.varies)
+        scrollIntoView(varies)
+        varies.tap()
+        XCTAssertTrue(waitUntilSelected(varies, timeout: 5), "Another row tapped should be chosen")
+        XCTAssertTrue(waitUntilSelected(lunch, false, timeout: 5), "It should replace the row before it")
+        XCTAssertTrue(walkTimePicker.waitForNonExistence(timeout: 5),
+                      "It changes day to day sets no time, so no row draws a picker")
+
+        let evening = walkTimeRow(.evening)
+        scrollIntoView(evening)
+        evening.tap()
+        XCTAssertTrue(waitUntilSelected(evening, timeout: 5), "The evening row tapped should be chosen")
+        XCTAssertTrue(walkTimePicker.waitForExistence(timeout: 5), "The evening row should draw its picker")
+
+        // Back to Health, which keeps its answer: the unseeded mock has no steps to give, so the
+        // page offers the Health app and Not now, and Not now leads on again.
+        backArrow.tap()
+        XCTAssertTrue(healthKitPage.waitForExistence(timeout: 5), "The back arrow should return to the Health page")
+        XCTAssertTrue(walkTimePage.waitForNonExistence(timeout: 5), "The walk-time page did not leave")
+        tapButton(AccessibilityID.Onboarding.healthKitSkip)
+        XCTAssertTrue(walkTimePage.waitForExistence(timeout: 5), "Health's way on should return to the walk-time page")
+        XCTAssertTrue(waitUntilSelected(walkTimeRow(.evening), timeout: 5), "The row chosen should still be chosen")
+
+        continueButton.tap()
         XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.paceNotNow].waitForExistence(timeout: 5),
-                      "Health answering without steps should lead on to the pace page's ask")
+                      "Continue should keep the answer and move on to the pace page's ask")
+        XCTAssertFalse(backArrow.exists, "The pace page must not draw a back arrow")
     }
 
     /// First-launch onboarding run to the end. HealthKit offers no in-app skip on its
@@ -571,16 +631,17 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The app must not be reachable behind the gate")
     }
 
-    /// The sheet resolving no longer ends the tour: it lands on the pace page. With no steps
-    /// coming back (the unseeded mock has none, which is what a decline looks like), the page
-    /// asks for Health - and offers a way past, since a page that locked the reader in would
-    /// trap everyone the steps check is wrong about, App Review among them.
+    /// The sheet resolving does not end the tour: past the walk-time page, it lands on the pace
+    /// page. With no steps coming back (the unseeded mock has none, which is what a decline looks
+    /// like), the page asks for Health - and offers a way past, since a page that locked the
+    /// reader in would trap everyone the steps check is wrong about, App Review among them.
     func testPacePageWithoutStepsAsksForHealthWithAWayPast() {
         launch(onboardingSeen: false, premium: false)
         walkPitchScreens()
 
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
         healthKitConnect.tap()
+        answerWalkTime()
 
         // The ask, not the paywall. (Open Health isn't tapped: it would background the app
         // to the Health app.)
@@ -602,12 +663,14 @@ final class OnboardingUITests: PixfinUITestCase {
     /// The page the tour now builds toward: a week of steps comes back, and the reader sees
     /// a daily plan set from their own week and how long walking it would take to raise a
     /// companion, on the screen before the paywall. `screenshotStats` gives the HealthKit mock readable steps
-    /// and a varied week, so the Health page opens already connected.
+    /// and a varied week, so the Health page opens already connected. The week is read on the
+    /// walk-time page's Continue, on the way to the pace page.
     func testPacePageShowsTheReadersWeek() {
         launch(onboardingSeen: false, screenshotStats: true)
         walkPitchScreens()
 
         tapButton(AccessibilityID.Onboarding.healthKitContinue)
+        answerWalkTime()
 
         XCTAssertTrue(element(AccessibilityID.Onboarding.pacePlan).waitForExistence(timeout: 5),
                       "A week of steps should put the reader's daily plan on the pace page")
@@ -690,8 +753,9 @@ final class OnboardingUITests: PixfinUITestCase {
     /// HealthKit screen replaces "Connect" with "Open Health" (the Health app is the only place
     /// to re-enable). `denyPermissions` makes the mock report `.unnecessary` + not-readable.
     /// (The button isn't tapped: it would background the app to the Health app.) The "Not now"
-    /// beside it leads on to the pace page rather than ending the tour, as every way off the
-    /// Health page does, and that page's own "Not now" is the rest of the way out.
+    /// beside it leads on rather than ending the tour, as every way off the Health page does - to
+    /// the walk-time page, and past it to the pace page - and that page's own "Not now" is the
+    /// rest of the way out.
     func testHealthDeniedShowsOpenHealth() {
         launch(onboardingSeen: false, denyPermissions: true)
         walkPitchScreens()
@@ -703,10 +767,13 @@ final class OnboardingUITests: PixfinUITestCase {
                        "The Connect CTA must not show when access was denied (it would silently no-op)")
 
         tapButton(AccessibilityID.Onboarding.healthKitSkip)
-        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.paceNotNow].waitForExistence(timeout: 5),
-                      "Not now on the Health page should lead on to the pace page's ask")
+        XCTAssertTrue(walkTimePage.waitForExistence(timeout: 5),
+                      "Not now on the Health page should lead on to the walk-time page")
         XCTAssertTrue(element(AccessibilityID.Onboarding.root).exists,
                       "Not now on the Health page must not end the tour")
+        answerWalkTime()
+        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.paceNotNow].waitForExistence(timeout: 5),
+                      "The walk-time page should lead on to the pace page's ask")
 
         tapButton(AccessibilityID.Onboarding.paceNotNow)
         assertOnboardingDismissed()
@@ -743,13 +810,16 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(healthKitConnect.exists, "The alert must be read against the Health screen, not a screen the flow already moved to")
 
         // Dismissing is what moves them on - and it has to, because this step has no skip.
-        // It leads on as every way off the Health page does, to the pace page, whose own
-        // "Not now" needs nothing Health can refuse: not being trapped is only worth anything
-        // if the user actually reaches the app. This is the path App Review's managed devices
-        // take.
+        // It leads on as every way off the Health page does, to the walk-time page, which needs
+        // nothing from Health, and past it to the pace page, whose own "Not now" needs nothing
+        // Health can refuse: not being trapped is only worth anything if the user actually
+        // reaches the app. This is the path App Review's managed devices take.
         alertOK.tap()
+        XCTAssertTrue(walkTimePage.waitForExistence(timeout: 5),
+                      "Dismissing the alert should lead on to the walk-time page")
+        answerWalkTime()
         XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.paceNotNow].waitForExistence(timeout: 5),
-                      "Dismissing the alert should lead on to the pace page's ask")
+                      "The walk-time page should lead on to the pace page's ask")
         tapButton(AccessibilityID.Onboarding.paceNotNow)
         assertOnboardingDismissed()
     }
@@ -764,14 +834,15 @@ final class OnboardingUITests: PixfinUITestCase {
         launch(onboardingSeen: false, seedNearCompleteTank: true)
         walkPitchScreens()
 
-        // HealthKit already connected → Continue, not Connect / Not now. The pace page
-        // follows it, and that page's Done ends the tour.
+        // HealthKit already connected → Continue, not Connect / Not now. The walk-time page
+        // follows it, then the pace page, and that page's Done ends the tour.
         let healthKitContinue = app.buttons[AccessibilityID.Onboarding.healthKitContinue]
         XCTAssertTrue(healthKitContinue.waitForExistence(timeout: 5),
                       "HealthKit screen should confirm the connection with a forward button")
         XCTAssertFalse(healthKitConnect.exists,
                        "The Connect CTA must not show when Health is already connected")
         healthKitContinue.tap()
+        answerWalkTime()
 
         tapButton(AccessibilityID.Onboarding.paceDone)
         assertOnboardingDismissed()
@@ -935,6 +1006,21 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// The Health page's root, which the shell puts on it. Type-agnostic: it is a container.
     private var healthKitPage: XCUIElement { element(AccessibilityID.Onboarding.page("health-kit")) }
+
+    /// The walk-time page's root, which the shell puts on it. Type-agnostic: it is a container.
+    private var walkTimePage: XCUIElement { element(AccessibilityID.Onboarding.page("walk-time")) }
+
+    /// The walk-time page's time picker, drawn on the chosen row when it has a time. Type-agnostic:
+    /// a compact date picker is its own kind of element.
+    private var walkTimePicker: XCUIElement { element(AccessibilityID.Onboarding.walkTimePicker) }
+
+    /// A row on the walk-time page. Its id takes the option's raw value, hyphenated.
+    private func walkTimeRow(_ option: OnboardingProfile.WalkTime.Option) -> XCUIElement {
+        app.buttons[AccessibilityID.Onboarding.option(
+            page: "walk-time",
+            option: option.rawValue.replacingOccurrences(of: "_", with: "-")
+        )]
+    }
 
     /// A row on the placement page. Its id takes the place's raw value, hyphenated.
     private func placementRow(_ placement: OnboardingProfile.Placement) -> XCUIElement {
@@ -1218,6 +1304,41 @@ final class OnboardingUITests: PixfinUITestCase {
         continueButton.tap()
     }
 
+    /// Advances to the walk-time page, past the Health page with its Connect - Apple's sheet is
+    /// mocked in DEBUG, and with no seed it has no steps to give - and waits for the Health page
+    /// to have gone. The companion keeps its species name unless `name` gives it one.
+    private func walkToWalkTimePage(name: String? = nil, file: StaticString = #filePath, line: UInt = #line) {
+        walkPitchScreens(name: name)
+        XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown",
+                      file: file, line: line)
+        healthKitConnect.tap()
+        waitForWalkTimePage(file: file, line: line)
+    }
+
+    /// Waits for the walk-time page, and for the Health page to have gone.
+    private func waitForWalkTimePage(file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(walkTimePage.waitForExistence(timeout: 5), "The walk-time page did not appear",
+                      file: file, line: line)
+        XCTAssertTrue(healthKitPage.waitForNonExistence(timeout: 5), "The Health page did not leave",
+                      file: file, line: line)
+    }
+
+    /// Passes the walk-time page with `option` chosen, at the time its row suggests: the lunch
+    /// row by default, which every phone shows above the pinned bar.
+    private func answerWalkTime(
+        _ option: OnboardingProfile.WalkTime.Option = .lunch,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        waitForWalkTimePage(file: file, line: line)
+        let row = walkTimeRow(option)
+        scrollIntoView(row)
+        row.tap()
+        XCTAssertTrue(waitUntilEnabled(continueButton, timeout: 5), "A row chosen should enable Continue",
+                      file: file, line: line)
+        continueButton.tap()
+    }
+
     /// Passes the meet page with its Let's go.
     ///
     /// **It waits for the naming page to have gone first.** The meet page's Let's go takes the
@@ -1284,18 +1405,21 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// From the first onboarding screen, proceeds through HealthKit via "Continue" - its
     /// pre-request screen has no in-app skip (the system sheet always shows, mocked in
-    /// DEBUG) - then past the pace page. With no seed the mock has no steps to give, so the
-    /// page asks for Health, and "Not now" is what ends the tour.
+    /// DEBUG) - then past the walk-time page with the lunch row chosen, and past the pace page.
+    /// With no seed the mock has no steps to give, so the pace page asks for Health, and "Not
+    /// now" is what ends the tour.
     private func completeByProceeding(name: String? = nil) {
         walkPitchScreens(name: name)
         XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
         healthKitConnect.tap()
+        answerWalkTime()
         tapButton(AccessibilityID.Onboarding.paceNotNow)
     }
 
     /// The Settings replay's own path: the first page, then Health, then the pace page. It
     /// has no companion page and asks no questions - the replay is there to reach Health and
-    /// re-read the plan - so the first page's Next leads straight to the Health page.
+    /// re-read the plan - so the first page's Next leads straight to the Health page, and the
+    /// Health page straight to the plan, with no question about when the reader can walk.
     private func completeReplayByProceeding() {
         XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "The replay did not appear")
         conceptNext.tap()
@@ -1308,6 +1432,9 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertFalse(meetPage.exists, "The replay has no companion to meet")
         XCTAssertFalse(goalPage.exists, "The replay asks no questions")
         healthKitConnect.tap()
+        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.paceNotNow].waitForExistence(timeout: 5),
+                      "The replay's plan should follow the Health page directly")
+        XCTAssertFalse(walkTimePage.exists, "The replay should not ask when the reader can walk")
         tapButton(AccessibilityID.Onboarding.paceNotNow)
     }
 

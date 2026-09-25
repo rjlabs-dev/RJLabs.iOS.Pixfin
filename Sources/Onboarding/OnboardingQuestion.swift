@@ -197,7 +197,11 @@ extension OnboardingFeature {
 /// **The page's Continue is the shell's**, in the pinned bar below the page
 /// (`AccessibilityID.Onboarding.continueButton`), disabled until the answer is in. So is
 /// its root id, which the shell puts on every page.
-struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
+///
+/// **A row can carry a control in its caption's place** (`detail`): the walk-time page's
+/// time picker, on its chosen row. Every other page draws none, and builds its screen
+/// without saying so.
+struct OnboardingQuestionScreen<Question: OnboardingQuestion, Detail: View>: View {
 
     let title: Text
     let subtitle: Text?
@@ -205,6 +209,9 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
     /// The page, for the title's VoiceOver focus on arrival.
     let step: OnboardingFeature.Step
     var focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding
+    /// The control a row draws in its caption's place, or `nil` for its caption
+    /// (`OnboardingQuestionRow.detail`).
+    let detail: (Question) -> Detail?
     let onTap: (Question) -> Void
 
     init(
@@ -213,6 +220,7 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
         selection: OnboardingSelection<Question>,
         step: OnboardingFeature.Step,
         focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding,
+        detail: @escaping (Question) -> Detail?,
         onTap: @escaping (Question) -> Void
     ) {
         self.title = title
@@ -220,6 +228,7 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
         self.selection = selection
         self.step = step
         self.focusedStep = focusedStep
+        self.detail = detail
         self.onTap = onTap
     }
 
@@ -229,7 +238,12 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     OnboardingPageHeader(title: title, subtitle: subtitle, step: step, focusedStep: focusedStep)
                     Spacer(minLength: OnboardingQuestionMetrics.headerGap)
-                    OnboardingQuestionRows(options: Array(Question.allCases), selection: selection, onTap: onTap)
+                    OnboardingQuestionRows(
+                        options: Array(Question.allCases),
+                        selection: selection,
+                        detail: detail,
+                        onTap: onTap
+                    )
                     Spacer(minLength: OnboardingQuestionMetrics.bottomGap)
                 }
                 .padding(.horizontal, OnboardingQuestionMetrics.horizontalMargin)
@@ -249,15 +263,41 @@ struct OnboardingQuestionScreen<Question: OnboardingQuestion>: View {
     }
 }
 
+extension OnboardingQuestionScreen where Detail == EmptyView {
+
+    /// A question page whose rows all draw their captions: every page but the walk-time page.
+    init(
+        title: Text,
+        subtitle: Text? = nil,
+        selection: OnboardingSelection<Question>,
+        step: OnboardingFeature.Step,
+        focusedStep: AccessibilityFocusState<OnboardingFeature.Step?>.Binding,
+        onTap: @escaping (Question) -> Void
+    ) {
+        self.init(
+            title: title,
+            subtitle: subtitle,
+            selection: selection,
+            step: step,
+            focusedStep: focusedStep,
+            detail: { _ in nil },
+            onTap: onTap
+        )
+    }
+}
+
 /// A question's rows, stacked: `OnboardingQuestionScreen`'s, and the placement page's under
 /// its picture. Each row carries its option's id and plays the selection haptic.
 ///
 /// **`options` rather than every case**, because the placement page draws fewer rows than
 /// its question has: no Apple Watch without a watch paired.
-struct OnboardingQuestionRows<Question: OnboardingQuestion>: View {
+struct OnboardingQuestionRows<Question: OnboardingQuestion, Detail: View>: View {
 
     let options: [Question]
     let selection: OnboardingSelection<Question>
+    /// The control a row draws in its caption's place, or `nil` for its caption
+    /// (`OnboardingQuestionRow.detail`).
+    let detail: (Question) -> Detail?
     let onTap: (Question) -> Void
 
     /// Counts taps, so every tap plays the selection haptic - a second tap on the chosen
@@ -267,30 +307,48 @@ struct OnboardingQuestionRows<Question: OnboardingQuestion>: View {
 
     /// Spelled out because the private state above would otherwise make the memberwise
     /// initializer private, out of reach of the pages.
-    init(options: [Question], selection: OnboardingSelection<Question>, onTap: @escaping (Question) -> Void) {
+    init(
+        options: [Question],
+        selection: OnboardingSelection<Question>,
+        detail: @escaping (Question) -> Detail?,
+        onTap: @escaping (Question) -> Void
+    ) {
         self.options = options
         self.selection = selection
+        self.detail = detail
         self.onTap = onTap
     }
 
     var body: some View {
         VStack(spacing: OnboardingQuestionMetrics.rowSpacing) {
             ForEach(options, id: \.self) { option in
+                // The id goes on the row's button rather than on the row, since a row carrying
+                // a detail is the button and the detail's own control, and an id put on the
+                // pair would be handed down to the control and replace its own.
                 OnboardingQuestionRow(
                     symbol: option.symbol,
                     label: option.label,
                     caption: option.caption,
                     mode: Question.mode,
                     isSelected: selection.contains(option),
+                    accessibilityID: option.accessibilityID,
+                    detail: detail(option),
                     action: {
                         taps += 1
                         onTap(option)
                     }
                 )
-                .accessibilityIdentifier(option.accessibilityID)
             }
         }
         .sensoryFeedback(.selection, trigger: taps)
+    }
+}
+
+extension OnboardingQuestionRows where Detail == EmptyView {
+
+    /// Rows that all draw their captions: every page's but the walk-time page's.
+    init(options: [Question], selection: OnboardingSelection<Question>, onTap: @escaping (Question) -> Void) {
+        self.init(options: options, selection: selection, detail: { _ in nil }, onTap: onTap)
     }
 }
 
@@ -352,13 +410,26 @@ enum OnboardingQuestionMetrics {
 /// **Chosen is a trait as well as a mark.** The mark is decorative to VoiceOver, which
 /// hears the row's `.isSelected` trait instead, so it says "selected" rather than reading
 /// the glyph out as "circle".
-struct OnboardingQuestionRow: View {
+///
+/// **A row can draw a control in its caption's place** (`detail`): the walk-time page's time
+/// picker, on its chosen row, in the place where the row showed the time before it was chosen.
+/// The control cannot sit inside the row's button, which would take its taps and fold it into
+/// the row's one VoiceOver element, so the button lays out a hidden copy of it where the
+/// caption goes - the copy's size is the room the row keeps - and the control itself is drawn
+/// over that copy, outside the button, where it takes its own taps and is read on its own. A
+/// row without one lays out exactly as it did before rows could carry one.
+struct OnboardingQuestionRow<Detail: View>: View {
 
     let symbol: String
     let label: Text
     let caption: Text?
     let mode: OnboardingQuestionMode
     let isSelected: Bool
+    /// On the row's button itself, never on the row: a row carrying a detail is two elements,
+    /// and an id put on both would replace the detail's own.
+    let accessibilityID: String
+    /// The control drawn in the caption's place, or `nil` for the caption.
+    let detail: Detail?
     let action: () -> Void
 
     private var shape: RoundedRectangle {
@@ -381,7 +452,16 @@ struct OnboardingQuestionRow: View {
                     label
                         .font(.headline)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let caption {
+                    if let detail {
+                        // The detail's room, kept by a hidden copy of it: the copy is laid
+                        // out, never drawn, tapped or read. The detail itself is drawn over it
+                        // (below).
+                        detail
+                            .fixedSize()
+                            .hidden()
+                            .accessibilityHidden(true)
+                            .anchorPreference(key: OnboardingQuestionRowDetailSlot.self, value: .bounds) { $0 }
+                    } else if let caption {
                         caption
                             .font(.subheadline)
                             .sceneOverlayForegroundStyle(secondary: true)
@@ -406,6 +486,21 @@ struct OnboardingQuestionRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier(accessibilityID)
+        // The detail, over the room its copy keeps. Above the button, so a tap on it is the
+        // detail's, and a tap anywhere else on the row still the button's: the reader outside
+        // the detail has nothing of its own to take a tap.
+        .overlayPreferenceValue(OnboardingQuestionRowDetailSlot.self) { slot in
+            if let detail, let slot {
+                GeometryReader { row in
+                    let frame = row[slot]
+                    detail
+                        .fixedSize()
+                        .frame(width: frame.width, height: frame.height)
+                        .offset(x: frame.minX, y: frame.minY)
+                }
+            }
+        }
     }
 
     @ViewBuilder
@@ -420,6 +515,18 @@ struct OnboardingQuestionRow: View {
                 .font(.title2)
                 .sceneOverlayForegroundStyle(secondary: true)
         }
+    }
+}
+
+/// Where a question row's detail goes: the bounds of the hidden copy the row lays out in its
+/// caption's place, so the detail can be drawn over them, outside the row's button.
+private struct OnboardingQuestionRowDetailSlot: PreferenceKey {
+
+    static let defaultValue: Anchor<CGRect>? = nil
+
+    /// A row lays out one copy at most; the first one reported is the one kept.
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
     }
 }
 

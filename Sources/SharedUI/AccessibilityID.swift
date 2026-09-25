@@ -117,7 +117,13 @@ public enum AccessibilityID {
         public static let healthKitContinue = "onboarding.health-kit.continue"
         public static let healthKitOpenHealth = "onboarding.health-kit.open-health"
 
-        /// The pace page after Health. `pacePlan` is the reader's daily plan, set from their
+        /// The walk-time page's time picker, drawn in the chosen row's caption place once a row
+        /// with a time is chosen, and on no other row. A compact date picker: XCUITest finds it
+        /// among `datePickers`. The page's rows are `option(page: "walk-time", option:)`, and its
+        /// Continue is the shell's (`continueButton`).
+        public static let walkTimePicker = "onboarding.walk-time.picker"
+
+        /// The pace page, the tour's last. `pacePlan` is the reader's daily plan, set from their
         /// average and present only when a week of steps came back - its value still says
         /// average, which is what the headline showed before it became a plan, and a shipped
         /// id stays frozen. `paceDone` ends the tour from it (or from the "you're all set"
