@@ -135,22 +135,38 @@ public enum AccessibilityID {
         /// A row is one element, its words and whether it is done read together, and not a button,
         /// so a UI test finds it type-agnostically. Only the rows this reader's loader ticks are
         /// there: the Health row with steps readable, and the reminder row after the reminders
-        /// page set one. The page has no control: it moves on to the pace page by itself.
+        /// page set one. The page has no control: it moves on to the plan page by itself.
         public static func buildingRow(_ row: String) -> String {
             "onboarding.building.row.\(row)"
         }
 
-        /// The pace page, the tour's last. `pacePlan` is the reader's daily plan, set from their
-        /// average and present only when a week of steps came back - its value still says
-        /// average, which is what the headline showed before it became a plan, and a shipped
-        /// id stays frozen. `paceDone` ends the tour from it (or from the "you're all set"
-        /// state); `paceOpenHealth` / `paceNotNow` are the pair offered when no steps came
-        /// back. Distinct from the Health page's own pair, which a paged `TabView` once kept
-        /// in the hierarchy beside them.
-        public static let pacePlan = "onboarding.pace.average"
-        public static let paceDone = "onboarding.pace.done"
-        public static let paceOpenHealth = "onboarding.pace.open-health"
-        public static let paceNotNow = "onboarding.pace.not-now"
+        /// The plan page, the tour's last, which was the pace page until build 18: its root is
+        /// `onboarding.plan`, and **its controls keep the pace page's ids**, since shipped ids
+        /// stay frozen.
+        ///
+        /// `planAverage` is the line under the plan quoting the reader's usual steps, present
+        /// only when a week of steps came back - its value says average, which is what that page
+        /// showed before it led with a plan. `planContinue` ends the tour from the page when it
+        /// has a plan and Health can see steps; its value still says done, the pace page's
+        /// button. `planOpenHealth` / `planNotNow` are the pair offered when no steps came back.
+        public static let planAverage = "onboarding.pace.average"
+        public static let planContinue = "onboarding.pace.done"
+        public static let planOpenHealth = "onboarding.pace.open-health"
+        public static let planNotNow = "onboarding.pace.not-now"
+
+        /// The plan page's line of the daily goal, rising toward 8,000 a day: one element, read as
+        /// the words under it.
+        public static let planChart = "onboarding.plan.chart"
+        /// The plan page's card for the companion: how soon it grows up, and on a first run the
+        /// first three creatures. One element, its lines read together, and the name among them.
+        public static let planCompanion = "onboarding.plan.companion"
+        /// The plan page's reminder row, "A nudge at 12:30", on the answers card when the
+        /// reminders page set a reminder in this run of the tour, and on no other.
+        public static let planReminder = "onboarding.plan.reminder"
+        /// "How we set it", the plan page's disclosure. The system's own, whose group hands the
+        /// id to the row that opens it and to the words it shows, so a UI test taps the first
+        /// match.
+        public static let planHowWeSetIt = "onboarding.plan.how-we-set-it"
 
         /// Close button — present only when the tour is replayed from Settings; first-launch
         /// onboarding gates app entry and shows no close.

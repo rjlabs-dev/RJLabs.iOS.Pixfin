@@ -37,14 +37,21 @@ struct OnboardingFeatureSnapshotTests {
                 // than `OnboardingView` and passes the flag as a value. (It used to
                 // freeze the CTAs' attention pulse as well; that pulse is gone from
                 // this flow.)
-                // `forcedIsPad` so the iPad capture draws the pace page's iPad wording
-                // rather than whatever idiom the simulator running the suite has.
+                // `forcedIsPad` so the iPad capture draws the plan page's iPad wording
+                // rather than whatever idiom the simulator running the suite has, and
+                // `forcedToday` so the day the plan page names is the same whatever day a
+                // baseline is recorded on.
                 // `displayScale` pinned to the device the axis models, because the
                 // companion page's carousel and the naming page's tank round their tanks
                 // to whole device pixels, so an unpinned one would lay them out
                 // differently on a 3x host than a 2x one. No other page reads it.
                 let host = UIHostingController(
-                    rootView: OnboardingScreenContent(store: store, reduceMotion: true, forcedIsPad: device == .iPad)
+                    rootView: OnboardingScreenContent(
+                        store: store,
+                        reduceMotion: true,
+                        forcedIsPad: device == .iPad,
+                        forcedToday: PlanVariant.today
+                    )
                         .snapshotLanguage(language)
                         .environment(\.displayScale, device.displayScale)
                         .preferredColorScheme(theme.colorScheme)
@@ -68,7 +75,7 @@ struct OnboardingFeatureSnapshotTests {
     }
 
     /// The non-default Health states: already connected (a confirmation + Continue, now
-    /// that the pace page follows), blocked (the "Open Health" route, tinted since the pace
+    /// that the plan page follows), blocked (the "Open Health" route, tinted since the plan
     /// page arrived), and a request that threw - still on the Health step, with the failure
     /// alert over it. Inert services keep `.onLoad`'s probe suspended, so the
     /// seeded `healthKitConnected` / `healthKitAccessBlocked` drive the view. No name is
@@ -738,9 +745,10 @@ struct OnboardingFeatureSnapshotTests {
     /// too, the other-apps-reason page with a yes kept as well, the different, source and
     /// placement pages with a reason kept after the yes, the Health page with a place kept
     /// after those, the walk-time page with Health answered as well, the reminders page with a
-    /// time kept on top, and the loader with the reminder set, so the step-by-step test opens
-    /// each on them, in that creature's water. The loader is drawn part of the way through,
-    /// which shows each of its rows' marks at once.
+    /// time kept on top, the loader with the reminder set, and the plan page after all of it
+    /// with a week of steps read, so the step-by-step test opens each on them, in that
+    /// creature's water. The loader is drawn part of the way through, which shows each of its
+    /// rows' marks at once.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
@@ -758,6 +766,7 @@ struct OnboardingFeatureSnapshotTests {
         if step == .walkTime { WalkTimeVariant.opening.apply(to: &state) }
         if step == .reminders { RemindersVariant.opening.apply(to: &state) }
         if step == .building { BuildingVariant.opening.apply(to: &state) }
+        if step == .plan { PlanVariant.opening.apply(to: &state) }
         return state
     }
 
@@ -899,31 +908,43 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
-    /// The pace page's other states. The step-by-step test above already draws its
-    /// Open Health ask - a tour opened on the page has no steps - so these are the
-    /// answers a week of steps can give: the reader's pace, the encouragement that
-    /// replaces a number past two weeks, and "all set" when there is too little to say.
+    /// The plan page's other states. No steps at all: the plan a sitting reader's answers set,
+    /// over the ask for Steps with Open Health and Not now, the iPad's words on the iPad, over the
+    /// rosy bitterling's Snow Viewing, bright in Light. The Settings replay of an install whose
+    /// tour never asked, with no tank running: a week that plans past 8,000 a day, so "Keep it
+    /// there" under a flat line, the companion unnamed and undrawn, and the answers card saying
+    /// only what the plan is built on, over Still Water. A week so short the days would pass two
+    /// weeks: the encouragement in their place, under a name at the 32-character cap - the
+    /// longest line the companion's card can have - over the silver arowana's Night Lilies. And
+    /// too little of a week: the plan an "on my feet" reader's answers set, every goal ticked, a
+    /// reminder at 7:45 PM and "How we set it" open, drawn scrolled to its end - the cards a phone
+    /// shows only after scrolling - over the medaka's Maple Fall. The English baselines draw the
+    /// time in the 12-hour clock and the rest in the 24-hour one. The step-by-step test draws the
+    /// page as most readers meet it, a week of steps under "Pip" in the jellyfish's water.
     @Test(arguments: SnapshotLanguage.allCases)
-    func snapshotPaceStates(language: SnapshotLanguage) {
+    func snapshotPlanStates(language: SnapshotLanguage) {
         for theme in language.themes {
             for device in language.devices(for: theme) {
-                for variant in PaceVariant.allCases {
-                    var state = OnboardingFeature.State(startingOn: .pace)
-                    variant.apply(to: &state)
-
+                for variant in PlanVariant.allCases where variant != .opening {
                     let store = withDependencies {
                         $0.healthKitService = InertHealthKitService()
                         $0.analyticsService = InertAnalyticsService()
                     } operation: {
-                        Store(initialState: state, reducer: { OnboardingFeature() })
+                        Store(initialState: variant.state, reducer: { OnboardingFeature() })
                     }
                     let host = UIHostingController(
-                        rootView: OnboardingScreenContent(store: store, reduceMotion: true, forcedIsPad: device == .iPad)
-                            .snapshotLanguage(language)
-                            .preferredColorScheme(theme.colorScheme)
-                            .snapshotGlassDisabled()
-                            .snapshotTankParticlesDisabled()
-                            .snapshotCreatureScenesDisabled()
+                        rootView: OnboardingScreenContent(
+                            store: store,
+                            reduceMotion: true,
+                            forcedIsPad: device == .iPad,
+                            forcedToday: PlanVariant.today,
+                            forcedPlanScrollAnchor: variant.scrollAnchor
+                        )
+                        .snapshotLanguage(language)
+                        .preferredColorScheme(theme.colorScheme)
+                        .snapshotGlassDisabled()
+                        .snapshotTankParticlesDisabled()
+                        .snapshotCreatureScenesDisabled()
                     )
                     host.overrideUserInterfaceStyle = theme.uiStyle
 
@@ -1980,30 +2001,147 @@ private enum ConceptVariant: CaseIterable, Sendable {
     }
 }
 
-private enum PaceVariant: CaseIterable, Sendable {
-    /// A week came back: 4,300 a day, which plans 4,800 a day, about eight days to a
-    /// first tank.
-    case numbers
-    /// A week that walks so little the days would pass two weeks, so the page keeps the
-    /// average and encourages instead of naming a number that tells them to give up.
-    case encouragement
-    /// Connected, but the week holds too little to say anything honest.
-    case connected
+private enum PlanVariant: CaseIterable, Sendable {
+    /// A week came back: 4,300 a day, which plans 4,800 - 8,000 a day by Sunday, 8 November -
+    /// and the jellyfish Pip grows up in about eight days, the first three in about four weeks,
+    /// after the energy and mood goals and a reminder at 12:30. In the jellyfish's water. Drawn by
+    /// the step-by-step test rather than here.
+    case opening
+    /// No steps came back, after a sitting reader said so: 3,500 a day, which reaches 8,000 a day
+    /// on Thursday, 26 November, over the ask. No companion card, since without steps nothing
+    /// grows. The weight and mood goals and a reminder at 8:00. Over the rosy bitterling's Snow
+    /// Viewing.
+    case noSteps
+    /// The Settings replay of an install whose tour never asked, with no tank running: a week of
+    /// 9,800 a day plans 10,300, past the target, and the fourth tank's 60,000 steps are about six
+    /// days. No name, no creature, no first three and no answers. Over Still Water.
+    case replayKeepItThere
+    /// A week of 1,500 a day plans 2,000: the encouragement in place of days, under a name at the
+    /// 32-character cap, and the line rising for twelve weeks, to Thursday, 17 December. The habit
+    /// goal, and "It changes day to day", so no reminder. Over the silver arowana's Night Lilies.
+    case encouragementLongName
+    /// Readable, but too little of the week: an "on my feet" reader's 7,500 a day, 8,000 by
+    /// Thursday, 1 October, with every goal, a reminder at 19:45 and "How we set it" open, drawn
+    /// scrolled to its end. Over the medaka's Maple Fall.
+    case noWeekEnd
+
+    /// The day every plan page baseline is drawn on, so the day a plan reaches its target does
+    /// not change with the day a baseline is recorded: Thursday, 24 September 2026, at noon UTC,
+    /// which is that day from UTC-11 to UTC+11.
+    static let today = Date(timeIntervalSince1970: 1_790_251_200)
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+    static let rosyBitterling = CreatureCarouselRoster.species(id: "rosy-bitterling")!
+    static let silverArowana = CreatureCarouselRoster.species(id: "silver-arowana")!
+    static let medaka = CreatureCarouselRoster.species(id: "medaka")!
+
+    /// The tour's companion, or `nil` for the replay's install, whose tour never chose one.
+    var companion: Species? {
+        switch self {
+        case .opening:               Self.jellyfish
+        case .noSteps:               Self.rosyBitterling
+        case .replayKeepItThere:     nil
+        case .encouragementLongName: Self.silverArowana
+        case .noWeekEnd:             Self.medaka
+        }
+    }
+
+    var name: String? {
+        switch self {
+        case .opening, .noSteps, .noWeekEnd: "Pip"
+        case .replayKeepItThere:              nil
+        case .encouragementLongName:          "Sir Reginald Bubblesworth Junior"
+        }
+    }
+
+    /// The week Health gave, or `nil` for too little of one or none.
+    var stepPace: StepPace? {
+        switch self {
+        case .opening:               StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+        case .replayKeepItThere:     StepPace(dailyAverage: 9_800, daysToGrowUp: 6)
+        case .encouragementLongName: StepPace(dailyAverage: 1_500, daysToGrowUp: nil)
+        case .noSteps, .noWeekEnd:   nil
+        }
+    }
+
+    var activity: OnboardingProfile.Activity? {
+        switch self {
+        case .opening, .encouragementLongName: .someWalking
+        case .noSteps:                         .sitting
+        case .noWeekEnd:                       .onFeet
+        case .replayKeepItThere:               nil
+        }
+    }
+
+    var goals: Set<OnboardingProfile.Goal>? {
+        switch self {
+        case .opening:               [.energy, .mood]
+        case .noSteps:               [.weight, .mood]
+        case .replayKeepItThere:     nil
+        case .encouragementLongName: [.habit]
+        case .noWeekEnd:             Set(OnboardingProfile.Goal.allCases)
+        }
+    }
+
+    /// The walk time kept, and with a time the reminder the reminders page set at it.
+    var walkTime: OnboardingProfile.WalkTime? {
+        switch self {
+        case .opening:               OnboardingProfile.WalkTime(option: .lunch, hour: 12, minute: 30)
+        case .noSteps:               OnboardingProfile.WalkTime(option: .morning, hour: 8, minute: 0)
+        case .replayKeepItThere:     nil
+        case .encouragementLongName: OnboardingProfile.WalkTime(option: .varies)
+        case .noWeekEnd:             OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 45)
+        }
+    }
+
+    /// Where the page is scrolled to: its end for the variant drawing the cards below a phone's
+    /// fold, and the top, as the page opens, for the rest.
+    var scrollAnchor: UnitPoint? {
+        self == .noWeekEnd ? .bottom : nil
+    }
+
+    /// The page as this variant draws it: the tour's, or for the replay the Settings replay's.
+    var state: OnboardingFeature.State {
+        var state = OnboardingFeature.State(showsCloseButton: self == .replayKeepItThere)
+        state.step = .plan
+        apply(to: &state)
+        return state
+    }
 
     func apply(to state: inout OnboardingFeature.State) {
-        state.healthKitConnected = true
-        switch self {
-        case .numbers:       state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
-        case .encouragement: state.stepPace = StepPace(dailyAverage: 1_500, daysToGrowUp: nil)
-        case .connected:     break
-        }
+        // Value-backed, as the tour would have left it: the cases of a parameterized test share
+        // one store for a persisted key, and the water, the name, the answers and the counters
+        // written here must not reach the pages drawn beside it.
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: companion?.id,
+            companionJourneyID: companion.flatMap { CreatureCarouselRoster.journeyID(of: $0.id) },
+            companionName: name,
+            goals: goals,
+            activity: activity,
+            walkTime: walkTime
+        ))
+        state.$reminderSchedule = Shared(value: [])
+        state.$currentTank = Shared<Tank?>(value: nil)
+        state.$currentLifetimeSteps = Shared(value: 0)
+        // Three tanks raised before the replay, so the page projects onto the fourth; none
+        // before a first run.
+        state.$lifetimeTanksStarted = Shared(value: self == .replayKeepItThere ? 3 : 0)
+        state.healthKitConnected = self != .noSteps
+        state.healthKitAccessBlocked = self == .noSteps
+        state.stepPace = stepPace
+        // A time kept means the reminders page came before, and it set the reminder. The
+        // replay has no reminders page.
+        if walkTime?.timeOfDay != nil { state.remindersGranted = true }
+        state.showsHowWeSetIt = self == .noWeekEnd
     }
 
     var label: String {
         switch self {
-        case .numbers:       return "pace-numbers"
-        case .encouragement: return "pace-encouragement"
-        case .connected:     return "pace-connected"
+        case .opening:               return "plan"
+        case .noSteps:               return "plan-no-steps"
+        case .replayKeepItThere:     return "plan-replay-keep-it-there"
+        case .encouragementLongName: return "plan-encouragement-long-name"
+        case .noWeekEnd:             return "plan-no-week-end"
         }
     }
 }
@@ -2071,7 +2209,7 @@ extension OnboardingFeature.Step {
         case .walkTime:        return "walkTime"
         case .reminders:       return "reminders"
         case .building:        return "building"
-        case .pace:            return "pace"
+        case .plan:            return "plan"
         }
     }
 }

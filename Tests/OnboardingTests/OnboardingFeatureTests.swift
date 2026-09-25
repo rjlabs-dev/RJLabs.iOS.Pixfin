@@ -28,7 +28,7 @@ struct OnboardingFeatureTests {
 
     init() { uncheckedUseMainSerialExecutor = true }
 
-    /// Any fixed moment - the pace page reads the week before it.
+    /// Any fixed moment - the plan page reads the week before it.
     fileprivate static let fixedNow = Date(timeIntervalSince1970: 1_789_000_000)
 
     /// Six recorded days averaging 4,300 and one with nothing on it: about nine days
@@ -69,7 +69,7 @@ struct OnboardingFeatureTests {
 
     /// The Health page's way on is its Connect or its Continue, so a Next arriving there moves
     /// nobody. It is still reported, as it always has been: the analytics map lets a Next on
-    /// the Health and pace pages through. (It used to arrive from the widget page's Next, the
+    /// the Health and plan pages through. (It used to arrive from the widget page's Next, the
     /// one pitch page before Health, which the placement page's question replaced.)
     @Test("nextTapped on the Health page moves nobody; the tap still reports itself with the page")
     func nextTappedOnTheHealthPageMovesNobody() async {
@@ -278,7 +278,7 @@ struct OnboardingFeatureTests {
 
     /// A reinstalling subscriber runs the tour like anyone else, and this is their way out of
     /// it: past Apple's Health sheet, and done. Health is the last page of their path, so the
-    /// sheet's answer finishes the tour - no pace page, and no read of their week - and the
+    /// sheet's answer finishes the tour - no plan page, and no read of their week - and the
     /// result carries whatever Health said.
     @Test("a restore that finds a purchase goes to Health on the returning path, and Health's answer finishes the tour",
           arguments: [true, false])
@@ -653,7 +653,7 @@ struct OnboardingFeatureTests {
     }
 
     /// Health's Continue, when access is already granted, finishes the returning path rather
-    /// than opening the pace page: the steps probe answered after the reader had already left
+    /// than opening the plan page: the steps probe answered after the reader had already left
     /// page one.
     @Test("Continue on an already-connected Health page finishes the returning path, with no read of the week")
     func continueOnTheReturningPathFinishes() async {
@@ -683,7 +683,7 @@ struct OnboardingFeatureTests {
     // MARK: - HealthKit screen
 
     /// The sheet resolving moves the tour on, and for a new reader the walk-time page is next,
-    /// which needs nothing from Health: the week is read later, on the way to the pace page.
+    /// which needs nothing from Health: the week is read later, on the way to the plan page.
     /// What Health said is noted in the same update that moves the tour - the spinner and the
     /// connected flag change with the page - so the Health page does not swap its buttons in the
     /// moment before it slides away.
@@ -717,7 +717,7 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(history.requestedWindows.value.isEmpty)
         let recorded = await recorder.commands
-        // No completion: the tour ends on the pace page, not on the sheet.
+        // No completion: the tour ends on the plan page, not on the sheet.
         #expect(recorded == [
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingHealthKitResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
@@ -725,10 +725,10 @@ struct OnboardingFeatureTests {
     }
 
     /// Steps readable, but no week to speak of - a phone that stayed on a desk, or a new one: the
-    /// pace page the loader leads to after "It changes day to day" says the reader is all set
-    /// rather than quoting a pace.
-    @Test("steps readable but no week to speak of: the loader after the walk-time page leads to the pace page's all-set copy")
-    func readableWithoutAWeekShowsAllSet() async {
+    /// plan page the loader leads to after "It changes day to day" sets the plan from what the
+    /// reader said about their days, where the pace page used to say they were all set.
+    @Test("steps readable but no week to speak of: the loader after the walk-time page leads to the plan page's plan from the answers")
+    func readableWithoutAWeekShowsThePlanFromTheAnswers() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
         let store = TestStore(initialState: Self.walkTimePage(chosen: .suggested(.varies))) {
@@ -750,7 +750,13 @@ struct OnboardingFeatureTests {
             $0.isLoadingPace = false
         }
         await Self.walkThePlanLoader(store, on: clock)
-        #expect(store.state.paceContent == .connected)
+        #expect(store.state.planContent == .noWeek)
+        // `walkTimePage` kept "Some walking" on the activity page, which starts the plan at
+        // 5,000 - the tank's starting goal for that answer - and the energy goal it hands back.
+        #expect(store.state.plan.dailyGoal == 5_000)
+        #expect(store.state.plan.basis == .answers)
+        #expect(store.state.plan.usualSteps == nil)
+        #expect(store.state.plan.goals == [.energy])
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -766,8 +772,8 @@ struct OnboardingFeatureTests {
     /// Health's answer leads to the walk-time page, and the loader that page's Continue opens
     /// after "It changes day to day" reads the week; after a time, the reminders page comes
     /// first, which the happy path walks.
-    @Test("a week of steps comes back: the pace page shows the reader's plan, average and days, and reports none of it")
-    func connectHealthGrantedWithAWeekShowsThePace() async {
+    @Test("a week of steps comes back: the plan page shows the reader's plan, usual steps and days, and reports none of it")
+    func connectHealthGrantedWithAWeekShowsThePlan() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
         let history = StubHealthKitService(
@@ -813,7 +819,11 @@ struct OnboardingFeatureTests {
             $0.stepPace = pace
         }
         await Self.walkThePlanLoader(store, on: clock)
-        #expect(store.state.paceContent == .numbers(pace))
+        #expect(store.state.planContent == .week(pace))
+        #expect(store.state.plan.dailyGoal == 4_800)
+        #expect(store.state.plan.usualSteps == 4_300)
+        #expect(store.state.plan.basis == .week)
+        #expect(store.state.plan.daysToGrowUp == 8)
 
         await store.finish()
         // The seven whole days before today, read once: today is only partway through.
@@ -837,12 +847,13 @@ struct OnboardingFeatureTests {
     /// One test walking the cases in turn rather than a parameterized one: the budget is
     /// read from a persisted counter, and the cases of a parameterized test share
     /// persisted references, so they would race each other for it.
-    @Test("the pace page projects onto the budget of the tank the reader starts next")
-    func paceUsesTheNextTanksBudget() async {
+    @Test("the plan page projects onto the budget of the tank the reader starts next, and counts three creatures only before the first")
+    func planUsesTheNextTanksBudget() async {
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         // 40,000, 50,000 and then 60,000 steps for every tank from the third on, at the
-        // 4,800 a day that a 4,300 average plans.
-        for (tanksStarted, days) in [(0, 8), (1, 10), (2, 13), (7, 13)] {
+        // 4,800 a day that a 4,300 average plans. "Your first three creatures" is true only of a
+        // reader who has started none: 150,000 steps at 4,800 rising is about four weeks.
+        for (tanksStarted, days, firstThreeWeeks) in [(0, 8, 4), (1, 10, nil), (2, 13, nil), (7, 13, nil)] {
             $lifetimeTanksStarted.withLock { $0 = tanksStarted }
             // The walk-time page, whose Continue reads the week after "It changes day to day".
             // Value-backed, so the walk time it keeps reaches no other test.
@@ -867,6 +878,8 @@ struct OnboardingFeatureTests {
             await store.send(.continueTapped)
             await store.receive(\.paceLoaded)
             #expect(store.state.stepPace == StepPace(dailyAverage: 4_300, daysToGrowUp: days))
+            #expect(store.state.plan.daysToGrowUp == days)
+            #expect(store.state.plan.firstThreeWeeks == firstThreeWeeks)
             await store.finish()
         }
     }
@@ -874,9 +887,9 @@ struct OnboardingFeatureTests {
     /// Declining is a valid choice and still never blocks the tour - but it does not go
     /// straight to the paywall either. It leads on to the walk-time page, which needs nothing
     /// from Health, and from there through the loader - with no Health row, since nothing is
-    /// read - to the pace page's ask, which says what the reader is missing and offers the
-    /// Health app, with "Not now" beside it.
-    @Test("connectHealthTapped → declined: leads on to the walk-time page marked blocked, and through a loader with no Health row to the pace page's Open Health ask with nothing read; tracks prompted, resolved(false)")
+    /// read - to the plan page, which shows the plan the reader would get, says what they are
+    /// missing and offers the Health app, with "Not now" beside it.
+    @Test("connectHealthTapped → declined: leads on to the walk-time page marked blocked, and through a loader with no Health row to the plan page's Open Health ask with nothing read; tracks prompted, resolved(false)")
     func connectHealthDeclinedLandsOnTheAsk() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
@@ -918,7 +931,11 @@ struct OnboardingFeatureTests {
             $0.isLoadingPace = false
         }
         await Self.walkThePlanLoader(store, on: clock)
-        #expect(store.state.paceContent == .noSteps)
+        #expect(store.state.planContent == .noSteps)
+        // Nothing read and nothing said about the reader's days: a typical day's 5,000, shown as
+        // what they would get.
+        #expect(store.state.plan.dailyGoal == 5_000)
+        #expect(store.state.plan.basis == .typical)
 
         await store.finish()
         #expect(history.requestedWindows.value.isEmpty)
@@ -1048,7 +1065,7 @@ struct OnboardingFeatureTests {
 
         // The walk-time page asks nothing of Health either, and after "It changes day to day"
         // its Continue opens the loader, which reads nothing, since nothing is readable, and
-        // leads on to the pace page by itself.
+        // leads on to the plan page by itself.
         await store.send(.walkTimeTapped(.varies)) {
             $0.walkTime = .suggested(.varies)
         }
@@ -1062,9 +1079,9 @@ struct OnboardingFeatureTests {
             $0.isLoadingPace = false
         }
         await Self.walkThePlanLoader(store, on: clock)
-        #expect(store.state.paceContent == .noSteps)
+        #expect(store.state.planContent == .noSteps)
 
-        // The pace page's Not now is the rest of the way out, and it needs nothing Health
+        // The plan page's Not now is the rest of the way out, and it needs nothing Health
         // can refuse: this is the path App Review's managed devices take, where Health is
         // restricted and Open Health cannot help.
         await store.send(.skipTapped)
@@ -1087,7 +1104,7 @@ struct OnboardingFeatureTests {
                 .question: .string("walk_time"), .answer: .string("varies"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingHealthKitSkipped, properties: [
-                .step: .string("pace"), .isReplay: .bool(false),
+                .step: .string("plan"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingCompleted, properties: [
                 .healthKitGranted: .bool(false), .isReplay: .bool(false),
@@ -1095,13 +1112,13 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// "Not now" beside Open Health on the pace page, the tour's last: it finishes the tour,
+    /// "Not now" beside Open Health on the plan page, the tour's last: it finishes the tour,
     /// and `step` says which of the two screens offering the pair the reader turned the Health
     /// app down from.
-    @Test("skipTapped on the pace page: completes without calling the service; tracks skipped with the step, then completed")
-    func skipOnThePacePageCompletes() async {
+    @Test("skipTapped on the plan page: completes without calling the service; tracks skipped with the step, then completed")
+    func skipOnThePlanPageCompletes() async {
         let recorder = RecordingAnalyticsProvider()
-        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .pace)) {
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .plan)) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
@@ -1115,7 +1132,7 @@ struct OnboardingFeatureTests {
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .onboardingHealthKitSkipped, properties: [
-                .step: .string("pace"), .isReplay: .bool(false),
+                .step: .string("plan"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingCompleted, properties: [
                 .healthKitGranted: .bool(false), .isReplay: .bool(false),
@@ -1125,7 +1142,7 @@ struct OnboardingFeatureTests {
 
     /// "Not now" beside Open Health on the Health page, whose access was decided before the
     /// tour. It used to finish the tour; it leads on now, as every way off the page does, to
-    /// the walk-time page, which needs nothing from Health - and from there to the pace page,
+    /// the walk-time page, which needs nothing from Health - and from there to the plan page,
     /// which reads nothing, since nothing is readable, and asks with a way past of its own.
     @Test("skipTapped on the blocked Health page leads on to the walk-time page without reading the week; tracks skipped with the page, and nothing completes")
     func skipOnTheHealthPageLeadsOn() async {
@@ -1209,7 +1226,7 @@ struct OnboardingFeatureTests {
 
         await store.finish()
         let recorded = await recorder.commands
-        // No completion: the tour ends on the pace page, not on the alert.
+        // No completion: the tour ends on the plan page, not on the alert.
         #expect(recorded == [
             .track(.init(id: .onboardingHealthKitPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(
@@ -1523,11 +1540,11 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// The first page has nothing behind it, the loader moves on by itself, and the pace page -
+    /// The first page has nothing behind it, the loader moves on by itself, and the plan page -
     /// the tour's plan page - has the loader behind it, which nobody goes back to. None of them
     /// draws the arrow, and a stray tap there moves nothing.
     @Test("backTapped on a page without the arrow changes nothing",
-          arguments: [OnboardingFeature.Step.concept, .building, .pace])
+          arguments: [OnboardingFeature.Step.concept, .building, .plan])
     func backTappedWithoutTheArrowDoesNothing(step: OnboardingFeature.Step) async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: step)) {
@@ -1544,7 +1561,7 @@ struct OnboardingFeatureTests {
     }
 
     /// Apple's sheet leads off the Health page by itself, and in the Settings replay the week's
-    /// read after it lands on the pace page. A reader taken back in the middle of either would
+    /// read after it lands on the plan page. A reader taken back in the middle of either would
     /// have the answer land behind them, so the arrow waits them out. The walk-time page's own
     /// read is its section's.
     @Test("backTapped on the Health page while the sheet or the week's read is under way changes nothing",
@@ -1795,7 +1812,7 @@ struct OnboardingFeatureTests {
 
     /// A return from the Health app with Steps on, to the blocked Health page. That page
     /// had offered the Health app, so this is a change of mind and is counted as one -
-    /// but the pace page is not in the pager yet, so there is no week to read.
+    /// but the Health page reads no week: that is the plan page's, further on.
     @Test("refreshPermissionStatus on the blocked Health page: steps readable now clears the block and counts a recovery")
     func refreshClearsBlockedWhenHealthReadable() async {
         let recorder = RecordingAnalyticsProvider()
@@ -1825,13 +1842,14 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// The pace page's reason for asking: the reader went to the Health app, turned Steps
-    /// on and came back. The page reads their week then and there, trading its ask for the
-    /// numbers it promised - and stays put, since the reader is already on it.
-    @Test("refreshPermissionStatus on the pace page: steps readable now reads the week into the page; counts a recovery")
-    func recoveryOnThePacePageReadsTheWeek() async {
+    /// The plan page's reason for asking: the reader went to the Health app, turned Steps
+    /// on and came back. The page reads their week then and there, trading its ask - and the
+    /// plan from their answers - for the plan their week sets, and stays put, since the reader
+    /// is already on it.
+    @Test("refreshPermissionStatus on the plan page: steps readable now reads the week into the page; counts a recovery")
+    func recoveryOnThePlanPageReadsTheWeek() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = OnboardingFeature.State(startingOn: .pace)
+        var initial = OnboardingFeature.State(startingOn: .plan)
         initial.healthKitAccessBlocked = true
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
@@ -1844,7 +1862,7 @@ struct OnboardingFeatureTests {
             $0.date.now = Self.fixedNow
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        #expect(store.state.paceContent == .noSteps)
+        #expect(store.state.planContent == .noSteps)
 
         await store.send(.refreshPermissionStatus)
         await store.receive(\.permissionStatusResolved) {
@@ -1852,32 +1870,32 @@ struct OnboardingFeatureTests {
             $0.healthKitAccessBlocked = false
             $0.isLoadingPace = true
         }
-        // Mid-read, the page keeps its ask rather than flashing "you're all set" for the
-        // moment before the numbers replace it.
-        #expect(store.state.paceContent == .noSteps)
+        // Mid-read, the page keeps its ask rather than trading it for Continue for the moment
+        // before the week's plan replaces it.
+        #expect(store.state.planContent == .noSteps)
         let pace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
         await store.receive(\.paceLoaded) {
             $0.isLoadingPace = false
             $0.stepPace = pace
         }
-        #expect(store.state.step == .pace)
-        #expect(store.state.paceContent == .numbers(pace))
+        #expect(store.state.step == .plan)
+        #expect(store.state.planContent == .week(pace))
 
         await store.finish()
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .onboardingHealthKitRecovered, properties: [
-                .step: .string("pace"), .isReplay: .bool(false),
+                .step: .string("plan"), .isReplay: .bool(false),
             ])),
         ])
     }
 
     /// A return that finds Steps still off changes nothing and counts nothing: the reader
     /// came back without turning anything on.
-    @Test("refreshPermissionStatus on the pace page with steps still unreadable: no read, no recovery")
+    @Test("refreshPermissionStatus on the plan page with steps still unreadable: no read, no recovery")
     func refreshWithoutStepsLeavesThePageAsItWas() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = OnboardingFeature.State(startingOn: .pace)
+        var initial = OnboardingFeature.State(startingOn: .plan)
         initial.healthKitAccessBlocked = true
         let store = TestStore(initialState: initial) {
             OnboardingFeature()
@@ -1894,7 +1912,7 @@ struct OnboardingFeatureTests {
     }
 
     @Test("openHealthSettingsTapped opens the Health app and tracks the event with the step; does not complete the tour",
-          arguments: [OnboardingFeature.Step.healthKit, .pace])
+          arguments: [OnboardingFeature.Step.healthKit, .plan])
     func openHealthSettingsOpensHealthApp(step: OnboardingFeature.Step) async {
         let recorder = RecordingAnalyticsProvider()
         let captured = LockIsolated<[URL]>([])
@@ -1972,9 +1990,9 @@ struct OnboardingFeatureTests {
     }
 
     /// The Settings replay asks no questions, so the plan follows Health directly: Continue on a
-    /// page already connected reads the reader's week and opens the pace page when the read lands.
-    @Test("in the Settings replay, continueTapped on healthKit (already connected) opens the pace page with the reader's week")
-    func replayContinueFromHealthKitOpensThePacePage() async {
+    /// page already connected reads the reader's week and opens the plan page when the read lands.
+    @Test("in the Settings replay, continueTapped on healthKit (already connected) opens the plan page with the reader's week")
+    func replayContinueFromHealthKitOpensThePlanPage() async {
         let recorder = RecordingAnalyticsProvider()
         var initial = OnboardingFeature.State(showsCloseButton: true)
         initial.step = .healthKit
@@ -1993,7 +2011,7 @@ struct OnboardingFeatureTests {
         await store.receive(\.paceLoaded) {
             $0.isLoadingPace = false
             $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
-            $0.step = .pace
+            $0.step = .plan
         }
 
         await store.finish()
@@ -2026,12 +2044,12 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// Done on the pace page is the tour's last control. It reports nothing of its own;
+    /// Continue on the plan page is the tour's last control. It reports nothing of its own;
     /// the completion says everything, including whether steps were readable by the end.
-    @Test("continueTapped on the pace page (Done) completes the tour; tracks only the completion")
-    func doneOnThePacePageCompletes() async {
+    @Test("continueTapped on the plan page completes the tour; tracks only the completion")
+    func continueOnThePlanPageCompletes() async {
         let recorder = RecordingAnalyticsProvider()
-        var initial = OnboardingFeature.State(startingOn: .pace)
+        var initial = OnboardingFeature.State(startingOn: .plan)
         initial.healthKitConnected = true
         initial.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
         let store = TestStore(initialState: initial) {
@@ -2053,11 +2071,11 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// A read only moves the tour from the page it started on: the page before the pace page on
+    /// A read only moves the tour from the page it started on: the page before the plan page on
     /// the reader's path, which is the Health page in the Settings replay - a new reader's read
     /// runs on the loader, which moves the tour itself. The back arrow is held while one is under
     /// way, so the reader should never be elsewhere when it lands - but if they are, it keeps its
-    /// numbers for the pace page and leaves them where they are. For a new reader the Health page
+    /// numbers for the plan page and leaves them where they are. For a new reader the Health page
     /// is one such place, whose answer leads to the walk-time page, and so is the walk-time page,
     /// whose Continue used to read the week before the loader did.
     @Test("paceLoaded with the reader off the page the read started from keeps them where they are; not tracked",
@@ -2087,24 +2105,212 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// What the page says follows from what is known - and never claims access is off,
+    /// Which plan the page draws follows from what is known - and it never claims access is off,
     /// since a reader who allowed access on a device with no steps looks the same.
-    @Test("paceContent: numbers when a week came back, all set when connected without one, the ask otherwise")
-    func paceContentFollowsWhatIsKnown() {
-        var state = OnboardingFeature.State(startingOn: .pace)
-        #expect(state.paceContent == .noSteps)
+    @Test("planContent: the week's plan when a week came back, the answers' when connected without one, the ask otherwise")
+    func planContentFollowsWhatIsKnown() {
+        var state = OnboardingFeature.State(startingOn: .plan)
+        #expect(state.planContent == .noSteps)
 
         state.healthKitConnected = true
-        #expect(state.paceContent == .connected)
+        #expect(state.planContent == .noWeek)
 
-        // Reading the week after a return: keep the ask until the numbers land.
+        // Reading the week after a return: keep the ask until the week's plan lands.
         state.isLoadingPace = true
-        #expect(state.paceContent == .noSteps)
+        #expect(state.planContent == .noSteps)
 
         state.isLoadingPace = false
         let pace = StepPace(dailyAverage: 1_500, daysToGrowUp: nil)
         state.stepPace = pace
-        #expect(state.paceContent == .numbers(pace))
+        #expect(state.planContent == .week(pace))
+    }
+
+    // MARK: - The plan page
+
+    /// A plan for every reader. Without a week to read, the plan is the goal the tank sets from
+    /// how active the reader said their days are - the tank's own `DailyWalkGoal.starterSteps` -
+    /// so the plan before the price and the goal under the bar the next day cannot disagree. A
+    /// reader never asked starts at a typical day's 5,000. With no steps at all the plan is the
+    /// same, shown as what the reader would get.
+    @Test("without a week, the plan is the starting goal for the activity answer, and 5,000 without one",
+          arguments: [
+            (OnboardingProfile.Activity?.some(.sitting), 3_500),
+            (OnboardingProfile.Activity?.some(.someWalking), 5_000),
+            (OnboardingProfile.Activity?.some(.onFeet), 7_500),
+            (OnboardingProfile.Activity?.some(.very), 10_000),
+            (OnboardingProfile.Activity?.none, 5_000),
+          ])
+    func planWithoutAWeekStartsFromTheAnswer(activity: OnboardingProfile.Activity?, goal: Int) {
+        var state = OnboardingFeature.State(startingOn: .plan)
+        state.$profile = Shared(value: OnboardingProfile(activity: activity))
+        state.healthKitConnected = true
+        #expect(state.planContent == .noWeek)
+        #expect(state.plan.dailyGoal == goal)
+        #expect(state.plan.usualSteps == nil)
+        let basis: OnboardingFeature.Plan.Basis = activity == nil ? .typical : .answers
+        #expect(state.plan.basis == basis)
+
+        state.healthKitConnected = false
+        #expect(state.planContent == .noSteps)
+        #expect(state.plan.dailyGoal == goal)
+    }
+
+    /// A week wins over the answer, as it does on the tank: the plan is the week's average plus
+    /// about five minutes of walking, whatever the reader said about their days.
+    @Test("with a week, the plan is the week's, whatever the activity answer says")
+    func planWithAWeekIsTheWeeks() {
+        var state = OnboardingFeature.State(startingOn: .plan)
+        state.$profile = Shared(value: OnboardingProfile(activity: .very))
+        state.healthKitConnected = true
+        state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+        #expect(state.plan.dailyGoal == 4_800)
+        #expect(state.plan.usualSteps == 4_300)
+        #expect(state.plan.basis == .week)
+    }
+
+    /// The companion's card: how soon the creature grows up walking the plan - `StepPace`'s rule,
+    /// on the budget of the tank the reader starts next - and, on a first run, how soon the first
+    /// three would. Past two weeks there is no number to say, and no three creatures either.
+    @Test("the companion grows up in the plan's days and the first three in weeks, and neither is said past two weeks")
+    func planProjectsTheCompanion() {
+        var state = OnboardingFeature.State(startingOn: .plan)
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: "jellyfish",
+            companionName: "Pip",
+            activity: .someWalking
+        ))
+        state.$lifetimeTanksStarted = Shared(value: 0)
+        state.healthKitConnected = true
+        state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+        #expect(state.plan.name == "Pip")
+        #expect(state.plan.companion?.id == "jellyfish")
+        // 40,000 at 4,800 is about eight days; 150,000 at 4,800 rising 500 a week, about four
+        // weeks.
+        #expect(state.plan.daysToGrowUp == 8)
+        #expect(state.plan.firstThreeWeeks == 4)
+
+        // From the answers: a sitting reader's 3,500 is about eleven days, and five weeks.
+        state.stepPace = nil
+        state.$profile.withLock { $0.activity = .sitting }
+        #expect(state.plan.daysToGrowUp == 11)
+        #expect(state.plan.firstThreeWeeks == 5)
+
+        // 1,500 a day plans 2,000: twenty days, past two weeks, so neither number.
+        state.stepPace = StepPace(dailyAverage: 1_500, daysToGrowUp: nil)
+        #expect(state.plan.daysToGrowUp == nil)
+        #expect(state.plan.firstThreeWeeks == nil)
+    }
+
+    /// Where it goes: a plan short of 8,000 a day names the day it gets there, and one already at
+    /// it or past it names none - the page says to keep it there instead.
+    @Test("the plan's target day for a plan short of 8,000 a day, and none for one already there")
+    func planNamesTheTargetDay() {
+        var state = OnboardingFeature.State(startingOn: .plan)
+        state.$profile = Shared(value: OnboardingProfile(activity: .someWalking))
+        state.healthKitConnected = true
+        state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+        #expect(state.plan.daysToTarget == 45)
+
+        // 9,800 a day plans 10,300: past the target already.
+        state.stepPace = StepPace(dailyAverage: 9_800, daysToGrowUp: 4)
+        #expect(state.plan.dailyGoal == 10_300)
+        #expect(state.plan.daysToTarget == nil)
+
+        // A very active reader with no week starts at 10,000: past it from the start.
+        state.stepPace = nil
+        state.$profile.withLock { $0.activity = .very }
+        #expect(state.plan.dailyGoal == 10_000)
+        #expect(state.plan.daysToTarget == nil)
+    }
+
+    /// The day the plan reaches its target keeps its day with its month wherever a line wraps -
+    /// "November 8", "8. November", "8 de noviembre", "8 novembre" - and leaves the space after
+    /// the weekday free, so the weekday can end one line and the date begin the next. Japanese
+    /// writes the day and the month with no space to tie.
+    @Test("the target day ties its day to its month, and nothing else")
+    func arrivalDayTiesTheDayToItsMonth() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        // Sunday, 8 November 2026, at noon UTC: 45 days after the plan page's baseline day.
+        let arrival = Date(timeIntervalSince1970: 1_794_139_200)
+        func day(_ locale: String) -> String {
+            OnboardingPlanScreen.arrivalDay(arrival, locale: Locale(identifier: locale), calendar: calendar)
+        }
+        let tie = "\u{00A0}"
+        #expect(day("en_US") == "Sunday, November\(tie)8")
+        #expect(day("de") == "Sonntag, 8.\(tie)November")
+        #expect(day("es") == "domingo, 8\(tie)de\(tie)noviembre")
+        #expect(day("fr") == "dimanche 8\(tie)novembre")
+        #expect(!day("ja").contains(tie))
+    }
+
+    /// The answers the page hands back: the goals in the goal page's order, however they were
+    /// ticked, and the reminder only when the reminders page set one in this run of the tour - a
+    /// time kept is not a reminder set, since notifications may have been declined.
+    @Test("the plan hands back the goals in the page's order, and the reminder only when one was set")
+    func planHandsBackTheAnswers() {
+        var state = OnboardingFeature.State(startingOn: .plan)
+        state.$profile = Shared(value: OnboardingProfile(
+            goals: [.outside, .energy, .mood],
+            walkTime: OnboardingProfile.WalkTime(option: .lunch, hour: 12, minute: 30)
+        ))
+        #expect(state.plan.goals == [.energy, .mood, .outside])
+        #expect(state.plan.reminderTime == nil)
+
+        state.remindersGranted = false
+        #expect(state.plan.reminderTime == nil)
+
+        state.remindersGranted = true
+        #expect(state.plan.reminderTime == OnboardingWalkTimeClock.date(hour: 12, minute: 30))
+
+        // "It changes day to day" keeps no time, so there is nothing to remind at.
+        state.$profile.withLock { $0.walkTime = .suggested(.varies) }
+        #expect(state.plan.reminderTime == nil)
+    }
+
+    /// In the Settings replay the page names the running tank's creature and says how soon it
+    /// grows up from what its tank has left to walk, not from a whole next tank - and says nothing
+    /// of a first three, which the reader has raised already. With no tank running it takes the
+    /// no-name copy, projected onto the tank the reader starts next.
+    @Test("in the replay the plan names the running tank's creature and counts what its tank has left; with none, a whole next tank")
+    func replayPlanNamesTheRunningTank() {
+        var state = OnboardingFeature.State(showsCloseButton: true)
+        state.step = .plan
+        state.$profile = Shared(value: OnboardingProfile(activity: .someWalking))
+        state.$lifetimeTanksStarted = Shared(value: 2)
+        // A second tank asks 50,000 steps: 30,000 walked leaves 20,000, four days at 5,000.
+        state.$currentTank = Shared<Tank?>(value: Self.tank(named: " Goldie "))
+        state.$currentLifetimeSteps = Shared(value: 30_000)
+        state.healthKitConnected = true
+        #expect(state.plan.name == "Goldie")
+        #expect(state.plan.companion?.id == Self.betta.id)
+        #expect(state.plan.daysToGrowUp == 4)
+        #expect(state.plan.firstThreeWeeks == nil)
+
+        // A finished tank's creature has grown up: no name and no creature, and the tank the
+        // reader starts next - their third, 60,000 steps - is twelve days at 5,000.
+        state.$currentTank = Shared<Tank?>(value: Self.tank(named: "Goldie", completed: true))
+        #expect(state.plan.name == nil)
+        #expect(state.plan.companion == nil)
+        #expect(state.plan.daysToGrowUp == 12)
+    }
+
+    /// "How we set it" opens and closes on the page and reports nothing: the page's events are
+    /// the pace page's, unchanged.
+    @Test("How we set it opens and closes; not tracked")
+    func howWeSetItOpensAndCloses() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: OnboardingFeature.State(startingOn: .plan)) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.binding(.set(\.showsHowWeSetIt, true))) { $0.showsHowWeSetIt = true }
+        await store.send(.binding(.set(\.showsHowWeSetIt, false))) { $0.showsHowWeSetIt = false }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
     }
 
     @Test("continueTapped on a pitch screen is a no-op (the button only appears on granted permission screens); not tracked")
@@ -2125,7 +2331,7 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 18 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, a source given, a place ticked, Health granted, a time to walk chosen and moved, notifications allowed with the reminder set, the plan built, a week on the pace page, Done ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 18 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, a source given, a place ticked, Health granted, a time to walk chosen and moved, notifications allowed with the reminder set, the plan built, the week's plan on the plan page, Continue ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let notifications = StubNotificationsService()
@@ -4328,7 +4534,7 @@ struct OnboardingFeatureTests {
     func completionCarriesTheSource() async {
         let recorder = RecordingAnalyticsProvider()
         // Value-backed, so the answers written here reach no other test.
-        var answered = OnboardingFeature.State(startingOn: .pace)
+        var answered = OnboardingFeature.State(startingOn: .plan)
         answered.$profile = Shared(value: OnboardingProfile(source: .youtube))
         let newReader = TestStore(initialState: answered) {
             OnboardingFeature()
@@ -4342,7 +4548,7 @@ struct OnboardingFeatureTests {
 
         var replayed = OnboardingFeature.State(showsCloseButton: true)
         replayed.$profile = Shared(value: OnboardingProfile(source: .friend))
-        replayed.step = .pace
+        replayed.step = .plan
         let replay = TestStore(initialState: replayed) {
             OnboardingFeature()
         } withDependencies: {
@@ -4353,7 +4559,7 @@ struct OnboardingFeatureTests {
         await replay.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false))
         await replay.finish()
 
-        var unasked = OnboardingFeature.State(startingOn: .pace)
+        var unasked = OnboardingFeature.State(startingOn: .plan)
         unasked.$profile = Shared(value: OnboardingProfile())
         let neverAsked = TestStore(initialState: unasked) {
             OnboardingFeature()
@@ -4886,9 +5092,9 @@ struct OnboardingFeatureTests {
     /// "It changes day to day" keeps no time, so there is nothing to remind the reader at and no
     /// reminders page on their path: Continue asks nothing about notifications and opens the
     /// loader at once, with no reminder row, reading the reader's week while its rows tick. The
-    /// loader moves on to the pace page by itself, the read landed.
-    @Test("Continue after \"It changes day to day\" asks nothing about notifications and opens the loader, which reads the week and moves on to the pace page")
-    func walkTimeVariesLeadsToThePace() async {
+    /// loader moves on to the plan page by itself, the read landed.
+    @Test("Continue after \"It changes day to day\" asks nothing about notifications and opens the loader, which reads the week and moves on to the plan page")
+    func walkTimeVariesLeadsToThePlan() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
         let store = TestStore(initialState: Self.walkTimePage(chosen: .suggested(.varies))) {
@@ -4914,7 +5120,7 @@ struct OnboardingFeatureTests {
             $0.stepPace = pace
         }
         await Self.walkThePlanLoader(store, on: clock)
-        #expect(store.state.paceContent == .numbers(pace))
+        #expect(store.state.planContent == .week(pace))
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -4926,10 +5132,10 @@ struct OnboardingFeatureTests {
 
     /// With nothing readable - Health declined, or never answered - the page's Continue asks
     /// nothing of Health: after "It changes day to day" the loader it opens has no Health row and
-    /// reads nothing, and leads on to the pace page's ask, whose Not now is the rest of the way
+    /// reads nothing, and leads on to the plan page's ask, whose Not now is the rest of the way
     /// out. After a time the reminders page comes first, and leaving it reads nothing either
     /// (`remindersLeaveWithoutStepsReadsNothing`).
-    @Test("with nothing readable, Continue opens a loader with no Health row, which reads nothing and leads on to the pace page's ask")
+    @Test("with nothing readable, Continue opens a loader with no Health row, which reads nothing and leads on to the plan page's ask")
     func walkTimeContinueWithoutStepsReadsNothing() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
@@ -4953,7 +5159,7 @@ struct OnboardingFeatureTests {
             $0.isLoadingPace = false
         }
         await Self.walkThePlanLoader(store, on: clock)
-        #expect(store.state.paceContent == .noSteps)
+        #expect(store.state.planContent == .noSteps)
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -5035,9 +5241,9 @@ struct OnboardingFeatureTests {
     /// Only the walk-time page draws its rows and its picker, so a tap or a time arriving anywhere
     /// else is stale - one landing as the page slid away - and changes nothing. The Health page is
     /// the page it slides in over, and the reminders page and the loader the ones it slides away
-    /// to; the pace page is where the tour goes after that.
+    /// to; the plan page is where the tour goes after that.
     @Test("a row or a time arriving off the walk-time page changes nothing; not tracked",
-          arguments: [OnboardingFeature.Step.healthKit, .reminders, .building, .pace])
+          arguments: [OnboardingFeature.Step.healthKit, .reminders, .building, .plan])
     func walkTimeOffThePageIsIgnored(step: OnboardingFeature.Step) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = Self.walkTimePage(chosen: .suggested(.lunch))
@@ -5157,7 +5363,7 @@ struct OnboardingFeatureTests {
     /// schedule the tank's reminders sheet keeps, and queues it through the one function that
     /// queues a reminder: the reminders' own title, and, since the tank has read no goal yet, the
     /// body that says what every step does. Then the tour moves on to the loader, whose rows
-    /// include the reminder just set, and from there to the pace page.
+    /// include the reminder just set, and from there to the plan page.
     @Test("never asked: Continue presents Apple's prompt, and a yes sets and queues the reminder at the time kept, then moves on through the loader, a reminder row among its rows; tracks prompted, resolved(true)")
     func remindersPromptGrantedSetsTheReminder() async {
         let recorder = RecordingAnalyticsProvider()
@@ -5212,7 +5418,7 @@ struct OnboardingFeatureTests {
     }
 
     /// A no is the reader's answer, and the page takes it: nothing is set or queued, and the tour
-    /// moves on through the loader to the pace page all the same, the loader drawing no reminder
+    /// moves on through the loader to the plan page all the same, the loader drawing no reminder
     /// row, since none was set. The reminders sheet on the tank asks again whenever they want
     /// reminders.
     @Test("never asked: a no at Apple's prompt sets nothing and moves on through a loader with no reminder row; tracks prompted, resolved(false)")
@@ -5260,7 +5466,7 @@ struct OnboardingFeatureTests {
     /// A request that could not be made at all is nothing the reader can fix, so it leads on as a
     /// no does - nothing set, and no alert in the way - and the event carries the error's code,
     /// so a failure never reads as a reader who said no.
-    @Test("never asked: a request that throws sets nothing, shows no alert and moves on through the loader to the pace page; tracks prompted, resolved(false) with the error's code")
+    @Test("never asked: a request that throws sets nothing, shows no alert and moves on through the loader to the plan page; tracks prompted, resolved(false) with the error's code")
     func remindersPromptFailureLeadsOn() async {
         let recorder = RecordingAnalyticsProvider()
         let notifications = StubNotificationsService(status: .notDetermined, requestError: ForeignDomainError())
@@ -5384,10 +5590,10 @@ struct OnboardingFeatureTests {
     }
 
     /// Not now, beside Open Settings, is the reader's answer where iOS has already declined for
-    /// them: nothing is set, and the tour moves on through the loader to the pace page, whose Done
+    /// them: nothing is set, and the tour moves on through the loader to the plan page, whose Continue
     /// finishes it with the page's answer. Not the pre-request skip Guideline 5.1.1(iv) forbids:
     /// the permission was decided before the page drew it.
-    @Test("declined before: Not now sets nothing and moves on through the loader to the pace page, and Done finishes with reminders not granted; tracks skipped, and reminders_granted false on completion")
+    @Test("declined before: Not now sets nothing and moves on through the loader to the plan page, and Continue finishes with reminders not granted; tracks skipped, and reminders_granted false on completion")
     func remindersNotNowLeadsOn() async {
         let recorder = RecordingAnalyticsProvider()
         let notifications = StubNotificationsService(status: .denied)
@@ -5535,9 +5741,9 @@ struct OnboardingFeatureTests {
     }
 
     /// With nothing readable - Health declined - leaving the page asks nothing of Health either:
-    /// the loader it opens has no Health row and reads nothing, and the pace page it leads to is
+    /// the loader it opens has no Health row and reads nothing, and the plan page it leads to is
     /// the ask, whose Not now is the rest of the way out.
-    @Test("with nothing readable, leaving the reminders page opens a loader with no Health row, which reads nothing and leads on to the pace page's ask")
+    @Test("with nothing readable, leaving the reminders page opens a loader with no Health row, which reads nothing and leads on to the plan page's ask")
     func remindersLeaveWithoutStepsReadsNothing() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
@@ -5562,7 +5768,7 @@ struct OnboardingFeatureTests {
             $0.isLoadingPace = false
         }
         await Self.walkThePlanLoader(store, on: clock)
-        #expect(store.state.paceContent == .noSteps)
+        #expect(store.state.planContent == .noSteps)
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -5680,9 +5886,9 @@ struct OnboardingFeatureTests {
     /// Each of the page's answers lands where it was asked - the prompt's and the return's on the
     /// page, the first read on the walk-time page before it - so one landing anywhere else is
     /// stale: it moves nobody and sets nothing, and Open Settings arriving there opens nothing. The
-    /// loader is where the page slides away to, and the pace page where the tour goes after it.
+    /// loader is where the page slides away to, and the plan page where the tour goes after it.
     @Test("a read or a control of the reminders page arriving on another page moves nobody and sets nothing; not tracked",
-          arguments: [OnboardingFeature.Step.building, .pace])
+          arguments: [OnboardingFeature.Step.building, .plan])
     func remindersOffThePageIsIgnored(step: OnboardingFeature.Step) async {
         let recorder = RecordingAnalyticsProvider()
         var initial = Self.remindersPage(.denied)
@@ -5768,7 +5974,7 @@ struct OnboardingFeatureTests {
         return state
     }
 
-    /// Walks the loader on `store` to the pace page on `clock`, the week's read already landed:
+    /// Walks the loader on `store` to the plan page on `clock`, the week's read already landed:
     /// the hold at 0, a beat for each row - ticking the row before it and beginning its own - the
     /// beat past the last row, which ticks it, and the hold at 100% before the plan.
     fileprivate static func walkThePlanLoader(
@@ -5784,7 +5990,7 @@ struct OnboardingFeatureTests {
         }
         await store.receive(\.planLoaderAdvanced) { $0.planLoader?.advance(readLanded: true) }
         await clock.advance(by: loader.finishHold)
-        await store.receive(\.planLoaderFinished) { $0.step = .pace }
+        await store.receive(\.planLoaderFinished) { $0.step = .plan }
     }
 
     /// The page's whole life on the clock, row by row: nothing begun through the hold at 0, then
@@ -5857,8 +6063,8 @@ struct OnboardingFeatureTests {
         await clock.advance(by: loader.finishHold - .milliseconds(1))
         await store.send(.continueTapped)
         await clock.advance(by: .milliseconds(1))
-        await store.receive(\.planLoaderFinished) { $0.step = .pace }
-        #expect(store.state.paceContent == .numbers(pace))
+        await store.receive(\.planLoaderFinished) { $0.step = .plan }
+        #expect(store.state.planContent == .week(pace))
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -5907,7 +6113,7 @@ struct OnboardingFeatureTests {
         #expect(store.state.planLoader?.isFinished == true)
         #expect(store.state.planLoader?.fraction == 1)
         await clock.advance(by: OnboardingFeature.PlanLoader.finishHold)
-        await store.receive(\.planLoaderFinished) { $0.step = .pace }
+        await store.receive(\.planLoaderFinished) { $0.step = .plan }
 
         await store.finish()
         // The week never leaves the device, on the loader or anywhere else.
@@ -6033,17 +6239,17 @@ struct OnboardingFeatureTests {
     func planLoaderBeatsOutOfTurnAreIgnored() async {
         let recorder = RecordingAnalyticsProvider()
 
-        // On the pace page, the loader behind it.
-        var onPace = Self.buildingPage()
-        onPace.step = .pace
-        let pace = TestStore(initialState: onPace) {
+        // On the plan page, the loader behind it.
+        var onPlan = Self.buildingPage()
+        onPlan.step = .plan
+        let plan = TestStore(initialState: onPlan) {
             OnboardingFeature()
         } withDependencies: {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        await pace.send(.planLoaderAdvanced)
-        await pace.send(.planLoaderFinished)
-        await pace.finish()
+        await plan.send(.planLoaderAdvanced)
+        await plan.send(.planLoaderFinished)
+        await plan.finish()
 
         // On the loader, a finish before every row has ticked.
         let early = TestStore(initialState: Self.buildingPage()) {
@@ -6074,7 +6280,7 @@ struct OnboardingFeatureTests {
     }
 
     /// A reader who left the app while the loader ran, with nothing readable, and turned Steps on
-    /// in the Health app: the return reads their week, so the pace page has their numbers rather
+    /// in the Health app: the return reads their week, so the plan page has their week's plan rather
     /// than saying "You're all set" over a week nobody looked at. The loader's last row waits for
     /// that read as it waits for its own. The rows were decided as the page opened, so no Health
     /// row joins it halfway.
@@ -6120,8 +6326,8 @@ struct OnboardingFeatureTests {
             await store.send(.planLoaderAdvanced) { $0.planLoader?.advance(readLanded: true) }
         }
         await clock.advance(by: OnboardingFeature.PlanLoader.finishHold)
-        await store.receive(\.planLoaderFinished) { $0.step = .pace }
-        #expect(store.state.paceContent == .numbers(pace))
+        await store.receive(\.planLoaderFinished) { $0.step = .plan }
+        #expect(store.state.planContent == .week(pace))
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -6143,7 +6349,7 @@ struct OnboardingFeatureTests {
         #expect(withReminders.position == 17)
         #expect(withReminders.count == 18)
         #expect(OnboardingFlow.page(after: .reminders, on: afterATime.path) == .building)
-        #expect(OnboardingFlow.page(after: .building, on: afterATime.path) == .pace)
+        #expect(OnboardingFlow.page(after: .building, on: afterATime.path) == .plan)
 
         let afterVaries = Self.buildingPage()
         let withoutReminders = try #require(OnboardingFlow.progress(of: .building, on: afterVaries.path))
@@ -6238,10 +6444,10 @@ private struct StubHealthKitService: HealthKitService {
     /// `any Error & Sendable` (that composition doesn't self-conform), and the
     /// stub has to stay `Sendable` to satisfy `HealthKitService`.
     var authorizationError: (any Error & Sendable)?
-    /// The week the pace page reads. Empty by default, which says nothing honest, so a
+    /// The week the plan page reads. Empty by default, which says nothing honest, so a
     /// test that wants the reader's pace on the page names the week it walked.
     var dailyStepsValue: [DayCount] = []
-    /// Every window the pace page asked for, so a test can pin the week it reads - and
+    /// Every window the plan page asked for, so a test can pin the week it reads - and
     /// that a declined read asks for nothing at all.
     let requestedWindows = LockIsolated<[(from: Date, to: Date)]>([])
     func requestAuthorization() async throws -> Bool {

@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Day" : {
+
+    },
+    "Floor" : {
+
+    },
     "Onboarding.Activity.Option.OnFeet" : {
       "comment" : "Onboarding, the activity page - one of the four answers to 'How active are your days?' (Onboarding.Activity.Title), from least to most active; the reader picks one, and it sets where their daily step plan starts. It is a row label beside an icon, with a line of examples under it: keep it short, at most two lines on a small iPhone. It describes the reader, so it must not use an adjective or participle that agrees with their gender: where your language would inflect 'sitting' or 'active', say what the reader does instead ('I move little', 'I move a lot'), as the tour's other languages do. The four answers should read as one set. This one: on one's feet a lot of the day, standing and walking about.",
       "extractionState" : "manual",
@@ -1394,7 +1400,7 @@
       }
     },
     "Onboarding.Common.Continue" : {
-      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion and naming pages, which stays dimmed until the page has an answer, and under its how-it-helps page, which asks for nothing. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the pace page. Use the language's standard word for continuing.",
+      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion and naming pages, which stays dimmed until the page has an answer, under its how-it-helps page, which asks for nothing, and under its plan page, the tour's last, where it ends the tour. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the plan page. Use the language's standard word for continuing.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1453,68 +1459,8 @@
         }
       }
     },
-    "Onboarding.Common.Done" : {
-      "comment" : "Forward CTA on the pace page, the tour's last page, once it shows the reader's week or says they are all set - completes the tour.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fertig"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Done"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Listo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Terminer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fine"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完了"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Concluir"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完成"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "完成"
-          }
-        }
-      }
-    },
     "Onboarding.Common.NotNow" : {
-      "comment" : "The quiet way past beside 'Open Health' - on the Health screen when access was already decided, and on the pace page when no steps came back - and beside 'Open Settings' on the reminders page when notifications were turned off before it. Moves on without turning anything on: from the Health screen and the reminders page to the page after each, and from the pace page out of the tour. Use Apple's own wording for \"Not Now\" in the language.",
+      "comment" : "The quiet way past beside 'Open Health' - on the Health screen when access was already decided, and on the plan page when no steps came back - and beside 'Open Settings' on the reminders page when notifications were turned off before it. Moves on without turning anything on: from the Health screen and the reminders page to the page after each, and from the plan page out of the tour. Use Apple's own wording for \"Not Now\" in the language.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -3854,7 +3800,7 @@
       }
     },
     "Onboarding.HealthKit.OpenHealth" : {
-      "comment" : "Opens the Health app so the user can turn on Pixfin's access to Steps - on the Health screen when access was already decided, and on the pace page when no steps came back.",
+      "comment" : "Opens the Health app so the user can turn on Pixfin's access to Steps - on the Health screen when access was already decided, and on the plan page when no steps came back.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -6733,678 +6679,6 @@
         }
       }
     },
-    "Onboarding.Pace.Connected.Subtitle" : {
-      "comment" : "The pace page, under 'You're all set': from here on, the reader's steps are what grows their creature. Use the companion word from Paywall.Benefit.Species.Title.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ab jetzt lässt jeder Schritt deinen Begleiter wachsen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every step you take from now on grows your companion."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A partir de ahora, cada paso que des hará crecer a tu compañero."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Désormais, chaque pas que vous faites fait grandir votre compagnon."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da ora in poi, ogni passo che fai fa crescere il tuo compagno."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これからは、歩くたびに相棒が育っていきます。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A partir de agora, cada passo que você dá faz seu companheiro crescer."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从现在起，你走的每一步都会让伙伴成长。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "從現在起，你走的每一步都會讓夥伴成長。"
-          }
-        }
-      }
-    },
-    "Onboarding.Pace.Connected.Title" : {
-      "comment" : "The pace page, headline, when Apple Health is connected but the last week holds too few days of steps to say anything about the reader's pace (a new phone, or one that stayed on a desk). A short, warm confirmation that everything is ready - nothing about numbers.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alles bereit"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You're all set"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Todo listo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout est prêt"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tutto pronto"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "準備ができました"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tudo pronto"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一切就绪"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一切就緒"
-          }
-        }
-      }
-    },
-    "Onboarding.Pace.Encouragement" : {
-      "comment" : "The pace page, shown instead of a number of days when the reader walks so little that the number would be more than two weeks. It must encourage, never judge: every walk counts, and walking more makes the creature grow up sooner - both true, since the creature grows only with steps. Identical to Paywall.Pace.Encouragement; keep the two the same.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeder Spaziergang zählt: Je mehr Schritte du machst, desto früher ist dein Begleiter ausgewachsen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Every walk counts: the more you walk, the sooner your companion grows up."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada paseo cuenta: cuanto más camines, antes se hará adulto tu compañero."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chaque marche compte : plus vous marchez, plus vite votre compagnon devient adulte."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ogni camminata conta: più cammini, prima il tuo compagno diventa adulto."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "一歩一歩が力になります。たくさん歩くほど、相棒は早く大人になります。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cada caminhada conta: quanto mais você caminha, mais cedo seu companheiro fica adulto."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每一步都算数：走得越多，伙伴就长大得越快。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每一步都算數：走得越多，夥伴就長大得越快。"
-          }
-        }
-      }
-    },
-    "Onboarding.Pace.NoSteps.Pad" : {
-      "comment" : "The pace page on iPad, under 'Pixfin can't see your steps yet'. An iPad has no step counter, so there is no switch on it that would help: its steps can only arrive from an iPhone or Apple Watch, synced through the Health app. Say that plainly, and why it matters. Matches Tank.Steps.NoAccess.Pad in wording where the two overlap.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Begleiter wächst nur mit deinen Schritten, und das iPad hat keinen Schrittzähler. Deine Schritte kommen von einem iPhone oder einer Apple Watch, synchronisiert über die Health-App."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your companion only grows as you walk, and iPad has no step counter. Your steps come from an iPhone or Apple Watch, synced through the Health app."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu compañero solo crece cuando caminas, y el iPad no tiene contador de pasos. Tus pasos llegan desde un iPhone o un Apple Watch, sincronizados a través de la app Salud."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre compagnon ne grandit que lorsque vous marchez, et l’iPad n’a pas de compteur de pas. Vos pas proviennent d’un iPhone ou d’une Apple Watch, synchronisés via l’app Santé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo compagno cresce solo quando cammini, e l’iPad non ha un contapassi. I tuoi passi arrivano da un iPhone o da un Apple Watch, sincronizzati tramite l’app Salute."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "相棒は歩いた分だけ育ちますが、iPad には歩数計がありません。歩数は iPhone または Apple Watch から「ヘルスケア」App 経由で同期されます。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu companheiro só cresce quando você caminha, e o iPad não tem contador de passos. Seus passos vêm de um iPhone ou Apple Watch, sincronizados pelo app Saúde."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的伙伴只会随着你走路而成长，但 iPad 没有计步器。你的步数来自 iPhone 或 Apple Watch，通过「健康」App 同步。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的夥伴只會隨著你走路而成長，但 iPad 沒有計步器。你的步數來自 iPhone 或 Apple Watch，透過「健康」App 同步。"
-          }
-        }
-      }
-    },
-    "Onboarding.Pace.NoSteps.Subtitle" : {
-      "comment" : "The pace page on iPhone, under 'Pixfin can't see your steps yet'. First why it matters - the creature grows only with steps - then the exact place to turn Steps on in the Health app, then the reward: the page will show how fast their creature would grow at the pace they walk. Use each locale's own names for the Health app and its Profile > Apps screens, as Onboarding.HealthKit.Disabled does, and the companion word from Paywall.Benefit.Species.Title. An 'Open Health' button and a quiet 'Not now' follow.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Begleiter wächst nur mit deinen Schritten. Aktiviere Schritte unter Health > Profil > Apps > Pixfin, dann zeigen wir dir, wie schnell er in deinem Tempo wachsen würde."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your companion only grows as you walk. Turn on Steps in Health > Profile > Apps > Pixfin, and we'll show you how fast it would grow at your pace."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu compañero solo crece cuando caminas. Activa Pasos en Salud > Perfil > Apps > Pixfin y te mostraremos lo rápido que crecería a tu ritmo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre compagnon ne grandit que lorsque vous marchez. Activez les pas dans Santé > Profil > Apps > Pixfin, et nous vous montrerons à quelle vitesse il grandirait à votre rythme."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo compagno cresce solo quando cammini. Attiva i passi in Salute > Profilo > App > Pixfin e ti mostreremo quanto velocemente crescerebbe al tuo ritmo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "相棒は歩いた分だけ育ちます。「ヘルスケア」＞「プロフィール」＞「App」＞「Pixfin」で歩数をオンにすると、あなたのペースで相棒がどれくらいで大人になるかをお見せします。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu companheiro só cresce quando você caminha. Ative Passos em Saúde > Perfil > Apps > Pixfin e mostraremos com que rapidez ele cresceria no seu ritmo."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的伙伴只会随着你走路而成长。在「健康」>「个人资料」>「App」>「Pixfin」中打开步数，我们就会告诉你，按你的节奏，伙伴多久能长大。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的夥伴只會隨著你走路而成長。在「健康」>「個人資料」>「App」>「Pixfin」中開啟步數，我們就會告訴你，照你的節奏，夥伴多久能長大。"
-          }
-        }
-      }
-    },
-    "Onboarding.Pace.NoSteps.Title" : {
-      "comment" : "The pace page, headline, when no steps came back from Apple Health: the reader either declined access or allowed it on a device with no steps to give, and the app cannot tell which. So state only what is true of both - Pixfin is not seeing their steps yet - never 'access is off'. 'Yet' matters: the page offers the fix directly below.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin sieht deine Schritte noch nicht"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin can't see your steps yet"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin aún no ve tus pasos"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin ne voit pas encore vos pas"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin non vede ancora i tuoi passi"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "歩数がまだ Pixfin に届いていません"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O Pixfin ainda não vê seus passos"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin 还看不到你的步数"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin 還看不到你的步數"
-          }
-        }
-      }
-    },
-    "Onboarding.Pace.Plan %@" : {
-      "comment" : "Onboarding's last page (the pace page), headline, when Apple Health returned a week of steps: the daily step goal Pixfin sets from the reader's own week - their average plus a few minutes of walking. The same goal the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). 'Plan' frames it as something personal the app has worked out for the reader. Identical wording on the pace page and the paywall card.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Plan: %@ Schritte am Tag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your plan: %@ steps a day"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu plan: %@ pasos al día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre plan : %@ pas par jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il tuo piano: %@ passi al giorno"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あなたのプラン：1日%@歩"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seu plano: %@ passos por dia"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的计划：每天 %@ 步"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的計畫：每天 %@ 步"
-          }
-        }
-      }
-    },
-    "Onboarding.Pace.Plan.Days %lld" : {
-      "comment" : "Onboarding's last page (the pace page), the second sentence under the plan: walking the plan every day, how many days the creature the reader is about to raise would take to grow up. %lld is 1 to 14; beyond two weeks Onboarding.Pace.Encouragement is shown instead. 'About' because it is an estimate. Use the companion word from Paywall.Benefit.Species.Title.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Bleib dran, dann ist dein Begleiter in etwa %lld Tag ausgewachsen."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Bleib dran, dann ist dein Begleiter in etwa %lld Tagen ausgewachsen."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Stick to it and your companion grows up in about %lld day."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Stick to it and your companion grows up in about %lld days."
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Si lo cumples, tu compañero se hace adulto en %lld día, más o menos."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Si lo cumples, tu compañero se hace adulto en unos %lld días."
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Tenez-vous-y, et votre compagnon devient adulte en %lld jour environ."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Tenez-vous-y, et votre compagnon devient adulte en %lld jours environ."
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mantienilo e il tuo compagno diventa adulto in circa %lld giorno."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mantienilo e il tuo compagno diventa adulto in circa %lld giorni."
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "続ければ、約%lld日で相棒が大人になります。"
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mantenha o plano e seu companheiro fica adulto em cerca de %lld dia."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Mantenha o plano e seu companheiro fica adulto em cerca de %lld dias."
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "坚持下去，你的伙伴大约 %lld 天就能长大。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "堅持下去，你的夥伴大約 %lld 天就能長大。"
-          }
-        }
-      }
-    },
-    "Onboarding.Pace.Plan.Subtitle %@ %@" : {
-      "comment" : "Onboarding's last page (the pace page): joins the two sentences under the plan into one paragraph. %1$@ is Onboarding.Pace.Plan.Usual, %2$@ is Onboarding.Pace.Plan.Days or Onboarding.Pace.Encouragement. Only the separator between two finished sentences - a space in languages that put one after a full stop, nothing in Japanese and Chinese.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@%2$@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ %2$@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@%2$@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@%2$@"
-          }
-        }
-      }
-    },
-    "Onboarding.Pace.Plan.Usual %@" : {
-      "comment" : "Onboarding's last page (the pace page), the first sentence under 'Your plan: 4,800 steps a day': the plan asks only a few minutes more walking than the reader's usual day. %@ is their daily average, formatted with digit grouping (4,300). Reassuring, never judging.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur ein paar Minuten mehr als deine üblichen %@ Schritte."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Just a few minutes more walking than your usual %@ steps."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo unos minutos más que tus %@ pasos habituales."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Juste quelques minutes de plus que vos %@ pas habituels."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo qualche minuto in più rispetto ai tuoi soliti %@ passi."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "いつもの%@歩より、数分多く歩くだけです。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Só alguns minutos a mais que os seus %@ passos de sempre."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "只比你平时的 %@ 步多走几分钟。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "只比你平時的 %@ 步多走幾分鐘。"
-          }
-        }
-      }
-    },
     "Onboarding.Placement.Option.AppOnly" : {
       "comment" : "Onboarding, the placement page - the tour's question straight after 'Where did you hear about Pixfin?': where does the reader want the companion they named to live? Above its rows, the reader's own companion on a home-screen widget, and on an Apple Watch where the page has room. The reader ticks any of the Home Screen, the Lock Screen and the Apple Watch, or 'Just in the app' on its own, and after they subscribe the app shows them how to put it where they picked. One of its rows, a row label beside an icon. The reader speaks, in the first person where the English does, so ticking the row reads as saying it. Keep it short, at most two lines on a small iPhone, and in Japanese and Chinese eleven characters or fewer. It must not use an adjective or participle that agrees with the reader's gender. Use your platform's own names for the places. This one: nowhere but inside the app. Ticking it clears the other rows, and ticking another clears it.",
       "extractionState" : "manual",
@@ -7821,6 +7095,1674 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "讓你的夥伴住在哪裡？"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Answers.Title" : {
+      "comment" : "The plan page, title of the card that hands the reader's answers back: the goals they ticked earlier in the tour and the walk reminder they set, a row each. Short: a card title on one line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Antworten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus respuestas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos réponses"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue risposte"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたの回答"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suas respostas"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的回答"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的回答"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Basis.Answers" : {
+      "comment" : "The plan page, what the plan is set from when Apple Health has too little of the reader's week: how active they said their days are, earlier in the tour. Under the 'Your answers' card title, or on its own, so avoid repeating that title's word for 'answers' where it would read twice.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf Basis deiner Angaben"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on what you told us"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según lo que nos contaste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’après ce que vous nous avez dit"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In base a ciò che ci hai detto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "教えていただいた内容をもとにしています"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com base no que você nos contou"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你告诉我们的情况"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你告訴我們的情況"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Basis.Typical" : {
+      "comment" : "The plan page, what the plan is set from when Apple Health has too little of the reader's week and they were never asked how active their days are (a replay of the tour from an older install): the steps of a typical day, 5,000. Under the 'Your answers' card title, or on its own.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf Basis eines typischen Tages"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on a typical day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según un día típico"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’après une journée type"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In base a una giornata tipo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一般的な1日の歩数をもとにしています"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com base em um dia típico"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据一般人一天的步数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據一般人一天的步數"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Basis.Week %lld" : {
+      "comment" : "The plan page, what the plan is set from when Apple Health returned the reader's last week: under the 'Your answers' card title, or on its own. %lld is the number of days read, 7. Matches the loader's Onboarding.Building.Row.Health %lld in wording where the two overlap.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Auf Basis deines letzten %lld Tages"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Auf Basis deiner letzten %lld Tage"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Based on your last %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Based on your last %lld days"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Según tu último %lld día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Según tus últimos %lld días"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "D’après %lld jour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "D’après vos %lld derniers jours"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In base all’ultimo %lld giorno"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In base agli ultimi %lld giorni"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近%lld日間の歩数をもとにしています"
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Com base no seu último %lld dia"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Com base nos seus últimos %lld dias"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你最近 %lld 天的步数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你最近 %lld 天的步數"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Companion %@ %@" : {
+      "comment" : "The plan page, the line beside the companion on its card: how soon it grows up walking the plan every day. %1$@ is the companion's name, which the reader chose; %2$@ is Onboarding.Plan.Companion.Days %lld ('in about 8 days'). The name is the reader's own text and has no grammatical gender: nothing in the sentence may agree with it (no adjective or participle describing it), which is why the growing up is said with a verb ('finish growing', 'become adult' where 'adult' does not inflect). Japanese and Chinese keep a space beside the name, as the tour's other lines carrying one do. A no-break space keeps the number with its word in Onboarding.Plan.Companion.Days %lld. The Japanese carries a line break of its own, before 大人になります, so the narrow card never leaves one character on a line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ist %2$@ ausgewachsen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ grows up %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ termina de crecer %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ devient adulte %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ finisce di crescere %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ は%2$@で\n大人になります"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ termina de crescer %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@就能长大"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@就能長大"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Companion.Days %lld" : {
+      "comment" : "The plan page, the words for how long the companion takes to grow up walking the plan: a phrase put into Onboarding.Plan.Companion %@ %@ and Onboarding.Plan.Companion.NoName %@ ('Pip grows up [in about 8 days]'). %lld is 1 to 14. 'About' because it is an estimate. Write it to fit where those lines put it in your language. Keep a no-break space between the number and its word, so the two never wrap apart.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in etwa %lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in etwa %lld Tagen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in about %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in about %lld days"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "en %lld día, más o menos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "en unos %lld días"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "en %lld jour environ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "en %lld jours environ"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in circa %lld giorno"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in circa %lld giorni"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約%lld日"
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "em cerca de %lld dia"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "em cerca de %lld dias"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大约 %lld 天"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大約 %lld 天"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Companion.Encouragement %@" : {
+      "comment" : "The plan page, on the companion's card, shown instead of a number of days when the reader walks so little that the number would be more than two weeks. %@ is the companion's name. It must encourage, never judge: every walk counts, and walking more makes the creature grow up sooner. Onboarding.Plan.Companion.Encouragement.NoName is the same line without the name; keep the two alike. The name is the reader's own text and has no grammatical gender: nothing in the sentence may agree with it (no adjective or participle describing it), which is why the growing up is said with a verb ('finish growing', 'become adult' where 'adult' does not inflect). Japanese and Chinese keep a space beside the name, as the tour's other lines carrying one do. The Japanese breaks the line after its first sentence, as Onboarding.Plan.Companion.Encouragement.NoName does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Spaziergang zählt: Je mehr Schritte du machst, desto früher ist %@ ausgewachsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every walk counts: the more you walk, the sooner %@ grows up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada paseo cuenta: cuanto más camines, antes terminará de crecer %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque marche compte : plus vous marchez, plus vite %@ devient adulte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni camminata conta: più cammini, prima %@ finisce di crescere."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一歩一歩が力になります。\nたくさん歩くほど、%@ は早く大人になります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada caminhada conta: quanto mais você caminha, mais cedo %@ termina de crescer."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都算数：走得越多，%@ 就长大得越快。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都算數：走得越多，%@ 就長大得越快。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Companion.Encouragement.NoName" : {
+      "comment" : "The plan page, on the companion's card, shown instead of a number of days when the reader walks so little that the number would be more than two weeks, and no companion's name is known. It must encourage, never judge: every walk counts, and walking more makes the creature grow up sooner - both true, since the creature grows only with steps. Worded as Paywall.Pace.Encouragement; keep the two the same. The Japanese here breaks the line after its first sentence, for the narrow card beside the companion, which the paywall card does not need. Onboarding.Plan.Companion.Encouragement %@ is the same line with the companion's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Spaziergang zählt: Je mehr Schritte du machst, desto früher ist dein Begleiter ausgewachsen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every walk counts: the more you walk, the sooner your companion grows up."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada paseo cuenta: cuanto más camines, antes se hará adulto tu compañero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque marche compte : plus vous marchez, plus vite votre compagnon devient adulte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni camminata conta: più cammini, prima il tuo compagno diventa adulto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一歩一歩が力になります。\nたくさん歩くほど、相棒は早く大人になります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada caminhada conta: quanto mais você caminha, mais cedo seu companheiro fica adulto."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都算数：走得越多，伙伴就长大得越快。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一步都算數：走得越多，夥伴就長大得越快。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Companion.NoName %@" : {
+      "comment" : "The plan page, the line on the companion's card when no name is known (a replay of the tour with no tank running): how soon the reader's companion grows up walking the plan. %@ is Onboarding.Plan.Companion.Days %lld ('in about 8 days'). Use the companion word from Paywall.Benefit.Species.Title, and the same verb as Onboarding.Plan.Companion %@ %@. The Japanese carries a line break of its own, as Onboarding.Plan.Companion %@ %@ does.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Begleiter ist %@ ausgewachsen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your companion grows up %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero termina de crecer %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon devient adulte %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo compagno finisce di crescere %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相棒は%@で\n大人になります"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu companheiro termina de crescer %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的伙伴%@就能长大"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的夥伴%@就能長大"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.FirstThree %lld" : {
+      "comment" : "The plan page, the second line on the companion's card, only on a first run of the tour: how many weeks walking the plan - rising about 500 steps a week - raises the reader's first three creatures, one after another. %lld is the number of weeks, about 2 to 8. 'About' because it is an estimate. Use the creature word the app uses elsewhere (Gallery.Stats.CreaturesRaised.Other). Keep a no-break space between the number and its word. The Japanese carries a line break of its own, before 大人になります.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine ersten drei Tiere in etwa %lld Woche"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine ersten drei Tiere in etwa %lld Wochen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your first three creatures in about %lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your first three creatures in about %lld weeks"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tus tres primeras criaturas en %lld semana, más o menos"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tus tres primeras criaturas en unas %lld semanas"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vos trois premières créatures en %lld semaine environ"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vos trois premières créatures en %lld semaines environ"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Le tue prime tre creature in circa %lld settimana"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Le tue prime tre creature in circa %lld settimane"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の3匹は約%lld週間で\n大人になります"
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suas três primeiras criaturas em cerca de %lld semana"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Suas três primeiras criaturas em cerca de %lld semanas"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前 3 只伙伴大约 %lld 周就能养大"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前 3 隻夥伴大約 %lld 週就能養大"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.HowWeSetIt" : {
+      "comment" : "The plan page, a small disclosure at the bottom of the page that opens to show how the daily step goal is worked out and the study behind the 8,000-a-day target: the reference app's 'How we make recommendations'. Short, one line. 'It' is the plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So entsteht dein Plan"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How we set it"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo lo calculamos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment il est calculé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come lo calcoliamo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランの決め方"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como calculamos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计划是怎么定的"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "計畫是怎麼定的"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.HowWeSetIt.Goal %lld" : {
+      "comment" : "The plan page, the first paragraph under 'How we set it': how the daily goal is worked out - the average of the reader's steps over the last %lld days (7) in Apple Health, plus about five minutes of walking - and that it therefore follows their own walking up and down. Plain and factual. Keep a no-break space between the number and its word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dein Plan ist dein Durchschnitt des letzten %lld Tages plus etwa fünf Minuten Spaziergang – so passt er sich an dich an."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dein Plan ist dein Durchschnitt der letzten %lld Tage plus etwa fünf Minuten Spaziergang – so passt er sich an dich an."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your plan is your average over the last %lld day, plus about five minutes of walking, so it moves with you."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your plan is your average over the last %lld days, plus about five minutes of walking, so it moves with you."
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu plan es tu media del último %lld día, más unos cinco minutos de caminata, así que se ajusta a ti."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Tu plan es tu media de los últimos %lld días, más unos cinco minutos de caminata, así que se ajusta a ti."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Votre plan, c’est votre moyenne sur %lld jour, plus environ cinq minutes de marche : il évolue avec vous."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Votre plan, c’est votre moyenne sur les %lld derniers jours, plus environ cinq minutes de marche : il évolue avec vous."
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Il tuo piano è la tua media dell’ultimo %lld giorno, più circa cinque minuti di camminata, così si adatta a te."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Il tuo piano è la tua media degli ultimi %lld giorni, più circa cinque minuti di camminata, così si adatta a te."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランは、直近%lld日間の平均歩数に約5分ぶんの散歩を足したものです。だから、あなたに合わせて変わっていきます。"
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Seu plano é a sua média do último %lld dia, mais uns cinco minutos de caminhada, então ele se ajusta a você."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Seu plano é a sua média dos últimos %lld dias, mais uns cinco minutos de caminhada, então ele se ajusta a você."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的计划是你最近 %lld 天的平均步数，再加上大约五分钟的步行，所以会随你调整。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的計畫是你最近 %lld 天的平均步數，再加上大約五分鐘的步行，所以會隨你調整。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.HowWeSetIt.Target %@" : {
+      "comment" : "The plan page, the second paragraph under 'How we set it': where the 8,000-steps-a-day target comes from. It cites a real study, so every figure must stay exactly as it is: Paluch et al., 'Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts', The Lancet Public Health, 2022 - 15 studies, 47,471 adults; the risk of dying early kept falling with more steps a day until about 6,000-8,000 steps for adults aged 60 and over, and 8,000-10,000 for younger adults. Keep the journal's name in English, except where the language has an established name for it (Simplified Chinese: 《柳叶刀·公共卫生》). %@ is 8,000, formatted by the app; write the other numbers with your language's own digit grouping, as the app formats step counts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warum %@ Schritte am Tag? Eine Analyse von 15 Studien mit 47.471 Erwachsenen, 2022 in The Lancet Public Health erschienen, zeigte: Je mehr Schritte am Tag, desto geringer das Risiko, früh zu sterben – bis etwa 6.000 bis 8.000 Schritte ab 60 Jahren und 8.000 bis 10.000 bei Jüngeren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why %@ steps a day? A 2022 analysis in The Lancet Public Health pooled 15 studies of 47,471 adults: the more steps people took a day, the lower their risk of dying early, leveling off at about 6,000 to 8,000 steps for people 60 and older and 8,000 to 10,000 for younger adults."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Por qué %@ pasos al día? Un análisis de 15 estudios con 47.471 adultos, publicado en The Lancet Public Health en 2022, halló que cuantos más pasos daban al día, menor era su riesgo de morir antes de tiempo, hasta estabilizarse en unos 6000 a 8000 pasos en las personas de 60 años o más y 8000 a 10.000 en los adultos más jóvenes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi %@ pas par jour ? Une analyse de 15 études portant sur 47 471 adultes, parue en 2022 dans The Lancet Public Health, a montré que plus on fait de pas par jour, plus le risque de mourir prématurément baisse, jusqu’à se stabiliser vers 6 000 à 8 000 pas à partir de 60 ans, et 8 000 à 10 000 chez les adultes plus jeunes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perché %@ passi al giorno? Un’analisi di 15 studi su 47.471 adulti, pubblicata nel 2022 su The Lancet Public Health, ha mostrato che più passi si fanno al giorno, più si riduce il rischio di morte prematura, fino a stabilizzarsi intorno a 6.000-8.000 passi dai 60 anni in su e a 8.000-10.000 per gli adulti più giovani."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日%@歩を目指す理由：2022年に「The Lancet Public Health」に掲載された分析では、15の研究に参加した47,471人の成人のデータから、1日の歩数が多いほど早期死亡のリスクが低く、その効果は60歳以上では約6,000〜8,000歩、それより若い人では約8,000〜10,000歩で頭打ちになることがわかりました。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por que %@ passos por dia? Uma análise de 15 estudos com 47.471 adultos, publicada em 2022 na The Lancet Public Health, mostrou que quanto mais passos por dia, menor o risco de morrer cedo, até se estabilizar em cerca de 6.000 a 8.000 passos para quem tem 60 anos ou mais e 8.000 a 10.000 para os adultos mais jovens."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为什么是每天 %@ 步？2022 年发表在《柳叶刀·公共卫生》上的一项分析汇总了 15 项研究、47,471 名成年人的数据：每天走的步数越多，过早死亡的风险越低；60 岁及以上的人约在 6,000 到 8,000 步趋于平稳，更年轻的成年人则约在 8,000 到 10,000 步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為什麼是每天 %@ 步？2022 年刊登於 The Lancet Public Health 的一項分析，彙整了 15 項研究、47,471 名成年人的資料：每天走的步數越多，過早死亡的風險越低；60 歲以上的人約在 6,000 到 8,000 步趨於平穩，較年輕的成年人則約在 8,000 到 10,000 步。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.NoSteps.Pad" : {
+      "comment" : "The plan page on iPad, under 'Pixfin can't see your steps yet'. An iPad has no step counter, so there is no switch on it that would help: its steps can only arrive from an iPhone or Apple Watch, synced through the Health app. Say that plainly, and why it matters. Matches Tank.Steps.NoAccess.Pad in wording where the two overlap.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Begleiter wächst nur mit deinen Schritten, und das iPad hat keinen Schrittzähler. Deine Schritte kommen von einem iPhone oder einer Apple Watch, synchronisiert über die Health-App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your companion only grows as you walk, and iPad has no step counter. Your steps come from an iPhone or Apple Watch, synced through the Health app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero solo crece cuando caminas, y el iPad no tiene contador de pasos. Tus pasos llegan desde un iPhone o un Apple Watch, sincronizados a través de la app Salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon ne grandit que lorsque vous marchez, et l’iPad n’a pas de compteur de pas. Vos pas proviennent d’un iPhone ou d’une Apple Watch, synchronisés via l’app Santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo compagno cresce solo quando cammini, e l’iPad non ha un contapassi. I tuoi passi arrivano da un iPhone o da un Apple Watch, sincronizzati tramite l’app Salute."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相棒は歩いた分だけ育ちますが、iPad には歩数計がありません。歩数は iPhone または Apple Watch から「ヘルスケア」App 経由で同期されます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu companheiro só cresce quando você caminha, e o iPad não tem contador de passos. Seus passos vêm de um iPhone ou Apple Watch, sincronizados pelo app Saúde."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的伙伴只会随着你走路而成长，但 iPad 没有计步器。你的步数来自 iPhone 或 Apple Watch，通过「健康」App 同步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的夥伴只會隨著你走路而成長，但 iPad 沒有計步器。你的步數來自 iPhone 或 Apple Watch，透過「健康」App 同步。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.NoSteps.Subtitle" : {
+      "comment" : "The plan page on iPhone, under 'Pixfin can't see your steps yet'. First why it matters - the creature grows only with steps - then the exact place to turn Steps on in the Health app, then the reward: the page will show how fast their creature would grow at the pace they walk. Use each locale's own names for the Health app and its Profile > Apps screens, as Onboarding.HealthKit.Disabled does, and the companion word from Paywall.Benefit.Species.Title. An 'Open Health' button and a quiet 'Not now' follow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Begleiter wächst nur mit deinen Schritten. Aktiviere Schritte unter Health > Profil > Apps > Pixfin, dann zeigen wir dir, wie schnell er in deinem Tempo wachsen würde."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your companion only grows as you walk. Turn on Steps in Health > Profile > Apps > Pixfin, and we'll show you how fast it would grow at your pace."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu compañero solo crece cuando caminas. Activa Pasos en Salud > Perfil > Apps > Pixfin y te mostraremos lo rápido que crecería a tu ritmo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compagnon ne grandit que lorsque vous marchez. Activez les pas dans Santé > Profil > Apps > Pixfin, et nous vous montrerons à quelle vitesse il grandirait à votre rythme."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo compagno cresce solo quando cammini. Attiva i passi in Salute > Profilo > App > Pixfin e ti mostreremo quanto velocemente crescerebbe al tuo ritmo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "相棒は歩いた分だけ育ちます。「ヘルスケア」＞「プロフィール」＞「App」＞「Pixfin」で歩数をオンにすると、あなたのペースで相棒がどれくらいで大人になるかをお見せします。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu companheiro só cresce quando você caminha. Ative Passos em Saúde > Perfil > Apps > Pixfin e mostraremos com que rapidez ele cresceria no seu ritmo."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的伙伴只会随着你走路而成长。在「健康」>「个人资料」>「App」>「Pixfin」中打开步数，我们就会告诉你，按你的节奏，伙伴多久能长大。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的夥伴只會隨著你走路而成長。在「健康」>「個人資料」>「App」>「Pixfin」中開啟步數，我們就會告訴你，照你的節奏，夥伴多久能長大。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.NoSteps.Title" : {
+      "comment" : "The plan page, heading of the card under the plan when no steps came back from Apple Health: the reader either declined access or allowed it on a device with no steps to give, and the app cannot tell which. So state only what is true of both - Pixfin is not seeing their steps yet - never 'access is off'. 'Yet' matters: the page offers the fix directly below.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin sieht deine Schritte noch nicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin can't see your steps yet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin aún no ve tus pasos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin ne voit pas encore vos pas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin non vede ancora i tuoi passi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩数がまだ Pixfin に届いていません"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pixfin ainda não vê seus passos"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 还看不到你的步数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 還看不到你的步數"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Reminder %@" : {
+      "comment" : "The plan page, a row on the 'Your answers' card: the walk reminder the reader set earlier in the tour. %@ is its time, already formatted in the reader's 12- or 24-hour clock (12:30, 7:45 PM). 'Nudge' matches Onboarding.WalkTime.Subtitle %@. Keep the time tied to the word before it with a no-break space, as Onboarding.Reminders.Title does, so it never wraps alone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Schubs um %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A nudge at %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un empujoncito a las %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit signe à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una spintarella alle %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に散歩のお知らせ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um lembrete às %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 提醒你去走走"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 提醒你去走走"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Start" : {
+      "comment" : "The plan page, the line under 'Your plan: 5,000 steps a day' when the plan is NOT set from the reader's week - Apple Health has too little of it, or no steps at all - and comes instead from how active the reader said their days are (or a typical day). Says it is a starting point, and that the plan follows their own walking once Health has a week of their steps. Warm and plain, never apologetic. Use each locale's own name for Apple Health, as the tour's other lines do.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Startpunkt. Sobald Apple Health eine Woche deiner Schritte kennt, passt sich dein Plan an dich an."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A place to start. Once Apple Health has a week of your steps, your plan moves with you."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un punto de partida. En cuanto la app Salud tenga una semana de tus pasos, tu plan se ajustará a ti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un point de départ. Dès qu’Apple Santé aura une semaine de vos pas, votre plan évoluera avec vous."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un punto di partenza. Appena l’app Salute avrà una settimana dei tuoi passi, il tuo piano si adatterà a te."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まずはここから。ヘルスケアに1週間分の歩数がたまると、プランがあなたに合わせて変わっていきます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um ponto de partida. Assim que o Apple Saúde tiver uma semana dos seus passos, seu plano se ajusta a você."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先从这里开始。等 Apple 健康有了你一周的步数，计划就会随你调整。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先從這裡開始。等 Apple 健康有了你一週的步數，計畫就會隨你調整。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Title %@" : {
+      "comment" : "Onboarding's last page (the plan page), headline: the daily step goal Pixfin sets for the reader - from their own week in Apple Health (their average plus a few minutes of walking), or, when Health has too little of it, from how active they said their days are. The same goal the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). 'Plan' frames it as something personal the app has worked out for the reader. Identical wording on the plan page and the paywall card.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan: %@ Schritte am Tag"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan: %@ steps a day"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan: %@ pasos al día"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan : %@ pas par jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo piano: %@ passi al giorno"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたのプラン：1日%@歩"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano: %@ passos por dia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的计划：每天 %@ 步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的計畫：每天 %@ 步"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Usual %@" : {
+      "comment" : "Onboarding's last page (the plan page), the line under 'Your plan: 4,800 steps a day' when the plan is set from the reader's week: the plan asks only a few minutes more walking than the reader's usual day. %@ is their daily average, formatted with digit grouping (4,300). Reassuring, never judging. Worded as Paywall.Pace.Plan.Usual %@; keep the two the same. The Japanese here breaks the line after 、, which the paywall card does not need.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur ein paar Minuten mehr als deine üblichen %@ Schritte."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just a few minutes more walking than your usual %@ steps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo unos minutos más que tus %@ pasos habituales."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juste quelques minutes de plus que vos %@ pas habituels."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo qualche minuto in più rispetto ai tuoi soliti %@ passi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "いつもの%@歩より、\n数分多く歩くだけです。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Só alguns minutos a mais que os seus %@ passos de sempre."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只比你平时的 %@ 步多走几分钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只比你平時的 %@ 步多走幾分鐘。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Where.Date %@ %@" : {
+      "comment" : "The plan page, under the chart of the reader's daily goal: walking the plan every day lifts the goal about 500 steps a week, and this says the day it reaches the target. %1$@ is the target, 8,000, already formatted with the language's digit grouping; %2$@ is the day, already formatted by the app as a weekday, day and month ('Sunday, November 8', 'dimanche 8 novembre', '11月8日日曜日') - the weekday is there so the date needs no article in any language (Italian would otherwise need 'l’8' or 'il 9'), so do not add one before it. 'If you walk your plan' is the condition, and matters: the date is only true if the plan is walked. Japanese and Chinese break the line after the condition, so the day and the target share the second line; the Japanese ends on へ ('to 8,000 a day by …'), which keeps the longest date on that line.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ Schritte am Tag bis %2$@, wenn du deinem Plan folgst"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ steps a day by %2$@, if you walk your plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pasos al día para el %2$@, si sigues tu plan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pas par jour d’ici %2$@, si vous suivez votre plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ passi al giorno entro %2$@, se segui il tuo piano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランどおりに歩けば、\n%2$@までに1日%1$@歩へ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ passos por dia até %2$@, se você seguir seu plano"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按计划走下去，\n%2$@前就能达到每天 %1$@ 步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照計畫走下去，\n%2$@前就能達到每天 %1$@ 步"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Where.Reached %@" : {
+      "comment" : "The plan page, under the chart, in place of the date when the reader's plan is already at the 8,000-steps target or past it: there is nothing to rise to, so it says to keep it there. %@ is 8,000, formatted with the language's digit grouping. Encouraging, a pat on the back. A no-break space keeps 'a day' together where the line wraps; the Chinese breaks the line before its last clause.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan erreicht schon %@ Schritte am Tag. Bleib dabei."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan already reaches %@ steps a day. Keep it there."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan ya llega a %@ pasos al día. Mantenlo así."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan atteint déjà %@ pas par jour. Gardez ce cap."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo piano arriva già a %@ passi al giorno. Continua così."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランはすでに1日%@歩に届いています。この調子を保ちましょう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano já chega a %@ passos por dia. Mantenha assim."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的计划已经达到每天 %@ 步，\n继续保持。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的計畫已經達到每天 %@ 步，\n繼續保持。"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Where.Title" : {
+      "comment" : "The plan page, title of the card with a small line chart of the reader's daily step goal rising week by week toward 8,000 steps a day, the plan's destination. Short: a card title on one line. 'It' is the plan.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wohin es geht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where it goes"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hacia dónde va"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Où il vous mène"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove ti porta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目指す先"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para onde ele vai"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接下来的路"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "接下來的路"
           }
         }
       }
@@ -9144,6 +10086,12 @@
           }
         }
       }
+    },
+    "Steps" : {
+
+    },
+    "Target" : {
+
     }
   },
   "version" : "1.0"

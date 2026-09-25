@@ -4,7 +4,7 @@ import SwiftUI
 
 /// The tour's seventeenth page, after the reminders page, or the walk-time page when no
 /// reminder was set: "Building Pip's plan", a percentage counting up over a bar, the line being
-/// worked on under it, and a checklist whose rows tick in order. It moves on to the pace page by
+/// worked on under it, and a checklist whose rows tick in order. It moves on to the plan page by
 /// itself, and draws neither the back arrow nor the progress bar, nor any control.
 ///
 /// **Every line is something the app does on the way to the plan** (`OnboardingFeature.PlanLoader`),
@@ -295,7 +295,7 @@ extension OnboardingFeature {
     /// reader's week being read from Apple Health (`loadPace`); a clock holds the bar at 0 for
     /// `startHold`, gives each row an equal share of `rowsMilliseconds` - a row begins on one beat
     /// and ticks on the next, when the row after it begins - then holds at 100% for
-    /// `finishHold` before the pace page. **The last row waits for the read**: a clock through
+    /// `finishHold` before the plan page. **The last row waits for the read**: a clock through
     /// every row before the read has landed leaves the last one working, the bar a little short
     /// of full, until the read ticks it.
     ///
@@ -464,7 +464,7 @@ extension OnboardingFeature {
             .linear(duration: Double(rowsMilliseconds / max(1, rowCount)) / 1_000)
         }
 
-        /// How long the page holds at 100% before the pace page: long enough to see every row
+        /// How long the page holds at 100% before the plan page: long enough to see every row
         /// ticked, and for VoiceOver to say the plan is ready before its focus moves on.
         static let finishHold: Duration = .milliseconds(800)
 

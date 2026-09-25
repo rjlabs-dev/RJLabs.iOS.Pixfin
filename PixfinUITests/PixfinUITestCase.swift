@@ -49,7 +49,7 @@ class PixfinUITestCase: XCTestCase {
     /// Notifications mock report never-asked instead, so that card offers "Allow";
     /// `screenshotStats` seats the Stats screenshot's active tank and gives the HealthKit
     /// mock a readable, varied step history, so a week of steps comes back wherever the
-    /// app reads one (onboarding's pace page among them).
+    /// app reads one (onboarding's plan page among them).
     /// All via the DEBUG launch hooks. The subscription-mock flags are mutually exclusive — pass at
     /// most one.
     ///

@@ -2719,7 +2719,7 @@ extension PaywallFeatureTests {
 
     // The arithmetic behind the card - which days count, the rounding, the two-week
     // limit and the window - is `StepPace`'s own, and is tested beside it in
-    // `ProgressionTests`, now that onboarding's pace page reads it too.
+    // `ProgressionTests`, now that onboarding's plan page reads it too.
 }
 
 /// A week of step counts, oldest first. Only the counts matter to the reducer; the days

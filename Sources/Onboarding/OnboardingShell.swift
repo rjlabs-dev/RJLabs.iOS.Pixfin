@@ -35,10 +35,18 @@ struct OnboardingScreenContent: View {
     /// and on the pitch pages calms a crackling creature's sparks (none of them draws one).
     let reduceMotion: Bool
 
-    /// Forces the pace page's iPad wording in snapshots. `nil` reads the real device,
+    /// Forces the plan page's iPad wording in snapshots. `nil` reads the real device,
     /// which is what ships - the simulator running the suite must not decide which string
     /// is under test.
     let forcedIsPad: Bool?
+
+    /// Pins the day the plan page counts its target's day from, in snapshots. `nil` reads the
+    /// clock, which is what ships - a baseline must not change with the day it is recorded on.
+    let forcedToday: Date?
+
+    /// Opens the plan page scrolled to `anchor` in snapshots, so a capture can show its end: on
+    /// a phone the page runs past the pinned bar. `nil` opens it at the top, which is what ships.
+    let forcedPlanScrollAnchor: UnitPoint?
 
     /// Moves VoiceOver focus to the arriving page's title, so a move announces the new
     /// page instead of leaving focus behind on the old one.
@@ -55,18 +63,26 @@ struct OnboardingScreenContent: View {
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     /// Re-probe permission status when the app returns to the foreground, so a reader who
-    /// allowed access in the Health app (from the blocked Health page, or the pace page)
-    /// sees the page update - on the pace page, into their numbers - and a reader back from
-    /// the notification settings the reminders page sent them to is led on.
+    /// allowed access in the Health app (from the blocked Health page, or the plan page)
+    /// sees the page update - on the plan page, into the plan their week sets - and a reader
+    /// back from the notification settings the reminders page sent them to is led on.
     @Environment(\.scenePhase) private var scenePhase
 
     /// Spelled out rather than left to the memberwise init: Swift makes that one `private`
     /// when any stored property is, and the two wrappers above are - so without this the
     /// snapshot suite (a different module) couldn't construct it.
-    init(store: StoreOf<OnboardingFeature>, reduceMotion: Bool, forcedIsPad: Bool? = nil) {
+    init(
+        store: StoreOf<OnboardingFeature>,
+        reduceMotion: Bool,
+        forcedIsPad: Bool? = nil,
+        forcedToday: Date? = nil,
+        forcedPlanScrollAnchor: UnitPoint? = nil
+    ) {
         self.store = store
         self.reduceMotion = reduceMotion
         self.forcedIsPad = forcedIsPad
+        self.forcedToday = forcedToday
+        self.forcedPlanScrollAnchor = forcedPlanScrollAnchor
     }
 
     var body: some View {
@@ -184,7 +200,7 @@ struct OnboardingScreenContent: View {
                 titleKey: "Onboarding.Concept.Title",
                 // "With a plan made for you.": the daily step plan, the strongest reason to
                 // subscribe. Only a promise here, since nothing has been read from Health
-                // yet - the pace page and the paywall show the plan itself.
+                // yet - the plan page and the paywall show the plan itself.
                 subtitleKey: "Onboarding.Concept.Subtitle",
                 step: .concept,
                 focusedStep: $focusedStep
@@ -359,8 +375,19 @@ struct OnboardingScreenContent: View {
                 reminderTime: store.keptWalkTimeOfDay.map { OnboardingWalkTimeClock.date(hour: $0.hour, minute: $0.minute) },
                 focusedStep: $focusedStep
             )
-        case .pace:
-            OnboardingPaceScreen(store: store, focusedStep: $focusedStep, forcedIsPad: forcedIsPad)
+        case .plan:
+            // The plan as the tour has it now: the week's, or the answers'. The name and the
+            // creature are the tour's, or in the Settings replay the running tank's.
+            OnboardingPlanScreen(
+                content: store.planContent,
+                plan: store.plan,
+                today: forcedToday ?? Date(),
+                reduceMotion: reduceMotion,
+                showsHowWeSetIt: $store.showsHowWeSetIt,
+                focusedStep: $focusedStep,
+                forcedIsPad: forcedIsPad,
+                forcedScrollAnchor: forcedPlanScrollAnchor
+            )
         }
     }
 
@@ -941,8 +968,8 @@ struct OnboardingStepControls: View {
             // None: the loader moves on to the plan by itself, and a control here could only
             // take the reader away from the read its last row waits for.
             EmptyView()
-        case .pace:
-            paceControls
+        case .plan:
+            planControls
         }
     }
 
@@ -1024,8 +1051,8 @@ struct OnboardingStepControls: View {
             // Already granted (e.g. a Settings replay): confirm the connection and offer a
             // plain forward button instead of a request.
             //
-            // "Continue" rather than "Done": more follows - the walk-time page, or in the
-            // replay the pace page, with the reader's week on it. That page says "Done".
+            // "Continue": more follows - the walk-time page, or in the replay the plan page,
+            // with the plan the reader's week sets on it.
             OnboardingGrantedControls(
                 statusKey: "Onboarding.HealthKit.Connected",
                 continueKey: "Onboarding.Common.Continue",
@@ -1048,7 +1075,7 @@ struct OnboardingStepControls: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            // Tinted, like the pace page's own Open Health. It was kept clear on the
+            // Tinted, like the plan page's own Open Health. It was kept clear on the
             // argument that of two equally valid choices the accent is pressure, with tint
             // to follow only on evidence the route was being missed. The evidence came: 22
             // of the first 60 real users finished the tour without readable steps, and 5 of
@@ -1076,7 +1103,7 @@ struct OnboardingStepControls: View {
             // sheet ("Don't Allow") - and the tour moves on from every outcome, so Health
             // stays optional without an in-app skip. Do NOT add a "Not now" here: it was the
             // exact thing App Review rejected. The sheet resolving leads on, through the
-            // walk-time page (and after a time the reminders page) and the loader to the pace
+            // walk-time page (and after a time the reminders page) and the loader to the plan
             // page, which carries the post-request "Not now".
             //
             // "Every outcome" includes a throw, and that half is load-bearing rather than
@@ -1087,9 +1114,9 @@ struct OnboardingStepControls: View {
             // tap is still what moves them on, just via OK instead of the sheet. If that path
             // is ever narrowed, this button needs a fallback affordance in the same change.
             //
-            // In the Settings replay, where the pace page follows Health, the spinner holds
+            // In the Settings replay, where the plan page follows Health, the spinner holds
             // through the read of the reader's week after the sheet has answered, so the
-            // button cannot be tapped again while the pace page is on its way.
+            // button cannot be tapped again while the plan page is on its way.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.healthKitConnect,
@@ -1101,14 +1128,15 @@ struct OnboardingStepControls: View {
     }
 
     @ViewBuilder
-    private var paceControls: some View {
-        switch store.paceContent {
-        case .numbers, .connected:
-            // "Done" because this is the last page: the tour ends here and hands over to
-            // the paywall, or closes a replay.
+    private var planControls: some View {
+        switch store.planContent {
+        case .week, .noWeek:
+            // "Continue", the reference's results page's own step on: the tour ends here and
+            // hands over to the paywall, or closes a replay. It was "Done" on the pace page, and
+            // keeps that button's id, as shipped ids do.
             OnboardingForwardButton(
-                titleKey: "Onboarding.Common.Done",
-                accessibilityID: AccessibilityID.Onboarding.paceDone
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.planContinue
             ) {
                 store.send(.continueTapped)
             }
@@ -1116,20 +1144,20 @@ struct OnboardingStepControls: View {
             // The page's whole job when no steps came back, so it takes the accent like
             // every forward control in the tour. Health cannot be asked again - its sheet
             // shows once - so the Health app is the only route, and the foreground re-read
-            // (`refreshPermissionStatus`) is what brings the numbers in when the reader comes
-            // back with Steps on.
+            // (`refreshPermissionStatus`) is what brings the week's plan in when the reader
+            // comes back with Steps on.
             OnboardingForwardButton(
                 titleKey: "Onboarding.HealthKit.OpenHealth",
-                accessibilityID: AccessibilityID.Onboarding.paceOpenHealth
+                accessibilityID: AccessibilityID.Onboarding.planOpenHealth
             ) {
                 store.send(.openHealthSettingsTapped)
             }
 
             // The way past. Quieter than Open Health, never hidden: it is what keeps this
-            // page an ask rather than a lock (see `OnboardingPaceScreen`).
+            // page an ask rather than a lock (see `OnboardingPlanScreen`).
             OnboardingQuietButton(
                 titleKey: "Onboarding.Common.NotNow",
-                accessibilityID: AccessibilityID.Onboarding.paceNotNow
+                accessibilityID: AccessibilityID.Onboarding.planNotNow
             ) {
                 store.send(.skipTapped)
             }
@@ -1146,7 +1174,7 @@ private struct OnboardingGrantedControls: View {
     let continueKey: LocalizedStringKey
     let continueID: String
     /// While Apple's sheet is still answering, or in the Settings replay while the reader's week
-    /// is read on the way to the pace page.
+    /// is read on the way to the plan page.
     var isBusy: Bool = false
     let action: () -> Void
 

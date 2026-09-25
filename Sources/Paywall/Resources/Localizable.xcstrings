@@ -1982,7 +1982,7 @@
       }
     },
     "Paywall.Pace.Plan %@": {
-      "comment": "The walking card at the top of the paywall's prices page, headline, when Apple Health returned a week of steps: the daily step goal Pixfin sets from the reader's own week - their average plus a few minutes of walking. The same goal the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). 'Plan' frames it as something personal the app has worked out for the reader. Identical wording on the pace page and the paywall card.",
+      "comment": "The walking card at the top of the paywall's prices page, headline, when Apple Health returned a week of steps: the daily step goal Pixfin sets from the reader's own week - their average plus a few minutes of walking. The same goal the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). 'Plan' frames it as something personal the app has worked out for the reader. Identical wording on the plan page and the paywall card.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2006,7 +2006,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre plan : %@ pas par jour"
+            "value": "Votre plan : %@ pas par jour"
           }
         },
         "it": {

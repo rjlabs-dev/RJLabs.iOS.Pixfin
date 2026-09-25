@@ -3,7 +3,8 @@ import SwiftUI
 
 /// The goal page's question, `goal`: what the reader wants from walking. The tour's first
 /// question, asked straight after the reader meets the companion they named, and handed
-/// back to them on the plan page at the end ("For more energy and a better mood").
+/// back to them on the plan page at the end, a row each with the symbol it was ticked
+/// beside.
 ///
 /// **Several answers, none of which leaves the device.** A weight goal is health data, so
 /// the page reports that it was answered and how many goals were ticked, never which

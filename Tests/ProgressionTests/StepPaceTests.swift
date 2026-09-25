@@ -5,7 +5,7 @@ import Testing
 @testable import Progression
 
 /// Covers `StepPace` - the reader's week of walking and the plan it sets, read by
-/// onboarding's pace page and by the paywall's walking card. Moved here with the type when
+/// onboarding's plan page and by the paywall's walking card. Moved here with the type when
 /// onboarding started reading it too; the reducers that load it test the loading.
 struct StepPaceTests {
 

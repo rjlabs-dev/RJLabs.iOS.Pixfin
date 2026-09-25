@@ -49,27 +49,27 @@ struct OnboardingFlowTests {
     @Test("a first launch walks every page its answers put on it; the Settings replay skips the companion, naming, meet, goal, activity, obstacles, how-it-helps, other-apps, other-apps-reason, different, source, placement, walk-time and reminders pages and the loader")
     func paths() {
         #expect(OnboardingFlow.path(isReplay: false, answers: Self.yesKept)
-            == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .building, .pace])
+            == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .building, .plan])
         // A no on the other-apps page leaves the question asked after a yes off the path.
         #expect(OnboardingFlow.path(isReplay: false, answers: Self.noKept)
-            == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .different, .source, .placement, .healthKit, .walkTime, .building, .pace])
+            == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .different, .source, .placement, .healthKit, .walkTime, .building, .plan])
         // So does no answer yet, which is where every reader choosing on that page stands.
         #expect(OnboardingFlow.path(isReplay: false, answers: Self.obstaclesKept)
-            == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .different, .source, .placement, .healthKit, .walkTime, .building, .pace])
+            == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .different, .source, .placement, .healthKit, .walkTime, .building, .plan])
         // Before the obstacles are kept, the page that answers them is not on the path.
         #expect(OnboardingFlow.path(isReplay: false)
-            == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .different, .source, .placement, .healthKit, .walkTime, .building, .pace])
+            == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .different, .source, .placement, .healthKit, .walkTime, .building, .plan])
         // A time kept puts the reminders page on the path, between the walk-time page and the
         // loader, and "It changes day to day" keeps none and leaves the path as it was. A time or
         // none keeps the walk-time page and the loader on it: every new reader is asked, and
         // every new reader's plan is built.
         #expect(OnboardingFlow.path(isReplay: false, answers: OnboardingProfile(obstacles: [.busy], triedOtherApps: .no, walkTime: OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 30)))
-            == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .different, .source, .placement, .healthKit, .walkTime, .reminders, .building, .pace])
+            == [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .different, .source, .placement, .healthKit, .walkTime, .reminders, .building, .plan])
         #expect(OnboardingFlow.path(isReplay: false, answers: OnboardingProfile(obstacles: [.busy], triedOtherApps: .no, walkTime: OnboardingProfile.WalkTime(option: .varies)))
             == OnboardingFlow.path(isReplay: false, answers: Self.noKept))
-        #expect(OnboardingFlow.path(isReplay: true) == [.concept, .healthKit, .pace])
-        #expect(OnboardingFlow.path(isReplay: true, answers: Self.yesKept) == [.concept, .healthKit, .pace])
-        #expect(OnboardingFlow.path(isReplay: true, answers: Self.timeKept) == [.concept, .healthKit, .pace])
+        #expect(OnboardingFlow.path(isReplay: true) == [.concept, .healthKit, .plan])
+        #expect(OnboardingFlow.path(isReplay: true, answers: Self.yesKept) == [.concept, .healthKit, .plan])
+        #expect(OnboardingFlow.path(isReplay: true, answers: Self.timeKept) == [.concept, .healthKit, .plan])
     }
 
     /// The how-it-helps page hands back each obstacle the reader kept, so it is on the path
@@ -163,8 +163,8 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.page(after: .placement, on: firstLaunch) == .healthKit)
         #expect(OnboardingFlow.page(after: .healthKit, on: firstLaunch) == .walkTime)
         #expect(OnboardingFlow.page(after: .walkTime, on: firstLaunch) == .building)
-        #expect(OnboardingFlow.page(after: .building, on: firstLaunch) == .pace)
-        #expect(OnboardingFlow.page(after: .pace, on: firstLaunch) == nil)
+        #expect(OnboardingFlow.page(after: .building, on: firstLaunch) == .plan)
+        #expect(OnboardingFlow.page(after: .plan, on: firstLaunch) == nil)
         #expect(OnboardingFlow.page(before: .concept, on: firstLaunch) == nil)
         #expect(OnboardingFlow.page(before: .companion, on: firstLaunch) == .concept)
         #expect(OnboardingFlow.page(before: .naming, on: firstLaunch) == .companion)
@@ -181,7 +181,7 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.page(before: .healthKit, on: firstLaunch) == .placement)
         #expect(OnboardingFlow.page(before: .walkTime, on: firstLaunch) == .healthKit)
         #expect(OnboardingFlow.page(before: .building, on: firstLaunch) == .walkTime)
-        #expect(OnboardingFlow.page(before: .pace, on: firstLaunch) == .building)
+        #expect(OnboardingFlow.page(before: .plan, on: firstLaunch) == .building)
         // No time is kept yet, so the reminders page is off the path.
         #expect(OnboardingFlow.page(after: .reminders, on: firstLaunch) == nil)
         #expect(OnboardingFlow.page(before: .reminders, on: firstLaunch) == nil)
@@ -192,8 +192,8 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.page(after: .reminders, on: withATime) == .building)
         #expect(OnboardingFlow.page(before: .reminders, on: withATime) == .walkTime)
         #expect(OnboardingFlow.page(before: .building, on: withATime) == .reminders)
-        #expect(OnboardingFlow.page(after: .building, on: withATime) == .pace)
-        #expect(OnboardingFlow.page(before: .pace, on: withATime) == .building)
+        #expect(OnboardingFlow.page(after: .building, on: withATime) == .plan)
+        #expect(OnboardingFlow.page(before: .plan, on: withATime) == .building)
 
         // After a no, the question asked after a yes is off the path, and the other-apps page
         // and the different page lead to each other.
@@ -217,8 +217,8 @@ struct OnboardingFlowTests {
         let replay = OnboardingFlow.path(isReplay: true)
         #expect(OnboardingFlow.page(after: .concept, on: replay) == .healthKit)
         #expect(OnboardingFlow.page(before: .healthKit, on: replay) == .concept)
-        #expect(OnboardingFlow.page(after: .healthKit, on: replay) == .pace)
-        #expect(OnboardingFlow.page(before: .pace, on: replay) == .healthKit)
+        #expect(OnboardingFlow.page(after: .healthKit, on: replay) == .plan)
+        #expect(OnboardingFlow.page(before: .plan, on: replay) == .healthKit)
         #expect(OnboardingFlow.page(after: .walkTime, on: replay) == nil)
         #expect(OnboardingFlow.page(before: .walkTime, on: replay) == nil)
         #expect(OnboardingFlow.page(after: .reminders, on: replay) == nil)
@@ -356,7 +356,7 @@ struct OnboardingFlowTests {
         #expect(reminders.position == 16)
         #expect(reminders.count == 18)
 
-        let last = try #require(OnboardingFlow.progress(of: .pace, on: firstLaunch))
+        let last = try #require(OnboardingFlow.progress(of: .plan, on: firstLaunch))
         let full = OnboardingTopBar.Model(showsChrome: false, position: last.position, count: last.count, isBackEnabled: true)
         #expect(full.fraction == 1.0)
     }
@@ -450,7 +450,7 @@ struct OnboardingFlowTests {
 
     /// The reference app's own first screen, loader and results page draw neither the back
     /// arrow nor the progress bar, and neither do the tour's: nothing is behind the first page,
-    /// the loader moves on by itself, and the pace page is the tour's plan page. The walk-time
+    /// the loader moves on by itself, and the plan page is the tour's results page. The walk-time
     /// and reminders pages before the loader draw both, like every question.
     @Test("the back arrow and the progress bar are on the pages between the first and the loader")
     func topChrome() {
@@ -471,15 +471,15 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.showsTopChrome(on: .walkTime))
         #expect(OnboardingFlow.showsTopChrome(on: .reminders))
         #expect(!OnboardingFlow.showsTopChrome(on: .building))
-        #expect(!OnboardingFlow.showsTopChrome(on: .pace))
+        #expect(!OnboardingFlow.showsTopChrome(on: .plan))
     }
 
     /// Analytics names a page in snake_case and accessibility ids use kebab-case, the one
     /// difference between the two, so a page's ids can be read off its analytics name.
     @Test("a page's accessibility name is its analytics name, hyphenated")
     func accessibilityNames() {
-        #expect(Step.allCases.map(\.accessibilityName) == ["concept", "companion", "naming", "meet", "goal", "activity", "obstacles", "how-it-helps", "other-apps", "other-apps-reason", "different", "source", "placement", "health-kit", "walk-time", "reminders", "building", "pace"])
-        #expect(Step.allCases.map(\.analyticsName) == ["concept", "companion", "naming", "meet", "goal", "activity", "obstacles", "how_it_helps", "other_apps", "other_apps_reason", "different", "source", "placement", "health_kit", "walk_time", "reminders", "building", "pace"])
+        #expect(Step.allCases.map(\.accessibilityName) == ["concept", "companion", "naming", "meet", "goal", "activity", "obstacles", "how-it-helps", "other-apps", "other-apps-reason", "different", "source", "placement", "health-kit", "walk-time", "reminders", "building", "plan"])
+        #expect(Step.allCases.map(\.analyticsName) == ["concept", "companion", "naming", "meet", "goal", "activity", "obstacles", "how_it_helps", "other_apps", "other_apps_reason", "different", "source", "placement", "health_kit", "walk_time", "reminders", "building", "plan"])
     }
 
     /// Still Water is saturated in both appearances, so the text over it stays white. A

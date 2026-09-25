@@ -5,10 +5,10 @@ import Models
 /// creature they are about to raise.
 ///
 /// **Two surfaces show it, and they show the same numbers on purpose.** Onboarding's
-/// last page opens on it, the moment after Apple's Health sheet, and the paywall's
-/// prices page carries it again as the walking card. Both read it the same way and
-/// project it onto the same tank, so the page a reader has just seen and the card
-/// beside the price cannot disagree.
+/// last page, the plan, opens on it, a moment after the loader reads the reader's week,
+/// and the paywall's prices page carries it again as the walking card. Both read it the
+/// same way and project it onto the same tank, so the page a reader has just seen and the
+/// card beside the price cannot disagree.
 ///
 /// **It exists because the paywall used to sell a pet and nothing else.** Every
 /// line on it was about the creature - who is waiting, which world, what it knows -
@@ -80,12 +80,24 @@ public struct StepPace: Hashable, Sendable {
             return nil
         }
         let goal = DailyWalkGoal.steps(forAverage: average)
-        let days = max(1, Int((Double(stepsBudget) / Double(goal)).rounded()))
         self.init(
             dailyAverage: average,
             dailyGoal: goal,
-            daysToGrowUp: days <= Self.longestPromisedDays ? days : nil
+            daysToGrowUp: Self.daysToGrowUp(steps: stepsBudget, goal: goal)
         )
+    }
+
+    /// How many days of walking `goal` a day it takes to walk `steps`: rounded, at least one,
+    /// and `nil` past `longestPromisedDays` - or for no goal at all.
+    ///
+    /// The one rule for a number of days a creature takes to grow up, so every surface that
+    /// states one states it the same way: this type's own projection, and onboarding's plan
+    /// page, which also projects a plan set from the reader's answers, and a tank already
+    /// partway walked.
+    public static func daysToGrowUp(steps: Int, goal: Int) -> Int? {
+        guard goal > 0 else { return nil }
+        let days = max(1, Int((Double(max(0, steps)) / Double(goal)).rounded()))
+        return days <= longestPromisedDays ? days : nil
     }
 
     /// The reader's rounded daily average over the days that recorded any steps, or `nil`

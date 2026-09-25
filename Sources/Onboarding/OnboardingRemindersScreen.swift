@@ -48,7 +48,7 @@ struct OnboardingRemindersScreen: View {
             Spacer()
 
             // Dropped at accessibility sizes, where the page needs every point for its copy -
-            // the pace page drops its glyph and the pitch pages their pictures on the same rule.
+            // the plan page drops its glyph and the pitch pages their pictures on the same rule.
             if !dynamicTypeSize.isAccessibilitySize {
                 OnboardingReminderPreview()
                     .padding(.horizontal, OnboardingQuestionMetrics.horizontalMargin)
