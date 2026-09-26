@@ -79,7 +79,7 @@ Share stays in the navigation bar; part 8 changes what it posts.
 |    2 | The plan's history: its start, the goal on any day, and one read | 1       | Built   |
 |    3 | Your plan and Plan progress                                      | 2       | Built   |
 |    4 | Goals met                                                        | 2       | Built   |
-|    5 | Your companion                                                   | 1       | Planned |
+|    5 | Your companion                                                   | 1       | Built   |
 |    6 | Your steps and Changes                                           | 2       | Planned |
 |    7 | Activity level                                                   | 2       | Planned |
 |    8 | The share card                                                   | 3, 4, 6 | Planned |
@@ -363,7 +363,7 @@ Start: 4,800                                      Target: 8,000
 
 ## 5. Your companion
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Reference:** `IMG_0523`'s *Progress Photos*: *"Want to add a photo to track your progress?"*
 - **Job:** show what the walking bought: the running tank's creature at every stage it has reached, and the day it got there.
 
@@ -377,6 +377,22 @@ Start: 4,800                                      Target: 8,000
 - **Ids:** `progress.companion`.
 - **Tests:** the stage days (a line crossed mid-day, two stages on one day, a count that came back down, a completed tank); the read's partial first day in the mock; the snapshot code for a running tank, a completed one and a creature wearing a morph.
 - **README to fix:** §3.19; §6's backlog item 11, the *Growth-record timeline*, which this ships.
+
+**As built**
+
+- **Where things live.** `Sources/Progression/StageDays.swift` is the pure function: `days`, one `DayKey?` a stage, and `currentIndex`. `Sources/Progress/ProgressCompanion.swift` is the card's model: `stages`, each `.reached(DayKey?)`, `.next(daysFromToday:)` or `.later` with `isCurrent`, and `daysToGrowUp` for a completed tank. `Sources/Progress/CompanionCard.swift` draws it, after Plan progress. The state gained `@SharedReader(.currentTank)`, `@SharedReader(.currentLifetimeSteps) lifetimeSteps`, `companionSteps` (the days and the tank they were read for), `companion` / `companion(from:)` and `companionCards`; the action `companionStepsLoaded(tankID:_:)`.
+- **The read.** Live, `dailySteps(since:to:)` is one `HKStatisticsCollectionQuery` sharing `dailyStepCounts(samplesFrom:firstDay:to:)` with `dailySteps(from:to:)`, on `cumulativeSteps(since:)`'s predicate, so the days add up to the tank's count. The protocol has a default worked out from `dailySteps(from:to:)` and two `cumulativeSteps(since:)`, so the test files' own stubs needed nothing; the `AppTesting` stubs implement it. The DEBUG mock's one total is already the tank's, so it cuts nothing; its curated history cuts the first day to the share of it after the start (`statsStepsSeries(since:to:calendar:)`).
+- **A second read, beside the one.** `readSteps` is `readHistory` merged with `readCompanion` (its own cancel id), so the tank's days are read whole whenever the tab reads its steps: a load, a return, a reload, a delivery in front. `companionWindow(for:now:)` runs from `startedAt` to the start of the day after today, or after the day a completed tank completed. A failed read of them is classified as a failed history read is, in the same `case`: a denial puts the prompt up, a locked store waits.
+- **Today's stage is the tank's live count's**, and the days only date it: `StageDays` stops at that stage, so the card is never a stage ahead of the tank or behind it; a stage the count has reached and the days have not is dated today. A completed tank reaches every stage its bar reaches, any the days cannot date go on its completion day, and days after it date nothing. Samples gone from Health leave the stages above them undated, as the creature follows them down.
+- **The completed screen's own number of days**: the archived record's `daysToComplete` when the gallery holds it, else `TankDayCounter`, which moved from `Tank` to `Models` so both screens count with one function.
+- **The captions are the card's own strings** (`Progress.Companion.Next.*`), in sentence case, rather than a lift of the tank's `Tank.Walk.When.*`: those are shaped for a slot inside a sentence (Japanese 今日のうちに, 明日には), and a label under a picture is not that sentence.
+- **The ladder.** 44 pt discs on a 2 pt line, in the tint as far as today's stage and `systemFill` beyond. `ViewThatFits` spreads columns of at least 48 pt, whose ideal width is that minimum so a long caption wraps rather than scrolling the row; past that it scrolls at 64 pt columns, opened on today's stage: six stages fit a 375 pt phone, seven scroll. A reached stage in colour, the rest at 0.3, today's ringed in the accent with its date in semibold. VoiceOver reads a stage a line (`Progress.Companion.Stage.*`).
+- **Its states.** The header (the name, with `progress.companion`, and species · today's stage) always draws. Without steps the Connect prompt is under it. While the history, or the tank's own days, are on their way - and for days read for a tank started since - the ladder waits, dimmed under a spinner, with a blank line for every caption so the card keeps its height; no day is drawn there, since the next stage's would come from a walk not yet read. No tank, no card.
+- **Strings.** Twelve keys: `Progress.Companion.Title`, `.SpeciesStage`, `.GrewUp` with `.GrewUp.Days` (a plural, the preposition inside it), `.Next.Today`, `.Next.Tomorrow`, `.Next.Weekday`, and `.Stage.Reached`, `.Current`, `.Next`, `.NextBy`, `.Later`, whose participles agree with a noun the string supplies (*etapa alcanzada*, *stade atteint*, *fase raggiunta*), never with the stage or the creature. The separate review pass changed one thing: Italian's two dated VoiceOver lines read *raggiunta il giorno 8 settembre*, since *il* before a bare day number is wrong on the 1st, 8th and 11th (*l'8 settembre*). It also measured the captions: Portuguese *Até segunda-feira* is about 94 pt at the caption's size, twice a six-stage column, so captions wrap to three lines before they shrink; Japanese *木曜日までに* can leave *に* on a line of its own, which stays (*まで* alone means "until"); and the piranha's Japanese line reads *ピラニア・ナッテリー・幼体*, the species' own *・* beside the separator, as `Species.NameWithScientific` already does.
+- **Tests.** `StageDaysTests` (ProgressionTests), `DailyStepsSinceTests` (AppDependenciesTests: the mock's cut first day and the protocol default's), the Your companion section of `ProgressFeatureTests` (the reads on a load, a return and a delivery, the window, both failures, what the card draws, a seeded tank, a projection too far out, a completed tank with and without its record, days of another tank), and `ProgressUITests.testProgressShowsTheCompanion`.
+- **Baselines to record:** every Progress variant but `stepsAllZero` now draws the card. `stepsLoaded`: a first goldfish, the hatchling ringed on May 18 and the fry *Today*; `reduceMotionOn`: a marble betta, the juvenile reached today and the sub-adult *By Thursday*; `allCardsFilled`: a third clownfish on its sub-adult, grown up *Tomorrow*; `planAtTarget`: a completed angelfish, every stage dated, *"Seraph grew up in 7 days."*, and its record now in Tank records; `connectPrompt` the header over the prompt; `loading` the waiting ladder.
+- **For part 8.** The share card's companion at today's stage is `ProgressCompanion.currentStage`, drawn in its `variantID`.
+- **For part 9.** `screenshotStats`' goldfish (tank #15, 9,500 steps, started six days back) is still a hatchling by its count, so against the curated history the card shows the hatchling on its first day and the fry *Tomorrow*; reshaping that history is what gives it dated stages.
 
 ## 6. Your steps and Changes
 

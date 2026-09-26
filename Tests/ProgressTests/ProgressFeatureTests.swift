@@ -30,6 +30,7 @@ struct ProgressFeatureTests {
 
         var initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
+        initial.$currentTank = SharedReader(value: nil)
         let store = TestStore(initialState: initial) {
             ProgressFeature()
         } withDependencies: {
@@ -53,6 +54,9 @@ struct ProgressFeatureTests {
 
         await store.finish()
         #expect(health.dailyStepsWindows.value == [Self.wholeWindow])
+        // No tank - the Home tab on the theme step - so no tank's days to read, and no companion.
+        #expect(health.companionWindows.value.isEmpty)
+        #expect(store.state.companion == nil)
         #expect(await recorder.commands == [
             .screen(.progress),
             .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
@@ -1422,6 +1426,406 @@ struct ProgressFeatureTests {
         }
     }
 
+    // MARK: - Your companion
+
+    /// With a tank running, the tab reads its days beside the history: from the moment the tank
+    /// started - so its first day holds only what the tank saw - through today. Whole, since a tank
+    /// runs for days rather than years, and kept with the tank it was read for.
+    @Test("onLoad with a running tank reads the tank's own days beside the history")
+    func onLoadReadsTheTanksDays() async {
+        let recorder = RecordingAnalyticsProvider()
+        let tank = Self.companionTank(startedOn: -2)
+        let history = Self.series([4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 6_000, 5_000, 3_000], endingOn: Self.expectedToday)
+        let days = Self.series([2_500, 5_000, 3_000], endingOn: Self.expectedToday)
+        let health = StubHealthKitService(
+            lifetimeSteps: 10_500,
+            dailyStepsResult: .success(history),
+            companionStepsResult: .success(days)
+        )
+
+        var initial = ProgressFeature.State()
+        initial.$entitlement = Shared(value: .notSubscribed)
+        initial.$currentTank = SharedReader(value: tank)
+        initial.$lifetimeSteps = SharedReader(value: 10_500)
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = health
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) {
+            $0.today = Self.expectedToday
+            $0.calendarMonthStart = Self.expectedMonthStart
+            $0.isLoadingSteps = true
+        }
+        #expect(store.state.companionCards == .waiting)
+        await store.receive(\.stepsAuthChecked, .readable) {
+            $0.stepsAccess = .granted
+        }
+        await store.receive(\.historyLoaded.success) {
+            $0.isLoadingSteps = false
+            $0.stepHistory = history
+        }
+        // The plan's cards draw now; the ladder waits for the tank's days.
+        #expect(store.state.companionCards == .waiting)
+        await store.receive(\.companionStepsLoaded) {
+            $0.companionSteps = .init(tankID: tank.id, days: days)
+        }
+
+        await store.finish()
+        #expect(store.state.companionCards == .plan)
+        #expect(health.dailyStepsWindows.value == [Self.wholeWindow])
+        #expect(health.companionWindows.value == [DateInterval(start: tank.startedAt, end: Self.expectedWindowEnd)])
+        // No event of its own: the tab's view event is the visit, and the days never leave the
+        // device.
+        #expect(await recorder.commands == [
+            .screen(.progress),
+            .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
+        ])
+    }
+
+    /// The tank's days run from the moment it started through today; a completed tank's through
+    /// the day it completed, since nothing after that dates a stage.
+    @Test("the tank's days run from its start through today, or through the day it completed")
+    func companionWindowRunsThroughTheLastDay() {
+        let running = Self.companionTank(startedOn: -3)
+        let window = ProgressFeature.companionWindow(for: running, now: Self.fixedNow)
+        #expect(window.since == running.startedAt)
+        #expect(window.to == Self.expectedWindowEnd)
+
+        let completed = Self.companionTank(startedOn: -5, completedOn: -2)
+        let completedWindow = ProgressFeature.companionWindow(for: completed, now: Self.fixedNow)
+        #expect(completedWindow.since == completed.startedAt)
+        // The start of the day after it completed.
+        #expect(completedWindow.to == Self.dayStart(-1))
+    }
+
+    /// A return reads the tank's days again with the recent days, in place: the ladder keeps what
+    /// it drew until the new days land.
+    @Test("a return reads the tank's days again, in place")
+    func returnReadsTheTanksDaysAgain() async {
+        let recorder = RecordingAnalyticsProvider()
+        let tank = Self.companionTank(startedOn: -2)
+        let history = Self.series(Array(repeating: 5_000, count: 12), endingOn: Self.expectedToday)
+        let recent = Self.series([5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 7_400], endingOn: Self.expectedToday)
+        let before = Self.series([2_500, 5_000, 5_000], endingOn: Self.expectedToday)
+        let after = Self.series([2_500, 5_000, 7_400], endingOn: Self.expectedToday)
+        let health = StubHealthKitService(
+            lifetimeSteps: 14_900,
+            dailyStepsResult: .success(recent),
+            companionStepsResult: .success(after)
+        )
+
+        var initial = ProgressFeature.State()
+        initial.$entitlement = Shared(value: .notSubscribed)
+        initial.$currentTank = SharedReader(value: tank)
+        initial.$lifetimeSteps = SharedReader(value: 14_900)
+        initial.stepsAccess = .granted
+        initial.stepHistory = history
+        initial.today = Self.expectedToday
+        initial.companionSteps = .init(tankID: tank.id, days: before)
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = health
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.tabReappeared)
+        await store.receive(\.stepsAuthChecked, .readable)
+        #expect(store.state.companionCards == .plan)
+        await store.receive(\.recentStepsLoaded.success) {
+            $0.stepHistory = Array(history.prefix(4)) + recent
+        }
+        await store.receive(\.companionStepsLoaded) {
+            $0.companionSteps = .init(tankID: tank.id, days: after)
+        }
+
+        await store.finish()
+        #expect(health.companionWindows.value == [DateInterval(start: tank.startedAt, end: Self.expectedWindowEnd)])
+        #expect(await recorder.commands == [
+            .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
+        ])
+    }
+
+    /// A delivery with the tab in front moves the tank's count, so the ladder reads the days that
+    /// moved with the history's.
+    @Test("a step delivery reads the tank's days again")
+    func stepDeliveryReadsTheTanksDaysAgain() async {
+        let recorder = RecordingAnalyticsProvider()
+        let tank = Self.companionTank(startedOn: -1)
+        let history = Self.series(Array(repeating: 5_000, count: 9), endingOn: Self.expectedToday)
+        let recent = Self.series([5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 8_100], endingOn: Self.expectedToday)
+        let after = Self.series([3_000, 8_100], endingOn: Self.expectedToday)
+        let health = StubHealthKitService(
+            lifetimeSteps: 11_100,
+            dailyStepsResult: .success(recent),
+            companionStepsResult: .success(after)
+        )
+
+        var initial = ProgressFeature.State()
+        initial.$currentTank = SharedReader(value: tank)
+        initial.$lifetimeSteps = SharedReader(value: 11_100)
+        initial.stepsAccess = .granted
+        initial.stepHistory = history
+        initial.today = Self.expectedToday
+        initial.companionSteps = .init(tankID: tank.id, days: Self.series([3_000, 5_000], endingOn: Self.expectedToday))
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = health
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsDelivered)
+        await store.receive(\.recentStepsLoaded.success) {
+            $0.stepHistory = Array(history.prefix(1)) + recent
+        }
+        await store.receive(\.companionStepsLoaded) {
+            $0.companionSteps = .init(tankID: tank.id, days: after)
+        }
+
+        await store.finish()
+        #expect(health.companionWindows.value.count == 1)
+        #expect(await recorder.commands == [])
+    }
+
+    /// The tank's days are a read of the same steps as the history, so a failed read of them means
+    /// what a failed history read means: no access, and the Connect prompt, counted once.
+    @Test("a failed read of the tank's days falls back to the Connect prompt, as a failed history read does")
+    func failedTankDaysReadFallsBackToThePrompt() async {
+        let recorder = RecordingAnalyticsProvider()
+        let tank = Self.companionTank(startedOn: -1)
+        let history = Self.series([5_800, 4_100], endingOn: Self.expectedToday)
+        let health = StubHealthKitService(
+            lifetimeSteps: 6_000,
+            dailyStepsResult: .success(history),
+            companionStepsResult: .failure(.boom)
+        )
+
+        var initial = ProgressFeature.State()
+        initial.$entitlement = Shared(value: .notSubscribed)
+        initial.$currentTank = SharedReader(value: tank)
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = health
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) {
+            $0.today = Self.expectedToday
+            $0.calendarMonthStart = Self.expectedMonthStart
+            $0.isLoadingSteps = true
+        }
+        await store.receive(\.stepsAuthChecked, .readable) {
+            $0.stepsAccess = .granted
+        }
+        await store.receive(\.historyLoaded.success) {
+            $0.isLoadingSteps = false
+            $0.stepHistory = history
+        }
+        await store.receive(\.companionStepsLoaded) {
+            $0.stepsAccess = .denied
+            $0.connectPromptReported = true
+        }
+        await store.receive(\.connectPromptAppeared)
+
+        await store.finish()
+        #expect(store.state.companionCards == .connectPrompt)
+        #expect(await recorder.commands == [
+            .screen(.progress),
+            .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
+            .track(.init(id: .progressConnectHealthViewed, properties: [.isPremium: .bool(false)])),
+        ])
+    }
+
+    /// A read that could not open Health's store is the open question it is for the history: the
+    /// ladder waits with the other cards rather than prompting.
+    @Test("a read of the tank's days on a locked store waits with the history")
+    func lockedTankDaysReadWaits() async {
+        let recorder = RecordingAnalyticsProvider()
+        let tank = Self.companionTank(startedOn: -1)
+        var initial = ProgressFeature.State()
+        initial.$entitlement = Shared(value: .notSubscribed)
+        initial.$currentTank = SharedReader(value: tank)
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = StubHealthKitService(lifetimeSteps: 10_000, dailyStepsLocked: true)
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) {
+            $0.today = Self.expectedToday
+            $0.calendarMonthStart = Self.expectedMonthStart
+            $0.isLoadingSteps = true
+        }
+        await store.receive(\.stepsAuthChecked, .readable) {
+            $0.stepsAccess = .granted
+        }
+        await store.receive(\.historyLoaded.failure) {
+            $0.stepsAccess = .unavailable
+        }
+        await store.receive(\.companionStepsLoaded)
+
+        await store.finish()
+        #expect(store.state.companionCards == .waiting)
+        #expect(await recorder.commands == [
+            .screen(.progress),
+            .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
+        ])
+    }
+
+    /// Your companion draws the Connect prompt without steps, the plan's loading state while the
+    /// read is on its way, and its ladder once the tank's own days have landed - its own tank's, not
+    /// a tank's the tab read before this one was started.
+    @Test(
+        "what Your companion draws, by steps access, the read and the tank's own days",
+        arguments: [
+            (ProgressFeature.StepsAccess.granted, false, CompanionRead.thisTank, ProgressFeature.PlanCards.plan),
+            (.granted, false, .notRead, .waiting),
+            (.granted, false, .anotherTank, .waiting),
+            (.granted, true, .thisTank, .waiting),
+            (.unknown, false, .notRead, .waiting),
+            (.unavailable, false, .thisTank, .plan),
+            (.denied, false, .notRead, .connectPrompt),
+        ]
+    )
+    func companionCardsFollowTheReads(
+        access: ProgressFeature.StepsAccess,
+        isLoading: Bool,
+        read: CompanionRead,
+        expected: ProgressFeature.PlanCards
+    ) {
+        let tank = Self.companionTank(startedOn: -1)
+        var state = ProgressFeature.State()
+        state.$currentTank = SharedReader(value: tank)
+        state.stepsAccess = access
+        state.isLoadingSteps = isLoading
+        switch read {
+        case .notRead:
+            state.companionSteps = nil
+        case .thisTank:
+            state.companionSteps = .init(tankID: tank.id, days: [])
+        case .anotherTank:
+            state.companionSteps = .init(tankID: UUID(), days: [])
+        }
+        #expect(state.companionCards == expected)
+    }
+
+    /// The card from a seeded tank, its days and its live count: a goldfish three days in, the fry
+    /// reached yesterday and ringed as today's stage, the juvenile tomorrow at today's goal, and the
+    /// two stages after it still to come - all in the colour morph the creature wears.
+    @Test("Your companion from a seeded tank: its stages dated, today's marked, the next with its day")
+    func companionFromASeededTank() throws {
+        // A week at 4,300 a day sets today's goal at 4,800; 3,000 walked so far leaves 1,800.
+        var state = Self.planState([4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 3_000], startedOn: Self.expectedToday)
+        let tank = Self.companionTank(startedOn: -3, variantID: "shubunkin")
+        state.$currentTank = SharedReader(value: tank)
+        state.$lifetimeSteps = SharedReader(value: 14_100)
+        state.$galleryRecords = Shared(value: [])
+        // 2,500 of its first day, after it started; then 6,800, 11,100 - the fry - and 14,100.
+        state.companionSteps = .init(
+            tankID: tank.id,
+            days: Self.series([2_500, 4_300, 4_300, 3_000], endingOn: Self.expectedToday)
+        )
+        let companion = try #require(state.companion)
+
+        #expect(companion.name == "Goldie")
+        #expect(companion.species.id == "goldfish")
+        #expect(companion.variantID == "shubunkin")
+        #expect(companion.currentIndex == 1)
+        #expect(companion.currentStage.id == "fry")
+        #expect(companion.daysToGrowUp == nil)
+        #expect(companion.stages.map(\.status) == [
+            .reached(Self.day(-3)),
+            .reached(Self.day(-1)),
+            // 5,900 short of the juvenile's 20,000: today's last 1,800, then 4,100 of tomorrow's
+            // 4,800.
+            .next(daysFromToday: 1),
+            .later,
+            .later,
+        ])
+        #expect(companion.stages.map(\.isCurrent) == [false, true, false, false, false])
+        #expect(state.companionCards == .plan)
+    }
+
+    /// The next stage's day is the tank's own projection, which names none more than a week out: a
+    /// third tank's octopus, nothing walked yet, and a goal of 1,000 a day is weeks from its first
+    /// line at 30,000.
+    @Test("a next stage more than a week out carries no day")
+    func nextStageTooFarOutCarriesNoDay() throws {
+        var state = Self.planState([400, 400, 400, 400, 400, 400, 400, 0], startedOn: Self.expectedToday)
+        let tank = Self.companionTank("octopus", ordinal: 3, startedOn: 0)
+        state.$currentTank = SharedReader(value: tank)
+        state.$lifetimeSteps = SharedReader(value: 0)
+        state.companionSteps = .init(tankID: tank.id, days: Self.series([0], endingOn: Self.expectedToday))
+        let companion = try #require(state.companion)
+
+        #expect(companion.stages.map(\.status) == [.reached(Self.expectedToday), .next(daysFromToday: nil), .later])
+    }
+
+    /// A completed tank, waiting for "Start a new tank": every stage dated, the last its bar reaches
+    /// ringed, and the days it took the completed screen's own number - its archived record's when
+    /// the gallery holds it, and otherwise counted the way that screen counts without one.
+    @Test("a completed tank: every stage dated, and the completed screen's own number of days", arguments: [true, false])
+    func companionOfACompletedTank(archived: Bool) throws {
+        var state = Self.planState([4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 3_000], startedOn: Self.expectedToday)
+        let tank = Self.companionTank(startedOn: -5, completedOn: -1)
+        state.$currentTank = SharedReader(value: tank)
+        // Whatever the count says now, a completed tank reached every stage its bar reaches.
+        state.$lifetimeSteps = SharedReader(value: 3_000)
+        state.companionSteps = .init(
+            tankID: tank.id,
+            days: Self.series([6_000, 9_000, 10_000, 10_000, 6_000], endingOn: Self.day(-1))
+        )
+        // Six days on the record, where counting gives five, so which one the card says tells whose
+        // number it is.
+        state.$galleryRecords = Shared(value: archived ? [Self.record(for: tank, daysToComplete: 6)] : [])
+        let companion = try #require(state.companion)
+
+        #expect(companion.currentIndex == 4)
+        #expect(companion.stages.map(\.status) == [
+            .reached(Self.day(-5)),
+            .reached(Self.day(-4)),
+            .reached(Self.day(-3)),
+            .reached(Self.day(-2)),
+            .reached(Self.day(-1)),
+        ])
+        #expect(companion.stages.map(\.isCurrent) == [false, false, false, false, true])
+        #expect(companion.daysToGrowUp == (archived ? 6 : 5))
+    }
+
+    /// Days read for a tank that is no longer the running one describe nothing on it: the ladder
+    /// waits for its own, with today's stage from the tank's count and no day under any stage.
+    @Test("days read for another tank are not this one's: the ladder waits for its own")
+    func daysOfAnotherTankWait() throws {
+        var state = Self.planState([4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 3_000], startedOn: Self.expectedToday)
+        let tank = Self.companionTank(startedOn: -1)
+        state.$currentTank = SharedReader(value: tank)
+        state.$lifetimeSteps = SharedReader(value: 12_000)
+        state.companionSteps = .init(tankID: UUID(), days: Self.series([30_000, 30_000], endingOn: Self.expectedToday))
+        let companion = try #require(state.companion)
+
+        #expect(state.companionCards == .waiting)
+        #expect(companion.currentIndex == 1)
+        #expect(companion.stages.map(\.status) == [
+            .reached(nil),
+            .reached(nil),
+            // 8,000 short of the juvenile: today's last 1,800, then two days of 4,800.
+            .next(daysFromToday: 2),
+            .later,
+            .later,
+        ])
+    }
+
     // MARK: - Personal bests
 
     /// Best day, best seven days running and best calendar month, from the history. Eight days
@@ -1590,6 +1994,57 @@ extension ProgressFeatureTests {
         return state
     }
 
+    /// The start of the day `offset` days from today.
+    fileprivate static func dayStart(_ offset: Int) -> Date {
+        Calendar.current.date(byAdding: .day, value: offset, to: todayStart) ?? todayStart
+    }
+
+    /// A tank of `speciesID` named Goldie - a first tank's goldfish unless a case says otherwise,
+    /// its lines at 10,000, 20,000, 30,000 and 40,000 steps - started at nine in the morning
+    /// `startedOn` days from today, and completed at six in the evening `completedOn` days from today
+    /// when that is given. One id throughout, so a case's days are this tank's.
+    fileprivate static func companionTank(
+        _ speciesID: String = "goldfish",
+        ordinal: Int = 1,
+        startedOn: Int,
+        completedOn: Int? = nil,
+        variantID: String? = nil
+    ) -> Tank {
+        let species = BundledSpeciesRepository().species(id: speciesID)!
+        let calendar = Calendar.current
+        let startedAt = calendar.date(byAdding: .hour, value: 9, to: dayStart(startedOn)) ?? dayStart(startedOn)
+        let completedAt = completedOn.map { calendar.date(byAdding: .hour, value: 18, to: dayStart($0)) ?? dayStart($0) }
+        return Tank(
+            id: companionTankID,
+            startedAt: startedAt,
+            tankStartStepsSnapshot: 0,
+            tankOrdinal: ordinal,
+            companionSpecies: species,
+            growthSegmentsPerBar: max(1, species.stageCount - 1),
+            companionName: "Goldie",
+            completedAt: completedAt,
+            variantID: variantID
+        )
+    }
+
+    fileprivate static let companionTankID = UUID(uuidString: "C0DE0000-0000-0000-0000-000000000005")!
+
+    /// The record a completed `tank` archived, saying it took `daysToComplete` days.
+    fileprivate static func record(for tank: Tank, daysToComplete: Int) -> GalleryRecord {
+        GalleryRecord(
+            tankID: tank.id,
+            tankOrdinal: tank.tankOrdinal,
+            creatureName: tank.companionName,
+            species: tank.companionSpecies,
+            theme: tank.companionSpecies.theme,
+            startedAt: tank.startedAt,
+            completedAt: tank.completedAt ?? tank.startedAt,
+            daysToComplete: daysToComplete,
+            totalSteps: 41_000,
+            seed: 1
+        )
+    }
+
     /// Eleven days to today for Goals met, oldest first: a week at 4,300 a day, which sets a goal of
     /// 4,800; 6,000 against it three days back; 5,000 against 5,000 two days back; 3,060 against
     /// 5,100 yesterday; and `today`'s steps against today's 5,000.
@@ -1609,12 +2064,24 @@ extension ProgressFeatureTests {
     }
 }
 
+/// Which of a running tank's reads a case of Your companion's content has landed.
+enum CompanionRead: Sendable {
+    /// None yet: the first load, or a tank never read.
+    case notRead
+    /// The running tank's own days.
+    case thisTank
+    /// Days read for a tank that is no longer the one running.
+    case anotherTank
+}
+
 // MARK: - Stub dependencies
 
 private struct StubHealthKitService: HealthKitService {
 
     let lifetimeSteps: Int
     let dailyStepsResult: Result<[DayCount], StubError>
+    /// What a read of the running tank's days answers.
+    let companionStepsResult: Result<[DayCount], StubError>
     /// The access probe fails the way a read does on a locked device.
     let probeLocked: Bool
     /// Every daily-steps read fails that way - the store locking between probe and read.
@@ -1622,15 +2089,20 @@ private struct StubHealthKitService: HealthKitService {
     /// Every daily-steps window asked for, in order: what a case needs is whether the tab read
     /// its whole history or only the recent days, and how many times.
     let dailyStepsWindows = LockIsolated<[DateInterval]>([])
+    /// Every read of a tank's days, in order: from the moment the tank started to the end of its
+    /// last day.
+    let companionWindows = LockIsolated<[DateInterval]>([])
 
     init(
         lifetimeSteps: Int = 0,
         dailyStepsResult: Result<[DayCount], StubError> = .success([]),
+        companionStepsResult: Result<[DayCount], StubError> = .success([]),
         probeLocked: Bool = false,
         dailyStepsLocked: Bool = false
     ) {
         self.lifetimeSteps = lifetimeSteps
         self.dailyStepsResult = dailyStepsResult
+        self.companionStepsResult = companionStepsResult
         self.probeLocked = probeLocked
         self.dailyStepsLocked = dailyStepsLocked
     }
@@ -1639,6 +2111,15 @@ private struct StubHealthKitService: HealthKitService {
         dailyStepsWindows.withValue { $0.append(DateInterval(start: from, end: to)) }
         if dailyStepsLocked { throw HKError(.errorDatabaseInaccessible) }
         switch dailyStepsResult {
+        case .success(let counts): return counts
+        case .failure(let error): throw error
+        }
+    }
+
+    func dailySteps(since start: Date, to: Date) async throws -> [DayCount] {
+        companionWindows.withValue { $0.append(DateInterval(start: start, end: to)) }
+        if dailyStepsLocked { throw HKError(.errorDatabaseInaccessible) }
+        switch companionStepsResult {
         case .success(let counts): return counts
         case .failure(let error): throw error
         }

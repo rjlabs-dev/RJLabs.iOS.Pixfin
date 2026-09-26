@@ -8,16 +8,21 @@ import SharedUI
 import SwiftUI
 
 /// The Progress tab, second in the tab bar: the goals the reader has met ("Goals met", with this
-/// week a day at a time), their plan ("Your plan", and "Plan progress" charting it), the
-/// rolling-7-day steps chart, then the monthly average, the activity calendar, personal bests and
-/// tank records. The share button in its navigation bar renders a summary card through
-/// `SharingService`.
+/// week a day at a time), their plan ("Your plan", and "Plan progress" charting it), the running
+/// tank's creature at every stage it has reached ("Your companion"), the rolling-7-day steps chart,
+/// then the monthly average, the activity calendar, personal bests and tank records. The share
+/// button in its navigation bar renders a summary card through `SharingService`.
 ///
 /// **Every steps card slices one read.** The tab reads the reader's daily steps once, ten
 /// years of them (`State.stepHistory`), and cuts the week, the months, the calendar and the
 /// bests from that one series - so no two cards can disagree about a day, moving between
 /// months reads nothing, and the plan's goal on any day is worked out from the same steps
 /// (`State.planHistory`). A return reads only the last days again.
+///
+/// **Your companion reads the tank's own days beside it** (`State.companionSteps`): the same days
+/// from the moment the tank started, so its first holds only what the tank saw. The history's first
+/// day of a tank is the whole of that day, and a stage cannot have been reached before the tank
+/// existed.
 ///
 /// Every chart is steps, gated on readable steps. A probe that reads no steps, or a thrown
 /// read, falls back to a "Connect Apple Health" prompt that opens the Health app - except
@@ -79,6 +84,18 @@ public struct ProgressFeature {
         /// A day and never a number: the goal it had is worked out again from the steps, by the
         /// arithmetic that set it (`WalkPlanHistory`).
         @SharedReader(.planStartedOn) var planStartedOn: DayKey?
+        /// The running tank, whose creature Your companion draws: `nil` while the Home tab is on the
+        /// new-tank flow's theme step, when the card is not drawn. Read and never written here.
+        @SharedReader(.currentTank) var currentTank: Tank?
+        /// The tank's live count, its steps since it started (HealthSync writes it on every step
+        /// delivery): what decides today's stage on Your companion, as it decides the stage the tank
+        /// draws, and what the next stage's day is projected from.
+        @SharedReader(.currentLifetimeSteps) var lifetimeSteps: Int
+        /// The running tank's days, which Your companion dates its stages from: one entry a day from
+        /// the moment the tank started, its first holding only what the tank saw. Read beside the
+        /// history whenever the tab reads its steps, and kept with the tank it was read for, so a
+        /// tank started since the last read waits for its own.
+        var companionSteps: CompanionSteps?
         /// Whether Your plan's "How we set it" is open. Not tracked, as on the plan page.
         var showsHowWeSetIt: Bool
         /// "Activity calendar" - the first day of the month on show. Moving to another month
@@ -113,6 +130,7 @@ public struct ProgressFeature {
             self.calendarMonthStart = calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
             self.connectPromptReported = false
             self.showsHowWeSetIt = false
+            self.companionSteps = nil
         }
 
         // MARK: Slices of the history
@@ -187,6 +205,26 @@ public struct ProgressFeature {
             )
         }
 
+        /// "Your companion" - the running tank's creature, today's stage and its ladder, each stage
+        /// it has reached dated from the tank's own days. `nil` with no tank, when the card is not
+        /// drawn.
+        var companion: ProgressCompanion? { companion(from: planHistory) }
+
+        /// The same from a history built once, for today's walk, which says when the next stage
+        /// arrives: the walk the tank draws under its steps bar, set by the same arithmetic.
+        func companion(from history: WalkPlanHistory) -> ProgressCompanion? {
+            guard let tank = currentTank else { return nil }
+            return ProgressCompanion(
+                tank: tank,
+                dailySteps: companionSteps.flatMap { $0.tankID == tank.id ? $0.days : nil },
+                stepDelta: max(0, lifetimeSteps - tank.tankStartStepsSnapshot),
+                walk: DailyWalk(day: today, steps: history.steps(on: today), goal: history.goal(on: today)),
+                today: today,
+                daysToComplete: galleryRecords.first { $0.tankID == tank.id }?.daysToComplete,
+                calendar: history.calendar
+            )
+        }
+
         /// What the cards that draw the plan - Goals met, Your plan and Plan progress - draw, by
         /// what the tab knows about steps.
         var planCards: PlanCards {
@@ -201,9 +239,28 @@ public struct ProgressFeature {
                 return isLoadingSteps ? .waiting : .plan
             }
         }
+
+        /// What Your companion draws: what the plan's cards draw, since its next stage's day is
+        /// today's walk, except that its ladder also waits for the tank's own days - the first
+        /// load's, or a newer tank's than the days the tab holds.
+        var companionCards: PlanCards {
+            guard planCards == .plan else { return planCards }
+            guard let tank = currentTank, companionSteps?.tankID == tank.id else { return .waiting }
+            return .plan
+        }
     }
 
-    /// What the cards that draw the plan draw: Goals met, Your plan and Plan progress.
+    /// The running tank's days, and the tank they were read for.
+    struct CompanionSteps: Equatable, Sendable {
+        /// The tank the days were read for. A tank started since is not described by them.
+        let tankID: UUID
+        /// One entry a day from the tank's start, oldest first, the first day holding only what
+        /// the tank saw (`HealthKitService.dailySteps(since:to:)`).
+        let days: [DayCount]
+    }
+
+    /// What the cards that draw the plan draw: Goals met, Your plan and Plan progress - and Your
+    /// companion, whose next stage's day is today's walk (`State.companionCards`).
     public enum PlanCards: Equatable, Sendable {
         /// The Connect prompt in place of the plan's numbers, as every steps card draws it: with
         /// no steps to read there is no plan to state.
@@ -294,6 +351,9 @@ public struct ProgressFeature {
         /// A read of the last eight days landed, to put in place of what the history held for
         /// them.
         case recentStepsLoaded(Result<[DayCount], Error>)
+        /// A read of the running tank's days landed, for Your companion: the tank it was read for,
+        /// and its steps a day since it started.
+        case companionStepsLoaded(tankID: UUID, Result<[DayCount], Error>)
         /// HealthKit delivered steps while the tab was selected and the app in front. Sent by
         /// the app root, which is the one reducer that sees both the delivery and which tab is
         /// showing. The reader is walking with the tab open, so it reads the days that moved.
@@ -321,6 +381,9 @@ public struct ProgressFeature {
         /// A read of the step history, whole or its last days. Each one cancels the one before
         /// it, since the newer read is the one worth having.
         case stepsRead
+        /// A read of the running tank's days, which goes out beside every read of the history and
+        /// likewise gives way to the next one.
+        case companionRead
     }
 
     // MARK: Body
@@ -417,11 +480,22 @@ public struct ProgressFeature {
                 state.stepHistory = Self.merge(counts, into: state.stepHistory)
                 return .none
 
-            case let .historyLoaded(.failure(error)), let .recentStepsLoaded(.failure(error)):
+            case let .companionStepsLoaded(tankID, .success(days)):
+                // Kept with the tank it was read for: the card draws it only while that tank is the
+                // one running.
+                state.companionSteps = CompanionSteps(tankID: tankID, days: days)
+                return .none
+
+            case let .historyLoaded(.failure(error)),
+                 let .recentStepsLoaded(.failure(error)),
+                 let .companionStepsLoaded(_, .failure(error)):
                 // Classified the way a probe answers, through the same mapping the probe's
                 // own answer takes. A read that failed because the store locked between the
                 // probe and this read is the same open question as a locked probe, not a
                 // denial, so it waits the same way: the cards keep what they had.
+                //
+                // The tank's days are a read of the same steps as the history, so they fail the
+                // same way and for the same reasons, and one rule answers both.
                 state.stepsAccess = StepsAccess(answer: StepsReadAccess(readFailure: error))
                 guard state.stepsAccess == .denied else { return .none }
                 // Silent fallback. A failed read looks like no access from the user's POV -
@@ -559,6 +633,12 @@ public struct ProgressFeature {
         }
     }
 
+    /// Reads the steps every card draws from: the history, and beside it the running tank's own
+    /// days for Your companion.
+    private func readSteps(_ state: State) -> Effect<Action> {
+        .merge(readHistory(state), readCompanion(state))
+    }
+
     /// Reads the history: all of it, or only its last days.
     ///
     /// All of it while the cards wait on it (a first load, a reload) and whenever the history
@@ -569,7 +649,7 @@ public struct ProgressFeature {
     /// A recent read therefore only ever starts once a whole one has landed, so it can never
     /// cancel one: each read cancels the one before it, and a whole read may cancel a recent
     /// one, which is fine, since it reads those days too.
-    private func readSteps(_ state: State) -> Effect<Action> {
+    private func readHistory(_ state: State) -> Effect<Action> {
         if state.isLoadingSteps || state.stepHistory.last?.day != state.today {
             let window = Self.allTimeWindow(now: now)
             return .run { [healthKitService] send in
@@ -586,6 +666,30 @@ public struct ProgressFeature {
             }))
         }
         .cancellable(id: CancelID.stepsRead, cancelInFlight: true)
+    }
+
+    /// Reads the running tank's days for Your companion, whole every time: a tank runs for days
+    /// rather than years, so there is nothing worth merging. Nothing with no tank, when the card is
+    /// not drawn.
+    private func readCompanion(_ state: State) -> Effect<Action> {
+        guard let tank = state.currentTank else { return .none }
+        let window = Self.companionWindow(for: tank, now: now)
+        return .run { [healthKitService, tankID = tank.id] send in
+            await send(.companionStepsLoaded(tankID: tankID, Result {
+                try await healthKitService.dailySteps(since: window.since, to: window.to)
+            }))
+        }
+        .cancellable(id: CancelID.companionRead, cancelInFlight: true)
+    }
+
+    /// What Your companion reads: the tank's days from the moment it started through today, or
+    /// through the day a completed one finished, since nothing after that dates a stage. `to` is
+    /// the start of the day after.
+    static func companionWindow(for tank: Tank, now: Date) -> (since: Date, to: Date) {
+        let calendar = Calendar.current
+        let lastDay = calendar.startOfDay(for: max(tank.completedAt ?? now, tank.startedAt))
+        let to = calendar.date(byAdding: .day, value: 1, to: lastDay) ?? lastDay
+        return (tank.startedAt, to)
     }
 
     /// "All-time", bounded by a generous 10-year lookback so the per-day query
@@ -958,6 +1062,14 @@ struct ProgressScreenContent: View {
                 onConnectHealth: openAppleHealth
             )
             PlanProgressCard(plan: plan, content: planCards, onConnectHealth: openAppleHealth)
+            // No card with no tank: the Home tab is on the theme step, and there is no creature.
+            if let companion = state.companion(from: history) {
+                CompanionCard(
+                    companion: companion,
+                    content: state.companionCards,
+                    onConnectHealth: openAppleHealth
+                )
+            }
             weeklySection
             monthlySection
             calendarSection(goalsMet: state.calendarGoalsMet(from: history))

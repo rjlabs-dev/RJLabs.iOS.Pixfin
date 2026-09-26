@@ -4,7 +4,7 @@ import XCTest
 /// End-to-end tests for the **Progress** tab, second in the tab bar. Each test launches onto an
 /// active tank and switches to the tab. The charts are opaque to XCUITest, so assertions ride
 /// the SwiftUI chrome: the tab's root anchor, the share button in its navigation bar, Goals met,
-/// the plan's cards and the Connect-Apple-Health prompt.
+/// the plan's cards, Your companion and the Connect-Apple-Health prompt.
 final class ProgressUITests: PixfinUITestCase {
 
     /// The tab opens from the tab bar, and its Share button is in the navigation bar and
@@ -62,6 +62,17 @@ final class ProgressUITests: PixfinUITestCase {
         scrollIntoView(howWeSetIt)
         howWeSetIt.tap()
         XCTAssertTrue(citation.waitForExistence(timeout: 5), "How we set it should open onto the study behind the target")
+    }
+
+    /// Your companion names the running tank's creature, over the ladder of stages its walking has
+    /// reached. The seeded tank's creature is Goldie, whichever seed seats it; `readableSteps` gives
+    /// the HealthKit mock a week of steps, so the ladder draws rather than the prompt.
+    func testProgressShowsTheCompanion() {
+        openProgress(readableSteps: true)
+
+        let companion = element(AccessibilityID.Progress.companion)
+        XCTAssertTrue(companion.waitForExistence(timeout: 5), "The Progress tab does not show Your companion")
+        assertLabel(companion, contains: "Goldie")
     }
 
     /// With HealthKit authorization denied, the tab's steps cards show the "Connect Apple

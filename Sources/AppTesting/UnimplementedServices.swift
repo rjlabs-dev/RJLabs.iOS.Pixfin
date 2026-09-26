@@ -35,6 +35,10 @@ public struct UnimplementedHealthKitService: HealthKitService {
         Issue.record("HealthKitService.dailySteps should not be called in this test")
         return []
     }
+    public func dailySteps(since start: Date, to: Date) async throws -> [DayCount] {
+        Issue.record("HealthKitService.dailySteps(since:to:) should not be called in this test")
+        return []
+    }
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         Issue.record("HealthKitService.stepUpdates should not be called in this test")
         return AsyncStream { _ in }

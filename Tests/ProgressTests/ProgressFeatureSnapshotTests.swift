@@ -57,16 +57,21 @@ struct ProgressFeatureSnapshotTests {
         /// A week of Health, and the plan's first day: Goals met with none yet, so it reads what
         /// earns the first, over a week of days before the plan, today part of the way and days to
         /// come; Your plan at 6,700 a day with about 25 minutes of today's walk left and 8,000 by
-        /// Sunday, June 7; Plan progress one point, the dashed rise, and 0% of the way.
+        /// Sunday, June 7; Plan progress one point, the dashed rise, and 0% of the way. Your
+        /// companion is a first tank's goldfish started yesterday: the hatchling ringed on
+        /// yesterday's date, and the fry today, 1,500 steps off with 2,400 of today's walk left.
         case stepsLoaded
         /// A week of nothing, and the plan's first day not known yet - the first seconds of a
         /// first launch: Goals met waiting, the starter 5,000 over a bar that waits, and Plan
-        /// progress waiting.
+        /// progress waiting. No tank - the Home tab on the theme step - so no Your companion.
         case stepsAllZero
+        /// Steps denied: every steps card the prompt, Your companion's under the creature it names.
         case connectPrompt
+        /// The first load, every card waiting - Your companion's ladder too, under its creature.
         case loading
         /// `stepsLoaded`'s week without the animations, and with today's goal met: the singular
-        /// of Goals met, and today's check.
+        /// of Goals met, and today's check. Your companion wears a colour morph: a second tank's
+        /// marble betta, the juvenile reached today and the sub-adult by Thursday.
         case reduceMotionOn
         /// Every card with something in it: a history of more than a year, so the monthly
         /// chart, the calendar's heatmap and the personal bests all have days to draw, and the
@@ -74,10 +79,12 @@ struct ProgressFeatureSnapshotTests {
         /// 60% of the way, with the goal's line rising and dipping as the reader's weeks did, a
         /// count of goals met in two digits, and May's met days checked on the calendar. It was
         /// `monthlyUnlocked` while the cards below the weekly one were locked for a free reader.
+        /// Your companion is a third tank's clownfish on its fourth stage, grown up tomorrow.
         case allCardsFilled
         /// A plan that has arrived: three weeks from 7,100 a day to 9,500, so 100% of the way,
         /// the line ending over the target with no rise left to draw, "Keep it there", today's
-        /// goal met - the twelfth of its three weeks on Goals met - and "How we set it" open.
+        /// goal met - the twelfth of its three weeks on Goals met - and "How we set it" open. Its
+        /// tank has completed too: an angelfish with every stage dated, grown up in 7 days.
         case planAtTarget
 
         var state: ProgressFeature.State {
@@ -96,12 +103,19 @@ struct ProgressFeatureSnapshotTests {
             // the reader's days are, so a week too thin to set a goal sets the starter 5,000.
             state.$planStartedOn = SharedReader(value: Self.today)
             state.$onboardingProfile = SharedReader(value: OnboardingProfile())
+            // The running tank and its count, value-backed for the reason the roster is: none, and
+            // nothing walked, unless a variant seats one.
+            state.$currentTank = SharedReader(value: nil)
+            state.$lifetimeSteps = SharedReader(value: 0)
             switch self {
             case .stepsLoaded:
                 // A week of Health and nothing before it: the week, one month's average, seven
                 // calendar days and bests from those seven - and the plan on its first day.
                 state.stepsAccess = .granted
                 state.stepHistory = Self.history(Self.sampleWeek)
+                // 4,200 of yesterday after nine, and today's 4,300: 8,500, the fry's 10,000 inside
+                // what is left of today's walk.
+                Self.seat(Self.firstGoldfish, days: [4_200, 4_300], endingOn: Self.today, in: &state)
             case .stepsAllZero:
                 state.stepsAccess = .granted
                 state.stepHistory = Self.history([0, 0, 0, 0, 0, 0, 0])
@@ -110,11 +124,13 @@ struct ProgressFeatureSnapshotTests {
                 state.$planStartedOn = SharedReader(value: nil)
             case .connectPrompt:
                 state.stepsAccess = .denied
+                state.$currentTank = SharedReader(value: Self.firstGoldfish)
             case .loading:
                 // The first load, before anything has answered: every card is waiting on the
                 // one read.
                 state.stepsAccess = .unknown
                 state.isLoadingSteps = true
+                state.$currentTank = SharedReader(value: Self.firstGoldfish)
             case .reduceMotionOn:
                 // The singular of Goals met, carried here rather than by a variant of its own,
                 // which would cost a full language x theme x device set of baselines to pin one
@@ -123,6 +139,10 @@ struct ProgressFeatureSnapshotTests {
                 state.stepsAccess = .granted
                 state.stepHistory = Self.history(Array(Self.sampleWeek.dropLast()) + [7_200])
                 state.reduceMotion = true
+                // A colour morph, carried here for the same reason. 5,100 of May 16 after noon,
+                // then May 17 to today as walked: 25,790, the juvenile's 25,000 crossed today and
+                // the sub-adult's 37,500 two days of 6,700 away.
+                Self.seat(Self.marbleBetta, days: [5_100, 5_580, 7_910, 7_200], endingOn: Self.today, in: &state)
             case .allCardsFilled:
                 state.stepsAccess = .granted
                 state.stepHistory = Self.longHistory
@@ -132,12 +152,30 @@ struct ProgressFeatureSnapshotTests {
                 // records (fastest + biggest = Speedy, busiest month = May with 2,
                 // most-raised = goldfish ×2).
                 state.$galleryRecords = Shared(value: Self.sampleRecords)
+                // 5,600 of May 11 after seven, then May 12 to today as walked: 54,090, the
+                // sub-adult reached on May 18, and 5,910 left to 60,000 - 2,500 of it today.
+                Self.seat(
+                    Self.clownfish,
+                    days: [5_600, 7_100, 3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300],
+                    endingOn: Self.today,
+                    in: &state
+                )
             case .planAtTarget:
                 state.stepsAccess = .granted
                 state.stepHistory = Self.history(Self.arrivedPlan)
                 // Twenty days before today: April 29.
                 state.$planStartedOn = SharedReader(value: DayKey(year: 2026, month: 4, day: 29))
                 state.showsHowWeSetIt = true
+                // Completed yesterday, on its seventh day: 6,000 of May 12 after nine, then to
+                // May 18 as walked, 60,300 in all. Its archived record says the same seven days.
+                Self.seat(
+                    Self.completedAngelfish,
+                    days: [6_000, 9_200, 8_600, 9_400, 8_900, 9_700, 8_500],
+                    endingOn: DayKey(year: 2026, month: 5, day: 18),
+                    in: &state
+                )
+                state.$lifetimeSteps = SharedReader(value: 70_100)
+                state.$galleryRecords = Shared(value: [Self.angelfishRecord])
             }
             return state
         }
@@ -202,6 +240,119 @@ struct ProgressFeatureSnapshotTests {
             9_100, 8_400, 0, 9_300, 8_700, 9_600, 8_800,
             9_200, 8_600, 9_400, 8_900, 9_700, 8_500, 9_800,
         ]
+
+        // MARK: - Your companion
+
+        /// Seats `tank` and its days, one entry a day ending on `last`, with the count they add up
+        /// to: the tank's live count is its steps since it started, which is what its days are.
+        static func seat(
+            _ tank: Tank,
+            days values: [Int],
+            endingOn last: DayKey,
+            in state: inout ProgressFeature.State
+        ) {
+            state.$currentTank = SharedReader(value: tank)
+            state.$lifetimeSteps = SharedReader(value: values.reduce(0, +))
+            state.companionSteps = .init(tankID: tank.id, days: series(values, endingOn: last))
+        }
+
+        /// One entry a day, oldest first, the last one on `last`.
+        static func series(_ values: [Int], endingOn last: DayKey) -> [DayCount] {
+            let calendar = Calendar.current
+            let lastStart = last.start(in: calendar) ?? Date(timeIntervalSinceReferenceDate: 0)
+            return values.enumerated().map { offset, value in
+                let date = calendar.date(byAdding: .day, value: offset - (values.count - 1), to: lastStart) ?? lastStart
+                return DayCount(day: DayKey(date, calendar: calendar), count: value)
+            }
+        }
+
+        /// `hour` o'clock on `day`, in the host's calendar, so a tank starts on the same day
+        /// whatever the host's time zone.
+        static func at(_ hour: Int, on day: DayKey) -> Date {
+            let calendar = Calendar.current
+            let start = day.start(in: calendar) ?? Date(timeIntervalSinceReferenceDate: 0)
+            return calendar.date(byAdding: .hour, value: hour, to: start) ?? start
+        }
+
+        static func companionTank(
+            _ speciesID: String,
+            id: String,
+            name: String,
+            ordinal: Int,
+            startedAt: Date,
+            completedAt: Date? = nil,
+            variantID: String? = nil
+        ) -> Tank {
+            let repo = BundledSpeciesRepository()
+            let species = repo.species(id: speciesID) ?? repo.allSpecies()[0]
+            return Tank(
+                id: UUID(uuidString: id) ?? UUID(),
+                startedAt: startedAt,
+                tankStartStepsSnapshot: 0,
+                tankOrdinal: ordinal,
+                companionSpecies: species,
+                growthSegmentsPerBar: max(1, species.stageCount - 1),
+                companionName: name,
+                completedAt: completedAt,
+                variantID: variantID
+            )
+        }
+
+        /// A first tank's goldfish, started at nine yesterday morning: lines at 10,000, 20,000,
+        /// 30,000 and 40,000 steps.
+        static let firstGoldfish = companionTank(
+            "goldfish",
+            id: "C0DE0000-0000-0000-0000-000000000001",
+            name: "Goldie",
+            ordinal: 1,
+            startedAt: at(9, on: DayKey(year: 2026, month: 5, day: 18))
+        )
+
+        /// A second tank's betta in the marble morph, started at noon on May 16: lines at 12,500,
+        /// 25,000, 37,500 and 50,000 steps.
+        static let marbleBetta = companionTank(
+            "betta",
+            id: "C0DE0000-0000-0000-0000-000000000002",
+            name: "Pip",
+            ordinal: 2,
+            startedAt: at(12, on: DayKey(year: 2026, month: 5, day: 16)),
+            variantID: "marble"
+        )
+
+        /// A third tank's clownfish, started at seven on May 11: lines at 15,000, 30,000, 45,000
+        /// and 60,000 steps.
+        static let clownfish = companionTank(
+            "clownfish",
+            id: "C0DE0000-0000-0000-0000-000000000003",
+            name: "Sunny",
+            ordinal: 3,
+            startedAt: at(7, on: DayKey(year: 2026, month: 5, day: 11))
+        )
+
+        /// A third tank's angelfish, started at nine on May 12 and completed at six in the evening
+        /// on May 18, waiting for "Start a new tank".
+        static let completedAngelfish = companionTank(
+            "angelfish",
+            id: "C0DE0000-0000-0000-0000-000000000004",
+            name: "Seraph",
+            ordinal: 3,
+            startedAt: at(9, on: DayKey(year: 2026, month: 5, day: 12)),
+            completedAt: at(18, on: DayKey(year: 2026, month: 5, day: 18))
+        )
+
+        /// The angelfish's archived record: the seven days the completed screen shows.
+        static let angelfishRecord = GalleryRecord(
+            tankID: completedAngelfish.id,
+            tankOrdinal: 3,
+            creatureName: "Seraph",
+            species: completedAngelfish.companionSpecies,
+            theme: completedAngelfish.companionSpecies.theme,
+            startedAt: completedAngelfish.startedAt,
+            completedAt: completedAngelfish.completedAt ?? completedAngelfish.startedAt,
+            daysToComplete: 7,
+            totalSteps: 60_300,
+            seed: 1
+        )
 
         /// A fixed archived roster for the `allCardsFilled` variant's Tank records card:
         /// two goldfish (one fast + big, both in May) and a betta (April) → fastest +

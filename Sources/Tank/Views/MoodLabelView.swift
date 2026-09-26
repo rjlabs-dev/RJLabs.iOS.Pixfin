@@ -52,20 +52,3 @@ struct MoodLabelView: View {
     }
 
 }
-
-/// Pure-Foundation helper for the day-number computation. Counts whole
-/// calendar days from `startedAt` to `now` and adds 1 so the tank's first
-/// day reads "Day 1". Clamped at 1.
-public enum TankDayCounter {
-
-    public static func dayNumber(
-        startedAt: Date,
-        now: Date,
-        calendar: Calendar = .current
-    ) -> Int {
-        let startOfStart = calendar.startOfDay(for: startedAt)
-        let startOfNow = calendar.startOfDay(for: now)
-        let components = calendar.dateComponents([.day], from: startOfStart, to: startOfNow)
-        return max(1, (components.day ?? 0) + 1)
-    }
-}

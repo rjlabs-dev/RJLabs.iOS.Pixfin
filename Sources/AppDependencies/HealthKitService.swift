@@ -128,6 +128,24 @@ public protocol HealthKitService: Sendable {
     /// steps being free to disagree.
     func dailySteps(from: Date, to: Date) async throws -> [DayCount]
 
+    /// Per-day step counts from the day `start` falls on up to `to`, the first day holding only
+    /// the steps taken from `start` on: one `DayCount` per calendar day, zero-count days included.
+    ///
+    /// The running tank's own days, which the Progress tab's Your companion card dates the
+    /// creature's stages from (`StageDays`). `dailySteps(from:to:)` cannot give them, because its
+    /// first bucket is the whole of the tank's first day: a tank started at eight in the evening,
+    /// on a day already twelve thousand steps in, would have reached a stage the morning before it
+    /// existed. Counted from `start` the way `cumulativeSteps(since:)` counts the tank's steps, so
+    /// the days add up to the count the tank is drawn from.
+    ///
+    /// Buckets are calendar days anchored at the start of `start`'s day; `to` is a day start, the
+    /// end of the last one. Returns an empty array if HealthKit is unavailable on this device.
+    ///
+    /// A requirement with a default below, worked out from the two reads above, so most stubs
+    /// answer it without a line of their own while the live service and the DEBUG mock read it
+    /// directly.
+    func dailySteps(since start: Date, to: Date) async throws -> [DayCount]
+
     /// Streams cumulative-step updates whenever HealthKit notifies of new step
     /// data. Each yielded Int is the latest cumulative count since `startDate`.
     /// Termination of the stream stops the underlying `HKObserverQuery`.
@@ -169,6 +187,26 @@ public extension HealthKitService {
     /// three-valued question instead, because there the store may well be locked.
     func hasReadableSteps() async -> Bool {
         await stepsReadAccess() == .readable
+    }
+
+    /// The days from `start`'s day, with the first cut to the steps from `start` on: the whole
+    /// days `dailySteps(from:to:)` reads, and for the first day the steps from `start` to now less
+    /// those from the next day's start to now, which leaves the part of that day after `start`.
+    ///
+    /// Three reads rather than one, which is why the live service answers it with a single query
+    /// of its own; this is for the stubs, and for any service whose steps are only ever whole days.
+    func dailySteps(since start: Date, to: Date) async throws -> [DayCount] {
+        let calendar = Calendar.current
+        let firstDay = calendar.startOfDay(for: start)
+        var days = try await dailySteps(from: firstDay, to: to)
+        guard start > firstDay,
+              let first = days.first,
+              let nextDay = calendar.date(byAdding: .day, value: 1, to: firstDay)
+        else { return days }
+        let sinceStart = try await cumulativeSteps(since: start)
+        let sinceNextDay = try await cumulativeSteps(since: nextDay)
+        days[0] = DayCount(day: first.day, count: max(0, sinceStart - sinceNextDay))
+        return days
     }
 }
 
@@ -237,23 +275,46 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
     }
 
     public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
-        guard HKHealthStore.isHealthDataAvailable() else { return [] }
+        // `from` is `startOfDay`-aligned - see the protocol doc - so the samples counted and the
+        // first bucket start at the same moment.
+        try await dailyStepCounts(samplesFrom: from, firstDay: from, to: to)
+    }
+
+    public func dailySteps(since start: Date, to: Date) async throws -> [DayCount] {
+        // Buckets on the midnights of `start`'s calendar, samples from `start` itself: the first
+        // day holds only what came after it. One query, where the protocol's default takes three.
+        try await dailyStepCounts(
+            samplesFrom: start,
+            firstDay: Calendar.current.startOfDay(for: start),
+            to: to
+        )
+    }
+
+    /// Steps summed per calendar day from `firstDay` up to `to`, counting only samples from
+    /// `samplesFrom` on - the two differ for `dailySteps(since:to:)`, whose first day starts at
+    /// midnight while its steps start when the tank did.
+    ///
+    /// The predicate is `cumulativeSteps(since:)`'s, so the days a read returns add up to the count
+    /// that read would have given over the same span: a sample that straddles `samplesFrom` is
+    /// counted whole, in both.
+    private func dailyStepCounts(samplesFrom: Date, firstDay: Date, to: Date) async throws -> [DayCount] {
+        guard HKHealthStore.isHealthDataAvailable(), firstDay < to else { return [] }
         let calendar = Calendar.current
-        let predicate = HKQuery.predicateForSamples(withStart: from, end: to)
+        let predicate = HKQuery.predicateForSamples(withStart: samplesFrom, end: to)
         let store = self.store
         let stepsType = self.stepsType
-        // `anchorDate: from` requires `from` to be `startOfDay`-aligned —
-        // see the protocol doc. `intervalComponents: .day` yields one bucket
-        // per calendar day, zero-summed where no samples landed. The `guard`
-        // in the enumeration below drops the bucket anchored at `to`, so the
-        // result is the half-open [from, to) window — one DayCount per day in
-        // range.
+        // `anchorDate: firstDay` requires it to be `startOfDay`-aligned: an
+        // unaligned anchor straddles midnight and produces off-by-one bucket
+        // boundaries. `intervalComponents: .day` yields one bucket per calendar
+        // day, zero-summed where no samples landed. The `guard` in the
+        // enumeration below drops the bucket anchored at `to`, so the result is
+        // the half-open [firstDay, to) window - one DayCount per day in range.
         return try await withCheckedThrowingContinuation { continuation in
             let query = HKStatisticsCollectionQuery(
                 quantityType: stepsType,
                 quantitySamplePredicate: predicate,
                 options: .cumulativeSum,
-                anchorDate: from,
+                anchorDate: firstDay,
                 intervalComponents: DateComponents(day: 1)
             )
             query.initialResultsHandler = { _, collection, error in
@@ -266,11 +327,11 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
                     return
                 }
                 var counts: [DayCount] = []
-                collection.enumerateStatistics(from: from, to: to) { statistics, _ in
+                collection.enumerateStatistics(from: firstDay, to: to) { statistics, _ in
                     // `enumerateStatistics(from:to:)` is INCLUSIVE of `to`, so the
                     // bucket anchored exactly at `to` (start of tomorrow, a day
-                    // boundary) is enumerated too — a spurious extra trailing day.
-                    // Skip it to honor the half-open [from, to) window.
+                    // boundary) is enumerated too - a spurious extra trailing day.
+                    // Skip it to honor the half-open [firstDay, to) window.
                     guard statistics.startDate < to else { return }
                     let sum = statistics.sumQuantity()?.doubleValue(for: .count()) ?? 0
                     counts.append(DayCount(
@@ -460,6 +521,21 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         return counts
     }
 
+    /// The running tank's days, as the mock knows them.
+    ///
+    /// Its one total already means "since the tank began" - it is what `cumulativeSteps(since:)`
+    /// answers whatever the start - and it sits on today, so the first day needs no cutting: the
+    /// honest one-day series, from the first day's midnight. The curated history is whole days, so
+    /// there the first day is cut to the part of it after `start` (`statsStepsSeries(since:to:
+    /// calendar:)`).
+    public func dailySteps(since start: Date, to: Date) async throws -> [DayCount] {
+        let calendar = Calendar.current
+        if Self.usesCuratedHistory {
+            return Self.statsStepsSeries(since: start, to: to, calendar: calendar)
+        }
+        return try await dailySteps(from: calendar.startOfDay(for: start), to: to)
+    }
+
     /// Yields the stored count once and finishes - unless the `steps-completion` video seed scheduled
     /// a climb that has not ended yet, in which case the stream stays open and follows it. The
     /// stored total moves with the climb, so `cumulativeSteps` and the stats reads agree with the
@@ -569,6 +645,23 @@ public final class MockHealthKitService: HealthKitService, Sendable {
             cursor = next
         }
         return out
+    }
+
+    /// The curated history from `start`'s day, its first day cut to the part after `start`: the
+    /// history has no time of day, so a day's steps are taken as spread evenly across it, and a tank
+    /// started at six in the evening sees a quarter of its first day. A start before the history
+    /// begins cuts nothing, since its first day is not in it.
+    static func statsStepsSeries(since start: Date, to: Date, calendar: Calendar) -> [DayCount] {
+        let firstDay = calendar.startOfDay(for: start)
+        var series = statsStepsSeries(from: firstDay, to: to, calendar: calendar)
+        guard let first = series.first,
+              first.day == DayKey(firstDay, calendar: calendar),
+              let nextDay = calendar.date(byAdding: .day, value: 1, to: firstDay),
+              nextDay > firstDay
+        else { return series }
+        let share = min(1, max(0, nextDay.timeIntervalSince(start) / nextDay.timeIntervalSince(firstDay)))
+        series[0] = DayCount(day: first.day, count: Int((Double(first.count) * share).rounded()))
+        return series
     }
 }
 

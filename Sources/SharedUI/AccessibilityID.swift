@@ -460,6 +460,12 @@ public enum AccessibilityID {
         /// Plan progress, one element to VoiceOver (its title, the percentage and the plan's
         /// sentence) once it draws the plan; absent while it waits or shows the Connect prompt.
         public static let planProgress = "progress.plan-progress"
+        /// Your companion's heading: the running tank's creature's name, over its species, today's
+        /// stage and the ladder of stages it has reached. On the name rather than the card, which
+        /// holds a stage element per step of the ladder that an id on the card would land on.
+        /// Absent with no tank, when the card is not drawn at all. Assert its label names the
+        /// creature to confirm the card describes the tank that is running.
+        public static let companion = "progress.companion"
         /// Navigation-bar share button (presents the system share sheet).
         public static let share = "progress.share"
         /// The "Connect Apple Health" CTA button, shown (in place of the steps chart) only when
