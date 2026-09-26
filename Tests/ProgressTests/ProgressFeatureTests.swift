@@ -1165,6 +1165,191 @@ struct ProgressFeatureTests {
         #expect(plan.goal(on: Self.expectedToday) == walk.goal)
         #expect(plan.steps(on: Self.expectedToday) == walk.steps)
         #expect(plan.isGoalMet(on: Self.expectedToday) == walk.isMet)
+
+        // Your plan's number and pill are that same walk: the goal under the tank's steps bar,
+        // and the time left beside it.
+        state.$planStartedOn = SharedReader(value: Self.expectedToday)
+        #expect(state.plan.walk == walk)
+        #expect(state.plan.todayGoal == walk.goal)
+    }
+
+    // MARK: - Your plan and Plan progress
+
+    /// A plan two weeks old, from a seeded series: a week at about 4,300 a day before it, which set
+    /// its first goal at 4,800, then two weeks of walking more, which take today's goal to 6,500 -
+    /// 1,700 of the 3,200 to 8,000, so 53% of the way - and 3,200 walked so far today, which leaves
+    /// about 35 minutes. At 6,500 the plan reaches 8,000 in three weeks, which the dashed rise
+    /// draws from today.
+    @Test("the plan cards' numbers from a seeded series and the plan's first day")
+    func planFromASeededSeriesAndItsStart() {
+        let values = [
+            4_300, 4_200, 0, 4_400, 4_300, 4_300, 4_200,
+            4_800, 5_100, 4_900, 5_300, 0, 5_600, 5_400,
+            5_800, 6_100, 5_900, 6_400, 6_200, 6_300, 3_200,
+        ]
+        let state = Self.planState(values, startedOn: Self.day(-13))
+        let plan = state.plan
+
+        #expect(plan.start == ProgressPlan.Start(day: Self.day(-13), goal: 4_800))
+        #expect(plan.todayGoal == 6_500)
+        #expect(plan.walk == DailyWalk(day: Self.expectedToday, steps: 3_200, goal: 6_500))
+        #expect(plan.walk.minutesLeft == 35)
+        #expect(plan.percentOfTheWay == 53)
+        #expect(plan.barFraction == 0.53125)
+
+        // The goal each day since the plan started, one point a day, today's last.
+        #expect(plan.todayIndex == 13)
+        #expect(plan.walked.map(\.day) == Array(0...13))
+        #expect(plan.walked.map(\.steps) == [
+            4_800, 4_900, 5_000, 5_100, 5_200, 5_300, 5_500, 5_700, 5_900, 6_000, 6_200, 6_400, 6_400, 6_500,
+        ])
+
+        // Where it goes from today: the plan page's rise, from today's goal.
+        #expect(plan.daysToTarget == 21)
+        #expect(plan.daysToTarget == WalkPlanProjection.daysToTarget(fromGoal: plan.todayGoal))
+        #expect(plan.arrivalIndex == 34)
+        #expect(plan.rise == [
+            .init(day: 13, steps: 6_500), .init(day: 20, steps: 7_000),
+            .init(day: 27, steps: 7_500), .init(day: 34, steps: 8_000),
+        ])
+    }
+
+    /// The plan's first day is today: one point, the whole rise ahead of it, and none of the way
+    /// walked yet - the reference's own day one.
+    @Test("day one: one point, the rise from it, and 0% of the way")
+    func planOnItsFirstDay() {
+        let state = Self.planState([4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 1_000], startedOn: Self.expectedToday)
+        let plan = state.plan
+
+        #expect(plan.start == ProgressPlan.Start(day: Self.expectedToday, goal: 4_800))
+        #expect(plan.todayIndex == 0)
+        #expect(plan.walked == [.init(day: 0, steps: 4_800)])
+        #expect(plan.percentOfTheWay == 0)
+        #expect(plan.barFraction == 0.0)
+        #expect(plan.rise == WalkPlanProjection.curve(startingAt: 4_800))
+        #expect(plan.arrivalIndex == 45)
+    }
+
+    /// A plan whose goal has reached 8,000 a day has arrived: all of the way, a full bar, and no
+    /// rise left to draw - the sentence says to keep it there.
+    @Test("at 8,000 a day: 100% of the way, a full bar, and no rise")
+    func planAtTheTarget() {
+        let values = [
+            4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300,
+            9_000, 9_000, 9_000, 9_000, 9_000, 9_000, 9_000, 8_200,
+        ]
+        let plan = Self.planState(values, startedOn: Self.day(-7)).plan
+
+        #expect(plan.start?.goal == 4_800)
+        #expect(plan.todayGoal == 9_500)
+        #expect(plan.percentOfTheWay == 100)
+        #expect(plan.barFraction == 1.0)
+        #expect(plan.daysToTarget == nil)
+        #expect(plan.arrivalIndex == nil)
+        #expect(plan.rise.isEmpty)
+        #expect(!plan.walk.isMet)
+    }
+
+    /// A plan that started at 8,000 a day or more never had a way to go: no percentage for the
+    /// pill, and a bar with nothing left to fill.
+    @Test("a start already past 8,000: no percentage, and a full bar")
+    func planStartedPastTheTarget() {
+        let values = [
+            9_800, 9_600, 9_700, 9_900, 9_500, 9_800, 9_600,
+            9_000, 9_200, 9_100, 8_900, 9_300, 9_000, 9_100, 4_000,
+        ]
+        let plan = Self.planState(values, startedOn: Self.day(-7)).plan
+
+        #expect(plan.start?.goal == 10_200)
+        #expect(plan.percentOfTheWay == nil)
+        #expect(plan.barFraction == 1.0)
+        #expect(plan.rise.isEmpty)
+    }
+
+    /// A goal that fell below where the plan started is at the start, not behind it: 0%, an empty
+    /// bar, and the rise drawn from today's lower goal, never a gap back to the promise.
+    @Test("a goal that fell below its start: 0%, an empty bar, and the rise from today")
+    func planWhoseGoalFellBelowItsStart() {
+        let values = [
+            6_300, 6_300, 6_300, 6_300, 6_300, 6_300, 6_300,
+            4_000, 4_000, 4_000, 4_000, 4_000, 4_000, 4_000, 2_000,
+        ]
+        let plan = Self.planState(values, startedOn: Self.day(-7)).plan
+
+        #expect(plan.start?.goal == 6_800)
+        #expect(plan.todayGoal == 4_500)
+        #expect(plan.percentOfTheWay == 0)
+        #expect(plan.barFraction == 0.0)
+        #expect(plan.rise.first == WalkPlanProjection.Point(day: 7, steps: 4_500))
+    }
+
+    /// The first seconds of a first launch, before the launch restore has answered: the plan's
+    /// first day is not seated yet. Today's goal, today's walk and the sentence need nothing
+    /// else; the bar, the line and the percentage wait for the day.
+    @Test("before the plan's first day is known: today's goal and the sentence, and nothing that needs the start")
+    func planBeforeItsStartIsKnown() {
+        let plan = Self.planState([4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 1_000], startedOn: nil).plan
+
+        #expect(plan.start == nil)
+        #expect(plan.todayGoal == 4_800)
+        #expect(plan.daysToTarget == 45)
+        #expect(plan.walked.isEmpty)
+        #expect(plan.percentOfTheWay == nil)
+        #expect(plan.barFraction == nil)
+    }
+
+    /// A first day after today - a clock put back, or a flight west - is today, so the line never
+    /// starts in the future.
+    @Test("a first day after today is taken as today")
+    func planStartAfterTodayIsToday() {
+        let plan = Self.planState([4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 1_000], startedOn: Self.day(2)).plan
+        #expect(plan.start?.day == Self.expectedToday)
+        #expect(plan.walked == [.init(day: 0, steps: 4_800)])
+    }
+
+    /// The two plan cards draw the Connect prompt without steps, their loading state until the
+    /// read has landed, and the plan once it has - including over a store found locked on a
+    /// return, which keeps what the tab drew.
+    @Test(
+        "what the plan cards draw, by steps access and the read",
+        arguments: [
+            (ProgressFeature.StepsAccess.unknown, false, ProgressFeature.PlanCards.waiting),
+            (.unknown, true, .waiting),
+            (.granted, true, .waiting),
+            (.granted, false, .plan),
+            (.unavailable, true, .waiting),
+            (.unavailable, false, .plan),
+            (.denied, false, .connectPrompt),
+        ]
+    )
+    func planCardsFollowTheSteps(
+        access: ProgressFeature.StepsAccess,
+        isLoading: Bool,
+        expected: ProgressFeature.PlanCards
+    ) {
+        var state = ProgressFeature.State()
+        state.stepsAccess = access
+        state.isLoadingSteps = isLoading
+        #expect(state.planCards == expected)
+    }
+
+    /// "How we set it" opens and closes on the card and reports nothing, as on the plan page: the
+    /// tab's events are its visits, its prompt and its share.
+    @Test("How we set it opens and closes; not tracked")
+    func howWeSetItOpensAndClosesUntracked() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: ProgressFeature.State()) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.binding(.set(\.showsHowWeSetIt, true))) { $0.showsHowWeSetIt = true }
+        await store.send(.binding(.set(\.showsHowWeSetIt, false))) { $0.showsHowWeSetIt = false }
+
+        await store.finish()
+        #expect(await recorder.commands == [])
     }
 
     // MARK: - Personal bests
@@ -1320,6 +1505,19 @@ extension ProgressFeatureTests {
     /// The day `offset` days from today.
     fileprivate static func day(_ offset: Int) -> DayKey {
         DayKey(Calendar.current.date(byAdding: .day, value: offset, to: todayStart) ?? todayStart, calendar: .current)
+    }
+
+    /// A tab that has read `values`, one a day ending today, for a plan that started on
+    /// `startedOn` (`nil`: not known yet), with no answer about how active the reader's days are.
+    /// Value-backed, since the cases of a parameterized test share one dependency cache.
+    fileprivate static func planState(_ values: [Int], startedOn: DayKey?) -> ProgressFeature.State {
+        var state = ProgressFeature.State()
+        state.$onboardingProfile = SharedReader(value: OnboardingProfile())
+        state.$planStartedOn = SharedReader(value: startedOn)
+        state.today = expectedToday
+        state.stepsAccess = .granted
+        state.stepHistory = series(values, endingOn: expectedToday)
+        return state
     }
 
     /// One entry a day, oldest first, the last one on `last`: the shape one read of

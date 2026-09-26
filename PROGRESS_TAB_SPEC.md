@@ -77,7 +77,7 @@ Share stays in the navigation bar; part 8 changes what it posts.
 | ---: | ---------------------------------------------------------------- | ------- | ------- |
 |    1 | The tab: Stats becomes Progress, and the pill goes               | nothing | Built   |
 |    2 | The plan's history: its start, the goal on any day, and one read | 1       | Built   |
-|    3 | Your plan and Plan progress                                      | 2       | Planned |
+|    3 | Your plan and Plan progress                                      | 2       | Built   |
 |    4 | Goals met                                                        | 2       | Planned |
 |    5 | Your companion                                                   | 1       | Planned |
 |    6 | Your steps and Changes                                           | 2       | Planned |
@@ -190,7 +190,7 @@ One conversation per part, in this order. The tab ships whole after every part: 
 
 **As built**
 
-- **Where things live.** `Sources/Progress/ProgressFeature.swift` holds the reducer and the views (`ProgressTabView` → `ProgressContent` → `ProgressScreenContent`, then `StatChartSection`, `StatBar`, `ConnectAppleHealthPrompt`, `statCardSurface()`); beside it `ActivityCalendarView.swift`, `PersonalBestsView.swift` (`PersonalBest`, `MetricBests` without a streak), `TankRecordsView.swift` and `Resources/Localizable.xcstrings`. Tests are `Tests/ProgressTests/ProgressFeatureTests.swift` and `ProgressFeatureSnapshotTests.swift`. The UI tests are the class `ProgressUITests`, still in `PixfinUITests/StatsUITests.swift` until the file is renamed in Xcode.
+- **Where things live.** `Sources/Progress/ProgressFeature.swift` holds the reducer and the views (`ProgressTabView` → `ProgressContent` → `ProgressScreenContent`, then `StatChartSection`, `StatBar`, `ConnectAppleHealthPrompt`, `statCardSurface()`); beside it `ActivityCalendarView.swift`, `PersonalBestsView.swift` (`PersonalBest`, `MetricBests` without a streak), `TankRecordsView.swift` and `Resources/Localizable.xcstrings`. Tests are `Tests/ProgressTests/ProgressFeatureTests.swift` and `ProgressFeatureSnapshotTests.swift`. The UI tests are the class `ProgressUITests`, in `PixfinUITests/ProgressUITests.swift` (renamed from `StatsUITests.swift` during part 3).
 - **A return reads in place.** `load(_:inPlace:)` is the one load. The first load and `.reload` set every loading flag and put the calendar on this month; a return (`tabReappeared`, or `refreshStepsAccess` while steps are readable) sets none, keeps the calendar's month and moves only the window and `calendarToday`. What a return reads goes by `stepsAccess` (`refreshOnReturn`): `.unknown` nothing, `.denied` one probe (a flip reloads fully), `.unavailable` a full `.reload`, `.granted` every card in place.
 - **The foreground reaches the tab whichever tab is showing**, so a readable tab behind another one reads its cards too, and reads again when the reader switches to it. Part 2's eight-day return read makes that cheap.
 - **The connect prompt** is counted at the return itself when it is already up: `tabReappeared` clears the count, and the prompt is in front of someone again that moment.
@@ -263,7 +263,7 @@ One conversation per part, in this order. The tab ships whole after every part: 
 
 ## 3. Your plan and Plan progress
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Reference:** `IMG_0522`'s *Current Weight* and *Weight Progress*.
 - **Job:** the plan page's promise, kept: where the plan started, where it is today, where it goes and when it gets there.
 
@@ -314,6 +314,22 @@ Start: 4,800                                      Target: 8,000
 - §3.7.3, *It is the plan onboarding and the paywall already showed*: the Progress tab keeps it.
 - §3.19: the two cards.
 
+**As built**
+
+- **Where things live.** `Sources/Progress/ProgressPlan.swift` is the model the two cards draw: `walk` (today's steps against today's goal), `start` (the first day and its goal, `nil` until seated), `daysToTarget`, `todayIndex`, `walked` (one point a day from the start, `day` counted from it) and `rise` (the plan page's curve from today's goal, moved to `todayIndex`), with `percentOfTheWay`, `barFraction` and `arrivalIndex`. `Sources/Progress/PlanCardsView.swift` holds `YourPlanCard`, `PlanProgressCard`, `PlanProgressChart`, `PlanPill` and `PlanBar`. The state gained `@SharedReader(.planStartedOn)`, `showsHowWeSetIt` (a binding, not tracked, as on the plan page), and the computed `plan` and `planCards` (`ProgressFeature.PlanCards`: `.connectPrompt`, `.waiting`, `.plan`). `ProgressScreenContent.body` works the plan out once and hands it to both cards. `statCardSurface()` is internal now, for the new file.
+- **In `Progression`.** `WalkPlanProjection.percentOfTheWay(fromGoal:toGoal:)`, rounded down so 100% means arrived, held between 0 and 100, and `nil` for a start at 8,000 or more; `fractionOfTheWay(fromGoal:toGoal:)`, the bar's unrounded share, `1` for such a start. `WalkPlanHistory.goals(from:through:)` is the line: `goal(on:)` for every day of a range in one pass, the week sliding a day at a time, so a year-old plan costs a few hundred date sums rather than a few thousand.
+- **The lift.** `Sources/SharedUI/WalkPlanWords.swift`: `WalkPlanWords.targetLine(target:daysToTarget:from:locale:calendar:timeZone:)`, `arrival(daysToTarget:from:calendar:)` and `arrivalDay(_:locale:calendar:)`, and `WalkPlanHowWeSetIt`, whose `Ink` is `.overWater` on the plan page and `.plain` on the card. `Sources/SharedUI/DailyWalkStatusText.swift` is the time left and "Goal met", which the tank and the pill both draw. Both files are `#if os(iOS)`. SharedUI links no `Progression`, so the callers pass the numbers in (`WalkPlanProjection.targetSteps`, `StepPace.windowDays`, `DailyWalk.minutesLeft`). The strings were renamed as they moved, every translation whole, and their comments now name both screens: `Onboarding.Plan.Where.Date` and `.Reached` became `WalkPlan.Target.Date` and `.Reached`, `Onboarding.Plan.HowWeSetIt*` became `WalkPlan.HowWeSetIt*`, and `Tank.Walk.GoalMet` and `.TimeLeft` became `DailyWalk.GoalMet` and `.TimeLeft`. The plan page and the tank draw exactly what they drew.
+- **Titles inside the cards**, as in the reference and this section's sketch: Your plan's is a small grey label over its big number (*Current Weight*), Plan progress's a card title (*Weight Progress*). The cards below keep their section titles above the card, so the tab mixes the two until their parts replace them; the calendar, the bests and the records are the ones left to settle when the work is done.
+- **Your plan.** The number is drawn large inside its phrase (`Progress.Plan.Goal %@`), so the words keep their own order in every language. *Start* and *Target* are a pair of labels with the numbers in bold, and the two read as the ends of one course (Partenza / Traguardo, Início / Chegada, スタート / ゴール) with the target's word never the one "Goal met" uses on the same card; German's *Endziel* against *Ziel erreicht* is the nearest, and its *End-* is what marks the plan's destination. Plan progress's pill states a position rather than an achievement, so day one's 0% reads as a starting point (*0 % des Weges*, *0%地点*). A start at 8,000 or more draws a full bar under "Start: 10,300 · Target: 8,000".
+- **Plan progress.** The x axis is days from the plan's first day, not dates, so DST never moves a point; the dates at the start, today and the arrival are `AxisValueLabel`s with `.greedy(priority:)`, today's kept first, then the start's, then the arrival's, which the sentence names anyway, and the first runs right from its point and the last left. The start's number sits below its point, above it for a start over the rule; the rule's label moves under the rule when the line ends on or over it with no rise left.
+- **Waiting.** While the read is on its way (or before it is asked for), Your plan's numbers are redacted under a spinner and Plan progress draws a first day's chart, dimmed, under one. With the read in but the start not yet seated, Your plan draws its number, pill and sentence over an empty track with no *Start* label, and Plan progress waits as it does for the read.
+- **VoiceOver.** Your plan is a container read title, goal, pill, then the bar's two labels, the sentence and *How we set it* (sort priorities). Plan progress is one header element, its title, the percentage and the plan's sentence; `progress.plan-progress` is on it only once the plan draws, never on the prompt, whose button keeps its own id. `progress.plan` is on the goal rather than the card, which holds two controls an id on it would land on.
+- **Tests.** `WalkPlanProjectionTests` (the percentage and the fraction), `WalkPlanHistoryTests` (goals over a range against `goal(on:)`), `WalkPlanWordsTests` in `SharedUITests` (the arrival day, `arrivalDay`'s test moved from `OnboardingFeatureTests`, and the moved strings in all nine languages), `OnboardingFeatureTests.planTargetDayIsTheSharedSentences`, the plan tests in `ProgressFeatureTests` (a seeded series, day one, at 8,000, a start past it, a goal below its start, a start not yet known, a start after today, what the cards draw, *How we set it* untracked), and `ProgressUITests.testProgressShowsThePlan`.
+- **Catalog.** Progress's `Day`, `Floor`, `Plan`, `Steps` and `Target` are the chart's plottable labels, seeded empty so the next build does not add them.
+- **Baselines to record:** every Progress variant now draws the two cards: `stepsLoaded` and `reduceMotionOn` on the plan's first day, `stepsAllZero` before its start is seated, `allCardsFilled` mid-plan (its `longHistory` reshaped for a plan six weeks old, its peak moved to four months back), and the new `planAtTarget` at 8,000 with *How we set it* open. The Onboarding plan page and the Tank baselines should not change.
+- **For part 4.** `goalsMet(from:through:)` still asks `isGoalMet(on:)` day by day; `goals(from:through:)` beside `steps(on:)` counts it in one pass. `DailyWalkRing` is still private to `DailyWalkView.swift`.
+- **For part 9.** The `06_Stats` frame now draws the two cards over the curated week, whose goal today is 9,200 and whose plan starts the day of the capture: a plan already past 8,000, "Start: 9,200 · Target: 8,000" over a full bar and no pill on Plan progress. Reshaping that history and seeding the start six weeks back is part 9's. `ProgressUITests.testProgressShowsThePlan` launches with `screenshotStats` (`openProgress(readableSteps:)`) because a seeded tank alone leaves the HealthKit mock at no steps, which reads as no access; if part 9 renames the flag, rename it there too.
+
 ## 4. Goals met
 
 - **Status:** Planned.
@@ -327,7 +343,7 @@ Start: 4,800                                      Target: 8,000
 - **The Activity calendar** marks the days a goal was met, from the plan's first day on.
 - **VoiceOver:** the count, then each day in words: *"Monday, goal met"*, *"Tuesday, 60 percent of the goal"*, *"Friday, still to come"*.
 - **Ids:** `progress.goals-met`; the days-active id goes.
-- **Tests:** the count over a week and over months; today counting once met; days before the start; a week that starts on Monday and one that starts on Sunday; the snapshot code. `StatsUITests.swift`'s days-active test asserts the goals-met card instead.
+- **Tests:** the count over a week and over months; today counting once met; days before the start; a week that starts on Monday and one that starts on Sunday; the snapshot code. `ProgressUITests.swift`'s days-active test asserts the goals-met card instead.
 - **README to fix:** §3.19's card 0; §3.9's mention of *the Stats screen's copy of the days-active count*.
 
 ## 5. Your companion

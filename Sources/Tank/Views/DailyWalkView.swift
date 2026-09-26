@@ -89,31 +89,12 @@ struct DailyWalkView: View {
             ))
     }
 
-    @ViewBuilder
+    /// "about 20 min left", or "Goal met" in the line's own ink once it is. The words are the
+    /// Progress tab's Your plan card's too (`DailyWalkStatusText`), so the two say it one way.
     private var statusText: some View {
-        if walk.isMet {
-            Text("Tank.Walk.GoalMet", bundle: .module)
-                .font(.footnote.weight(.semibold))
-                .sceneOverlayForegroundStyle()
-        } else {
-            let left = Duration.seconds(walk.minutesLeft * 60)
-            Text("Tank.Walk.TimeLeft \(left, format: Self.timeLeftFormat(width: .abbreviated))", bundle: .module)
-                .font(.footnote)
-                .sceneOverlayForegroundStyle(secondary: true)
-                // The abbreviated unit is for the eye; VoiceOver gets the whole word.
-                .accessibilityLabel(Text(
-                    "Tank.Walk.TimeLeft \(left, format: Self.timeLeftFormat(width: .wide))",
-                    bundle: .module
-                ))
-        }
-    }
-
-    /// Hours and minutes, never seconds: a remainder is at least a minute by construction,
-    /// and a long one reads better as "1 hr, 5 min" than as sixty-five minutes.
-    private static func timeLeftFormat(
-        width: Duration.UnitsFormatStyle.UnitWidth
-    ) -> Duration.UnitsFormatStyle {
-        .units(allowed: [.hours, .minutes], width: width)
+        DailyWalkStatusText(isMet: walk.isMet, minutesLeft: walk.minutesLeft)
+            .font(walk.isMet ? Font.footnote.weight(.semibold) : Font.footnote)
+            .sceneOverlayForegroundStyle(secondary: !walk.isMet)
     }
 
     private func projectionText(_ projection: DailyWalkProjection) -> Text {

@@ -2881,66 +2881,6 @@
         }
       }
     },
-    "Tank.Walk.GoalMet": {
-      "comment": "Beside today's walk count once the day's step goal is reached, in place of the time left. Short and plain - a checkmark sits next to the line.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ziel erreicht"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Goal met"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Objetivo cumplido"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Objectif atteint"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Obiettivo raggiunto"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目標達成"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meta cumprida"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目标达成"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目標達成"
-          }
-        }
-      }
-    },
     "Tank.Walk.Projection.GrowsUp %@ %@": {
       "comment": "Like Tank.Walk.Projection.NextStage, when the next stage is the creature's last: reaching it grows the creature up and completes the tank. %1$@ is the creature's name (any gender, so no adjective or participle may agree with it). %2$@ is a Tank.Walk.When phrase.",
       "extractionState": "manual",
@@ -3057,66 +2997,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "保持下去，%1$@ %2$@就能進入下一階段。"
-          }
-        }
-      }
-    },
-    "Tank.Walk.TimeLeft %@": {
-      "comment": "Beside today's walk count until the day's goal is reached: how much walking is left. %@ is a duration the system formats and localizes, such as '20 min' or '1 hr, 5 min'. 'About' because it is converted from steps at an ordinary walking pace. Starts lower-case in languages where a trailing fragment would.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "noch etwa %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "about %@ left"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "quedan unos %@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "encore environ %@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ancora circa %@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "あと約%@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "faltam cerca de %@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "还差约 %@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "還差約 %@"
           }
         }
       }

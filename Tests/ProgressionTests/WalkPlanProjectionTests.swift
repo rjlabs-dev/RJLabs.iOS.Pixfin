@@ -89,6 +89,58 @@ struct WalkPlanProjectionTests {
         #expect(WalkPlanProjection.weeks(forDays: 43) == 6)
     }
 
+    // MARK: - How far the plan has come
+
+    /// Plan progress's pill: how far today's goal has come from the start's toward 8,000, in whole
+    /// percent. 4,800 to 8,000 is 3,200 to go.
+    @Test("the percentage of the way: day one, mid-plan, at the target and past it")
+    func percentOfTheWayAlongThePlan() {
+        // Day one: today's goal is the start's.
+        #expect(WalkPlanProjection.percentOfTheWay(fromGoal: 4_800, toGoal: 4_800) == 0)
+        // Mid-plan: 1,100 of 3,200 is 34.4%.
+        #expect(WalkPlanProjection.percentOfTheWay(fromGoal: 4_800, toGoal: 5_900) == 34)
+        // Halfway exactly.
+        #expect(WalkPlanProjection.percentOfTheWay(fromGoal: 4_800, toGoal: 6_400) == 50)
+        // At 8,000, and past it: there, and never further than there.
+        #expect(WalkPlanProjection.percentOfTheWay(fromGoal: 4_800, toGoal: 8_000) == 100)
+        #expect(WalkPlanProjection.percentOfTheWay(fromGoal: 4_800, toGoal: 9_100) == 100)
+    }
+
+    /// Rounded down, so 100% is only ever said of a plan that has arrived: 3,990 of 4,000 is 99.75%,
+    /// and says 99.
+    @Test("the percentage rounds down, so 100 means arrived")
+    func percentOfTheWayRoundsDown() {
+        #expect(WalkPlanProjection.percentOfTheWay(fromGoal: 4_000, toGoal: 7_990) == 99)
+        #expect(WalkPlanProjection.percentOfTheWay(fromGoal: 4_000, toGoal: 4_039) == 0)
+        #expect(WalkPlanProjection.percentOfTheWay(fromGoal: 4_000, toGoal: 4_040) == 1)
+    }
+
+    /// A goal that fell below where the plan started is at the start, not behind it: nothing on the
+    /// tab counts down.
+    @Test("a goal that fell below its start is 0%, and its bar is empty")
+    func goalBelowItsStartIsZero() {
+        #expect(WalkPlanProjection.percentOfTheWay(fromGoal: 5_000, toGoal: 4_600) == 0)
+        #expect(WalkPlanProjection.fractionOfTheWay(fromGoal: 5_000, toGoal: 4_600) == 0.0)
+    }
+
+    /// A plan that started at 8,000 or more had no way to go: no percentage, and a full bar.
+    @Test("a start at the target or past it has no percentage, and a full bar")
+    func startAtOrPastTheTarget() {
+        #expect(WalkPlanProjection.percentOfTheWay(fromGoal: 8_000, toGoal: 8_000) == nil)
+        #expect(WalkPlanProjection.percentOfTheWay(fromGoal: 10_300, toGoal: 9_600) == nil)
+        #expect(WalkPlanProjection.fractionOfTheWay(fromGoal: 8_000, toGoal: 8_000) == 1.0)
+        #expect(WalkPlanProjection.fractionOfTheWay(fromGoal: 10_300, toGoal: 9_600) == 1.0)
+    }
+
+    /// Your plan's bar fills to the same distance, unrounded, between empty and full.
+    @Test("the bar's fraction is the same distance, unrounded and held to 0...1")
+    func fractionOfTheWayAlongThePlan() {
+        #expect(WalkPlanProjection.fractionOfTheWay(fromGoal: 4_800, toGoal: 4_800) == 0.0)
+        #expect(WalkPlanProjection.fractionOfTheWay(fromGoal: 4_800, toGoal: 5_900) == 0.34375)
+        #expect(WalkPlanProjection.fractionOfTheWay(fromGoal: 4_800, toGoal: 8_000) == 1.0)
+        #expect(WalkPlanProjection.fractionOfTheWay(fromGoal: 4_800, toGoal: 12_000) == 1.0)
+    }
+
     /// Nothing to walk takes no days; a plan of no steps walks nothing.
     @Test("no steps to walk, or no goal, is no days")
     func nothingToWalkIsNoDays() {

@@ -54,16 +54,27 @@ struct ProgressFeatureSnapshotTests {
     }
 
     enum Variant: String, CaseIterable, Sendable {
+        /// A week of Health, and the plan's first day: Your plan at 6,700 a day with about 25
+        /// minutes of today's walk left and 8,000 by Sunday, June 7; Plan progress one point, the
+        /// dashed rise, and 0% of the way.
         case stepsLoaded
+        /// A week of nothing, and the plan's first day not known yet - the first seconds of a
+        /// first launch: the starter 5,000 over a bar that waits, and Plan progress waiting.
         case stepsAllZero
         case connectPrompt
         case loading
         case reduceMotionOn
         /// Every card with something in it: a history of more than a year, so the monthly
         /// chart, the calendar's heatmap and the personal bests all have days to draw, and the
-        /// tank records. It was `monthlyUnlocked` while the cards below the weekly one were
-        /// locked for a free reader.
+        /// tank records. Mid-plan, too: a plan six weeks old that rose from 5,000 a day to 6,800,
+        /// 60% of the way, with the goal's line rising and dipping as the reader's weeks did. It
+        /// was `monthlyUnlocked` while the cards below the weekly one were locked for a free
+        /// reader.
         case allCardsFilled
+        /// A plan that has arrived: three weeks from 7,100 a day to 9,500, so 100% of the way,
+        /// the line ending over the target with no rise left to draw, "Keep it there", today's
+        /// goal met, and "How we set it" open.
+        case planAtTarget
 
         var state: ProgressFeature.State {
             var state = ProgressFeature.State()
@@ -82,10 +93,15 @@ struct ProgressFeatureSnapshotTests {
             // cannot catch the header growing. `stepsAllZero` overrides to ONE day below,
             // which is what pins the singular half of the plural rule.
             state.$daysActive = Shared(value: Self.sampleDaysActive)
+            // The plan's first day and the tour's answers, value-backed for the reason the
+            // roster is: today unless a variant says otherwise, and no answer about how active
+            // the reader's days are, so a week too thin to set a goal sets the starter 5,000.
+            state.$planStartedOn = SharedReader(value: Self.today)
+            state.$onboardingProfile = SharedReader(value: OnboardingProfile())
             switch self {
             case .stepsLoaded:
                 // A week of Health and nothing before it: the week, one month's average, seven
-                // calendar days and bests from those seven.
+                // calendar days and bests from those seven - and the plan on its first day.
                 state.stepsAccess = .granted
                 state.stepHistory = Self.history(Self.sampleWeek)
             case .stepsAllZero:
@@ -98,6 +114,9 @@ struct ProgressFeatureSnapshotTests {
                 state.$daysActive = Shared(value: [DayKey(year: 2026, month: 5, day: 19)])
                 state.stepsAccess = .granted
                 state.stepHistory = Self.history([0, 0, 0, 0, 0, 0, 0])
+                // The barely-used install before the launch restore has answered: the plan's
+                // first day not seated yet, so Your plan's bar and Plan progress wait.
+                state.$planStartedOn = SharedReader(value: nil)
             case .connectPrompt:
                 state.stepsAccess = .denied
             case .loading:
@@ -112,10 +131,18 @@ struct ProgressFeatureSnapshotTests {
             case .allCardsFilled:
                 state.stepsAccess = .granted
                 state.stepHistory = Self.longHistory
+                // Six weeks before today: April 7.
+                state.$planStartedOn = SharedReader(value: DayKey(year: 2026, month: 4, day: 7))
                 // Tank records - a fixed archived roster so the card renders deterministic
                 // records (fastest + biggest = Speedy, busiest month = May with 2,
                 // most-raised = goldfish ×2).
                 state.$galleryRecords = Shared(value: Self.sampleRecords)
+            case .planAtTarget:
+                state.stepsAccess = .granted
+                state.stepHistory = Self.history(Self.arrivedPlan)
+                // Twenty days before today: April 29.
+                state.$planStartedOn = SharedReader(value: DayKey(year: 2026, month: 4, day: 29))
+                state.showsHowWeSetIt = true
             }
             return state
         }
@@ -149,19 +176,37 @@ struct ProgressFeatureSnapshotTests {
         }
 
         /// Four hundred days to today, for the `allCardsFilled` variant: May's nineteen days
-        /// pinned (the calendar's month, the last seven of them the week), one peak six weeks
+        /// pinned (the calendar's month, the last seven of them the week), one peak four months
         /// back for the personal bests to find, and everything older varying deterministically
         /// so each of the twelve months has an average of its own.
+        ///
+        /// Shaped for the plan, which starts six weeks back on April 7: before it the reader
+        /// walked about 4,500 a day, which sets a first goal of 5,000; through April the walking
+        /// rises; and May's days put today's goal at 6,800, with one long walk on May 3 lifting
+        /// the week after it. The peak sits well before the plan, where it cannot move a goal
+        /// the chart draws.
         static let longHistory: [DayCount] = {
-            let may = [5_200, 8_400, 11_200, 6_800, 9_300, 14_100, 3_600, 7_700, 10_500, 16_200, 8_900, 12_400]
+            let may = [6_100, 6_600, 12_400, 5_900, 6_800, 7_200, 5_600, 7_000, 6_400, 7_400, 6_700, 7_100]
                 + sampleWeek
             let values = (0..<400).reversed().map { daysAgo -> Int in
                 if daysAgo < may.count { return may[may.count - 1 - daysAgo] }
-                if daysAgo == 45 { return 21_400 }
-                return 5_400 + (daysAgo * 4_637) % 6_200
+                if daysAgo == 120 { return 21_400 }
+                if daysAgo >= 43 { return 3_800 + (daysAgo * 4_637) % 1_400 }
+                // April 7 to April 30: the walking rises from about 4,800 a day to 6,800.
+                return 4_800 + (42 - daysAgo) * 85 + (daysAgo * 4_637) % 900 - 450
             }
             return history(values)
         }()
+
+        /// Twenty-eight days to today, for the `planAtTarget` variant: a week at about 6,500 a
+        /// day before the plan, which sets its first goal at 7,100, then three weeks walked at
+        /// 8,000 to 9,700, which take today's goal to 9,500 - and today's 9,800 meets it.
+        static let arrivedPlan = [
+            6_300, 6_700, 0, 6_600, 6_400, 6_900, 6_500,
+            7_400, 7_900, 8_200, 7_600, 8_800, 8_300, 8_900,
+            9_100, 8_400, 0, 9_300, 8_700, 9_600, 8_800,
+            9_200, 8_600, 9_400, 8_900, 9_700, 8_500, 9_800,
+        ]
 
         /// Lifetime days active, behind the figure the tab opens on. Two digits
         /// rather than one or three: it is the width the header is authored around,

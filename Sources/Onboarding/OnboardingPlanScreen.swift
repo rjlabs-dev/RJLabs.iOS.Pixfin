@@ -247,52 +247,17 @@ struct OnboardingPlanScreen: View {
     /// "8,000 steps a day by Sunday, November 8, if you walk your plan", or, for a plan already
     /// at 8,000 a day or past it, "Your plan already reaches 8,000 steps a day. Keep it there."
     ///
-    /// **The day carries its weekday**, so it reads without an article in every language: an
-    /// Italian date takes "il" or "l'" by its number ("entro l'8 novembre", "entro il 9
-    /// novembre"), which one format cannot choose, and "entro domenica 8 novembre" needs neither.
+    /// The Progress tab's Your plan card says the same sentence every day after, so it is one
+    /// sentence in `SharedUI` (`WalkPlanWords`), counted here from the day the page is drawn.
     private var targetLine: Text {
-        let target = Text(WalkPlanProjection.targetSteps, format: .number)
-        var counting = calendar
-        counting.timeZone = timeZone
-        guard
-            let days = plan.daysToTarget,
-            let arrival = counting.date(byAdding: .day, value: days, to: today)
-        else {
-            return Text("Onboarding.Plan.Where.Reached \(target)", bundle: .module)
-        }
-        let day = Text(verbatim: Self.arrivalDay(arrival, locale: locale, calendar: counting))
-        return Text("Onboarding.Plan.Where.Date \(target) \(day)", bundle: .module)
-    }
-
-    /// The day the plan reaches its target, as `locale` writes a weekday, a day and a month -
-    /// "Sunday, November 8", "Sonntag, 8. November", "domingo, 8 de noviembre" - with the day
-    /// and the month tied together by no-break spaces, so a line never wraps between them.
-    ///
-    /// **Only the day and the month.** Tied to its weekday as well, the whole date moves to the
-    /// next line as one block and leaves the sentence's last word alone on a line of its own. The
-    /// fields are the formatter's own (`dateField`), since the day comes before the month in some
-    /// languages and after it in others, and a weekday can stand beside either.
-    static func arrivalDay(_ arrival: Date, locale: Locale, calendar: Calendar) -> String {
-        var style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide).locale(locale)
-        style.calendar = calendar
-        style.timeZone = calendar.timeZone
-        let formatted = arrival.formatted(style.attributedStyle)
-        let runs = formatted.runs.map { run in
-            (text: String(formatted[run.range].characters), field: run.dateField)
-        }
-        var result = ""
-        for (index, run) in runs.enumerated() {
-            guard run.field == nil else {
-                result += run.text
-                continue
-            }
-            // A literal between two fields: tied only where those are the day and the month.
-            let before = runs[..<index].last { $0.field != nil }?.field
-            let after = runs[(index + 1)...].first { $0.field != nil }?.field
-            let joinsDayAndMonth = (before == .day && after == .month) || (before == .month && after == .day)
-            result += joinsDayAndMonth ? run.text.replacingOccurrences(of: " ", with: "\u{00A0}") : run.text
-        }
-        return result
+        WalkPlanWords.targetLine(
+            target: WalkPlanProjection.targetSteps,
+            daysToTarget: plan.daysToTarget,
+            from: today,
+            locale: locale,
+            calendar: calendar,
+            timeZone: timeZone
+        )
     }
 
     // MARK: The companion
@@ -440,35 +405,17 @@ struct OnboardingPlanScreen: View {
     // MARK: How we set it
 
     /// How the daily goal is worked out, and the study behind the 8,000 a day it rises toward:
-    /// the reference's "How we make recommendations", open only when the reader opens it.
-    ///
-    /// **The system's disclosure**, so VoiceOver says whether it is open without the page having
-    /// to. Its id is on the group, which hands it to the row that opens it and to the words it
-    /// shows.
+    /// the reference's "How we make recommendations", open only when the reader opens it. The
+    /// Progress tab's Your plan card opens onto the same words (`WalkPlanHowWeSetIt`), drawn here
+    /// in the water's ink.
     private var howWeSetIt: some View {
         OnboardingPlanCard {
-            DisclosureGroup(isExpanded: $showsHowWeSetIt) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Onboarding.Plan.HowWeSetIt.Goal \(StepPace.windowDays)", bundle: .module)
-                    Text(
-                        "Onboarding.Plan.HowWeSetIt.Target \(Text(WalkPlanProjection.targetSteps, format: .number))",
-                        bundle: .module
-                    )
-                }
-                .font(.subheadline)
-                .sceneOverlayForegroundStyle(secondary: true)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 8)
-            } label: {
-                Label {
-                    Text("Onboarding.Plan.HowWeSetIt", bundle: .module)
-                } icon: {
-                    Image(systemName: "info.circle")
-                }
-                .font(.subheadline.weight(.semibold))
-                .sceneOverlayForegroundStyle()
-            }
+            WalkPlanHowWeSetIt(
+                isExpanded: $showsHowWeSetIt,
+                goalWindowDays: StepPace.windowDays,
+                target: WalkPlanProjection.targetSteps,
+                ink: .overWater
+            )
             .accessibilityIdentifier(AccessibilityID.Onboarding.planHowWeSetIt)
         }
     }

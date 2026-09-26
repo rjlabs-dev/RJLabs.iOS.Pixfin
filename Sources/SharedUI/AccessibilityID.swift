@@ -447,6 +447,18 @@ public enum AccessibilityID {
         /// moved off a tank pill and shipped for one commit rendered nowhere at all, so
         /// what a test needs to assert is that the tab states it.
         public static let daysActive = "progress.days-active"
+        /// Your plan's headline figure, today's goal ("5,300 steps a day"). On the figure rather
+        /// than the card, which holds two controls of its own: an id on the card would land on
+        /// them. Assert it carries a digit to confirm the card states a plan.
+        public static let plan = "progress.plan"
+        /// Your plan's pill: today's walk, "about 25 min left" or "Goal met".
+        public static let planToday = "progress.plan.today"
+        /// Your plan's "How we set it". The system's disclosure, whose group hands the id to the
+        /// row that opens it and to the words it shows.
+        public static let planHowWeSetIt = "progress.plan.how-we-set-it"
+        /// Plan progress, one element to VoiceOver (its title, the percentage and the plan's
+        /// sentence) once it draws the plan; absent while it waits or shows the Connect prompt.
+        public static let planProgress = "progress.plan-progress"
         /// Navigation-bar share button (presents the system share sheet).
         public static let share = "progress.share"
         /// The "Connect Apple Health" CTA button, shown (in place of the steps chart) only when

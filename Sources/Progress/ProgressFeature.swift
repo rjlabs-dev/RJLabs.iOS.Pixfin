@@ -7,10 +7,10 @@ import Progression
 import SharedUI
 import SwiftUI
 
-/// The Progress tab, second in the tab bar: the lifetime days-active figure over the
-/// rolling-7-day steps chart, then the monthly average, the activity calendar, personal
-/// bests and tank records. The share button in its navigation bar renders a summary card
-/// through `SharingService`.
+/// The Progress tab, second in the tab bar: the lifetime days-active figure, the reader's plan
+/// ("Your plan", and "Plan progress" charting it), the rolling-7-day steps chart, then the
+/// monthly average, the activity calendar, personal bests and tank records. The share button
+/// in its navigation bar renders a summary card through `SharingService`.
 ///
 /// **Every steps card slices one read.** The tab reads the reader's daily steps once, ten
 /// years of them (`State.stepHistory`), and cuts the week, the months, the calendar and the
@@ -75,6 +75,16 @@ public struct ProgressFeature {
         /// too little in it (`DailyWalkGoal.starterSteps(for:)`). Read and never written: the
         /// tour is the one writer.
         @SharedReader(.onboardingProfile) var onboardingProfile: OnboardingProfile
+        /// The day the reader's plan started: where Your plan's bar and Plan progress's line
+        /// begin. Seated once by the app root when the launch restore has answered, and never
+        /// written here. `nil` until then - the first seconds of a first launch - when the bar
+        /// and the line wait and the rest of the plan does not.
+        ///
+        /// A day and never a number: the goal it had is worked out again from the steps, by the
+        /// arithmetic that set it (`WalkPlanHistory`).
+        @SharedReader(.planStartedOn) var planStartedOn: DayKey?
+        /// Whether Your plan's "How we set it" is open. Not tracked, as on the plan page.
+        var showsHowWeSetIt: Bool
         /// "Activity calendar" - the first day of the month on show. Moving to another month
         /// reads nothing: every month is a slice of `stepHistory`.
         var calendarMonthStart: Date
@@ -106,6 +116,7 @@ public struct ProgressFeature {
             self.reduceMotion = false
             self.calendarMonthStart = calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
             self.connectPromptReported = false
+            self.showsHowWeSetIt = false
         }
 
         // MARK: Slices of the history
@@ -145,6 +156,38 @@ public struct ProgressFeature {
                 calendar: .current
             )
         }
+
+        /// "Your plan" and "Plan progress" - today's goal, where the plan started, where it goes
+        /// and how far it has come - from the one read and the plan's first day.
+        var plan: ProgressPlan {
+            ProgressPlan(history: planHistory, today: today, startedOn: planStartedOn)
+        }
+
+        /// What the two plan cards draw, by what the tab knows about steps.
+        var planCards: PlanCards {
+            switch stepsAccess {
+            case .denied:
+                return .connectPrompt
+            case .unknown:
+                return .waiting
+            // A locked store found on a return keeps what the tab already drew; found on a load,
+            // it leaves the read on its way, and the cards wait with it.
+            case .granted, .unavailable:
+                return isLoadingSteps ? .waiting : .plan
+            }
+        }
+    }
+
+    /// What the plan cards draw.
+    public enum PlanCards: Equatable, Sendable {
+        /// The Connect prompt in place of the plan's numbers, as every steps card draws it: with
+        /// no steps to read there is no plan to state.
+        case connectPrompt
+        /// Their loading state: the read is on its way, or has not been asked for yet. The
+        /// numbers from an empty history would be the starter goal, not the reader's plan.
+        case waiting
+        /// The plan, from the read.
+        case plan
     }
 
     /// HealthKit access state for the steps charts. `granted` covers both
@@ -852,8 +895,18 @@ struct ProgressScreenContent: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
+        // Worked out once for both plan cards, from the one read.
+        let plan = store.plan
+        let planCards = store.planCards
         VStack(alignment: .leading, spacing: 24) {
             daysActiveHeader
+            YourPlanCard(
+                plan: plan,
+                content: planCards,
+                showsHowWeSetIt: $store.showsHowWeSetIt,
+                onConnectHealth: openAppleHealth
+            )
+            PlanProgressCard(plan: plan, content: planCards, onConnectHealth: openAppleHealth)
             weeklySection
             monthlySection
             calendarSection
@@ -1264,7 +1317,7 @@ struct ConnectAppleHealthPrompt: View {
     }
 }
 
-private extension View {
+extension View {
     /// The shared card panel: padded content on a rounded `.regularMaterial` surface.
     /// Used by every card on the tab so they read alike.
     func statCardSurface() -> some View {

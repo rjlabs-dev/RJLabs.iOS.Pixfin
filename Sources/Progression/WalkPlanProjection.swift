@@ -78,6 +78,28 @@ public enum WalkPlanProjection {
         max(1, Int((Double(days) / 7).rounded()))
     }
 
+    /// How far a plan that started at `startGoal` has come toward the target by the day its goal
+    /// is `goal`, in whole percent: the Progress tab's "35% of the way".
+    ///
+    /// **Rounded down**, so 100 means the plan has arrived and never that it is a few steps short,
+    /// and **held between 0 and 100**: a goal that fell below its start is at the start, not
+    /// behind it, and one past the target is there. `nil` for a plan that started at the target
+    /// or past it, which never had a way to go.
+    public static func percentOfTheWay(fromGoal startGoal: Int, toGoal goal: Int) -> Int? {
+        guard startGoal < targetSteps else { return nil }
+        let percent = (goal - startGoal) * 100 / (targetSteps - startGoal)
+        return min(100, max(0, percent))
+    }
+
+    /// The same distance as a fraction, `0...1` and not rounded, for a bar that fills with it: `1`
+    /// for a plan that started at the target or past it, which is where its bar has nothing left
+    /// to fill.
+    public static func fractionOfTheWay(fromGoal startGoal: Int, toGoal goal: Int) -> Double {
+        guard startGoal < targetSteps else { return 1 }
+        let fraction = Double(goal - startGoal) / Double(targetSteps - startGoal)
+        return min(1, max(0, fraction))
+    }
+
     /// The line the plan page draws: the goal once a week from today, and the day it reaches
     /// the target as its last point; or, for a goal already there, the goal held flat for
     /// `flatDays`.

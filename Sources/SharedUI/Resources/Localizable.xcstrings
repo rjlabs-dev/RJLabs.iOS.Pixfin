@@ -122,6 +122,126 @@
         }
       }
     },
+    "DailyWalk.GoalMet": {
+      "comment": "Today's walk once the day's step goal is reached, in place of the time left: beside today's count under the tank's steps bar, and in a small pill on the Progress tab's Your plan card. Short and plain - a checkmark sits beside it in both places.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziel erreicht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal met"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objetivo cumplido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif atteint"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obiettivo raggiunto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標達成"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta cumprida"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目标达成"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目標達成"
+          }
+        }
+      }
+    },
+    "DailyWalk.TimeLeft %@": {
+      "comment": "Today's walk until the day's step goal is reached: how much walking is left, beside today's count under the tank's steps bar and in a small pill on the Progress tab's Your plan card. %@ is a duration the system formats and localizes, such as '20 min' or '1 hr, 5 min'. 'About' because it is converted from steps at an ordinary walking pace. Starts lower-case in languages where a trailing fragment would.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noch etwa %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "about %@ left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "quedan unos %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "encore environ %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ancora circa %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あと約%@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "faltam cerca de %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还差约 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還差約 %@"
+          }
+        }
+      }
+    },
     "GrowthStage.Adult": {
       "comment": "Terminal life stage of species that don't have a 'mature' phase distinct from adulthood (octopus, gulper eel, giant squid)",
       "extractionState": "manual",
@@ -14295,6 +14415,378 @@
       }
     },
     "Value": {},
+    "WalkPlan.HowWeSetIt": {
+      "comment": "A small disclosure that opens to show how the daily step goal is worked out and the study behind the 8,000-a-day target: the reference app's 'How we make recommendations'. At the bottom of onboarding's plan page, and on the Progress tab's Your plan card. Short, one line. 'It' is the plan.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So entsteht dein Plan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How we set it"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo lo calculamos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment il est calculé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come lo calcoliamo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランの決め方"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como calculamos"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计划是怎么定的"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "計畫是怎麼定的"
+          }
+        }
+      }
+    },
+    "WalkPlan.HowWeSetIt.Goal %lld": {
+      "comment": "The first paragraph under 'How we set it', on onboarding's plan page and the Progress tab's Your plan card: how the daily goal is worked out - the average of the reader's steps over the last %lld days (7) in Apple Health, plus about five minutes of walking - and that it therefore follows their own walking up and down. Plain and factual. Keep a no-break space between the number and its word.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dein Plan ist dein Durchschnitt des letzten %lld Tages plus etwa fünf Minuten Spaziergang – so passt er sich an dich an."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Dein Plan ist dein Durchschnitt der letzten %lld Tage plus etwa fünf Minuten Spaziergang – so passt er sich an dich an."
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your plan is your average over the last %lld day, plus about five minutes of walking, so it moves with you."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Your plan is your average over the last %lld days, plus about five minutes of walking, so it moves with you."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tu plan es tu media del último %lld día, más unos cinco minutos de caminata, así que se ajusta a ti."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Tu plan es tu media de los últimos %lld días, más unos cinco minutos de caminata, así que se ajusta a ti."
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Votre plan, c’est votre moyenne sur %lld jour, plus environ cinq minutes de marche : il évolue avec vous."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Votre plan, c’est votre moyenne sur les %lld derniers jours, plus environ cinq minutes de marche : il évolue avec vous."
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Il tuo piano è la tua media dell’ultimo %lld giorno, più circa cinque minuti di camminata, così si adatta a te."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Il tuo piano è la tua media degli ultimi %lld giorni, più circa cinque minuti di camminata, così si adatta a te."
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランは、直近%lld日間の平均歩数に約5分ぶんの散歩を足したものです。だから、あなたに合わせて変わっていきます。"
+          }
+        },
+        "pt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Seu plano é a sua média do último %lld dia, mais uns cinco minutos de caminhada, então ele se ajusta a você."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Seu plano é a sua média dos últimos %lld dias, mais uns cinco minutos de caminhada, então ele se ajusta a você."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的计划是你最近 %lld 天的平均步数，再加上大约五分钟的步行，所以会随你调整。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的計畫是你最近 %lld 天的平均步數，再加上大約五分鐘的步行，所以會隨你調整。"
+          }
+        }
+      }
+    },
+    "WalkPlan.HowWeSetIt.Target %@": {
+      "comment": "The second paragraph under 'How we set it', on onboarding's plan page and the Progress tab's Your plan card: where the 8,000-steps-a-day target comes from. It cites a real study, so every figure must stay exactly as it is: Paluch et al., 'Daily steps and all-cause mortality: a meta-analysis of 15 international cohorts', The Lancet Public Health, 2022 - 15 studies, 47,471 adults; the risk of dying early kept falling with more steps a day until about 6,000-8,000 steps for adults aged 60 and over, and 8,000-10,000 for younger adults. Keep the journal's name in English, except where the language has an established name for it (Simplified Chinese: 《柳叶刀·公共卫生》). %@ is 8,000, formatted by the app; write the other numbers with your language's own digit grouping, as the app formats step counts.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warum %@ Schritte am Tag? Eine Analyse von 15 Studien mit 47.471 Erwachsenen, 2022 in The Lancet Public Health erschienen, zeigte: Je mehr Schritte am Tag, desto geringer das Risiko, früh zu sterben – bis etwa 6.000 bis 8.000 Schritte ab 60 Jahren und 8.000 bis 10.000 bei Jüngeren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Why %@ steps a day? A 2022 analysis in The Lancet Public Health pooled 15 studies of 47,471 adults: the more steps people took a day, the lower their risk of dying early, leveling off at about 6,000 to 8,000 steps for people 60 and older and 8,000 to 10,000 for younger adults."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Por qué %@ pasos al día? Un análisis de 15 estudios con 47.471 adultos, publicado en The Lancet Public Health en 2022, halló que cuantos más pasos daban al día, menor era su riesgo de morir antes de tiempo, hasta estabilizarse en unos 6000 a 8000 pasos en las personas de 60 años o más y 8000 a 10.000 en los adultos más jóvenes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pourquoi %@ pas par jour ? Une analyse de 15 études portant sur 47 471 adultes, parue en 2022 dans The Lancet Public Health, a montré que plus on fait de pas par jour, plus le risque de mourir prématurément baisse, jusqu’à se stabiliser vers 6 000 à 8 000 pas à partir de 60 ans, et 8 000 à 10 000 chez les adultes plus jeunes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perché %@ passi al giorno? Un’analisi di 15 studi su 47.471 adulti, pubblicata nel 2022 su The Lancet Public Health, ha mostrato che più passi si fanno al giorno, più si riduce il rischio di morte prematura, fino a stabilizzarsi intorno a 6.000-8.000 passi dai 60 anni in su e a 8.000-10.000 per gli adulti più giovani."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1日%@歩を目指す理由：2022年に「The Lancet Public Health」に掲載された分析では、15の研究に参加した47,471人の成人のデータから、1日の歩数が多いほど早期死亡のリスクが低く、その効果は60歳以上では約6,000〜8,000歩、それより若い人では約8,000〜10,000歩で頭打ちになることがわかりました。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por que %@ passos por dia? Uma análise de 15 estudos com 47.471 adultos, publicada em 2022 na The Lancet Public Health, mostrou que quanto mais passos por dia, menor o risco de morrer cedo, até se estabilizar em cerca de 6.000 a 8.000 passos para quem tem 60 anos ou mais e 8.000 a 10.000 para os adultos mais jovens."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为什么是每天 %@ 步？2022 年发表在《柳叶刀·公共卫生》上的一项分析汇总了 15 项研究、47,471 名成年人的数据：每天走的步数越多，过早死亡的风险越低；60 岁及以上的人约在 6,000 到 8,000 步趋于平稳，更年轻的成年人则约在 8,000 到 10,000 步。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為什麼是每天 %@ 步？2022 年刊登於 The Lancet Public Health 的一項分析，彙整了 15 項研究、47,471 名成年人的資料：每天走的步數越多，過早死亡的風險越低；60 歲以上的人約在 6,000 到 8,000 步趨於平穩，較年輕的成年人則約在 8,000 到 10,000 步。"
+          }
+        }
+      }
+    },
+    "WalkPlan.Target.Date %@ %@": {
+      "comment": "Where the reader's walking plan goes, said on two screens: under the chart of the daily step goal on onboarding's plan page, and on the Progress tab's Your plan card. Walking the plan every day lifts the goal about 500 steps a week, and this says the day it reaches the target, counted from the day it is read - so on the Progress tab it moves as the reader walks. %1$@ is the target, 8,000, already formatted with the language's digit grouping; %2$@ is the day, already formatted by the app as a weekday, day and month ('Sunday, November 8', 'dimanche 8 novembre', '11月8日日曜日') - the weekday is there so the date needs no article in any language (Italian would otherwise need 'l’8' or 'il 9'), so do not add one before it. 'If you walk your plan' is the condition, and matters: the date is only true if the plan is walked. Japanese and Chinese break the line after the condition, so the day and the target share the second line; the Japanese ends on へ ('to 8,000 a day by …'), which keeps the longest date on that line.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ Schritte am Tag bis %2$@, wenn du deinem Plan folgst"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ steps a day by %2$@, if you walk your plan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pasos al día para el %2$@, si sigues tu plan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pas par jour d’ici %2$@, si vous suivez votre plan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ passi al giorno entro %2$@, se segui il tuo piano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランどおりに歩けば、\n%2$@までに1日%1$@歩へ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ passos por dia até %2$@, se você seguir seu plano"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按计划走下去，\n%2$@前就能达到每天 %1$@ 步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "照計畫走下去，\n%2$@前就能達到每天 %1$@ 步"
+          }
+        }
+      }
+    },
+    "WalkPlan.Target.Reached %@": {
+      "comment": "In place of WalkPlan.Target.Date when the reader's plan is already at the 8,000-steps target or past it, on onboarding's plan page and on the Progress tab's Your plan card: there is nothing to rise to, so it says to keep it there. %@ is 8,000, formatted with the language's digit grouping. Encouraging, a pat on the back. A no-break space keeps 'a day' together where the line wraps; the Chinese breaks the line before its last clause.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Plan erreicht schon %@ Schritte am Tag. Bleib dabei."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan already reaches %@ steps a day. Keep it there."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan ya llega a %@ pasos al día. Mantenlo así."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre plan atteint déjà %@ pas par jour. Gardez ce cap."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo piano arriva già a %@ passi al giorno. Continua così."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランはすでに1日%@歩に届いています。この調子を保ちましょう。"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu plano já chega a %@ passos por dia. Mantenha assim."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的计划已经达到每天 %@ 步，\n继续保持。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的計畫已經達到每天 %@ 步，\n繼續保持。"
+          }
+        }
+      }
+    },
     "WidgetGuide.HomeScreen.Step1": {
       "comment": "The how-to sheet for putting Pixfin outside the app, opened from Settings > Help > 'How to add a widget' and, once, over the tank after the purchase the onboarding tour led to. The Home Screen section's steps, in order. Step 1: touch and hold an empty spot until the apps jiggle.",
       "extractionState": "manual",

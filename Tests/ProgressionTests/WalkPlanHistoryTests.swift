@@ -107,6 +107,52 @@ struct WalkPlanHistoryTests {
         #expect(week.map(\.count) == [3, 4, 5, 6, 7, 8, 9])
     }
 
+    // MARK: - The goal on every day of a range
+
+    /// The plan's line is the goal on each day, worked out in one pass rather than day by day -
+    /// and it must be exactly the goal each day would have had on its own, through the first days
+    /// of the series (the starter goal, with too little of a week before them) and on into days
+    /// the series does not reach.
+    @Test(
+        "the goals over a range are each day's own goal, in one pass",
+        arguments: [nil, .sitting, .onFeet] as [OnboardingProfile.Activity?]
+    )
+    func goalsOverARangeMatchEachDay(activity: OnboardingProfile.Activity?) {
+        let values = [
+            0, 3_100, 0, 4_200, 5_600, 0, 4_900, 6_300, 7_100, 5_200,
+            8_400, 0, 6_900, 7_700, 9_800, 6_100, 5_400, 8_800, 7_300, 6_600,
+        ]
+        let history = WalkPlanHistory(
+            dailyCounts: Self.series(values, endingOn: Self.today),
+            activity: activity,
+            calendar: Self.calendar
+        )
+        // From three days before the series begins to three days past its end.
+        let from = Self.day(-22)
+        let through = Self.day(3)
+        let goals = history.goals(from: from, through: through)
+
+        #expect(goals.count == 26)
+        #expect(goals.first?.day == from)
+        #expect(goals.last?.day == through)
+        for goal in goals {
+            #expect(goal.count == history.goal(on: goal.day), "the goal on \(goal.day)")
+        }
+        // The series' first days have too little before them, so they start at the starter goal.
+        #expect(goals.first?.count == DailyWalkGoal.starterSteps(for: activity))
+    }
+
+    @Test("a range of one day is that day's goal, and a backwards range has none")
+    func goalsOverADayAndABackwardsRange() {
+        let history = WalkPlanHistory(
+            dailyCounts: Self.series([4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 2_000], endingOn: Self.today),
+            activity: nil,
+            calendar: Self.calendar
+        )
+        #expect(history.goals(from: Self.today, through: Self.today) == [DayCount(day: Self.today, count: 4_800)])
+        #expect(history.goals(from: Self.today, through: Self.day(-1)).isEmpty)
+    }
+
     /// A day the series does not reach walked nothing, which is what Health would have said,
     /// and which never counts as a goal met.
     @Test("a day the series does not reach has no steps and is never met")

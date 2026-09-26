@@ -4,10 +4,7 @@ import XCTest
 /// End-to-end tests for the **Progress** tab, second in the tab bar. Each test launches onto an
 /// active tank and switches to the tab. The charts are opaque to XCUITest, so assertions ride
 /// the SwiftUI chrome: the tab's root anchor, the share button in its navigation bar, the
-/// days-active figure and the Connect-Apple-Health prompt.
-///
-/// This file is still named for the Stats sheet the tab replaced; renaming it is a change to the
-/// Xcode project, not to this code.
+/// days-active figure, the plan's cards and the Connect-Apple-Health prompt.
 final class ProgressUITests: PixfinUITestCase {
 
     /// The tab opens from the tab bar, and its Share button is in the navigation bar and
@@ -39,6 +36,34 @@ final class ProgressUITests: PixfinUITestCase {
                       "Days-active element carries no number: \(daysActive.label)")
     }
 
+    /// The tab states the reader's plan: today's goal as a number, today's walk beside it, and Plan
+    /// progress read as one element that says where the plan goes. "How we set it" starts closed
+    /// and opens onto the study behind the 8,000 a day the plan rises toward, as on the plan page.
+    /// `readableSteps` gives the HealthKit mock a week of steps, so the plan draws rather than the
+    /// prompt; the plan's first day is seated once the launch restore answers, which a DEBUG
+    /// build's does at once.
+    func testProgressShowsThePlan() {
+        openProgress(readableSteps: true)
+
+        let goal = element(AccessibilityID.Progress.plan)
+        XCTAssertTrue(goal.waitForExistence(timeout: 5), "The Progress tab does not state the plan")
+        XCTAssertTrue(goal.label.contains(where: \.isNumber), "The plan's figure carries no number: \(goal.label)")
+        XCTAssertTrue(element(AccessibilityID.Progress.planToday).exists, "Today's walk is missing beside the plan")
+
+        // Read as the plan's sentence, which names the 8,000 a day it rises toward whether or not
+        // the plan has reached it.
+        let planProgress = element(AccessibilityID.Progress.planProgress)
+        XCTAssertTrue(planProgress.waitForExistence(timeout: 5), "Plan progress did not draw the plan")
+        assertLabel(planProgress, contains: "8,000")
+
+        let citation = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "2022")).firstMatch
+        XCTAssertFalse(citation.exists, "How we set it should start closed")
+        let howWeSetIt = element(AccessibilityID.Progress.planHowWeSetIt)
+        scrollIntoView(howWeSetIt)
+        howWeSetIt.tap()
+        XCTAssertTrue(citation.waitForExistence(timeout: 5), "How we set it should open onto the study behind the target")
+    }
+
     /// With HealthKit authorization denied, the tab's steps cards show the "Connect Apple
     /// Health" prompt in place of their charts. (`denyPermissions` makes the in-process
     /// HealthKit mock report unauthorized, so `stepsAccess` resolves to `.denied`.) Every steps
@@ -55,9 +80,12 @@ final class ProgressUITests: PixfinUITestCase {
     /// Launches onto an active tank, switches to the Progress tab, and asserts it appeared.
     /// Returns the tab's root element.
     @discardableResult
-    private func openProgress(denyPermissions: Bool = false,
+    private func openProgress(denyPermissions: Bool = false, readableSteps: Bool = false,
                               file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-        launch(onboardingSeen: true, seedActiveTank: true, denyPermissions: denyPermissions)
+        // A seeded tank alone leaves the HealthKit mock at no steps, which reads as no access;
+        // `screenshotStats` gives it a week of steps and seats its own running tank.
+        launch(onboardingSeen: true, seedActiveTank: true, denyPermissions: denyPermissions,
+               screenshotStats: readableSteps)
         let tank = element(AccessibilityID.Tank.root)
         XCTAssertTrue(tank.waitForExistence(timeout: 5), "Active tank did not appear", file: file, line: line)
 

@@ -2243,25 +2243,31 @@ struct OnboardingFeatureTests {
         #expect(state.plan.daysToTarget == nil)
     }
 
-    /// The day the plan reaches its target keeps its day with its month wherever a line wraps -
-    /// "November 8", "8. November", "8 de noviembre", "8 novembre" - and leaves the space after
-    /// the weekday free, so the weekday can end one line and the date begin the next. Japanese
-    /// writes the day and the month with no space to tie.
-    @Test("the target day ties its day to its month, and nothing else")
-    func arrivalDayTiesTheDayToItsMonth() {
+    /// The page's "8,000 steps a day by …" is the sentence the Progress tab's Your plan card says,
+    /// from `SharedUI`: the plan's days to the target, counted from the day the page is drawn and
+    /// written as the shared sentence writes it. The opening plan's 45 days from the baseline day,
+    /// Thursday 24 September 2026, are Sunday, 8 November. (How the day is written, tied to its
+    /// month, is `WalkPlanWordsTests`'.)
+    @Test("the page's target day is the shared sentence's, counted from the day it is drawn")
+    func planTargetDayIsTheSharedSentences() throws {
+        var state = OnboardingFeature.State(startingOn: .plan)
+        state.$profile = Shared(value: OnboardingProfile(activity: .someWalking))
+        state.healthKitConnected = true
+        state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
-        // Sunday, 8 November 2026, at noon UTC: 45 days after the plan page's baseline day.
-        let arrival = Date(timeIntervalSince1970: 1_794_139_200)
-        func day(_ locale: String) -> String {
-            OnboardingPlanScreen.arrivalDay(arrival, locale: Locale(identifier: locale), calendar: calendar)
-        }
-        let tie = "\u{00A0}"
-        #expect(day("en_US") == "Sunday, November\(tie)8")
-        #expect(day("de") == "Sonntag, 8.\(tie)November")
-        #expect(day("es") == "domingo, 8\(tie)de\(tie)noviembre")
-        #expect(day("fr") == "dimanche 8\(tie)novembre")
-        #expect(!day("ja").contains(tie))
+        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
+        let baseline = Date(timeIntervalSince1970: 1_790_251_200)
+        let arrival = try #require(
+            WalkPlanWords.arrival(daysToTarget: state.plan.daysToTarget, from: baseline, calendar: calendar)
+        )
+        #expect(arrival == Date(timeIntervalSince1970: 1_794_139_200))
+        #expect(WalkPlanWords.arrivalDay(arrival, locale: Locale(identifier: "en_US"), calendar: calendar)
+                == "Sunday, November\u{00A0}8")
+
+        // Already at the target: no day, so the sentence says to keep it there.
+        state.stepPace = StepPace(dailyAverage: 9_800, daysToGrowUp: 4)
+        #expect(WalkPlanWords.arrival(daysToTarget: state.plan.daysToTarget, from: baseline, calendar: calendar) == nil)
     }
 
     /// The answers the page hands back: the goals in the goal page's order, however they were

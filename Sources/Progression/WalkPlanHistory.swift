@@ -55,6 +55,30 @@ public struct WalkPlanHistory: Equatable, Sendable {
         DailyWalkGoal.steps(history: week(before: day), activity: activity)
     }
 
+    /// The goal on every day from `from` through `through`, both included, oldest first: exactly
+    /// `goal(on:)` for each, which the Progress tab draws as the plan's line.
+    ///
+    /// **One pass**, the week sliding forward a day at a time, rather than `goal(on:)` counting
+    /// seven days back with the calendar for every day: a line over a plan a year old would
+    /// otherwise be a few thousand date sums each time the tab draws it.
+    public func goals(from: DayKey, through: DayKey) -> [DayCount] {
+        guard from <= through, var cursor = from.start(in: calendar) else { return [] }
+        var window = week(before: from)
+        var goals: [DayCount] = []
+        while true {
+            let day = DayKey(cursor, calendar: calendar)
+            guard day <= through else { break }
+            goals.append(DayCount(day: day, count: DailyWalkGoal.steps(history: window, activity: activity)))
+            // The day just set joins the week the next day's goal is read from, and the week's
+            // oldest day leaves it.
+            if window.count >= StepPace.windowDays { window.removeFirst() }
+            window.append(DayCount(day: day, count: steps(on: day)))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+        return goals
+    }
+
     /// Whether `day`'s steps reached its goal. Today counts from the moment it is met, since its
     /// steps are the ones walked so far; a day with none is never met, as every goal is at least
     /// `DailyWalkGoal.minimumSteps`.
