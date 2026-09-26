@@ -1127,8 +1127,6 @@ Each journey carries its own **ambient soundscape** — a quiet, looping audio b
 - *(A further subscriber-only pill showing "Days remaining in this seasonal pack" was considered alongside seasonal drops - both deferred to v2 backlog per §6. A decor-unlock pill returns if §3.13 ships.)*
 ### 3.16 - Paywall presentation
 
-> **Being extended** with real App Store reviews on the prices page once there are some: [ONBOARDING_ADDITIONS_SPEC.md](ONBOARDING_ADDITIONS_SPEC.md), page 5. Where that file or the code disagrees with this section, they win.
-
 **The paywall is the door, and the tour's last pages are its first.** Premium is not a set of gates scattered across the app: anyone without a subscription meets the paywall, and nothing inside the app opens one (§4). Its structure comes from the steps-garden precedent's paywall (an explainer, a gallery, a highlighted plan), and its two trial pages and the yearly card's trial strip from the reference app the tour follows (§3.10). `PaywallFeature` draws two presentations: **guided**, the paged flow every gate opens, and **standard**, a single scrolling sheet no entry point opens any more, kept because `PaywallView` still draws it and freemium-era rows report it.
 
 **The pages**, in order, skipping any whose condition does not hold (`PaywallFeature.State.guidedSteps`). An arrival after the first page shown reports `paywall_step_viewed { step }` with these ids.
