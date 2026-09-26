@@ -29,9 +29,12 @@ struct OnboardingBuildingScreen: View {
     /// The count's size: a number to glance at rather than read, but held to the reader's text
     /// size like everything else on the page.
     @ScaledMetric(relativeTo: .largeTitle) private var percentSize: CGFloat = 64
+    /// The locale the page is drawn in, whose clock picks the reminder row's words
+    /// (`PlanLoader.Row.text`).
+    @Environment(\.locale) private var locale
 
-    /// Spelled out because the private metric above would otherwise make the memberwise
-    /// initializer private, out of reach of the shell that builds this screen.
+    /// Spelled out because the private metric and environment above would otherwise make the
+    /// memberwise initializer private, out of reach of the shell that builds this screen.
     init(
         loader: OnboardingFeature.PlanLoader,
         name: String?,
@@ -122,7 +125,7 @@ struct OnboardingBuildingScreen: View {
     private var currentLine: some View {
         Group {
             if let row = loader.currentRow {
-                Text("Onboarding.Building.Line \(row.text(name: name, reminderTime: reminderTime))", bundle: .module)
+                Text("Onboarding.Building.Line \(row.text(name: name, reminderTime: reminderTime, locale: locale))", bundle: .module)
             } else {
                 Text("Onboarding.Building.Ready", bundle: .module)
             }
@@ -188,6 +191,11 @@ struct OnboardingBuildingChecklist: View {
     let name: String?
     let reminderTime: Date?
 
+    /// The locale the rows are drawn in, whose clock picks the reminder row's words. Not
+    /// `private`: a private stored property would make the memberwise initializer private too,
+    /// out of reach of the page that builds the checklist.
+    @Environment(\.locale) var locale
+
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: 16, style: .continuous)
     }
@@ -196,7 +204,7 @@ struct OnboardingBuildingChecklist: View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(Array(loader.rows.enumerated()), id: \.element) { index, row in
                 OnboardingBuildingRow(
-                    text: row.text(name: name, reminderTime: reminderTime),
+                    text: row.text(name: name, reminderTime: reminderTime, locale: locale),
                     progress: loader.progress(ofRowAt: index)
                 )
                 .accessibilityIdentifier(AccessibilityID.Onboarding.buildingRow(row.accessibilityName))
@@ -336,7 +344,13 @@ extension OnboardingFeature {
             /// the reminder's time in the reader's own clock, and the tank row the companion's
             /// name, or "your tank" with no name kept (`nil`). The name is the reader's own
             /// text, so it goes in as an argument, never as part of a key.
-            @MainActor func text(name: String?, reminderTime: Date?) -> Text {
+            ///
+            /// **`locale` is the one the row is drawn in**, whose clock picks the reminder row's
+            /// one-o'clock key when the reminder's hour reads 1, for the languages whose article
+            /// before the time agrees with the hour: "de la 1:30", "dell’1:30", "da 1:30", where
+            /// every other hour takes "de las", "delle", "das"
+            /// (`OnboardingWalkTimeClock.showsOneOClock`).
+            @MainActor func text(name: String?, reminderTime: Date?, locale: Locale) -> Text {
                 switch self {
                 case .health:
                     return Text("Onboarding.Building.Row.Health \(StepPace.windowDays)", bundle: .module)
@@ -349,6 +363,9 @@ extension OnboardingFeature {
                     // the walk-time page's lunch suggestion stands in only for a state the tour
                     // cannot reach, as on the reminders page.
                     let time = reminderTime ?? OnboardingWalkTimeClock.date(hour: 12, minute: 30)
+                    if OnboardingWalkTimeClock.showsOneOClock(at: time, locale: locale) {
+                        return Text("Onboarding.Building.Row.Reminder.OneOClock \(time, format: .dateTime.hour().minute())", bundle: .module)
+                    }
                     return Text("Onboarding.Building.Row.Reminder \(time, format: .dateTime.hour().minute())", bundle: .module)
                 case .tank:
                     guard let name else { return Text("Onboarding.Building.Row.Tank.NoName", bundle: .module) }

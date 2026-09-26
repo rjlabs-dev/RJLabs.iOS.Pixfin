@@ -130,6 +130,36 @@ enum OnboardingWalkTimeClock {
         let components = calendar.dateComponents([.hour, .minute], from: date)
         return (components.hour ?? 0, components.minute ?? 0)
     }
+
+    /// Whether the reader's clock shows `hour`, 0 to 23, as 1: from 1:00 to 1:59 on every clock,
+    /// and on a 12-hour clock from 13:00 to 13:59 as well, which it draws as 1:00 PM to 1:59 PM.
+    /// The clock is `locale`'s, the one the time is drawn in, which in the app carries the
+    /// device's 24-hour setting.
+    ///
+    /// **It picks a line's one-o'clock words.** Spanish, Italian and Portuguese put an article
+    /// before a time that agrees with the hour, and one o'clock is the one singular hour: "a la
+    /// 1:30", "all’1:30", "à 1:30", where every other hour takes "a las", "alle", "às". So a line
+    /// that puts a time after such an article carries a second, one-o'clock key, the same text
+    /// in every other language, and this picks between the two. It has to be the hour the reader
+    /// sees rather than the hour of the day: 13:30 is "a la 1:30 p. m." on a 12-hour clock and "a
+    /// las 13:30" on a 24-hour one.
+    static func showsOneOClock(hour: Int, locale: Locale) -> Bool {
+        switch locale.hourCycle {
+        // Both 12-hour clocks draw 13 as 1, whether they count 1 to 12 or 0 to 11.
+        case .zeroToEleven, .oneToTwelve:
+            return hour % 12 == 1
+        case .zeroToTwentyThree, .oneToTwentyFour:
+            return hour == 1
+        @unknown default:
+            return hour == 1
+        }
+    }
+
+    /// `showsOneOClock(hour:locale:)` for a time of day `date(hour:minute:)` drew, as the
+    /// building page's reminder row and the plan page's are handed it.
+    static func showsOneOClock(at date: Date, locale: Locale) -> Bool {
+        showsOneOClock(hour: time(of: date).hour, locale: locale)
+    }
 }
 
 /// The walk-time page's time picker: the reminders sheet's compact picker, drawn in the chosen

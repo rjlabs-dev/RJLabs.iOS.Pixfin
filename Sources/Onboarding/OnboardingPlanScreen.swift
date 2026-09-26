@@ -61,7 +61,8 @@ struct OnboardingPlanScreen: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// What the day the plan reaches its target is counted and written in: the environment's,
-    /// as a `Text` of a date would read them.
+    /// as a `Text` of a date would read them. The locale's clock also picks the reminder row's
+    /// words (`reminderLine`).
     @Environment(\.locale) private var locale
     @Environment(\.calendar) private var calendar
     @Environment(\.timeZone) private var timeZone
@@ -379,15 +380,26 @@ struct OnboardingPlanScreen: View {
                     }
 
                     if let reminder = plan.reminderTime {
-                        row(
-                            symbol: "bell.fill",
-                            text: Text("Onboarding.Plan.Reminder \(reminder, format: .dateTime.hour().minute())", bundle: .module)
-                        )
-                        .accessibilityIdentifier(AccessibilityID.Onboarding.planReminder)
+                        row(symbol: "bell.fill", text: reminderLine(reminder))
+                            .accessibilityIdentifier(AccessibilityID.Onboarding.planReminder)
                     }
                 }
             }
         }
+    }
+
+    /// "A nudge at 12:30": the reminder the reminders page set, in the reader's own clock.
+    ///
+    /// **A time whose hour that clock shows as 1 takes the one-o'clock key**, for the languages
+    /// whose article before the time agrees with the hour: "a la 1:30", "all’1:30", "à 1:30",
+    /// where every other hour takes "a las", "alle", "às". Picked from the locale the time is
+    /// drawn in (`OnboardingWalkTimeClock.showsOneOClock`), so 13:30 takes it on a 12-hour
+    /// clock, which draws it as 1:30 PM, and not on a 24-hour one.
+    private func reminderLine(_ reminder: Date) -> Text {
+        if OnboardingWalkTimeClock.showsOneOClock(at: reminder, locale: locale) {
+            return Text("Onboarding.Plan.Reminder.OneOClock \(reminder, format: .dateTime.hour().minute())", bundle: .module)
+        }
+        return Text("Onboarding.Plan.Reminder \(reminder, format: .dateTime.hour().minute())", bundle: .module)
     }
 
     /// "Based on your last 7 days", "Based on what you told us" or "Based on a typical day".

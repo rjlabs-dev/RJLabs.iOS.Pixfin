@@ -1100,7 +1100,7 @@
       }
     },
     "Onboarding.Building.Row.Reminder %@" : {
-      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. One row on the checklist, which gets a check when it is done; the same words, with an ellipsis, are the line under the bar while the row is worked on (Onboarding.Building.Line %@). Every row is something the app really does, so keep it plain and never promise more. Write it as a short task label that reads right both beside a check and as the line under the bar: an activity (English 'Reading...', 'Finding...'), a noun ('Lecture de...') or an infinitive ('...lesen'), whichever your language uses for a progress step. At most three lines on a small iPhone. This row, shown only when the reader allowed notifications on the page before: scheduling their daily walk reminder. %@ is the time the reader's daily walk reminder fires, already formatted in their own 12- or 24-hour clock ('12:30', '12:30 PM'); keep the word in front of it and the time together with a no-break space (U+00A0), as Onboarding.Reminders.Title does, and where a single word follows the time (English 'reminder', German 'einrichten'), keep it with the time the same way, so it is never left alone on a line. Use the tour's word for the reminder (Onboarding.Reminders.Disabled).",
+      "comment" : "Onboarding, the building page - the loader straight after the reminders page (or after the walk-time page when no reminder was set), just before the reader's plan: a percentage counts up over a bar while a checklist of what the app does to build the plan ticks through, in about four seconds, and the page moves on by itself. One row on the checklist, which gets a check when it is done; the same words, with an ellipsis, are the line under the bar while the row is worked on (Onboarding.Building.Line %@). Every row is something the app really does, so keep it plain and never promise more. Write it as a short task label that reads right both beside a check and as the line under the bar: an activity (English 'Reading...', 'Finding...'), a noun ('Lecture de...') or an infinitive ('...lesen'), whichever your language uses for a progress step. At most three lines on a small iPhone. This row, shown only when the reader allowed notifications on the page before: scheduling their daily walk reminder. %@ is the time the reader's daily walk reminder fires, already formatted in their own 12- or 24-hour clock ('12:30', '12:30 PM'), except that one whose hour the clock shows as 1 (1:30, or 1:30 PM on a 12-hour clock) takes Onboarding.Building.Row.Reminder.OneOClock %@ instead; keep the word in front of it and the time together with a no-break space (U+00A0), as Onboarding.Reminders.Title does, and where a single word follows the time (English 'reminder', German 'einrichten'), keep it with the time the same way, so it is never left alone on a line. Use the tour's word for the reminder (Onboarding.Reminders.Disabled).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1143,6 +1143,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Agendando seu lembrete das %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置 %@ 的提醒"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定 %@ 的提醒"
+          }
+        }
+      }
+    },
+    "Onboarding.Building.Row.Reminder.OneOClock %@" : {
+      "comment" : "Onboarding, the building page - the checklist's reminder row (Onboarding.Building.Row.Reminder %@) when the reader's clock shows the reminder's hour as 1: from 1:00 to 1:59, and on a 12-hour clock from 13:00 to 13:59 as well, shown as 1:00 PM to 1:59 PM. %@ is that time, formatted as in that row, and the row's rules hold: a short task label that reads right both beside a check and as the line under the bar. It is a second key because in Spanish, Italian and Portuguese the article before the time agrees with the hour, and one o'clock is the one singular hour: 'de la 1:30', 'dell’1:30', 'da 1:30', where every other hour takes 'de las', 'delle', 'das'. In a language whose words before the time do not change with the hour, it is the same text as Onboarding.Building.Row.Reminder %@. Keep the word in front of the time and the time together with a no-break space (U+00A0) wherever a space separates them, and a single word after the time with it the same way.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Erinnerung um %@ einrichten"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheduling your %@ reminder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programando tu recordatorio de la %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmation de votre rappel de %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programmazione del promemoria dell’%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ のお知らせを設定"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agendando seu lembrete da %@"
           }
         },
         "zh-Hans" : {
@@ -8348,7 +8408,7 @@
       }
     },
     "Onboarding.Plan.Reminder %@" : {
-      "comment" : "The plan page, a row on the 'Your answers' card: the walk reminder the reader set earlier in the tour. %@ is its time, already formatted in the reader's 12- or 24-hour clock (12:30, 7:45 PM). 'Nudge' matches Onboarding.WalkTime.Subtitle %@. Keep the time tied to the word before it with a no-break space, as Onboarding.Reminders.Title does, so it never wraps alone.",
+      "comment" : "The plan page, a row on the 'Your answers' card: the walk reminder the reader set earlier in the tour. %@ is its time, already formatted in the reader's 12- or 24-hour clock (12:30, 7:45 PM), except that one whose hour the clock shows as 1 (1:30, or 1:30 PM on a 12-hour clock) takes Onboarding.Plan.Reminder.OneOClock %@ instead. 'Nudge' matches Onboarding.WalkTime.Subtitle %@. Keep the time tied to the word before it with a no-break space, as Onboarding.Reminders.Title does, so it never wraps alone.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -8391,6 +8451,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Um lembrete às %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 提醒你去走走"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 提醒你去走走"
+          }
+        }
+      }
+    },
+    "Onboarding.Plan.Reminder.OneOClock %@" : {
+      "comment" : "The plan page, the reminder row on the 'Your answers' card (Onboarding.Plan.Reminder %@) when the reader's clock shows the reminder's hour as 1: from 1:00 to 1:59, and on a 12-hour clock from 13:00 to 13:59 as well, shown as 1:00 PM to 1:59 PM. %@ is that time, formatted as in that row. It is a second key because in Spanish, Italian and Portuguese the article before the time agrees with the hour, and one o'clock is the one singular hour: 'a la 1:30', 'all’1:30', 'à 1:30', where every other hour takes 'a las', 'alle', 'às'. In a language whose words before the time do not change with the hour, it is the same text as Onboarding.Plan.Reminder %@. Keep the time tied to the word before it with a no-break space (U+00A0) wherever a space separates them, so it never wraps alone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Schubs um %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A nudge at %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un empujoncito a la %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un petit signe à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una spintarella all’%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に散歩のお知らせ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um lembrete à %@"
           }
         },
         "zh-Hans" : {
@@ -8948,7 +9068,7 @@
       }
     },
     "Onboarding.Reminders.Title %@ %@" : {
-      "comment" : "Onboarding, the reminders page - its title, straight after the page asking when the reader can usually walk (Onboarding.WalkTime.Title), where they chose the time of their daily walk reminder. Above a picture of that reminder as it lands on the Lock Screen, and the line under the title (Onboarding.Reminders.Subtitle); the page's Continue then shows Apple's prompt asking to allow notifications. %1$@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. %2$@ is the time the reminder is set for, already formatted in the reader's own 12- or 24-hour clock ('12:30', '12:30 PM', '中午12:30'); it can be any time of day. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing it. A promise that the companion will remind the reader at that time, every day. Keep the preposition and the time together with a no-break space (U+00A0), so the time never starts a line on its own. In Japanese and Chinese a name and a time will not fit one line of the large title, so a line break splits it where a phrase ends rather than inside a word; keep a space between a Latin name and the characters beside it. Onboarding.Reminders.Title.NoName %@ is the same title without a name.",
+      "comment" : "Onboarding, the reminders page - its title, straight after the page asking when the reader can usually walk (Onboarding.WalkTime.Title), where they chose the time of their daily walk reminder. Above a picture of that reminder as it lands on the Lock Screen, and the line under the title (Onboarding.Reminders.Subtitle); the page's Continue then shows Apple's prompt asking to allow notifications. %1$@ is the name the reader gave their companion: their own text of up to 32 characters, or the species name they kept, used as a name. %2$@ is the time the reminder is set for, already formatted in the reader's own 12- or 24-hour clock ('12:30', '12:30 PM', '中午12:30'); it can be any time of day, except that one whose hour the clock shows as 1 (1:30, or 1:30 PM on a 12-hour clock) takes Onboarding.Reminders.Title.OneOClock %@ %@ instead. The name has no grammatical gender, so nothing in the sentence may agree with it: no adjective or participle describing it. A promise that the companion will remind the reader at that time, every day. Keep the preposition and the time together with a no-break space (U+00A0), so the time never starts a line on its own. In Japanese and Chinese a name and a time will not fit one line of the large title, so a line break splits it where a phrase ends rather than inside a word; keep a space between a Latin name and the characters beside it. Onboarding.Reminders.Title.NoName %@ is the same title without a name.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -9008,7 +9128,7 @@
       }
     },
     "Onboarding.Reminders.Title.NoName %@" : {
-      "comment" : "Onboarding, the reminders page - its title when the reader kept no name for their companion: the tour will remind them at the time they chose. %@ is that time, already formatted in the reader's own 12- or 24-hour clock ('12:30', '12:30 PM', '中午12:30'). 'We' is Pixfin, as in the tour's other lines without a name (Onboarding.WalkTime.Subtitle.NoName). Keep the preposition and the time together with a no-break space (U+00A0); in Japanese and Chinese, a line break splits the title where a phrase ends. Onboarding.Reminders.Title %@ %@ is the same title with the companion's name.",
+      "comment" : "Onboarding, the reminders page - its title when the reader kept no name for their companion: the tour will remind them at the time they chose. %@ is that time, already formatted in the reader's own 12- or 24-hour clock ('12:30', '12:30 PM', '中午12:30'), except that one whose hour the clock shows as 1 (1:30, or 1:30 PM on a 12-hour clock) takes Onboarding.Reminders.Title.NoName.OneOClock %@ instead. 'We' is Pixfin, as in the tour's other lines without a name (Onboarding.WalkTime.Subtitle.NoName). Keep the preposition and the time together with a no-break space (U+00A0); in Japanese and Chinese, a line break splits the title where a phrase ends. Onboarding.Reminders.Title %@ %@ is the same title with the companion's name.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -9063,6 +9183,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@，\n我們會提醒你"
+          }
+        }
+      }
+    },
+    "Onboarding.Reminders.Title.NoName.OneOClock %@" : {
+      "comment" : "Onboarding, the reminders page - its title without a name (Onboarding.Reminders.Title.NoName %@) when the reader's clock shows the time's hour as 1: from 1:00 to 1:59, and on a 12-hour clock from 13:00 to 13:59 as well, shown as 1:00 PM to 1:59 PM. %@ is that time, formatted as in that title. It is a second key because in Spanish, Italian and Portuguese the article before the time agrees with the hour, and one o'clock is the one singular hour: 'a la 1:30', 'all’1:30', 'à 1:30', where every other hour takes 'a las', 'alle', 'às'. In a language whose words before the time do not change with the hour, it is the same text as Onboarding.Reminders.Title.NoName %@. Keep the preposition and the time together with a no-break space (U+00A0) wherever a space separates them; in Japanese and Chinese, a line break splits the title where a phrase ends.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wir erinnern dich um %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "We’ll remind you at %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te avisaremos a la %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous vous le rappellerons à %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te lo ricorderemo all’%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ に\nお知らせします"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos lembrar você à %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，\n我们会提醒你"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，\n我們會提醒你"
+          }
+        }
+      }
+    },
+    "Onboarding.Reminders.Title.OneOClock %@ %@" : {
+      "comment" : "Onboarding, the reminders page - its title (Onboarding.Reminders.Title %@ %@) when the reader's clock shows the time's hour as 1: from 1:00 to 1:59, and on a 12-hour clock from 13:00 to 13:59 as well, shown as 1:00 PM to 1:59 PM. The same placeholders and the same rules as that title: %1$@ is the companion's name, which nothing may agree with, and %2$@ the time; in Japanese and Chinese a line break splits the title where a phrase ends. It is a second key because in Spanish, Italian and Portuguese the article before the time agrees with the hour, and one o'clock is the one singular hour: 'a la 1:30', 'all’1:30', 'à 1:30', where every other hour takes 'a las', 'alle', 'às'. In a language whose words before the time do not change with the hour, it is the same text as Onboarding.Reminders.Title %@ %@. Keep the preposition and the time together with a no-break space (U+00A0) wherever a space separates them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ erinnert dich um %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ will remind you at %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ te avisará a la %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vous le rappellera à %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ te lo ricorderà all’%2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ から\n%2$@ にお知らせ"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vai lembrar você à %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@，\n%1$@ 会提醒你"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@，\n%1$@ 會提醒你"
           }
         }
       }

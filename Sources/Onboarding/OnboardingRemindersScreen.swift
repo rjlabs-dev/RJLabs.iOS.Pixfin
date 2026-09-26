@@ -31,6 +31,9 @@ struct OnboardingRemindersScreen: View {
     /// Not `private`: a private stored property would make the memberwise initializer private
     /// too, out of reach of the shell that builds this screen.
     @Environment(\.dynamicTypeSize) var dynamicTypeSize
+    /// The locale the title's time is drawn in, whose clock also picks the title's words
+    /// (`title`), so the two cannot disagree. Not `private`, for the same reason.
+    @Environment(\.locale) var locale
 
     var body: some View {
         ViewThatFits(in: .vertical) {
@@ -83,12 +86,27 @@ struct OnboardingRemindersScreen: View {
     /// reader's own text, so it goes in as an argument, never as part of a key, and the time is
     /// formatted through the environment's locale, in the reader's own 12- or 24-hour clock, as
     /// the walk-time page's captions are.
+    ///
+    /// **A time whose hour the reader's clock shows as 1 takes the one-o'clock keys**, which differ
+    /// from the others only where the article before the time agrees with the hour: "a la 1:30",
+    /// "all’1:30" and "à 1:30", where every other hour takes "a las", "alle" and "às". Two keys
+    /// rather than one per hour, since one o'clock is the only hour that changes the words, and
+    /// not a plural variation, which Xcode refuses in a string that never prints its number.
+    /// Picked from the locale the time is drawn in (`OnboardingWalkTimeClock.showsOneOClock`), so
+    /// 13:30 takes them on a 12-hour clock, which draws it as 1:30 PM, and not on a 24-hour one.
     private var title: Text {
         let time = OnboardingWalkTimeClock.date(hour: hour, minute: minute)
-        guard let name else {
+        let oneOClock = OnboardingWalkTimeClock.showsOneOClock(hour: hour, locale: locale)
+        switch (name, oneOClock) {
+        case (let name?, false):
+            return Text("Onboarding.Reminders.Title \(name) \(time, format: .dateTime.hour().minute())", bundle: .module)
+        case (let name?, true):
+            return Text("Onboarding.Reminders.Title.OneOClock \(name) \(time, format: .dateTime.hour().minute())", bundle: .module)
+        case (nil, false):
             return Text("Onboarding.Reminders.Title.NoName \(time, format: .dateTime.hour().minute())", bundle: .module)
+        case (nil, true):
+            return Text("Onboarding.Reminders.Title.NoName.OneOClock \(time, format: .dateTime.hour().minute())", bundle: .module)
         }
-        return Text("Onboarding.Reminders.Title \(name) \(time, format: .dateTime.hour().minute())", bundle: .module)
     }
 }
 
