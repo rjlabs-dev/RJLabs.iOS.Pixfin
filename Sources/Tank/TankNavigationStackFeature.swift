@@ -21,8 +21,8 @@ import ThemePicker
 /// four separate pushed destinations — `ThemePickerFeature`,
 /// `JourneyPickerFeature`, `SpeciesPickerFeature`, `CreatureNamingFeature` —
 /// so the system back chevron handles step-to-step navigation between them
-/// naturally. The other Tank surfaces (walk reminders, stats, creature detail,
-/// morph offer) stay as sheet presentations on the root `TankFeature`.
+/// naturally. The other Tank surfaces (walk reminders, creature detail, morph
+/// offer) stay as sheet presentations on the root `TankFeature`.
 ///
 /// **Two things are this feature's rather than Tank's, and both for the same
 /// reason: `TankView` is not mounted when there is no tank.** The tab's *root*

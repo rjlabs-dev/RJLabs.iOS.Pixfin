@@ -57,8 +57,8 @@ final class TankCompletionUITests: PixfinUITestCase {
 
     /// The completion screen's Share pill is reachable. It presents the system share sheet,
     /// which is fragile to assert/dismiss across iOS versions (its presentation is a reducer-test
-    /// concern), so the e2e only confirms the pill is present and hittable - mirroring the Stats
-    /// share check. Queried via `element` (type-agnostic): the Share pill is a combined
+    /// concern), so the e2e only confirms the pill is present and hittable - mirroring the Progress
+    /// tab's share check. Queried via `element` (type-agnostic): the Share pill is a combined
     /// accessibility element, so it doesn't surface under `app.buttons`.
     func testCompletionShareButtonIsReachable() {
         completeTank()

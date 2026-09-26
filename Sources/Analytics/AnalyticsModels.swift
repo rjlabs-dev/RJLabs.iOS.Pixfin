@@ -247,6 +247,22 @@ public enum AnalyticsEventId: String, Sendable {
     // (`onboarding_reminders_*`) and a new completion property
     // (`reminders_granted`) rather than these.
 
+    // Five more ids and a screen retired with the Stats sheet (3.0.0), when the
+    // Progress tab replaced it, on the same never-to-be-reused rule:
+    //
+    //   stats_viewed
+    //   stats_share_tapped
+    //   stats_connect_health_viewed
+    //   stats_connect_health_tapped
+    //   tank_pill_days_tapped      (the Stats pill; the Swift case was `tankPillStatsTapped`)
+    //   $screen: stats
+    //
+    // Replaced by `progress_*` ids and `$screen: progress`, rather than renamed
+    // onto them, although most count what they counted before. A tab is visited far
+    // more often than a sheet behind an unlabelled pill was ever opened - 24 of 79
+    // people who opened a tank reached the sheet in the 60 days before the tab - so
+    // the two histories must not be read as one series.
+
     // MARK: Encyclopedia
     case encyclopediaCatalogViewed         = "encyclopedia_catalog_viewed"
     case encyclopediaSpeciesTapped         = "encyclopedia_species_tapped"
@@ -571,27 +587,6 @@ public enum AnalyticsEventId: String, Sendable {
     /// labelled, visible door produces that a gesture with no affordance never did, and
     /// one merged count cannot answer it.
     case tankCreatureNameTapped            = "tank_creature_name_tapped"
-    /// The Stats pill on the tank was tapped.
-    ///
-    /// The Stats quick-stat pill - a chart icon, no count - which opens the Stats sheet.
-    ///
-    /// **The case and its raw value deliberately disagree.** The pill carried the
-    /// days-active count until that number moved into the screen it opens, and the wire
-    /// id is frozen because it identifies the same control across releases - renaming it
-    /// would split the history of a shipped event in two for a cosmetic gain. The Swift
-    /// name is not a wire contract, so it says what the control actually is; leaving it
-    /// as `tankPillDaysTapped` only pushed the misnomer one layer up, onto every reader
-    /// and every test. Same split the `daysPill` accessibility id keeps, and the same
-    /// one the snowflake moray's `glass-eel` / `elver` stage ids keep.
-    ///
-    /// **Carries `is_premium`, and it is the Stats screen's visit count.** `$screen: stats`
-    /// and `stats_viewed` fire again every time a locked card's paywall closes back over the
-    /// screen - six times in one visit on a device log - so this tap is the only event that
-    /// fires once per visit. It shipped bare, which left the visit count with a merged
-    /// numerator against `tank_viewed`'s split denominator. The tier rather than anything the
-    /// pill shows, because the pill shows nothing, and the tier is what decides whether the
-    /// screen it opens is one free card over five locks or six live ones.
-    case tankPillStatsTapped               = "tank_pill_days_tapped"
     /// The Reminders pill on the active tank was tapped - the only door to the
     /// reminders schedule.
     ///
@@ -752,48 +747,33 @@ public enum AnalyticsEventId: String, Sendable {
     /// and so does this head, constant, so the rate needs no hidden mapping.
     case encyclopediaWearMorphTapped       = "encyclopedia_wear_morph_tapped"
 
-    // MARK: Stats
-    /// The Stats screen appeared, with the standing tier. It used to be the
-    /// denominator `stats_unlock_tapped` needed - the screen was one free card
-    /// above four locked ones for a free user and six live ones for a
-    /// subscriber - and now says something simpler: nothing on this screen is
-    /// locked for anybody who can reach it.
-    case statsViewed                       = "stats_viewed"
-    case statsShareTapped                  = "stats_share_tapped"
-    /// A "Connect Apple Health" button on a Stats card, which opens the Health app. Its
-    /// denominator is `stats_connect_health_viewed`, and the two carry the same payload so
-    /// they split the same way.
+    // MARK: Progress
+    /// The Progress tab appeared, with the standing tier: on its first load beside
+    /// `$screen: progress`, and on every return to it, beside the `$screen` the app root
+    /// announces for a tab coming back. So it counts visits, and the share of people with a
+    /// `tank_viewed` who also have one of these is the tab's reach.
+    case progressViewed                    = "progress_viewed"
+    /// The share button in the tab's navigation bar, with the standing tier.
+    case progressShareTapped               = "progress_share_tapped"
+    /// A "Connect Apple Health" button on one of the tab's steps cards, which opens the
+    /// Health app. Its denominator is `progress_connect_health_viewed`, and the two carry the
+    /// same payload so they split the same way.
     ///
     /// Counted per tap, where the impression counts once per visit, so a second trip to the
     /// Health app in one visit counts again: taps over impressions is taps per prompted visit.
-    ///
-    /// The action behind it existed from the start, with a note that it was there "so the
-    /// future analytics event has a place to land", and nothing ever landed: of the three
-    /// surfaces that send someone to the Health app - this one, the tank's prompt and the
-    /// Settings row - it was the only one that recorded neither a tap nor an impression.
-    case statsConnectHealthTapped          = "stats_connect_health_tapped"
-    /// The Stats screen showed the connect-Health prompt - the Stats counterpart of
-    /// `tank_connect_health_viewed`, and for the same reason: `stats_viewed` cannot say the
-    /// prompt was up, because the screen reports itself from its load and the steps check that
+    case progressConnectHealthTapped       = "progress_connect_health_tapped"
+    /// The tab showed the connect-Health prompt - the tab's counterpart of
+    /// `tank_connect_health_viewed`, and for the same reason: `progress_viewed` cannot say the
+    /// prompt was up, because the tab reports itself from its load and the steps check that
     /// decides whether the prompt is drawn comes back after that.
     ///
-    /// **Once per presentation of the sheet, not once per appearance**, which is where it
-    /// parts from the tank's. Each locked card's Unlock opens the paywall over this screen and
-    /// each close reveals it again, so counting appearances made one visit worth as many
-    /// impressions as paywalls it closed - a device log recorded six for a single visit - and
-    /// put that inflation on the free users working through the locks. The tank's impression
-    /// can afford appearances because `tank_id` dedupes them; nothing here could.
-    ///
-    /// So it fires the first time the prompt is in front of someone during a presentation:
-    /// when the steps check (or a failed steps read) puts it up on a screen no paywall is
-    /// covering, or on that paywall's close if it went up behind one. Nothing after that
-    /// counts, a return from the Health app with steps still off included.
-    ///
-    /// One impression however many cards draw the prompt, and `is_premium` says which count
-    /// that was: one card for a free user, whose premium cards are locked, and up to five for
-    /// a subscriber. Subscribing from one of those paywalls does not count it again, so that
-    /// visit keeps the tier its impression was counted with.
-    case statsConnectHealthViewed          = "stats_connect_health_viewed"
+    /// **Once per visit, not once per appearance**, which is where it parts from the tank's.
+    /// The tank's impression can afford appearances because `tank_id` dedupes them; nothing on
+    /// this tab could. It fires the first time the prompt is in front of someone during a
+    /// visit: when the steps check (or a failed steps read) puts it up, or on a return to the
+    /// tab while it is already up. A return from the Health app with steps still off is the
+    /// same visit, and counts nothing. One impression however many cards draw the prompt.
+    case progressConnectHealthViewed       = "progress_connect_health_viewed"
 
     // MARK: Notifications
     /// A notification was TAPPED - the half of the re-engagement loop that
@@ -1206,7 +1186,7 @@ public enum AnalyticsScreen: String, Sendable {
     case speciesDetail       = "species_detail"
     case morphDetail         = "morph_detail"
     case tank                = "tank"
-    case stats               = "stats"
+    case progress            = "progress"
     case watch               = "watch"
 }
 

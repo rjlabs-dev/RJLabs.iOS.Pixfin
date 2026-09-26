@@ -11,7 +11,7 @@ import SwiftUI
 /// counts species) and days active.
 ///
 /// Lifetime steps were dropped from this header in the collection rework. It
-/// is an activity total, the Stats screen is the surface that owns activity,
+/// is an activity total, the Progress tab is the surface that owns activity,
 /// and activity pills under a completion frame read as two headers fighting.
 /// `GalleryStats` still carries it, so restoring it is a view change and
 /// nothing more.
@@ -181,8 +181,8 @@ private struct FractionStat: View {
 /// Two top-level strings rather than a plural variation, because the caption never
 /// prints the count - the number is drawn above, at its own size - and Xcode rejects a
 /// plural variation whose value does not reference the number: *"use separate top-level
-/// strings for one and greater than one."* That is the opposite arrangement to the Stats
-/// screen's days-active header, which puts the count *inside* one legal plural string;
+/// strings for one and greater than one."* That is the opposite arrangement to the Progress
+/// tab's days-active header, which puts the count *inside* one legal plural string;
 /// the two differ because these pills are half-width and side by side, where a running
 /// phrase would wrap, while that card has a full line to itself.
 ///

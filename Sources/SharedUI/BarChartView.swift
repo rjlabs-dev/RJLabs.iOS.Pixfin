@@ -36,7 +36,7 @@ public struct BarChartItem: Identifiable, Equatable, Sendable {
     fileprivate var categoryKey: String { String(id) }
 }
 
-/// A horizontally-scrolling bar chart shared by the Stats screen and the gallery
+/// A horizontally-scrolling bar chart shared by the Progress tab and the gallery
 /// per-tank breakdown so both render bars identically: each bar carries its own
 /// value annotation (above) and axis label (below), the emphasised bar pops, and
 /// the chart fills its width when the bars fit and scrolls — anchored as
@@ -122,7 +122,7 @@ public struct BarChartView: View {
 
     private func color(for item: BarChartItem) -> Color {
         if item.isHighlighted { return .accentColor }
-        // No emphasis anywhere → every bar at full tint (the Stats case).
+        // No emphasis anywhere → every bar at full tint (the Progress tab's case).
         return anyHighlighted ? Color.accentColor.opacity(0.3) : .accentColor
     }
 

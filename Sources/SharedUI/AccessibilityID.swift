@@ -30,6 +30,7 @@ public enum AccessibilityID {
     /// the tab-bar button on some OS versions and on its inner label on others.
     public enum Tab {
         public static let tank = "tab.tank"
+        public static let progress = "tab.progress"
         public static let gallery = "tab.gallery"
         public static let settings = "tab.settings"
     }
@@ -383,11 +384,6 @@ public enum AccessibilityID {
         /// the day's goal and the time left, and what keeping it up buys the creature. A
         /// combined element whose label carries the numbers, so a test reads `.label`.
         public static let dailyWalk = "tank.daily-walk"
-        /// The Stats quick-stat pill - a chart icon, no count - which opens the Stats
-        /// sheet. Its name and value both still say "days" because it carried the
-        /// days-active count until that number moved into the screen it opens; the id is
-        /// a shipped test contract, and renaming it would buy nothing but churn.
-        public static let daysPill = "tank.pill.days"
         /// The reminders quick-stat pill: a bell icon plus the count of enabled
         /// reminders, opening the walk-reminders sheet straight from the tank - its
         /// only entry point now. A combined a11y element, so query it with `tapAny`,
@@ -437,35 +433,29 @@ public enum AccessibilityID {
         public static let openSettings = "water-reminders.open-settings"
     }
 
-    /// `StatsFeature` — root anchor + toolbar buttons, so a Tank test can drive the sheet.
-    public enum Stats {
-        public static let root = "stats"
+    /// `ProgressFeature` - the Progress tab: its root anchor, the share button in its
+    /// navigation bar, and the cards a test reads. The tab item itself is `Tab.progress`.
+    ///
+    /// These were `stats.*` while the screen was a sheet behind a pill on the tank. New
+    /// values rather than kept ones: nothing outside this project's UI tests reads them.
+    public enum Progress {
+        /// The scroll view holding the cards; assert it to confirm the tab is showing.
+        public static let root = "progress"
         /// The lifetime days-active figure heading the card stack. A combined a11y
         /// element (number + caption), so query it with `tapAny`-style matching rather
         /// than `app.staticTexts`. Worth an id despite being non-interactive: the count
-        /// moved here off a tank pill and shipped for one commit rendered nowhere at
-        /// all, so what a test needs to assert is that the screen states it.
-        public static let daysActive = "stats.days-active"
-        /// Toolbar share button (presents the system share sheet).
-        public static let share = "stats.share"
-        /// Toolbar close button (dismisses the sheet).
-        public static let close = "stats.close"
+        /// moved off a tank pill and shipped for one commit rendered nowhere at all, so
+        /// what a test needs to assert is that the tab states it.
+        public static let daysActive = "progress.days-active"
+        /// Navigation-bar share button (presents the system share sheet).
+        public static let share = "progress.share"
         /// The "Connect Apple Health" CTA button, shown (in place of the steps chart) only when
-        /// HealthKit authorization is denied — assert it visible to confirm the denied-steps state.
-        public static let connectHealth = "stats.connect-health"
-        /// The "Unlock" CTA on a locked premium card (e.g. Monthly average), shown only to
-        /// non-subscribers — tapping it opens the paywall.
-        public static let monthlyUnlock = "stats.monthly.unlock"
-        /// The "Unlock" CTA on the locked Activity-calendar card (non-subscribers).
-        public static let calendarUnlock = "stats.calendar.unlock"
+        /// HealthKit authorization is denied - assert it visible to confirm the denied-steps state.
+        public static let connectHealth = "progress.connect-health"
         /// Previous-month chevron on the Activity-calendar card.
-        public static let calendarPreviousMonth = "stats.calendar.previous-month"
+        public static let calendarPreviousMonth = "progress.calendar.previous-month"
         /// Next-month chevron on the Activity-calendar card (disabled on the current month).
-        public static let calendarNextMonth = "stats.calendar.next-month"
-        /// The "Unlock" CTA on the locked Personal-bests card (non-subscribers).
-        public static let personalBestsUnlock = "stats.personal-bests.unlock"
-        /// The "Unlock" CTA on the locked Tank records card (non-subscribers).
-        public static let tankRecordsUnlock = "stats.tank-records.unlock"
+        public static let calendarNextMonth = "progress.calendar.next-month"
     }
 
     /// `GalleryListFeature` — the species collection grid, its progress header, the free-tier

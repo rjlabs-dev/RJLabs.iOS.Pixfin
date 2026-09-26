@@ -11,7 +11,6 @@ import Paywall
 import Progression
 import SharedUI
 import Sharing
-import Stats
 import Testing
 // For the walk-reminders sheet the Reminders pill opens, and the goal-bearing copy the
 // tank re-queues it with.
@@ -516,15 +515,16 @@ struct TankFeatureTests {
     /// edge lands on the inside, so the top row looks indented from nothing.
     ///
     /// Widths are the shipped capsules: 52 pt for a count-bearing pill and 38 for a
-    /// circle, at a 10 pt gap. The two rows of interest are the subscriber's five
-    /// (two counts, three circles) and the free tier's six.
+    /// circle, at a 10 pt gap. The active tank's row is Reminders, Sound and Share - the
+    /// Reminders pill a circle too while no reminder is on - and the completed screen's is
+    /// Sound and Share.
     @Test(
         "the pill grid's top row is never narrower than its bottom row",
         arguments: [
-            [52.0, 52, 38, 38, 38],          // subscriber: W R S * ^
-            [52.0, 52, 38, 38, 38, 38],      // free: the same plus the crown
+            [52.0, 38, 38],                  // active: R * ^, a reminder on
+            [38.0, 38, 38],                  // active: no reminder on
+            [38.0, 38],                      // the completed screen's circles
             [52.0, 52],                      // degenerate: two counts
-            [38.0, 38, 38],                  // the completed screen's circles
         ] as [[CGFloat]]
     )
     func pillSplitTopRowCoversBottom(widths: [CGFloat]) {
@@ -537,19 +537,18 @@ struct TankFeatureTests {
         #expect(rowWidth(widths.prefix(split)) >= rowWidth(widths.dropFirst(split)))
     }
 
-    /// Both shipped rows break at three, which is the property that makes the grid
-    /// 162 pt wide whether or not the crown is there - so subscribing moves no text
-    /// in that arrangement at all. It also pins the narrowness half of the rule:
-    /// taking the *first* satisfying split rather than any later one, since moving
-    /// the break later only grows the top row.
+    /// The active row breaks after two - Reminders and Sound over Share - with a reminder on
+    /// or not, so the grid large type steps down to is 100 pt wide, or 86. It also pins the
+    /// narrowness half of the rule: taking the *first* satisfying split rather than any later
+    /// one, since moving the break later only grows the top row.
     @Test(
-        "both tiers' rows break at three, so the grid is one width",
+        "the active row breaks after two, whether or not a reminder is on",
         arguments: [
-            ([52.0, 52, 38, 38, 38], 3),
-            ([52.0, 52, 38, 38, 38, 38], 3),
+            ([52.0, 38, 38], 2),
+            ([38.0, 38, 38], 2),
         ] as [([CGFloat], Int)]
     )
-    func pillSplitLandsAtThree(widths: [CGFloat], expected: Int) {
+    func pillSplitLandsAtTwo(widths: [CGFloat], expected: Int) {
         #expect(QuickStatPillsView.splitIndex(widths: widths, spacing: 10) == expected)
     }
 
@@ -558,12 +557,12 @@ struct TankFeatureTests {
     /// twice the block's own width is how that arrangement declines any row it cannot
     /// have half of - stated here as the invariant it is, independent of any canvas.
     ///
-    /// Widths are the shipped blocks: three circles (134 pt) on the completed screen,
-    /// the subscriber's five pills (258) and the free tier's six (306), plus a bound
-    /// on either side.
+    /// Widths are the shipped blocks: two circles (86 pt) on the completed screen, and the
+    /// active tank's three pills with no reminder on (134) and with one (148), plus a bound on
+    /// either side.
     @Test(
         "a row the single arrangement accepts holds the pills in half of it",
-        arguments: [38.0, 134, 258, 306, 516] as [CGFloat]
+        arguments: [38.0, 86, 134, 148, 516] as [CGFloat]
     )
     func pillsNeverCrossHalfOfAnAcceptedRow(pills: CGFloat) {
         // Across every name length the row can meet, from empty to longer than the
@@ -574,28 +573,27 @@ struct TankFeatureTests {
         }
     }
 
-    /// What the half rule resolves to on the canvases that ship. A branch is taken
-    /// when its ideal width is inside the row's, and the row is the screen minus the
-    /// floating chrome's two 20 pt insets.
+    /// What the half rule resolves to on the canvases that ship, at the default type size.
+    /// A branch is taken when its ideal width is inside the row's, and the row is the screen
+    /// minus the floating chrome's two 20 pt insets.
     ///
-    /// The active tank's block is 258 pt for a subscriber and 306 with the Premium
-    /// crown, so it crosses half of every phone row and clears half of an iPad's: the
-    /// grid on a phone, one row on an iPad, both tiers alike. The completed screen's
-    /// three circles are 134 pt, inside half of even the narrowest row, so that screen
-    /// stays a single row everywhere. Neither is special-cased - both fall out of the
-    /// same comparison, which is the reason the rule is stated over widths rather than
-    /// as a size-class check that would have had to carve the completed screen back out.
+    /// The active tank's block is 148 pt, 134 with no reminder on, so it clears half of every
+    /// phone row: one row everywhere, where the old four pills (196 pt, with the Stats pill)
+    /// put every phone but the widest in the grid. The completed screen's two circles are
+    /// 86 pt. The grid is now what large type steps down to, which the last case stands in
+    /// for: a block past half the row. Nothing is special-cased - it all falls out of the same
+    /// comparison, which is the reason the rule is stated over widths rather than as a
+    /// size-class check.
     @Test(
-        "the half rule puts the active tank in the grid on every phone",
+        "the half rule puts the active tank in one row on every phone",
         arguments: [
             // row width, pills width, is the single row taken
-            (335.0, 258.0, false),   // 375 pt phone, subscriber
-            (335.0, 306.0, false),   // 375 pt phone, free tier
-            (400.0, 258.0, false),   // 440 pt phone, subscriber - the widest shipping
-            (400.0, 306.0, false),   // 440 pt phone, free tier
-            (984.0, 258.0, true),    // iPad portrait, subscriber
-            (984.0, 306.0, true),    // iPad portrait, free tier
-            (335.0, 134.0, true),    // completed screen, narrowest phone
+            (335.0, 148.0, true),    // 375 pt phone, a reminder on
+            (335.0, 134.0, true),    // 375 pt phone, no reminder on
+            (400.0, 148.0, true),    // 440 pt phone - the widest shipping
+            (984.0, 148.0, true),    // iPad portrait
+            (335.0, 86.0, true),     // completed screen, narrowest phone
+            (335.0, 196.0, false),   // a block past half the row, as large type makes one
         ] as [(CGFloat, CGFloat, Bool)]
     )
     func halfRuleArrangementPerCanvas(row: CGFloat, pills: CGFloat, takesSingleRow: Bool) {
@@ -603,6 +601,17 @@ struct TankFeatureTests {
         // this rule is about. A long name can still force the step down on its own.
         let ideal = HalvedPillRow.idealWidth(text: 52, pills: pills, spacing: 10)
         #expect((ideal <= row) == takesSingleRow)
+    }
+
+    /// The name's own term binds again now that three pills leave it room to: on the
+    /// narrowest phone the single row gives the name 177 pt beside the 148 pt block, so a
+    /// longer one takes the header down to the grid, where it has 225, rather than being
+    /// squeezed into what is left.
+    @Test("a long name steps the header down to the grid on the narrowest phone")
+    func longNameStepsDownToTheGrid() {
+        let row: CGFloat = 335
+        #expect(HalvedPillRow.idealWidth(text: 177, pills: 148, spacing: 10) <= row)
+        #expect(HalvedPillRow.idealWidth(text: 200, pills: 148, spacing: 10) > row)
     }
 
     /// The cohort split. Under the hard paywall a `tank_viewed` with
@@ -1350,7 +1359,7 @@ struct TankFeatureTests {
     ///
     /// Internal, not `fileprivate`: it is a `@Test` parameter type, and a test function is
     /// internal, so Swift refuses the narrower access ("method must be declared fileprivate
-    /// because its parameter uses a fileprivate type"). `StatsFeatureSnapshotTests.Variant`
+    /// because its parameter uses a fileprivate type"). `ProgressFeatureSnapshotTests.Variant`
     /// is the same shape and the same access for the same reason - the `fileprivate static`
     /// fixtures further down this file are properties and methods, which have no such rule.
     enum DayClockExit: CaseIterable, Sendable {
@@ -2046,34 +2055,6 @@ struct TankFeatureTests {
 
     // MARK: - Pill taps
 
-    /// The tap is the Stats screen's only once-per-visit event - `stats_viewed` re-fires every
-    /// time a locked card's paywall closes back over that screen - so it carries the tier the
-    /// visit count is split by. Both tiers, because a property that only ever read `false`
-    /// here would be indistinguishable from one hard-coded to it.
-    @Test(
-        "statsPillTapped presents the weekly stats sheet; tracks tankPillStatsTapped with the tier",
-        arguments: [false, true]
-    )
-    func statsPillPresentsStats(isPremium: Bool) async {
-        let recorder = RecordingAnalyticsProvider()
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            entitlement: isPremium ? .lifetime : .notSubscribed,
-            recorder: recorder
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        #expect(store.state.stats == nil)
-        await store.send(.statsPillTapped)
-        #expect(store.state.stats != nil)
-
-        await store.finish()
-        let recorded = await recorder.commands
-        #expect(recorded == [
-            .track(.init(id: .tankPillStatsTapped, properties: [.isPremium: .bool(isPremium)])),
-        ])
-    }
-
     /// The pill is the reminders screen's only door, so the two things asserted here are
     /// the two that matter - the tank presents the screen directly, and the tap is counted
     /// under an id of its own.
@@ -2131,25 +2112,11 @@ struct TankFeatureTests {
         #expect(count([]) == 0)
     }
 
-    /// The sheet's Connect prompt sends the user to the Health app and straight back to
-    /// the sheet, which loaded once. The tank already carries the foreground signal and
-    /// owns the presentation, so the return is forwarded from here.
-    @Test("returning to the foreground with the stats sheet up asks it to re-probe steps access")
-    func foregroundReturnRefreshesPresentedStats() async {
-        let store = Self.makeStore(
-            currentTank: Self.activeTank(),
-            configureState: { $0.stats = StatsFeature.State() }
-        )
-        store.exhaustivity = .off(showSkippedAssertions: false)
-
-        await store.send(.foregroundChanged(true))
-        await store.receive(\.stats.presented.refreshStepsAccess)
-        await store.finish()
-    }
-
     /// The reminders sheet's denied card sends the user to iOS Settings, and they come
-    /// back to a sheet that loaded once. Same edge as the stats sheet's, for the same
-    /// reason: the tank carries the foreground signal and owns the presentation.
+    /// back to a sheet that loaded once. The tank carries the foreground signal and owns
+    /// the presentation, so the return is forwarded from here. (The Stats sheet had the
+    /// same edge for steps until it became the Progress tab, which the app root re-probes
+    /// instead.)
     @Test("returning to the foreground with the reminders sheet up asks it to re-read notification permission")
     func foregroundReturnRefreshesPresentedReminders() async {
         let store = Self.makeStore(
@@ -2166,10 +2133,10 @@ struct TankFeatureTests {
     }
 
     /// Guarded on presence, because a presented action sent to a nil child is a
-    /// runtime warning - which the test store reports as a failure. Covers both sheets
-    /// the return refreshes: neither is up here, so neither may be sent anything.
-    @Test("returning to the foreground with no stats or reminders sheet sends them nothing")
-    func foregroundReturnWithoutStatsIsQuiet() async {
+    /// runtime warning - which the test store reports as a failure. The sheet the return
+    /// refreshes is not up here, so it may not be sent anything.
+    @Test("returning to the foreground with no reminders sheet sends it nothing")
+    func foregroundReturnWithoutRemindersIsQuiet() async {
         let store = Self.makeStore(currentTank: Self.activeTank())
         store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -3790,7 +3757,7 @@ extension TankFeatureTests {
             configureState: { state in
                 _ = state.reduce(canReadSteps: true)
                 state.isSceneVisible = true
-                state.stats = StatsFeature.State()
+                state.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
             }
         )
         store.exhaustivity = .off(showSkippedAssertions: false)
@@ -3799,7 +3766,7 @@ extension TankFeatureTests {
         await store.receive(\.dailyWalkLoaded)
         #expect(store.state.dailyWalkCheeredDay == 0)
 
-        await store.send(.stats(.presented(.delegate(.dismissed))))
+        await store.send(.walkReminders(.presented(.delegate(.dismissed))))
         await store.receive(\.simulation.dailyWalkMet)
         await store.finish()
     }
@@ -4008,14 +3975,14 @@ extension TankFeatureTests {
             currentTank: Self.activeTank(),
             configureState: {
                 $0.isSceneVisible = true
-                $0.stats = StatsFeature.State()
+                $0.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
                 $0.reduce(widgetGuideOwed: guide)
             }
         )
         covered.exhaustivity = .off(showSkippedAssertions: false)
         await covered.send(.reduceMotionChanged(true))
         #expect(!covered.state.isWidgetGuideScheduled)
-        await covered.send(.stats(.presented(.delegate(.dismissed))))
+        await covered.send(.walkReminders(.presented(.delegate(.dismissed))))
         await covered.receive(\.widgetGuideDue)
         #expect(covered.state.widgetGuide == guide)
         await covered.finish()
@@ -4196,11 +4163,12 @@ extension TankFeatureTests {
     /// it is the Home tab, so in ordinary use a good share of Tank events are recorded
     /// after a sheet has closed over them.
     ///
-    /// Both of Tank's own sheets are covered - walk reminders and stats - and both routes
-    /// each closes by: they arrive as different actions, and a fix that handles
-    /// only some leaves the bug in place. A close button reaches the parent as a child
-    /// delegate, while an interactive swipe-down nils the presentation without the child
-    /// emitting anything at all - the commoner gesture, and the easier one to miss.
+    /// Tank's own sheet is covered - walk reminders - by both routes it closes by: they
+    /// arrive as different actions, and a fix that handles only one leaves the bug in
+    /// place. A close button reaches the parent as a child delegate, while an interactive
+    /// swipe-down nils the presentation without the child emitting anything at all - the
+    /// commoner gesture, and the easier one to miss. (The Stats sheet was covered here too,
+    /// until it became the Progress tab.)
     ///
     /// The paywall is not here. It is the one sheet Tank never presents from the tank screen:
     /// both call sites are in the navigation stack and neither pops first, so it always sits
@@ -4250,8 +4218,7 @@ extension TankFeatureTests {
         // Filtered against every dismissal event this suite knows about rather than
         // against the one route's, so the assertion holds in both directions: a route that
         // owes an event records exactly it, and a route that owes none records none of
-        // them - which is what stops a close button double-counting alongside its child,
-        // and what keeps the stats sheet (which has no dismissal event at all) honest.
+        // them - which is what stops a close button double-counting alongside its child.
         let dismissalEventIDs: Set<AnalyticsEventId> = [.walkRemindersDismissed]
         let recordedDismissals: [AnalyticsCommand] = recorded.filter { command in
             if case let .track(event) = command { return dismissalEventIDs.contains(event.id) }
@@ -4260,7 +4227,7 @@ extension TankFeatureTests {
         let expectedDismissals: [AnalyticsCommand] = dismissal.expectedDismissalEvent.map { [$0] } ?? []
         #expect(
             recordedDismissals == expectedDismissals,
-            "wrong dismissal event(s) from \(dismissal): only a swipe-down owes one from here - a close button is reported by the sheet itself, and the stats sheet has none"
+            "wrong dismissal event(s) from \(dismissal): only a swipe-down owes one from here - a close button is reported by the sheet itself"
         )
     }
 
@@ -4580,8 +4547,9 @@ private actor SpyHapticsService: HapticsService {
     func dailyWalkMet() async { dailyWalkMetCount += 1 }
 }
 
-/// Every way a sheet presented over the Tank can close, as the actions they reach the parent
-/// as. Tank presents two, and both leave the same gap.
+/// Every way the walk-reminders sheet, presented over the Tank, can close, as the actions
+/// they reach the parent as. The Stats sheet had the same two routes until it became the
+/// Progress tab.
 ///
 /// Internal rather than `private` because it is a parameter of an `@Test` method, and Swift
 /// requires the method to be no more visible than its parameter types.
@@ -4590,8 +4558,6 @@ enum TankSheetDismissal: CaseIterable, Sendable {
     /// An interactive swipe-down. `ifLet` nils the presentation and the child never emits a
     /// delegate, so a fix hung off the delegate alone would silently miss this route.
     case remindersSwipeDown
-    case statsCloseButton
-    case statsSwipeDown
     // The paywall is deliberately absent from this suite, which is about the SCREEN being
     // re-announced. It is only ever presented over a pushed picker, so dismissing it
     // reveals that picker rather than the tank, and only the navigation stack can see
@@ -4605,8 +4571,6 @@ enum TankSheetDismissal: CaseIterable, Sendable {
         switch self {
         case .remindersCloseButton: return .walkReminders(.presented(.delegate(.dismissed)))
         case .remindersSwipeDown:   return .walkReminders(.dismiss)
-        case .statsCloseButton:     return .stats(.presented(.delegate(.dismissed)))
-        case .statsSwipeDown:       return .stats(.dismiss)
         }
     }
 
@@ -4615,8 +4579,7 @@ enum TankSheetDismissal: CaseIterable, Sendable {
     /// Only the swipe-downs do. A close button reaches the child's own `.closeTapped` and
     /// is reported from inside the sheet; a swipe-down is absorbed by this body's `.ifLet`
     /// and never reaches that reducer at all, so the parent is the only place it can be
-    /// counted. The stats sheet owes nothing on either route - it has no dismissal event,
-    /// only the `stats_viewed` impression that `screenReappeared` re-reports.
+    /// counted.
     ///
     /// The payload reads empty because the reminders schedule is seeded deliberately empty
     /// by `present(on:)`. The number is not the point - what those counts MEAN is pinned
@@ -4629,7 +4592,7 @@ enum TankSheetDismissal: CaseIterable, Sendable {
                 id: .walkRemindersDismissed,
                 properties: [.reminderCount: .int(0), .enabledCount: .int(0)]
             ))
-        case .remindersCloseButton, .statsCloseButton, .statsSwipeDown:
+        case .remindersCloseButton:
             return nil
         }
     }
@@ -4642,15 +4605,12 @@ enum TankSheetDismissal: CaseIterable, Sendable {
             // In-memory rather than the production fileStorage default, so this suite
             // gets an isolated schedule instead of sharing one across cases.
             state.walkReminders = WalkRemindersFeature.State(reminders: Shared(value: []))
-        case .statsCloseButton, .statsSwipeDown:
-            state.stats = StatsFeature.State()
         }
     }
 
     func clear(on state: inout TankFeature.State) {
         switch self {
         case .remindersCloseButton, .remindersSwipeDown: state.walkReminders = nil
-        case .statsCloseButton, .statsSwipeDown:         state.stats = nil
         }
     }
 }

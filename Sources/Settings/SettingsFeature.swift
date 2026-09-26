@@ -257,7 +257,7 @@ public struct SettingsFeature {
         /// was next backgrounded.
         ///
         /// For that same person it is also the only route to the Health sheet at all. The
-        /// tank's prompt, Stats and the Health row here all open the Health app, which
+        /// tank's prompt, the Progress tab's and the Health row here all open the Health app, which
         /// has no Pixfin entry to toggle until the app has asked once.
         ///
         /// Reported on every close rather than only on a completed tour with a grant in

@@ -2,7 +2,7 @@
   "sourceLanguage" : "en",
   "strings" : {
     "" : {},
-    "Stats.Calendar.Less" : {
+    "Progress.Calendar.Less" : {
       "comment" : "Low end of the activity-calendar heatmap legend (Less … More)",
       "extractionState" : "manual",
       "localizations" : {
@@ -62,7 +62,7 @@
         }
       }
     },
-    "Stats.Calendar.More" : {
+    "Progress.Calendar.More" : {
       "comment" : "High end of the activity-calendar heatmap legend (Less … More)",
       "extractionState" : "manual",
       "localizations" : {
@@ -122,7 +122,7 @@
         }
       }
     },
-    "Stats.Calendar.NextMonth" : {
+    "Progress.Calendar.NextMonth" : {
       "comment" : "Accessibility label for the next-month chevron on the activity-calendar card",
       "extractionState" : "manual",
       "localizations" : {
@@ -182,7 +182,7 @@
         }
       }
     },
-    "Stats.Calendar.PreviousMonth" : {
+    "Progress.Calendar.PreviousMonth" : {
       "comment" : "Accessibility label for the previous-month chevron on the activity-calendar card",
       "extractionState" : "manual",
       "localizations" : {
@@ -242,8 +242,8 @@
         }
       }
     },
-    "Stats.Calendar.Title" : {
-      "comment" : "Section header above the activity-calendar card (a month heatmap of steps or water)",
+    "Progress.Calendar.Title" : {
+      "comment" : "Section header above the activity-calendar card (a month heatmap of daily steps)",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -302,7 +302,7 @@
         }
       }
     },
-    "Stats.Calendar.Today" : {
+    "Progress.Calendar.Today" : {
       "comment" : "Spoken-only suffix on the activity-calendar cell that is today, so VoiceOver conveys the today ring (e.g. \"May 21, Today, Steps 5,200\")",
       "extractionState" : "manual",
       "localizations" : {
@@ -362,7 +362,7 @@
         }
       }
     },
-    "Stats.ConnectHealth.CTA" : {
+    "Progress.ConnectHealth.CTA" : {
       "comment" : "Button label that opens the Health app so the user can grant Pixfin steps access",
       "extractionState" : "manual",
       "localizations" : {
@@ -422,7 +422,7 @@
         }
       }
     },
-    "Stats.ConnectHealth.Message" : {
+    "Progress.ConnectHealth.Message" : {
       "comment" : "Body copy explaining the Health app path to turn on steps access",
       "extractionState" : "manual",
       "localizations" : {
@@ -482,7 +482,7 @@
         }
       }
     },
-    "Stats.ConnectHealth.Title" : {
+    "Progress.ConnectHealth.Title" : {
       "comment" : "Headline shown in the steps half when HealthKit access is denied",
       "extractionState" : "manual",
       "localizations" : {
@@ -542,7 +542,7 @@
         }
       }
     },
-    "Stats.DateRange %@ %@" : {
+    "Progress.DateRange %@ %@" : {
       "comment" : "Rolling 7-day window header (e.g. \"May 13 – May 19\"); first param is the inclusive window start, second is the inclusive window end",
       "extractionState" : "manual",
       "localizations" : {
@@ -602,8 +602,8 @@
         }
       }
     },
-    "Stats.DaysActive %lld" : {
-      "comment" : "Lifetime days-active figure heading the Stats screen; placeholder is the count of calendar days with tracked activity. The count is inside the string so the plural rule can select on it - and so the CJK catalogs, which do not pluralise, can put the label before the number.",
+    "Progress.DaysActive %lld" : {
+      "comment" : "Lifetime days-active figure heading the Progress tab; placeholder is the count of calendar days with tracked activity. The count is inside the string so the plural rule can select on it - and so the CJK catalogs, which do not pluralise, can put the label before the number.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -752,8 +752,8 @@
         }
       }
     },
-    "Stats.Monthly.Avg %@" : {
-      "comment" : "Average line below a monthly chart's title (Steps or Water). Placeholder is the rounded mean of the per-month daily-averages. Renders as \"Avg 10,745\".",
+    "Progress.Monthly.Avg %@" : {
+      "comment" : "Average line below the monthly steps chart's title. Placeholder is the rounded mean of the per-month daily-averages. Renders as \"Avg 10,745\".",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -812,8 +812,8 @@
         }
       }
     },
-    "Stats.Monthly.Empty" : {
-      "comment" : "Shown in a premium Monthly average chart (steps or water) when there isn't enough history to chart",
+    "Progress.Monthly.Empty" : {
+      "comment" : "Shown in the Monthly average steps chart when there isn't enough history to chart",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -872,8 +872,8 @@
         }
       }
     },
-    "Stats.Monthly.Title" : {
-      "comment" : "Section header above the Monthly average card (daily-average steps and water per month, last 12 months)",
+    "Progress.Monthly.Title" : {
+      "comment" : "Section header above the Monthly average card (daily-average steps per month, last 12 months)",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -932,8 +932,8 @@
         }
       }
     },
-    "Stats.PersonalBests.BestDay" : {
-      "comment" : "Row label in the Personal bests card - the single best day for a metric",
+    "Progress.PersonalBests.BestDay" : {
+      "comment" : "Row label in the Personal bests card - the single best day for steps",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -992,8 +992,8 @@
         }
       }
     },
-    "Stats.PersonalBests.BestMonth" : {
-      "comment" : "Row label in the Personal bests card - the single best calendar month for a metric",
+    "Progress.PersonalBests.BestMonth" : {
+      "comment" : "Row label in the Personal bests card - the single best calendar month for steps",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1052,8 +1052,8 @@
         }
       }
     },
-    "Stats.PersonalBests.BestWeek" : {
-      "comment" : "Row label in the Personal bests card - the best rolling 7-day total for a metric",
+    "Progress.PersonalBests.BestWeek" : {
+      "comment" : "Row label in the Personal bests card - the best rolling 7-day steps total",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1112,338 +1112,8 @@
         }
       }
     },
-    "Stats.PersonalBests.Current %@" : {
-      "comment" : "Caption beside the longest streak showing the ongoing run; placeholder is the current-streak count",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "aktuell %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "current %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "actual %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "en cours : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "attualmente %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "現在 %@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "atual %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "当前 %@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "目前 %@"
-          }
-        }
-      }
-    },
-    "Stats.PersonalBests.DayCount %lld" : {
-      "comment" : "A streak length in days on the Personal bests card; placeholder is the day count",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Tag"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Tage"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld days"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld día"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld días"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld jour"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld jours"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld giorno"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld giorni"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld日"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld dia"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld dias"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 天"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld 天"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Stats.PersonalBests.Streak" : {
-      "comment" : "Row label in the Personal bests card - the longest-streak record",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Längste Serie"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Longest streak"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Racha más larga"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus longue série"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serie più lunga"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最長連続日数"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maior sequência"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最长连续"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最長連續"
-          }
-        }
-      }
-    },
-    "Stats.PersonalBests.StreakFootnote.Steps %@" : {
-      "comment" : "Footnote under the Personal bests card explaining what 'longest streak' measures. The placeholder is the fixed daily step threshold (10,000). Deliberately not called a goal: the tank sets each person their own daily goal, and this streak is not measured against it.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Längste Serie: die meisten Tage in Folge mit %@+ Schritten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Longest streak: most days in a row at %@+ steps"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Racha más larga: los días seguidos con %@ pasos o más"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus longue série : le plus grand nombre de jours consécutifs à %@ pas et plus"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Serie più lunga: i giorni di fila con %@ passi o più"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最長連続日数：%@歩以上歩いた連続日数"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maior sequência: o maior número de dias seguidos com %@ passos ou mais"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最长连续：每天 %@+ 步的最多连续天数"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "最長連續：每天 %@+ 步的最多連續天數"
-          }
-        }
-      }
-    },
-    "Stats.PersonalBests.Title" : {
-      "comment" : "Section header above the Personal bests card (all-time records for steps + water)",
+    "Progress.PersonalBests.Title" : {
+      "comment" : "Section header above the Personal bests card (all-time steps records: best day, week and month)",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1502,188 +1172,8 @@
         }
       }
     },
-    "Stats.Premium.CTA" : {
-      "comment" : "Button label on a locked premium stats card; opens the paywall",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Freischalten"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unlock"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desbloquear"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Débloquer"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sblocca"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ロック解除"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desbloquear"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "解锁"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "解鎖"
-          }
-        }
-      }
-    },
-    "Stats.Premium.Message" : {
-      "comment" : "Body copy on the lock overlay of a premium-only stats card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schalte mit Pixfin Premium alle Grafiken frei."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unlock every graph with Pixfin Premium."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desbloquea todos los gráficos con Pixfin Premium."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Débloquez tous les graphiques avec Pixfin Premium."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sblocca tutti i grafici con Pixfin Premium."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pixfin Premium ですべてのグラフのロックを解除できます。"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Libere todos os gráficos com o Pixfin Premium."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "订阅 Pixfin 高级版，解锁全部图表。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "訂閱 Pixfin 進階版，解鎖全部圖表。"
-          }
-        }
-      }
-    },
-    "Stats.Premium.Title" : {
-      "comment" : "Headline on the lock overlay of a premium-only stats card",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Premium-Grafiken"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Premium graphs"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gráficos premium"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Graphiques premium"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grafici premium"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プレミアムのグラフ"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gráficos premium"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "高级图表"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "進階圖表"
-          }
-        }
-      }
-    },
-    "Stats.Share" : {
-      "comment" : "Accessibility label for the share button in the stats screen toolbar (shares a weekly-summary card)",
+    "Progress.Share" : {
+      "comment" : "Accessibility label for the share button in the Progress tab's navigation bar (shares a summary card)",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -1742,7 +1232,7 @@
         }
       }
     },
-    "Stats.Steps.Title" : {
+    "Progress.Steps.Title" : {
       "comment" : "Heading above the daily-steps bar chart",
       "extractionState" : "manual",
       "localizations" : {
@@ -1802,7 +1292,7 @@
         }
       }
     },
-    "Stats.SummaryLine %@ %@ %@" : {
+    "Progress.SummaryLine %@ %@ %@" : {
       "comment" : "Calculation row below each chart's title. Placeholders, in order: period total (locale-formatted), bar count (locale-formatted, always 7 in v1), and rounded daily average (locale-formatted). Renders as \"Total 25,000 ÷ 7 days = Avg 3,571\" in en-US. The ÷ and = render verbatim; translators can reorder the words and adjust spacing for languages where the formula reads differently.",
       "extractionState" : "manual",
       "localizations" : {
@@ -1862,7 +1352,7 @@
         }
       }
     },
-    "Stats.TankRecords.Biggest" : {
+    "Progress.TankRecords.Biggest" : {
       "comment" : "Row label in the Tank records card - the single tank with the most steps accumulated",
       "extractionState" : "manual",
       "localizations" : {
@@ -1922,7 +1412,7 @@
         }
       }
     },
-    "Stats.TankRecords.CreatureCount %lld" : {
+    "Progress.TankRecords.CreatureCount %lld" : {
       "comment" : "The value on the 'Most in a month' record - how many creatures were raised that month",
       "extractionState" : "manual",
       "localizations" : {
@@ -2072,8 +1562,158 @@
         }
       }
     },
-    "Stats.TankRecords.Empty" : {
-      "comment" : "Shown in the premium Tank records card when no tanks have been completed yet",
+    "Progress.TankRecords.DayCount %lld" : {
+      "comment" : "How many days a tank took, on the 'Fastest tank' record and the share card's records; placeholder is the day count",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tag"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tage"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "es" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld día"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld días"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jours"
+                }
+              }
+            }
+          }
+        },
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld giorno"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld giorni"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld日"
+                }
+              }
+            }
+          }
+        },
+        "pt" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dia"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dias"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 天"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant" : {
+          "variations" : {
+            "plural" : {
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld 天"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Progress.TankRecords.Empty" : {
+      "comment" : "Shown in the Tank records card when no tanks have been completed yet",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2132,7 +1772,7 @@
         }
       }
     },
-    "Stats.TankRecords.Fastest" : {
+    "Progress.TankRecords.Fastest" : {
       "comment" : "Row label in the Tank records card - the tank completed in the fewest days",
       "extractionState" : "manual",
       "localizations" : {
@@ -2192,7 +1832,7 @@
         }
       }
     },
-    "Stats.TankRecords.MostInMonth" : {
+    "Progress.TankRecords.MostInMonth" : {
       "comment" : "Row label in the Tank records card - the calendar month with the most creatures raised",
       "extractionState" : "manual",
       "localizations" : {
@@ -2252,7 +1892,7 @@
         }
       }
     },
-    "Stats.TankRecords.Steps %@" : {
+    "Progress.TankRecords.Steps %@" : {
       "comment" : "The value on the 'Biggest tank' record; placeholder is the formatted step total (e.g. \"142,300 steps\")",
       "extractionState" : "manual",
       "localizations" : {
@@ -2312,7 +1952,7 @@
         }
       }
     },
-    "Stats.TankRecords.TankCount %lld" : {
+    "Progress.TankRecords.TankCount %lld" : {
       "comment" : "The context line on the 'Most-raised' record - how many tanks of that species (e.g. \"3 tanks\")",
       "extractionState" : "manual",
       "localizations" : {
@@ -2462,8 +2102,8 @@
         }
       }
     },
-    "Stats.TankRecords.Title" : {
-      "comment" : "Section header above the premium Tank records card (lifetime records across the archived roster)",
+    "Progress.TankRecords.Title" : {
+      "comment" : "Section header above the Tank records card (lifetime records across the archived roster)",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -2522,7 +2162,7 @@
         }
       }
     },
-    "Stats.TankRecords.TopSpecies" : {
+    "Progress.TankRecords.TopSpecies" : {
       "comment" : "Row label in the Tank records card - the species raised most often",
       "extractionState" : "manual",
       "localizations" : {
@@ -2582,68 +2222,68 @@
         }
       }
     },
-    "Stats.Title" : {
-      "comment" : "Navigation title of the weekly stats sheet",
+    "Progress.Title" : {
+      "comment" : "Navigation title of the Progress tab (the screen of charts and records reached from the tab bar). Same word as the tab's own label, AppRoot.Tab.Progress.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Statistik"
+            "value" : "Fortschritt"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stats"
+            "value" : "Progress"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estadísticas"
+            "value" : "Progreso"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Statistiques"
+            "value" : "Progrès"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Statistiche"
+            "value" : "Progressi"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "統計"
+            "value" : "進捗"
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Estatísticas"
+            "value" : "Progresso"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "统计"
+            "value" : "进度"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "統計"
+            "value" : "進度"
           }
         }
       }
     },
-    "Stats.Weekly.Title" : {
-      "comment" : "Section header shown above the weekly steps + water card on the stats screen",
+    "Progress.Weekly.Title" : {
+      "comment" : "Section header shown above the weekly steps card on the Progress tab",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

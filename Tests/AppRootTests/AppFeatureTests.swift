@@ -15,6 +15,8 @@ import Testing
 // without these the tests would pass even if AppFeature stopped forwarding.
 @testable import Gallery
 @testable import MorphOffer
+// The Progress-tab cases assert on its connect prompt's count and access state.
+@testable import Progress
 @testable import Settings
 @testable import Tank
 @testable import ThemePicker
@@ -94,6 +96,7 @@ struct AppFeatureTests {
     private static func viewedID(for tab: AppFeature.Tab) -> AnalyticsEventId {
         switch tab {
         case .tank:     return .tankViewed
+        case .progress: return .progressViewed
         case .gallery:  return .galleryViewed
         case .settings: return .settingsViewed
         }
@@ -313,7 +316,7 @@ struct AppFeatureTests {
     /// user came from. On 2.1.1 that showed up as `settings_*` events arriving stamped
     /// `gallery` and `tank`, which is what this closes.
     @Test("switching tabs announces the destination",
-          arguments: [AppFeature.Tab.gallery, .settings, .tank])
+          arguments: [AppFeature.Tab.progress, .gallery, .settings, .tank])
     func switchingTabsAnnouncesTheDestination(tab: AppFeature.Tab) async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in
@@ -323,7 +326,7 @@ struct AppFeatureTests {
             // A *return* to a tab, which is the case this covers: the destination's root has
             // loaded before, so it will not announce itself again and this is the only
             // announcement. The first visit is the opposite case and has its own test.
-            state.loadedTabs = [.tank, .gallery, .settings]
+            state.loadedTabs = [.tank, .progress, .gallery, .settings]
             Self.seedActiveTank(&state)
         }
 
@@ -334,6 +337,7 @@ struct AppFeatureTests {
 
         let expected: AnalyticsScreen = switch tab {
         case .tank:     .tank
+        case .progress: .progress
         case .gallery:  .gallery
         case .settings: .settings
         }
@@ -397,7 +401,7 @@ struct AppFeatureTests {
     /// Asserting silence rather than a value, because the root's own announcement is what
     /// covers this case and it happens in a feature this store does not drive.
     @Test("the first visit to a tab stays silent, because its root announces itself",
-          arguments: [AppFeature.Tab.gallery, .settings])
+          arguments: [AppFeature.Tab.progress, .gallery, .settings])
     func firstVisitToATabDoesNotDoubleAnnounce(tab: AppFeature.Tab) async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in
@@ -426,13 +430,52 @@ struct AppFeatureTests {
         await store.send(.binding(.set(\.selectedTab, tab))) { $0.selectedTab = tab }
         await store.finish()
 
-        let expected: AnalyticsScreen = tab == .gallery ? .gallery : .settings
+        let expected: AnalyticsScreen = switch tab {
+        case .progress: .progress
+        case .gallery:  .gallery
+        default:        .settings
+        }
         // Each return contributes a screen and a view event; the first visit contributed
         // neither, which is what makes the suppression a first-visit rule.
         let recorded = await recorder.commands
         #expect(recorded.filter { $0 == .screen(.tank) }.count == 1)
         #expect(recorded.filter { $0 == .screen(expected) }.count == 1)
         #expect(recorded.count == 4)
+    }
+
+    /// The Progress tab's half of a return is its own `tabReappeared`, which re-reports the
+    /// visit and starts a new one for its connect prompt: a prompt counted on the last visit
+    /// is counted again the moment the tab is back in front of someone. The return also asks
+    /// Health once, in case the reader fixed it while away.
+    @Test("a return to the Progress tab sends it tabReappeared, which counts a prompt still up as a new visit")
+    func returnToTheProgressTabStartsANewVisit() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = Self.makeStore(recorder: recorder, configure: { state in
+            state.selectedTab = .tank
+            state.loadedTabs = [.tank, .progress]
+            Self.seedActiveTank(&state)
+            state.progress.$entitlement.withLock { $0 = .notSubscribed }
+            // The prompt was up on the last visit, and counted then.
+            state.progress.stepsAccess = .denied
+            state.progress.connectPromptReported = true
+        }, dependencies: {
+            // Steps still off in Health.
+            $0.healthKitService = StubHealthKitService(stepsInWindow: 0)
+        })
+
+        await store.send(.binding(.set(\.selectedTab, .progress))) {
+            $0.selectedTab = .progress
+        }
+        await store.receive(\.progress.tabReappeared)
+        await store.receive(\.progress.stepsAccessRefreshed)
+        await store.finish()
+
+        let recorded = await recorder.commands
+        #expect(recorded == [
+            .screen(.progress),
+            .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
+            .track(.init(id: .progressConnectHealthViewed, properties: [.isPremium: .bool(false)])),
+        ])
     }
 
     /// A tab keeps its navigation stack while it is away, so returning to one mid-flow
@@ -837,6 +880,8 @@ struct AppFeatureTests {
         }
         await store.receive(\.healthSync.refreshAccess)
         await store.receive(\.settings.refreshStatus)
+        // Whichever tab is showing: the tab's own prompt sends the reader to the Health app too.
+        await store.receive(\.progress.refreshStepsAccess)
         await store.finish()
         // The two re-probes above are the edge under test; their answers arrive
         // behind them, as `authorizationResult` / `healthAccessChanged` /
@@ -1002,6 +1047,7 @@ struct AppFeatureTests {
         await store.send(.settings(.delegate(.onboardingReplayClosed)))
         await store.receive(\.healthSync.refreshAccess)
         await store.receive(\.settings.refreshStatus)
+        await store.receive(\.progress.refreshStepsAccess)
         await store.finish()
         // Same drain as the foreground case: the probes' answers arrive behind them, and a
         // non-exhaustive store leaves `store.state` on the pre-probe snapshot until skipped.
@@ -1393,7 +1439,7 @@ struct AppFeatureTests {
     /// worse than one not made; a door has the opposite rule, so the paywall goes
     /// up wherever they are.
     @Test("the reconcile's answer settles a held gate, whichever tab is showing",
-          arguments: [AppFeature.Tab.tank, .gallery, .settings])
+          arguments: [AppFeature.Tab.tank, .progress, .gallery, .settings])
     func entitlementReconciledSettlesTheHeldGate(tab: AppFeature.Tab) async {
         let recorder = RecordingAnalyticsProvider()
         let store = Self.makeStore(recorder: recorder) { state in

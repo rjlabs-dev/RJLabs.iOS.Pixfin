@@ -2,7 +2,7 @@ import Models
 import SharedUI
 import SwiftUI
 
-/// Lifetime records across the archived-tank roster, for the premium "Tank
+/// Lifetime records across the archived-tank roster, for the "Tank
 /// records" card. Each is `nil` until there's a completed tank to set it; all
 /// derive purely from `@Shared(.galleryRecords)`.
 public struct TankRecords: Equatable, Sendable {
@@ -66,7 +66,7 @@ public struct TankRecords: Equatable, Sendable {
     }
 }
 
-/// The premium "Tank records" card body: lifetime achievements across the whole
+/// The "Tank records" card body: lifetime achievements across the whole
 /// archived roster — fastest tank, most creatures in a month, biggest tank, and
 /// most-raised species — each a labelled row with its value and context. Pure
 /// view; until the first tank completes it shows an empty state.
@@ -76,7 +76,7 @@ struct TankRecordsView: View {
 
     var body: some View {
         if records.isEmpty {
-            Text("Stats.TankRecords.Empty", bundle: .module)
+            Text("Progress.TankRecords.Empty", bundle: .module)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -86,30 +86,30 @@ struct TankRecordsView: View {
             VStack(alignment: .leading, spacing: 14) {
                 if let fastest = records.fastestTank {
                     row(
-                        label: "Stats.TankRecords.Fastest",
-                        value: Text("Stats.PersonalBests.DayCount \(fastest.value)", bundle: .module),
+                        label: "Progress.TankRecords.Fastest",
+                        value: Text("Progress.TankRecords.DayCount \(fastest.value)", bundle: .module),
                         detail: Text(verbatim: fastest.creatureName)
                     )
                 }
                 if let month = records.mostInMonth {
                     row(
-                        label: "Stats.TankRecords.MostInMonth",
-                        value: Text("Stats.TankRecords.CreatureCount \(month.count)", bundle: .module),
+                        label: "Progress.TankRecords.MostInMonth",
+                        value: Text("Progress.TankRecords.CreatureCount \(month.count)", bundle: .module),
                         detail: Text(verbatim: Self.monthLabel(month.month))
                     )
                 }
                 if let biggest = records.biggestTank {
                     row(
-                        label: "Stats.TankRecords.Biggest",
-                        value: Text("Stats.TankRecords.Steps \(biggest.value.formatted())", bundle: .module),
+                        label: "Progress.TankRecords.Biggest",
+                        value: Text("Progress.TankRecords.Steps \(biggest.value.formatted())", bundle: .module),
                         detail: Text(verbatim: biggest.creatureName)
                     )
                 }
                 if let species = records.topSpecies {
                     row(
-                        label: "Stats.TankRecords.TopSpecies",
+                        label: "Progress.TankRecords.TopSpecies",
                         value: species.species.displayNameText,
-                        detail: Text("Stats.TankRecords.TankCount \(species.count)", bundle: .module)
+                        detail: Text("Progress.TankRecords.TankCount \(species.count)", bundle: .module)
                     )
                 }
             }

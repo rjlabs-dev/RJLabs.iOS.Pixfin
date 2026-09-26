@@ -2,12 +2,12 @@ import Models
 import SharedUI
 import SwiftUI
 
-/// The premium activity-calendar card body: month nav, then a month heatmap of
+/// The activity-calendar card body: month nav, then a month heatmap of
 /// daily steps (each past/today day shaded by its value, future days blank) and
 /// a Less→More legend.
 ///
 /// Pure view — values + nav closures in, no store. The parent
-/// (`StatsFeature`'s `calendarCard`) wraps it in the shared `statCardSurface()`.
+/// (`ProgressFeature`'s `calendarCard`) wraps it in the shared `statCardSurface()`.
 /// "Future" is data-driven (a day with no `DayCount` hasn't happened in the
 /// window yet) and `today` is passed in, so snapshots are deterministic.
 struct ActivityCalendarView: View {
@@ -58,8 +58,8 @@ struct ActivityCalendarView: View {
             Button(action: onPreviousMonth) {
                 Image(systemName: "chevron.left")
             }
-            .accessibilityLabel(Text("Stats.Calendar.PreviousMonth", bundle: .module))
-            .accessibilityIdentifier(AccessibilityID.Stats.calendarPreviousMonth)
+            .accessibilityLabel(Text("Progress.Calendar.PreviousMonth", bundle: .module))
+            .accessibilityIdentifier(AccessibilityID.Progress.calendarPreviousMonth)
 
             Spacer()
             Text(monthStart, format: .dateTime.month(.wide).year())
@@ -71,8 +71,8 @@ struct ActivityCalendarView: View {
                 Image(systemName: "chevron.right")
             }
             .disabled(!canGoToNextMonth)
-            .accessibilityLabel(Text("Stats.Calendar.NextMonth", bundle: .module))
-            .accessibilityIdentifier(AccessibilityID.Stats.calendarNextMonth)
+            .accessibilityLabel(Text("Progress.Calendar.NextMonth", bundle: .module))
+            .accessibilityIdentifier(AccessibilityID.Progress.calendarNextMonth)
         }
     }
 
@@ -161,7 +161,7 @@ struct ActivityCalendarView: View {
     private var legend: some View {
         HStack(spacing: 6) {
             Spacer()
-            Text("Stats.Calendar.Less", bundle: .module)
+            Text("Progress.Calendar.Less", bundle: .module)
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
             ForEach(1...4, id: \.self) { tier in
@@ -169,7 +169,7 @@ struct ActivityCalendarView: View {
                     .fill(tierColor(tier))
                     .frame(width: 14, height: 14)
             }
-            Text("Stats.Calendar.More", bundle: .module)
+            Text("Progress.Calendar.More", bundle: .module)
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
         }
@@ -294,10 +294,10 @@ struct ActivityCalendarView: View {
         var parts = [dateString]
         // The today ring is visual-only — surface it so VoiceOver conveys it.
         if dayKey(for: day) == today {
-            parts.append(String(localized: "Stats.Calendar.Today", bundle: .module))
+            parts.append(String(localized: "Progress.Calendar.Today", bundle: .module))
         }
         if let value {
-            let metricName = String(localized: "Stats.Steps.Title", bundle: .module)
+            let metricName = String(localized: "Progress.Steps.Title", bundle: .module)
             parts.append("\(metricName) \(value.formatted())")
         }
         return Text(verbatim: parts.joined(separator: ", "))

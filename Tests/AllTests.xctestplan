@@ -172,8 +172,8 @@
     {
       "target": {
         "containerPath": "container:",
-        "identifier": "StatsTests",
-        "name": "StatsTests"
+        "identifier": "ProgressTests",
+        "name": "ProgressTests"
       }
     },
     {

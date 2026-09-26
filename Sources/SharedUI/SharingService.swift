@@ -38,7 +38,7 @@ public enum ShareContent: Equatable, Sendable {
     /// creatures to draw plus the true lifetime `total` — those differ when the
     /// roster overflows the card's grid, and the headline states the total.
     case creatureRoster(creatures: [RosterShareCreature], total: Int)
-    /// The rolling-7-day steps summary, shared from the weekly stats sheet.
+    /// The rolling-7-day steps summary, shared from the Progress tab.
     case statsSummary(StatsShareData)
 }
 
@@ -153,7 +153,7 @@ public struct TankProgressShareData: Equatable, Sendable {
 }
 
 /// One all-time record line on the share card's premium section — a label and
-/// a pre-formatted value (e.g. "Best day" / "18,432 steps"). The Stats feature
+/// a pre-formatted value (e.g. "Best day" / "18,432 steps"). The Progress tab
 /// builds and localizes these (it owns the records data + catalog); the card
 /// just lays them out, so `SharedUI` needs no records logic of its own.
 public struct ShareStatRecord: Equatable, Sendable, Identifiable {
@@ -168,16 +168,16 @@ public struct ShareStatRecord: Equatable, Sendable, Identifiable {
 }
 
 /// Data for the stats share card — the rolling-7-day step series
-/// plus the window bounds, and an optional all-time records section. The Stats
-/// feature packs this from its `State`; the card formats the date range and
-/// totals itself. `records` is empty for free users (weekly-only card) and
-/// carries the subscriber's brag lines otherwise.
+/// plus the window bounds, and an optional all-time records section. The Progress
+/// tab packs this from its `State`; the card formats the date range and totals
+/// itself. `records` is empty until the reader has a record to show, which renders
+/// the weekly-only card.
 public struct StatsShareData: Equatable, Sendable {
     public let steps: [DayCount]
     public let windowStart: Date
     /// Exclusive end — start-of-day after the last day in the window.
     public let windowEnd: Date
-    /// All-time records (premium); empty renders the weekly-only card.
+    /// All-time records; empty renders the weekly-only card.
     public let records: [ShareStatRecord]
 
     public init(

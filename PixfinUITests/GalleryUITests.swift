@@ -275,7 +275,7 @@ final class GalleryUITests: PixfinUITestCase {
         launch(onboardingSeen: true, emptyGallery: emptyGallery)
         // "Gallery" is the en-US tab title - the label fallback for when the tab-item id doesn't
         // surface on the tab-bar button.
-        openTab(AccessibilityID.Tab.gallery, label: "Gallery", fallbackIndex: 1, file: file, line: line)
+        openTab(AccessibilityID.Tab.gallery, label: "Gallery", fallbackIndex: 2, file: file, line: line)
         let gallery = element(AccessibilityID.Gallery.root)
         XCTAssertTrue(gallery.waitForExistence(timeout: 5), "Gallery tab did not appear", file: file, line: line)
         return gallery

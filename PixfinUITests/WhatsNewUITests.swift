@@ -36,7 +36,7 @@ final class WhatsNewUITests: PixfinUITestCase {
 
         // Presenting records the newest version, so the row behind it is quiet - the sheet and the
         // badge draw on one record, and the sheet already spent it.
-        openTab(AccessibilityID.Tab.settings, label: "Settings", fallbackIndex: 2)
+        openTab(AccessibilityID.Tab.settings, label: "Settings", fallbackIndex: 3)
         XCTAssertTrue(app.buttons[AccessibilityID.Settings.whatsNewRow].waitForExistence(timeout: 5),
                       "What's New row missing")
         XCTAssertFalse(element(AccessibilityID.WhatsNew.newBadge).exists,
@@ -53,7 +53,7 @@ final class WhatsNewUITests: PixfinUITestCase {
         // Reaching Settings is what makes the absences below mean something: it proves the app is
         // up, and a sheet would have covered the tab bar and blocked this tap. Asserting straight
         // after launch would pass simply because nothing had rendered yet.
-        openTab(AccessibilityID.Tab.settings, label: "Settings", fallbackIndex: 2)
+        openTab(AccessibilityID.Tab.settings, label: "Settings", fallbackIndex: 3)
         XCTAssertTrue(app.buttons[AccessibilityID.Settings.whatsNewRow].waitForExistence(timeout: 10),
                       "Settings did not appear")
 

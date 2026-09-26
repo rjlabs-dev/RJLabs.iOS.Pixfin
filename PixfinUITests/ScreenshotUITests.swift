@@ -32,7 +32,7 @@ import XCTest
 ///   04_FloodedForest - angelfish · Amazon / Flooded Forest, premium creature variety (frozen via
 ///                  `screenshotPose`)
 ///   05_Gallery   — the full 32-species roster grid + lifetime-stats header
-///   06_Stats     - the weekly steps chart (depth, demoted from the lead)
+///   06_Stats     - the Progress tab's weekly steps chart (depth, demoted from the lead)
 ///   07_WidgetAndWatch — guppy · Freshwater, on a home-screen widget above an Apple Watch, over
 ///                  the Still Water scene (the "widget + watch, both free" wedge)
 ///
@@ -255,23 +255,25 @@ final class ScreenshotUITests: PixfinUITestCase {
         // `fallbackIndex` is mandatory here, not defensive. `openTab`'s last resort matches the
         // tab's *visible* title, and snapshot launches this app with `-AppleLanguages` for every
         // locale in the Snapfile — so an English "Gallery" would be missing in eight of the nine
-        // and the frame would fail rather than capture. The index (1) is locale-independent.
-        openTab(AccessibilityID.Tab.gallery, label: "Gallery", fallbackIndex: 1)
+        // and the frame would fail rather than capture. The index (2) is locale-independent.
+        openTab(AccessibilityID.Tab.gallery, label: "Gallery", fallbackIndex: 2)
         XCTAssertTrue(element(AccessibilityID.Gallery.root).waitForExistence(timeout: 15),
                       "gallery never appeared")
         MainActor.assumeIsolated { snapshot("05_Gallery") }
     }
 
-    /// 06_Stats - the weekly steps chart, opened from the Stats pill (depth, demoted
-    /// from the lead). `premiumEntitlement` unlocks the advanced cards (otherwise they render
-    /// locked "Unlock every graph with Pixfin Premium" placeholders instead of the charts).
+    /// 06_Stats - the weekly steps chart at the top of the Progress tab (depth, demoted from
+    /// the lead). It was opened from the tank's Stats pill until the tab replaced the sheet;
+    /// the frame keeps its name until the listing is reworked for the tab. Nothing on the tab
+    /// is locked, so `premiumEntitlement` no longer changes what the frame shows.
     func testScreenshot06Stats() {
         launchScreenshot(.screenshotStats, .premiumEntitlement)
         XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 15),
                       "active tank scene never appeared")
-        tapAny(AccessibilityID.Tank.daysPill)
-        XCTAssertTrue(element(AccessibilityID.Stats.root).waitForExistence(timeout: 15),
-                      "stats sheet never appeared")
+        // `fallbackIndex` for the reason 05_Gallery gives: the tab's visible title is localized.
+        openTab(AccessibilityID.Tab.progress, label: "Progress", fallbackIndex: 1)
+        XCTAssertTrue(element(AccessibilityID.Progress.root).waitForExistence(timeout: 15),
+                      "progress tab never appeared")
         MainActor.assumeIsolated { snapshot("06_Stats") }
     }
 

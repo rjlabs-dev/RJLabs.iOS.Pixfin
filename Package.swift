@@ -26,7 +26,7 @@ let package = Package(
         .library(name: "Feedback",            targets: ["Feedback"]),
         .library(name: "WhatsNew",            targets: ["WhatsNew"]),
         .library(name: "WalkReminders",       targets: ["WalkReminders"]),
-        .library(name: "Stats",               targets: ["Stats"]),
+        .library(name: "Progress",            targets: ["Progress"]),
         .library(name: "HealthSync",          targets: ["HealthSync"]),
         .library(name: "Progression",         targets: ["Progression"]),
         .library(name: "CreatureSimulation",  targets: ["CreatureSimulation"]),
@@ -364,13 +364,18 @@ let package = Package(
             resources: [.process("Resources")]
         ),
 
+        // The Progress tab. Its root view is `ProgressTabView`: a `ProgressView`
+        // declared in here would shadow SwiftUI's spinner, which the cards use.
         .target(
-            name: "Stats",
+            name: "Progress",
             dependencies: [
                 "Models",
                 "SharedUI",
                 "AppDependencies",
                 "Analytics",
+                // The plan's arithmetic (`DailyWalkGoal`, `StepPace`,
+                // `WalkPlanProjection`), which the tab's plan cards read.
+                "Progression",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
             ],
@@ -449,7 +454,6 @@ let package = Package(
                 "Progression",
                 "ThemePicker",
                 "WalkReminders",
-                "Stats",
                 "Paywall",
                 // The morph offer is a sheet on Tank rather than on the naming
                 // step, so a purchase effect outlives the navigation-stack
@@ -480,6 +484,7 @@ let package = Package(
                 // decides the auto-presented changelog sheet and renders it.
                 "WhatsNew",
                 "Tank",
+                "Progress",
                 "HealthSync",
                 "Paywall",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
@@ -658,6 +663,9 @@ let package = Package(
                 "Tank", "ThemePicker", "Settings", "WhatsNew", "MorphOffer", "Gallery",
                 // The hard-gate cases assert the paywall the gate seats.
                 "Paywall",
+                // The tab cases assert the Progress tab's own state: its connect prompt's
+                // count, and the reads a return starts.
+                "Progress",
             ]
         ),
         .testTarget(
@@ -813,9 +821,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "StatsTests",
+            name: "ProgressTests",
             dependencies: [
-                "Stats",
+                "Progress",
                 "Models",
                 "SharedUI",
                 "AppDependencies",
@@ -915,7 +923,6 @@ let package = Package(
                 "WalkReminders",
                 "Paywall",
                 "MorphOffer",
-                "Stats",
                 "CreatureSimulation",
                 "CreatureDetail",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),

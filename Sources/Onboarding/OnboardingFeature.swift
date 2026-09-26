@@ -712,7 +712,7 @@ public struct OnboardingFeature {
                 // is the whole point of the blocked-state CTA below. Steps use the
                 // readable-steps probe, because Apple hides read-auth status.
                 //
-                // The steps probe stays a Bool here, unlike HealthSync's, Settings' and Stats'.
+                // The steps probe stays a Bool here, unlike HealthSync's, Settings' and Progress'.
                 // Those can read while the device is locked, where Health's store cannot be
                 // opened and a failed read means nothing. This one serves a tour someone is
                 // looking at, so the device is unlocked, and if a tour's view ever did load

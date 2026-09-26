@@ -40,8 +40,8 @@ final class TankUITests: PixfinUITestCase {
     // The three premium-crown cases are gone with the crown. It was the standing
     // upsell on the screen the app opens on, and the hard paywall removed every
     // entry point inside the app - onboarding is the only one now, and the gate
-    // itself is what the user meets otherwise. The pill row is back to its four:
-    // Reminders, Stats, Sound and Share.
+    // itself is what the user meets otherwise. The pill row is three now - Reminders,
+    // Sound and Share - since the Stats pill's screen became the Progress tab.
 
     /// The in-scene speaker toggles ambient sound — its accessibility label flips
     /// ("Play ambient sound" → "Mute ambient sound").

@@ -13,8 +13,8 @@ import SwiftUI
 /// the captions went instead of being fought for, and they stayed gone when the
 /// row shrank again: the words that did real work labelled *numbers* (which count
 /// of days, which count of water) and both numbers are gone from the row - the
-/// days count moved into the Stats screen, and the water count went with water
-/// logging. The icons - bell, chart, speaker, share - never needed a word.
+/// days count moved into what is now the Progress tab, and the water count went
+/// with water logging. The icons - bell, speaker, share - never needed a word.
 ///
 /// **Every pill therefore carries an explicit accessibility label**, since there is
 /// no visible text for VoiceOver to fall back on.
@@ -22,12 +22,13 @@ import SwiftUI
 /// **A pill's width is exactly its capsule's width**, pinned rather than derived,
 /// so the row is a plain `HStack` and the gap between two pills is the gap between
 /// two capsules. Two shapes: a count-bearing capsule (Reminders) is a wide pill; a
-/// count-less one (Stats, Sound, Share, Premium, and Reminders itself while no
-/// reminder is on) is a circle - a `Capsule` at equal width and height.
+/// count-less one (Sound, Share, and Reminders itself while no reminder is on) is a
+/// circle - a `Capsule` at equal width and height.
 ///
-/// **The active row is four pills for a subscriber and five for everybody else**,
-/// the fifth being the Premium crown. See `Layout` and `splitIndex` for what each
-/// costs.
+/// **The active row is three pills**: Reminders, Sound and Share. It was four with
+/// the Stats pill, until the screen it opened became the Progress tab, and five for
+/// a while with the Premium crown. See `Layout` and `splitIndex` for what the three
+/// cost.
 ///
 /// **The row is no longer alone on its line.** The active tank puts the creature's
 /// name beside it, which is why `pillWidth` and `pillSpacing` are tighter than the
@@ -52,46 +53,27 @@ struct QuickStatPillsView: View {
     /// up, and the height it costs is height the text column then gets for free, since
     /// a day-counter line that wraps still fits inside the 84 pt the pills occupy.
     ///
-    /// **What it resolves to on the active tank.** The single row is 196 pt for a
-    /// subscriber (Reminders' 52 plus three 38 pt circles and three gaps) and 244 with
-    /// the Premium crown. The grid breaks where the top row first covers the bottom:
-    /// after two pills for a subscriber (Reminders and Stats over Sound and Share,
-    /// 100 pt wide) and after three with the crown (148 pt wide, the crown joining the
-    /// bottom row). On the narrowest phone still in the field (375 pt, a 335 pt row)
-    /// that leaves the text column 225 pt and 177 pt respectively.
+    /// **What it resolves to on the active tank.** The single row is 148 pt (Reminders'
+    /// 52 plus two 38 pt circles and two gaps), inside the 168 pt half-row of the
+    /// narrowest phone still in the field (375 pt, a 335 pt row), so the single row is
+    /// what every phone shows at the default type size. The grid is what large Dynamic
+    /// Type steps down to: it breaks where the top row first covers the bottom, after
+    /// two pills (Reminders and Sound over Share, 100 pt wide), which leaves the text
+    /// column 225 pt on that phone.
     ///
     /// **With no reminder switched on, the row is 14 pt narrower.** The Reminders pill
-    /// then carries no count and is a 38 pt circle, so a subscriber's row is 182 pt
-    /// and the grid, still breaking after two, is 86 pt wide. That only changes the
-    /// arrangement on phones 414 to 430 pt wide, whose half-row (187 to 195 pt) the
-    /// 182 pt row clears and the 196 pt one does not: there somebody with no reminders
-    /// on gets the single row, and switching the first one on steps the header down to
-    /// the grid. Accepted rather than engineered away - the rule is doing what it says.
-    ///
-    /// **So subscribing now does move text in the grid**, which it did not while the
-    /// Water pill was here: the old five- and six-pill rows happened to break at the
-    /// same pill and share one width. That coincidence went with the Water pill. It is
-    /// accepted rather than engineered back - the wider column is the better one, and
-    /// the free tier is the one with the extra control to fit.
+    /// then carries no count and is a 38 pt circle, so the row is 134 pt and the grid,
+    /// still breaking after two, is 86 pt wide. At the default type size both rows
+    /// clear every phone's half, so it changes nothing there; under large type the
+    /// 14 pt can decide it, and switching the first reminder on may step the header
+    /// down to the grid. Accepted rather than engineered away - the rule is doing what
+    /// it says.
     enum Layout {
         case singleRow
         case twoRows
     }
 
     var layout: Layout = .singleRow
-
-    /// Opens the Stats screen. Count-less: the "Days active" number it used to show
-    /// moved into that screen, which leads with it - a figure printed twice, once
-    /// with room to say what it is and once without, is worth keeping only in the
-    /// place that can explain it. It also sat two inches from the day-counter line
-    /// ("Day 1 · Fry") showing the same digit on day one, which is exactly the
-    /// wrong thing for two different facts to do.
-    ///
-    /// Optional, though it is present on both tank screens. The empty state passes
-    /// `nil`: it is reached before a first tank exists, so every card on the screen
-    /// this opens is a zero, and a row whose one job there is to carry the crown
-    /// should not also offer a trip to an empty chart.
-    var onStatsTap: (() -> Void)? = nil
 
     /// Number of *enabled* walk reminders, on the optional leading Reminders pill;
     /// tapping it opens the reminders schedule. Enabled rather than total, because a
@@ -128,10 +110,9 @@ struct QuickStatPillsView: View {
     var shareAccessibilityID: String = AccessibilityID.Tank.shareCompletion
 
     // Pins the capsules to one content height. The icons render at different
-    // intrinsic heights at the same font ("chart.bar.fill" against "bell.fill"), so
-    // without this the capsules come out unequal - and an unequal capsule is not
-    // just untidy here, it is a circle that isn't round: a count-less pill takes
-    // this height as its width too. `.frame(height:)` never clips, so a glyph taller
+    // intrinsic heights at the same font, so without this the capsules come out
+    // unequal - and an unequal capsule is not just untidy here, it is a circle
+    // that isn't round: a count-less pill takes this height as its width too. `.frame(height:)` never clips, so a glyph taller
     // than this draws symmetrically into the padding. Scales with Dynamic Type.
     @ScaledMetric(relativeTo: .subheadline) private var pillContentHeight: CGFloat = 22
 
@@ -149,7 +130,7 @@ struct QuickStatPillsView: View {
 
     // Every capsule is exactly this tall, and a count-less one is exactly this
     // *wide* too - a `Capsule` at equal width and height is a circle, which is what
-    // the Stats, Sound and Share pills are.
+    // the Sound and Share pills are.
     private var pillHeight: CGFloat { pillContentHeight + 2 * pillVerticalPadding }
 
     // BASE width of a capsule that carries a count (Reminders) - a floor, not a cap.
@@ -315,21 +296,6 @@ struct QuickStatPillsView: View {
             ))
         }
 
-        // A chart rather than the calendar this pill used to carry. The calendar
-        // named the number it showed; with that number gone it named nothing, and
-        // sat next to a bell - the other schedule-shaped glyph in the row - while
-        // opening a screen of graphs. The chart names the destination, which is all
-        // a count-less pill can do.
-        if let onStatsTap {
-            specs.append(PillSpec(
-                id: AccessibilityID.Tank.daysPill,
-                count: nil,
-                accessibilityLabelKey: "Tank.Pill.Stats",
-                icon: "chart.bar.fill",
-                tint: .orange,
-                onTap: onStatsTap
-            ))
-        }
         if let soundEnabled, let onSoundTap {
             specs.append(PillSpec(
                 id: AccessibilityID.Tank.soundToggle,
@@ -450,23 +416,20 @@ struct QuickStatPillsView: View {
 /// it technically fit.
 ///
 /// **What the rule resolves to, which is the part worth knowing before editing it.**
-/// The active tank's pills are 196 pt for a subscriber and 244 with the Premium crown;
-/// half a phone's row is 168 pt at 375 and 200 at 440. So the free tier gets the grid
-/// on every phone and the single row on an iPad, and a subscriber gets the grid on
-/// every phone but the 440 pt Pro Max, where 196 clears the half by 4 pt at the
-/// default type size. The completed screen's three circles are 134 pt - inside half
-/// of even the narrowest row - so it keeps its single row everywhere. With no reminder
-/// switched on the Reminders pill loses its count and a subscriber's pills are 182 pt,
-/// which clears the half on phones 414 to 430 pt wide where 196 does not - see
-/// `QuickStatPillsView.Layout`.
-/// None of this is special-cased; it all falls out of the same comparison, which is
-/// why the rule is stated over widths rather than as a size-class check.
+/// The active tank's three pills are 148 pt, or 134 with no reminder switched on (see
+/// `QuickStatPillsView.Layout`); half a phone's row is 168 pt at 375 and 200 at 440.
+/// So every phone gets the single row at the default type size, and the grid is what
+/// large Dynamic Type steps down to. It was the grid on almost every phone while the
+/// row also carried a Stats pill (196 pt) and, for a while, a Premium crown (244).
+/// The completed screen's two circles are 86 pt, and that screen does not use this
+/// row. None of this is special-cased; it all falls out of the same comparison, which
+/// is why the rule is stated over widths rather than as a size-class check.
 ///
 /// **The name can still force the step down**, which is the second term of
-/// `idealWidth`. It never binds today - wherever the pills clear the half there are
-/// hundreds of points left for the text - but it is what stops a long name being
-/// squeezed back into a sliver if the pill set ever shrinks far enough for the first
-/// term to stop binding.
+/// `idealWidth`, and with three pills it binds again for a long name: on a 375 pt
+/// phone the single row leaves the name 177 pt, so a longer one takes the header down
+/// to the grid, where it has 225. That is the term doing its job - it is what stops a
+/// long name being squeezed into a sliver beside a pill block that fits the half.
 ///
 /// **Two subviews, in order: the text, then the pills.** The first takes what is left
 /// after the second has its own width, which is what "the pills fit in half" is a

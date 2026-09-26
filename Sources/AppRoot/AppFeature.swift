@@ -11,6 +11,7 @@ import ComposableArchitecture
 import Gallery
 import HealthSync
 import Paywall
+import Progress
 import WhatsNew
 import SharedUI
 import Settings
@@ -23,6 +24,7 @@ public struct AppFeature {
     @CasePathable
     public enum Tab: Hashable, Sendable {
         case tank
+        case progress
         case gallery
         case settings
     }
@@ -30,6 +32,7 @@ public struct AppFeature {
     @ObservableState
     public struct State: Equatable {
         var tank: TankNavigationStackFeature.State = .init()
+        var progress: ProgressFeature.State = .init()
         var gallery: GalleryListNavigationStackFeature.State = .init()
         var settings: SettingsFeature.State = .init()
         var healthSync: HealthSyncFeature.State = .init()
@@ -172,6 +175,7 @@ public struct AppFeature {
         /// time anything reads it, which is also what lets the payload be trusted.
         case tabAppeared(Tab)
         case tank(TankNavigationStackFeature.Action)
+        case progress(ProgressFeature.Action)
         case gallery(GalleryListNavigationStackFeature.Action)
         case settings(SettingsFeature.Action)
         case healthSync(HealthSyncFeature.Action)
@@ -284,21 +288,30 @@ public struct AppFeature {
 
     /// Asks every reader of permission state to read it again: HealthSync re-probes steps
     /// access, which re-arms the step observer and, through `healthAccessChanged`, updates the
-    /// tank's connect prompt; Settings re-reads its rows, which cover notifications as well.
+    /// tank's connect prompt; Settings re-reads its rows, which cover notifications as well;
+    /// and the Progress tab re-reads its steps cards - asking again only where its connect
+    /// prompt is up, and reading in place where steps are readable, since a return from the
+    /// background is usually a return from a walk.
     ///
     /// Nothing in the system reports a permission changing under a running process, so this
     /// is sent from the two moments one can: a return from the background, and the onboarding
     /// replay closing. One helper for both, so the two can never re-read different things.
+    ///
+    /// The Progress tab is asked whichever tab is showing. When it was a sheet on the tank, the
+    /// tank forwarded its own foreground signal to it, and only a presented sheet was ever
+    /// reached; the replay closing reached nothing.
     private static func reprobePermissions() -> Effect<Action> {
         .merge(
             .send(.healthSync(.refreshAccess)),
-            .send(.settings(.refreshStatus))
+            .send(.settings(.refreshStatus)),
+            .send(.progress(.refreshStepsAccess))
         )
     }
 
     public var body: some ReducerOf<Self> {
         BindingReducer()
         Scope(\.tank, action: \.tank, TankNavigationStackFeature.init)
+        Scope(\.progress, action: \.progress, ProgressFeature.init)
         Scope(\.gallery, action: \.gallery, GalleryListNavigationStackFeature.init)
         Scope(\.settings, action: \.settings, SettingsFeature.init)
         Scope(\.healthSync, action: \.healthSync, HealthSyncFeature.init)
@@ -400,8 +413,7 @@ public struct AppFeature {
                     // with nobody looking, sometimes on a locked device whose Health store
                     // could not be read. A normal launch never reaches the background,
                     // so its own inactive → active hop does not double the launch probe.
-                    // A presented Stats sheet is the tank's to refresh, off its own
-                    // foreground signal.
+                    //
                     // A return is also where a *walk* lands. The step observer reports
                     // when HealthKit writes a batch of samples - minutes apart at best,
                     // and capped at hourly while the app is away - so without a read of
@@ -468,10 +480,12 @@ public struct AppFeature {
                 // outran `gallery_species_roster_viewed` by exactly the tab switches. The
                 // Tank's four are the steps of a linear funnel, where re-reporting a step
                 // the user never left would inflate every rate measured against it, so that
-                // stack announces the screen and stops. Settings has no screen-bearing
-                // destinations, so it is always itself.
+                // stack announces the screen and stops. Progress and Settings have no
+                // screen-bearing destinations, so each is always itself - and Progress also
+                // reads its cards again, since the reader has probably walked while away.
                 switch tab {
                 case .tank:     return .send(.tank(.tabReappeared))
+                case .progress: return .send(.progress(.tabReappeared))
                 case .gallery:  return .send(.gallery(.tabReappeared))
                 case .settings: return .send(.settings(.tabReappeared))
                 }
@@ -764,8 +778,8 @@ public struct AppFeature {
 
             // The revealed screen is the tab's own current one, not its root: a tab keeps
             // its navigation stack while it is away, so returning to one mid-flow reveals
-            // the pushed picker or roster. Settings has no screen-bearing destinations - it
-            // pushes legal documents, which announce nothing - so it is always itself.
+            // the pushed picker or roster. Progress pushes nothing, and Settings pushes only
+            // legal documents, which announce nothing - so each is always itself.
             case let .tabAppeared(tab):
                 // Silent on a tab's first appearance: its root is loading right now and
                 // announces itself, so announcing here too would double count it. The set is
@@ -774,6 +788,7 @@ public struct AppFeature {
                 guard state.loadedTabs.contains(tab) else { return [] }
                 let screen: AnalyticsScreen = switch tab {
                 case .tank:     state.tank.currentScreen
+                case .progress: .progress
                 case .gallery:  state.gallery.currentScreen
                 case .settings: .settings
                 }
@@ -815,6 +830,21 @@ public struct AppView: View {
             }
             .tag(AppFeature.Tab.tank)
 
+            // Second in the bar, beside the tank it reports on. It was a sheet behind an
+            // unlabelled chart pill on the tank, which few people ever found.
+            ProgressTabView(
+                store: store.scope(\.progress, action: \.progress)
+            )
+            .tabItem {
+                Label {
+                    Text("AppRoot.Tab.Progress", bundle: .module)
+                } icon: {
+                    Image(systemName: "chart.bar")
+                }
+                .accessibilityIdentifier(AccessibilityID.Tab.progress)
+            }
+            .tag(AppFeature.Tab.progress)
+
             GalleryListNavigationStack(
                 store: store.scope(\.gallery, action: \.gallery)
             )
@@ -841,9 +871,8 @@ public struct AppView: View {
             }
             .tag(AppFeature.Tab.settings)
         }
-        // Over the tabs rather than inside one: it is not about the tank, the
-        // gallery or settings, and it has to be able to open whichever tab the
-        // user was last on.
+        // Over the tabs rather than inside one: it is not about any one of them,
+        // and it has to be able to open whichever tab the user was last on.
         .sheet(isPresented: $store.whatsNewPresented) {
             NavigationStack {
                 WhatsNewView(seenUpTo: store.whatsNewSeenUpTo)

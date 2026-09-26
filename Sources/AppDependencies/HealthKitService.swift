@@ -152,7 +152,7 @@ public extension HealthKitService {
     }
 
     /// Whether Pixfin can actually *read* steps from Health - the signal HealthSync, the
-    /// Settings Apple Health row and the Stats steps cards gate on. Apple doesn't expose
+    /// Settings Apple Health row and the Progress tab's steps cards gate on. Apple doesn't expose
     /// read-authorization status for a read-only type (privacy), so the only positive signal
     /// is a successful read: any steps in a recent window prove access.
     ///
@@ -468,7 +468,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     public func cumulativeSteps(since startDate: Date) async throws -> Int {
         // The UI-test `denyPermissions` flag makes steps unreadable, so
         // `stepsReadAccess()` reads `.notReadable` and the denied-steps UI
-        // becomes reachable (Stats' "Connect Apple Health" prompt, the Settings
+        // becomes reachable (the Progress tab's "Connect Apple Health" prompt, the Settings
         // "Not connected" row). The raw key mirrors
         // `UITestLaunchArgument.denyPermissions` — this target can't import
         // `SharedUI`, so keep the string in sync.
@@ -653,7 +653,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
 // MARK: - Sample-stats mock (populated weekly + monthly data)
 
 /// A `HealthKitService` that returns deterministic, realistic-looking step
-/// data so the Stats screen's weekly **and** monthly charts render fully
+/// data so the Progress tab's weekly **and** monthly charts render fully
 /// populated — for SwiftUI previews, snapshot fixtures, and dev builds where
 /// the plain `MockHealthKitService` shows only a single "today" bar.
 ///

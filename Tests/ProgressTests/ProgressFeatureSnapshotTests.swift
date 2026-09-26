@@ -10,11 +10,11 @@ import SwiftUI
 import Testing
 import UIKit
 
-@testable import Stats
+@testable import Progress
 
 @MainActor
 @Suite(.serialized, .snapshots(record: .missing))
-struct StatsFeatureSnapshotTests {
+struct ProgressFeatureSnapshotTests {
 
     @Test(arguments: Variant.allCases, SnapshotLanguage.allCases)
     func snapshot(variant: Variant, language: SnapshotLanguage) {
@@ -26,14 +26,14 @@ struct StatsFeatureSnapshotTests {
                 } operation: {
                     Store(
                         initialState: variant.state,
-                        reducer: { StatsFeature() }
+                        reducer: { ProgressFeature() }
                     )
                 }
-                // The Stats screen is a ScrollView, so `.image(on:)` would clip to the
-                // viewport and hide the below-the-fold cards. Render the extracted
-                // `StatsScreenContent` (no scroll/chrome) at a pinned width via
-                // `.image(layout: .sizeThatFits)` to capture the full height.
-                let view = StatsScreenContent(store: store)
+                // The tab is a ScrollView, so `.image(on:)` would clip to the viewport and
+                // hide the below-the-fold cards. Render the extracted `ProgressScreenContent`
+                // (no scroll/chrome) at a pinned width via `.image(layout: .sizeThatFits)` to
+                // capture the full height. The iPad width is what shows the card column's cap.
+                let view = ProgressScreenContent(store: store)
                     .frame(width: device.width)
                     .background(.background)
                     .snapshotLanguage(language)
@@ -59,21 +59,31 @@ struct StatsFeatureSnapshotTests {
         case connectPrompt
         case loading
         case reduceMotionOn
-        case monthlyUnlocked
+        /// Every card with something in it: the monthly chart, the calendar's heatmap, the
+        /// personal bests and the tank records. It was `monthlyUnlocked` while the cards below
+        /// the weekly one were locked for a free reader.
+        case allCardsFilled
 
-        var state: StatsFeature.State {
-            var state = StatsFeature.State()
+        var state: ProgressFeature.State {
+            var state = ProgressFeature.State()
             state.windowStart = Self.windowStart
             state.windowEnd = Self.windowEnd
-            // Default every variant to free, so the Monthly average card shows
-            // its locked placeholder; `monthlyUnlocked` overrides to premium.
-            state.$entitlement.withLock { $0 = .notSubscribed }
+            // Every card draws in every variant now that nothing is locked, so each one's
+            // state is pinned here rather than left to its defaults. The calendar's month and
+            // today come from `Date()` in `State.init`, which would drift the capture by run
+            // date; May 2026 with today the 19th matches the weekly window.
+            state.calendarMonthStart = Self.calendarMonthStart
+            state.calendarToday = DayKey(year: 2026, month: 5, day: 19)
+            // Value-backed, like the days-active count below: the cases of this test share one
+            // dependency cache, so a persisted roster written by `allCardsFilled` would
+            // otherwise still be there for the case after it.
+            state.$galleryRecords = Shared(value: [])
             // Seeded on every variant, including the ones this axis isn't about: the
-            // days-active figure heads the screen, so an unseeded 0 would be the first
+            // days-active figure heads the tab, so an unseeded 0 would be the first
             // thing every baseline pins - and a single digit is the one width that
             // cannot catch the header growing. `stepsAllZero` overrides to ONE day below,
             // which is what pins the singular half of the plural rule.
-            state.$daysActive.withLock { $0 = Self.sampleDaysActive }
+            state.$daysActive = Shared(value: Self.sampleDaysActive)
             switch self {
             case .stepsLoaded:
                 state.stepsAccess = .granted
@@ -85,52 +95,42 @@ struct StatsFeatureSnapshotTests {
                 // of baselines to pin one word. It is worth pinning at all because the
                 // singular is what shipped wrong - "1" over a fixed "Days active" - and
                 // every other variant renders the plural.
-                state.$daysActive.withLock { $0 = [DayKey(year: 2026, month: 5, day: 19)] }
+                state.$daysActive = Shared(value: [DayKey(year: 2026, month: 5, day: 19)])
                 state.stepsAccess = .granted
                 state.dailySteps = Self.sampleCounts(values: [0, 0, 0, 0, 0, 0, 0])
             case .connectPrompt:
                 state.stepsAccess = .denied
                 state.dailySteps = []
             case .loading:
+                // The first load, before anything has answered: every card is waiting.
                 state.stepsAccess = .unknown
                 state.isLoadingSteps = true
+                state.isLoadingMonthlySteps = true
+                state.isLoadingCalendar = true
+                state.isLoadingPersonalBests = true
             case .reduceMotionOn:
                 state.stepsAccess = .granted
                 state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
                 state.reduceMotion = true
-            case .monthlyUnlocked:
-                // Premium: the Monthly average card renders its live chart
-                // rather than the locked placeholder.
-                state.$entitlement.withLock { $0 = .lifetime }
+            case .allCardsFilled:
                 state.stepsAccess = .granted
                 state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
                 state.monthlySteps = Self.sampleMonths(values: [8_200, 9_100, 7_600, 10_400, 9_800, 8_700, 11_200, 10_600, 9_300, 12_100, 11_500, 10_900])
-                // Anchor the activity calendar to the same window (May 2026,
-                // today = the 19th) so the heatmap renders deterministically —
-                // the live State.init seeds it from Date(), which would drift
-                // the captured iPad snapshot by run date.
-                state.calendarMonthStart = Self.calendarMonthStart
-                state.calendarToday = DayKey(year: 2026, month: 5, day: 19)
                 state.calendarSteps = Self.sampleCalendarCounts(values: [
                     5_200, 8_400, 11_200, 6_800, 9_300, 14_100, 3_600, 7_700, 10_500, 16_200,
                     8_900, 12_400, 4_300, 9_800, 13_600, 7_100, 15_400, 6_200, 10_100,
                 ])
-                // Personal bests — fixed all-time records so the (mostly
-                // below-the-fold) card renders deterministically.
+                // Personal bests - fixed all-time records so the (mostly below-the-fold)
+                // card renders deterministically.
                 state.stepsBests = MetricBests(
                     bestDay: PersonalBest(value: 18_432, day: DayKey(year: 2026, month: 5, day: 3)),
                     bestWeek: PersonalBest(value: 94_210, day: DayKey(year: 2026, month: 4, day: 28)),
-                    bestMonth: PersonalBest(value: 382_140, day: DayKey(year: 2026, month: 3, day: 1)),
-                    streak: StreakRecord(
-                        longest: 23, current: 5,
-                        longestStart: DayKey(year: 2026, month: 3, day: 1),
-                        longestEnd: DayKey(year: 2026, month: 3, day: 23)
-                    )
+                    bestMonth: PersonalBest(value: 382_140, day: DayKey(year: 2026, month: 3, day: 1))
                 )
-                // Tank records — a fixed archived roster so the card renders
-                // deterministic records (fastest + biggest = Speedy, busiest
-                // month = May with 2, most-raised = goldfish ×2).
-                state.$galleryRecords.withLock { $0 = Self.sampleRecords }
+                // Tank records - a fixed archived roster so the card renders deterministic
+                // records (fastest + biggest = Speedy, busiest month = May with 2,
+                // most-raised = goldfish ×2).
+                state.$galleryRecords = Shared(value: Self.sampleRecords)
             }
             return state
         }
@@ -160,9 +160,8 @@ struct StatsFeatureSnapshotTests {
             return Self.calendar.date(from: c) ?? Date(timeIntervalSinceReferenceDate: 0)
         }()
 
-        /// First day of the displayed calendar month (May 2026) for the premium
-        /// `monthlyUnlocked` variant. Anchored at noon UTC so the host's
-        /// `Calendar.current` reads it as May 1 regardless of timezone (only the
+        /// First day of the displayed calendar month (May 2026). Anchored at noon UTC so
+        /// the host's `Calendar.current` reads it as May 1 regardless of timezone (only the
         /// month/day components and weekday are used by the calendar view).
         private static let calendarMonthStart: Date = {
             var c = DateComponents()
@@ -189,7 +188,7 @@ struct StatsFeatureSnapshotTests {
             return counts
         }
 
-        /// Lifetime days active, behind the figure the screen opens on. Two digits
+        /// Lifetime days active, behind the figure the tab opens on. Two digits
         /// rather than one or three: it is the width the header is authored around,
         /// and a single digit would let a widened number go unnoticed in the baselines.
         /// The days themselves are arbitrary - only the count is rendered.
@@ -198,20 +197,18 @@ struct StatsFeatureSnapshotTests {
         )
 
         /// May 1…N, 2026 (N = `values.count`, here 19 so today = the 19th) for
-        /// the premium `monthlyUnlocked` variant's activity calendar — one
-        /// `DayCount` per past/today day; later days have no entry and render as
-        /// blank/future cells.
+        /// the `allCardsFilled` variant's activity calendar - one `DayCount` per
+        /// past/today day; later days have no entry and render as blank/future cells.
         static func sampleCalendarCounts(values: [Int]) -> [DayCount] {
             values.enumerated().map { index, value in
                 DayCount(day: DayKey(year: 2026, month: 5, day: index + 1), count: value)
             }
         }
 
-        /// A fixed archived roster for the premium `monthlyUnlocked` variant's
-        /// Tank records card: two goldfish (one fast + big, both in May) and a
-        /// betta (April) → fastest + biggest = "Speedy", busiest month = May (2),
-        /// most-raised = goldfish (2). Dates anchored at noon UTC so the month
-        /// grouping reads the same regardless of timezone.
+        /// A fixed archived roster for the `allCardsFilled` variant's Tank records card:
+        /// two goldfish (one fast + big, both in May) and a betta (April) → fastest +
+        /// biggest = "Speedy", busiest month = May (2), most-raised = goldfish (2). Dates
+        /// anchored at noon UTC so the month grouping reads the same regardless of timezone.
         static let sampleRecords: [GalleryRecord] = {
             let repo = BundledSpeciesRepository()
             func record(_ name: String, _ speciesID: String, days: Int, steps: Int, month: Int, day: Int) -> GalleryRecord {
@@ -233,9 +230,8 @@ struct StatsFeatureSnapshotTests {
             ]
         }()
 
-        /// 12 months of per-month values (Jul 2025 – Jun 2026) for the premium
-        /// `monthlyUnlocked` variant — `values` are the daily step averages in
-        /// order.
+        /// 12 months of per-month values (Jul 2025 – Jun 2026) for the `allCardsFilled`
+        /// variant - `values` are the daily step averages in order.
         static func sampleMonths(values: [Int]) -> [MonthAverage] {
             var months: [MonthAverage] = []
             var year = 2025

@@ -130,7 +130,7 @@ public enum UITestLaunchArgument: String {
     case failingProductLoadSubscriptionMock = "uitest-failing-product-load-subscription-mock"
 
     /// Make the DEBUG permission mocks report permissions as denied, surfacing the
-    /// denied-permission UI: Stats' "Connect Apple Health" prompt, Settings' "Not connected" /
+    /// denied-permission UI: the Progress tab's "Connect Apple Health" prompt, Settings' "Not connected" /
     /// "Disabled" rows, the walk-reminders card's "Open Settings" route, and onboarding's
     /// blocked Health page and its reminders page's Open Settings and Not now. The mocks read this
     /// flag's raw key from `UserDefaults.standard` (the launch arg's NSArgumentDomain) since
@@ -202,7 +202,7 @@ public enum UITestLaunchArgument: String {
     /// creatures occupy the visible rows (see `AppLaunch`'s screenshot-roster helper).
     case screenshotGallery = "uitest-screenshot-gallery"
 
-    /// Seed an active tank for the Stats screenshot. Also read by
+    /// Seed an active tank for the 06_Stats screenshot, which is the Progress tab. Also read by
     /// `MockHealthKitService.dailySteps` (via its raw key, since `AppDependencies` can't import this
     /// enum) so it returns a varied 7-day step series and the weekly chart renders full bars.
     case screenshotStats = "uitest-screenshot-stats"

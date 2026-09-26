@@ -13,98 +13,47 @@ public struct PersonalBest: Hashable, Sendable {
     }
 }
 
-/// Longest-ever run of consecutive qualifying days, plus the run that's still
-/// going (0 once it's broken). "Qualifying" is a day that clears the daily
-/// steps goal.
-public struct StreakRecord: Hashable, Sendable {
-    public let longest: Int
-    public let current: Int
-    /// First and last day of the longest run — `nil` when there's no qualifying
-    /// run (`longest == 0`). Drives the date-range caption under the record.
-    public let longestStart: DayKey?
-    public let longestEnd: DayKey?
-
-    public init(
-        longest: Int,
-        current: Int,
-        longestStart: DayKey? = nil,
-        longestEnd: DayKey? = nil
-    ) {
-        self.longest = longest
-        self.current = current
-        self.longestStart = longestStart
-        self.longestEnd = longestEnd
-    }
-
-    public static let none = StreakRecord(longest: 0, current: 0)
-}
-
-/// One metric's personal bests — best day, week, month, and streak. A `nil`
-/// best day/week/month means no qualifying activity yet (renders as "—").
+/// One metric's personal bests - best day, week and month. A `nil` record means no
+/// activity yet (renders as "—").
+///
+/// It carried a streak as well - the longest run of days at 10,000 steps or more, and
+/// the run still going - until the Progress tab took this card over. The onboarding tour
+/// promises there are no streaks to lose, and a record of the longest one is a streak by
+/// another name.
 public struct MetricBests: Hashable, Sendable {
     public let bestDay: PersonalBest?
     public let bestWeek: PersonalBest?
     public let bestMonth: PersonalBest?
-    public let streak: StreakRecord
 
     public init(
         bestDay: PersonalBest?,
         bestWeek: PersonalBest?,
-        bestMonth: PersonalBest?,
-        streak: StreakRecord
+        bestMonth: PersonalBest?
     ) {
         self.bestDay = bestDay
         self.bestWeek = bestWeek
         self.bestMonth = bestMonth
-        self.streak = streak
     }
 
-    public static let empty = MetricBests(bestDay: nil, bestWeek: nil, bestMonth: nil, streak: .none)
+    public static let empty = MetricBests(bestDay: nil, bestWeek: nil, bestMonth: nil)
 }
 
-/// The premium Personal-bests card body: the steps records - Best day · Best
-/// week · Best month · Longest streak (with the current streak beside it). Pure
-/// view — record values in, no store. The parent (`StatsFeature`'s
-/// `personalBestsCard`) wraps it in the shared `statCardSurface()` and supplies
-/// the loading overlay. When steps access is denied it shows the same
-/// Connect-Apple-Health prompt as the weekly card instead of records.
-///
+/// The Personal-bests card body: the steps records - Best day · Best week · Best month.
+/// Pure view - record values in, no store. The parent (`ProgressFeature`'s
+/// `personalBestsCard`) wraps it in the shared `statCardSurface()` and supplies the
+/// loading overlay. When steps access is denied it shows the same Connect-Apple-Health
+/// prompt as the weekly card instead of records.
 struct PersonalBestsView: View {
 
     let steps: MetricBests
-    /// The daily steps a day must clear to extend the streak — shown in the
-    /// footnote so users know what "longest streak" measures.
-    let stepsGoal: Int
-    /// Whether HealthKit step access is denied — the card then shows the
+    /// Whether HealthKit step access is denied - the card then shows the
     /// Connect prompt rather than (empty) records.
     let stepsDenied: Bool
     let onConnectHealth: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            stepsHalf
-            footnote
-        }
-    }
-
-    /// Explains what "longest streak" means right on the card — the streak rows
-    /// alone don't convey "consecutive days clearing a goal". States the bar
-    /// from `stepsGoal` so the copy can't drift from the rule.
-    private var footnote: some View {
-        Text(
-            "Stats.PersonalBests.StreakFootnote.Steps \(stepsGoal.formatted())",
-            bundle: .module
-        )
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder
-    private var stepsHalf: some View {
         VStack(alignment: .leading, spacing: 10) {
-            metricTitle("Stats.Steps.Title")
+            metricTitle("Progress.Steps.Title")
             if stepsDenied {
                 ConnectAppleHealthPrompt(onConnect: onConnectHealth)
             } else {
@@ -122,21 +71,20 @@ struct PersonalBestsView: View {
     @ViewBuilder
     private func records(for bests: MetricBests) -> some View {
         recordRow(
-            title: "Stats.PersonalBests.BestDay",
+            title: "Progress.PersonalBests.BestDay",
             value: bests.bestDay.map { $0.value.formatted() },
             caption: bests.bestDay.map { Self.dayCaption($0.day) }
         )
         recordRow(
-            title: "Stats.PersonalBests.BestWeek",
+            title: "Progress.PersonalBests.BestWeek",
             value: bests.bestWeek.map { $0.value.formatted() },
             caption: bests.bestWeek.map { Self.weekCaption($0.day) }
         )
         recordRow(
-            title: "Stats.PersonalBests.BestMonth",
+            title: "Progress.PersonalBests.BestMonth",
             value: bests.bestMonth.map { $0.value.formatted() },
             caption: bests.bestMonth.map { Self.monthCaption($0.day) }
         )
-        streakRow(bests.streak)
     }
 
     private func recordRow(title: LocalizedStringKey, value: String?, caption: String?) -> some View {
@@ -158,36 +106,6 @@ struct PersonalBestsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    @ViewBuilder
-    private func streakRow(_ streak: StreakRecord) -> some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text("Stats.PersonalBests.Streak", bundle: .module)
-                .font(.subheadline)
-            Spacer(minLength: 12)
-            VStack(alignment: .trailing, spacing: 2) {
-                if streak.longest > 0 {
-                    Text("Stats.PersonalBests.DayCount \(streak.longest)", bundle: .module)
-                        .font(.headline)
-                        .monospacedDigit()
-                    if let range = Self.streakRangeCaption(streak) {
-                        Text(range)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                    if streak.current > 0 {
-                        Text("Stats.PersonalBests.Current \(streak.current.formatted())", bundle: .module)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                } else {
-                    Text(verbatim: "—")
-                        .font(.headline)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
     /// "May 3, 2026" — the day a best-day record was set (year included since
     /// records are all-time and can span years).
     private static func dayCaption(_ key: DayKey) -> String {
@@ -195,10 +113,9 @@ struct PersonalBestsView: View {
         return date.formatted(.dateTime.month(.abbreviated).day().year())
     }
 
-    /// "4 Dec – 10 Dec 2025" — the best rolling 7-day window (its first day
-    /// through the 7th). Same range format as the longest streak; the year shows
-    /// once when both ends share it, on both across a boundary (records are
-    /// all-time and can span years).
+    /// "4 Dec – 10 Dec 2025" - the best rolling 7-day window (its first day
+    /// through the 7th). The year shows once when both ends share it, on both
+    /// across a boundary (records are all-time and can span years).
     private static func weekCaption(_ key: DayKey) -> String {
         guard let start = StatBar.date(for: key) else { return "" }
         let endDate = Calendar.current.date(byAdding: .day, value: 6, to: start) ?? start
@@ -211,17 +128,10 @@ struct PersonalBestsView: View {
         return date.formatted(.dateTime.month(.abbreviated).year())
     }
 
-    /// The span of the longest streak — same range format as the best week.
-    private static func streakRangeCaption(_ streak: StreakRecord) -> String? {
-        guard let start = streak.longestStart, let end = streak.longestEnd else { return nil }
-        return dateRangeCaption(from: start, to: end)
-    }
-
     /// A localized date range — "12 Apr – 4 May 2026" in English, "2026年4月12日
     /// 〜5月4日" in Japanese — collapsing to a single date when both ends fall on
     /// the same day. Which part of the range gets elided is the locale's call,
-    /// not ours. `nil` when either date can't be resolved. Shared by the
-    /// best-week window and the longest-streak span.
+    /// not ours. `nil` when either date can't be resolved.
     private static func dateRangeCaption(from startKey: DayKey, to endKey: DayKey) -> String? {
         guard let start = StatBar.date(for: startKey), let end = StatBar.date(for: endKey)
         else { return nil }

@@ -10,7 +10,7 @@ import SwiftUI
 ///
 /// Pure view, driven entirely by the frozen `record.dailyEffort` — no HealthKit
 /// query or log filtering at render time. Renders through the shared
-/// `BarChartView` so the bars match the Stats screen exactly. The caller only
+/// `BarChartView` so the bars match the Progress tab's exactly. The caller only
 /// mounts it when `dailyEffort` is non-empty.
 struct TankBreakdownView: View {
 

@@ -1,97 +1,70 @@
 import SharedUI
 import XCTest
 
-/// End-to-end tests for the **Stats** sheet - the stats screen reached from the Home tab's
-/// Stats pill. Each test seeds an active tank (so the pill exists) and taps through to the
-/// sheet. The chart internals + SpriteKit scene are opaque to XCUITest, so assertions ride the
-/// SwiftUI chrome: the Stats root anchor, the share/close toolbar buttons, the premium cards
-/// and the Connect-Apple-Health prompt.
-final class StatsUITests: PixfinUITestCase {
+/// End-to-end tests for the **Progress** tab, second in the tab bar. Each test launches onto an
+/// active tank and switches to the tab. The charts are opaque to XCUITest, so assertions ride
+/// the SwiftUI chrome: the tab's root anchor, the share button in its navigation bar, the
+/// days-active figure and the Connect-Apple-Health prompt.
+///
+/// This file is still named for the Stats sheet the tab replaced; renaming it is a change to the
+/// Xcode project, not to this code.
+final class ProgressUITests: PixfinUITestCase {
 
-    /// The Stats pill opens the Stats sheet; its Share button is reachable and
-    /// Close dismisses it. Share isn't tapped — it presents the system share sheet, which is
-    /// fragile to assert/dismiss across iOS versions; its presentation is a reducer-test concern,
-    /// so the e2e just confirms the button is present and hittable.
-    func testDaysPillStatsSheetShareAndClose() {
-        let stats = openStats()
+    /// The tab opens from the tab bar, and its Share button is in the navigation bar and
+    /// reachable. Share isn't tapped - it presents the system share sheet, which is fragile to
+    /// assert/dismiss across iOS versions; its presentation is a reducer-test concern, so the
+    /// e2e just confirms the button is present and hittable. There is no close button: the tab
+    /// bar is the way off a tab.
+    func testProgressTabOpensWithShare() {
+        openProgress()
 
-        let share = app.buttons[AccessibilityID.Stats.share]
-        XCTAssertTrue(share.waitForExistence(timeout: 5), "Share button missing from the Stats sheet")
+        let share = app.buttons[AccessibilityID.Progress.share]
+        XCTAssertTrue(share.waitForExistence(timeout: 5), "Share button missing from the Progress tab")
         XCTAssertTrue(share.isHittable, "Share button is not reachable")
-
-        tapButton(AccessibilityID.Stats.close)
-        XCTAssertTrue(stats.waitForNonExistence(timeout: 5), "Close did not dismiss the Stats sheet")
     }
 
-    /// The screen states how many days the user has been active.
+    /// The tab states how many days the user has been active.
     ///
-    /// A count, not just a container: the figure moved here off the tank's quick-stat pill when
-    /// the pills lost their captions, and shipped for one commit rendered on neither surface -
-    /// the spec asserted the destination before the destination existed. Asserting the label
-    /// alone would have passed against an empty card, so this reads the element's text and
-    /// requires a digit in it.
-    func testStatsShowsDaysActiveCount() {
-        openStats()
-        let daysActive = element(AccessibilityID.Stats.daysActive)
+    /// A count, not just a container: the figure moved off the tank's quick-stat pill when the
+    /// pills lost their captions, and shipped for one commit rendered on neither surface - the
+    /// spec asserted the destination before the destination existed. Asserting the label alone
+    /// would have passed against an empty card, so this reads the element's text and requires a
+    /// digit in it.
+    func testProgressShowsDaysActiveCount() {
+        openProgress()
+        let daysActive = element(AccessibilityID.Progress.daysActive)
         XCTAssertTrue(daysActive.waitForExistence(timeout: 5),
-                      "Stats does not show a days-active figure")
+                      "The Progress tab does not show a days-active figure")
         XCTAssertTrue(daysActive.label.contains(where: \.isNumber),
                       "Days-active element carries no number: \(daysActive.label)")
     }
 
-    /// With HealthKit authorization denied, the Stats sheet's steps half shows the "Connect Apple
-    /// Health" empty-state CTA in place of the chart. (`denyPermissions` makes the in-process
-    /// HealthKit mock report unauthorized, so `stepsAccess` resolves to `.denied`.)
-    func testStatsShowsConnectHealthPromptWhenHealthKitDenied() {
-        openStats(denyPermissions: true)
-        XCTAssertTrue(app.buttons[AccessibilityID.Stats.connectHealth].waitForExistence(timeout: 5),
-                      "Stats did not show the Connect Apple Health prompt with HealthKit denied")
-    }
-
-    /// Every premium card is live, and that is the hard paywall's doing: anyone who
-    /// can reach this screen at all either pays or is inside their grace, so
-    /// `PremiumGate` unlocks the lot. The two cases this replaces drove each card's
-    /// Unlock CTA into the paywall and bought from one of them; there is no Unlock
-    /// CTA any more, and no paywall inside the app to open.
-    ///
-    /// Asserted as an absence, because the cards themselves are charts and
-    /// heatmaps that XCUITest cannot see: what is checkable is that the locked
-    /// placeholder is not what is drawn.
-    func testPremiumCardsAreNotLocked() {
-        openStats()
-
-        for unlock in Self.retiredCardUnlocks {
-            XCTAssertFalse(app.buttons[unlock].exists,
-                           "\(unlock) is still drawing a locked placeholder with an Unlock CTA")
-        }
+    /// With HealthKit authorization denied, the tab's steps cards show the "Connect Apple
+    /// Health" prompt in place of their charts. (`denyPermissions` makes the in-process
+    /// HealthKit mock report unauthorized, so `stepsAccess` resolves to `.denied`.) Every steps
+    /// card draws one, so the first is enough.
+    func testProgressShowsConnectHealthPromptWhenHealthKitDenied() {
+        openProgress(denyPermissions: true)
+        let prompt = app.buttons.matching(identifier: AccessibilityID.Progress.connectHealth).firstMatch
+        XCTAssertTrue(prompt.waitForExistence(timeout: 5),
+                      "The Progress tab did not show the Connect Apple Health prompt with HealthKit denied")
     }
 
     // MARK: - Helpers
 
-    /// The Unlock CTA each premium Stats card used to carry, in on-screen
-    /// (top → bottom) order. Kept as the negative assertion above: the ids are
-    /// still declared, so a card that started drawing its locked placeholder
-    /// again would otherwise be silent.
-    private static let retiredCardUnlocks = [
-        AccessibilityID.Stats.monthlyUnlock,
-        AccessibilityID.Stats.calendarUnlock,
-        AccessibilityID.Stats.personalBestsUnlock,
-        AccessibilityID.Stats.tankRecordsUnlock,
-    ]
-
-    /// Seeds an active tank, taps the Stats pill, and asserts the Stats sheet appeared.
-    /// Returns the Stats root element so callers can assert its dismissal.
+    /// Launches onto an active tank, switches to the Progress tab, and asserts it appeared.
+    /// Returns the tab's root element.
     @discardableResult
-    private func openStats(denyPermissions: Bool = false,
-                           file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+    private func openProgress(denyPermissions: Bool = false,
+                              file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
         launch(onboardingSeen: true, seedActiveTank: true, denyPermissions: denyPermissions)
         let tank = element(AccessibilityID.Tank.root)
         XCTAssertTrue(tank.waitForExistence(timeout: 5), "Active tank did not appear", file: file, line: line)
 
-        tapAny(AccessibilityID.Tank.daysPill)
-        let stats = element(AccessibilityID.Stats.root)
-        XCTAssertTrue(stats.waitForExistence(timeout: 5),
-                      "The Stats pill did not open the Stats sheet", file: file, line: line)
-        return stats
+        openTab(AccessibilityID.Tab.progress, label: "Progress", fallbackIndex: 1, file: file, line: line)
+        let progress = element(AccessibilityID.Progress.root)
+        XCTAssertTrue(progress.waitForExistence(timeout: 5),
+                      "The tab bar did not open the Progress tab", file: file, line: line)
+        return progress
     }
 }

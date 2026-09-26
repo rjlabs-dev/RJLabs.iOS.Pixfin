@@ -44,10 +44,10 @@ class PixfinUITestCase: XCTestCase {
     /// version so the What's New row badges; `emptyGallery` skips the dev gallery seed
     /// so the roster opens empty (it's otherwise seeded with 14 creatures on every DEBUG launch);
     /// `denyPermissions` makes the HealthKit + Notifications mocks report unauthorized, surfacing the
-    /// denied-permission UI (Stats' "Connect Apple Health" prompt, Settings' "Not connected" rows,
+    /// denied-permission UI (the Progress tab's "Connect Apple Health" prompt, Settings' "Not connected" rows,
     /// the reminders card's "Open Settings" route); `notificationsNotDetermined` makes the
     /// Notifications mock report never-asked instead, so that card offers "Allow";
-    /// `screenshotStats` seats the Stats screenshot's active tank and gives the HealthKit
+    /// `screenshotStats` seats the 06_Stats screenshot's active tank and gives the HealthKit
     /// mock a readable, varied step history, so a week of steps comes back wherever the
     /// app reads one (onboarding's plan page among them).
     /// All via the DEBUG launch hooks. The subscription-mock flags are mutually exclusive — pass at
@@ -206,8 +206,8 @@ class PixfinUITestCase: XCTestCase {
     /// onto the underlying tab-bar button across iOS versions — so this needs a fallback, and this
     /// is the one chokepoint for that uncertainty.
     ///
-    /// `fallbackIndex` is the **locale-independent** fallback (tab bar order: 0 Tank, 1 Gallery,
-    /// 2 Settings) and is tried first when supplied. Pass it from any run that isn't in English:
+    /// `fallbackIndex` is the **locale-independent** fallback (tab bar order: 0 Tank, 1 Progress,
+    /// 2 Gallery, 3 Settings) and is tried first when supplied. Pass it from any run that isn't in English:
     /// the `label` fallback below matches the tab's *visible* title, so it silently stops working
     /// the moment the app is launched with `-AppleLanguages` — which is exactly what the marketing
     /// video capture does for its six non-English locales.

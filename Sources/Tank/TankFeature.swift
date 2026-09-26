@@ -10,7 +10,6 @@ import Paywall
 import Progression
 import SharedUI
 import Sharing
-import Stats
 import SwiftUI
 import TankBackground
 // For the walk-reminders schedule the Reminders pill opens, and the goal its
@@ -29,7 +28,7 @@ import WalkReminders
 /// feature emits `.delegate(.openNewTankFlow)` to request the first push and
 /// exposes `confirmNewTank(theme:journey:species:name:)` so the parent can
 /// commit the result of the final step. `WalkRemindersFeature`,
-/// `PaywallFeature`, `MorphOfferFeature` and `StatsFeature` are presented as
+/// `PaywallFeature` and `MorphOfferFeature` are presented as
 /// sheets on this feature; the long-press
 /// `CreatureDetailFeature` sheet is owned by the simulation feature so the
 /// scene's interaction lifecycle stays self-contained.
@@ -402,7 +401,6 @@ public struct TankFeature {
         /// Gated on the art being on disk, which is what lets the catalog ship
         /// ahead of its sprites: nothing is ever offered that cannot be drawn.
         public var morphOffers: [CreatureVariant]
-        @Presents public var stats: StatsFeature.State?
 
         /// The how-to for putting Pixfin outside the app - on the Home Screen, the Lock
         /// Screen, the Apple Watch - over the tank. Settings' sheet (`WidgetGuideSheet`),
@@ -541,7 +539,7 @@ public struct TankFeature {
         /// Every clause that declines has a later report of the tank that counts the prompt
         /// instead, which is what keeps it to one impression per appearance: the app in the
         /// foreground with no launch report owed (else the first activation's owed report),
-        /// the tank tab on screen (else the switch back to it), and none of the four sheets
+        /// the tank tab on screen (else the switch back to it), and none of the three sheets
         /// this feature presents over the tank (else that sheet's close). The creature-detail
         /// sheet belongs to the simulation and its close re-reports nothing, so it does not
         /// hold the count back.
@@ -559,7 +557,6 @@ public struct TankFeature {
                 && walkReminders == nil
                 && paywall == nil
                 && morphOffer == nil
-                && stats == nil
         }
 
         /// The creature's current growth stage paired with its index in the
@@ -657,14 +654,13 @@ public struct TankFeature {
             )
         }
 
-        /// Nothing is presented over the tank - none of the five sheets this feature
+        /// Nothing is presented over the tank - none of the four sheets this feature
         /// presents, nor the creature's detail sheet. The cheer waits for this: a loop
         /// played behind a sheet is a loop nobody saw.
         var isTankUncovered: Bool {
             walkReminders == nil
                 && paywall == nil
                 && morphOffer == nil
-                && stats == nil
                 && widgetGuide == nil
                 && !simulation.isPresentingCreatureDetail
         }
@@ -737,18 +733,12 @@ public struct TankFeature {
         /// launches, because `.onLoad` is `@State`-backed and a tab view is never destroyed.
         /// Two denominators for one tab is a trap; this makes them the same number.
         case tabReappeared
-        /// The Stats pill was tapped - presents the Stats sheet.
-        ///
-        /// Named for what the pill is rather than for the days-active count it
-        /// used to carry; the shipped analytics id and accessibility id both
-        /// still say "days" because those are wire contracts and this is not.
-        case statsPillTapped
         /// The Reminders pill was tapped - presents the walk-reminders schedule,
         /// which this pill is the only door to.
         case remindersPillTapped
         /// The connect prompt under the steps bar was tapped. The reducer only
         /// records the event; opening the Health app is the view's job via
-        /// `@Environment(\.openURL)`, matching how Stats and Settings do it.
+        /// `@Environment(\.openURL)`, matching how the Progress tab and Settings do it.
         case connectAppleHealthTapped
         /// A steps-access answer turned the connect prompt on while the tank was in front of
         /// someone. Analytics only - sent by the effect `State.reduce(canReadSteps:)` returns,
@@ -769,12 +759,10 @@ public struct TankFeature {
         /// `onAppear` / `onDisappear`). Gated against `isForeground`.
         case sceneVisibilityChanged(Bool)
         /// The app entered / left the foreground (`scenePhase == .active`). Besides
-        /// the audio lifecycle, a return asks a presented stats sheet to re-probe
-        /// steps access and a presented reminders sheet to re-read notification
-        /// permission: each sends the user out to fix a permission - the Health app,
-        /// iOS Settings - and they come straight back to a sheet that loaded once. The
-        /// first activation also delivers a launch report the tab held back while it
-        /// loaded out of sight.
+        /// the audio lifecycle, a return asks a presented reminders sheet to re-read
+        /// notification permission: it sends the user out to iOS Settings to fix it, and
+        /// they come straight back to a sheet that loaded once. The first activation also
+        /// delivers a launch report the tab held back while it loaded out of sight.
         case foregroundChanged(Bool)
         /// A leg of the bar's travel set off toward this count, carried by the animation
         /// that moves it there.
@@ -857,7 +845,6 @@ public struct TankFeature {
         case walkReminders(PresentationAction<WalkRemindersFeature.Action>)
         case paywall(PresentationAction<PaywallFeature.Action>)
         case morphOffer(PresentationAction<MorphOfferFeature.Action>)
-        case stats(PresentationAction<StatsFeature.Action>)
 
         case delegate(Delegate)
     }
@@ -962,7 +949,6 @@ public struct TankFeature {
         .ifLet(\.$walkReminders, action: \.walkReminders) { WalkRemindersFeature() }
         .ifLet(\.$paywall,        action: \.paywall)        { PaywallFeature() }
         .ifLet(\.$morphOffer,     action: \.morphOffer)     { MorphOfferFeature() }
-        .ifLet(\.$stats,          action: \.stats)          { StatsFeature() }
         // Thunder for the storm journey's lightning, scheduled against the
         // strike times the backdrop is drawing from (`WeatherClock` +
         // `StormFlashView.nextStrike`) rather than baked into the ambient loop.
@@ -1163,7 +1149,7 @@ extension TankFeature {
 
         // The interactive swipe: `ifLet` has already nil'd the presentation, so there is
         // nothing to clear - only the announcement is owed.
-        case .walkReminders(.dismiss), .stats(.dismiss):
+        case .walkReminders(.dismiss):
             return .send(.screenReappeared)
 
         case .cloudRestoreCompleted:
@@ -1196,15 +1182,6 @@ extension TankFeature {
             return .send(.screenReappeared)
 
         case .walkReminders:
-            return .none
-
-        // MARK: Stats
-
-        case .stats(.presented(.delegate(.dismissed))):
-            state.stats = nil
-            return .send(.screenReappeared)
-
-        case .stats:
             return .none
 
         // MARK: Reduce motion (env → reducer → simulation push)
@@ -1249,17 +1226,15 @@ extension TankFeature {
             // the tab switch gives.
             let foregroundBar = syncStepsBar(state: &state)
             let foregroundAudio = updateAmbientAudio(state: &state)
-            // Routed through here rather than observed by the sheets' own views:
-            // this reducer already carries the signal and owns the presentations,
+            // Routed through here rather than observed by the sheet's own view:
+            // this reducer already carries the signal and owns the presentation,
             // which keeps the edge where a test can see it. Guarded on presence,
             // because a presented action sent to a nil child is a runtime warning.
             //
-            // Both sheets send the user out of the app to fix a permission and back
-            // to a screen that loaded once: Stats to the Health app for steps, the
-            // reminders to iOS Settings for notifications.
-            let statsRefresh: Effect<Action> = foreground && state.stats != nil
-                ? .send(.stats(.presented(.refreshStepsAccess)))
-                : .none
+            // The sheet sends the user out of the app to iOS Settings to fix the
+            // notification permission, and back to a screen that loaded once. (The
+            // Progress tab, which does the same for steps, was a sheet here too; as a
+            // tab it is re-probed by the app root, whichever tab is showing.)
             let remindersRefresh: Effect<Action> = foreground && state.walkReminders != nil
                 ? .send(.walkReminders(.presented(.refreshAuthStatus)))
                 : .none
@@ -1271,7 +1246,6 @@ extension TankFeature {
                 foregroundBar,
                 foregroundAudio,
                 resumeParkedTransformation(state: &state),
-                statsRefresh,
                 remindersRefresh,
                 foregroundWalk
             )
@@ -1317,10 +1291,6 @@ extension TankFeature {
             return .none
 
         // MARK: Pill taps
-
-        case .statsPillTapped:
-            state.stats = StatsFeature.State()
-            return .none
 
         case .stepsConnectPromptAppeared:
             // Reported, not acted on - see the analytics map.
@@ -2567,19 +2537,6 @@ extension TankFeature {
             guard let paywall = state.paywall else { return [] }
             return [PaywallFeature.dismissedCommand(state: paywall)]
 
-        // The tier, because this tap is the Stats screen's visit count: `stats_viewed` fires
-        // again on every reveal of that screen, so it counts appearances rather
-        // than visits. A bare tap left the visit count merged across tiers
-        // while `tank_viewed`, which it is read against, splits by them. The tier rather than
-        // anything the pill shows, because the pill shows nothing, and the tier decides whether
-        // the screen it opens is one free card over five locks or six live ones. Pre-base is the
-        // right read - a tap changes nothing about who is tapping.
-        case .statsPillTapped:
-            return [.track(.init(
-                id: .tankPillStatsTapped,
-                properties: [.isPremium: .bool(state.entitlement.isPremium)]
-            ))]
-
         case .remindersPillTapped:
             // The count the pill was showing when it was tapped. Without it the event
             // says the door was opened and nothing about who opened it, and the whole
@@ -2597,9 +2554,6 @@ extension TankFeature {
         // reaches that reducer, so this is the only place that route is counted.
         // `.analytics` is the outermost element here, so the sheet is still seated in
         // pre-base state and the schedule reads as the one the user left on.
-        //
-        // The stats sheet's twin is deliberately absent: it has no dismissal event, only
-        // the `stats_viewed` impression that `screenReappeared` re-reports.
         case .walkReminders(.dismiss):
             guard let reminders = state.walkReminders else { return [] }
             return [WalkRemindersFeature.dismissedCommand(state: reminders)]
@@ -3301,9 +3255,6 @@ public struct TankView: View {
         .sheet(item: $store.scope(\.morphOffer, action: \.morphOffer)) { childStore in
             MorphOfferView(store: childStore)
         }
-        .sheet(item: $store.scope(\.stats, action: \.stats)) { childStore in
-            StatsView(store: childStore)
-        }
         // The widget how-to, once, after the purchase the onboarding tour led to: Settings'
         // sheet, on the places the reader picked on the tour's placement page.
         .sheet(item: $store.widgetGuide) { guide in
@@ -3613,11 +3564,11 @@ struct ActiveTankScreenContent<Scene: View>: View {
     // The creature's name, the day counter, and the quick-stat pills, in whichever
     // of two arrangements the width can hold:
     //
-    //   A   Guppy >                    [R][S][*][^]      one pill row
+    //   A   Guppy >                       [R][*][^]      one pill row
     //       Day 3 - Sub-adult
     //
-    //   B   Clownfish >                    [R][S]        two-row pill grid
-    //       Day 3 - Sub-adult              [*][^]
+    //   B   Clownfish >                      [R][*]      two-row pill grid
+    //       Day 3 - Sub-adult                   [^]
     //
     // **A survives only while the pills fit inside half the row.** `HalvedPillRow`
     // reports twice the block's own width when `ViewThatFits` measures it, so the
@@ -3625,22 +3576,22 @@ struct ActiveTankScreenContent<Scene: View>: View {
     // carries the mechanism, and the argument for why the grid is the better-looking
     // arrangement rather than merely the fallback.
     //
-    // **What it resolves to:** four pills are 196 pt for a subscriber and five are
-    // 244 with the Premium crown, against a half-row of 168 pt on a 375 pt phone and
-    // 200 on a 440. So a free user gets B on every phone and A on an iPad, and a
-    // subscriber gets B on every phone but the 440 pt Pro Max, where 196 clears the
-    // half by 4 pt at the default type size - one size up and it is B there too.
-    // (While the Water pill was in the row the blocks were 258 and 306, which no
-    // phone held, so both tiers got B everywhere.) The completed screen's three
-    // circles are 134 pt, inside half of even the narrowest row - though that screen
-    // is a plain `HStack` and never comes through here at all.
+    // **What it resolves to:** the three pills - Reminders, Sound, Share - are 148 pt,
+    // or 134 with no reminder switched on, against a half-row of 168 pt on a 375 pt
+    // phone and 200 on a 440. So every phone gets A at the default type size, and B is
+    // what large Dynamic Type steps down to. It was the other way round while the row
+    // carried a Stats pill (196 pt) and, for a while, a Premium crown beside it (244):
+    // then B was the rule on phones and A the exception, and before those the Water
+    // pill made every phone B. The completed screen's two circles are 86 pt, and that
+    // screen is a plain `HStack` that never comes through here at all.
     //
     // **This replaced a rule that was the name's.** A survived while the name still
     // fit beside a fixed block of pills, which on a 375 pt phone once left it 67 pt:
     // the creature's name at the pills' size, on the pills' baseline, in a sliver.
     // The name can still force the step down - it is the second term of
-    // `HalvedPillRow.idealWidth` - but it never binds now, since wherever the pills
-    // clear the half there are well over a hundred points left for the text.
+    // `HalvedPillRow.idealWidth` - and with three pills it binds again for a long
+    // name: on a 375 pt phone A leaves the name 177 pt, so a longer one takes the
+    // header down to B, where it has 225.
     //
     // **The name is naturally sized rather than greedy**, which an even earlier version
     // got wrong: `maxWidth: .infinity` beside a fixed pill row meant it truncated
@@ -3651,25 +3602,17 @@ struct ActiveTankScreenContent<Scene: View>: View {
     // without anyone hardcoding a half. `ViewThatFits` renders its last branch even
     // when that branch does not fit, so a 32-character name does not escape into a
     // full-width line - it lands in B and truncates against the grid, which on a
-    // 375 pt phone leaves it 177 pt of the row's 335 for a free user and 225 for a
-    // subscriber. (There WAS a third branch that stacked the pills under a full-width
-    // name. It is gone: a 32-character name spanning the screen above a floating row
-    // of pills looked exactly as bad as it sounds.)
+    // 375 pt phone leaves it 225 pt of the row's 335. (There WAS a third branch that
+    // stacked the pills under a full-width name. It is gone: a 32-character name
+    // spanning the screen above a floating row of pills looked exactly as bad as it
+    // sounds.)
     //
     // **B earns its place on height, not width.** Wrapping the pills makes the block
-    // narrower (148 pt against 244 with the crown, 100 against 196 without) and taller
-    // (84 against 38), and the height is not a cost because the day counter moves up
-    // beside the grid and wraps inside space the pills had already claimed. Measured,
-    // the longest localized day line is Italian at ~203 pt, so it wraps in the free
-    // tier's 177 pt column; two lines is 40 pt against the 46 the grid leaves under a
-    // 38 pt name. Free. Put the day counter back on its own line below and B is 104 pt
-    // tall for no gain.
-    //
-    // **B is not the same width for both tiers any more.** The grid breaks where the
-    // top row first covers the bottom one, which is after three pills with the crown
-    // and after two without it, so subscribing widens the text column from 177 pt to
-    // 225. The five- and six-pill rows of the Water pill's time happened to break at
-    // the same pill and share one width; that coincidence went with it.
+    // narrower (100 pt against 148) and taller (84 against 38), and the height is not
+    // a cost because the day counter moves up beside the grid and wraps inside space
+    // the pills had already claimed: two lines is 40 pt against the 46 the grid leaves
+    // under a 38 pt name. Put the day counter back on its own line below and B is
+    // 104 pt tall for no gain.
     private var topRow: some View {
         ViewThatFits(in: .horizontal) {
             VStack(alignment: .leading, spacing: 0) {
@@ -3733,12 +3676,13 @@ struct ActiveTankScreenContent<Scene: View>: View {
     /// gap would have taken 48 of the 77 left, leaving the name and its chevron
     /// 29.
     ///
-    /// A pill for the Premium crown has since shipped anyway, and the arithmetic
-    /// above is why the creature's door could not have been one too. The row is
-    /// gated on the pills fitting inside half of it (`HalvedPillRow`), so on a
-    /// phone it is almost always the grid, which leaves the name 177 pt for a
-    /// free user and 225 for a subscriber. `QuickStatPillsView.splitIndex`
-    /// carries that half of it.
+    /// A pill for the Premium crown shipped anyway, and went with the hard
+    /// paywall, and the Stats pill has gone to a tab of its own. The row is gated
+    /// on the pills fitting inside half of it (`HalvedPillRow`), and its three
+    /// pills now do on every phone, so the name has the rest of the line beside
+    /// them; under large type it steps down to the grid, which leaves the name
+    /// 225 pt on the narrowest phone. `QuickStatPillsView.splitIndex` carries that
+    /// half of it.
     private var creatureNameButton: some View {
         Button {
             store.send(.simulation(.creatureNameTapped))
@@ -3882,7 +3826,6 @@ struct ActiveTankScreenContent<Scene: View>: View {
     private func quickStatPills(_ layout: QuickStatPillsView.Layout) -> some View {
         QuickStatPillsView(
             layout: layout,
-            onStatsTap:     { store.send(.statsPillTapped) },
             reminderCount:  store.enabledReminderCount,
             onRemindersTap: { store.send(.remindersPillTapped) },
             soundEnabled: store.soundEnabled,
@@ -4129,13 +4072,12 @@ struct CompletedTankScreenContent<Scene: View>: View {
     private var topRow: some View {
         HStack {
             Spacer()
-            // Stats · Sound · Share, grouped and right-aligned - three count-less
-            // circles, the active row minus its Reminders pill (a finished tank is
-            // a trophy, and nothing on it is worth a reminder). All render through
+            // Sound · Share, grouped and right-aligned - two count-less circles,
+            // the active row minus its Reminders pill (a finished tank is a trophy,
+            // and nothing on it is worth a reminder). All render through
             // QuickStatPillsView so the two screens' pills are the same object,
             // not a matched pair.
             QuickStatPillsView(
-                onStatsTap: { store.send(.statsPillTapped) },
                 soundEnabled: store.soundEnabled,
                 onSoundTap: { store.send(.soundToggled) },
                 onShareTap: { store.send(.shareCompletionTapped) }

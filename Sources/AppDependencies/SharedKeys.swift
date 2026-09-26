@@ -166,8 +166,8 @@ extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<Set<DayKe
 
     /// Set of calendar days on which the user produced any tracked activity:
     /// a day the active tank's steps moved, or a day a tank was started (both
-    /// recorded by `TankFeature`). Drives the "Days active" count on the Stats
-    /// screen and the Gallery lifetime-stats header. Synced to the user's
+    /// recorded by `TankFeature`). Drives the "Days active" count on the Progress
+    /// tab and the Gallery lifetime-stats header. Synced to the user's
     /// private CloudKit DB.
     public static var daysActive: Self {
         Self[

@@ -406,7 +406,7 @@ public enum AppLaunch {
             setDays(daysActive(580))
         }
 
-        // 06_Stats — an active tank so the Stats pill opens the sheet. The varied weekly and
+        // 06_Stats - an active tank behind the Progress tab the frame opens. The varied weekly and
         // monthly step series come from `MockHealthKitService`'s `dailySteps` (reading the
         // `screenshotStats` raw key) + `monthlyAverageSteps`.
         if UITestLaunchArgument.screenshotStats.isEnabled,
@@ -526,8 +526,7 @@ public enum AppLaunch {
 
         // Premium for EVERY video shot. Without it the take would open on the hard paywall - the
         // launch gate shuts on anybody who is not paying - and, behind it, the Gallery would show
-        // the free 3-creature cap, the Encyclopedia would lock its Reef + Deep Sea sections and
-        // Stats would render LockedStatCard placeholders.
+        // the free 3-creature cap and the Encyclopedia would lock its Reef + Deep Sea sections.
         //
         // This write alone is NOT enough, and that is the trap: the launch reconcile
         // calls the subscription service, and the real one re-derives the simulator's empty

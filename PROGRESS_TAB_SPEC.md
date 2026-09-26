@@ -75,7 +75,7 @@ Share stays in the navigation bar; part 8 changes what it posts.
 
 | Part | What                                                             | Needs   | Status  |
 | ---: | ---------------------------------------------------------------- | ------- | ------- |
-|    1 | The tab: Stats becomes Progress, and the pill goes               | nothing | Planned |
+|    1 | The tab: Stats becomes Progress, and the pill goes               | nothing | Built   |
 |    2 | The plan's history: its start, the goal on any day, and one read | 1       | Planned |
 |    3 | Your plan and Plan progress                                      | 2       | Planned |
 |    4 | Goals met                                                        | 2       | Planned |
@@ -136,7 +136,7 @@ One conversation per part, in this order. The tab ships whole after every part: 
 
 ## 1. The tab: Stats becomes Progress
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Reference:** `IMG_0522`'s tab bar: Home · Progress · Groups · Profile.
 - **Job:** move today's Stats screen into a Progress tab, second in the tab bar, and take the Stats pill off the tank. The cards stay as they are today, minus the locks and the streak; later parts replace them.
 
@@ -187,6 +187,19 @@ One conversation per part, in this order. The tab ships whole after every part: 
 - §3.7.3: *That is the difference from the Stats screen's streak card* (there is no streak card now).
 - §3.19: the surface (a tab, not a sheet), the subscription gating, and card 4's streak.
 - Stack §2.2 (the feature tree), §4.1 and §4.4 (the target), and §11 (the retired ids, and the Stats connect prompt's paragraph).
+
+**As built**
+
+- **Where things live.** `Sources/Progress/ProgressFeature.swift` holds the reducer and the views (`ProgressTabView` → `ProgressContent` → `ProgressScreenContent`, then `StatChartSection`, `StatBar`, `ConnectAppleHealthPrompt`, `statCardSurface()`); beside it `ActivityCalendarView.swift`, `PersonalBestsView.swift` (`PersonalBest`, `MetricBests` without a streak), `TankRecordsView.swift` and `Resources/Localizable.xcstrings`. Tests are `Tests/ProgressTests/ProgressFeatureTests.swift` and `ProgressFeatureSnapshotTests.swift`. The UI tests are the class `ProgressUITests`, still in `PixfinUITests/StatsUITests.swift` until the file is renamed in Xcode.
+- **A return reads in place.** `load(_:inPlace:)` is the one load. The first load and `.reload` set every loading flag and put the calendar on this month; a return (`tabReappeared`, or `refreshStepsAccess` while steps are readable) sets none, keeps the calendar's month and moves only the window and `calendarToday`. What a return reads goes by `stepsAccess` (`refreshOnReturn`): `.unknown` nothing, `.denied` one probe (a flip reloads fully), `.unavailable` a full `.reload`, `.granted` every card in place.
+- **The foreground reaches the tab whichever tab is showing**, so a readable tab behind another one reads its cards too, and reads again when the reader switches to it. Part 2's eight-day return read makes that cheap.
+- **The connect prompt** is counted at the return itself when it is already up: `tabReappeared` clears the count, and the prompt is in front of someone again that moment.
+- **Share carries the records for both tiers.** With `unlocksPremium` gone there was nothing to gate them on, and part 8 replaces the card.
+- **Strings.** `Stats.PersonalBests.DayCount` became `Progress.TankRecords.DayCount`, since only tank records draw it now. `Stats.Premium.*` (with the already-unused `CTA`), the streak's three strings (`Streak`, `StreakFootnote.Steps`, `Current`) and `Tank.Pill.Stats` are gone. The tab and the title are *Progress* · *Fortschritt* · *Progreso* · *Progrès* · *Progressi* · *Progresso* · 進捗 · 进度 · 進度. At the tab bar's 10 pt semibold the widest labels are German *Einstellungen* (68 pt) and Italian *Impostazioni* (64 pt), measured with the Mac's system font, so four slots on a 375 pt phone should hold every language; tab-bar labels do not grow with Dynamic Type. Not yet seen on a device.
+- **`Delegate` went with `dismissed`**, its only case.
+- **Tests.** The snapshot variant `monthlyUnlocked` is `allCardsFilled`, and every variant pins the calendar's month and today and a value-backed roster, since every card draws in every variant now. Two Tank tests that used the Stats sheet as a sheet over the tank use the walk-reminders sheet. Tank's pill-row tests pin the three-pill widths, and a new one pins that a name over about 177 pt on a 375 pt phone steps the header down to the grid: with three pills the name's term of `HalvedPillRow.idealWidth` binds again.
+- **Kept for part 9:** `UITestLaunchArgument.screenshotStats` and the `06_Stats` frame, which now opens the tab (`fallbackIndex: 1`).
+- **Baselines to record:** `Tests/ProgressTests/__Snapshots__/ProgressFeatureSnapshotTests/`, new, and the Tank suites whose pill row lost a pill. `Tests/StatsTests/__Snapshots__/` is orphaned.
 
 ## 2. The plan's history
 
