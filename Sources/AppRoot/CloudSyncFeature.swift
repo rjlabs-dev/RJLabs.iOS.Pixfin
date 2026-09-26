@@ -55,6 +55,23 @@ public struct CloudSyncFeature {
         // The append-collections reconcile (union) rather than restore-when-empty,
         // so a second device's appends merge in even when local already has data.
         case reconciledGalleryRecords([GalleryRecord])
+        case delegate(Delegate)
+    }
+
+    @CasePathable
+    public enum Delegate: Equatable, Sendable {
+        /// The launch restore has answered for every single-value slice: each was
+        /// seated from the cloud, found absent there, or skipped because iCloud is
+        /// unavailable. Sent once per `.start`, ahead of the gallery reconcile.
+        ///
+        /// It exists for whatever wants to start a tank at launch. A new tank writes
+        /// `currentTank`, `daysActive` and `lifetimeTanksStarted`, and this restore
+        /// only fills a slice that is still empty when it starts - so a tank started
+        /// first would stop the user's own tank, days and tank count ever coming back,
+        /// and then mirror the new ones over them. The gallery is left out on purpose:
+        /// it is reconciled by union, so nothing written first can cost it anything,
+        /// and waiting on its query would only make the wait longer.
+        case launchRestoreFinished
     }
 
     @Dependency(\.cloudSyncService) var cloudSyncService
@@ -72,7 +89,11 @@ public struct CloudSyncFeature {
                 let restoreDays = state.daysActive.isEmpty
                 let restoreTanksStarted = state.lifetimeTanksStarted == 0
                 return .run { [cloudSyncService] send in
-                    guard await cloudSyncService.accountStatus() == .available else { return }
+                    guard await cloudSyncService.accountStatus() == .available else {
+                        // Nothing will come back, which is an answer too.
+                        await send(.delegate(.launchRestoreFinished))
+                        return
+                    }
 
                     if restoreTank,
                        let value: Tank = await Self.fetch(cloudSyncService, "currentTank") {
@@ -86,6 +107,10 @@ public struct CloudSyncFeature {
                        let value: Int = await Self.fetch(cloudSyncService, "lifetimeTanksStarted") {
                         await send(.restoredLifetimeTanksStarted(value))
                     }
+                    // After the three sends above, which the store has reduced by the time
+                    // each returns, so whatever the cloud held is seated before anything
+                    // hears this.
+                    await send(.delegate(.launchRestoreFinished))
 
                     // Append-collections: union the cloud element set into local
                     // on *every* launch (not just when empty), so a second
@@ -128,6 +153,9 @@ public struct CloudSyncFeature {
                 }
                 guard merged.count != state.galleryRecords.count else { return .none }
                 state.$galleryRecords.withLock { $0 = merged }
+                return .none
+
+            case .delegate:
                 return .none
             }
         }

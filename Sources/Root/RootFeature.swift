@@ -114,6 +114,11 @@ public struct RootFeature {
                 // means in state terms today. The tour hands over, the gate is
                 // the next thing the user sees, and the app is not reachable
                 // past it.
+                //
+                // A reader who already pays meets no paywall, so the same call
+                // owes them what a purchase there would have started: the tank
+                // of the companion the tour chose. The app screen pays it once
+                // the launch restore has answered - see `AppFeature`.
                 app.evaluateHardGate(.onboardingCompleted)
                 state.screen = .app(app)
                 // No explicit onLoad dispatch: the app screen's view fires its

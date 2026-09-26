@@ -1467,6 +1467,173 @@ struct AppFeatureTests {
         await store.finish()
     }
 
+    // MARK: - The tour's hand-off, for a reader who already pays
+
+    /// A reader StoreKit already counts as premium, whose tour chose the octopus and named it
+    /// Inky, at the tour's end on a fresh install: no tank, the gate let them through, and the
+    /// hand-off the paywall would have made is owed.
+    private static func oweTourHandOff(
+        _ state: inout AppFeature.State,
+        placements: Set<OnboardingProfile.Placement>? = nil
+    ) {
+        state.tank.tank.$entitlement.withLock { $0 = .lifetime }
+        state.tank.tank.$currentTank.withLock { $0 = nil }
+        state.tank.$entitlementResolved.withLock { $0 = true }
+        state.tank.$premiumGrace.withLock { $0 = false }
+        seedTourCompanion(placements: placements, in: &state)
+        state.evaluateHardGate(.onboardingCompleted)
+    }
+
+    /// The tour's answers for that companion, as its companion, naming and placement pages
+    /// write them.
+    private static func seedTourCompanion(
+        placements: Set<OnboardingProfile.Placement>? = nil,
+        in state: inout AppFeature.State
+    ) {
+        state.tank.tank.$onboardingProfile.withLock {
+            $0.companionSpeciesID = "octopus"
+            $0.companionJourneyID = BundledJourneyRepository.JourneyID.moonlitReef
+            $0.companionName = "Inky"
+            $0.placements = placements
+        }
+    }
+
+    /// The owed hand-off starts a tank, and a new tank writes three slices the launch restore
+    /// fills only while they are empty - so it waits for the restore to answer, and starts the
+    /// companion's tank the moment it has.
+    @Test("the tour's hand-off waits for the launch restore, then starts the companion's tank")
+    func tourHandOffWaitsForTheRestoreThenStartsTheTank() async throws {
+        let store = Self.makeStore(configure: { state in
+            Self.oweTourHandOff(&state)
+        }, dependencies: {
+            // The new tank's id.
+            $0.uuid = .incrementing
+        })
+        #expect(store.state.tank.owesTourHandOff, "the precondition: the tour's handover owed it")
+        #expect(store.state.tank.tank.currentTank == nil, "and nothing starts before the restore answers")
+
+        await store.send(.cloudSync(.delegate(.launchRestoreFinished))) {
+            $0.launchRestoreFinished = true
+        }
+        await store.receive(\.tank.tourHandOffDue)
+        await store.finish()
+        // Drained so the state below is the tank the chain committed.
+        await store.skipReceivedActions()
+
+        #expect(!store.state.tank.owesTourHandOff, "paid")
+        let tank = try #require(store.state.tank.tank.currentTank, "the companion's tank is running")
+        #expect(tank.companionSpecies.id == "octopus")
+        #expect(tank.journeyID == BundledJourneyRepository.JourneyID.moonlitReef)
+        #expect(tank.companionName == "Inky")
+    }
+
+    /// The tour can end before StoreKit has answered, and the restore can answer first. The held
+    /// gate settling on a premium answer is then the last half to arrive, and pays at once.
+    @Test("a restore that answered before StoreKit did pays the hand-off as the held gate settles")
+    func heldGateSettlingAfterTheRestorePaysTheHandOff() async throws {
+        let store = Self.makeStore(configure: { state in
+            state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.$entitlementResolved.withLock { $0 = false }
+            state.tank.$premiumGrace.withLock { $0 = false }
+            Self.seedTourCompanion(in: &state)
+            state.evaluateHardGate(.onboardingCompleted)
+            state.launchRestoreFinished = true
+        }, dependencies: {
+            $0.uuid = .incrementing
+        })
+        #expect(store.state.tank.pendingHardGate == .onboardingCompleted, "the precondition: the gate is held")
+        #expect(!store.state.tank.owesTourHandOff, "and nothing is owed until StoreKit says who is paying")
+
+        // The reconcile publishes what StoreKit said and marks it resolved before it reports.
+        store.state.tank.tank.$entitlement.withLock { $0 = .lifetime }
+        store.state.tank.$entitlementResolved.withLock { $0 = true }
+        await store.send(.entitlementReconciled)
+        await store.receive(\.tank.tourHandOffDue)
+        await store.finish()
+        await store.skipReceivedActions()
+
+        #expect(store.state.tank.tank.paywall == nil)
+        let tank = try #require(store.state.tank.tank.currentTank, "the companion's tank is running")
+        #expect(tank.companionSpecies.id == "octopus")
+    }
+
+    /// **The case the wait exists for.** A returning subscriber's tank comes back from CloudKit
+    /// while the hand-off waits, still running. It is theirs to finish, so the tour's companion
+    /// starts nothing over it - where a hand-off paid at the tour's end would have beaten the
+    /// restore, stopped that tank ever coming back, and mirrored the new one over it.
+    @Test("a running tank the restore brings back is never replaced by the tour's hand-off")
+    func tourHandOffNeverReplacesARestoredRunningTank() async {
+        let store = Self.makeStore(configure: { state in
+            Self.oweTourHandOff(&state)
+        })
+
+        await store.send(.cloudSync(.restoredCurrentTank(Self.restoredTank())))
+        await store.receive(\.tank.tank.progression.restoredFromCloud)
+        await store.receive(\.healthSync.reanchor)
+        await store.receive(\.tank.tank.progression.start)
+        #expect(store.state.tank.owesTourHandOff, "still owed: the restore has not said it has finished")
+
+        await store.send(.cloudSync(.delegate(.launchRestoreFinished)))
+        await store.receive(\.tank.tourHandOffDue)
+        await store.finish()
+        await store.skipReceivedActions(strict: false)
+
+        #expect(!store.state.tank.owesTourHandOff, "settled, by starting nothing")
+        #expect(store.state.tank.tank.currentTank == Self.restoredTank(), "their own tank, untouched")
+    }
+
+    /// A restore that has not answered in time lets the hand-off go rather than paying it, since
+    /// a tank started before a returning subscriber's own came back could take its place. The
+    /// reader chooses on the theme step instead, the how-to the tour promised waits for the first
+    /// tank they start, and a restore that answers after all has nothing left to pay.
+    @Test("a restore that has not answered in time lets the hand-off go, and a late answer starts nothing")
+    func tourHandOffLapsesWhenTheRestoreIsSlow() async {
+        let clock = TestClock()
+        let store = Self.makeStore(configure: { state in
+            // Held at the tour's end, so the wait starts where a test can reach it: on the
+            // entitlement answer. The tour's own handover starts it from the launch cascade,
+            // through the same helper.
+            state.tank.tank.$entitlement.withLock { $0 = .notSubscribed }
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.tank.$entitlementResolved.withLock { $0 = false }
+            state.tank.$premiumGrace.withLock { $0 = false }
+            Self.seedTourCompanion(placements: [.homeScreen], in: &state)
+            state.evaluateHardGate(.onboardingCompleted)
+        }, dependencies: {
+            $0.continuousClock = clock
+        })
+
+        store.state.tank.tank.$entitlement.withLock { $0 = .lifetime }
+        store.state.tank.$entitlementResolved.withLock { $0 = true }
+        await store.send(.entitlementReconciled)
+        #expect(store.state.tank.owesTourHandOff, "owed, and waiting on the restore")
+
+        await clock.advance(by: AppFeature.tourHandOffRestoreWait)
+        await store.receive(\.tourHandOffWaitElapsed)
+        #expect(!store.state.tank.owesTourHandOff, "let go rather than paid")
+        #expect(store.state.tank.tank.widgetGuideOwed != nil, "the how-to still waits for the first tank they start")
+
+        await store.send(.cloudSync(.delegate(.launchRestoreFinished)))
+        await store.finish()
+        #expect(store.state.tank.tank.currentTank == nil, "nothing is started once it has been let go")
+    }
+
+    /// Every launch reports the restore, and only one after a tour that ended on a premium
+    /// answer owes anything - so on any other the answer must change nothing.
+    @Test("the restore answering with no hand-off owed starts nothing")
+    func restoreAnsweringWithNothingOwedStartsNothing() async {
+        let store = Self.makeStore { state in
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+        }
+
+        await store.send(.cloudSync(.delegate(.launchRestoreFinished))) {
+            $0.launchRestoreFinished = true
+        }
+        await store.finish()
+        #expect(store.state.tank.tank.currentTank == nil)
+    }
+
     // MARK: - What's New auto-present
 
     /// The whole mechanic in one case: a minor update presents, snapshots the

@@ -2518,6 +2518,38 @@ extension PaywallFeatureTests {
         #expect(state.chosenJourneyID == Self.jellyfishWater)
     }
 
+    /// A reader who already pays when the tour ends is let straight through the gate, so the
+    /// paywall the tour would have opened never does - and the tank of the companion it chose is
+    /// started from what a purchase on it would have handed back instead. That has to be exactly
+    /// the paywall's own outcome, or the tank a subscriber gets would differ from the one a
+    /// purchase starts: the name made into a name, the water the tour swam in, the places asked.
+    @Test("the hand-off a reader who already pays is owed is the one the tour's paywall would make")
+    func tourHandOffIsTheToursPaywallOutcome() throws {
+        Self.writeTourCompanion("jellyfish", journeyID: Self.jellyfishWater, name: " Pip ", placements: [.lockScreen])
+        @Shared(.onboardingProfile) var profile: OnboardingProfile
+
+        let handOff = try #require(PaywallFeature.tourHandOff(from: profile, entitlement: .lifetime))
+
+        let tourPaywall = PaywallFeature.State(entryPoint: .onboardingCompleted, presentation: .guided)
+        #expect(handOff == tourPaywall.outcome(.lifetime))
+        #expect(handOff.chosenSpecies?.id == "jellyfish")
+        #expect(handOff.chosenJourneyID == Self.jellyfishWater)
+        #expect(handOff.chosenName == "Pip", "made into a name, as the paywall makes it")
+        #expect(handOff.placements == [.lockScreen])
+    }
+
+    /// Nothing to hand over where the paywall would have shown its carousel: a tour that chose
+    /// nobody - a returning subscriber who skipped the questions - or a stored creature the
+    /// carousel no longer draws.
+    @Test("a tour that chose nobody, or a creature the carousel no longer draws, is owed no hand-off")
+    func noTourCompanionIsOwedNoHandOff() {
+        #expect(PaywallFeature.tourHandOff(from: OnboardingProfile(), entitlement: .lifetime) == nil)
+        #expect(PaywallFeature.tourHandOff(
+            from: OnboardingProfile(companionSpeciesID: "not-a-creature", companionJourneyID: Self.jellyfishWater),
+            entitlement: .lifetime
+        ) == nil)
+    }
+
     /// The choice was made on the tour and reported there (`onboarding_companion_chosen`),
     /// so the paywall reports no choice of its own - but it rides the funnel from the very
     /// first event, the impression included, and a purchase hands it back to start its

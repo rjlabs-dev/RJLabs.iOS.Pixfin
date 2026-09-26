@@ -142,6 +142,47 @@ struct RootFeatureTests {
         ]))])
     }
 
+    /// A reader StoreKit already counts as premium who walks the whole tour - Get started rather
+    /// than Skip ahead - and chooses and names a companion meets no paywall, so nothing used to
+    /// start that companion's tank: they landed on the theme step and were asked for it again.
+    /// The handover now owes them what a purchase would have started, which the app screen pays
+    /// once the launch restore has answered. The expected state goes through the gate's own call
+    /// because the hand-off is the gate's to build; the second check is what says it was built.
+    @Test("a premium reader whose tour chose a companion is owed its tank at the handover")
+    func premiumOnboardingCompletionOwesTheToursHandOff() async {
+        await withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: Self.uniqueSuite())!
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        } operation: {
+            @Shared(.iapEntitlements) var currentEntitlement: Entitlement
+            $currentEntitlement.withLock { $0 = .lifetime }
+            @Shared(.onboardingProfile) var profile: OnboardingProfile
+            $profile.withLock {
+                $0.companionSpeciesID = "octopus"
+                $0.companionJourneyID = BundledJourneyRepository.JourneyID.moonlitReef
+                $0.companionName = "Inky"
+            }
+            Self.clearCurrentTank()
+            let store = TestStore(initialState: RootFeature.State()) {
+                RootFeature()
+            }
+
+            await store.send(.screen(.onboarding(.delegate(.completed(
+                OnboardingFeature.OnboardingResult(healthKitGranted: true)
+            ))))) {
+                $0.$hasSeenOnboarding.withLock { $0 = true }
+                var app = AppFeature.State()
+                app.evaluateHardGate(.onboardingCompleted)
+                $0.screen = .app(app)
+            }
+
+            #expect(store.state.screen.app?.tank.tank.paywall == nil, "premium meets no gate")
+            #expect(store.state.screen.app?.tank.owesTourHandOff == true,
+                    "and is owed the companion's tank the gate's paywall would have started")
+            await store.finish()
+        }
+    }
+
     /// A subscriber who deletes the app and installs it again starts with nothing on disk. The App
     /// Group container goes with the app, so the entitlement slice is back at its `.notSubscribed`
     /// default and nothing has resolved it on this install, while StoreKit, which does hold the

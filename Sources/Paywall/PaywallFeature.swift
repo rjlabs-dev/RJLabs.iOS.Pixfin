@@ -786,6 +786,13 @@ public struct PaywallFeature {
     static func tourCompanion(entryPoint: PaywallEntryPoint, presentation: Presentation) -> TourCompanion? {
         guard entryPoint == .onboardingCompleted, presentation == .guided else { return nil }
         @Shared(.onboardingProfile) var profile: OnboardingProfile
+        return tourCompanion(from: profile)
+    }
+
+    /// The companion a tour's answers hold, resolved the one way both of its readers need: the
+    /// paywall the tour opens, and the hand-off a reader who already pays is owed instead
+    /// (`tourHandOff(from:entitlement:)`).
+    static func tourCompanion(from profile: OnboardingProfile) -> TourCompanion? {
         guard
             let speciesID = profile.companionSpeciesID,
             let species = CreatureCarouselRoster.species(id: speciesID)
@@ -796,6 +803,22 @@ public struct PaywallFeature {
             name: profile.companionName.flatMap(tourName),
             placements: profile.placements
         )
+    }
+
+    /// What the paywall the tour opens would hand back on a purchase, for a reader who never
+    /// meets it: one StoreKit already counts as premium when the tour ends, whom the gate lets
+    /// straight through. Nothing else would start the tank of the companion the tour chose and
+    /// named, so they would land on the new-tank flow and be asked for it again.
+    ///
+    /// Built by the paywall's own `State.outcome(_:)` over the presentation the tour would have
+    /// opened, so the creature, its water, its name and the places come back exactly as a
+    /// purchase hands them back. `nil` when the tour chose no companion, or one the carousel no
+    /// longer draws - the paywall would have shown its carousel then, and there is nothing to
+    /// hand over.
+    public static func tourHandOff(from profile: OnboardingProfile, entitlement: Entitlement) -> Outcome? {
+        guard let companion = tourCompanion(from: profile) else { return nil }
+        return State(entryPoint: .onboardingCompleted, presentation: .guided, companion: companion)
+            .outcome(entitlement)
     }
 
     /// Whether nobody has started a tank on this install, so the tank a free week starts

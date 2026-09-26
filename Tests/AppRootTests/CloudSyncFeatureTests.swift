@@ -22,10 +22,11 @@ struct CloudSyncFeatureTests {
         await store.receive(\.restoredLifetimeTanksStarted) {
             $0.$lifetimeTanksStarted.withLock { $0 = 3 }
         }
+        await store.receive(\.delegate.launchRestoreFinished)
         await store.finish()
     }
 
-    @Test("start: no iCloud account -> short-circuits, restores nothing")
+    @Test("start: no iCloud account -> short-circuits, restores nothing, and says it has answered")
     func skipsRestoreWhenNoAccount() async {
         let store = Self.makeStore(
             account: .noAccount,
@@ -33,7 +34,9 @@ struct CloudSyncFeatureTests {
         )
 
         await store.send(.start)
-        // The account gate stops the effect before any fetch -> no restore/reconcile.
+        // The account gate stops the effect before any fetch -> no restore/reconcile. Nothing
+        // is coming back, which is an answer: a tank waiting on the restore need not wait.
+        await store.receive(\.delegate.launchRestoreFinished)
         await store.finish()
     }
 
@@ -42,6 +45,42 @@ struct CloudSyncFeatureTests {
         let store = Self.makeStore(records: [:])
 
         await store.send(.start)
+        await store.receive(\.delegate.launchRestoreFinished)
+        await store.finish()
+    }
+
+    /// The answer is what a tank waiting to start at launch keys off - the tour's hand-off for
+    /// a reader who already pays - so it has to come after every slice a new tank writes has
+    /// been seated, or that tank would stop them coming back. And before the gallery, which is
+    /// reconciled by union: nothing written first can cost it anything, and its query is the
+    /// slowest part of the restore.
+    @Test("start: says it has answered after every single-value restore, and before the gallery")
+    func reportsTheAnswerAfterTheSingleValueSlicesAndBeforeTheGallery() async {
+        let days: Set<DayKey> = [DayKey(Self.morning)]
+        let cloud = Self.record(id: Self.id2, completedAt: Self.evening)
+        let store = Self.makeStore(
+            records: [
+                "currentTank": try! JSONEncoder().encode(Self.tank()),
+                "daysActive": try! JSONEncoder().encode(days),
+                "lifetimeTanksStarted": try! JSONEncoder().encode(3),
+            ],
+            elements: ["galleryRecords": [Self.element(cloud)]]
+        )
+
+        await store.send(.start)
+        await store.receive(\.restoredCurrentTank) {
+            $0.$currentTank.withLock { $0 = Self.tank() }
+        }
+        await store.receive(\.restoredDaysActive) {
+            $0.$daysActive.withLock { $0 = days }
+        }
+        await store.receive(\.restoredLifetimeTanksStarted) {
+            $0.$lifetimeTanksStarted.withLock { $0 = 3 }
+        }
+        await store.receive(\.delegate.launchRestoreFinished)
+        await store.receive(\.reconciledGalleryRecords) {
+            $0.$galleryRecords.withLock { $0 = [cloud] }
+        }
         await store.finish()
     }
 
@@ -57,6 +96,7 @@ struct CloudSyncFeatureTests {
         )
 
         await store.send(.start)
+        await store.receive(\.delegate.launchRestoreFinished)
         await store.receive(\.reconciledGalleryRecords) {
             $0.$galleryRecords.withLock { $0 = [local, cloud] }
         }
@@ -73,6 +113,7 @@ struct CloudSyncFeatureTests {
         )
 
         await store.send(.start)
+        await store.receive(\.delegate.launchRestoreFinished)
         // Action still arrives, but the union adds nothing, so state is unchanged:
         // the reducer guards the write on a count change.
         await store.receive(\.reconciledGalleryRecords)
@@ -94,6 +135,7 @@ struct CloudSyncFeatureTests {
         await store.receive(\.restoredCurrentTank) {
             $0.$currentTank.withLock { $0 = Self.tank() }
         }
+        await store.receive(\.delegate.launchRestoreFinished)
         await store.finish()
     }
 }

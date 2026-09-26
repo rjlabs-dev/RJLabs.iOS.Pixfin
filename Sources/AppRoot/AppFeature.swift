@@ -96,6 +96,10 @@ public struct AppFeature {
         /// fields, and the same order, as the Settings row's manual path.
         var whatsNewPresented = false
         var whatsNewSeenUpTo = ""
+        /// CloudSync has reported the launch restore answered: every single-value slice a
+        /// new tank writes has come back from the cloud or been found absent there. The
+        /// tour's hand-off waits on it (`payTourHandOffIfDue`).
+        var launchRestoreFinished = false
 
         public init() {}
 
@@ -190,6 +194,10 @@ public struct AppFeature {
         /// which runs the reconcile from process start so the answer can land while
         /// onboarding is still on screen, and only forwards it once this screen is up.
         case entitlementReconciled
+        /// The tour's hand-off has waited `tourHandOffRestoreWait` for the launch restore,
+        /// and the restore has still not answered. Sent by the wait `payTourHandOffIfDue`
+        /// starts.
+        case tourHandOffWaitElapsed
     }
 
     public init() {}
@@ -200,6 +208,50 @@ public struct AppFeature {
     // tab has never triggered that - so the hop re-derives it rather than
     // trusting a possibly-empty array.
     @Dependency(\.variantRepository)   var variantRepository
+    // Only for how long the tour's hand-off waits on the launch restore.
+    @Dependency(\.continuousClock)     var clock
+
+    private enum CancelID: Hashable {
+        /// The tour's hand-off waiting on the launch restore. Cancelled when the restore
+        /// answers and the hand-off is paid.
+        case tourHandOffWait
+    }
+
+    /// How long the tour's hand-off waits on the launch restore before letting go.
+    ///
+    /// The restore is an account check and three record fetches, so a second or two on a
+    /// working network - and unanswered, it is the tab showing water with nothing on it. Past
+    /// this the reader is better off on the theme step, choosing again, than looking at
+    /// that; and letting go is the safe way to give up, since starting the tank anyway could
+    /// put it over a returning subscriber's own before theirs came back.
+    static let tourHandOffRestoreWait: Duration = .seconds(6)
+
+    /// Pays the tour's hand-off if the launch restore has answered, and otherwise waits for it.
+    ///
+    /// Owed at the tour's end to a reader who already pays, whom the gate lets through with no
+    /// paywall to start their companion's tank (`TankNavigationStackFeature.State.tourHandOff`).
+    /// A new tank writes three slices the launch restore fills only while they are empty, so
+    /// paying first would stop a returning subscriber's tank, days active and tank count ever
+    /// coming back, and mirror the new ones over them - which is why it waits on the restore
+    /// rather than going at once.
+    ///
+    /// Asked at every moment one half can arrive: launch coordination (`.onLoad`), since the
+    /// tour's own handover owes it before this screen exists and the restore starts there; the
+    /// entitlement answer, since a held gate owes it on settling; and the restore reporting.
+    private func payTourHandOffIfDue(state: inout State) -> Effect<Action> {
+        guard state.tank.owesTourHandOff else { return .none }
+        guard state.launchRestoreFinished else {
+            return .run { [clock] send in
+                try await clock.sleep(for: Self.tourHandOffRestoreWait)
+                await send(.tourHandOffWaitElapsed)
+            }
+            .cancellable(id: CancelID.tourHandOffWait, cancelInFlight: true)
+        }
+        return .merge(
+            .cancel(id: CancelID.tourHandOffWait),
+            .send(.tank(.tourHandOffDue))
+        )
+    }
 
     /// Takes the once-per-process What's New decision, if both halves of it are in: the app
     /// screen has loaded, and the scene has been active. They arrive in either order - a
@@ -278,7 +330,12 @@ public struct AppFeature {
                 // The gate, before anything else this launch does. Held until
                 // StoreKit answers if it has to be, and settled below.
                 state.evaluateHardGate(.launchGate)
+                // The tour's hand-off, when the tour's own handover owed one before this
+                // screen existed. The restore it waits on starts just below, so this starts
+                // the wait; the restore's answer pays it.
+                let tourHandOff = payTourHandOffIfDue(state: &state)
                 return .merge(
+                    tourHandOff,
                     .send(.healthSync(.start)),
                     .send(.watchSync(.start)),
                     .send(.cloudSync(.start)),
@@ -432,6 +489,22 @@ public struct AppFeature {
             // door has the opposite rule.
             case .entitlementReconciled:
                 state.tank.settleHardGate()
+                // A held gate settled at the tour's end owes a reader who already pays the
+                // tour's hand-off, which this pays or starts waiting for.
+                return payTourHandOffIfDue(state: &state)
+
+            // Every slice a new tank writes has come back from the cloud or been found
+            // absent there, so the tour's hand-off can start its tank without beating it.
+            case .cloudSync(.delegate(.launchRestoreFinished)):
+                state.launchRestoreFinished = true
+                return payTourHandOffIfDue(state: &state)
+
+            // The restore has not answered in time, so the hand-off is let go rather than
+            // paid - see `tourHandOffRestoreWait`. A restore that answered first has already
+            // paid it, and this finds nothing owed.
+            case .tourHandOffWaitElapsed:
+                guard !state.launchRestoreFinished else { return .none }
+                state.tank.forgoTourHandOff()
                 return .none
 
             // Widget tap-through: a `.widgetURL` deep link opened the app. Parse

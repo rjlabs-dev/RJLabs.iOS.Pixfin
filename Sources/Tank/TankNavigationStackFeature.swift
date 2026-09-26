@@ -12,6 +12,9 @@ import Paywall
 // owes the tank when the tour asked where the companion should live.
 import SharedUI
 import SwiftUI
+// For the water a reader who already pays waits in between the tour and their companion's
+// tank (`TourHandOffBackdrop`).
+import TankBackground
 import ThemePicker
 
 /// Owns the Home tab's navigation stack. The path hosts the new-tank flow as
@@ -104,7 +107,40 @@ public struct TankNavigationStackFeature {
         /// door rather than a generic one.
         var pendingHardGate: PaywallEntryPoint?
 
+        /// The hand-off the tour's paywall would have made, owed to a reader it never met.
+        ///
+        /// Somebody StoreKit already counts as premium when the tour ends is let straight
+        /// through the gate, so the paywall that would have started the tour's companion
+        /// never opens - and without this they land on the theme step and are asked to
+        /// choose the creature they have just chosen and named. Owed by
+        /// `evaluateHardGate(.onboardingCompleted)`, and paid by `tourHandOffDue` through
+        /// `handOff(_:using:)`, the same path a purchase takes.
+        ///
+        /// **Not paid at once, because a new tank must not beat the launch restore.** A
+        /// premium first launch is very likely somebody who has paid before, and their
+        /// tank, days active and tank count come back from CloudKit only into slices that
+        /// are still empty. `AppFeature` sends `tourHandOffDue` once that restore has
+        /// answered, and lets the hand-off go (`forgoTourHandOff()`) if it takes too long.
+        /// Until one or the other, the tab draws the companion's water in place of what the
+        /// hand-off would replace (`showsTourHandOffBackdrop`).
+        var tourHandOff: PaywallFeature.Outcome?
+
         public init() {}
+
+        /// Whether the tour's hand-off is owed and not yet paid or forgone. See `tourHandOff`.
+        public var owesTourHandOff: Bool { tourHandOff != nil }
+
+        /// Whether the tab draws the water the tour's hand-off waits in, rather than its root.
+        ///
+        /// Only in place of what the hand-off would replace. With no tank that is the theme
+        /// step, which would ask for the creature the reader has just chosen and announce
+        /// itself doing it; with a tank the restore brought back finished, it is that tank's
+        /// celebration, up for the moment before the companion's tank replaces it. A running
+        /// tank the restore brings back is never replaced, so it shows at once and reports
+        /// itself exactly as a restored tank does on any launch.
+        var showsTourHandOffBackdrop: Bool {
+            tourHandOff?.chosenSpecies != nil && Tank.allowsNewTank(currentTank: tank.currentTank)
+        }
 
         /// Decides whether the hard paywall covers the app, and grants or revokes
         /// grace in the same breath.
@@ -123,6 +159,11 @@ public struct TankNavigationStackFeature {
         /// that carries the product rule: a creature that matures while the user
         /// is watching keeps its celebration, and the door closes at their next
         /// launch or the moment they ask for another tank.
+        ///
+        /// **At the tour's end it also owes the tour's hand-off to a reader who
+        /// already pays** (`tourHandOff`). The tour's own handover and a held gate
+        /// settling both arrive here with `.onboardingCompleted`, so this is the one
+        /// place that sees both.
         public mutating func evaluateHardGate(_ reason: PaywallEntryPoint) {
             // Premium is the end of it. Grace is cleared on the way past so a
             // lapse later in the same session re-evaluates honestly rather than
@@ -131,6 +172,16 @@ public struct TankNavigationStackFeature {
                 pendingHardGate = nil
                 $premiumGrace.withLock { $0 = false }
                 tank.paywall = nil
+                // A free reader's tour ends on the paywall, and a purchase there starts
+                // the companion the tour chose. A premium one meets no paywall, so the
+                // same hand-off is owed instead - only where a tank could start at all,
+                // which on a fresh install is always.
+                if reason == .onboardingCompleted, canStartNewTank {
+                    tourHandOff = PaywallFeature.tourHandOff(
+                        from: tank.onboardingProfile,
+                        entitlement: tank.entitlement
+                    )
+                }
                 return
             }
 
@@ -355,6 +406,50 @@ public struct TankNavigationStackFeature {
             )
         }
 
+        /// What a reader is owed once they are premium: the widget how-to for the places the
+        /// tour's placement page asked about, and the tank of the creature they chose, started
+        /// outright (`startChosenTank`).
+        ///
+        /// One path for both ways it arrives. The paywall hands it back in `Outcome` on a
+        /// purchase, a restore or a redeemed code; a reader who already paid when the tour
+        /// ended never meets the paywall and is owed the tour's `Outcome` instead
+        /// (`tourHandOff`). So neither can start a tank, name it or promise a how-to the other
+        /// would not.
+        mutating func handOff(
+            _ outcome: PaywallFeature.Outcome,
+            using repository: any JourneyRepository
+        ) -> Effect<TankFeature.Action> {
+            oweWidgetGuide(for: outcome.placements)
+            guard let species = outcome.chosenSpecies else { return .none }
+            return startChosenTank(
+                species: species,
+                journeyID: outcome.chosenJourneyID,
+                name: outcome.chosenName,
+                using: repository
+            )
+        }
+
+        /// Lets the tour's hand-off go without starting its tank, when the launch restore
+        /// has taken too long to answer (`AppFeature`). Starting it anyway could put a new
+        /// tank over a returning subscriber's own before that tank comes back; this way the
+        /// reader chooses on the theme step, which is where they would be without a hand-off
+        /// at all. The how-to the tour asked for is still owed, for the first tank they start
+        /// - the rule a purchase that starts nothing keeps.
+        public mutating func forgoTourHandOff() {
+            guard let outcome = tourHandOff else { return }
+            tourHandOff = nil
+            oweWidgetGuide(for: outcome.placements)
+        }
+
+        /// The widget how-to the tour's placement page promised ("We'll show you how"), owed to
+        /// the tank and shown once it is in front of the reader. Only a tour hands places back,
+        /// and "Just in the app" asks for no how-to at all. Owed whether or not a tank starts
+        /// with it: a reader left on the theme step meets it over the first tank they start.
+        private mutating func oweWidgetGuide(for placements: Set<OnboardingProfile.Placement>?) {
+            guard let placements, let guide = WidgetGuide(placements: placements) else { return }
+            tank.reduce(widgetGuideOwed: guide)
+        }
+
         /// Opens the colour-morph sheet on one particular variety, for the
         /// cross-tab hop out of that variety's encyclopedia entry. Returns
         /// whether the sheet actually opened, so the caller can tell a silent
@@ -439,6 +534,10 @@ public struct TankNavigationStackFeature {
         /// the same rule the pop case in the analytics map below states. The Gallery stack's
         /// twin answers the opposite way, because its destinations are browse surfaces.
         case tabReappeared
+        /// The launch restore has answered, so the tour's hand-off can be paid (`tourHandOff`).
+        /// Sent by `AppFeature`, which sees both halves: the hand-off owed at the tour's end,
+        /// and CloudSync reporting the restore.
+        case tourHandOffDue
     }
 
     @Dependency(\.journeyRepository) var journeyRepository
@@ -477,26 +576,22 @@ public struct TankNavigationStackFeature {
             // onto the creature rather than a frame of the empty state. Guarded on
             // `canStartNewTank` inside the helper, so a slice that lags the purchase
             // leaves them on the tank tab rather than putting the gate back up.
+            //
+            // The widget how-to for the places the tour asked about is owed here too,
+            // and shown once the tank is in front of the reader - after the cover has
+            // come down on the companion swimming. `handOff` has both halves, because a
+            // reader who already paid when the tour ended is owed the same two.
             case let .tank(.paywall(.presented(.delegate(.subscribed(outcome))))):
-                // The widget how-to the tour's placement page promised ("We'll show you
-                // how"), owed to the tank this purchase starts and shown once it is in
-                // front of the reader - after the cover has come down on the companion
-                // swimming. Only the paywall the tour opened hands back places, and "Just
-                // in the app" asks for no how-to at all. Owed whether or not the tank below
-                // starts: an entitlement slice lagging the purchase leaves the reader on the
-                // theme step, and the how-to then waits for the first tank they start.
-                if let placements = outcome.placements, let guide = WidgetGuide(placements: placements) {
-                    state.tank.reduce(widgetGuideOwed: guide)
-                }
-                guard let species = outcome.chosenSpecies else { return .none }
-                return state
-                    .startChosenTank(
-                        species: species,
-                        journeyID: outcome.chosenJourneyID,
-                        name: outcome.chosenName,
-                        using: journeyRepository
-                    )
-                    .map(Action.tank)
+                return state.handOff(outcome, using: journeyRepository).map(Action.tank)
+
+            // The tour's hand-off for a reader who already paid, now that the launch
+            // restore has answered. Taken off the state before it is paid, so it is paid
+            // once; `handOff` declines to start anything over a tank the restore brought
+            // back that is still running, exactly as it does for a purchase.
+            case .tourHandOffDue:
+                guard let outcome = state.tourHandOff else { return .none }
+                state.tourHandOff = nil
+                return state.handOff(outcome, using: journeyRepository).map(Action.tank)
 
             // Theme step Continue → push the journey step, from whichever mount
             // the step was on. Both cases do the same thing and say so by
@@ -759,6 +854,21 @@ public struct TankNavigationStackFeature {
                     tank: state.tank
                 )
 
+            // The tour's hand-off reports the tank it starts the way a purchase's does: the
+            // screen from here, then `tank_created` and `tank_viewed` from Tank's `tankStarted`
+            // delegate once the tank exists. The screen is owed whatever the tab's root was,
+            // because while the hand-off waited the tab drew only water, and that announces
+            // nothing. Same predicate as the reducer's, read pre-base for the same reason the
+            // purchase case gives: nothing it reads moves on this action.
+            //
+            // One reader it would misattribute: somebody who switched tabs in the moment the
+            // restore took, whose next events would read `tank` until they moved. Their return
+            // to the tab re-reports it, so the cost is a stamp on a few events, in a window of
+            // about a second.
+            case .tourHandOffDue:
+                guard state.tourHandOff?.chosenSpecies != nil, state.canStartNewTank else { return [] }
+                return [.screen(.tank)]
+
             // Applying is the third way the morph sheet closes, and the only one that needs
             // a condition. On a running tank it reveals the tank, exactly as a dismissal
             // does. At the naming step it does NOT reveal the picker: the apply confirms the
@@ -907,7 +1017,15 @@ public struct TankNavigationStack: View {
             // naming step's confirm clears the path and returns a `.send`, which
             // the store delivers inside the same send, so the stack pops and
             // reveals a tank rather than a flash of the picker it left.
-            if store.showsNewTankRoot {
+            if store.showsTourHandOffBackdrop,
+               let outcome = store.tourHandOff,
+               let species = outcome.chosenSpecies {
+                // A reader who already paid, between the tour and their companion's
+                // tank: the water the tour ended in, and nothing on it, until the
+                // launch restore answers (`tourHandOff`). In place of the theme step or
+                // a finished tank, never of a running one - `showsTourHandOffBackdrop`.
+                TourHandOffBackdrop(species: species, journeyID: outcome.chosenJourneyID)
+            } else if store.showsNewTankRoot {
                 // **It does not mount while the hard paywall covers the tab**,
                 // which is this stack's version of a rule Tank applies inside
                 // its own analytics: a screen that arrives covered reports
@@ -954,5 +1072,35 @@ public struct TankNavigationStack: View {
         .fullScreenCover(item: $store.scope(\.tank.paywall, action: \.tank.paywall)) { childStore in
             PaywallView(store: childStore)
         }
+    }
+}
+
+/// The water a reader who already pays waits in between the tour and their companion's tank
+/// (`TankNavigationStackFeature.State.tourHandOff`), usually for about a second.
+///
+/// Drawn exactly as the tour's own backdrop draws the companion's journey - at the start of it,
+/// with the depth layer - so the tour's last page, this and the tank that follows read as one
+/// scene rather than three. The journey is the one the tank will start in, resolved by the rule
+/// that starts it, and read straight from the bundled catalog for the reason the tour's backdrop
+/// gives: it is pure bundled data.
+private struct TourHandOffBackdrop: View {
+
+    let species: Species
+    let journeyID: Journey.ID?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        TankBackgroundView(
+            journey: TankNavigationStackFeature.journey(
+                for: species,
+                chosenJourneyID: journeyID,
+                in: BundledJourneyRepository()
+            ),
+            progress: 0,
+            reduceMotion: reduceMotion,
+            showsDepthLayer: true
+        )
+        .ignoresSafeArea()
     }
 }

@@ -674,6 +674,249 @@ struct TankNavigationStackFeatureTests {
         #expect(store.state.tank.currentTank == running, "the goldfish they are raising, untouched")
     }
 
+    // MARK: - The tour's hand-off, for a reader who already pays
+
+    /// A reader StoreKit already counts as premium walks the whole tour, chooses a companion and
+    /// names it - and the gate lets them straight through, so the paywall that would have started
+    /// that companion's tank never opens. They used to land on the theme step and be asked for
+    /// the creature again. The gate owes them what a purchase there hands back instead: the same
+    /// creature, in the water it was chosen in, under the tour's name, with the places the tour
+    /// asked about.
+    @Test("a reader who already pays is owed the tour's hand-off when the tour ends")
+    func premiumTourEndOwesTheHandOff() throws {
+        var state = Self.gateState(
+            entitlement: .lifetime,
+            resolved: true,
+            profile: Self.tourProfile(name: "Inky", placements: [.homeScreen])
+        )
+
+        state.evaluateHardGate(.onboardingCompleted)
+
+        #expect(state.tank.paywall == nil, "premium meets no gate")
+        let handOff = try #require(state.tourHandOff, "and is owed what a purchase there would have started")
+        #expect(handOff.chosenSpecies == Self.octopus)
+        #expect(handOff.chosenJourneyID == Self.moonlitReef, "the water the tour swam in, not the theme's default")
+        #expect(handOff.chosenName == "Inky")
+        #expect(handOff.placements == [.homeScreen])
+        #expect(state.owesTourHandOff)
+    }
+
+    /// Owed at the one moment the tour's paywall would have been: the tour's end, for a companion
+    /// the tour chose, where a tank could start at all. A launch long after the tour has no
+    /// hand-off to make; a returning subscriber who skipped the questions chose nobody; a tank
+    /// still running is never replaced; and a reader who does not pay meets the paywall, which
+    /// makes the hand-off itself.
+    @Test("the hand-off is owed only at the tour's end, for a companion, where a tank could start, to a reader who pays")
+    func tourHandOffIsOwedOnlyWhereItCanBePaid() {
+        var launch = Self.gateState(entitlement: .lifetime, resolved: true, profile: Self.tourProfile())
+        launch.evaluateHardGate(.launchGate)
+        #expect(launch.tourHandOff == nil, "the launch gate")
+
+        var noCompanion = Self.gateState(entitlement: .lifetime, resolved: true)
+        noCompanion.evaluateHardGate(.onboardingCompleted)
+        #expect(noCompanion.tourHandOff == nil, "a tour that chose nobody")
+
+        var running = Self.gateState(entitlement: .lifetime, resolved: true, profile: Self.tourProfile())
+        running.tank.$currentTank.withLock { $0 = Self.activeTank() }
+        running.evaluateHardGate(.onboardingCompleted)
+        #expect(running.tourHandOff == nil, "a tank still running")
+
+        var free = Self.gateState(entitlement: .notSubscribed, resolved: true, profile: Self.tourProfile())
+        free.evaluateHardGate(.onboardingCompleted)
+        #expect(free.tourHandOff == nil, "a free reader")
+        #expect(free.tank.paywall == Self.onboardingPaywall, "whose tour ends on the paywall instead")
+    }
+
+    /// The tour can end before StoreKit has answered, which holds the gate. Settling it on a
+    /// premium answer is the same moment as a tour that ended knowing, so it owes the same.
+    @Test("a held gate that settles on premium owes the tour's hand-off")
+    func heldGateSettlingOnPremiumOwesTheHandOff() {
+        var state = Self.gateState(entitlement: .notSubscribed, resolved: false, profile: Self.tourProfile())
+        state.evaluateHardGate(.onboardingCompleted)
+        #expect(state.tourHandOff == nil, "nothing is owed while StoreKit has not answered")
+
+        // The reconcile publishes what StoreKit said and marks it resolved before it reports.
+        state.tank.$entitlement.withLock { $0 = .lifetime }
+        state.$entitlementResolved.withLock { $0 = true }
+        state.settleHardGate()
+
+        #expect(state.tank.paywall == nil)
+        #expect(state.tourHandOff?.chosenSpecies == Self.octopus)
+    }
+
+    /// Paid through the purchase's own path, so it starts the tank a purchase would have: the
+    /// tour's companion in its water, under its name, with the how-to owed for the places the
+    /// tour asked about. And reported the same way - the screen from here, then `tank_created`
+    /// and `tank_viewed` from Tank once the tank exists - with nothing for the theme step, which
+    /// never showed while the hand-off waited.
+    @Test("the hand-off, once due, starts the companion's tank under the tour's name, as a purchase would")
+    func tourHandOffDueStartsTheCompanionsTank() async throws {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$currentTank.withLock { $0 = nil }
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        initial.tourHandOff = Self.tourHandOff(name: "Inky", placements: [.homeScreen, .watch])
+        let store = Self.makeStore(initial, recorder: recorder)
+        let guide = try #require(WidgetGuide(placements: [.homeScreen, .watch]))
+
+        await store.send(.tourHandOffDue) {
+            $0.tourHandOff = nil
+            $0.tank.widgetGuideOwed = guide
+        }
+
+        await store.finish()
+        // Drained so the state below is the tank the chain committed.
+        await store.skipReceivedActions()
+        #expect(store.state.path.isEmpty)
+        let tank = try #require(store.state.tank.currentTank, "the companion's tank is running")
+        #expect(tank.companionSpecies == Self.octopus)
+        #expect(tank.journeyID == Self.moonlitReef)
+        #expect(tank.companionName == "Inky", "the name the tour gave it, not the species'")
+        #expect(!tank.isCompleted)
+        #expect(store.state.tank.widgetGuide == nil, "nothing slides up over a tank nobody is looking at")
+
+        let recorded = await recorder.commands
+        #expect(recorded.filter { $0 == .screen(.tank) }.count == 1)
+        #expect(!recorded.contains(.screen(.themePicker)))
+        let created = recorded.compactMap { command -> AnalyticsEvent? in
+            guard case let .track(event) = command, event.id == .tankCreated else { return nil }
+            return event
+        }
+        #expect(created.count == 1)
+        #expect(created.first?.properties[.speciesId] == .string("octopus"))
+        #expect(created.first?.properties[.journeyId] == .string(Self.moonlitReef))
+        let views = recorded.enumerated().filter { _, command in
+            if case let .track(event) = command { return event.id == .tankViewed }
+            return false
+        }
+        #expect(views.count == 1, "one view, of the new tank")
+        if let screenIndex = recorded.firstIndex(of: .screen(.tank)), let viewIndex = views.first?.offset {
+            #expect(screenIndex < viewIndex, "the screen has to land first or PostHog stamps the view with the tour")
+        }
+
+        // Paid once: a second arrival finds nothing owed.
+        await store.send(.tourHandOffDue)
+        await store.finish()
+        await store.skipReceivedActions(strict: false)
+        #expect(store.state.tank.currentTank?.id == tank.id, "the tank it started, not a second one")
+    }
+
+    /// The restore the hand-off waits for can bring back a tank that is still running - a
+    /// returning subscriber's, from before they reinstalled. That tank is theirs to finish, so the
+    /// hand-off starts nothing over it, exactly as a purchase would not, and says nothing: the tank
+    /// reported itself when it mounted.
+    @Test("a hand-off due over a running tank the restore brought back starts nothing, and announces nothing")
+    func tourHandOffDueNeverReplacesARunningTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = TankNavigationStackFeature.State()
+        let restored = Self.activeTank()
+        initial.tank.$currentTank.withLock { $0 = restored }
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        initial.tourHandOff = Self.tourHandOff(name: "Inky")
+        let store = Self.makeStore(initial, recorder: recorder)
+
+        await store.send(.tourHandOffDue) {
+            $0.tourHandOff = nil
+        }
+
+        await store.finish()
+        await store.skipReceivedActions(strict: false)
+        #expect(store.state.tank.currentTank == restored, "the goldfish they are raising, untouched")
+        let recorded = await recorder.commands
+        #expect(!recorded.contains(.screen(.tank)))
+        #expect(!recorded.contains { command in
+            if case let .track(event) = command { return event.id == .tankCreated }
+            return false
+        })
+    }
+
+    /// A restored tank that has finished is in the gallery already, and a finished tank is what
+    /// "Start a new tank" replaces, so the tour's companion starts over it as a purchase's would.
+    @Test("a hand-off due over a finished tank the restore brought back starts the companion's tank")
+    func tourHandOffDueStartsOverAFinishedTank() async throws {
+        var initial = TankNavigationStackFeature.State()
+        initial.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
+        initial.tank.$entitlement.withLock { $0 = .lifetime }
+        initial.tourHandOff = Self.tourHandOff(name: "Inky")
+        let store = Self.makeStore(initial)
+
+        await store.send(.tourHandOffDue) {
+            $0.tourHandOff = nil
+        }
+
+        await store.finish()
+        await store.skipReceivedActions()
+        let tank = try #require(store.state.tank.currentTank)
+        #expect(tank.companionSpecies == Self.octopus)
+        #expect(!tank.isCompleted)
+    }
+
+    /// When the restore takes too long, the hand-off is let go rather than paid: a tank started
+    /// before a returning subscriber's own came back could take its place. The reader chooses on
+    /// the theme step instead - and the how-to the tour promised still waits for the first tank
+    /// they start, as it does when a purchase starts nothing.
+    @Test("letting the hand-off go starts nothing, and still owes the how-to the tour asked for")
+    func forgoingTheHandOffStillOwesTheWidgetGuide() {
+        var state = TankNavigationStackFeature.State()
+        state.tank.$currentTank.withLock { $0 = nil }
+        state.tourHandOff = Self.tourHandOff(placements: [.lockScreen])
+
+        state.forgoTourHandOff()
+
+        #expect(state.tourHandOff == nil)
+        #expect(!state.owesTourHandOff)
+        #expect(state.tank.widgetGuideOwed == WidgetGuide(placements: [.lockScreen]))
+        #expect(state.tank.currentTank == nil, "no tank is started")
+    }
+
+    /// While the hand-off waits, the tab draws the companion's water in place of whatever the
+    /// hand-off would replace - the theme step, or a finished tank the restore brought back -
+    /// so neither flashes up before the companion's tank. A running tank the restore brings back
+    /// is never replaced, so it shows at once, and once nothing is owed the tab is itself again.
+    @Test("the hand-off's water stands in for the theme step or a finished tank, never a running one")
+    func tourHandOffBackdropReplacesOnlyWhatTheHandOffWould() {
+        var state = TankNavigationStackFeature.State()
+        state.tank.$currentTank.withLock { $0 = nil }
+        #expect(!state.showsTourHandOffBackdrop, "nothing owed: the tab shows its root")
+
+        state.tourHandOff = Self.tourHandOff(name: "Inky")
+        #expect(state.showsTourHandOffBackdrop, "no tank: in place of the theme step")
+
+        state.tank.$currentTank.withLock { $0 = Self.activeTank(completedAt: Self.completionDate) }
+        #expect(state.showsTourHandOffBackdrop, "a finished tank: in place of its celebration")
+
+        state.tank.$currentTank.withLock { $0 = Self.activeTank() }
+        #expect(!state.showsTourHandOffBackdrop, "a running tank shows at once")
+    }
+
+    /// A tour that chose the octopus in moonlit water - not the reef's default scene, so a test
+    /// can tell the water it was chosen in from the one its theme would have given it.
+    private static func tourProfile(
+        name: String? = nil,
+        placements: Set<OnboardingProfile.Placement>? = nil
+    ) -> OnboardingProfile {
+        OnboardingProfile(
+            companionSpeciesID: "octopus",
+            companionJourneyID: moonlitReef,
+            companionName: name,
+            placements: placements
+        )
+    }
+
+    /// The hand-off `tourProfile` owes, as `evaluateHardGate` builds it.
+    private static func tourHandOff(
+        name: String? = nil,
+        placements: Set<OnboardingProfile.Placement>? = nil
+    ) -> PaywallFeature.Outcome {
+        PaywallFeature.Outcome(
+            entitlement: .lifetime,
+            chosenSpecies: octopus,
+            chosenJourneyID: moonlitReef,
+            chosenName: name,
+            placements: placements
+        )
+    }
+
     // MARK: - The hard gate
 
     /// A fresh install's entitlement slice reads `.notSubscribed` for a subscriber too, until
@@ -823,17 +1066,20 @@ struct TankNavigationStackFeatureTests {
         PaywallFeature.State(entryPoint: .newTankGate, presentation: .guided)
     }
 
-    /// The empty Tank tab a tour hands over to, with the four slices the gate reads value-backed
+    /// The empty Tank tab a tour hands over to, with the five slices the gate reads value-backed
     /// rather than persisted: the cases of a parameterized test share persisted `@Shared`
-    /// references, and these cases set them differently.
+    /// references, and these cases set them differently. `profile` is the tour's answers, which
+    /// the gate reads for the hand-off it owes a reader who already pays.
     private static func gateState(
         entitlement: Entitlement,
-        resolved: Bool
+        resolved: Bool,
+        profile: OnboardingProfile = OnboardingProfile()
     ) -> TankNavigationStackFeature.State {
         var state = TankNavigationStackFeature.State()
         state.tank = TankFeature.State(
             currentTank: Shared<Tank?>(value: nil),
-            entitlement: Shared(value: entitlement)
+            entitlement: Shared(value: entitlement),
+            onboardingProfile: Shared(value: profile)
         )
         state.$entitlementResolved = Shared(value: resolved)
         state.$premiumGrace = Shared(value: false)

@@ -871,13 +871,30 @@ final class OnboardingUITests: PixfinUITestCase {
                       "The reminder the tour set should be in the tank's schedule")
     }
 
-    func testPremiumOnboardingSkipsTheGate() {
+    /// A reader StoreKit already counts as premium who walks the whole tour - Get started rather
+    /// than Skip ahead - meets no gate, so no purchase starts the companion the tour chose. It is
+    /// started all the same, as a purchase at the gate would have started it: the tank of that
+    /// companion, under the name the tour gave it, and never the new-tank flow asking for it
+    /// again. It waits for the launch restore, which has no iCloud to ask in a DEBUG build and so
+    /// answers at once. A beat later the how-to the placement page promised slides up.
+    func testPremiumOnboardingStartsTheCompanionsTank() {
         launch(onboardingSeen: false, premium: true)
-        completeByProceeding()
+        completeByProceeding(name: "Pip")
         assertOnboardingDismissed()
-        assertAppReachable()
         XCTAssertFalse(element(AccessibilityID.Paywall.guided).exists,
                        "Existing premium users must go straight to the app")
+
+        XCTAssertTrue(element(AccessibilityID.Tank.root).waitForExistence(timeout: 5),
+                      "The tank of the companion the tour chose should be running")
+        XCTAssertFalse(element(AccessibilityID.CreateTank.themeRoot).exists,
+                       "The new-tank flow must not ask for a companion the tour already chose")
+        assertLabel(app.buttons[AccessibilityID.Tank.creatureName], contains: "Pip")
+
+        let guide = element(AccessibilityID.Settings.widgetGuideSheet)
+        XCTAssertTrue(guide.waitForExistence(timeout: 10),
+                      "The how-to for the place the tour asked about should slide up over the tank")
+        XCTAssertTrue(element(AccessibilityID.Settings.widgetGuideSection(WidgetGuide.Place.homeScreen.accessibilityName)).exists,
+                      "The how-to should explain the Home Screen the reader ticked")
     }
 
     /// A subscriber's returning launch, which is the only returning launch that
