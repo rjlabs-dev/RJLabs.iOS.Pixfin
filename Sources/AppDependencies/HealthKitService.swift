@@ -603,7 +603,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// screenshot.
     ///
     /// So the series is now shaped deliberately:
-    /// - the trailing week is pinned to the original template, so the weekly chart and the
+    /// - the trailing week is pinned to the original template, so the week's bars and the
     ///   06_Stats capture render exactly as they always have;
     /// - one unmistakable peak gives "best day" and "best week" a unique, recent answer;
     /// - twelve consecutive goal-hitting days give "longest streak" something real to report;
@@ -613,7 +613,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     ///   prefix is what keeps every record inside the last year however far back the caller asks.
     static func statsStepsSeries(from: Date, to: Date, calendar: Calendar) -> [DayCount] {
         let todayStart = calendar.startOfDay(for: Date())
-        let historyDays = 400                                    // comfortably past the 12-month card
+        let historyDays = 400                                    // comfortably past Changes' 90 + 90 days
         let recentWeek = [8_300, 11_200, 6_900, 10_400, 9_600, 7_800, 12_100]   // oldest → newest
         let peakDaysAgo = 45
         let peakSteps = 21_400
@@ -669,7 +669,7 @@ public final class MockHealthKitService: HealthKitService, Sendable {
 
 /// A `HealthKitService` that returns deterministic, realistic-looking step
 /// data so every card on the Progress tab renders fully populated - they all
-/// slice one daily history, the monthly chart included - for SwiftUI previews,
+/// slice one daily history, Changes' longest periods included - for SwiftUI previews,
 /// snapshot fixtures, and dev builds where the plain `MockHealthKitService`
 /// shows only a single "today" bar.
 ///

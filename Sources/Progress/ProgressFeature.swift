@@ -9,15 +9,16 @@ import SwiftUI
 
 /// The Progress tab, second in the tab bar: the goals the reader has met ("Goals met", with this
 /// week a day at a time), their plan ("Your plan", and "Plan progress" charting it), the running
-/// tank's creature at every stage it has reached ("Your companion"), the rolling-7-day steps chart,
-/// then the monthly average, the activity calendar, personal bests and tank records. The share
-/// button in its navigation bar renders a summary card through `SharingService`.
+/// tank's creature at every stage it has reached ("Your companion"), a week's steps against each
+/// day's goal ("Your steps") and how the reader's walking has moved ("Changes"), then the activity
+/// calendar, personal bests and tank records. The share button in its navigation bar renders a
+/// summary card through `SharingService`.
 ///
 /// **Every steps card slices one read.** The tab reads the reader's daily steps once, ten
-/// years of them (`State.stepHistory`), and cuts the week, the months, the calendar and the
-/// bests from that one series - so no two cards can disagree about a day, moving between
-/// months reads nothing, and the plan's goal on any day is worked out from the same steps
-/// (`State.planHistory`). A return reads only the last days again.
+/// years of them (`State.stepHistory`), and cuts the weeks, the periods Changes compares, the
+/// calendar and the bests from that one series - so no two cards can disagree about a day,
+/// moving between weeks or months reads nothing, and the plan's goal on any day is worked out
+/// from the same steps (`State.planHistory`). A return reads only the last days again.
 ///
 /// **Your companion reads the tank's own days beside it** (`State.companionSteps`): the same days
 /// from the moment the tank started, so its first holds only what the tank saw. The history's first
@@ -57,10 +58,10 @@ public struct ProgressFeature {
         /// store locked leaves it set, so the cards wait rather than prompt.
         var isLoadingSteps: Bool
         var stepsAccess: StepsAccess
-        /// Today, as of the tab's last load, return or step delivery: the last day of the
-        /// weekly chart, the ring on the calendar, and the month the monthly averages count
-        /// back from. Each of those moves it, so a tab left open past midnight moves on with
-        /// the reader.
+        /// Today, as of the tab's last load, return or step delivery: the day every card counts
+        /// from - the plan's goal, this week, the periods Changes compares, the ring on the
+        /// calendar. Each of those moves it, so a tab left open past midnight moves on with the
+        /// reader.
         var today: DayKey
         var reduceMotion: Bool
         /// App-wide premium entitlement - written only by `SubscriptionService`. Read here
@@ -98,6 +99,11 @@ public struct ProgressFeature {
         var companionSteps: CompanionSteps?
         /// Whether Your plan's "How we set it" is open. Not tracked, as on the plan page.
         var showsHowWeSetIt: Bool
+        /// Your steps' week, counted back from this one: `0` this week, up to three weeks ago
+        /// (`ProgressSteps.weeksShown`). Moving to another week reads nothing: every week is a
+        /// slice of `stepHistory`. Back on this week on a first load, as the calendar is back on
+        /// this month; a return keeps the week the reader left it on.
+        var stepsWeeksAgo: Int
         /// "Activity calendar" - the first day of the month on show. Moving to another month
         /// reads nothing: every month is a slice of `stepHistory`.
         var calendarMonthStart: Date
@@ -130,25 +136,22 @@ public struct ProgressFeature {
             self.calendarMonthStart = calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
             self.connectPromptReported = false
             self.showsHowWeSetIt = false
+            self.stepsWeeksAgo = 0
             self.companionSteps = nil
         }
 
         // MARK: Slices of the history
 
-        /// The weekly chart's first day: six days before `today`.
+        /// The share card's week: its first day, six days before `today`.
         var windowStart: Date { ProgressFeature.weekWindow(through: today).from }
 
-        /// The weekly chart's end, exclusive: the start of the day after `today`.
+        /// The share card's week: its end, exclusive, the start of the day after `today`.
         var windowEnd: Date { ProgressFeature.weekWindow(through: today).to }
 
-        /// "Weekly activity" - the seven days to `today`, oldest first.
+        /// The seven days to `today`, oldest first: the week the share card posts. Your steps draws
+        /// the locale's week instead (`steps`), this week or one of the three before it.
         var weekSteps: [DayCount] {
             ProgressFeature.days(from: windowStart, to: windowEnd, of: stepHistory)
-        }
-
-        /// "Monthly average" - daily-average steps for each of the twelve months to `today`'s.
-        var monthlySteps: [MonthAverage] {
-            ProgressFeature.monthlyAverages(of: stepHistory, through: today)
         }
 
         /// "Activity calendar" - the days of the month on show that the history holds.
@@ -183,9 +186,16 @@ public struct ProgressFeature {
         /// plan's first day on. None until that day is known.
         var calendarGoalsMet: Set<DayKey> { calendarGoalsMet(from: planHistory) }
 
-        // The same three from a history built once. Building one is the costly part - a
-        // dictionary of every day read, ten years of them - so the tab's body builds it once
-        // and draws every card from it (`ProgressScreenContent`).
+        /// "Your steps" - the week on show, each day against its goal, and its average a day.
+        var steps: ProgressSteps { steps(from: planHistory) }
+
+        /// "Changes" - how the reader's walking has moved, a row for each period with enough
+        /// days to compare.
+        var changes: ProgressChanges { changes(from: planHistory) }
+
+        // The same from a history built once. Building one is the costly part - a dictionary
+        // of every day read, ten years of them - so the tab's body builds it once and draws
+        // every card from it (`ProgressScreenContent`).
 
         func plan(from history: WalkPlanHistory) -> ProgressPlan {
             ProgressPlan(history: history, today: today, startedOn: planStartedOn)
@@ -203,6 +213,14 @@ public struct ProgressFeature {
                 from: min(planStartedOn, today),
                 through: today
             )
+        }
+
+        func steps(from history: WalkPlanHistory) -> ProgressSteps {
+            ProgressSteps(history: history, today: today, startedOn: planStartedOn, weeksAgo: stepsWeeksAgo)
+        }
+
+        func changes(from history: WalkPlanHistory) -> ProgressChanges {
+            ProgressChanges(history: history, today: today, startedOn: planStartedOn)
         }
 
         /// "Your companion" - the running tank's creature, today's stage and its ladder, each stage
@@ -225,8 +243,8 @@ public struct ProgressFeature {
             )
         }
 
-        /// What the cards that draw the plan - Goals met, Your plan and Plan progress - draw, by
-        /// what the tab knows about steps.
+        /// What the cards that draw the plan - Goals met, Your plan and Plan progress, and Your
+        /// steps, whose days are measured against it - draw, by what the tab knows about steps.
         var planCards: PlanCards {
             switch stepsAccess {
             case .denied:
@@ -259,8 +277,9 @@ public struct ProgressFeature {
         let days: [DayCount]
     }
 
-    /// What the cards that draw the plan draw: Goals met, Your plan and Plan progress - and Your
-    /// companion, whose next stage's day is today's walk (`State.companionCards`).
+    /// What the cards that draw the plan draw: Goals met, Your plan and Plan progress, Your steps,
+    /// whose days are measured against it - and Your companion, whose next stage's day is today's
+    /// walk (`State.companionCards`). Changes is drawn only over the plan, and only with a row.
     public enum PlanCards: Equatable, Sendable {
         /// The Connect prompt in place of the plan's numbers, as every steps card draws it: with
         /// no steps to read there is no plan to state.
@@ -366,6 +385,11 @@ public struct ProgressFeature {
         /// analytics closure could not do: it runs before the reducer (see
         /// `State.connectPromptReported`).
         case connectPromptAppeared
+        /// Your steps' week menu chose a week, counted back from this one. It carries the week
+        /// rather than going through the binding reducer so the analytics can report the week it
+        /// lands on: the analytics closure runs before the reducer, while the state still holds
+        /// the week being left.
+        case stepsWeekPicked(Int)
         case calendarPreviousMonthTapped
         case calendarNextMonthTapped
         case reduceMotionChanged(Bool)
@@ -537,6 +561,12 @@ public struct ProgressFeature {
                 // Reported, not acted on - `connectPromptImpression` has already marked the count.
                 return .none
 
+            case let .stepsWeekPicked(weeksAgo):
+                // A slice of the history, like a month on the calendar: the week is on screen the
+                // moment it is chosen.
+                state.stepsWeeksAgo = ProgressSteps.clamped(weeksAgo: weeksAgo)
+                return .none
+
             case .calendarPreviousMonthTapped:
                 // A slice of the history, so the month is on screen the moment it is chosen.
                 state.calendarMonthStart = Calendar.current.date(
@@ -583,6 +613,16 @@ public struct ProgressFeature {
                     properties: [.isPremium: .bool(state.entitlement.isPremium)]
                 ))]
 
+            // The week the menu lands on. The state here still holds the week being left, so a
+            // choice of the week already on show - which moves nothing - reports nothing.
+            case let .stepsWeekPicked(weeksAgo):
+                let landed = ProgressSteps.clamped(weeksAgo: weeksAgo)
+                guard landed != state.stepsWeeksAgo else { return [] }
+                return [.track(.init(
+                    id: .progressStepsWeekChanged,
+                    properties: [.weeksAgo: .int(landed)]
+                ))]
+
             default:
                 return []
             }
@@ -595,15 +635,16 @@ public struct ProgressFeature {
     /// readable answer (`readSteps`).
     ///
     /// The first load, and a reload after a tab that had nothing usable to draw, show every
-    /// card's loading state and put the calendar on this month. A return to a tab that is
-    /// already drawn (`inPlace`) does neither: the cards keep what they have until the new
-    /// numbers land, and the calendar stays on whichever month the reader left it on. Dimming
-    /// every card under a spinner whenever somebody comes back to the tab would make a glance
-    /// at it a wait.
+    /// card's loading state and put Your steps on this week and the calendar on this month. A
+    /// return to a tab that is already drawn (`inPlace`) does none of that: the cards keep what
+    /// they have until the new numbers land, and the week and the month stay wherever the reader
+    /// left them. Dimming every card under a spinner whenever somebody comes back to the tab
+    /// would make a glance at it a wait.
     private func load(_ state: inout State, inPlace: Bool) -> Effect<Action> {
         state.today = DayKey(now, calendar: .current)
         if !inPlace {
             state.isLoadingSteps = true
+            state.stepsWeeksAgo = 0
             state.calendarMonthStart = Self.startOfMonth(now)
         }
         return .run { [healthKitService] send in
@@ -721,7 +762,7 @@ public struct ProgressFeature {
 
     // MARK: Slicing the history
 
-    /// The weekly chart's half-open window: the six days before `today`, and `today`.
+    /// The share card's week, half-open: the six days before `today`, and `today`.
     static func weekWindow(through today: DayKey) -> (from: Date, to: Date) {
         let calendar = Calendar.current
         let todayStart = today.start(in: calendar) ?? calendar.startOfDay(for: Date())
@@ -735,7 +776,7 @@ public struct ProgressFeature {
     /// A day the history does not hold reads as none walked. Only ever today, and only for the
     /// moment between a return on a new day and its read landing: the history runs through the
     /// day it was read on. A history with nothing in it - nothing read yet - gives no days at
-    /// all, so a chart with no read behind it draws no bars rather than a week of zeros.
+    /// all, so a share with no read behind it posts no bars rather than a week of zeros.
     static func days(from start: Date, to end: Date, of history: [DayCount]) -> [DayCount] {
         guard !history.isEmpty else { return [] }
         let calendar = Calendar.current
@@ -754,46 +795,6 @@ public struct ProgressFeature {
             cursor = next
         }
         return days
-    }
-
-    /// Daily-average steps for each of the twelve calendar months through `today`'s, oldest
-    /// first, worked out from the history under the contract the retired monthly Health read
-    /// kept: a month's total over its days elapsed - every day of a past month, and the days
-    /// so far of this one, today included - so the latest bar is the running pace rather than
-    /// a month dragged down by days that have not happened. A month the history does not
-    /// reach averages zero.
-    ///
-    /// Nothing when the history has nothing in it, which the card draws as "not enough
-    /// history" - what it drew when the old read came back empty.
-    static func monthlyAverages(of history: [DayCount], through today: DayKey) -> [MonthAverage] {
-        let calendar = Calendar.current
-        guard !history.isEmpty,
-              let todayStart = today.start(in: calendar),
-              let end = calendar.date(byAdding: .day, value: 1, to: todayStart),
-              let thisMonth = calendar.dateInterval(of: .month, for: todayStart)?.start,
-              let start = calendar.date(byAdding: .month, value: -11, to: thisMonth)
-        else { return [] }
-
-        let window = DayKey(start, calendar: calendar)...today
-        var totals: [DayKey: Int] = [:]
-        for entry in history where window.contains(entry.day) {
-            totals[DayKey(year: entry.day.year, month: entry.day.month, day: 1), default: 0] += entry.count
-        }
-
-        var averages: [MonthAverage] = []
-        var cursor = start
-        while cursor < end {
-            guard let next = calendar.date(byAdding: .month, value: 1, to: cursor) else { break }
-            let days = calendar.dateComponents([.day], from: cursor, to: min(next, end)).day ?? 0
-            let month = DayKey(cursor, calendar: calendar)
-            let total = totals[month] ?? 0
-            averages.append(MonthAverage(
-                month: month,
-                value: Int((Double(total) / Double(max(1, days))).rounded())
-            ))
-            cursor = next
-        }
-        return averages
     }
 
     /// The days of the month starting `monthStart` that `history` holds, oldest first. A day it
@@ -877,8 +878,8 @@ public struct ProgressFeature {
 
     /// Highest total over any single calendar month; the record's day is the
     /// first of that month. nil if there was no activity. (A raw total, not a
-    /// daily-average like the Monthly-average card - so a partial current month
-    /// simply totals less rather than needing normalization.)
+    /// daily average - so a partial current month simply totals less rather
+    /// than needing normalization.)
     static func bestMonth(_ series: [DayCount]) -> PersonalBest? {
         var totals: [DayKey: Int] = [:]
         for entry in series {
@@ -937,7 +938,7 @@ public struct ProgressFeature {
 
     /// The all-time records for the share card - best steps day, fastest tank,
     /// most-raised species. Each is included only when it exists, so a reader with
-    /// no records yet still shares the weekly chart on its own. Labels + value formats
+    /// no records yet still shares the week's chart on its own. Labels + value formats
     /// reuse the tab's own catalog.
     static func shareRecords(stepsBests: MetricBests, galleryRecords: [GalleryRecord]) -> [ShareStatRecord] {
         var records: [ShareStatRecord] = []
@@ -1070,8 +1071,21 @@ struct ProgressScreenContent: View {
                     onConnectHealth: openAppleHealth
                 )
             }
-            weeklySection
-            monthlySection
+            YourStepsCard(
+                steps: state.steps(from: history),
+                content: planCards,
+                weeksAgo: $store.stepsWeeksAgo.sending(\.stepsWeekPicked),
+                reduceMotion: state.reduceMotion,
+                onConnectHealth: openAppleHealth
+            )
+            // Only over the plan, and only with a row to show: a period short of three days with
+            // steps is not compared, and a card of no rows says nothing.
+            if planCards == .plan {
+                let changes = state.changes(from: history)
+                if !changes.rows.isEmpty {
+                    ChangesCard(changes: changes)
+                }
+            }
             calendarSection(goalsMet: state.calendarGoalsMet(from: history))
             personalBestsSection
             tankRecordsSection
@@ -1089,58 +1103,6 @@ struct ProgressScreenContent: View {
             .font(.title2.weight(.bold))
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
-    }
-
-    private var weeklySection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Progress.Weekly.Title")
-            weeklyCard
-        }
-    }
-
-    /// The "Monthly average" section - daily-average steps per month for the trailing 12
-    /// months.
-    private var monthlySection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionTitle("Progress.Monthly.Title")
-            monthlyCard
-        }
-    }
-
-    /// The weekly card: the date-range header over the steps chart, inside one
-    /// material panel.
-    private var weeklyCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            dateRangeHeader
-            stepsHalf
-        }
-        .statCardSurface()
-    }
-
-    private var monthlyCard: some View {
-        // Worked out from the history once for the header and the chart both.
-        let months = store.monthlySteps
-        return VStack(alignment: .leading, spacing: 16) {
-            monthRangeHeader(months)
-            // Same denied-fallback as the weekly steps half - without it the
-            // monthly steps chart just renders all-zero bars over a denied
-            // read instead of telling the user how to connect.
-            if store.stepsAccess == .denied {
-                stepsConnectPrompt
-            } else {
-                StatChartSection(
-                    title: "Progress.Steps.Title",
-                    summary: Self.monthlyAverageSummary(months),
-                    bars: months.map { StatBar(day: $0.month, value: $0.value) },
-                    axisFormat: .dateTime.month(.abbreviated),
-                    accessibilityFormat: .dateTime.month(.wide).year(),
-                    isLoading: store.isLoadingSteps,
-                    emptyMessage: "Progress.Monthly.Empty",
-                    reduceMotion: store.reduceMotion
-                )
-            }
-        }
-        .statCardSurface()
     }
 
     /// The "Activity calendar" section - a month heatmap of daily steps, with the days that met
@@ -1216,36 +1178,6 @@ struct ProgressScreenContent: View {
         }
     }
 
-    /// "Jul 2025 – Jun 2026" above the monthly chart - the period header
-    /// (mirrors the weekly `dateRangeHeader`), derived from the monthly
-    /// averages. Hidden until there are some.
-    @ViewBuilder
-    private func monthRangeHeader(_ months: [MonthAverage]) -> some View {
-        if let first = months.first?.month, let last = months.last?.month {
-            Text("Progress.DateRange \(Self.monthLabel(first)) \(Self.monthLabel(last))", bundle: .module)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    private var dateRangeHeader: some View {
-        Text(
-            "Progress.DateRange \(store.windowStart.formatted(.dateTime.month(.abbreviated).day())) \(displayEnd.formatted(.dateTime.month(.abbreviated).day()))",
-            bundle: .module
-        )
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Display end-of-window is the last day inclusive - `windowEnd` is
-    /// exclusive (`startOfDay(tomorrow)`), so the user-facing range reads
-    /// "May 13 – May 19" while the window is `[May 13, May 20)`.
-    private var displayEnd: Date {
-        Calendar.current.date(byAdding: .day, value: -1, to: store.windowEnd) ?? store.windowEnd
-    }
-
     /// Opens the Health app (where the Steps toggle lives) and logs the tap.
     /// Shared by every steps surface that can hit a denied read.
     private func openAppleHealth() {
@@ -1254,166 +1186,13 @@ struct ProgressScreenContent: View {
             openURL(url)
         }
     }
-
-    /// The steps Connect-Apple-Health prompt - shown wherever a steps surface
-    /// can't read (weekly, monthly average, activity calendar, personal bests).
-    private var stepsConnectPrompt: some View {
-        ConnectAppleHealthPrompt(onConnect: openAppleHealth)
-    }
-
-    @ViewBuilder
-    private var stepsHalf: some View {
-        switch store.stepsAccess {
-        case .denied:
-            stepsConnectPrompt
-        // `.unavailable` on a load keeps `isLoadingSteps` set, so it draws as a load still
-        // in flight: neither a chart it has no data for nor a prompt it has no reason for.
-        // On a return it keeps the week it already drew.
-        case .unknown, .unavailable, .granted:
-            let week = store.weekSteps
-            StatChartSection(
-                title: "Progress.Steps.Title",
-                summary: Self.weeklySummary(week),
-                bars: week.map { StatBar(day: $0.day, value: $0.count) },
-                axisFormat: .dateTime.weekday(.abbreviated),
-                accessibilityFormat: .dateTime.weekday(.wide).month(.wide).day(),
-                isLoading: store.isLoadingSteps,
-                emptyMessage: nil,
-                reduceMotion: store.reduceMotion
-            )
-        }
-    }
-
-    // MARK: Summary builders
-
-    /// "Total 25,000 ÷ 7 days = Avg 3,571" for a weekly metric, or nil when
-    /// there's no data yet (so the section hides the line rather than render a
-    /// degenerate "0 ÷ 0" formula). Round-to-nearest, not truncation.
-    private static func weeklySummary(_ data: [DayCount]) -> Text? {
-        guard !data.isEmpty else { return nil }
-        let total = data.reduce(0) { $0 + $1.count }
-        let average = Int((Double(total) / Double(data.count)).rounded())
-        return Text(
-            "Progress.SummaryLine \(total.formatted()) \(data.count.formatted()) \(average.formatted())",
-            bundle: .module
-        )
-    }
-
-    /// "avg 10,745" - the mean of a monthly metric's per-month daily-averages,
-    /// or nil when there's no data. The period range is shown once in
-    /// `monthRangeHeader`, so each section's summary is just the average.
-    private static func monthlyAverageSummary(_ averages: [MonthAverage]) -> Text? {
-        guard !averages.isEmpty else { return nil }
-        let total = averages.reduce(0) { $0 + $1.value }
-        let average = Int((Double(total) / Double(averages.count)).rounded())
-        return Text("Progress.Monthly.Avg \(average.formatted())", bundle: .module)
-    }
-
-    private static func monthLabel(_ key: DayKey?) -> String {
-        guard let key, let date = StatBar.date(for: key) else { return "" }
-        return date.formatted(.dateTime.month(.abbreviated).year())
-    }
 }
 
-// MARK: - Shared stat chart
+// MARK: - Shared pieces
 
-/// One bar in a chart - a day or a month, the `Date` it plots at, and the value.
-struct StatBar: Identifiable, Equatable {
-    let id: DayKey
-    let date: Date
-    let value: Int
-
-    init(day: DayKey, value: Int) {
-        self.id = day
-        self.value = value
-        self.date = Self.date(for: day) ?? .distantPast
-    }
-
-    /// `DayKey` → `Date` (start of its day or month). View-layer helper;
-    /// `Calendar.current` is correct since the chart renders in the user's locale.
-    static func date(for key: DayKey) -> Date? {
-        var components = DateComponents()
-        components.year = key.year
-        components.month = key.month
-        components.day = key.day
-        return Calendar.current.date(from: components)
-    }
-}
-
-/// One metric's chart section - shared by the weekly card and the monthly
-/// card so both use the exact same layout: an optional title, a
-/// summary line, and the shared `BarChartView` (value annotation per bar +
-/// abbreviated period labels, scrollable, anchored to the latest bar). The same
-/// `BarChartView` backs the gallery's per-tank breakdown, so every bar chart in
-/// the app renders identically. No card chrome of its own; the parent card
-/// supplies the material panel.
-struct StatChartSection: View {
-
-    let title: LocalizedStringKey?
-    let summary: Text?
-    let bars: [StatBar]
-    /// Abbreviated visual x-axis label ("Fri" / "Jul").
-    let axisFormat: Date.FormatStyle
-    /// Verbose VoiceOver label ("Friday, June 19" / "June 2026").
-    let accessibilityFormat: Date.FormatStyle
-    let isLoading: Bool
-    /// Shown when `bars` is empty and this is non-nil (monthly's "not enough
-    /// history"). Weekly passes nil - its window is always zero-filled.
-    let emptyMessage: LocalizedStringKey?
-    let reduceMotion: Bool
-
-    private static let chartHeight: CGFloat = 160
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if let title {
-                Text(title, bundle: .module)
-                    .font(.headline)
-                    .accessibilityAddTraits(.isHeader)
-            }
-            if let summary {
-                summary
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
-                    .padding(.bottom, 6)
-            }
-            if isLoading {
-                ProgressView()
-                    .frame(maxWidth: .infinity, minHeight: Self.chartHeight, maxHeight: Self.chartHeight)
-            } else if bars.isEmpty, let emptyMessage {
-                Text(emptyMessage, bundle: .module)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, minHeight: Self.chartHeight, maxHeight: Self.chartHeight)
-            } else {
-                BarChartView(
-                    items: barItems,
-                    scrollAnchor: .trailing,
-                    height: Self.chartHeight,
-                    animates: !reduceMotion
-                )
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Maps each `StatBar` to a `BarChartItem`: the value's number as the top
-    /// annotation (hidden for 0), the abbreviated date as the axis label, and
-    /// the verbose date as the VoiceOver label. No emphasis - these bars are
-    /// uniform.
-    private var barItems: [BarChartItem] {
-        bars.enumerated().map { index, bar in
-            BarChartItem(
-                id: index,
-                value: bar.value,
-                valueLabel: bar.value > 0 ? bar.value.formatted() : "",
-                axisLabel: bar.date.formatted(axisFormat),
-                accessibilityLabel: bar.date.formatted(accessibilityFormat)
-            )
-        }
-    }
-}
-
+/// "Steps need Apple Health", with a button to the Health app: what every steps card draws in
+/// place of its numbers when steps cannot be read. A denied read returns no data, so without it a
+/// card would draw a week of zeros as though nothing had been walked.
 struct ConnectAppleHealthPrompt: View {
 
     let onConnect: () -> Void

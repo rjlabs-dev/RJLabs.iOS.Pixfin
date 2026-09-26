@@ -63,11 +63,11 @@ struct ProgressFeatureTests {
         ])
     }
 
-    /// One read, and every card cut from it: the week, the calendar's month, the twelve months
-    /// and the bests all come from the same series, so none can disagree with another about a
-    /// day. Nothing on the tab is locked, so a free reader's load reads exactly what a
-    /// subscriber's does. Both tiers, because a card that only drew for one would pass a test
-    /// that ran the other.
+    /// One read, and every card cut from it: the share's week, Your steps' week, the periods
+    /// Changes compares, the calendar's month and the bests all come from the same series, so none
+    /// can disagree with another about a day. Nothing on the tab is locked, so a free reader's load
+    /// reads exactly what a subscriber's does. Both tiers, because a card that only drew for one
+    /// would pass a test that ran the other.
     @Test("every card is a slice of the one read, whatever the tier", arguments: [false, true])
     func everyCardSlicesTheOneRead(isPremium: Bool) async {
         let recorder = RecordingAnalyticsProvider()
@@ -102,14 +102,16 @@ struct ProgressFeatureTests {
         #expect(store.state.weekSteps == Array(history.suffix(7)))
         #expect(store.state.calendarSteps == history.filter { $0.day.month == 5 && $0.day.year == 2026 })
         #expect(store.state.stepsBests == ProgressFeature.metricBests(from: history))
-        let months = store.state.monthlySteps
-        #expect(months.count == 12)
-        #expect(months.first?.month == DayKey(year: 2025, month: 6, day: 1))
-        // This month's days so far, today included.
-        #expect(months.last == MonthAverage(
-            month: DayKey(year: 2026, month: 5, day: 1),
-            value: Int((Double(values.reduce(0, +)) / Double(Self.expectedToday.day)).rounded())
-        ))
+        // Your steps: this week in the calendar's own order, each day that has come read from the
+        // same series.
+        let steps = store.state.steps
+        #expect(steps.days.map(\.day) == ProgressGoalsMet.week(of: Self.expectedToday, calendar: .current))
+        for day in steps.days where !day.isToCome {
+            #expect(day.steps == history.first { $0.day == day.day }?.count)
+        }
+        // Changes: the last seven days against the seven before them, the only period nineteen
+        // days reach on both sides.
+        #expect(store.state.changes.rows.map(\.period) == [.days(7)])
         #expect(!store.state.isLoadingSteps)
         #expect(await recorder.commands == [
             .screen(.progress),
@@ -349,10 +351,10 @@ struct ProgressFeatureTests {
         ])
     }
 
-    /// A new day moves every card's window - the week, the calendar's today, this month's
-    /// average - so a history that ends yesterday is read whole again rather than patched. Still
-    /// in place: yesterday's history stays drawn until today's lands, with today read as nothing
-    /// walked for that moment.
+    /// A new day moves every card's window - the week, the periods Changes compares, the
+    /// calendar's today - so a history that ends yesterday is read whole again rather than
+    /// patched. Still in place: yesterday's history stays drawn until today's lands, with today
+    /// read as nothing walked for that moment.
     @Test("a return on a new day reads the whole history again, in place")
     func returnOnANewDayReadsTheWholeHistory() async {
         let recorder = RecordingAnalyticsProvider()
@@ -1081,62 +1083,153 @@ struct ProgressFeatureTests {
         #expect(store.state.calendarMonthStart == Self.expectedMonthStart)
     }
 
-    // MARK: - Monthly average
+    // MARK: - Your steps' week
 
-    /// The monthly read the tab used to make divided each month's total by its days elapsed in
-    /// the window - every day of a past month, the days so far of this one - rather than by the
-    /// days it had steps for. The months worked out from the one read keep that contract, so
-    /// the card says what it always said for the same steps.
-    ///
-    /// Today is May 19, 2026, so the window runs from June 1, 2025 to the end of today. The
-    /// history here begins on June 16, so June's 15 days of 1,000 average 500 over its 30;
-    /// July walks 2,000 a day; August one day of 100,001, which averages 3,226 over its 31
-    /// days; September to April nothing; and May's 19 days so far average 1,000. Two days in
-    /// May 2025 sit before the window and count for nothing.
-    @Test("the monthly averages from the one read keep the old read's contract")
-    func monthlyAveragesKeepTheOldContract() {
-        let calendar = Calendar.current
-        var history = [
-            DayCount(day: DayKey(year: 2025, month: 5, day: 30), count: 50_000),
-            DayCount(day: DayKey(year: 2025, month: 5, day: 31), count: 50_000),
-        ]
-        var cursor = DayKey(year: 2025, month: 6, day: 16).start(in: calendar)!
-        let end = DayKey(year: 2026, month: 5, day: 20).start(in: calendar)!
-        while cursor < end {
-            let day = DayKey(cursor, calendar: calendar)
-            let count: Int = switch (day.year, day.month) {
-            case (2025, 6): 1_000
-            case (2025, 7): 2_000
-            case (2025, 8): day.day == 1 ? 100_001 : 0
-            case (2026, 5): 100 * day.day   // 100, 200, ... 1,900: 19,000 over 19 days
-            default: 0
-            }
-            history.append(DayCount(day: day, count: count))
-            cursor = calendar.date(byAdding: .day, value: 1, to: cursor)!
+    /// The week menu moves Your steps to another week: a slice of the one read, so it reads
+    /// nothing and is on screen the moment it is chosen. Each move reports the week it lands on,
+    /// and nothing about the week's steps, which are Health's.
+    @Test("picking a week moves Your steps there, reads nothing, and reports the week it lands on")
+    func pickingAWeekMovesYourSteps() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = ProgressFeature.State()
+        initial.today = Self.expectedToday
+        initial.stepHistory = Self.series(Array(repeating: 5_000, count: 28), endingOn: Self.expectedToday)
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        let months = ProgressFeature.monthlyAverages(of: history, through: DayKey(year: 2026, month: 5, day: 19))
+        await store.send(.stepsWeekPicked(2)) {
+            $0.stepsWeeksAgo = 2
+        }
+        #expect(store.state.steps.weeksAgo == 2)
+        #expect(store.state.steps.days.map(\.day) == ProgressGoalsMet.week(of: Self.day(-14), calendar: .current))
+        #expect(store.state.steps.headline == .dailyAverage(5_000))
 
-        var expected = [
-            MonthAverage(month: DayKey(year: 2025, month: 6, day: 1), value: 500),
-            MonthAverage(month: DayKey(year: 2025, month: 7, day: 1), value: 2_000),
-            MonthAverage(month: DayKey(year: 2025, month: 8, day: 1), value: 3_226),
-        ]
-        for month in 9...12 {
-            expected.append(MonthAverage(month: DayKey(year: 2025, month: month, day: 1), value: 0))
+        await store.send(.stepsWeekPicked(0)) {
+            $0.stepsWeeksAgo = 0
         }
-        for month in 1...4 {
-            expected.append(MonthAverage(month: DayKey(year: 2026, month: month, day: 1), value: 0))
-        }
-        expected.append(MonthAverage(month: DayKey(year: 2026, month: 5, day: 1), value: 1_000))
-        #expect(months == expected)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .progressStepsWeekChanged, properties: [.weeksAgo: .int(2)])),
+            .track(.init(id: .progressStepsWeekChanged, properties: [.weeksAgo: .int(0)])),
+        ])
     }
 
-    /// A history with nothing in it - nothing read yet - gives no months, which the card draws
-    /// as "not enough history", as it did when the old read came back empty.
-    @Test("no months without a history")
-    func noMonthsWithoutAHistory() {
-        #expect(ProgressFeature.monthlyAverages(of: [], through: Self.expectedToday).isEmpty)
+    /// Choosing the week already on show moves nothing, so it reports nothing either: the event
+    /// counts moves to another week.
+    @Test("picking the week already on show changes nothing and reports nothing")
+    func pickingTheWeekOnShowReportsNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = ProgressFeature.State()
+        initial.stepsWeeksAgo = 1
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsWeekPicked(1))
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// The tab offers this week and the three before it; a week past those is held to the last, and
+    /// reported as the week it landed on.
+    @Test("a week past the four offered is held to the last of them")
+    func pickingPastTheWeeksOfferedIsHeld() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: ProgressFeature.State()) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsWeekPicked(9)) {
+            $0.stepsWeeksAgo = 3
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .progressStepsWeekChanged, properties: [.weeksAgo: .int(3)])),
+        ])
+    }
+
+    /// The first load puts Your steps back on this week, as it puts the calendar back on this
+    /// month; a return to a tab already drawn keeps the week the reader left it on.
+    @Test("the first load puts Your steps on this week, and a return keeps the week")
+    func firstLoadPutsYourStepsOnThisWeek() async {
+        let recorder = RecordingAnalyticsProvider()
+        let history = Self.series(Array(repeating: 5_000, count: 21), endingOn: Self.expectedToday)
+        let health = StubHealthKitService(lifetimeSteps: 5_000, dailyStepsResult: .success(history))
+
+        var initial = ProgressFeature.State()
+        initial.$entitlement = Shared(value: .notSubscribed)
+        initial.$currentTank = SharedReader(value: nil)
+        // Left on two weeks ago before the tab was last torn down - or by a test that says so.
+        initial.stepsWeeksAgo = 2
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = health
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.onLoad) {
+            $0.today = Self.expectedToday
+            $0.calendarMonthStart = Self.expectedMonthStart
+            $0.isLoadingSteps = true
+            $0.stepsWeeksAgo = 0
+        }
+        await store.receive(\.stepsAuthChecked, .readable) {
+            $0.stepsAccess = .granted
+        }
+        await store.receive(\.historyLoaded.success) {
+            $0.isLoadingSteps = false
+            $0.stepHistory = history
+        }
+
+        await store.send(.stepsWeekPicked(1)) {
+            $0.stepsWeeksAgo = 1
+        }
+        // A return reads the last days again in place, and the week stays where it was left.
+        await store.send(.tabReappeared)
+        await store.receive(\.stepsAuthChecked, .readable)
+        await store.receive(\.recentStepsLoaded.success)
+
+        await store.finish()
+        #expect(store.state.stepsWeeksAgo == 1)
+        #expect(await recorder.commands == [
+            .screen(.progress),
+            .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
+            .track(.init(id: .progressStepsWeekChanged, properties: [.weeksAgo: .int(1)])),
+            .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
+        ])
+    }
+
+    /// Changes needs the plan's first day for its last row, and nothing else: its periods are cut
+    /// from the one read. A plan a week old is compared with the week it was set from.
+    @Test("Changes from the one read: every period it can compare, and since the plan started")
+    func changesFromTheOneRead() throws {
+        // Three weeks at 4,300 a day, then the plan's first week at 5,500, and today.
+        let values = Array(repeating: 4_300, count: 21) + Array(repeating: 5_500, count: 7) + [1_000]
+        let state = Self.planState(values, startedOn: Self.day(-7))
+        let changes = state.changes
+
+        #expect(changes.rows.map(\.period) == [.days(7), .sincePlanStarted])
+        let since = try #require(changes.sincePlanStarted)
+        #expect(since.recentAverage == 5_500)
+        #expect(since.earlierAverage == 4_300)
+        #expect(since.direction == .up)
+        // Before the plan's first day is known there is no row for it, and the rest stand.
+        #expect(Self.planState(values, startedOn: nil).changes.rows.map(\.period) == [.days(7)])
     }
 
     // MARK: - The plan

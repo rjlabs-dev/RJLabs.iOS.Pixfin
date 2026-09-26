@@ -136,7 +136,7 @@ struct TankRecordsView: View {
 
     /// "May 2026" for a month key.
     private static func monthLabel(_ key: DayKey) -> String {
-        guard let date = StatBar.date(for: key) else { return "" }
+        guard let date = key.start(in: .current) else { return "" }
         return date.formatted(.dateTime.month(.abbreviated).year())
     }
 }

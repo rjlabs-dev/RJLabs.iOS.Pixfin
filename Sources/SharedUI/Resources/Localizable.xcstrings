@@ -242,6 +242,7 @@
         }
       }
     },
+    "Goal": {},
     "GrowthStage.Adult": {
       "comment": "Terminal life stage of species that don't have a 'mature' phase distinct from adulthood (octopus, gulper eel, giant squid)",
       "extractionState": "manual",

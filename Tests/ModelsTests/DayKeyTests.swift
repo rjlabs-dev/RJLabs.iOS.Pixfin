@@ -34,6 +34,25 @@ struct DayKeyTests {
         #expect(DayKey(dayBefore, calendar: calendar) == DayKey(year: 2026, month: 3, day: 7))
     }
 
+    /// Counting days runs across a month, a year and a clock change as the calendar does, and back
+    /// as well as forward - how the Progress tab finds a week's days and the days before a period.
+    @Test("adding(days:in:) counts calendar days, forward and back, across months, years and a clock change")
+    func addingCountsCalendarDays() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))
+        let day = DayKey(year: 2026, month: 5, day: 19)
+        #expect(day.adding(days: 0, in: calendar) == day)
+        #expect(day.adding(days: 13, in: calendar) == DayKey(year: 2026, month: 6, day: 1))
+        #expect(day.adding(days: -19, in: calendar) == DayKey(year: 2026, month: 4, day: 30))
+        #expect(DayKey(year: 2026, month: 1, day: 3).adding(days: -7, in: calendar)
+            == DayKey(year: 2025, month: 12, day: 27))
+        // Across the spring-forward day there, which is 23 hours long.
+        #expect(DayKey(year: 2026, month: 3, day: 7).adding(days: 2, in: calendar)
+            == DayKey(year: 2026, month: 3, day: 9))
+        #expect(DayKey(year: 2026, month: 3, day: 9).adding(days: -1, in: calendar)
+            == DayKey(year: 2026, month: 3, day: 8))
+    }
+
     /// The same order `compactValue` has, which is what storage holding a plain integer keys
     /// off - so a day stored that way and a day compared this way can never disagree.
     @Test("the order agrees with compactValue")

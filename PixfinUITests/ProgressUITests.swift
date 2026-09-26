@@ -4,7 +4,8 @@ import XCTest
 /// End-to-end tests for the **Progress** tab, second in the tab bar. Each test launches onto an
 /// active tank and switches to the tab. The charts are opaque to XCUITest, so assertions ride
 /// the SwiftUI chrome: the tab's root anchor, the share button in its navigation bar, Goals met,
-/// the plan's cards, Your companion and the Connect-Apple-Health prompt.
+/// the plan's cards, Your companion, Your steps and its week menu, Changes, and the
+/// Connect-Apple-Health prompt.
 final class ProgressUITests: PixfinUITestCase {
 
     /// The tab opens from the tab bar, and its Share button is in the navigation bar and
@@ -73,6 +74,22 @@ final class ProgressUITests: PixfinUITestCase {
         let companion = element(AccessibilityID.Progress.companion)
         XCTAssertTrue(companion.waitForExistence(timeout: 5), "The Progress tab does not show Your companion")
         assertLabel(companion, contains: "Goldie")
+    }
+
+    /// Your steps states the week in a number - its average a day, or today's steps so far on the
+    /// week's first day - beside the menu that chooses the week, and Changes compares the reader's
+    /// walking over the periods the history reaches. `readableSteps` gives the HealthKit mock a
+    /// history hundreds of days long, so the 7, 30 and 90 days all have days on both sides.
+    func testProgressShowsYourStepsAndChanges() {
+        openProgress(readableSteps: true)
+
+        let steps = element(AccessibilityID.Progress.steps)
+        XCTAssertTrue(steps.waitForExistence(timeout: 5), "The Progress tab does not show Your steps")
+        XCTAssertTrue(steps.label.contains(where: \.isNumber), "Your steps carries no number: \(steps.label)")
+        XCTAssertTrue(element(AccessibilityID.Progress.stepsWeekPicker).exists, "Your steps has no week menu")
+
+        XCTAssertTrue(element(AccessibilityID.Progress.changes).waitForExistence(timeout: 5),
+                      "The Progress tab does not show Changes")
     }
 
     /// With HealthKit authorization denied, the tab's steps cards show the "Connect Apple

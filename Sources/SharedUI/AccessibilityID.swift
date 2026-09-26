@@ -466,6 +466,16 @@ public enum AccessibilityID {
         /// Absent with no tank, when the card is not drawn at all. Assert its label names the
         /// creature to confirm the card describes the tank that is running.
         public static let companion = "progress.companion"
+        /// Your steps' headline: the week's average a day ("5,300 steps a day on average"), or
+        /// today's steps so far on the week's first day. On the headline rather than the card,
+        /// which holds the week's menu. Absent while the card waits or shows the Connect prompt.
+        /// Assert it carries a digit to confirm the card states the week.
+        public static let steps = "progress.steps"
+        /// Your steps' week menu: this week, last week, and two and three weeks ago.
+        public static let stepsWeekPicker = "progress.steps.week-picker"
+        /// Changes' title, over a row for each period whose walking it can compare. The card is
+        /// not drawn at all when there is no row, so assert this to confirm there is at least one.
+        public static let changes = "progress.changes"
         /// Navigation-bar share button (presents the system share sheet).
         public static let share = "progress.share"
         /// The "Connect Apple Health" CTA button, shown (in place of the steps chart) only when

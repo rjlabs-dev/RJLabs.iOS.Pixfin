@@ -104,8 +104,19 @@ public struct StepPace: Hashable, Sendable {
     /// with fewer than `minimumRecordedDays` of them - the one reading of a week that the
     /// pace and the tank's daily goal both use.
     public static func averageSteps(dailyCounts: [DayCount]) -> Int? {
+        averageSteps(dailyCounts: dailyCounts, atLeast: minimumRecordedDays)
+    }
+
+    /// The same reading with a different floor: the rounded daily average over the days that
+    /// recorded any steps, or `nil` with fewer than `minimumDays` of them (never fewer than one).
+    ///
+    /// For a number that describes days already walked rather than sets a plan from them: the
+    /// Progress tab's week of steps states its average from the first finished day on, because
+    /// an average of the days so far is simply what they were, where a goal set from one day
+    /// would be a guess. The rounding is this reading's, so the two cannot drift apart.
+    public static func averageSteps(dailyCounts: [DayCount], atLeast minimumDays: Int) -> Int? {
         let recorded = dailyCounts.map(\.count).filter { $0 > 0 }
-        guard recorded.count >= minimumRecordedDays else { return nil }
+        guard recorded.count >= max(1, minimumDays) else { return nil }
         let mean = Double(recorded.reduce(0, +)) / Double(recorded.count)
         let average = Int((mean / 100).rounded()) * 100
         return average > 0 ? average : nil

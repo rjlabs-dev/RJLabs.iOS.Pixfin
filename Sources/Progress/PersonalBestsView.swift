@@ -42,7 +42,7 @@ public struct MetricBests: Hashable, Sendable {
 /// Pure view - record values in, no store. The parent (`ProgressFeature`'s
 /// `personalBestsCard`) wraps it in the shared `statCardSurface()` and supplies the
 /// loading overlay. When steps access is denied it shows the same Connect-Apple-Health
-/// prompt as the weekly card instead of records.
+/// prompt as every steps card instead of records.
 struct PersonalBestsView: View {
 
     let steps: MetricBests
@@ -109,7 +109,7 @@ struct PersonalBestsView: View {
     /// "May 3, 2026" — the day a best-day record was set (year included since
     /// records are all-time and can span years).
     private static func dayCaption(_ key: DayKey) -> String {
-        guard let date = StatBar.date(for: key) else { return "" }
+        guard let date = key.start(in: .current) else { return "" }
         return date.formatted(.dateTime.month(.abbreviated).day().year())
     }
 
@@ -117,14 +117,14 @@ struct PersonalBestsView: View {
     /// through the 7th). The year shows once when both ends share it, on both
     /// across a boundary (records are all-time and can span years).
     private static func weekCaption(_ key: DayKey) -> String {
-        guard let start = StatBar.date(for: key) else { return "" }
+        guard let start = key.start(in: .current) else { return "" }
         let endDate = Calendar.current.date(byAdding: .day, value: 6, to: start) ?? start
         return dateRangeCaption(from: key, to: DayKey(endDate, calendar: .current)) ?? ""
     }
 
     /// "May 2026" — the calendar month of the best-month record.
     private static func monthCaption(_ key: DayKey) -> String {
-        guard let date = StatBar.date(for: key) else { return "" }
+        guard let date = key.start(in: .current) else { return "" }
         return date.formatted(.dateTime.month(.abbreviated).year())
     }
 
@@ -133,7 +133,7 @@ struct PersonalBestsView: View {
     /// the same day. Which part of the range gets elided is the locale's call,
     /// not ours. `nil` when either date can't be resolved.
     private static func dateRangeCaption(from startKey: DayKey, to endKey: DayKey) -> String? {
-        guard let start = StatBar.date(for: startKey), let end = StatBar.date(for: endKey)
+        guard let start = startKey.start(in: .current), let end = endKey.start(in: .current)
         else { return nil }
         // A single day, or a defensive fallback if the bounds ever arrive
         // reversed (the range operator below would trap on that).

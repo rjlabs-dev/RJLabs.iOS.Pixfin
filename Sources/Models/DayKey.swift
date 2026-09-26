@@ -43,6 +43,17 @@ public struct DayKey: Hashable, Codable, Sendable {
         calendar.date(from: DateComponents(year: year, month: month, day: day))
     }
 
+    /// The day `days` days after this one in `calendar`, or before it for a negative count: the
+    /// seven days before a day, the same number of days before a period. Counted in calendar
+    /// days, so a day a clock change shortens is still one day. `nil` only for a day the calendar
+    /// cannot place.
+    public func adding(days: Int, in calendar: Calendar) -> DayKey? {
+        guard let start = start(in: calendar),
+              let shifted = calendar.date(byAdding: .day, value: days, to: start)
+        else { return nil }
+        return DayKey(shifted, calendar: calendar)
+    }
+
     /// The day as one number, `20260924`, for storage that holds a plain integer
     /// (`@Shared(.dailyWalkCheeredDay)`). Exact and ordered like the day itself, and
     /// never `0`, which is what that storage uses for "no day yet".

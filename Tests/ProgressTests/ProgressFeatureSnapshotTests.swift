@@ -60,31 +60,47 @@ struct ProgressFeatureSnapshotTests {
         /// Sunday, June 7; Plan progress one point, the dashed rise, and 0% of the way. Your
         /// companion is a first tank's goldfish started yesterday: the hatchling ringed on
         /// yesterday's date, and the fry today, 1,500 steps off with 2,400 of today's walk left.
+        /// Your steps is this week in the recording machine's order, the days before today grey
+        /// and without a tick - they are before the plan - and today's 4,300 under its 6,700
+        /// tick; its average is the days before today (7,900 from Monday's 7,910 where the week
+        /// starts on Monday). Seven days of history compare no period, so there is no Changes.
         case stepsLoaded
         /// A week of nothing, and the plan's first day not known yet - the first seconds of a
         /// first launch: Goals met waiting, the starter 5,000 over a bar that waits, and Plan
-        /// progress waiting. No tank - the Home tab on the theme step - so no Your companion.
+        /// progress waiting. No tank - the Home tab on the theme step - so no Your companion. Your
+        /// steps is a week of empty bars with no ticks, and "0 steps so far today", since none of
+        /// its finished days has steps; no Changes.
         case stepsAllZero
-        /// Steps denied: every steps card the prompt, Your companion's under the creature it names.
+        /// Steps denied: every steps card the prompt, Your companion's under the creature it names,
+        /// Your steps' under its title. No Changes.
         case connectPrompt
-        /// The first load, every card waiting - Your companion's ladder too, under its creature.
+        /// The first load, every card waiting - Your companion's ladder too, under its creature,
+        /// and Your steps' week under its title. No Changes until there are rows to show.
         case loading
         /// `stepsLoaded`'s week without the animations, and with today's goal met: the singular
         /// of Goals met, and today's check. Your companion wears a colour morph: a second tank's
-        /// marble betta, the juvenile reached today and the sub-adult by Thursday.
+        /// marble betta, the juvenile reached today and the sub-adult by Thursday. Your steps'
+        /// today is green, its 7,200 over its 6,700 tick.
         case reduceMotionOn
-        /// Every card with something in it: a history of more than a year, so the monthly
-        /// chart, the calendar's heatmap and the personal bests all have days to draw, and the
-        /// tank records. Mid-plan, too: a plan six weeks old that rose from 5,000 a day to 6,800,
-        /// 60% of the way, with the goal's line rising and dipping as the reader's weeks did, a
-        /// count of goals met in two digits, and May's met days checked on the calendar. It was
-        /// `monthlyUnlocked` while the cards below the weekly one were locked for a free reader.
-        /// Your companion is a third tank's clownfish on its fourth stage, grown up tomorrow.
+        /// Every card with something in it: a history of more than a year, so Changes, the
+        /// calendar's heatmap and the personal bests all have days to draw, and the tank records.
+        /// Mid-plan, too: a plan six weeks old that rose from 5,000 a day to 6,800, 60% of the way,
+        /// with the goal's line rising and dipping as the reader's weeks did, a count of goals met
+        /// in two digits, and May's met days checked on the calendar. It was `monthlyUnlocked`
+        /// while the cards below the weekly one were locked for a free reader. Your companion is a
+        /// third tank's clownfish on its fourth stage, grown up tomorrow. Your steps' Monday is
+        /// green, its 7,910 over its 6,600, and today's 4,300 grey under 6,800. Changes has all
+        /// four rows: 7 days down 400 a day, 30 days up 1,800, 90 days up 600, and since the plan
+        /// started up 1,800, from 4,500 a day the week before it to 6,300.
         case allCardsFilled
         /// A plan that has arrived: three weeks from 7,100 a day to 9,500, so 100% of the way,
         /// the line ending over the target with no rise left to draw, "Keep it there", today's
         /// goal met - the twelfth of its three weeks on Goals met - and "How we set it" open. Its
-        /// tank has completed too: an angelfish with every stage dated, grown up in 7 days.
+        /// tank has completed too: an angelfish with every stage dated, grown up in 7 days. Your
+        /// steps is on last week, so a finished week is drawn: every day under its tick, two of
+        /// them green, and an average of every day (9,200 where the week starts on Monday). Changes
+        /// has a row of no change - 7 days, 9,000 a day both sides - and since the plan started,
+        /// up 2,400 a day from 6,600; the 30 and 90 days reach back past the history.
         case planAtTarget
 
         var state: ProgressFeature.State {
@@ -166,6 +182,9 @@ struct ProgressFeatureSnapshotTests {
                 // Twenty days before today: April 29.
                 state.$planStartedOn = SharedReader(value: DayKey(year: 2026, month: 4, day: 29))
                 state.showsHowWeSetIt = true
+                // Your steps on last week, carried here rather than by a variant of its own for
+                // the reason `reduceMotionOn` carries the singular.
+                state.stepsWeeksAgo = 1
                 // Completed yesterday, on its seventh day: 6,000 of May 12 after nine, then to
                 // May 18 as walked, 60,300 in all. Its archived record says the same seven days.
                 Self.seat(
@@ -210,8 +229,8 @@ struct ProgressFeatureSnapshotTests {
 
         /// Four hundred days to today, for the `allCardsFilled` variant: May's nineteen days
         /// pinned (the calendar's month, the last seven of them the week), one peak four months
-        /// back for the personal bests to find, and everything older varying deterministically
-        /// so each of the twelve months has an average of its own.
+        /// back for the personal bests to find, and everything older varying deterministically,
+        /// far enough back for Changes' 90 days and the 90 before them.
         ///
         /// Shaped for the plan, which starts six weeks back on April 7: before it the reader
         /// walked about 4,500 a day, which sets a first goal of 5,000; through April the walking

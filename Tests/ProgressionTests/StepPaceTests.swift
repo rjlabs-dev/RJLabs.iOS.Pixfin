@@ -69,6 +69,22 @@ struct StepPaceTests {
         #expect(StepPace.averageSteps(dailyCounts: []) == nil)
     }
 
+    /// The same reading with a lower floor, for a number that describes days already walked:
+    /// one recorded day is its own average, rounded the same way, and nothing still says nothing.
+    @Test("the average with a lower floor: the same reading from the first recorded day")
+    func averageStepsWithALowerFloor() {
+        #expect(StepPace.averageSteps(dailyCounts: stepWeek([7_910]), atLeast: 1) == 7_900)
+        #expect(StepPace.averageSteps(dailyCounts: stepWeek([5_580, 0, 7_910]), atLeast: 1) == 6_700)
+        #expect(StepPace.averageSteps(dailyCounts: stepWeek([0, 0]), atLeast: 1) == nil)
+        #expect(StepPace.averageSteps(dailyCounts: stepWeek([30]), atLeast: 1) == nil)
+        // A floor below one is one: an average of no days is not a number.
+        #expect(StepPace.averageSteps(dailyCounts: [], atLeast: 0) == nil)
+        // The default floor is the one the plan reads with.
+        #expect(StepPace.averageSteps(dailyCounts: Self.ordinaryWeek, atLeast: StepPace.minimumRecordedDays)
+            == StepPace.averageSteps(dailyCounts: Self.ordinaryWeek))
+        #expect(StepPace.averageSteps(dailyCounts: stepWeek([5_000, 5_000]), atLeast: 3) == nil)
+    }
+
     /// Two weeks is the longest stated as a number. Past it, "about 27 days" tells
     /// someone who walks very little to give up, so the surfaces keep their average and
     /// say something encouraging instead.

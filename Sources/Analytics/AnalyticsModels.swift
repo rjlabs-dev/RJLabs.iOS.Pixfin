@@ -774,6 +774,10 @@ public enum AnalyticsEventId: String, Sendable {
     /// tab while it is already up. A return from the Health app with steps still off is the
     /// same visit, and counts nothing. One impression however many cards draw the prompt.
     case progressConnectHealthViewed       = "progress_connect_health_viewed"
+    /// Your steps' week menu moved to another week, carrying `weeks_ago`, the week it landed on:
+    /// `0` this week, up to `3`. Whether anyone looks back past this week at all is the question,
+    /// so it counts moves, never the week's steps - those are Health's, and stay on the device.
+    case progressStepsWeekChanged          = "progress_steps_week_changed"
 
     // MARK: Notifications
     /// A notification was TAPPED - the half of the re-engagement loop that
@@ -1092,6 +1096,9 @@ public enum AnalyticsParameterId: String, Sendable {
     /// The hour of day a reminder was set to, 0-23. What people actually pick, which is
     /// the only evidence there is for what the defaults should be.
     case hour                  = "hour"
+    /// Which week the Progress tab's Your steps landed on, counted back from this one: `0` this
+    /// week, `1` last week, up to `3`. On `progress_steps_week_changed`.
+    case weeksAgo              = "weeks_ago"
     case freeCapApplies        = "free_cap_applies"
     case daysToComplete        = "days_to_complete"
     case family                = "family"
