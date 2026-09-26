@@ -1031,6 +1031,7 @@ struct OnboardingFeatureTests {
         } withDependencies: {
             $0.healthKitService = StubHealthKitService(authorizationError: ViewServiceHostSessionError())
             $0.reviewPromptService = RecordingReviewPromptService()
+            $0.hapticsService = RecordingHapticsService()
             $0.date.now = Self.fixedNow
             $0.continuousClock = clock
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -1085,8 +1086,8 @@ struct OnboardingFeatureTests {
         // The plan page's Not now is the rest of the way out, and it needs nothing Health
         // can refuse: this is the path App Review's managed devices take, where Health is
         // restricted and Open Health cannot help. It leads on to the rating page, whose
-        // Continue asks for nothing either.
-        await Self.leaveThePlanThroughTheRatingPage(store, on: clock, by: .skipTapped)
+        // Continue asks for nothing either, and the commit page, whose hold neither.
+        await Self.leaveThePlanThroughTheLastPages(store, on: clock, by: .skipTapped)
         await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false))
 
         await store.finish()
@@ -1109,6 +1110,9 @@ struct OnboardingFeatureTests {
                 .step: .string("plan"), .isReplay: .bool(false),
             ])),
             .track(.init(id: .onboardingReviewRequested, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("rating"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingCompleted, properties: [
                 .healthKitGranted: .bool(false), .isReplay: .bool(false),
             ])),
@@ -1549,10 +1553,11 @@ struct OnboardingFeatureTests {
 
     /// The first page has nothing behind it, the loader moves on by itself, and the plan page -
     /// the tour's plan page - has the loader behind it, which nobody goes back to. The rating
-    /// page follows the plan with no way back to it either. None of them draws the arrow, and a
-    /// stray tap there moves nothing.
+    /// page follows the plan with no way back to it either, and the commit page follows the
+    /// rating page on the way to the price. None of them draws the arrow, and a stray tap there
+    /// moves nothing.
     @Test("backTapped on a page without the arrow changes nothing",
-          arguments: [OnboardingFeature.Step.concept, .building, .plan, .rating])
+          arguments: [OnboardingFeature.Step.concept, .building, .plan, .rating, .commit])
     func backTappedWithoutTheArrowDoesNothing(step: OnboardingFeature.Step) async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: OnboardingFeature.State(startingOn: step)) {
@@ -2343,11 +2348,12 @@ struct OnboardingFeatureTests {
 
     // MARK: - End-to-end happy path
 
-    @Test("full happy-path: 19 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, a source given, a place ticked, Health granted, a time to walk chosen and moved, notifications allowed with the reminder set, the plan built, the week's plan on the plan page, Apple's rating dialog asked for on the rating page, whose Continue ends in delegate(.completed); tracks the full event sequence")
+    @Test("full happy-path: 20 screens with a companion chosen, named and met, a goal ticked, an activity chosen, obstacles ticked and answered, other apps tried and a reason for stopping given and answered, a source given, a place ticked, Health granted, a time to walk chosen and moved, notifications allowed with the reminder set, the plan built, the week's plan on the plan page, Apple's rating dialog asked for on the rating page, and the tank filled on the commit page, whose Let's go ends in delegate(.completed); tracks the full event sequence")
     func fullHappyPathCompletes() async {
         let recorder = RecordingAnalyticsProvider()
         let notifications = StubNotificationsService()
         let reviewPrompt = RecordingReviewPromptService()
+        let haptics = RecordingHapticsService()
         let clock = TestClock()
         let store = TestStore(initialState: OnboardingFeature.State()) {
             OnboardingFeature()
@@ -2359,6 +2365,7 @@ struct OnboardingFeatureTests {
             )
             $0.notificationsService = notifications
             $0.reviewPromptService = reviewPrompt
+            $0.hapticsService = haptics
             $0.date.now = Self.fixedNow
             $0.continuousClock = clock
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -2480,8 +2487,9 @@ struct OnboardingFeatureTests {
         }
         await Self.walkThePlanLoader(store, on: clock)
         // The plan's Continue leads on to the rating page, which asks for Apple's rating dialog a
-        // second after it arrives, and whose Continue finishes the tour: it is the last page.
-        await Self.leaveThePlanThroughTheRatingPage(store, on: clock)
+        // second after it arrives, and whose Continue leads on to the commit page, where a hold
+        // fills the tank and Let's go finishes the tour: it is the last page.
+        await Self.leaveThePlanThroughTheLastPages(store, on: clock)
         await store.receive(\.delegate.completed, expectedResult)
 
         await store.finish()
@@ -2489,6 +2497,8 @@ struct OnboardingFeatureTests {
         #expect(notifications.scheduled.value.map(\.reminders) == [[Self.tourReminder]])
         // Asked for once, before any price.
         #expect(await reviewPrompt.requests == 1)
+        // The payoff once, as the tank filled.
+        #expect(await haptics.calls == [.dailyWalkMet])
         let recorded = await recorder.commands
         #expect(recorded == [
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("concept"), .isReplay: .bool(false)])),
@@ -2530,10 +2540,14 @@ struct OnboardingFeatureTests {
             ])),
             .track(.init(id: .onboardingRemindersPrompted, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingRemindersResolved, properties: [.granted: .bool(true), .isReplay: .bool(false)])),
-            // The plan's Continue, moving on to the rating page; the rating page's own, finishing
-            // the tour, reports nothing of its own.
+            // The plan's Continue, moving on to the rating page, and the rating page's, moving on to
+            // the commit page; the commit page's Let's go, finishing the tour, reports nothing of
+            // its own.
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("plan"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingReviewRequested, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("rating"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
             .track(.init(
                 id: .onboardingCompleted,
                 properties: [
@@ -4454,7 +4468,7 @@ struct OnboardingFeatureTests {
         }
         let onThePage = try #require(OnboardingFlow.progress(of: .otherAppsReason, on: store.state.path))
         #expect(onThePage.position == 10)
-        #expect(onThePage.count == 18)
+        #expect(onThePage.count == 19)
 
         await store.send(.backTapped) {
             $0.step = .otherApps
@@ -4469,7 +4483,7 @@ struct OnboardingFeatureTests {
         #expect(!store.state.path.contains(.otherAppsReason))
         let pastIt = try #require(OnboardingFlow.progress(of: .different, on: store.state.path))
         #expect(pastIt.position == 10)
-        #expect(pastIt.count == 17)
+        #expect(pastIt.count == 18)
         #expect(store.state.profile.otherAppsReason == .meaning)
         // The reason kept before the no does not lead the page after it.
         #expect(store.state.keptOtherAppsReason == nil)
@@ -4488,7 +4502,7 @@ struct OnboardingFeatureTests {
         #expect(store.state.otherAppsReason.chosenOption == .meaning)
         let backOnIt = try #require(OnboardingFlow.progress(of: .otherAppsReason, on: store.state.path))
         #expect(backOnIt.position == 10)
-        #expect(backOnIt.count == 18)
+        #expect(backOnIt.count == 19)
 
         await store.finish()
         #expect(await recorder.commands == [
@@ -4645,17 +4659,17 @@ struct OnboardingFeatureTests {
         #expect(Self.differentPage(name: nil).keptCompanionName == nil)
     }
 
-    /// Every new reader walks the page, and the bar counts it: "Step 11 of 18" after a yes and a
-    /// reason, "Step 10 of 17" after a no.
+    /// Every new reader walks the page, and the bar counts it: "Step 11 of 19" after a yes and a
+    /// reason, "Step 10 of 18" after a no.
     @Test("the different page is on the path after a yes and after a no, and the bar counts it")
     func differentIsOnEveryPath() throws {
         let afterAYes = try #require(OnboardingFlow.progress(of: .different, on: Self.differentPage().path))
         #expect(afterAYes.position == 11)
-        #expect(afterAYes.count == 18)
+        #expect(afterAYes.count == 19)
 
         let afterANo = try #require(OnboardingFlow.progress(of: .different, on: Self.differentPageAfterANo().path))
         #expect(afterANo.position == 10)
-        #expect(afterANo.count == 17)
+        #expect(afterANo.count == 18)
     }
 
     /// The page draws the back arrow, which leads to the question before it on the reader's own
@@ -4838,8 +4852,8 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// Every new reader is asked, and the bar counts the page: "Step 12 of 18" after a yes and a
-    /// reason, "Step 11 of 17" after a no. The Settings replay and a returning subscriber are asked
+    /// Every new reader is asked, and the bar counts the page: "Step 12 of 19" after a yes and a
+    /// reason, "Step 11 of 18" after a no. The Settings replay and a returning subscriber are asked
     /// nothing, so it is on neither of their paths.
     @Test("the source page is on the path after a yes and after a no, and the bar counts it; not on the replay's or a subscriber's")
     func sourceIsOnEveryNewReadersPath() throws {
@@ -4847,13 +4861,13 @@ struct OnboardingFeatureTests {
         afterAYes.step = .source
         let yes = try #require(OnboardingFlow.progress(of: .source, on: afterAYes.path))
         #expect(yes.position == 12)
-        #expect(yes.count == 18)
+        #expect(yes.count == 19)
 
         var afterANo = Self.differentPageAfterANo()
         afterANo.step = .source
         let no = try #require(OnboardingFlow.progress(of: .source, on: afterANo.path))
         #expect(no.position == 11)
-        #expect(no.count == 17)
+        #expect(no.count == 18)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.source))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.source))
@@ -4919,9 +4933,10 @@ struct OnboardingFeatureTests {
     func completionCarriesTheSource() async {
         let recorder = RecordingAnalyticsProvider()
         // Value-backed, so the answers written here reach no other test. A new reader's tour
-        // ends on the rating page, the Settings replay's on the plan page.
-        var answered = OnboardingFeature.State(startingOn: .rating)
+        // ends on the commit page, its tank filled, the Settings replay's on the plan page.
+        var answered = OnboardingFeature.State(startingOn: .commit)
         answered.$profile = Shared(value: OnboardingProfile(source: .youtube))
+        answered.commitHold.isFull = true
         let newReader = TestStore(initialState: answered) {
             OnboardingFeature()
         } withDependencies: {
@@ -4945,8 +4960,9 @@ struct OnboardingFeatureTests {
         await replay.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: false))
         await replay.finish()
 
-        var unasked = OnboardingFeature.State(startingOn: .rating)
+        var unasked = OnboardingFeature.State(startingOn: .commit)
         unasked.$profile = Shared(value: OnboardingProfile())
+        unasked.commitHold.isFull = true
         let neverAsked = TestStore(initialState: unasked) {
             OnboardingFeature()
         } withDependencies: {
@@ -5253,21 +5269,21 @@ struct OnboardingFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// Every new reader is asked, and the bar counts the page: "Step 13 of 18" after a yes and a
-    /// reason, "Step 12 of 17" after a no. The Settings replay and a returning subscriber are asked
+    /// Every new reader is asked, and the bar counts the page: "Step 13 of 19" after a yes and a
+    /// reason, "Step 12 of 18" after a no. The Settings replay and a returning subscriber are asked
     /// nothing, so it is on neither of their paths.
     @Test("the placement page is on the path after a yes and after a no, and the bar counts it; not on the replay's or a subscriber's")
     func placementIsOnEveryNewReadersPath() throws {
         let afterAYes = Self.placementPage()
         let yes = try #require(OnboardingFlow.progress(of: .placement, on: afterAYes.path))
         #expect(yes.position == 13)
-        #expect(yes.count == 18)
+        #expect(yes.count == 19)
 
         var afterANo = Self.differentPageAfterANo()
         afterANo.step = .placement
         let no = try #require(OnboardingFlow.progress(of: .placement, on: afterANo.path))
         #expect(no.position == 12)
-        #expect(no.count == 17)
+        #expect(no.count == 18)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.placement))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.placement))
@@ -5685,7 +5701,7 @@ struct OnboardingFeatureTests {
     }
 
     /// Every new reader is asked, whatever Health answered, and the bar counts the page: "Step 15
-    /// of 18" after a yes and a reason, "Step 14 of 17" after a no - one more on each once a time
+    /// of 19" after a yes and a reason, "Step 14 of 18" after a no - one more on each once a time
     /// is kept, for the reminders page it puts on the path (`remindersIsOnThePathAfterATime`).
     /// The Settings replay and a returning subscriber are asked nothing, so it is on neither of
     /// their paths: the replay's plan follows Health directly, and Health is a subscriber's last
@@ -5695,13 +5711,13 @@ struct OnboardingFeatureTests {
         let afterAYes = Self.walkTimePage()
         let yes = try #require(OnboardingFlow.progress(of: .walkTime, on: afterAYes.path))
         #expect(yes.position == 15)
-        #expect(yes.count == 18)
+        #expect(yes.count == 19)
 
         var afterANo = Self.differentPageAfterANo()
         afterANo.step = .walkTime
         let no = try #require(OnboardingFlow.progress(of: .walkTime, on: afterANo.path))
         #expect(no.position == 14)
-        #expect(no.count == 17)
+        #expect(no.count == 18)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.walkTime))
         #expect(!OnboardingFlow.path(isReplay: false, isReturningSubscriber: true).contains(.walkTime))
@@ -5976,10 +5992,11 @@ struct OnboardingFeatureTests {
     }
 
     /// Not now, beside Open Settings, is the reader's answer where iOS has already declined for
-    /// them: nothing is set, and the tour moves on through the loader to the plan page and the
-    /// rating page, whose Continue finishes it with the page's answer. Not the pre-request skip
-    /// Guideline 5.1.1(iv) forbids: the permission was decided before the page drew it.
-    @Test("declined before: Not now sets nothing and moves on through the loader to the plan page, and on through the rating page to finish with reminders not granted; tracks skipped, and reminders_granted false on completion")
+    /// them: nothing is set, and the tour moves on through the loader to the plan page, the rating
+    /// page and the commit page, whose Let's go finishes it with the page's answer. Not the
+    /// pre-request skip Guideline 5.1.1(iv) forbids: the permission was decided before the page
+    /// drew it.
+    @Test("declined before: Not now sets nothing and moves on through the loader to the plan page, and on through the rating and commit pages to finish with reminders not granted; tracks skipped, and reminders_granted false on completion")
     func remindersNotNowLeadsOn() async {
         let recorder = RecordingAnalyticsProvider()
         let notifications = StubNotificationsService(status: .denied)
@@ -5989,6 +6006,7 @@ struct OnboardingFeatureTests {
         } withDependencies: {
             $0.notificationsService = notifications
             $0.reviewPromptService = RecordingReviewPromptService()
+            $0.hapticsService = RecordingHapticsService()
             $0.healthKitService = StubHealthKitService(dailyStepsValue: Self.ordinaryWeek)
             $0.date.now = Self.fixedNow
             $0.continuousClock = clock
@@ -6006,7 +6024,7 @@ struct OnboardingFeatureTests {
             $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
         }
         await Self.walkThePlanLoader(store, on: clock)
-        await Self.leaveThePlanThroughTheRatingPage(store, on: clock)
+        await Self.leaveThePlanThroughTheLastPages(store, on: clock)
         await store.receive(
             \.delegate.completed,
             OnboardingFeature.OnboardingResult(healthKitGranted: true, remindersGranted: false)
@@ -6020,6 +6038,9 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingRemindersSkipped, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("plan"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingReviewRequested, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("rating"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingCompleted, properties: [
                 .healthKitGranted: .bool(true),
                 .remindersGranted: .bool(false),
@@ -6053,6 +6074,7 @@ struct OnboardingFeatureTests {
                 return true
             }
             $0.reviewPromptService = RecordingReviewPromptService()
+            $0.hapticsService = RecordingHapticsService()
             $0.date.now = Self.fixedNow
             $0.continuousClock = clock
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
@@ -6083,7 +6105,7 @@ struct OnboardingFeatureTests {
             $0.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
         }
         await Self.walkThePlanLoader(store, on: clock)
-        await Self.leaveThePlanThroughTheRatingPage(store, on: clock)
+        await Self.leaveThePlanThroughTheLastPages(store, on: clock)
         await store.receive(
             \.delegate.completed,
             OnboardingFeature.OnboardingResult(healthKitGranted: true, remindersGranted: turnedOn)
@@ -6098,6 +6120,9 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingRemindersSettingsOpened, properties: [.isReplay: .bool(false)])),
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("plan"), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingReviewRequested, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("rating"), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
             .track(.init(id: .onboardingCompleted, properties: [
                 .healthKitGranted: .bool(true),
                 .remindersGranted: .bool(turnedOn),
@@ -6325,8 +6350,8 @@ struct OnboardingFeatureTests {
     }
 
     /// A reminder needs a time to be at, so the page joins the reader's path once the walk-time
-    /// page has kept one, and the bar counts it: "Step 16 of 19" after a yes and a reason, "Step 15
-    /// of 18" after a no. "It changes day to day" keeps none and takes the page off again; the
+    /// page has kept one, and the bar counts it: "Step 16 of 20" after a yes and a reason, "Step 15
+    /// of 19" after a no. "It changes day to day" keeps none and takes the page off again; the
     /// Settings replay and a returning subscriber are asked nothing, so it is on neither of their
     /// paths.
     @Test("the reminders page is on the path once a time is kept, after a yes and after a no, and the bar counts it; not after \"It changes day to day\", nor on the replay's or a subscriber's")
@@ -6334,14 +6359,14 @@ struct OnboardingFeatureTests {
         let afterAYes = Self.remindersPage()
         let yes = try #require(OnboardingFlow.progress(of: .reminders, on: afterAYes.path))
         #expect(yes.position == 16)
-        #expect(yes.count == 19)
+        #expect(yes.count == 20)
 
         var afterANo = Self.differentPageAfterANo()
         afterANo.$profile.withLock { $0.walkTime = OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 30) }
         afterANo.step = .reminders
         let no = try #require(OnboardingFlow.progress(of: .reminders, on: afterANo.path))
         #expect(no.position == 15)
-        #expect(no.count == 18)
+        #expect(no.count == 19)
 
         var varies = Self.remindersPage()
         varies.$profile.withLock { $0.walkTime = .suggested(.varies) }
@@ -6386,11 +6411,13 @@ struct OnboardingFeatureTests {
     }
 
     /// Takes a new reader on `store` off the plan page by `action` - its Continue, or the Not now
-    /// beside Open Health - onto the rating page; lets Apple's rating dialog be asked for a second
-    /// later on `clock`; and taps the rating page's Continue, which finishes the tour while the
-    /// page is the reader's last. The caller receives the completion. The store's review prompt
-    /// service must return, as `RecordingReviewPromptService` does.
-    fileprivate static func leaveThePlanThroughTheRatingPage(
+    /// beside Open Health - onto the rating page, and lets Apple's rating dialog be asked for a
+    /// second later on `clock`; then on through the rating page's Continue to the commit page,
+    /// where one hold fills the tank (`fillTheTank`), and Let's go finishes the tour as the
+    /// reader's last page. The caller receives the completion. The store's review prompt service
+    /// must return, as `RecordingReviewPromptService` does, and so must its haptics service, as
+    /// `RecordingHapticsService` does.
+    fileprivate static func leaveThePlanThroughTheLastPages(
         _ store: TestStoreOf<OnboardingFeature>,
         on clock: TestClock<Duration>,
         by action: OnboardingFeature.Action = .continueTapped
@@ -6398,7 +6425,22 @@ struct OnboardingFeatureTests {
         await store.send(action) { $0.step = .rating }
         await clock.advance(by: OnboardingFeature.reviewPromptDelay)
         await store.receive(\.reviewPromptRequested) { $0.reviewPromptRequested = true }
+        await store.send(.nextTapped) { $0.step = .commit }
+        await Self.fillTheTank(store)
         await store.send(.nextTapped)
+    }
+
+    /// Fills the commit page's tank on `store` with one hold, as the page reports it: the button
+    /// going down, then the water reaching the top.
+    fileprivate static func fillTheTank(_ store: TestStoreOf<OnboardingFeature>) async {
+        await store.send(.commitHoldBegan) {
+            $0.commitHold.isHolding = true
+            $0.commitHold.presses = 1
+        }
+        await store.send(.commitFilled) {
+            $0.commitHold.isFull = true
+            $0.commitHold.isHolding = false
+        }
     }
 
     /// The page's whole life on the clock, row by row: nothing begun through the hold at 0, then
@@ -6747,7 +6789,7 @@ struct OnboardingFeatureTests {
 
     /// Every new reader's plan is built, whatever they answered, so the loader is on every new
     /// reader's path, between the last question and the plan, and the bar counts it - "Step 17 of
-    /// 19" after a time and a reminders page, "Step 16 of 18" after "It changes day to day". The
+    /// 20" after a time and a reminders page, "Step 16 of 19" after "It changes day to day". The
     /// Settings replay asks for nothing the loader builds from, and a returning subscriber gets no
     /// plan, so it is on neither of their paths.
     @Test("the loader is on every new reader's path, just before the plan, and the bar counts it; not on the replay's or a subscriber's")
@@ -6755,14 +6797,14 @@ struct OnboardingFeatureTests {
         let afterATime = Self.remindersPage()
         let withReminders = try #require(OnboardingFlow.progress(of: .building, on: afterATime.path))
         #expect(withReminders.position == 17)
-        #expect(withReminders.count == 19)
+        #expect(withReminders.count == 20)
         #expect(OnboardingFlow.page(after: .reminders, on: afterATime.path) == .building)
         #expect(OnboardingFlow.page(after: .building, on: afterATime.path) == .plan)
 
         let afterVaries = Self.buildingPage()
         let withoutReminders = try #require(OnboardingFlow.progress(of: .building, on: afterVaries.path))
         #expect(withoutReminders.position == 16)
-        #expect(withoutReminders.count == 18)
+        #expect(withoutReminders.count == 19)
         #expect(OnboardingFlow.page(after: .walkTime, on: afterVaries.path) == .building)
 
         #expect(!OnboardingFlow.path(isReplay: true).contains(.building))
@@ -6834,10 +6876,9 @@ struct OnboardingFeatureTests {
     }
 
     /// A reader already on their way meets no dialog: Continue inside the second cancels the ask,
-    /// so nothing is asked and nothing reported, and the Continue finishes the tour - the page is
-    /// a new reader's last while nothing is built after it. It reports nothing of its own there,
-    /// since the completion says so.
-    @Test("Continue inside the rating page's second cancels the ask and finishes the tour: no dialog, and no review_requested")
+    /// so nothing is asked and nothing reported, and the Continue leads on to the commit page, as
+    /// it does after the dialog.
+    @Test("Continue inside the rating page's second cancels the ask and leads on to the commit page: no dialog, and no review_requested")
     func leavingTheRatingPageEarlyAsksNothing() async {
         let recorder = RecordingAnalyticsProvider()
         let clock = TestClock()
@@ -6853,8 +6894,7 @@ struct OnboardingFeatureTests {
 
         await store.send(.continueTapped) { $0.step = .rating }
         await clock.advance(by: .milliseconds(500))
-        await store.send(.nextTapped)
-        await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: true))
+        await store.send(.nextTapped) { $0.step = .commit }
         // Long past the second: the ask is gone, not waiting.
         await clock.advance(by: .seconds(5))
 
@@ -6862,9 +6902,7 @@ struct OnboardingFeatureTests {
         #expect(store.state.reviewPromptRequested == false)
         #expect(await recorder.commands == [
             .track(.init(id: .onboardingNextTapped, properties: [.step: .string("plan"), .isReplay: .bool(false)])),
-            .track(.init(id: .onboardingCompleted, properties: [
-                .healthKitGranted: .bool(true), .isReplay: .bool(false),
-            ])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("rating"), .isReplay: .bool(false)])),
         ])
     }
 
@@ -6893,28 +6931,28 @@ struct OnboardingFeatureTests {
         ])
     }
 
-    /// The rating page's Continue finishes the tour while the page is a new reader's last, and
-    /// reports nothing of its own: the completion says so, and the paywall comes next. It works
-    /// whether the dialog appeared or not - the reducer never knows either way.
-    @Test("the rating page's Continue finishes the tour; reports only the completion")
-    func ratingContinueFinishesTheTour() async {
+    /// The rating page's Continue leads a new reader on to the commit page, their last, and
+    /// reports the move as the pages showing something report theirs. It works whether the dialog
+    /// appeared or not - the reducer never knows either way - and the commit page's tank starts
+    /// empty, its Let's go not yet drawn.
+    @Test("the rating page's Continue leads on to the commit page, its tank empty; tracks next_tapped with the page")
+    func ratingContinueLeadsToTheCommitPage() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.ratingPage()) {
             OnboardingFeature()
         } withDependencies: {
             $0.healthKitService = UnimplementedHealthKitService()
             $0.reviewPromptService = UnimplementedReviewPromptService()
+            $0.hapticsService = UnimplementedHapticsService()
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.nextTapped)
-        await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: true))
+        await store.send(.nextTapped) { $0.step = .commit }
+        #expect(store.state.commitHold == OnboardingFeature.CommitHold())
 
         await store.finish()
         #expect(await recorder.commands == [
-            .track(.init(id: .onboardingCompleted, properties: [
-                .healthKitGranted: .bool(true), .isReplay: .bool(false),
-            ])),
+            .track(.init(id: .onboardingNextTapped, properties: [.step: .string("rating"), .isReplay: .bool(false)])),
         ])
     }
 
@@ -6967,6 +7005,225 @@ struct OnboardingFeatureTests {
             .track(.init(id: .onboardingCreatureTapped, properties: properties)),
             .track(.init(id: .onboardingCreatureDoubleTapped, properties: properties)),
         ])
+    }
+
+    // MARK: - The commit page
+
+    /// The commit page as the rating page's Continue leaves it for that reader: the jellyfish kept
+    /// under Pip, the rating dialog asked for, and the tank empty.
+    fileprivate static func commitPage() -> OnboardingFeature.State {
+        var state = Self.ratingPage()
+        state.step = .commit
+        return state
+    }
+
+    /// The reducer learns three things of the page's tank - the hold button going down, coming up,
+    /// and the water reaching the top - and counts every press, the one that fills the tank
+    /// included. The first press on the page reports the hold started; the tank filling plays the
+    /// payoff once and reports the presses it took. The water itself is the page's.
+    @Test("a press, a release and a press that fills the tank: the presses counted, the payoff played once; tracks commit_started on the first press and commit_completed with the presses")
+    func holdingFillsTheTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        let haptics = RecordingHapticsService()
+        let store = TestStore(initialState: Self.commitPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.hapticsService = haptics
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.commitHoldBegan) {
+            $0.commitHold.isHolding = true
+            $0.commitHold.presses = 1
+        }
+        await store.send(.commitHoldEnded) {
+            $0.commitHold.isHolding = false
+        }
+        await store.send(.commitHoldBegan) {
+            $0.commitHold.isHolding = true
+            $0.commitHold.presses = 2
+        }
+        await store.send(.commitFilled) {
+            $0.commitHold.isFull = true
+            $0.commitHold.isHolding = false
+        }
+
+        await store.finish()
+        #expect(await haptics.calls == [.dailyWalkMet])
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(2), .isReplay: .bool(false)])),
+        ])
+    }
+
+    /// Let's go is drawn once the tank is full, and refused before: the hold is the page's one
+    /// ask. Once full, it finishes the tour - the page is a new reader's last - and reports
+    /// nothing of its own, since the completion says so, and the paywall opens on the tank.
+    @Test("Let's go moves nobody before the tank is full, and finishes the tour once it is; reports only the hold and the completion")
+    func letsGoWaitsForAFullTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.commitPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hapticsService = RecordingHapticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        // Before the tank is full: nothing moves, and nothing is reported.
+        await store.send(.nextTapped)
+
+        await Self.fillTheTank(store)
+        await store.send(.nextTapped)
+        await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: true))
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCompleted, properties: [
+                .healthKitGranted: .bool(true), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// VoiceOver, Switch Control, Voice Control and a keyboard fill the tank through the hold
+    /// button's default action, which the page plays as a quick rise and reports once the water
+    /// is at the top. No press was made, so the hold is not reported started, and the tank took
+    /// no attempts. It is full all the same: the payoff plays, and Let's go finishes the tour.
+    @Test("the default action fills the tank with no press: the payoff plays; tracks commit_completed with no attempts, and no commit_started")
+    func theDefaultActionFillsTheTank() async {
+        let recorder = RecordingAnalyticsProvider()
+        let haptics = RecordingHapticsService()
+        let store = TestStore(initialState: Self.commitPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hapticsService = haptics
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.commitFilled) {
+            $0.commitHold.isFull = true
+        }
+        await store.send(.nextTapped)
+        await store.receive(\.delegate.completed, OnboardingFeature.OnboardingResult(healthKitGranted: true))
+
+        await store.finish()
+        #expect(store.state.commitHold.presses == 0)
+        #expect(await haptics.calls == [.dailyWalkMet])
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(0), .isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCompleted, properties: [
+                .healthKitGranted: .bool(true), .isReplay: .bool(false),
+            ])),
+        ])
+    }
+
+    /// The tank stays full, and the hold button is gone once it is, so a second report of the tank
+    /// filling, or a press or a release arriving after it, is stale: no second payoff, no second
+    /// event, and no press counted.
+    @Test("once the tank is full, another fill, a press or a release changes nothing: the payoff and the events once")
+    func aFullTankFillsOnce() async {
+        let recorder = RecordingAnalyticsProvider()
+        let haptics = RecordingHapticsService()
+        let store = TestStore(initialState: Self.commitPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.hapticsService = haptics
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await Self.fillTheTank(store)
+        await store.send(.commitFilled)
+        await store.send(.commitHoldBegan)
+        await store.send(.commitHoldEnded)
+
+        await store.finish()
+        #expect(store.state.commitHold == OnboardingFeature.CommitHold(presses: 1, isHolding: false, isFull: true))
+        #expect(await haptics.calls == [.dailyWalkMet])
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
+            .track(.init(id: .onboardingCommitCompleted, properties: [.attempts: .int(1), .isReplay: .bool(false)])),
+        ])
+    }
+
+    /// One press reported twice - the button coming down twice in the page's eyes, or the app
+    /// leaving the foreground as the finger lifts - is one press and one release: the count moves
+    /// once, and the hold is reported started once.
+    @Test("a press reported twice counts once, and a release reported twice changes nothing more; tracks commit_started once")
+    func aPressReportedTwiceCountsOnce() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.commitPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.hapticsService = UnimplementedHapticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.commitHoldBegan) {
+            $0.commitHold.isHolding = true
+            $0.commitHold.presses = 1
+        }
+        await store.send(.commitHoldBegan)
+        await store.send(.commitHoldEnded) {
+            $0.commitHold.isHolding = false
+        }
+        await store.send(.commitHoldEnded)
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingCommitStarted, properties: [.isReplay: .bool(false)])),
+        ])
+    }
+
+    /// Only the commit page draws the hold button, so a press, a release or a fill arriving on any
+    /// other page is stale - one landing as a page slid away - and moves nothing, plays nothing
+    /// and reports nothing.
+    @Test("a press, a release or a fill arriving off the commit page changes nothing and reports nothing")
+    func commitActionsOffThePageDoNothing() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.ratingPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.hapticsService = UnimplementedHapticsService()
+            $0.reviewPromptService = UnimplementedReviewPromptService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.commitHoldBegan)
+        await store.send(.commitHoldEnded)
+        await store.send(.commitFilled)
+
+        await store.finish()
+        #expect(store.state.commitHold == OnboardingFeature.CommitHold())
+        #expect(await recorder.commands == [])
+    }
+
+    /// The page's controls are its hold button and, once the tank is full, Let's go, which is
+    /// `nextTapped`; it draws no back arrow and no question's Continue or Not now. Each arriving
+    /// there, before the tank is full or after, moves nobody and reports nothing.
+    @Test("a stray Continue, Not now or back tap on the commit page moves nobody and reports nothing, before the tank is full and after",
+          arguments: [false, true])
+    func strayControlsOnTheCommitPageDoNothing(full: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.commitPage()
+        initial.commitHold.isFull = full
+        let store = TestStore(initialState: initial) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.hapticsService = UnimplementedHapticsService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.continueTapped)
+        await store.send(.skipTapped)
+        await store.send(.backTapped)
+
+        await store.finish()
+        #expect(store.state.step == .commit)
+        #expect(await recorder.commands == [])
     }
 
     // MARK: - Close (replay-only)

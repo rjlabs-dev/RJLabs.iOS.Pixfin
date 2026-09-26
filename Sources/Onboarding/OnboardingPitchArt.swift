@@ -469,7 +469,8 @@ enum OnboardingShowcase {
 
     /// The rating page's creature: the companion the reader chose and named, grown up - its
     /// last growth stage, since the plan page before it has just said how soon walking gets it
-    /// there. The paywall's free week, after it, shows the same companion on its first day.
+    /// there. The commit page after it, and the paywall's free week after that, show the same
+    /// companion on its first day.
     /// `nil` for a species with no stages, which the catalog does not have.
     ///
     /// **It fills its canvas**, which the page sizes to the creature as the meet page does

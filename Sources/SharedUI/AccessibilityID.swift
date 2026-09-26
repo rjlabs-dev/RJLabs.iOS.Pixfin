@@ -45,9 +45,10 @@ public enum AccessibilityID {
         public static let back = "onboarding.back"
         /// The shell's Continue on a question page and on the companion and naming pages,
         /// disabled until the page has an answer, and the meet page's Let's go and the
-        /// how-it-helps, different and rating pages' Continue, which have no answer to wait for. Every
-        /// page built for the question tour takes it, whatever its button says; the pages the
-        /// tour had before its questions keep their own ids below.
+        /// how-it-helps, different and rating pages' Continue, which have no answer to wait for,
+        /// and the commit page's Let's go, drawn once its tank is full. Every page built for the
+        /// question tour takes it, whatever its button says; the pages the tour had before its
+        /// questions keep their own ids below.
         public static let continueButton = "onboarding.continue"
         /// The shell's progress bar, which reads "Step 2 of 4".
         public static let progress = "onboarding.progress"
@@ -177,6 +178,13 @@ public enum AccessibilityID {
         /// id to the row that opens it and to the words it shows, so a UI test taps the first
         /// match.
         public static let planHowWeSetIt = "onboarding.plan.how-we-set-it"
+
+        /// The commit page's hold button: held down, it fills the companion's tank, and let go it
+        /// drains, and once the tank is full the shell's Let's go (`continueButton`) takes its
+        /// place. One element with the button trait, whose default action fills the tank at once,
+        /// which is what VoiceOver, Switch Control, Voice Control and a keyboard use. A UI test
+        /// holds it with `press(forDuration:)`: a tap is a press let go at once, and fills nothing.
+        public static let commitHold = "onboarding.commit.hold"
 
         /// Close button — present only when the tour is replayed from Settings; first-launch
         /// onboarding gates app entry and shows no close.

@@ -181,6 +181,21 @@ public enum CreatureCarouselRoster {
     /// can draw that creature at the size the carousel draws its own.
     public static let creatureInsetFraction: CGFloat = 0.12
 
+    /// Where a creature rests in a tank that draws its own, as a unit rect of the tank (origin
+    /// top-left): the water the carousel leaves around its own creature, so a first stage is
+    /// drawn at the size the carousel draws the grown-up animal - the tank's own rule, that a
+    /// creature changes form and never size. The creature's scene fills the whole tank, so a
+    /// swim or a dart has the rest to move in.
+    ///
+    /// The paywall's trial offer rests the companion here on its first day, and so does the
+    /// tour's commit page, whose tank is the one the trial offer opens on.
+    public static let creatureFrame = CGRect(
+        x: creatureInsetFraction,
+        y: creatureInsetFraction,
+        width: 1 - 2 * creatureInsetFraction,
+        height: 1 - 2 * creatureInsetFraction
+    )
+
     /// The gap between a tank's name plaque and the tank's top and sides, as a
     /// fraction of the cell. Small, so the plaque sits in the water above the
     /// creature - which starts `creatureInsetFraction` down - rather than on it.

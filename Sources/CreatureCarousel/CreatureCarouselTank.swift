@@ -1,4 +1,5 @@
 import Models
+import SharedUI
 import SwiftUI
 import TankBackground
 
@@ -19,10 +20,16 @@ import TankBackground
 /// its own water - the tour's backdrop is the companion's journey from the naming page on -
 /// where nothing else would mark where the tank ends.
 ///
-/// **A page can put its own creature in it** (`init(species:reduceMotion:inhabitant:)`): the
-/// paywall's trial offer draws the companion at its first stage, swimming, in the tank the
+/// **A page can put its own creature in it** (`init(species:reduceMotion:fill:inhabitant:)`):
+/// the paywall's trial offer draws the companion at its first stage, swimming, in the tank the
 /// reader chose, where the naming page draws the still adult. The water, the corners and the
 /// rim stay the tank's, so the two cannot drift apart.
+///
+/// **And a page can draw it part-full** (`CreatureCarouselTankFill`): the tour's commit page,
+/// whose reader holds a button to fill the tank the trial offer then opens on. Below full, its
+/// water - creature and all - is cut off at the fill's level under a surface that waves, and
+/// the rest of the tank is clear glass over whatever is behind it, inside the same rim. Full,
+/// it is the tank every other page draws.
 ///
 /// **Square, and as large as it is offered**: it takes the largest square that fits the
 /// space its page gives it and centres itself there. A tank offered no room draws nothing,
@@ -33,18 +40,26 @@ public struct CreatureCarouselTank<Inhabitant: View>: View {
 
     let species: Species
     let reduceMotion: Bool
+    /// How full the tank is drawn: full, as every page but the commit page draws it.
+    let fill: CreatureCarouselTankFill
     /// What swims in the tank in place of the carousel's adult sprite, laid over the water
     /// across the whole tank; `nil` for the carousel's own.
     let inhabitant: Inhabitant?
 
     /// A tank whose creature the page draws itself. `inhabitant` is laid over the tank's
     /// water, across the whole tank and clipped to its corners, so a creature that moves has
-    /// the tank's width to move in; `CreatureCarouselRoster.creatureInsetFraction` is the
-    /// water the carousel leaves around its own creature, for a caller that wants its
-    /// creature at the carousel's size.
-    public init(species: Species, reduceMotion: Bool, @ViewBuilder inhabitant: () -> Inhabitant) {
+    /// the tank's width to move in; `CreatureCarouselRoster.creatureFrame` is where the
+    /// carousel rests its own creature, for a caller that wants its creature at the carousel's
+    /// size. Below a full `fill`, the inhabitant is cut off at the water's surface with it.
+    public init(
+        species: Species,
+        reduceMotion: Bool,
+        fill: CreatureCarouselTankFill = .full,
+        @ViewBuilder inhabitant: () -> Inhabitant
+    ) {
         self.species = species
         self.reduceMotion = reduceMotion
+        self.fill = fill
         self.inhabitant = inhabitant()
     }
 
@@ -53,21 +68,35 @@ public struct CreatureCarouselTank<Inhabitant: View>: View {
             let side = min(proxy.size.width, proxy.size.height)
             if side >= 1, let entry = Self.entry(for: species) {
                 ZStack {
-                    TankBackgroundView(
-                        palette: entry.palette,
-                        hueShiftDegrees: entry.hueShiftDegrees,
-                        particle: entry.particle,
-                        lightRays: entry.lightRays,
-                        progress: CreatureCarouselRoster.progress,
-                        reduceMotion: reduceMotion
-                    )
-
-                    if let inhabitant {
-                        inhabitant
-                    } else {
-                        CreatureCarouselSprite(species: entry.species, variant: nil, reduceMotion: reduceMotion)
-                            .padding(side * CreatureCarouselRoster.creatureInsetFraction)
+                    // The glass the water fills: the tank's shape over whatever is behind it,
+                    // where the water has not reached. A full tank covers it, so it is not
+                    // drawn there at all.
+                    if fill.level < 1 {
+                        Color.clear
+                            .glassSurface(in: Self.shape(side: side), clear: true)
                     }
+
+                    ZStack {
+                        TankBackgroundView(
+                            palette: entry.palette,
+                            hueShiftDegrees: entry.hueShiftDegrees,
+                            particle: entry.particle,
+                            lightRays: entry.lightRays,
+                            progress: CreatureCarouselRoster.progress,
+                            reduceMotion: reduceMotion
+                        )
+
+                        if let inhabitant {
+                            inhabitant
+                        } else {
+                            CreatureCarouselSprite(species: entry.species, variant: nil, reduceMotion: reduceMotion)
+                                .padding(side * CreatureCarouselRoster.creatureInsetFraction)
+                        }
+                    }
+                    // Always applied, a whole square when full, rather than only below full: a
+                    // clip that came and went would rebuild the water and the creature under
+                    // it, restarting both scenes at the moment the tank fills.
+                    .clipShape(CreatureCarouselWaterShape(fill: fill))
                 }
                 .frame(width: side, height: side)
                 .clipShape(Self.shape(side: side))
@@ -102,7 +131,83 @@ extension CreatureCarouselTank where Inhabitant == EmptyView {
     public init(species: Species, reduceMotion: Bool) {
         self.species = species
         self.reduceMotion = reduceMotion
+        self.fill = .full
         self.inhabitant = nil
+    }
+}
+
+// MARK: - Part-full
+
+/// How full a tank is drawn (`CreatureCarouselTank`), for a page that fills it: the tour's
+/// commit page, whose reader holds a button to fill the tank the paywall's trial offer then
+/// opens on. Every other page draws its tank `full`.
+///
+/// **A value the page works out on every frame**, the level and the wave's place in its travel
+/// both, rather than an animation the tank runs: the page's water rises while a finger is down
+/// and drains when it lifts, from wherever it got to, and only the page knows where that is.
+public struct CreatureCarouselTankFill: Equatable, Sendable {
+
+    /// How full the tank is, from 0, an empty tank, to 1, a full one.
+    public var level: Double
+    /// How tall the surface's wave stands at its crest, as a share of the tank's side: 0 for a
+    /// flat surface, as Reduce Motion draws it.
+    public var waveHeight: Double
+    /// Where the wave is in its travel across the surface, in radians. Moved on every frame,
+    /// it runs across the tank.
+    public var wavePhase: Double
+
+    public init(level: Double, waveHeight: Double = 0, wavePhase: Double = 0) {
+        self.level = level
+        self.waveHeight = waveHeight
+        self.wavePhase = wavePhase
+    }
+
+    /// A full tank, as every page but the commit page draws it.
+    public static let full = CreatureCarouselTankFill(level: 1)
+
+    /// How far from the floor and the brim the wave dies down, as a share of the tank's side.
+    static let waveTaper = 0.08
+
+    /// How tall the wave stands at this level, as a share of the tank's side: `waveHeight`
+    /// through the middle of the tank, falling to nothing at the floor and at the brim. An
+    /// empty tank has no water lapping at its floor, and a full one no gap opening under its
+    /// top, so the full tank is exactly the one the other pages draw.
+    public var waveAmplitude: Double {
+        let level = min(1, max(0, level))
+        let fromAnEnd = min(level, 1 - level)
+        return max(0, waveHeight) * min(1, fromAnEnd / Self.waveTaper)
+    }
+}
+
+/// The water in a tank drawn part-full, in the tank's own square: from the floor up to the
+/// fill's level, under a surface that waves. A whole square when full and nothing when empty.
+struct CreatureCarouselWaterShape: Shape {
+
+    var fill: CreatureCarouselTankFill
+
+    /// How many whole waves span the surface: a little more than one, so the surface never
+    /// reads as one tilted line.
+    static let wavesAcross = 1.25
+    /// How many points along the surface are joined up to draw it: enough that the wave is a
+    /// curve at the largest tank.
+    static let surfaceSamples = 32
+
+    func path(in rect: CGRect) -> Path {
+        let level = min(1, max(0, fill.level))
+        guard level > 0 else { return Path() }
+        guard level < 1 else { return Path(rect) }
+        let surface = rect.maxY - level * rect.height
+        let amplitude = fill.waveAmplitude * rect.height
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        for index in 0...Self.surfaceSamples {
+            let across = Double(index) / Double(Self.surfaceSamples)
+            let crest = sin(2 * .pi * Self.wavesAcross * across + fill.wavePhase)
+            path.addLine(to: CGPoint(x: rect.minX + across * rect.width, y: surface + amplitude * crest))
+        }
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        path.closeSubpath()
+        return path
     }
 }
 
@@ -120,6 +225,19 @@ extension CreatureCarouselTank where Inhabitant == EmptyView {
     if let eel = CreatureCarouselRoster.species(id: "electric-eel") {
         CreatureCarouselTank(species: eel, reduceMotion: true)
             .frame(width: 180, height: 180)
+    }
+}
+
+#Preview("Tank · jellyfish, part-full") {
+    if let jellyfish = CreatureCarouselRoster.species(id: "jellyfish") {
+        CreatureCarouselTank(
+            species: jellyfish,
+            reduceMotion: false,
+            fill: CreatureCarouselTankFill(level: 0.45, waveHeight: 0.03)
+        ) {
+            Color.clear
+        }
+        .frame(width: 280, height: 280)
     }
 }
 #endif

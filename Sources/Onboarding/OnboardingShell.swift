@@ -48,6 +48,15 @@ struct OnboardingScreenContent: View {
     /// a phone the page runs past the pinned bar. `nil` opens it at the top, which is what ships.
     let forcedPlanScrollAnchor: UnitPoint?
 
+    /// The commit page's water: how full the companion's tank is, and which way it is going.
+    /// Held here rather than on the page because two views read it - the tank on the page, and
+    /// the ring around the hold button in the pinned bar - and the button moves it. The reducer
+    /// learns only that the button went down, came up, and that the tank is full.
+    ///
+    /// Opened still at `forcedFillFraction` in snapshots, as the plan page pins its day, and
+    /// empty otherwise.
+    @State private var commitWater: OnboardingCommitWater
+
     /// Moves VoiceOver focus to the arriving page's title, so a move announces the new
     /// page instead of leaving focus behind on the old one.
     @AccessibilityFocusState private var focusedStep: OnboardingFeature.Step?
@@ -76,18 +85,24 @@ struct OnboardingScreenContent: View {
     /// Spelled out rather than left to the memberwise init: Swift makes that one `private`
     /// when any stored property is, and the two wrappers above are - so without this the
     /// snapshot suite (a different module) couldn't construct it.
+    ///
+    /// `forcedFillFraction` pins the commit page's water in snapshots, still at that level - 0
+    /// empty, 1 full - where a baseline could otherwise catch it anywhere. `nil` opens it empty,
+    /// which is what ships.
     init(
         store: StoreOf<OnboardingFeature>,
         reduceMotion: Bool,
         forcedIsPad: Bool? = nil,
         forcedToday: Date? = nil,
-        forcedPlanScrollAnchor: UnitPoint? = nil
+        forcedPlanScrollAnchor: UnitPoint? = nil,
+        forcedFillFraction: Double? = nil
     ) {
         self.store = store
         self.reduceMotion = reduceMotion
         self.forcedIsPad = forcedIsPad
         self.forcedToday = forcedToday
         self.forcedPlanScrollAnchor = forcedPlanScrollAnchor
+        self._commitWater = State(initialValue: OnboardingCommitWater(still: forcedFillFraction ?? 0))
     }
 
     var body: some View {
@@ -110,7 +125,9 @@ struct OnboardingScreenContent: View {
                         waterTopInset: container.safeAreaInsets.top + OnboardingTopBar.Metrics.height
                     )
                 },
-                bar: { OnboardingStepControls(store: store, reduceMotion: reduceMotion) }
+                bar: {
+                    OnboardingStepControls(store: store, reduceMotion: reduceMotion, commitWater: $commitWater)
+                }
             )
         }
         .background {
@@ -408,6 +425,20 @@ struct OnboardingScreenContent: View {
                 onCreatureGesture: creatureGestureHandler,
                 focusedStep: $focusedStep
             )
+        case .commit:
+            // The companion and its name as the tour kept them, in the tank the paywall's free
+            // week opens on, at that page's size: a third of the whole screen at most, as the
+            // carousel's tanks are. The water is this shell's, moved by the hold button in the
+            // pinned bar, and the reducer says when the tank is full.
+            OnboardingCommitScreen(
+                companion: store.keptCompanion,
+                name: store.keptCompanionName,
+                water: commitWater,
+                isFull: store.commitHold.isFull,
+                reduceMotion: reduceMotion,
+                screenHeight: fullScreenHeight,
+                focusedStep: $focusedStep
+            )
         }
     }
 
@@ -553,10 +584,10 @@ struct OnboardingShellColumn<Page: View, Bar: View>: View {
 /// The band along the top of the tour: the back arrow and the progress bar, the reference
 /// app's chrome.
 ///
-/// **The band is there on every page, drawn or not.** The first page, the loader, the plan and
-/// the rating page draw neither (`OnboardingFlow.showsTopChrome`), but keeping the band's height
-/// on them means no page moves when the chrome appears or goes, and the growth page's betta
-/// simply floats up into the empty band, water like the rest.
+/// **The band is there on every page, drawn or not.** The first page, the loader, the plan, the
+/// rating page and the commit page draw neither (`OnboardingFlow.showsTopChrome`), but keeping
+/// the band's height on them means no page moves when the chrome appears or goes, and the growth
+/// page's betta simply floats up into the empty band, water like the rest.
 struct OnboardingTopBar: View {
 
     struct Model: Hashable, Sendable {
@@ -853,12 +884,16 @@ struct OnboardingConceptControls: View {
 /// **The tour's first pages keep the buttons and the ids they had**, moved out of the pages
 /// into the bar. The question pages' Continue is the shell's own
 /// (`AccessibilityID.Onboarding.continueButton`), and so are the companion and naming
-/// pages', the meet page's Let's go and the how-it-helps, different and rating pages' Continue.
+/// pages', the meet page's Let's go, the how-it-helps, different and rating pages' Continue and
+/// the commit page's Let's go.
 struct OnboardingStepControls: View {
 
     let store: StoreOf<OnboardingFeature>
-    /// Stills the chosen creature's arrival on the companion page's Continue.
+    /// Stills the chosen creature's arrival on the companion page's Continue, and turns the
+    /// commit page's swap from its hold button to Let's go into a plain cross-fade.
     let reduceMotion: Bool
+    /// The commit page's water, which its hold button moves (`OnboardingScreenContent`).
+    @Binding var commitWater: OnboardingCommitWater
 
     var body: some View {
         switch store.step {
@@ -993,13 +1028,27 @@ struct OnboardingStepControls: View {
         case .rating:
             // "Continue", never dimmed and never waiting for Apple's dialog, which may not show
             // at all: the page asks for nothing itself. The shell's own id, as the meet page's
-            // Let's go takes. It finishes the tour while the page is the reader's last.
+            // Let's go takes. It leads on to the commit page.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.continueButton
             ) {
                 store.send(.nextTapped)
             }
+        case .commit:
+            // The hold button until the tank is full, and Let's go in its place once it is,
+            // which finishes the tour. The hold reports its press and its release, and the
+            // water reaching the top reports the tank full.
+            OnboardingCommitControls(
+                isFull: store.commitHold.isFull,
+                name: store.keptCompanionName,
+                water: $commitWater,
+                reduceMotion: reduceMotion,
+                onPressBegan: { store.send(.commitHoldBegan) },
+                onPressEnded: { store.send(.commitHoldEnded) },
+                onFilled: { store.send(.commitFilled) },
+                onLetsGo: { store.send(.nextTapped) }
+            )
         }
     }
 

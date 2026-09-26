@@ -181,6 +181,17 @@ public enum AnalyticsEventId: String, Sendable {
     /// scene to present it in. So this counts the asks, and the result it exists to move is the
     /// ratings count in App Store Connect, week by week, before and after the release.
     case onboardingReviewRequested         = "onboarding_review_requested"
+    /// The first press on the commit page's hold button - the tour's last page, where the
+    /// reader holds a button down to fill their companion's tank before the price. Carries
+    /// `is_replay` alone, which is always false: the Settings replay never reaches the page.
+    /// Read against the page's arrivals, it says who tried the hold.
+    case onboardingCommitStarted           = "onboarding_commit_started"
+    /// The commit page's tank is full, once a page. Carries `attempts`, the presses it took,
+    /// the one that filled it included, and 0 when it was filled through the hold button's
+    /// default action, which VoiceOver, Switch Control, Voice Control and a keyboard use and
+    /// which is not a press. Against `onboarding_commit_started`, many starts and few
+    /// completions would mean the hold is too long.
+    case onboardingCommitCompleted         = "onboarding_commit_completed"
     case onboardingCompleted               = "onboarding_completed"
 
     // Six ids retired with the hard paywall (2.4.0), and never to be reused -
@@ -936,6 +947,10 @@ public enum AnalyticsParameterId: String, Sendable {
     case answer                = "answer"
     /// How many options a reader chose on an onboarding question that takes several.
     case answerCount           = "answer_count"
+    /// How many presses on the onboarding commit page's hold button it took to fill the tank,
+    /// the one that filled it included, on `onboarding_commit_completed`; 0 for a tank filled
+    /// through the button's default action, which is not a press.
+    case attempts              = "attempts"
     /// Whether the onboarding tour's restore found a purchase, on
     /// `onboarding_restore_resolved`.
     case restored              = "restored"

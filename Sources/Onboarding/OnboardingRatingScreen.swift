@@ -19,7 +19,8 @@ import UIKit
 /// throughout and never waits for the dialog.
 ///
 /// **The companion grown up**, because the plan page before it has just said how soon walking
-/// gets it there; the paywall's free week after it shows the same companion on its first day.
+/// gets it there; the commit page after it, and the paywall's free week after that, show the same
+/// companion on its first day, in the tank the reader fills.
 /// It swims in the page's water on the tank's own motion, answers a tap and a double tap with the
 /// tank's reactions, which count as `onboarding_creature_tapped` with this page's step, and
 /// cheers once as the page lands: the loop-the-loop the tank plays for a met daily goal.

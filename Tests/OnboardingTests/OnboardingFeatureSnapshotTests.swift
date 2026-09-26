@@ -753,7 +753,8 @@ struct OnboardingFeatureSnapshotTests {
     /// creature's water. The loader is drawn part of the way through, which shows each of its
     /// rows' marks at once. The rating page is the exception: it is drawn here with no companion
     /// kept - the title and the line alone, over Still Water - and with one by
-    /// `snapshotRatingStates`.
+    /// `snapshotRatingStates`. The commit page opens on the jellyfish kept under "Pip", its tank
+    /// empty, as the rating page's Continue leaves it.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
@@ -773,6 +774,7 @@ struct OnboardingFeatureSnapshotTests {
         if step == .building { BuildingVariant.opening.apply(to: &state) }
         if step == .plan { PlanVariant.opening.apply(to: &state) }
         if step == .rating { RatingVariant.opening.apply(to: &state) }
+        if step == .commit { CommitVariant.opening.apply(to: &state) }
         return state
     }
 
@@ -968,6 +970,60 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// The commit page's other states, the water pinned through the shell's `forcedFillFraction`
+    /// rather than caught wherever a hold had got it to: held half way, the water at the middle of
+    /// the tank - flat, under the suite's Reduce Motion - just short of where the jellyfish starts
+    /// to fade in, and the ring round the hold button half full; full, the jellyfish in its full
+    /// tank, "Let's go!" over "Your first walk with Pip starts today.", and Let's go in the hold
+    /// button's place; and no name kept, the page's no-name copy over the empty tank. The
+    /// step-by-step test draws the page as it opens, the tank empty under "Pip". Snapshots draw the
+    /// jellyfish at rest, and glass as its opaque stand-in, so the empty part of the tank is the
+    /// stand-in's panel.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotCommitStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in CommitVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .commit)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    // `displayScale` pinned to the device the axis models, because the tank's
+                    // side is rounded to whole device pixels, as the trial offer's is.
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(
+                            store: store,
+                            reduceMotion: true,
+                            forcedFillFraction: variant.fill
+                        )
+                        .snapshotLanguage(language)
+                        .environment(\.displayScale, device.displayScale)
+                        .preferredColorScheme(theme.colorScheme)
+                        .snapshotGlassDisabled()
+                        .snapshotTankParticlesDisabled()
+                        .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
     /// The rating page as the tour opens it: the jellyfish the reader kept under "Pip", grown up
     /// in its own water, with the gold star above its trailing shoulder, over the title and the
     /// line. Neither line says the name, so the name shows nowhere; it is there because the tour
@@ -1077,6 +1133,57 @@ private enum RatingVariant: CaseIterable, Sendable {
         switch self {
         case .opening:   return "rating"
         case .companion: return "rating-companion"
+        }
+    }
+}
+
+private enum CommitVariant: CaseIterable, Sendable {
+    /// As the page opens: the jellyfish kept under "Pip", its tank empty - the tank's shape and
+    /// edge over the jellyfish's water - and the ring round the hold button empty. Drawn by the
+    /// step-by-step test rather than here.
+    case opening
+    /// Held half way: the water at the middle of the tank, where the jellyfish rests, so it has
+    /// not started to fade in, and the ring half full.
+    case halfway
+    /// Full, after one hold: the jellyfish in its full tank, the page's copy for a full tank, and
+    /// Let's go in the hold button's place.
+    case full
+    /// No name kept, which the tour does not normally reach: "Ready to start walking?" over "Hold
+    /// to fill your first tank.", the tank empty.
+    case noName
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+
+    /// How full the tank is drawn: the shell's `forcedFillFraction`.
+    var fill: Double {
+        switch self {
+        case .opening, .noName: 0
+        case .halfway:          0.5
+        case .full:             1
+        }
+    }
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed, as the tour would have left it: the cases of a parameterized test share one
+        // store for a persisted key, and the water and the name written here must not reach the
+        // pages drawn beside it.
+        state.$profile = Shared(value: OnboardingProfile(
+            companionSpeciesID: Self.jellyfish.id,
+            companionJourneyID: CreatureCarouselRoster.journeyID(of: Self.jellyfish.id),
+            companionName: self == .noName ? nil : "Pip"
+        ))
+        state.reviewPromptRequested = true
+        if self == .full {
+            state.commitHold = OnboardingFeature.CommitHold(presses: 1, isHolding: false, isFull: true)
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .opening: return "commit"
+        case .halfway: return "commit-halfway"
+        case .full:    return "commit-full"
+        case .noName:  return "commit-no-name"
         }
     }
 }
@@ -2319,6 +2426,7 @@ extension OnboardingFeature.Step {
         case .building:        return "building"
         case .plan:            return "plan"
         case .rating:          return "rating"
+        case .commit:          return "commit"
         }
     }
 }

@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import CreatureCarousel
 import Models
 import SharedUI
 import SwiftUI
@@ -73,7 +74,7 @@ struct PaywallTrialReminderPage: View {
             PaywallTrialTimeline(rows: rows)
                 .frame(maxWidth: Metrics.maxTimelineWidth)
         }
-        .padding(.horizontal, PaywallTrialOfferLayout.Metrics.horizontalMargin)
+        .padding(.horizontal, CreatureCarouselTankLayout.Metrics.horizontalMargin)
         .padding(.vertical, Metrics.spacing)
     }
 
@@ -96,8 +97,8 @@ struct PaywallTrialReminderPage: View {
                     .sceneOverlayForegroundStyle(secondary: true)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, PaywallTrialOfferLayout.Metrics.lineMargin
-                        - PaywallTrialOfferLayout.Metrics.horizontalMargin)
+                    .padding(.horizontal, CreatureCarouselTankLayout.Metrics.lineMargin
+                        - CreatureCarouselTankLayout.Metrics.horizontalMargin)
                     .accessibilityIdentifier(AccessibilityID.Paywall.trialReminderNotificationsOff)
             }
         }

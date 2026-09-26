@@ -1459,8 +1459,668 @@
         }
       }
     },
+    "Onboarding.Commit.Done.Line %@" : {
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The line under the title once the tank is full: the reader's first walk with their companion starts today. %@ is the companion's name, with no grammatical gender, so nothing may agree with it: 'first' agrees with 'walk'. Use the tour's word for a walk (Onboarding.Meet.Subtitle %@). In Japanese and Chinese, keep a space beside the name. Onboarding.Commit.Done.Line.NoName is the same line without a name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein erster Spaziergang mit %@ beginnt heute."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first walk with %@ starts today."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu primer paseo con %@ empieza hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre première marche avec %@ commence aujourd’hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua prima camminata con %@ inizia oggi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ との最初の散歩は、今日から始まります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua primeira caminhada com %@ começa hoje."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你和 %@ 的第一次散步从今天开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你和 %@ 的第一次散步從今天開始。"
+          }
+        }
+      }
+    },
+    "Onboarding.Commit.Done.Line.NoName" : {
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The line under the title once the tank is full, when no name was kept, a fallback: the reader's first walk starts today. Onboarding.Commit.Done.Line %@ is the same line with the companion's name; keep the two alike.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein erster Spaziergang beginnt heute."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first walk starts today."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu primer paseo empieza hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre première marche commence aujourd’hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua prima camminata inizia oggi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の散歩は、今日から始まります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua primeira caminhada começa hoje."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的第一次散步从今天开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的第一次散步從今天開始。"
+          }
+        }
+      }
+    },
+    "Onboarding.Commit.Done.Title" : {
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. Its title once the tank is full, in place of 'Ready to walk with {name}?': an exclamation to set off together, the answer to that question. The button under it (Onboarding.Commit.LetsGo) says the same without the exclamation mark, as English does; the meet page's button (Onboarding.Meet.LetsGo) may use the same words. It describes no one, so nothing agrees with the reader.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los geht’s!"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let’s go!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Vamos allá!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est parti !"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andiamo!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "さあ、行こう！"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos lá!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出发吧！"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出發吧！"
+          }
+        }
+      }
+    },
+    "Onboarding.Commit.Hold.Hint" : {
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. VoiceOver's hint for the round button, read after its name (Onboarding.Commit.Hold.Label %@): what activating it does. It fills the tank at once, with no holding. Phrase it as the app's other hints do, describing the result in the third person (Tank.CreatureName.Hint, 'Shows details about your creature.').",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füllt das Becken."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fills the tank."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llena el acuario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplit l’aquarium."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riempie l’acquario."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "水槽に水を入れます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enche o aquário."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为鱼缸注满水。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為魚缸注滿水。"
+          }
+        }
+      }
+    },
+    "Onboarding.Commit.Hold.Label %@" : {
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. VoiceOver's name for the round button the reader holds to fill the tank. VoiceOver, Switch Control, Voice Control and a keyboard activate it instead of holding it, which fills the tank at once, so name what it does, like a button's title: fill the companion's tank. %@ is the companion's name, with no grammatical gender: say 'the tank' with it as Onboarding.Commit.Line %@ does. Short, like a control's name. In Japanese and Chinese, keep a space beside the name. Onboarding.Commit.Hold.Label.NoName is the same without a name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Becken für %@ füllen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill %@’s tank"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llenar el acuario de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplir l’aquarium pour %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riempi l’acquario di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ の水槽に水を入れる"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encher o aquário de %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为 %@ 的鱼缸注水"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為 %@ 的魚缸注水"
+          }
+        }
+      }
+    },
+    "Onboarding.Commit.Hold.Label.NoName" : {
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. VoiceOver's name for the round button that fills the tank, when no name was kept, a fallback: Onboarding.Commit.Hold.Label %@ with the reader's first tank in place of the companion's. Keep the two alike.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein erstes Becken füllen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fill your first tank"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llenar tu primer acuario"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplir votre premier aquarium"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riempi il tuo primo acquario"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初の水槽に水を入れる"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encher seu primeiro aquário"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为你的第一个鱼缸注水"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "為你的第一個魚缸注水"
+          }
+        }
+      }
+    },
+    "Onboarding.Commit.LetsGo" : {
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The button that takes the round button's place once the tank is full, which ends the tour and leads on to the price. 'Let's go' as an informal invitation to set off, the same words as the page's title then (Onboarding.Commit.Done.Title) without the exclamation mark. It sits in a full-width button, so keep it to one line on a small iPhone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los geht’s"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let’s go"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Vamos!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est parti"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andiamo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "さあ、行こう"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos lá"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出发吧"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "出發吧"
+          }
+        }
+      }
+    },
+    "Onboarding.Commit.Line %@" : {
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The line under the title, while the tank is empty or filling: holding the button fills the companion's tank. Use your platform's words for pressing and holding something on screen, and the tour's word for the tank (Onboarding.Building.Row.Tank %@). %@ is the companion's name, with no grammatical gender: say 'the tank' with the name the way the paywall's line for the companion's tank does (Paywall.TrialOffer.Line %@): 'das Becken für %@', 'l'aquarium pour %@', 'l'acquario di %@', 'el acuario de %@', 'o aquário de %@'. Where a word for 'held' would agree with something, let it agree with the button, never with the reader. In Japanese and Chinese, keep a space beside the name. Once the tank is full it becomes Onboarding.Commit.Done.Line %@. Onboarding.Commit.Line.NoName is the same line without a name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte gedrückt, um das Becken für %@ zu füllen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold to fill %@’s tank."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado para llenar el acuario de %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez appuyé et l’aquarium pour %@ se remplit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuto per riempire l’acquario di %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長押しして %@ の水槽に水を入れましょう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenha pressionado para encher o aquário de %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住，为 %@ 的鱼缸注满水。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住，為 %@ 的魚缸注滿水。"
+          }
+        }
+      }
+    },
+    "Onboarding.Commit.Line.NoName" : {
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. The line under the title when no name was kept, a fallback: holding the button fills the reader's first tank. Onboarding.Commit.Line %@ is the same line with the companion's name; keep the two alike, and use the paywall's words for the first tank (Paywall.TrialOffer.Line.FirstTank).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte gedrückt, um dein erstes Becken zu füllen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold to fill your first tank."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado para llenar tu primer acuario."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez appuyé et votre premier aquarium se remplit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuto per riempire il tuo primo acquario."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長押しして最初の水槽に水を入れましょう。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenha pressionado para encher seu primeiro aquário."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住，为你的第一个鱼缸注满水。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住，為你的第一個魚缸注滿水。"
+          }
+        }
+      }
+    },
+    "Onboarding.Commit.Title %@" : {
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. Its title, while the tank is empty or filling: an invitation to start walking with the companion. %@ is the name the reader gave the companion: their own text of up to 32 characters, or the species name they kept, used as a name, so it has no grammatical gender and nothing may agree with it. 'Ready' describes the reader, whose gender is unknown too: in French, Spanish, Italian and Portuguese ask a question that agrees with no one, a 'shall we' or 'let's' form, never 'prêt', 'listo' or 'pronto' on its own. In Japanese and Chinese, keep a space beside the name. A large title: keep it to two lines on a small iPhone with a name of up to about eleven letters. That is why German and Italian use the shortest 'let's' question, and Chinese asks 'want to' rather than 'ready to': 'Bereit, mit %@ loszugehen?', 'Andiamo a camminare con %@?' and '准备好和 %@ 一起走路了吗？' each ran to three lines. Once the tank is full it becomes Onboarding.Commit.Done.Title. Onboarding.Commit.Title.NoName is the same title without a name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehen wir mit %@ los?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to walk with %@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Salimos a caminar con %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On part marcher avec %@ ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camminiamo con %@?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ と歩く準備はいい？"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos caminhar com %@?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要和 %@ 一起走路吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要和 %@ 一起走路嗎？"
+          }
+        }
+      }
+    },
+    "Onboarding.Commit.Title.NoName" : {
+      "comment" : "Onboarding, the commit page - the tour's last page for a new reader, straight after the rating page and just before the price: the reader's companion's tank, empty, above the title and the line, and a round button in the bar below that the reader holds down to fill the tank with water. The tank they fill is the one the paywall's free week opens on a page later. Its title when no name was kept, a fallback the tour does not normally reach: an invitation to start walking. It describes the reader, whose gender is unknown: keep the construction of Onboarding.Commit.Title %@, a question that agrees with no one. Keep the two alike apart from the name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehen wir los?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to start walking?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Empezamos a caminar?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On commence à marcher ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniziamo a camminare?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩きはじめる準備はいい？"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vamos começar a caminhar?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要开始走路吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要開始走路嗎？"
+          }
+        }
+      }
+    },
     "Onboarding.Common.Continue" : {
-      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion and naming pages, which stays dimmed until the page has an answer, under its how-it-helps and rating pages, which ask for nothing, and under its plan page, where it moves on to the rating page, or in a replayed tour ends it. On the rating page it ends the tour, and it must work whether or not Apple's rating dialog appeared over that page. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the plan page. Use the language's standard word for continuing.",
+      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion and naming pages, which stays dimmed until the page has an answer, under its how-it-helps and rating pages, which ask for nothing, and under its plan page, where it moves on to the rating page, or in a replayed tour ends it. On the rating page it moves on to the commit page, and it must work whether or not Apple's rating dialog appeared over that page. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the plan page. Use the language's standard word for continuing.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
