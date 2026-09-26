@@ -140,7 +140,7 @@ public enum AccessibilityID {
             "onboarding.building.row.\(row)"
         }
 
-        /// The plan page, the tour's last, which was the pace page until build 18: its root is
+        /// The plan page, the tour's last, which was the pace page earlier in 3.0.0: its root is
         /// `onboarding.plan`, and **its controls keep the pace page's ids**, since shipped ids
         /// stay frozen.
         ///

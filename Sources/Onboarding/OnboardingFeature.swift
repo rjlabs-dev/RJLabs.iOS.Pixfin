@@ -83,7 +83,7 @@ public struct OnboardingFeature {
     /// `plan` is the tour's last page, after the loader: "Your plan: 4,800 steps a day", where the
     /// plan goes if the reader walks it, what it buys the companion, and the answers it was built
     /// from - set from the reader's week, or from what they said about their days when Health has
-    /// too little of it. It was the `pace` page until build 18, which showed the plan alone and
+    /// too little of it. It was the `pace` page earlier in 3.0.0, which showed the plan alone and
     /// only with a week to read; `pace` is retired as a case rather than reused.
     public enum Step: Hashable, CaseIterable, Sendable {
         case concept, companion, naming, meet, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, different,
@@ -1924,9 +1924,10 @@ extension OnboardingFeature.Step {
     /// page asked for a push the app had stopped sending, and this one for the walk reminder the
     /// reader has just set, later in the tour.
     ///
-    /// `plan` is the tour's last page, which rows before build 18 name `pace`: the same place in
-    /// the tour and the same ask when no steps come back, rebuilt around the plan. `pace` is
-    /// never reused for another page, so a query across the rename reads the two as one.
+    /// `plan` is the tour's last page, which rows from 3.0.0's development builds name `pace`:
+    /// the same place in the tour and the same ask when no steps come back, rebuilt around the
+    /// plan. `pace` is never reused for another page, so a query across the rename reads the two
+    /// as one.
     var analyticsName: String {
         switch self {
         case .concept:         "concept"

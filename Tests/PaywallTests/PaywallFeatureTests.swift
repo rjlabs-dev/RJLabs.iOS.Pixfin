@@ -3180,8 +3180,8 @@ extension PaywallFeatureTests {
 // MARK: - The plan under the prices' headline
 
 /// The reader's week, read on `.onLoad` and said by the prices page's hero as the plan it sets
-/// and what that plan buys (`PaywallPlansHero`). It was the walking card over the prices before
-/// build 21; the read is the same.
+/// and what that plan buys (`PaywallPlansHero`). It was the walking card over the prices earlier
+/// in 3.0.0; the read is the same.
 extension PaywallFeatureTests {
 
     /// Six recorded days averaging 4,300 and one with nothing on it.

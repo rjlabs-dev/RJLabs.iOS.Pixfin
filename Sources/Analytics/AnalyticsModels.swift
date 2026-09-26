@@ -108,8 +108,8 @@ public enum AnalyticsEventId: String, Sendable {
     case onboardingHealthKitFailed         = "onboarding_health_kit_failed"
     /// "Not now" on a screen offering the Health app: the Health page when access was
     /// decided before the tour, or the plan page after it (`step: plan`, and `pace` on rows
-    /// before build 18, when it was the pace page). `step` says which, and has from the
-    /// first row - neither had fired in production when the pace page arrived.
+    /// from 3.0.0's development builds, when it was the pace page). `step` says which, and has
+    /// from the first row - neither had fired in production when the pace page arrived.
     case onboardingHealthKitSkipped        = "onboarding_health_kit_skipped"
     /// "Open Health" on the same two screens, carrying `step` for the same reason.
     case onboardingHealthKitSettingsOpened = "onboarding_health_kit_settings_opened"

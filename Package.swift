@@ -152,25 +152,25 @@ let package = Package(
                 "AppDependencies",
                 "Analytics",
                 "TankBackground",
-                // The home-screen page draws the shipped widget view through
+                // The placement page draws the shipped widget view through
                 // `TankWidgetShowcase` rather than a drawing of one. `Widgets` is
                 // not a feature and links no art catalog, so this edge cannot put
                 // another copy of the sprites into any product.
                 "Widgets",
-                // The growth and roster pages' creatures float and react through
+                // Page one's betta and the reader's companion swim and react through
                 // `CreatureShowcaseView`, which runs the tank's own swim and reaction
                 // code. It does not link the art catalog either.
                 "CreatureSimulation",
-                // The home-screen page puts a watch under its copy through
+                // The placement page puts a watch under its widget tile through
                 // `WatchGlanceMockup`, the App Store frame's own, so the two cannot
                 // draw different watches. Its one resource, the bezel artwork, only
                 // lands in the app, which `Root` already carried it into.
                 "GlanceShowcase",
-                // The growth page's steps bar counts to a first tank's real budget,
+                // Page one's steps bar counts to a first tank's real budget,
                 // `ProgressionBudgets.stepsBudget(forTankOrdinal: 1)`, so the page
-                // cannot promise a number the tank does not ask for. The pace page
-                // after Health projects the reader's week the same way, through
-                // `StepPace`, which the paywall's walking card shares.
+                // cannot promise a number the tank does not ask for. The plan page
+                // projects the reader's week the same way, through `StepPace`, which
+                // the paywall's prices page shares.
                 "Progression",
                 // The companion page is the paywall's carousel of every creature,
                 // lifted into a target of its own so the tour can draw it without
@@ -199,7 +199,7 @@ let package = Package(
                 // The prices page projects the reader's own steps onto the next
                 // tank's budget, `ProgressionBudgets.stepsBudget(forTankOrdinal:)`,
                 // so it cannot promise a number of days the tank does not ask for.
-                // The same edge Onboarding takes for its growth page. `Progression`
+                // The same edge Onboarding takes for its plan page. `Progression`
                 // is a pure leaf that presents nothing, so the paywall can still be
                 // presented from anywhere.
                 "Progression",
