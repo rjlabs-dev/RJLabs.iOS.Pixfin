@@ -42,14 +42,21 @@ struct PaywallFeatureSnapshotTests {
                 // offscreen frame, and .ping's rest state is invisible (restingOpacity 0,
                 // shrunk behind the button). Injected as a value because the
                 // accessibilityReduceMotion environment key is read-only. Mirrors the Tank suite.
+                //
+                // The hero over the prices draws the companion's carousel tank, whose water
+                // is a particle field that renders nothing offscreen, so the particles are
+                // off; and the tank's side is rounded to whole device pixels, so the scale is
+                // pinned to the device the axis models, as the guided suite pins it.
                 let view = VStack(spacing: 0) {
-                    PaywallScreenContent(store: store)
+                    PaywallScreenContent(store: store, reduceMotion: true)
                     PaywallPurchaseBar(store: store, reduceMotion: true)
                 }
                     .frame(width: device.width)
                     .background(.background)
                     .snapshotLanguage(language)
+                    .environment(\.displayScale, device.displayScale)
                     .preferredColorScheme(theme.colorScheme).snapshotGlassDisabled()
+                    .snapshotTankParticlesDisabled()
                     .environment(\.colorScheme, theme.colorScheme)
 
                 assertSnapshot(
@@ -140,19 +147,22 @@ struct PaywallFeatureSnapshotTests {
                 state.showsRecovery = true
                 state.hasOfferedRecovery = true
             case .creatureChosen:
-                // A creature chosen on the guided flow's first page: the purchase button
-                // carries it, in its tank's water, and keeps its height. Seated on this
+                // A creature chosen on the guided flow's first page: the hero over the
+                // prices draws it in its tank, with no name to say, and the purchase button
+                // carries it in its tank's water and keeps its height. Seated on this
                 // standard-shaped state because the guided flow's plans page draws exactly
                 // this content under exactly this bar; only the guided flow can make the
                 // choice, which is why the reducer is not asked to.
                 state.chosenSpecies = BundledSpeciesRepository().species(id: "jellyfish")
             case .stepPace:
-                // Health had a week to give: the reader's own daily average over the
-                // prices, and what it would mean for a first tank.
+                // Health had a week to give: the plan it sets under the hero's headline,
+                // "Your plan: 4,800 steps a day", and what it would mean for a first tank -
+                // "Your companion grows up in about 8 days", with no name, beside page one's
+                // betta, since nobody has been chosen.
                 state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
             case .stepPaceUnhurried:
-                // Someone who walks little enough that the days would pass two weeks:
-                // their average stays, and an encouraging line replaces the number.
+                // Someone who walks little enough that the days would pass two weeks: the
+                // plan stays, and "Every walk counts" replaces the number.
                 state.stepPace = StepPace(dailyAverage: 1_500, daysToGrowUp: nil)
             }
             return state
@@ -164,9 +174,11 @@ struct PaywallFeatureSnapshotTests {
     /// The guided flow's opening page and its two trial pages are viewport-sized (a `.page`
     /// TabView, as in onboarding), so they render through a hosting controller at device
     /// size rather than `.sizeThatFits`, composed behind the same backdrop `PaywallView`
-    /// uses. Those three pages are here, and the prices a tour opens on when the trial is
-    /// used up: the prices page is `PaywallScreenContent` under the pinned bar, which is what
-    /// every `Variant` above already renders at full height. Nothing here sends `.onLoad` -
+    /// uses. Those three pages are here, and the prices page three times: as a tour opens on
+    /// it when the trial is used up, and as the tour's reader reaches it past the trial pages,
+    /// with a short name and a name at the cap. Its whole height is `PaywallScreenContent`
+    /// under the pinned bar, which is what every `Variant` above renders; these are what show
+    /// where the fold falls under the hero. Nothing here sends `.onLoad` -
     /// `PaywallView` does, and it is not in these captures - so the seeded prices and the
     /// seeded notification answer drive the pages.
     ///
@@ -231,8 +243,21 @@ struct PaywallFeatureSnapshotTests {
         case valueChosen
         /// The paywall the tour opens once its companion page has chosen, for an account
         /// that has used its trial: the prices alone, one page with no dots under it and no
-        /// room kept for them, and the tour's creature on the purchase button.
+        /// room kept for them, and the tour's creature on the purchase button. With no free
+        /// week to offer, the hero walks with the companion by the name the tour gave it:
+        /// "Walk with Pip".
         case tourPlans
+        /// The prices the tour's reader reaches past the two trial pages: the hero's jellyfish
+        /// the tour named "Pip", "Start your free week with Pip", and the plan a week of 4,300
+        /// steps sets - "Your plan: 4,800 steps a day" and "Pip grows up in about 8 days" - over
+        /// the three plans, the yearly one carrying "7 DAYS FREE" across its top and its price
+        /// a month. At the device's own size, so the fold under the plans is drawn: on the
+        /// 375 pt phone the axis models, all three rows, Restore and Redeem sit above the pinned
+        /// bar in English.
+        case plans
+        /// The tallest the hero gets: a name at the 32-character cap in both the headline and
+        /// the plan's second line, over the viperfish. Where the fold falls then is the question.
+        case plansLongName
         /// The paywall the tour opens, on its first page: the free week, over the jellyfish
         /// the tour named "Pip", at its first stage - a polyp - in its tank.
         case trialOffer
@@ -267,7 +292,15 @@ struct PaywallFeatureSnapshotTests {
                     state.chosenSpecies = jellyfish
                 }
             case .tourPlans:
-                state = Self.tourState(jellyfish, name: nil)
+                state = Self.tourState(jellyfish, name: "Pip")
+            case .plans:
+                state = Self.tourState(jellyfish, name: "Pip")
+                state.step = .plans
+                state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
+            case .plansLongName:
+                state = Self.tourState(species.species(id: "viperfish"), name: "Sir Reginald Bubblesworth Junior")
+                state.step = .plans
+                state.stepPace = StepPace(dailyAverage: 4_300, daysToGrowUp: 8)
             case .trialOffer:
                 state = Self.tourState(jellyfish, name: "Pip")
             case .trialOfferLongName:

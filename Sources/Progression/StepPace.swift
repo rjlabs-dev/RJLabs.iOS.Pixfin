@@ -6,9 +6,9 @@ import Models
 ///
 /// **Two surfaces show it, and they show the same numbers on purpose.** Onboarding's
 /// last page, the plan, opens on it, a moment after the loader reads the reader's week,
-/// and the paywall's prices page carries it again as the walking card. Both read it the
-/// same way and project it onto the same tank, so the page a reader has just seen and the
-/// card beside the price cannot disagree.
+/// and the paywall's prices page says it again under its headline. Both read it the same
+/// way and project it onto the same tank, so the page a reader has just seen and the plan
+/// over the price cannot disagree.
 ///
 /// **It exists because the paywall used to sell a pet and nothing else.** Every
 /// line on it was about the creature - who is waiting, which world, what it knows -

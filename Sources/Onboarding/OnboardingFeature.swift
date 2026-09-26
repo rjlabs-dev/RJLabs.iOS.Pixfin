@@ -1885,7 +1885,7 @@ public struct OnboardingFeature {
     }
 
     /// Reads the week before today and projects it onto the tank the reader starts
-    /// next, exactly as the paywall's walking card does, so the two cannot disagree.
+    /// next, exactly as the paywall's prices page does, so the two cannot disagree.
     ///
     /// **Always an effect, even with nothing to read**, so every way onto the plan page - the
     /// loader's last row among them - arrives the same way, through `paceLoaded`. With no steps

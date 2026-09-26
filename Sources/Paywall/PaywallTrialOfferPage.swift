@@ -53,11 +53,6 @@ struct PaywallTrialOfferPage: View {
     /// too, out of reach of the pager that builds the page.
     @Environment(\.displayScale) var displayScale
 
-    /// Page one's betta, drawn when nobody has been chosen: the tour's own creature, and so the
-    /// companion a reader who never chose one has already met. Read through the carousel, so it
-    /// comes with the water its carousel tank is drawn in.
-    static let standInSpeciesID: Species.ID = "betta"
-
     /// Where the creature rests in its tank: the water the carousel leaves around its own
     /// creature, so the first stage is drawn at the size the carousel draws the grown-up one -
     /// the tank's own rule, that a creature changes form and never size. The scene fills the
@@ -100,10 +95,10 @@ struct PaywallTrialOfferPage: View {
     // MARK: The companion
 
     /// The creature the tank draws: the one chosen - on the tour's companion page or on the
-    /// carousel before this page - or page one's betta. `nil` only for a catalog that has lost
-    /// both, which draws no tank.
+    /// carousel before this page - or page one's betta (`State.drawnCompanion`, which the prices
+    /// page's hero draws too). `nil` only for a catalog that has lost both, which draws no tank.
     private var creature: Species? {
-        store.chosenSpecies ?? CreatureCarouselRoster.species(id: Self.standInSpeciesID)
+        store.drawnCompanion
     }
 
     /// The companion at its first growth stage, swimming in its tank. Always a view, never an

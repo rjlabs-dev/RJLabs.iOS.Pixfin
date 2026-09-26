@@ -318,6 +318,33 @@ public struct PaywallFeature {
         case plans
     }
 
+    /// What the prices page's hero says (`PaywallPlansHero`): the free week while the yearly
+    /// plan's trial is on offer, and walking with the companion once this Apple ID has used it -
+    /// by the name the tour gave it, or without one.
+    ///
+    /// **Only a name the tour gave, never the species'.** A species name is a common noun, which
+    /// needs an article that agrees with it in five of the nine languages, so a gate's reader who
+    /// chose on the carousel - or chose nobody - gets the line without a name at all.
+    enum PlansHeadline: Equatable, Sendable {
+        /// "Start your free week with Pip", or "Start your free week".
+        case freeWeek(name: String?)
+        /// "Walk with Pip", or "Walk with your companion".
+        case walkWith(name: String?)
+    }
+
+    /// Page one's betta, which the pages drawing the reader's companion draw when nobody has
+    /// been chosen: the tour's own creature, and so the companion a reader who never chose one
+    /// has already met. Read through the carousel, so it comes with the water its carousel tank
+    /// is drawn in.
+    static let standInSpeciesID: Species.ID = "betta"
+
+    /// A yearly price as twelve months of it - "$2.50" for $29.99 - formatted by the product's
+    /// own StoreKit style, so it follows the storefront's conventions the way `displayPrice`
+    /// does. Rounded by that style, to the nearest of the currency's smallest unit.
+    static func monthlyEquivalent(of yearly: SubscriptionProductInfo) -> String {
+        (yearly.price / 12).formatted(yearly.priceFormatStyle)
+    }
+
     @ObservableState
     public struct State: Hashable {
         /// Which surface opened this paywall. Set once at presentation and
@@ -374,7 +401,8 @@ public struct PaywallFeature {
         /// The reader's own walking over the last week and what it would mean for
         /// the next companion, read from Health on `.onLoad`. `nil` until that read
         /// lands, and for good when there is nothing honest to say - see
-        /// `StepPace`. It heads the prices page when present.
+        /// `StepPace`. The prices page's hero says the plan it sets, under its
+        /// headline, when present.
         var stepPace: StepPace?
         /// Whether notifications are allowed, read on the guided flow's `.onLoad` for the
         /// trial reminder page, whose reminder only shows while they are. `nil` until the
@@ -518,6 +546,60 @@ public struct PaywallFeature {
         var showsNotificationsOffCaption: Bool {
             guard let notificationAuthorization else { return false }
             return notificationAuthorization != .authorized
+        }
+
+        /// What the prices page's hero says - see `PlansHeadline`. It follows `showsTrial`,
+        /// as every mention of the free week does, so an Apple ID that has used its week is
+        /// never invited to start one.
+        var plansHeadline: PlansHeadline {
+            showsTrial ? .freeWeek(name: chosenName) : .walkWith(name: chosenName)
+        }
+
+        /// The creature the trial offer and the prices page's hero draw for the reader's
+        /// companion: the one chosen - on the tour's companion page or on the carousel - or
+        /// page one's betta when nobody has been (`PaywallFeature.standInSpeciesID`). `nil`
+        /// only for a catalog that has lost both, which draws no tank.
+        var drawnCompanion: Species? {
+            chosenSpecies ?? CreatureCarouselRoster.species(id: PaywallFeature.standInSpeciesID)
+        }
+
+        /// What twelve months at the monthly rate would cost - the struck-through figure on
+        /// the yearly row.
+        ///
+        /// **Derived from the fetched product, never written down.** Prices differ by
+        /// storefront (and Apple re-prices tiers), so a literal would be wrong in most of the
+        /// world within a release or two. It multiplies StoreKit's numeric `price` by twelve;
+        /// it never parses `displayPrice`, which is already formatted in the buyer's locale and
+        /// would mean undoing a decimal comma to get a number back.
+        ///
+        /// `nil` until the monthly product lands, so the row shows no comparison rather than a
+        /// made-up one - which also covers the price-fetch failure and the loading skeleton for
+        /// free.
+        ///
+        /// **It formats with StoreKit's own `priceFormatStyle`, not `.currency(code:)`.** That
+        /// style carries the *storefront's* locale; building one from the code alone falls back
+        /// to the device's, which formats the storefront's currency with the wrong conventions -
+        /// a US-storefront price on a European device came out `US$59,88` beside StoreKit's own
+        /// `$29.99`, disagreeing on both the symbol and the decimal separator in a row whose
+        /// whole job is comparing two numbers.
+        var yearlyComparisonPrice: String? {
+            guard let monthly = productInfos[.monthly] else { return nil }
+            return (monthly.price * 12).formatted(monthly.priceFormatStyle)
+        }
+
+        /// The yearly plan's price a month - "$2.50" for $29.99 - on the line under its price,
+        /// or `nil` until the yearly product lands.
+        ///
+        /// **Under the billed price, and smaller than it.** Apple's guidance for subscriptions
+        /// wants the amount actually billed to be the most prominent price, with a per-month
+        /// figure subordinate to it, so the row keeps "$29.99 / year" as its figure and puts
+        /// this beneath. It is the honest comparison besides: the Monthly row directly above
+        /// states its own price a month.
+        ///
+        /// Composed by `PaywallFeature.monthlyEquivalent(of:)`, through the product's own style,
+        /// for `yearlyComparisonPrice`'s reason.
+        var yearlyPerMonthPrice: String? {
+            productInfos[.yearly].map(PaywallFeature.monthlyEquivalent(of:))
         }
 
         /// The guided flow's pages for this presentation, in order, each shown only
@@ -719,8 +801,8 @@ public struct PaywallFeature {
     /// Whether nobody has started a tank on this install, so the tank a free week starts
     /// would be the reader's first. True on a fresh install; a reader stopped at the launch
     /// or new-tank gate has usually raised creatures before. Read from the counter the
-    /// walking card projects its budget from, which is nought on a reinstall until CloudKit
-    /// has brought it back - the gap the tour's plan page shares.
+    /// prices page's plan projects its budget from, which is nought on a reinstall until
+    /// CloudKit has brought it back - the gap the tour's plan page shares.
     static func startsFirstTank() -> Bool {
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         return lifetimeTanksStarted == 0
@@ -1667,20 +1749,20 @@ public struct PaywallView: View {
                     // new-tank flow took the second and so does this.
                     VStack(spacing: 0) {
                         ScrollView {
-                            PaywallScreenContent(store: store)
+                            PaywallScreenContent(store: store, reduceMotion: reduceMotion)
                         }
                         .accessibilityIdentifier(AccessibilityID.Paywall.root)
 
                         PaywallPurchaseBar(store: store, reduceMotion: reduceMotion)
                     }
-                    // The hero block is gone and this title is what replaced it:
-                    // the sheet's whole framing now costs one 44pt bar instead of
-                    // a third of the viewport, which is what buys the plan rows
-                    // the top of the screen. It names the product rather than the
-                    // benefit, because a 17pt inline title beside a close button
-                    // has about 278pt on a phone and no value proposition
-                    // survives that in the long locales - the benefit is in the
-                    // walking card over the prices and the rows under them.
+                    // The old hero block went and this title replaced it: the
+                    // sheet's framing costs one 44pt bar instead of a third of the
+                    // viewport. It names the product rather than the benefit,
+                    // because a 17pt inline title beside a close button has about
+                    // 278pt on a phone and no value proposition survives that in
+                    // the long locales - the benefit is in the hero band over the
+                    // prices, which is a band rather than a block, and the rows
+                    // under them.
                     .navigationTitle(Text("Paywall.NavTitle", bundle: .module))
                     .navigationBarTitleDisplayMode(.inline)
                     // Resolves to the default adaptive chrome in both appearances
@@ -1747,9 +1829,15 @@ public struct PaywallView: View {
 struct PaywallScreenContent: View {
 
     @Bindable var store: StoreOf<PaywallFeature>
+    /// Stills the hero's water. Observed once by `PaywallView` and passed down as a
+    /// value, as the purchase bar's is.
+    let reduceMotion: Bool
+    /// The guided flow's focus, which the hero's headline takes when the prices page
+    /// arrives. `nil` on the standard sheet, which has no pages.
+    var focusedStep: AccessibilityFocusState<PaywallFeature.GuidedStep?>.Binding?
 
-    /// **Prices first, justification under them, and the CTA pinned outside
-    /// this view entirely.** Both presentations draw all of it: the guided flow's
+    /// **The companion, then the prices, justification under them, and the CTA
+    /// pinned outside this view entirely.** Both presentations draw all of it: the guided flow's
     /// last page used to drop the benefit rows, on the reasoning that its first
     /// two pages had already made the pitch and repeating it under the prices is
     /// what value-before-price exists to avoid. What that actually produced was a
@@ -1762,10 +1850,17 @@ struct PaywallScreenContent: View {
     /// two-line subhead - and the cost of that was the whole screen: the plan
     /// rows sat below a comparison table and a preview grid, so a user arrived
     /// at an emotional claim and had to scroll past everything the sheet knows
-    /// to reach a price or a button. The hero is gone (its framing survives as
-    /// the sheet's one inline navigation title, which costs 44pt rather than a
-    /// third of the viewport), the plan rows take the top, and the purchase
-    /// controls live in `PaywallPurchaseBar` where they can be pinned.
+    /// to reach a price or a button. That hero went, and the purchase controls
+    /// live in `PaywallPurchaseBar` where they can be pinned.
+    ///
+    /// **The hero is back as a band** (`PaywallPlansHero`): the reader's
+    /// companion in its tank beside a headline in its name - "Start your free
+    /// week with Pip" - and the plan the reader will walk, from the walking card
+    /// that stood here before. Beside rather than above, so it costs about the
+    /// tank's height and all three plan rows stay above the pinned bar on an
+    /// SE-sized phone. The gap under it is tighter than the page's other
+    /// sections', because the band and the prices are one statement: this
+    /// companion, at these prices.
     ///
     /// **Three plan rows in one stack, Yearly in the middle.** Lifetime used to
     /// sit under a "Prefer to pay once?" header and Yearly used to lead; the
@@ -1773,11 +1868,12 @@ struct PaywallScreenContent: View {
     /// being the only row that is pre-selected, accent-bordered, badged and
     /// carrying a struck comparison, rather than from a heading and an ordinal.
     ///
-    /// **Restore comes second, directly under the prices**, which looks like a
+    /// **Restore comes directly under the prices**, which looks like a
     /// demotion of the feature list and is the opposite: a returning user who
     /// just reinstalled needs exactly one control on this screen and should not
     /// have to read a pitch aimed at somebody who has never paid to find it.
-    /// Apple wants it prominent; above the fold is prominent. The redeem link sits
+    /// Apple wants it prominent; above the fold is prominent - from a 6.1-inch
+    /// phone up, now that the hero stands over the prices. The redeem link sits
     /// directly under it for the same reason: someone who was given a code is the
     /// other person who should not be reading prices to find their way in.
     ///
@@ -1786,20 +1882,25 @@ struct PaywallScreenContent: View {
     /// a third of a phone's height away from the thing the screen sells. What
     /// the bar carries instead is the one-line relief copy - the consumer-facing
     /// half of the same terms - and the three facts Apple requires on a purchase
-    /// screen (plan name, price, period) stay at the top of it rather than
-    /// somewhere below a headline.
+    /// screen (plan name, price, period) stay at the top of it, directly under a
+    /// hero band that costs about a tank's height.
     ///
-    /// **The one thing above the prices is the reader's own walking**, when Health
-    /// has a week of it to give (`PaywallStepPaceCard`). It is not the hero coming
-    /// back: it is one card, about the person reading, and it answers the question
-    /// every price below it is weighed against - what this would actually do for
-    /// them.
+    /// **The reader's own walking stays above the prices**, as the hero's plan
+    /// lines, when Health has a week of it to give: it answers the question every
+    /// price below it is weighed against - what this would actually do for them.
     var body: some View {
         VStack(spacing: 28) {
-            if let pace = store.stepPace {
-                PaywallStepPaceCard(pace: pace)
+            VStack(spacing: 20) {
+                PaywallPlansHero(
+                    species: store.drawnCompanion,
+                    headline: store.plansHeadline,
+                    pace: store.stepPace,
+                    name: store.chosenName,
+                    reduceMotion: reduceMotion,
+                    focusedStep: focusedStep
+                )
+                subscriptionPlanCards
             }
-            subscriptionPlanCards
             priceLoadRetry
             // The two ways in for someone who should not be paying here: they already
             // did, or they were given a code. One block, so the section rhythm above and
@@ -1816,7 +1917,10 @@ struct PaywallScreenContent: View {
             legalLinks
         }
         .padding(.horizontal, 20)
-        .padding(.vertical, 24)
+        // Less over the hero than under the footer: every point the band starts lower
+        // is a point of the Lifetime row pushed under the pinned bar on a small phone.
+        .padding(.top, 16)
+        .padding(.bottom, 24)
     }
 
     /// What the subscription buys, one benefit per row: a picture of the thing,
@@ -1982,45 +2086,23 @@ struct PaywallScreenContent: View {
         }
     }
 
+    /// The composed figures - the struck comparison and the price a month - are the
+    /// yearly row's alone, and are worked out on `State` from StoreKit's numbers
+    /// (`yearlyComparisonPrice`, `yearlyPerMonthPrice`).
     private var subscriptionPlanCards: some View {
         VStack(spacing: 10) {
             ForEach([SubscriptionPlan.monthly, .yearly, .lifetime], id: \.self) { plan in
                 PlanCard(
                     plan: plan,
                     displayPrice: store.productInfos[plan]?.displayPrice,
-                    comparisonPrice: plan == .yearly ? yearlyComparisonPrice : nil,
+                    comparisonPrice: plan == .yearly ? store.yearlyComparisonPrice : nil,
+                    perMonthPrice: plan == .yearly ? store.yearlyPerMonthPrice : nil,
                     showsTrial: store.showsTrial,
                     isSelected: store.selectedPlan == plan,
                     onTap: { store.send(.planSelected(plan)) }
                 )
             }
         }
-    }
-
-    /// What twelve months at the monthly rate would cost - the struck-through
-    /// figure on the yearly row.
-    ///
-    /// **Derived from the fetched product, never written down.** Prices differ by
-    /// storefront (and Apple re-prices tiers), so a literal would be wrong in most
-    /// of the world within a release or two. It multiplies StoreKit's numeric
-    /// `price` by twelve and formats against that product's own `currencyCode`;
-    /// it never parses `displayPrice`, which is already formatted in the buyer's
-    /// locale and would mean undoing a decimal comma to get a number back.
-    ///
-    /// `nil` until the monthly product lands, so the row shows no comparison
-    /// rather than a made-up one - which also covers the price-fetch failure and
-    /// the loading skeleton for free.
-    ///
-    /// **It formats with StoreKit's own `priceFormatStyle`, not `.currency(code:)`.**
-    /// That style carries the *storefront's* locale; building one from the code
-    /// alone falls back to the device's, which formats the storefront's currency
-    /// with the wrong conventions - a US-storefront price on a European device
-    /// came out `US$59,88` beside StoreKit's own `$29.99`, disagreeing on both the
-    /// symbol and the decimal separator in a row whose whole job is comparing two
-    /// numbers.
-    private var yearlyComparisonPrice: String? {
-        guard let monthly = store.productInfos[.monthly] else { return nil }
-        return (monthly.price * 12).formatted(monthly.priceFormatStyle)
     }
 
     @ViewBuilder
@@ -2458,10 +2540,11 @@ struct PaywallGuidedContent: View {
             // pager's own clearance when it draws its dots - which is what the value
             // page already pays its button so the page dots never sit on a control.
             // The scroll view stops at the bar rather than running under it, for the
-            // reason the standard sheet composes a VStack.
+            // reason the standard sheet composes a VStack. The hero's headline is this
+            // page's title, so it is what takes VoiceOver's focus on arrival.
             VStack(spacing: 0) {
                 ScrollView {
-                    PaywallScreenContent(store: store)
+                    PaywallScreenContent(store: store, reduceMotion: reduceMotion, focusedStep: $focusedStep)
                 }
 
                 PaywallPurchaseBar(store: store, reduceMotion: reduceMotion, bottomInset: hasPages ? 44 : 0)
@@ -2916,7 +2999,7 @@ private struct PaywallEnvironmentBand: View {
 
 /// The walking row's tile: a walking figure over a steps bar partway full - the
 /// tank's own bar, which is the one thing walking fills. Decorative, not the
-/// reader's data; their own numbers are on the card over the prices.
+/// reader's data; their own numbers are in the hero over the prices.
 private struct PaywallWalkingTile: View {
 
     var body: some View {
@@ -3011,6 +3094,10 @@ private struct PlanCard: View {
     /// the monthly product has been fetched. Computed by the caller from
     /// StoreKit's numbers, never a literal: it differs per storefront.
     let comparisonPrice: String?
+    /// The yearly price a month - "$2.50" - on the line under the yearly price.
+    /// `nil` on every other plan, and on yearly until its product has been
+    /// fetched. Composed from StoreKit's numbers, like `comparisonPrice`.
+    let perMonthPrice: String?
     /// Whether the yearly row may promise its trial - `State.showsTrial`.
     /// Read only by the yearly branch; the other plans never carry one.
     let showsTrial: Bool
@@ -3028,26 +3115,47 @@ private struct PlanCard: View {
     /// sentences rather than two numbers. Splitting it puts the number where the
     /// eye goes and leaves the terms as the caption they always were.
     ///
-    /// **The badge has two placements and `ViewThatFits` picks.** Inline (the
-    /// reference arrangement) needs the title, the badge and the price to fit one
-    /// line, and in German they do not: "Ca. 50 % sparen" measures about 102pt
-    /// against English's 71, which squeezes "Jährlich" past truncating. Estimated
-    /// across the nine locales, English / Spanish / Japanese / both Chinese sit
-    /// comfortably inline, German falls to the fallback, and French and Italian
-    /// land within a couple of points of the line - so they flip on a narrower
-    /// phone or at a larger Dynamic Type size. The fallback moves
-    /// the badge under the caption in the leading column, keeping the radio left
-    /// and the price right so the row never stops reading as a plan row. Same
-    /// mechanism, and same `idealWidth: 0` caveat, as the tank's top row: the
-    /// caption wraps, so its natural width would decide the query if it were not
-    /// taken out of it, and the title - which must not wrap - is what should.
+    /// **The yearly card carries the free week across its top** while it is on
+    /// offer (`trialStrip`), and under its price what it comes to a month - see
+    /// `priceBlock`.
+    ///
+    /// **The badge has three placements and `ViewThatFits` picks** (`BadgePlacement`).
+    /// Inline, the reference arrangement, needs the title, the struck comparison, the
+    /// badge and the price side by side: by estimate a 6.9-inch phone has room for it
+    /// in English, Spanish and Chinese, a 6.3-inch one in Japanese, and no phone in
+    /// German, French, Italian or Portuguese. Beside the title is the second choice,
+    /// and what most phones get: the shorter languages on every phone, the four long
+    /// ones from a 6.3-inch phone up. Under the caption is the floor, which the long
+    /// languages take on the narrower phones. The radio stays left and the price
+    /// right in all three, so the row never stops reading as a plan row.
+    ///
+    /// **The struck comparison is in the fit query, and that is a fix.** It was taken
+    /// out of it with the caption, but the caption wraps and the comparison cannot -
+    /// it is `fixedSize`, a price may not wrap - so the query chose the inline
+    /// arrangement on a 375 pt phone with the comparison 25 pt wider than the column
+    /// it was put in, and it ran under the badge. The price a month widened the price
+    /// column by another 16 pt, which would have done the same on the commonest
+    /// phones. The caption stays out of the query (`idealWidth: 0`): it is meant to
+    /// wrap, and the title and the comparison, which must not, are what the query
+    /// should measure.
     var body: some View {
         Button(action: onTap) {
-            ViewThatFits(in: .horizontal) {
-                row(badgeUnderCaption: false)
-                row(badgeUnderCaption: true)
+            VStack(spacing: 0) {
+                // Holds the strip's room inside the card, so the row sits under it -
+                // the strip itself is drawn over the button, below.
+                if showsTrialStrip {
+                    trialStrip
+                        .hidden()
+                        .accessibilityHidden(true)
+                }
+
+                ViewThatFits(in: .horizontal) {
+                    row(.inline)
+                    row(.besideTitle)
+                    row(.underCaption)
+                }
+                .padding(16)
             }
-            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             // The selected row takes an accent wash *under* the glass, which is
             // where a selection tint belongs. The snapshot / Reduce-Transparency
@@ -3056,14 +3164,14 @@ private struct PlanCard: View {
             // accent border below is the appearance-independent cue and is what
             // the baselines have always shown.
             .background {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
                     .fill(Color.accentColor.opacity(isSelected ? 0.12 : 0))
             }
             // Liquid Glass card (iOS 26); the selection stroke overlay below
             // marks the chosen plan.
-            .glassSurface(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true)
+            .glassSurface(in: RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous), interactive: true)
             .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
                     .strokeBorder(
                         isSelected ? Color.accentColor : Color.secondary.opacity(0.2),
                         lineWidth: isSelected ? 2 : 0.5
@@ -3072,16 +3180,46 @@ private struct PlanCard: View {
             // Full-card hit region — the glass fill (unlike the old opaque
             // material background) isn't hit-testable across the empty part of
             // the full-width frame, so a tap off the text would otherwise miss.
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
         }
         .buttonStyle(.plain)
+        // On the button itself, before the strip's overlay: an identifier on the two
+        // together would be handed down and replace the strip's.
         .accessibilityIdentifier(AccessibilityID.Paywall.plan(plan))
         // Announce selection as a trait (VoiceOver: "…, selected") rather than reading the
         // decorative circle glyph, which is hidden above.
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+        // **Over the button rather than inside it**, so the strip is an element of its own
+        // that a test can find by its id: a button reads its whole label as one element, and
+        // an identifier inside it is lost. Taps fall through to the button, so the whole card
+        // still selects the plan and its glass still answers the press. Like the selection
+        // stroke, it is drawn over the glass rather than in it, so that press moves the card
+        // under it and not the strip.
+        .overlay(alignment: .top) {
+            if showsTrialStrip {
+                trialStrip
+                    .allowsHitTesting(false)
+                    .accessibilityIdentifier(AccessibilityID.Paywall.plansTrialStrip)
+                    // Read before the row it heads.
+                    .accessibilitySortPriority(1)
+            }
+        }
     }
 
-    private func row(badgeUnderCaption: Bool) -> some View {
+    private static let cornerRadius: CGFloat = 16
+
+    /// Where the saving badge sits - see `body`. Rows without a badge draw the same
+    /// in all three, so the first always fits.
+    private enum BadgePlacement {
+        /// Between the leading column and the price, centred on the row.
+        case inline
+        /// On the title's line.
+        case besideTitle
+        /// Under the caption.
+        case underCaption
+    }
+
+    private func row(_ placement: BadgePlacement) -> some View {
         // No `Spacer` between the columns: the caption is greedy, so the leading
         // column already absorbs the slack, and a Spacer would only add another
         // of the HStack's gaps to the width the fit query has to clear.
@@ -3092,13 +3230,14 @@ private struct PlanCard: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
-                Text(titleKey, bundle: .module)
-                    .font(.title3.bold())
-                    .foregroundStyle(.primary)
-                    // Naturally sized and unwrappable, so it is the thing the fit
-                    // query is actually asking about. It still truncates in the
-                    // fallback arrangement, which is the floor rather than a bug.
-                    .lineLimit(1)
+                if placement == .besideTitle, let badgeKey {
+                    HStack(spacing: 8) {
+                        title
+                        badge(badgeKey)
+                    }
+                } else {
+                    title
+                }
 
                 comparisonLine
 
@@ -3112,17 +3251,61 @@ private struct PlanCard: View {
                     // term happens to be.
                     .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
 
-                if badgeUnderCaption, let badgeKey {
+                if placement == .underCaption, let badgeKey {
                     badge(badgeKey)
                 }
             }
 
-            if !badgeUnderCaption, let badgeKey {
+            if placement == .inline, let badgeKey {
                 badge(badgeKey)
             }
 
             priceBlock
         }
+    }
+
+    private var title: some View {
+        Text(titleKey, bundle: .module)
+            .font(.title3.bold())
+            .foregroundStyle(.primary)
+            // Naturally sized and unwrappable, so it is one of the things the fit
+            // query is actually asking about. It still truncates in the floor
+            // arrangement, which is the floor rather than a bug.
+            .lineLimit(1)
+    }
+
+    /// Whether this card carries the free week across its top: the yearly plan, while
+    /// the trial is on offer.
+    private var showsTrialStrip: Bool {
+        plan == .yearly && showsTrial
+    }
+
+    /// "7 DAYS FREE" across the top of the yearly card - the reference app's strip, in the
+    /// accent where it draws black, so it reads as the card's own rather than as a banner
+    /// laid over it. It is what carries the free week on the row now, which is why the
+    /// caption under the plan's name says how it is billed instead.
+    ///
+    /// **Uppercased by the view, not in the catalog**, so VoiceOver reads the words rather
+    /// than letters. The accent whether or not the card is selected, as the saving badge
+    /// is: it says what the plan offers, not which plan is picked.
+    private var trialStrip: some View {
+        Text("Paywall.Plan.Yearly.TrialStrip", bundle: .module)
+            .font(.caption.bold())
+            .textCase(.uppercase)
+            .kerning(0.6)
+            .foregroundStyle(.white)
+            .lineLimit(1)
+            .padding(.vertical, 5)
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity)
+            .background {
+                UnevenRoundedRectangle(
+                    topLeadingRadius: Self.cornerRadius,
+                    topTrailingRadius: Self.cornerRadius,
+                    style: .continuous
+                )
+                .fill(Color.accentColor)
+            }
     }
 
     /// Twelve months at the monthly rate struck through, an arrow, and what the
@@ -3147,7 +3330,7 @@ private struct PlanCard: View {
     /// removing the comparison.
     ///
     /// `fixedSize` throughout because a truncated price is the one thing this line
-    /// may not do.
+    /// may not do - and, for that reason, measured by the fit query (`body`).
     @ViewBuilder
     private var comparisonLine: some View {
         if let comparisonPrice, let displayPrice {
@@ -3162,9 +3345,7 @@ private struct PlanCard: View {
             .font(.subheadline)
             .foregroundStyle(.secondary)
             .fixedSize()
-            // Out of the fit query for the same reason the caption is: the
-            // title is what a branch should be measured against.
-            .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             // One phrase rather than two numerals and a hidden glyph. It says the
             // actual price first, because that is the one a listener needs.
             .accessibilityElement(children: .ignore)
@@ -3174,9 +3355,16 @@ private struct PlanCard: View {
         }
     }
 
-    /// The price and its period, right-aligned. `fixedSize` horizontally because
-    /// this is the one thing in the row that may never compress or wrap - a
-    /// truncated price is worse than a truncated anything else here.
+    /// The price and its period, right-aligned, and on the yearly row what the year
+    /// comes to a month. `fixedSize` horizontally because this is the one thing in the
+    /// row that may never compress or wrap - a truncated price is worse than a
+    /// truncated anything else here.
+    ///
+    /// **The billed price stays the larger figure.** Apple's guidance for
+    /// subscriptions wants the amount actually billed to be the most prominent price,
+    /// with a per-month figure subordinate, so "$2.50 / month" sits under "/ year" in
+    /// the footnote size rather than taking the price's place, as the reference app's
+    /// row does.
     private var priceBlock: some View {
         VStack(alignment: .trailing, spacing: 1) {
             priceText
@@ -3190,6 +3378,18 @@ private struct PlanCard: View {
                     // its own string rather than a reworded visible one, because
                     // the slash is what the reference layout reads as at a glance.
                     .accessibilityLabel(Text(periodAccessibilityKey, bundle: .module))
+            }
+
+            if let perMonthPrice {
+                Text("Paywall.Plan.Yearly.PerMonth \(perMonthPrice)", bundle: .module)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .padding(.top, 2)
+                    // "/ month" is read as "slash month" too.
+                    .accessibilityLabel(
+                        Text("Paywall.Plan.Yearly.PerMonth.Accessibility \(perMonthPrice)", bundle: .module)
+                    )
             }
         }
         .fixedSize(horizontal: true, vertical: false)
@@ -3224,7 +3424,7 @@ private struct PlanCard: View {
             .background(.tint, in: Capsule())
             .foregroundStyle(.white)
             // Never wraps or truncates: a two-line capsule reads as a mistake,
-            // and the arrangement fallback exists so it never has to.
+            // and the arrangement fallbacks exist so it never has to.
             .fixedSize()
     }
 
@@ -3240,14 +3440,16 @@ private struct PlanCard: View {
         }
     }
 
-    /// The one-line term under the plan's name. The yearly row keeps carrying
-    /// its trial on its own - the CTA's relief line is not the only mention on
-    /// purpose - and drops it the moment StoreKit says the Apple ID is no longer
+    /// The one-line term under the plan's name. **The yearly row's says how it is
+    /// billed, trial or not**: it said "7-day free trial." while the trial was on offer,
+    /// and the strip across the card's top says that now - "7 DAYS FREE" over "7-day free
+    /// trial." was the same words twice, one line apart. The row still carries its trial on
+    /// its own, in the strip, and drops it the moment StoreKit says the Apple ID is no longer
     /// eligible, exactly as every other mention does.
     private var captionKey: LocalizedStringKey {
         switch plan {
         case .monthly:  return "Paywall.Plan.Monthly.Caption"
-        case .yearly:   return showsTrial ? "Paywall.Plan.Yearly.Caption" : "Paywall.Plan.Yearly.Caption.NoTrial"
+        case .yearly:   return "Paywall.Plan.Yearly.Caption"
         case .lifetime: return "Paywall.Plan.Lifetime.Caption"
         }
     }

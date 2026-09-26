@@ -40,8 +40,8 @@ struct PaywallFeatureTests {
         @Shared(.galleryRecords) var galleryRecords: [GalleryRecord]
         $currentTank.withLock { $0 = nil }
         $galleryRecords.withLock { $0 = [] }
-        // The walking card projects onto the next tank's budget, read from this
-        // counter; a new install's is zero.
+        // The plan under the prices' headline projects onto the next tank's budget,
+        // read from this counter; a new install's is zero.
         @Shared(.lifetimeTanksStarted) var lifetimeTanksStarted: Int
         $lifetimeTanksStarted.withLock { $0 = 0 }
         // The paywall the tour opens reads the companion the tour chose from the
@@ -3177,8 +3177,11 @@ extension PaywallFeatureTests {
     }
 }
 
-// MARK: - The walking card
+// MARK: - The plan under the prices' headline
 
+/// The reader's week, read on `.onLoad` and said by the prices page's hero as the plan it sets
+/// and what that plan buys (`PaywallPlansHero`). It was the walking card over the prices before
+/// build 21; the read is the same.
 extension PaywallFeatureTests {
 
     /// Six recorded days averaging 4,300 and one with nothing on it.
@@ -3313,6 +3316,149 @@ extension PaywallFeatureTests {
     // The arithmetic behind the card - which days count, the rounding, the two-week
     // limit and the window - is `StepPace`'s own, and is tested beside it in
     // `ProgressionTests`, now that onboarding's plan page reads it too.
+}
+
+// MARK: - The prices page's hero
+
+/// The band over the prices: the companion the reader chose, in its tank, beside a headline in
+/// its name - and, on the yearly row under it, the figures composed from StoreKit's numbers.
+///
+/// Built on states handed their companion directly, so nothing here writes the tour's answers
+/// and the cases cannot seed one another.
+extension PaywallFeatureTests {
+
+    /// The paywall a tour opens after choosing `speciesID` and naming it `name`.
+    private static func tourPaywall(_ speciesID: Species.ID, name: String?) throws -> PaywallFeature.State {
+        let species = try #require(CreatureCarouselRoster.species(id: speciesID))
+        return PaywallFeature.State(
+            entryPoint: .onboardingCompleted,
+            presentation: .guided,
+            companion: .init(species: species, journeyID: CreatureCarouselRoster.journeyID(of: speciesID), name: name)
+        )
+    }
+
+    /// StoreKit's answer for an Apple ID that has used the yearly plan's free week.
+    private static let trialUsed: [SubscriptionPlan: SubscriptionProductInfo] = {
+        var infos = SubscriptionProductInfo.mocksByPlan
+        infos[.yearly] = infos[.yearly]?.withTrialAvailable(false)
+        return infos
+    }()
+
+    @Test("a tour's companion leads the prices in its name, and the free week is what they offer")
+    func heroNamesTheToursCompanion() throws {
+        var state = try Self.tourPaywall("jellyfish", name: "Pip")
+        state.productInfos = SubscriptionProductInfo.mocksByPlan
+        #expect(state.plansHeadline == .freeWeek(name: "Pip"))
+        #expect(state.drawnCompanion?.id == "jellyfish")
+    }
+
+    /// Every mention of the free week withdraws together, the headline with them: an Apple ID
+    /// that has used its week is never invited to start one.
+    @Test("an Apple ID that has used its free week is asked to walk with the companion instead")
+    func heroWithoutTheTrialWalksWithTheCompanion() throws {
+        var state = try Self.tourPaywall("jellyfish", name: "Pip")
+        state.productInfos = Self.trialUsed
+        #expect(state.plansHeadline == .walkWith(name: "Pip"))
+    }
+
+    /// Optimistic, as `showsTrial` is: nothing but StoreKit saying the week is used takes it
+    /// away, so a fetch still out, or one that failed, keeps the offer.
+    @Test("before StoreKit answers, and when it could not, the free week is still offered")
+    func heroOffersTheWeekUntilToldOtherwise() throws {
+        var state = try Self.tourPaywall("jellyfish", name: "Pip")
+        #expect(state.plansHeadline == .freeWeek(name: "Pip"))
+        state.priceLoadState = .failed
+        #expect(state.plansHeadline == .freeWeek(name: "Pip"))
+    }
+
+    /// A species name would need an article agreeing with it in five languages, so a reader
+    /// without a name the tour gave gets the headline without one - and one who chose nobody
+    /// sees page one's betta in the tank, as on the trial offer.
+    @Test("a gate's reader has no name to say, and with nobody chosen the tank holds page one's betta")
+    func heroWithoutANameOrAChoice() {
+        var state = PaywallFeature.State(entryPoint: .launchGate, presentation: .guided, companion: nil)
+        #expect(state.plansHeadline == .freeWeek(name: nil))
+        #expect(state.drawnCompanion?.id == PaywallFeature.standInSpeciesID)
+
+        state.productInfos = Self.trialUsed
+        #expect(state.plansHeadline == .walkWith(name: nil))
+    }
+
+    /// The name belongs to the creature it was given to: choosing another on the carousel draws
+    /// that one in the tank, and the headline loses the name rather than giving it to a stranger.
+    @Test("a creature chosen on the carousel is the one the hero draws, and the tour's name goes")
+    func heroFollowsTheCarouselsChoice() async throws {
+        let octopus = try #require(CreatureCarouselRoster.species(id: "octopus"))
+        let tourPaywall = try Self.tourPaywall("jellyfish", name: "Pip")
+        let store = TestStore(initialState: tourPaywall) {
+            PaywallFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [])
+        }
+
+        await store.send(.creatureChosen(octopus)) {
+            $0.chosenSpecies = octopus
+            $0.chosenJourneyID = CreatureCarouselRoster.journeyID(of: "octopus")
+            $0.chosenName = nil
+        }
+        #expect(store.state.drawnCompanion?.id == "octopus")
+        #expect(store.state.plansHeadline == .freeWeek(name: nil))
+
+        await store.finish()
+    }
+
+    // MARK: The yearly row's composed prices
+
+    /// A US storefront's style, pinned so the figures do not follow the test machine's region.
+    private static let usStyle = Decimal.FormatStyle.Currency(code: "USD", locale: Locale(identifier: "en_US"))
+
+    /// A US-storefront product at `price`, formatted in `usStyle`.
+    private static func product(_ plan: SubscriptionPlan, _ price: String) throws -> SubscriptionProductInfo {
+        SubscriptionProductInfo(
+            plan: plan,
+            displayPrice: price,
+            price: try #require(Decimal(string: price.filter { $0.isNumber || $0 == "." })),
+            currencyCode: "USD",
+            priceFormatStyle: usStyle
+        )
+    }
+
+    /// $29.99 is $2.4992 a month, which the storefront's style rounds to the cent - up, here, so
+    /// the figure never undersells what a month costs by more than half a cent.
+    @Test("the yearly price a month is the year's price over twelve, rounded by the product's own style")
+    func perMonthPriceIsTheYearOverTwelve() throws {
+        let yearly = try Self.product(.yearly, "$29.99")
+        #expect(PaywallFeature.monthlyEquivalent(of: yearly) == "$2.50")
+
+        // Another storefront keeps its own conventions: the figure comes out in the same format
+        // StoreKit gave the yearly price, whatever the device's region.
+        let euro = Decimal.FormatStyle.Currency(code: "EUR", locale: Locale(identifier: "de_DE"))
+        let euroYearly = SubscriptionProductInfo(
+            plan: .yearly,
+            displayPrice: "34,99 €",
+            price: try #require(Decimal(string: "34.99")),
+            currencyCode: "EUR",
+            priceFormatStyle: euro
+        )
+        let expected = try #require(Decimal(string: "2.92")).formatted(euro)
+        #expect(PaywallFeature.monthlyEquivalent(of: euroYearly) == expected)
+    }
+
+    /// Each figure is composed from one product, and is nothing until that product has landed:
+    /// never a made-up number while the prices load, or after a fetch that failed.
+    @Test("the price a month waits for the yearly product, and the struck comparison for the monthly one")
+    func composedPricesWaitForTheirProducts() throws {
+        var state = PaywallFeature.State(entryPoint: .launchGate)
+        #expect(state.yearlyPerMonthPrice == nil)
+        #expect(state.yearlyComparisonPrice == nil)
+
+        state.productInfos[.yearly] = try Self.product(.yearly, "$29.99")
+        #expect(state.yearlyPerMonthPrice == "$2.50")
+        #expect(state.yearlyComparisonPrice == nil)
+
+        state.productInfos[.monthly] = try Self.product(.monthly, "$4.99")
+        #expect(state.yearlyComparisonPrice == "$59.88")
+    }
 }
 
 /// A week of step counts, oldest first. Only the counts matter to the reducer; the days

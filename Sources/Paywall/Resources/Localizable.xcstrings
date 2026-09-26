@@ -1921,378 +1921,6 @@
         }
       }
     },
-    "Paywall.Pace.Encouragement": {
-      "comment": "The second line of the walking card at the top of the paywall's prices page, shown instead of a number of days when the reader walks so little that the number would be more than two weeks. It must encourage, never judge: every walk counts, and walking more makes the creature grow up sooner - both true, since the creature grows only with steps. Use the companion word from Paywall.Benefit.Species.Title.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeder Spaziergang zählt: Je mehr Schritte du machst, desto früher ist dein Begleiter ausgewachsen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Every walk counts: the more you walk, the sooner your companion grows up."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cada paseo cuenta: cuanto más camines, antes se hará adulto tu compañero."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chaque marche compte : plus vous marchez, plus vite votre compagnon devient adulte."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ogni camminata conta: più cammini, prima il tuo compagno diventa adulto."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一歩一歩が力になります。たくさん歩くほど、相棒は早く大人になります。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cada caminhada conta: quanto mais você caminha, mais cedo seu companheiro fica adulto."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每一步都算数：走得越多，伙伴就长大得越快。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "每一步都算數：走得越多，夥伴就長大得越快。"
-          }
-        }
-      }
-    },
-    "Paywall.Pace.Plan %@": {
-      "comment": "The walking card at the top of the paywall's prices page, headline, when Apple Health returned a week of steps: the daily step goal Pixfin sets from the reader's own week - their average plus a few minutes of walking. The same goal the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). 'Plan' frames it as something personal the app has worked out for the reader. Identical wording on the plan page and the paywall card.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Plan: %@ Schritte am Tag"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Your plan: %@ steps a day"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu plan: %@ pasos al día"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre plan : %@ pas par jour"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il tuo piano: %@ passi al giorno"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "あなたのプラン：1日%@歩"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Seu plano: %@ passos por dia"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的计划：每天 %@ 步"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "你的計畫：每天 %@ 步"
-          }
-        }
-      }
-    },
-    "Paywall.Pace.Plan.Days %lld": {
-      "comment": "The walking card at the top of the paywall's prices page, the second sentence under the plan: walking the plan every day, how many days the creature the reader is about to raise would take to grow up. %lld is 1 to 14; beyond two weeks Paywall.Pace.Encouragement is shown instead. 'About' because it is an estimate. Use the companion word from Paywall.Benefit.Species.Title.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Bleib dran, dann ist dein Begleiter in etwa %lld Tag ausgewachsen."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Bleib dran, dann ist dein Begleiter in etwa %lld Tagen ausgewachsen."
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Stick to it and your companion grows up in about %lld day."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Stick to it and your companion grows up in about %lld days."
-                }
-              }
-            }
-          }
-        },
-        "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Si lo cumples, tu compañero se hace adulto en %lld día, más o menos."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Si lo cumples, tu compañero se hace adulto en unos %lld días."
-                }
-              }
-            }
-          }
-        },
-        "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Tenez-vous-y, et votre compagnon devient adulte en %lld jour environ."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Tenez-vous-y, et votre compagnon devient adulte en %lld jours environ."
-                }
-              }
-            }
-          }
-        },
-        "it": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Mantienilo e il tuo compagno diventa adulto in circa %lld giorno."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Mantienilo e il tuo compagno diventa adulto in circa %lld giorni."
-                }
-              }
-            }
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "続ければ、約%lld日で相棒が大人になります。"
-          }
-        },
-        "pt": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Mantenha o plano e seu companheiro fica adulto em cerca de %lld dia."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Mantenha o plano e seu companheiro fica adulto em cerca de %lld dias."
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "坚持下去，你的伙伴大约 %lld 天就能长大。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "堅持下去，你的夥伴大約 %lld 天就能長大。"
-          }
-        }
-      }
-    },
-    "Paywall.Pace.Plan.Subtitle %@ %@": {
-      "comment": "The walking card at the top of the paywall's prices page: joins the two sentences under the plan into one paragraph. %1$@ is Paywall.Pace.Plan.Usual, %2$@ is Paywall.Pace.Plan.Days or Paywall.Pace.Encouragement. Only the separator between two finished sentences - a space in languages that put one after a full stop, nothing in Japanese and Chinese.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ %2$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ %2$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ %2$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ %2$@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ %2$@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@%2$@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ %2$@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@%2$@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@%2$@"
-          }
-        }
-      }
-    },
-    "Paywall.Pace.Plan.Usual %@": {
-      "comment": "The walking card at the top of the paywall's prices page, the first sentence under 'Your plan: 4,800 steps a day': the plan asks only a few minutes more walking than the reader's usual day. %@ is their daily average, formatted with digit grouping (4,300). Reassuring, never judging.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur ein paar Minuten mehr als deine üblichen %@ Schritte."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Just a few minutes more walking than your usual %@ steps."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo unos minutos más que tus %@ pasos habituales."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Juste quelques minutes de plus que vos %@ pas habituels."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo qualche minuto in più rispetto ai tuoi soliti %@ passi."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "いつもの%@歩より、数分多く歩くだけです。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Só alguns minutos a mais que os seus %@ passos de sempre."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只比你平时的 %@ 步多走几分钟。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只比你平時的 %@ 步多走幾分鐘。"
-          }
-        }
-      }
-    },
     "Paywall.Plan.Lifetime.Caption": {
       "comment": "Term under the Lifetime plan's name. It is the one row with no period beside its price, and this line is what says why. Kept to one short clause: it shares the row with the price column and, on the yearly plan, the saving badge, so a two-sentence term would wrap to three lines in the long locales.",
       "extractionState": "manual",
@@ -2714,67 +2342,7 @@
       }
     },
     "Paywall.Plan.Yearly.Caption": {
-      "comment": "Term under the Yearly plan's name while the trial is on offer. The yearly row carries the trial on its own - the CTA's relief line is deliberately not the only mention. Kept to one short clause: it shares the row with the price column and, on the yearly plan, the saving badge, so a two-sentence term would wrap to three lines in the long locales.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 Tage gratis testen."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7-day free trial."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 días de prueba gratis."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 jours d’essai gratuit."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 giorni di prova gratis."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7日間の無料トライアル。"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 dias de teste grátis."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 天免费试用。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7 天免費試用。"
-          }
-        }
-      }
-    },
-    "Paywall.Plan.Yearly.Caption.NoTrial": {
-      "comment": "Term under the Yearly plan's name once StoreKit reports the Apple ID is no longer eligible for the introductory offer - every trial mention withdraws together. Kept to one short clause: it shares the row with the price column and, on the yearly plan, the saving badge, so a two-sentence term would wrap to three lines in the long locales.",
+      "comment": "Term under the Yearly plan's name: how it is billed. The same whether or not the free trial is on offer - while it is, the strip across the top of the card says so (Paywall.Plan.Yearly.TrialStrip), and a caption repeating it one line down would say the same thing twice. Kept to one short clause: it shares the row with the price column and the saving badge, so a two-sentence term would wrap to three lines in the long locales.",
       "extractionState": "manual",
       "localizations": {
         "de": {
@@ -2889,6 +2457,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@，原價 %2$@"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.PerMonth %@": {
+      "comment": "Under the yearly plan's price and its '/ year', smaller than both: what the yearly price comes to a month. %@ is that amount, already formatted by the App Store for the reader's storefront ($2.50) - never reformat it. Written like the Monthly plan's period (Paywall.Plan.Monthly.Period) with the amount in front, so the two rows compare at a glance. Never wrapped: keep it to the shortest form the locale has.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / Monat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / mois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / mese"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/月"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / mês"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/月"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/月"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.PerMonth.Accessibility %@": {
+      "comment": "Spoken form of Paywall.Plan.Yearly.PerMonth %@: VoiceOver reads the visible '/' as 'slash', so the line carries a spoken form of its own, as the plans' periods do (Paywall.Plan.Monthly.Period.Accessibility). %@ is the amount, already formatted by the App Store. Not visible copy.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pro Monat"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ per month"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ al mes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ par mois"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ al mese"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "月あたり%@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ por mês"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每月 %@"
           }
         }
       }
@@ -3069,6 +2757,678 @@
           "stringUnit": {
             "state": "translated",
             "value": "按年"
+          }
+        }
+      }
+    },
+    "Paywall.Plan.Yearly.TrialStrip": {
+      "comment": "A strip across the top of the yearly plan's card, while this Apple ID can still start its 7-day free trial - the free week the plan starts with. Drawn in capitals by the app, so write it in ordinary case. The 7 must match the yearly plan's free trial, as Paywall.CTA.Relief.Trial's does. Keep it to a few words on one line: it is a label, not a sentence. A no-break space (U+00A0) keeps the number with its word.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 Tage gratis"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 days free"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 días gratis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 jours gratuits"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 giorni gratis"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7日間無料"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 dias grátis"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 天免费"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7 天免費"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Hero.Days %lld": {
+      "comment": "The paywall's prices page, the words for how long the companion takes to grow up walking the plan: a phrase put into Paywall.Plans.Hero.GrowsUp %@ %@ and Paywall.Plans.Hero.GrowsUp.NoName %@ ('Pip grows up [in about 8 days]'). %lld is 1 to 14; past two weeks Paywall.Plans.Hero.EveryWalkCounts is shown instead. 'About' because it is an estimate. Worded as the onboarding plan page's Onboarding.Plan.Companion.Days %lld. Keep a no-break space between the number and its word, so the two never wrap apart; French keeps 'environ' with them too.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in etwa %lld Tag"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in etwa %lld Tagen"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in about %lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in about %lld days"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %lld día, más o menos"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en unos %lld días"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %lld jour environ"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %lld jours environ"
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in circa %lld giorno"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in circa %lld giorni"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "約%lld日"
+          }
+        },
+        "pt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "em cerca de %lld dia"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "em cerca de %lld dias"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大约 %lld 天"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大約 %lld 天"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Hero.EveryWalkCounts": {
+      "comment": "The paywall's prices page, the second line under 'Your plan: 1,600 steps a day', shown instead of a number of days when the reader walks so little that the number would be more than two weeks. It must encourage, never judge: every walk counts, which is true, since the creature grows only with steps. The first clause of the onboarding plan page's encouragement (Onboarding.Plan.Companion.Encouragement.NoName); keep the words the same.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Spaziergang zählt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every walk counts"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada paseo cuenta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque marche compte"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni camminata conta"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一歩一歩が力になります"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada caminhada conta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每一步都算数"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每一步都算數"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Hero.FreeWeek %@": {
+      "comment": "The paywall's prices page, its headline: the first thing on the page, beside the reader's companion in its tank and over the three plans, while this Apple ID can still start the yearly plan's 7-day free trial. %@ is the name the reader gave their companion on the onboarding tour: their own text of up to 32 characters, a proper name needing no article. It has no grammatical gender, so nothing in the line may agree with it. The purchase button under the plans starts the free week (Paywall.CTA.Subscribe.Trial); use the same words for it. A no-break space (U+00A0) ties the name to the word before it, so the name never ends up alone on a line. It is set in a column about 220 pt wide on a small iPhone, beside the tank: keep it to two lines there with a short name. Japanese and Chinese carry a line break of their own after the name. Paywall.Plans.Hero.FreeWeek.NoName is the same line without a name; keep the two alike.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Gratiswoche mit %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start your free week with %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza tu semana gratis con %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre semaine gratuite avec %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua settimana gratis con %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ と\n無料で始めよう"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comece sua semana grátis com %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和 %@ 一起\n开始免费试用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和 %@ 一起\n開始免費試用"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Hero.FreeWeek.NoName": {
+      "comment": "The paywall's prices page, its headline when there is no companion's name to say - a reader the paywall meets at launch or at their next tank, who chose on the carousel or chose nobody - while this Apple ID can still start the yearly plan's 7-day free trial. Paywall.Plans.Hero.FreeWeek %@ is the same line with the name; keep the two alike. A no-break space (U+00A0) keeps a short last word from standing alone on its line in the column beside the tank.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Gratiswoche"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start your free week"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empieza tu semana gratis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre semaine gratuite"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua settimana gratis"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料で始めよう"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comece sua semana grátis"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始免费试用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開始免費試用"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Hero.GrowsUp %@ %@": {
+      "comment": "The paywall's prices page, the second line under its headline, under 'Your plan: 4,800 steps a day': walking the plan every day, how soon the reader's companion grows up. %1$@ is the name the reader gave it on the onboarding tour; %2$@ is Paywall.Plans.Hero.Days %lld ('in about 8 days'). The name has no grammatical gender: nothing in the sentence may agree with it, which is why the growing up is said with a verb - the same verb as the onboarding plan page's Onboarding.Plan.Companion %@ %@. Japanese and Chinese keep a space beside the name, as the app's other lines carrying one do.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ist %2$@ ausgewachsen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ grows up %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ termina de crecer %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ devient adulte %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ finisce di crescere %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ は%2$@で大人になります"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ termina de crescer %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@就能长大"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@就能長大"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Hero.GrowsUp.NoName %@": {
+      "comment": "The paywall's prices page, the second line under its headline when there is no companion's name to say: walking the plan every day, how soon the reader's companion grows up. %@ is Paywall.Plans.Hero.Days %lld ('in about 8 days'). Use the companion word from Paywall.Benefit.Species.Title and the same verb as Paywall.Plans.Hero.GrowsUp %@ %@.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Begleiter ist %@ ausgewachsen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your companion grows up %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu compañero termina de crecer %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre compagnon devient adulte %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo compagno finisce di crescere %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相棒は%@で大人になります"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu companheiro termina de crescer %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的伙伴%@就能长大"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的夥伴%@就能長大"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Hero.Plan %@": {
+      "comment": "The paywall's prices page, the first line under its headline, when Apple Health returned a week of steps: the daily step goal Pixfin sets from the reader's own week - their average plus a few minutes of walking - which the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). Identical wording to the onboarding plan page's title (Onboarding.Plan.Title %@), which the reader has just seen. A no-break space (U+00A0) keeps 'a day' together in the column beside the tank. Paywall.Plans.Hero.GrowsUp %@ %@ follows it on a line of its own.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Plan: %@ Schritte am Tag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your plan: %@ steps a day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan: %@ pasos al día"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre plan : %@ pas par jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo piano: %@ passi al giorno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたのプラン：1日%@歩"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu plano: %@ passos por dia"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的计划：每天 %@ 步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的計畫：每天 %@ 步"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Hero.WalkWith %@": {
+      "comment": "The paywall's prices page, its headline once this Apple ID has used the yearly plan's free trial, so no free week is offered: walk with your companion, who is shown in its tank beside the line. %@ is the name the reader gave their companion on the onboarding tour: their own text of up to 32 characters, a proper name needing no article, with no grammatical gender, so nothing may agree with it. Use the verb for walking the rest of the app uses (Paywall.Title). A no-break space (U+00A0) ties the name to the word before it. Paywall.Plans.Hero.WalkWith.NoName is the same line without a name; keep the two alike.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geh mit %@ spazieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk with %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camina con %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marchez avec %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cammina con %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ と一緒に歩こう"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caminhe com %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和 %@ 一起走走"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和 %@ 一起走走"
+          }
+        }
+      }
+    },
+    "Paywall.Plans.Hero.WalkWith.NoName": {
+      "comment": "The paywall's prices page, its headline once this Apple ID has used the yearly plan's free trial and there is no companion's name to say: walk with your companion, who is shown in its tank beside the line. Use the companion word from Paywall.Benefit.Species.Title and the verb for walking from Paywall.Title. Paywall.Plans.Hero.WalkWith %@ is the same line with the name; keep the two alike.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geh mit deinem Begleiter spazieren"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk with your companion"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camina con tu compañero"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marchez avec votre compagnon"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cammina con il tuo compagno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相棒と一緒に歩こう"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caminhe com seu companheiro"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和伙伴一起走走"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "和夥伴一起走走"
           }
         }
       }

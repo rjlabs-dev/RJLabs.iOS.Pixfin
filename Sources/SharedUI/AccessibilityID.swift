@@ -298,10 +298,15 @@ public enum AccessibilityID {
         /// sheet. Presence only in UI tests: the sheet is Apple's and can't be driven
         /// deterministically on the simulator.
         public static let redeemCode = "paywall.redeem-code"
-        /// The card over the prices stating the reader's own daily steps and what they
-        /// would mean for their companion. Only drawn when Health has a week of steps
-        /// to give, so a UI test can assert it only against a seeded step history.
-        public static let stepPace = "paywall.step-pace"
+        /// The band heading the prices page: the reader's companion in its tank beside the
+        /// headline in its name - "Start your free week with Pip" - and, with a week of steps,
+        /// the plan under it. On the band's own container, so the headline and the plan lines
+        /// are its descendants: a test finds the companion's name among them.
+        public static let plansHero = "paywall.plans.hero"
+        /// "7 DAYS FREE" across the top of the yearly plan's card - drawn only while the free
+        /// week is on offer, as every mention of it is. Drawn over the card's button rather
+        /// than inside it, so it is an element of its own.
+        public static let plansTrialStrip = "paywall.plans.trial-strip"
         /// The benefit list's first row, which anchors the justification section as a
         /// whole now that the list has no header - it used to sit on the header
         /// ("By subscribing you'll also unlock:"). On a row rather than the container

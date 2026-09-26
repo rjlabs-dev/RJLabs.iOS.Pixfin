@@ -15,9 +15,9 @@ import XCTest
 /// sheet is still drawn by `PaywallView` and covered by the reducer suite, but no
 /// entry point constructs it.
 ///
-/// **The sheet's layout is load-bearing for several of these.** Prices sit at the
-/// top, restore directly under them, the benefit list below that, and the purchase
-/// CTA is pinned *outside* the scroll view - so `subscribe`, `relief`,
+/// **The sheet's layout is load-bearing for several of these.** The companion's hero
+/// band and the prices sit at the top, restore directly under them, the benefit list
+/// below that, and the purchase CTA is pinned *outside* the scroll view - so `subscribe`, `relief`,
 /// `errorMessage` and the recovery card are on screen whatever the scroll position
 /// is, while `terms` and `privacy` are at the far end of the content. Both
 /// presentations draw the same thing; the guided one just reaches it on page four,
@@ -287,6 +287,37 @@ final class PaywallUITests: PixfinUITestCase {
         XCTAssertTrue(caption.waitForExistence(timeout: 5),
                       "With notifications never allowed, the page should say the reminder needs them")
         XCTAssertTrue(caption.isHittable, "The condition should be on screen with the promise")
+    }
+
+    /// The prices open on the companion: a band of its tank and a headline over the plans,
+    /// costing about the tank's height so the rows stay above the fold. A gate's reader who
+    /// passes the carousel choosing nobody gets page one's betta and the headline without a
+    /// name. The mock StoreKit offers the free week, so the yearly row carries it across its
+    /// top - an element of its own, over the row's button, which still takes the tap.
+    func testThePricesOpenOnTheCompanionOverThePlans() {
+        forEachPresentation { presentation in
+            reachPaywall(presentation)
+            let hero = element(AccessibilityID.Paywall.plansHero)
+            XCTAssertTrue(hero.waitForExistence(timeout: 5), "The prices should open on the companion")
+            let monthly = app.buttons[AccessibilityID.Paywall.plan(.monthly)]
+            XCTAssertTrue(monthly.isHittable, "The plans should stay above the fold under the hero")
+            XCTAssertLessThanOrEqual(hero.frame.maxY, monthly.frame.minY,
+                                     "The hero should head the page, over the first plan")
+
+            let strip = element(AccessibilityID.Paywall.plansTrialStrip)
+            XCTAssertTrue(strip.exists, "The yearly row should carry the free week across its top")
+            let yearly = app.buttons[AccessibilityID.Paywall.plan(.yearly)]
+            XCTAssertTrue(yearly.frame.contains(CGPoint(x: strip.frame.midX, y: strip.frame.midY)),
+                          "The strip should sit on the yearly card")
+            XCTAssertLessThan(strip.frame.midY, yearly.frame.midY, "The strip should head the yearly card")
+
+            // The strip lets touches through to the card under it: a tap on the strip itself
+            // picks the yearly plan. By coordinate, since the strip is not the hit-test target.
+            tapPaywallButton(AccessibilityID.Paywall.plan(.monthly))
+            assertSelected(.monthly)
+            strip.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            assertSelected(.yearly)
+        }
     }
 
     /// All three plans are one stack now - Lifetime lost its "Prefer to pay once?"

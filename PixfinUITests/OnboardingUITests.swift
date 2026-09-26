@@ -806,7 +806,8 @@ final class OnboardingUITests: PixfinUITestCase {
 
     /// The one way past the gate. It opens on the free week, in the name the tour gave the
     /// companion; Try it free leads on to the trial reminder, whose first stop is that
-    /// companion's tank, and Continue for free to the prices. Buying opens the app, and starts the
+    /// companion's tank, and Continue for free to the prices, which open on the companion in that
+    /// name as well. Buying opens the app, and starts the
     /// tank of the companion the tour chose, under that name: the cover comes down on that
     /// creature already swimming, rather than on the new-tank flow asking the question again. A
     /// beat later the how-to the placement page promised slides up, for the place ticked there.
@@ -832,6 +833,14 @@ final class OnboardingUITests: PixfinUITestCase {
         XCTAssertTrue(todayStop.waitForExistence(timeout: 5),
                       "The trial reminder's first stop should be the companion's tank")
         passTrialReminder()
+
+        // The prices open on the companion too, in the name the tour gave it: "Start your free
+        // week with Pip", over its tank.
+        let heroName = element(AccessibilityID.Paywall.plansHero)
+            .descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Pip")).firstMatch
+        XCTAssertTrue(heroName.waitForExistence(timeout: 5),
+                      "The prices should open on the companion, by the name the tour gave it")
 
         tapButton(AccessibilityID.Paywall.subscribe)
 

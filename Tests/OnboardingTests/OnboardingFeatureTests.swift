@@ -842,7 +842,7 @@ struct OnboardingFeatureTests {
 
     /// Somebody who has raised creatures before is about to start a later tank, and a
     /// later tank asks for more steps - so the days the page promises have to be that
-    /// tank's, exactly as the paywall's card beside the price will say a moment later.
+    /// tank's, exactly as the paywall's prices page will say a moment later.
     ///
     /// One test walking the cases in turn rather than a parameterized one: the budget is
     /// read from a persisted counter, and the cases of a parameterized test share

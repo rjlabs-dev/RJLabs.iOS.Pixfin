@@ -7664,7 +7664,7 @@
       }
     },
     "Onboarding.Plan.Companion.Encouragement.NoName" : {
-      "comment" : "The plan page, on the companion's card, shown instead of a number of days when the reader walks so little that the number would be more than two weeks, and no companion's name is known. It must encourage, never judge: every walk counts, and walking more makes the creature grow up sooner - both true, since the creature grows only with steps. Worded as Paywall.Pace.Encouragement; keep the two the same. The Japanese here breaks the line after its first sentence, for the narrow card beside the companion, which the paywall card does not need. Onboarding.Plan.Companion.Encouragement %@ is the same line with the companion's name.",
+      "comment" : "The plan page, on the companion's card, shown instead of a number of days when the reader walks so little that the number would be more than two weeks, and no companion's name is known. It must encourage, never judge: every walk counts, and walking more makes the creature grow up sooner - both true, since the creature grows only with steps. Its first clause is the paywall's Paywall.Plans.Hero.EveryWalkCounts; keep the words the same. The Japanese here breaks the line after its first sentence, for the narrow card beside the companion. Onboarding.Plan.Companion.Encouragement %@ is the same line with the companion's name.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -8468,7 +8468,7 @@
       }
     },
     "Onboarding.Plan.Title %@" : {
-      "comment" : "Onboarding's last page (the plan page), headline: the daily step goal Pixfin sets for the reader - from their own week in Apple Health (their average plus a few minutes of walking), or, when Health has too little of it, from how active they said their days are. The same goal the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). 'Plan' frames it as something personal the app has worked out for the reader. Identical wording on the plan page and the paywall card.",
+      "comment" : "Onboarding's last page (the plan page), headline: the daily step goal Pixfin sets for the reader - from their own week in Apple Health (their average plus a few minutes of walking), or, when Health has too little of it, from how active they said their days are. The same goal the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). 'Plan' frames it as something personal the app has worked out for the reader. Identical wording on the plan page and under the paywall's prices headline (Paywall.Plans.Hero.Plan %@).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -8528,7 +8528,7 @@
       }
     },
     "Onboarding.Plan.Usual %@" : {
-      "comment" : "Onboarding's last page (the plan page), the line under 'Your plan: 4,800 steps a day' when the plan is set from the reader's week: the plan asks only a few minutes more walking than the reader's usual day. %@ is their daily average, formatted with digit grouping (4,300). Reassuring, never judging. Worded as Paywall.Pace.Plan.Usual %@; keep the two the same. The Japanese here breaks the line after 、, which the paywall card does not need.",
+      "comment" : "Onboarding's last page (the plan page), the line under 'Your plan: 4,800 steps a day' when the plan is set from the reader's week: the plan asks only a few minutes more walking than the reader's usual day. %@ is their daily average, formatted with digit grouping (4,300). Reassuring, never judging. The Japanese here breaks the line after 、, for the narrow page.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

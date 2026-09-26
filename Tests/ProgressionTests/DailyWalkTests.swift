@@ -23,7 +23,7 @@ struct DailyWalkTests {
         #expect(DailyWalkGoal.steps(forAverage: 300) == DailyWalkGoal.minimumSteps)
     }
 
-    /// The goal reads the week the same way onboarding's plan page and the paywall's walking card
+    /// The goal reads the week the same way onboarding's plan page and the paywall's prices page
     /// do, so the plan shown before the price is the goal the tank sets.
     @Test("a week with too little in it sets the starter goal")
     func goalFromHistory() {
