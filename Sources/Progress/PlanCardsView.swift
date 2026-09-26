@@ -129,11 +129,11 @@ struct YourPlanCard: View {
     }
 
     /// "5,300 steps a day", the number drawn large inside its phrase, so the words around it keep
-    /// their own order in every language ("1日5,300歩", "每天 5,300 步").
+    /// their own order in every language ("1日5,300歩", "每天 5,300 步"): the words the share card
+    /// posts under "My plan" (`WalkPlanWords`).
     private var goalLine: some View {
-        Text(
-            "Progress.Plan.Goal \(Text(plan.todayGoal, format: .number).font(.largeTitle.weight(.bold).monospacedDigit()))",
-            bundle: .module
+        WalkPlanWords.dailyGoal(
+            Text(plan.todayGoal, format: .number).font(.largeTitle.weight(.bold).monospacedDigit())
         )
         .font(.title3.weight(.semibold))
         .fixedSize(horizontal: false, vertical: true)
@@ -142,18 +142,19 @@ struct YourPlanCard: View {
     }
 
     /// The bar from the goal the plan started at to 8,000, filled to today's goal, over "Start:
-    /// 4,800" and "Target: 8,000". The start's number is not drawn until its day is known. One
-    /// element to VoiceOver, the two labels: the bar is the same statement drawn.
+    /// 4,800" and "Target: 8,000" - the labels the share card's bar carries too (`WalkPlanWords`).
+    /// The start's number is not drawn until its day is known. One element to VoiceOver, the two
+    /// labels: the bar is the same statement drawn.
     private var bar: some View {
         VStack(alignment: .leading, spacing: 8) {
             PlanBar(fraction: plan.barFraction)
                 .accessibilityHidden(true)
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 if let start = plan.start {
-                    Text("Progress.Plan.Start \(Self.emphasized(start.goal))", bundle: .module)
+                    WalkPlanWords.barStart(Self.emphasized(start.goal))
                 }
                 Spacer(minLength: 0)
-                Text("Progress.Plan.Target \(Self.emphasized(WalkPlanProjection.targetSteps))", bundle: .module)
+                WalkPlanWords.barTarget(Self.emphasized(WalkPlanProjection.targetSteps))
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)

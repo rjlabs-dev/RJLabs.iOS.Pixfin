@@ -82,7 +82,7 @@ Share stays in the navigation bar; part 8 changes what it posts.
 |    5 | Your companion                                                   | 1       | Built   |
 |    6 | Your steps and Changes                                           | 2       | Built   |
 |    7 | Activity level                                                   | 2       | Built   |
-|    8 | The share card                                                   | 3, 4, 6 | Planned |
+|    8 | The share card                                                   | 3, 4, 6 | Built   |
 |    9 | Screenshots and the listing                                      | 3 to 8  | Planned |
 
 One conversation per part, in this order. The tab ships whole after every part: part 1 moves today's cards into it, and each later part adds a card or replaces one.
@@ -486,7 +486,7 @@ Start: 4,800                                      Target: 8,000
 
 ## 8. The share card
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Reference:** none; it replaces the Stats card.
 - **Job:** make Share post the plan's progress.
 
@@ -497,6 +497,19 @@ Start: 4,800                                      Target: 8,000
 - **Analytics:** `progress_share_tapped`, from part 1.
 - **Tests:** the payload in reducer tests; the card's snapshot code in both appearances, with and without the since-start line and a companion.
 - **README to fix:** §3.19's share bullet.
+
+**As built**
+
+- **Where things live.** `ProgressShareData` is in `Sources/SharedUI/SharingService.swift`, beside the other payloads: `goal`, `rise`, `bar` (`Bar`: `start`, `target`, `fraction`), `goalsMet` (`GoalsMet`: `count`, and `week` of `Day`s with `fraction`, `isMet`, `isToday`) and `companion` (`Companion`: `name`, `species`, `stageIndex`, `variantID`). The card is `Sources/SharedUI/ProgressSummaryCard.swift`, iOS only because the ring and the plan's words are; `renderImage` answers `nil` for it on watchOS, which shares nothing. The packing is `Sources/Progress/ProgressShare.swift`: `ProgressFeature.shareData(plan:goalsMet:changes:companion:)`, pure, and on the state `canShare` and `shareData(from:)`, which the reducer calls with one build of the history.
+- **The words are the tab's, lifted.** The card says four things the tab says, so they moved into SharedUI with every translation whole, per *One plan*: `Progress.Plan.Goal` became `WalkPlan.DailyGoal`, `Progress.Plan.Start` and `.Target` became `WalkPlan.Bar.Start` and `.Target`, and `Progress.GoalsMet` became `WalkPlan.GoalsMet`, each drawn through a `WalkPlanWords` function (`dailyGoal`, `barStart`, `barTarget`, `goalsMet`) that takes the number already styled. The tab draws exactly what it drew. The ring's reading moved onto the model too, `ProgressGoalsMet.Day.fraction` and `.isMet`, so Goals met and the card fill a day's ring one way.
+- **Never a drop, never a zero.** `rise` is Changes' since-start difference only when above zero, and `goalsMet` only once one is met: a zero was the spec's one open case, and it takes the rise's rule, so a plan's first days post the goal and its bar alone. The card also draws the rise only above zero, since it is the one surface posted in the reader's name. The bar needs the plan's first day, as the tab's does.
+- **Share is disabled without a plan to post** (`canShare`, which is `planCards == .plan`): with the Connect prompt up there is no plan, and during the first read the numbers would be a starter goal. The reducer refuses a tap that lands anyway and reports nothing, where the old card posted an empty week.
+- **The creature is Your companion's**, whenever the tab draws that card: a tank grown up and waiting for "Start a new tank" posts the grown creature. The name under it, not the stage: the sprite is the stage, and a stage name next to a name is where agreement creeps in.
+- **Its look.** The tab's plain ground, not the tank's water: the creature cards carry their type in two bands with the creature between, and this one has type most of the way down, a bar and a row of rings. A wash of the tint at the top and a glow behind the creature, in SF Rounded like the other cards: "MY PLAN" over the goal (36 pt inside 19 pt words), the rise behind Changes' green arrow with its words in the primary ink, the bar, "12 goals met" over the week's rings at 24 pt, then the creature in the height left, its name, and the wordmark. It takes the feed and story formats like the creature cards, and follows the app's appearance.
+- **Strings.** Three new SharedUI keys in all nine languages: `Share.ProgressSummary.MyPlan` (first person, since the reader posts it), `Share.ProgressSummary.Rise %@` (the number unsigned, the "+" in the string so a language can say "more" in words instead: アップ, 多走) and `Share.Caption.Plan %@` ("My plan: 5,300 steps a day 🐠 #Pixfin", the goal formatted before it goes in, since an integer specifier carries no digit grouping). `Share.Caption.Stats`, `Share.Stats.AllTime` and `Share.Stats.DateRange` are gone. A separate review pass changed four values, all in the rise line: German *seit dem Start meines Plans*, the Changes row's own words, since *seit meinem Start* wants a complement; Japanese *プランを始めてから、1日の歩数が…歩アップ*, since *始めてから1日* first reads as "one day after I started"; and 我 in both Chinese lines, so the line is the reader's own result rather than a health tip. It also noticed that "+1,200 steps a day" under the goal can be read as the goal rising, which is true either way: the goal is the week's average plus 500, so above its 1,000 floor it has risen by exactly the rise.
+- **What went.** `StatsShareData`, `ShareStatRecord`, `StatsSummaryCard.swift`, `ProgressFeature.shareRecords`, the state's `weekSteps`, `windowStart` and `windowEnd`, `weekWindow(through:)` and `days(from:to:of:)`.
+- **Tests.** `ProgressShareTests`, new (the goal and bar, no bar before the start, a start past 8,000, the rise up, down, unmoved and too early, Goals met before and after the first, the creature at today's stage, grown up and absent); the Share section of `ProgressFeatureTests` (the payload for both tiers, a plan's first day with no tank, a tap with no plan to post, `canShare` over every answer about steps), whose tests that read `weekSteps` read Your steps' today instead; `ShareCaptionTests` (the plan caption, and the card among the renders of both formats); `WalkPlanWordsTests` (the lifted keys and the card's own in all nine languages); and `ProgressUITests`, where Share is enabled over the plan and disabled with Health denied.
+- **Baselines to record:** `Tests/SharedUITests/__Snapshots__/ShareCardSnapshotTests/`, the new `progressSummary` test's `plan-full`, `plan-withoutRise`, `plan-withoutCompanion` and `plan-firstDay`, in both formats: 72 images. The old `statsSummary` ones are orphaned. The Progress tab's baselines should not change: its strings moved, their words did not.
 
 ## 9. Screenshots and the listing
 

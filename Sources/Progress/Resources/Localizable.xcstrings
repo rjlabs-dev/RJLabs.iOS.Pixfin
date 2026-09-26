@@ -3845,156 +3845,6 @@
         }
       }
     },
-    "Progress.GoalsMet %lld" : {
-      "comment" : "Progress tab, the card at the top: how many days, since the reader's walking plan started, their steps reached that day's step goal. %lld is the count, never 0 (before the first one the card reads Progress.GoalsMet.None instead). It is the card's heading and is drawn large, so keep it short. It is a count that only ever goes up, never a streak of days in a row: say 'goals met', not 'a run of days'. Use the words the app uses for the day's goal being met (DailyWalk.GoalMet, 'Goal met'). The count sits inside the phrase so the plural can follow it; languages that put the words first may do so, as Japanese and Chinese do.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Ziel erreicht"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Ziele erreicht"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld goal met"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld goals met"
-                }
-              }
-            }
-          }
-        },
-        "es" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld objetivo cumplido"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld objetivos cumplidos"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld objectif atteint"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld objectifs atteints"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld obiettivo raggiunto"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld obiettivi raggiunti"
-                }
-              }
-            }
-          }
-        },
-        "ja" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "目標達成 %lld日"
-                }
-              }
-            }
-          }
-        },
-        "pt" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld meta cumprida"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld metas cumpridas"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hans" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "目标达成 %lld 天"
-                }
-              }
-            }
-          }
-        },
-        "zh-Hant" : {
-          "variations" : {
-            "plural" : {
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "目標達成 %lld 天"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Progress.GoalsMet.Day.BeforePlan %@" : {
       "comment" : "Progress tab, the Goals met card, which draws this week as seven small rings, one under each weekday's initial. VoiceOver reads each ring as one line, and this is one of them. The first placeholder is the weekday's full name ('Monday'), or today's (Progress.GoalsMet.Day.Today). This one is a day earlier this week, before the reader's walking plan started, so it had no goal of the plan's to meet.",
       "extractionState" : "manual",
@@ -4296,7 +4146,7 @@
       }
     },
     "Progress.GoalsMet.Line" : {
-      "comment" : "Progress tab, the card at the top, under its count of daily step goals met (Progress.GoalsMet): the promise the onboarding tour made, said once more - the app keeps no streak, so every day the reader walks their plan is counted for good and none is ever taken away, however many days they miss. Keep what the English claims and claim nothing more. Use the words for 'walk your plan' that Progress.GoalsMet.None uses, and nothing that sounds like a streak. It must not use an adjective or participle that agrees with the reader's gender.",
+      "comment" : "Progress tab, the card at the top, under its count of daily step goals met (WalkPlan.GoalsMet): the promise the onboarding tour made, said once more - the app keeps no streak, so every day the reader walks their plan is counted for good and none is ever taken away, however many days they miss. Keep what the English claims and claim nothing more. Use the words for 'walk your plan' that Progress.GoalsMet.None uses, and nothing that sounds like a streak. It must not use an adjective or participle that agrees with the reader's gender.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -4356,7 +4206,7 @@
       }
     },
     "Progress.GoalsMet.None" : {
-      "comment" : "Progress tab, the card at the top, in place of its count (Progress.GoalsMet) before the reader has met their daily step goal even once since their walking plan started. It says what earns the first one - walking today's goal - rather than showing a zero, and must not sound like a failure. 'Walk your plan' means walking the day's step goal the plan sets; use the phrase the app already uses for it (WalkPlan.Target.Date, '... if you walk your plan'). Drawn fairly large, as the card's heading. It must not use an adjective or participle that agrees with the reader's gender.",
+      "comment" : "Progress tab, the card at the top, in place of its count (WalkPlan.GoalsMet) before the reader has met their daily step goal even once since their walking plan started. It says what earns the first one - walking today's goal - rather than showing a zero, and must not sound like a failure. 'Walk your plan' means walking the day's step goal the plan sets; use the phrase the app already uses for it (WalkPlan.Target.Date, '... if you walk your plan'). Drawn fairly large, as the card's heading. It must not use an adjective or participle that agrees with the reader's gender.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -4651,186 +4501,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "個人最佳"
-          }
-        }
-      }
-    },
-    "Progress.Plan.Goal %@" : {
-      "comment" : "Progress tab, Your plan card: the big line under the title - today's daily step goal. %@ is the number, already formatted with the language's digit grouping (5,300) and drawn much larger than the words around it, so the words should read naturally around a number: the Japanese and Chinese keep the number in the middle ('1日5,300歩', '每天 5,300 步'). Say it the way onboarding's 'Your plan: %@ steps a day' does, without 'Your plan:'.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ Schritte am Tag"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ steps a day"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ pasos al día"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ pas par jour"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ passi al giorno"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1日%@歩"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ passos por dia"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每天 %@ 步"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每天 %@ 步"
-          }
-        }
-      }
-    },
-    "Progress.Plan.Start %@" : {
-      "comment" : "Progress tab, Your plan card: the label under the left end of the plan's progress bar - the daily step goal the plan had on its first day. %@ is that goal, formatted with digit grouping and drawn in bold. Paired with Progress.Plan.Target at the bar's right end, as the two ends of one bar ('Start' and 'Finish', 'Départ' and 'Cible'): use a pair that reads that way. Short.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inicio: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Départ : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Partenza: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "スタート：%@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Início: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "起点：%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "起點：%@"
-          }
-        }
-      }
-    },
-    "Progress.Plan.Target %@" : {
-      "comment" : "Progress tab, Your plan card: the label under the right end of the plan's progress bar - the 8,000 steps a day the plan rises toward. %@ is 8,000, formatted with digit grouping and drawn in bold. Pairs with Progress.Plan.Start at the bar's left end. Must not use the word the app uses for today's goal in 'Goal met' (DailyWalk.GoalMet), which sits on the same card: the 8,000 is the plan's destination, not today's goal.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Endziel: %@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Target: %@"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meta: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cible : %@"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Traguardo: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ゴール：%@"
-          }
-        },
-        "pt" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chegada: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "终点：%@"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "終點：%@"
           }
         }
       }
@@ -6066,7 +5736,7 @@
       }
     },
     "Progress.YourSteps.Average %@" : {
-      "comment" : "Progress tab, the Your steps card, which draws one week of the reader's steps as a bar for each day, each against that day's step goal. The line under the title: the week's average steps a day, over its days that recorded any steps. %@ is the number, already formatted with the language's digit grouping (5,300) and drawn much larger than the words around it. It must read as an average of what was walked, not as a goal: the Your plan card above it says '5,300 steps a day' for the daily goal (Progress.Plan.Goal), so this line must not say the same words.",
+      "comment" : "Progress tab, the Your steps card, which draws one week of the reader's steps as a bar for each day, each against that day's step goal. The line under the title: the week's average steps a day, over its days that recorded any steps. %@ is the number, already formatted with the language's digit grouping (5,300) and drawn much larger than the words around it. It must read as an average of what was walked, not as a goal: the Your plan card above it says '5,300 steps a day' for the daily goal (WalkPlan.DailyGoal), so this line must not say the same words.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {

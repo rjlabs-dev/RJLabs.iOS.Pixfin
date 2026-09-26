@@ -71,11 +71,12 @@ struct GoalsMetCard: View {
     // MARK: The count
 
     /// "12 goals met", the count inside its phrase so the plural can follow it and the CJK
-    /// catalogs can put it after their words. Before the first goal met, what earns one.
+    /// catalogs can put it after their words - the words the share card posts too
+    /// (`WalkPlanWords`). Before the first goal met, what earns one.
     private func heading(_ count: Int) -> some View {
         Group {
             if count > 0 {
-                Text("Progress.GoalsMet \(count)", bundle: .module)
+                WalkPlanWords.goalsMet(count)
                     .font(.title.weight(.bold).monospacedDigit())
             } else {
                 Text("Progress.GoalsMet.None", bundle: .module)
@@ -99,8 +100,8 @@ struct GoalsMetCard: View {
                         .font(day.isToday ? Font.caption.weight(.bold) : Font.caption.weight(.medium))
                         .foregroundStyle(day.isToday ? HierarchicalShapeStyle.primary : HierarchicalShapeStyle.secondary)
                     DailyWalkRing(
-                        fraction: fraction(of: day.status),
-                        isMet: day.status == .met,
+                        fraction: day.fraction,
+                        isMet: day.isMet,
                         ground: .plain,
                         diameter: Self.ringDiameter
                     )
@@ -109,15 +110,6 @@ struct GoalsMetCard: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(spoken(day))
             }
-        }
-    }
-
-    /// The share of the ring the day fills: the way to its goal, or nothing.
-    private func fraction(of status: ProgressGoalsMet.Day.Status) -> Double {
-        switch status {
-        case .met: 1
-        case let .partway(fraction): fraction
-        case .toCome, .beforePlan: 0
         }
     }
 

@@ -38,8 +38,8 @@ public enum ShareContent: Equatable, Sendable {
     /// creatures to draw plus the true lifetime `total` — those differ when the
     /// roster overflows the card's grid, and the headline states the total.
     case creatureRoster(creatures: [RosterShareCreature], total: Int)
-    /// The rolling-7-day steps summary, shared from the Progress tab.
-    case statsSummary(StatsShareData)
+    /// The reader's walking plan and how it is going, shared from the Progress tab.
+    case progressSummary(ProgressShareData)
 }
 
 /// One entry on the roster share card. A flattened projection of a
@@ -152,44 +152,115 @@ public struct TankProgressShareData: Equatable, Sendable {
     }
 }
 
-/// One all-time record line on the share card's premium section — a label and
-/// a pre-formatted value (e.g. "Best day" / "18,432 steps"). The Progress tab
-/// builds and localizes these (it owns the records data + catalog); the card
-/// just lays them out, so `SharedUI` needs no records logic of its own.
-public struct ShareStatRecord: Equatable, Sendable, Identifiable {
-    public let label: String
-    public let value: String
-    public var id: String { label }
+/// Everything the Progress tab's share card draws, packed by the tab from what its own cards draw:
+/// Your plan's goal and bar, Changes' since-start row, Goals met's count and week, and Your
+/// companion's creature at today's stage. So the card cannot drift from the screen: every number
+/// on it is one the tab has already worked out, and the card lays them out without working any of
+/// them out again.
+///
+/// **The reader's own post, so it never states a drop or a zero.** The rise is carried only when
+/// the reader walks more than in the week before their plan, and Goals met only once one is met; a
+/// card with neither is the plan on its own, which is still worth posting.
+///
+/// Health numbers go no further than this: the card is an image the reader chooses to post, as the
+/// other cards are, and nothing here rides an analytics event.
+public struct ProgressShareData: Equatable, Sendable {
 
-    public init(label: String, value: String) {
-        self.label = label
-        self.value = value
-    }
-}
-
-/// Data for the stats share card — the rolling-7-day step series
-/// plus the window bounds, and an optional all-time records section. The Progress
-/// tab packs this from its `State`; the card formats the date range and totals
-/// itself. `records` is empty until the reader has a record to show, which renders
-/// the weekly-only card.
-public struct StatsShareData: Equatable, Sendable {
-    public let steps: [DayCount]
-    public let windowStart: Date
-    /// Exclusive end — start-of-day after the last day in the window.
-    public let windowEnd: Date
-    /// All-time records; empty renders the weekly-only card.
-    public let records: [ShareStatRecord]
+    /// Today's goal, the number Your plan leads with - "5,300 steps a day", under "My plan".
+    public let goal: Int
+    /// How many more steps a day the reader walks than in the week before their plan started -
+    /// Changes' since-start row, the last seven days against the week the plan was set from. Only
+    /// ever above zero: `nil` for no row, and for a row that did not go up.
+    public let rise: Int?
+    /// Your plan's bar, or `nil` until the plan's first day is known, when the tab's bar waits too.
+    public let bar: Bar?
+    /// Goals met, or `nil` before the first one: a zero is not a thing to post.
+    public let goalsMet: GoalsMet?
+    /// The running tank's creature, or `nil` with no tank - the Home tab on the theme step.
+    public let companion: Companion?
 
     public init(
-        steps: [DayCount],
-        windowStart: Date,
-        windowEnd: Date,
-        records: [ShareStatRecord] = []
+        goal: Int,
+        rise: Int? = nil,
+        bar: Bar? = nil,
+        goalsMet: GoalsMet? = nil,
+        companion: Companion? = nil
     ) {
-        self.steps = steps
-        self.windowStart = windowStart
-        self.windowEnd = windowEnd
-        self.records = records
+        self.goal = goal
+        self.rise = rise
+        self.bar = bar
+        self.goalsMet = goalsMet
+        self.companion = companion
+    }
+
+    /// Your plan's bar: from the goal the plan started at to the daily goal it rises toward, filled
+    /// to today's goal.
+    public struct Bar: Equatable, Sendable {
+        /// The goal on the plan's first day: "Start: 4,800".
+        public let start: Int
+        /// The daily goal the plan rises toward: "Target: 8,000".
+        public let target: Int
+        /// How much of the bar is filled, `0...1`: the tab's own share of the way, never below the
+        /// start.
+        public let fraction: Double
+
+        public init(start: Int, target: Int, fraction: Double) {
+            self.start = start
+            self.target = target
+            self.fraction = fraction
+        }
+    }
+
+    /// Goals met: how many days since the plan started met their goal, and this week a day at a
+    /// time under the tank's ring.
+    public struct GoalsMet: Equatable, Sendable {
+        /// At least one.
+        public let count: Int
+        /// This week, seven days in the reader's calendar, its first weekday first.
+        public let week: [Day]
+
+        public init(count: Int, week: [Day]) {
+            self.count = count
+            self.week = week
+        }
+
+        /// One day of the week, as its ring draws it.
+        public struct Day: Equatable, Sendable, Identifiable {
+            public let day: DayKey
+            /// How much of the day's goal was walked, `0...1`: nothing for a day still to come, or
+            /// one before the plan started.
+            public let fraction: Double
+            /// The day met its goal: the check.
+            public let isMet: Bool
+            public let isToday: Bool
+
+            public var id: DayKey { day }
+
+            public init(day: DayKey, fraction: Double, isMet: Bool, isToday: Bool) {
+                self.day = day
+                self.fraction = fraction
+                self.isMet = isMet
+                self.isToday = isToday
+            }
+        }
+    }
+
+    /// The creature, as the card draws it: at today's stage, in the colours it wears.
+    public struct Companion: Equatable, Sendable {
+        /// The name the reader gave it, drawn as they typed it.
+        public let name: String
+        public let species: Species
+        /// Today's stage, an index into `species.growthStages` (clamped by the card).
+        public let stageIndex: Int
+        /// The colour morph the creature wears, or `nil` for the species' own colouring.
+        public let variantID: String?
+
+        public init(name: String, species: Species, stageIndex: Int, variantID: String? = nil) {
+            self.name = name
+            self.species = species
+            self.stageIndex = stageIndex
+            self.variantID = variantID
+        }
     }
 }
 
@@ -285,8 +356,10 @@ public struct SharingServiceImpl: SharingService {
             )
         case let .creatureRoster(_, total):
             return String(localized: "Share.Caption.Roster \(total)", bundle: .module)
-        case .statsSummary:
-            return String(localized: "Share.Caption.Stats", bundle: .module)
+        case let .progressSummary(data):
+            // The plan, named by its goal. Formatted here rather than left to the format string,
+            // whose integer specifier carries no digit grouping: "5,300", not "5300".
+            return String(localized: "Share.Caption.Plan \(data.goal.formatted())", bundle: .module)
         }
     }
 
@@ -335,10 +408,15 @@ public struct SharingServiceImpl: SharingService {
                 total: total,
                 format: format
             ))
-        case let .statsSummary(data):
-            // The stats card grows vertically with its records section, so it
-            // keeps its own authored height rather than taking a format.
-            card = AnyView(StatsSummaryCard(data: data))
+        #if os(iOS)
+        case let .progressSummary(data):
+            card = AnyView(ProgressSummaryCard(data: data, format: format))
+        #else
+        // Drawn with the tank's ring and the plan's words, which are iOS-only - and the watch never
+        // shares anything, so there is nothing to draw it for.
+        case .progressSummary:
+            return nil
+        #endif
         }
         let scheme = colorScheme ?? Self.interfaceColorScheme()
         let renderer = ImageRenderer(content: AnyView(card.environment(\.colorScheme, scheme)))

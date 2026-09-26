@@ -11643,6 +11643,66 @@
         }
       }
     },
+    "Share.Caption.Plan %@": {
+      "comment": "Pre-filled share-sheet caption for the Progress tab's share card, which the reader posts in their own voice: their walking plan, named by its daily step goal. %@ is the goal, already formatted with the language's digit grouping (5,300). Say the goal the way WalkPlan.DailyGoal does. Keep the fish and the hashtag as they are.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Plan: %@ Schritte am Tag 🐠 #Pixfin"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My plan: %@ steps a day 🐠 #Pixfin"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi plan: %@ pasos al día 🐠 #Pixfin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon plan : %@ pas par jour 🐠 #Pixfin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il mio piano: %@ passi al giorno 🐠 #Pixfin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私のプラン：1日%@歩 🐠 #Pixfin"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meu plano: %@ passos por dia 🐠 #Pixfin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的计划：每天 %@ 步 🐠 #Pixfin"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的計畫：每天 %@ 步 🐠 #Pixfin"
+          }
+        }
+      }
+    },
     "Share.Caption.Progress %lld %@": {
       "comment": "Pre-filled share-sheet caption for the in-progress tank card. %1 is the tank day number, %2 the creature's name.",
       "extractionState": "manual",
@@ -11835,66 +11895,6 @@
         }
       }
     },
-    "Share.Caption.Stats": {
-      "comment": "Pre-filled share-sheet caption for the weekly stats card.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Meine Woche in Pixfin 🐠 #Pixfin"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "My week in Pixfin 🐠 #Pixfin"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mi semana en Pixfin 🐠 #Pixfin"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ma semaine dans Pixfin 🐠 #Pixfin"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La mia settimana in Pixfin 🐠 #Pixfin"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今週の Pixfin 🐠 #Pixfin"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Minha semana no Pixfin 🐠 #Pixfin"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "我在 Pixfin 的一周 🐠 #Pixfin"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "我在 Pixfin 的一週 🐠 #Pixfin"
-          }
-        }
-      }
-    },
     "Share.Portrait.FullyGrown": {
       "comment": "Banner above a matured creature on the completion share card.",
       "extractionState": "manual",
@@ -12075,6 +12075,126 @@
         }
       }
     },
+    "Share.ProgressSummary.MyPlan": {
+      "comment": "The Progress tab's share card - an image the reader posts to social media about their own walking plan, so it speaks in their own voice. The small label over their daily step goal ('5,300 steps a day', WalkPlan.DailyGoal): 'My plan', the reader saying it. Drawn in capitals where the script has them. Short.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Plan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My plan"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi plan"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mon plan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il mio piano"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "私のプラン"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meu plano"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的计划"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我的計畫"
+          }
+        }
+      }
+    },
+    "Share.ProgressSummary.Rise %@": {
+      "comment": "The Progress tab's share card - an image the reader posts to social media, in their own voice - under their daily step goal: how many more steps a day they walk now than in the week before their walking plan started (the average over their last seven days against that week's). %@ is that difference, always more than zero, already formatted with the language's digit grouping (1,200) and without a sign: the '+' belongs to the string, so a language that says 'more' in words instead may drop it. The line only appears when the reader walks more than before; the card never states a drop. 'Since I started' means since they started the plan. It must not use an adjective or participle that agrees with the reader's gender.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ Schritte am Tag seit dem Start meines Plans"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ steps a day since I started"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ pasos al día desde que empecé"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ pas par jour depuis que j’ai commencé"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ passi al giorno da quando ho iniziato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランを始めてから、1日の歩数が%@歩アップ"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%@ passos por dia desde que comecei"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "计划开始以来，我每天多走 %@ 步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "計畫開始以來，我每天多走 %@ 步"
+          }
+        }
+      }
+    },
     "Share.Roster.Raised": {
       "comment": "Caption under the lifetime creature count on the marketing roster card.",
       "extractionState": "manual",
@@ -12251,126 +12371,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "步數"
-          }
-        }
-      }
-    },
-    "Share.Stats.AllTime": {
-      "comment": "Section header above the all-time records on the premium stats share card",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rekorde"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All-time"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Histórico"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Depuis le début"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Record di sempre"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通算"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desde o início"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "历史纪录"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "歷史紀錄"
-          }
-        }
-      }
-    },
-    "Share.Stats.DateRange %@ %@": {
-      "comment": "Date range header on the shareable weekly-stats card. %1$@ = window start (e.g. \"May 13\"), %2$@ = window end inclusive (e.g. \"May 19\").",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ – %2$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ – %2$@"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ – %2$@"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ – %2$@"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ – %2$@"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@～%2$@"
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ – %2$@"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@至%2$@"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@至%2$@"
           }
         }
       }
@@ -14416,6 +14416,336 @@
       }
     },
     "Value": {},
+    "WalkPlan.Bar.Start %@": {
+      "comment": "The label under the left end of the walking plan's progress bar, on the Progress tab's Your plan card and on the Progress tab's share card - the daily step goal the plan had on its first day. %@ is that goal, formatted with digit grouping and drawn in bold. Paired with WalkPlan.Bar.Target at the bar's right end, as the two ends of one bar ('Start' and 'Finish', 'Départ' and 'Cible'): use a pair that reads that way. Short.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Départ : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partenza: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スタート：%@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Início: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起点：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起點：%@"
+          }
+        }
+      }
+    },
+    "WalkPlan.Bar.Target %@": {
+      "comment": "The label under the right end of the walking plan's progress bar, on the Progress tab's Your plan card and on the Progress tab's share card - the 8,000 steps a day the plan rises toward. %@ is 8,000, formatted with digit grouping and drawn in bold. Pairs with WalkPlan.Bar.Start at the bar's left end. Must not use the word the app uses for today's goal in 'Goal met' (DailyWalk.GoalMet), which sits on the same card: the 8,000 is the plan's destination, not today's goal.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Endziel: %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Target: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meta: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cible : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traguardo: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ゴール：%@"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chegada: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终点：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "終點：%@"
+          }
+        }
+      }
+    },
+    "WalkPlan.DailyGoal %@": {
+      "comment": "A day's step goal from the reader's walking plan, said on two surfaces: the big line of the Progress tab's Your plan card, under its title, and under 'My plan' on the Progress tab's share card (Share.ProgressSummary.MyPlan). %@ is the number, already formatted with the language's digit grouping (5,300) and drawn much larger than the words around it, so the words should read naturally around a number: the Japanese and Chinese keep the number in the middle ('1日5,300歩', '每天 5,300 步'). Say it the way onboarding's 'Your plan: %@ steps a day' does, without 'Your plan:'.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Schritte am Tag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ steps a day"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pasos al día"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pas par jour"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ passi al giorno"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1日%@歩"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ passos por dia"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天 %@ 步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每天 %@ 步"
+          }
+        }
+      }
+    },
+    "WalkPlan.GoalsMet %lld": {
+      "comment": "How many days, since the reader's walking plan started, their steps reached that day's step goal: the heading of the Progress tab's first card, and a line on the Progress tab's share card, over this week's rings. %lld is the count, never 0 (before the first one the tab reads Progress.GoalsMet.None instead, and the share card leaves the line out). Drawn large, so keep it short. It is a count that only ever goes up, never a streak of days in a row: say 'goals met', not 'a run of days'. Use the words the app uses for the day's goal being met (DailyWalk.GoalMet, 'Goal met'). The count sits inside the phrase so the plural can follow it; languages that put the words first may do so, as Japanese and Chinese do.",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Ziel erreicht"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Ziele erreicht"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld goal met"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld goals met"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld objetivo cumplido"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld objetivos cumplidos"
+                }
+              }
+            }
+          }
+        },
+        "fr": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld objectif atteint"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld objectifs atteints"
+                }
+              }
+            }
+          }
+        },
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld obiettivo raggiunto"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld obiettivi raggiunti"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "目標達成 %lld日"
+                }
+              }
+            }
+          }
+        },
+        "pt": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld meta cumprida"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld metas cumpridas"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "目标达成 %lld 天"
+                }
+              }
+            }
+          }
+        },
+        "zh-Hant": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "目標達成 %lld 天"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "WalkPlan.HowWeSetIt": {
       "comment": "A small disclosure that opens to show how the daily step goal is worked out and the study behind the 8,000-a-day target: the reference app's 'How we make recommendations'. At the bottom of onboarding's plan page, and on the Progress tab's Your plan card. Short, one line. 'It' is the plan.",
       "extractionState": "manual",

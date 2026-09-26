@@ -4,9 +4,10 @@ import Testing
 
 @testable import SharedUI
 
-/// Covers the plan's words that two screens say one way: the day the plan reaches its target, as
-/// onboarding's plan page and the Progress tab's Your plan card both write it, and the strings
-/// they and the tank share (`WalkPlanWords`, `WalkPlanHowWeSetIt`, `DailyWalkStatusText`).
+/// Covers the plan's words that two surfaces say one way: the day the plan reaches its target, as
+/// onboarding's plan page and the Progress tab's Your plan card both write it, the strings they and
+/// the tank share (`WalkPlanWords`, `WalkPlanHowWeSetIt`, `DailyWalkStatusText`), and the ones the
+/// Progress tab's share card posts in the tab's own words.
 struct WalkPlanWordsTests {
 
     // MARK: - The day the plan arrives
@@ -43,10 +44,12 @@ struct WalkPlanWordsTests {
 
     // MARK: - The shared strings
 
-    /// The strings that moved into SharedUI when the Progress tab began saying them: the plan
-    /// page's sentence and its "How we set it", and the tank's "Goal met" and time left. Every one
-    /// must say itself in all nine localizations, since a missing key draws itself on screen - and
-    /// on the plan page it would do so over the water, before the price.
+    /// The strings that moved into SharedUI when a second surface began saying them: the plan
+    /// page's sentence and its "How we set it", and the tank's "Goal met" and time left, when the
+    /// Progress tab did; and the tab's daily goal, the ends of its bar and its goals met, when its
+    /// share card did. Every one must say itself in all nine localizations, since a missing key
+    /// draws itself on screen - and on the plan page it would do so over the water, before the
+    /// price.
     @Test("the plan's shared words resolve in all nine localizations")
     func sharedWordsResolveEverywhere() throws {
         let keys = [
@@ -55,8 +58,30 @@ struct WalkPlanWordsTests {
             "WalkPlan.HowWeSetIt",
             "WalkPlan.HowWeSetIt.Goal %lld",
             "WalkPlan.HowWeSetIt.Target %@",
+            "WalkPlan.DailyGoal %@",
+            "WalkPlan.Bar.Start %@",
+            "WalkPlan.Bar.Target %@",
+            "WalkPlan.GoalsMet %lld",
             "DailyWalk.GoalMet",
             "DailyWalk.TimeLeft %@",
+        ]
+        for localization in Self.localizations {
+            let bundle = try Self.localizedBundle(localization)
+            for key in keys {
+                #expect(Self.resolves(key, in: bundle), "\(key) is missing from \(localization)")
+            }
+        }
+    }
+
+    /// The share card's own words - "My plan", the rise since the plan started, and the caption that
+    /// names the plan - in all nine localizations: a missing one would be posted as a raw key, in the
+    /// reader's name.
+    @Test("the share card's words resolve in all nine localizations")
+    func shareCardWordsResolveEverywhere() throws {
+        let keys = [
+            "Share.ProgressSummary.MyPlan",
+            "Share.ProgressSummary.Rise %@",
+            "Share.Caption.Plan %@",
         ]
         for localization in Self.localizations {
             let bundle = try Self.localizedBundle(localization)

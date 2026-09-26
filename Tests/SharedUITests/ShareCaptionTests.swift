@@ -57,12 +57,13 @@ struct ShareCaptionTests {
         #expect(!caption.contains("Share.Caption"), "caption fell through to the raw key")
     }
 
-    @Test("the stats caption resolves and carries the brand hashtag")
-    func statsCaption() {
-        let caption = SharingServiceImpl.caption(
-            for: .statsSummary(StatsShareData(steps: [], windowStart: .now, windowEnd: .now))
-        )
+    @Test("the plan caption resolves, names the plan by its goal, and carries the brand hashtag")
+    func planCaption() {
+        let caption = SharingServiceImpl.caption(for: .progressSummary(Self.planData))
 
+        // The goal is the claim, grouped the way the reader's locale writes it - never the bare
+        // "5300" an integer format specifier would print.
+        #expect(caption.contains(5_300.formatted()))
         #expect(caption.contains("#Pixfin"))
         #expect(!caption.contains("Share.Caption"), "caption fell through to the raw key")
     }
@@ -78,9 +79,7 @@ struct ShareCaptionTests {
                     total: 42
                 )
             ),
-            SharingServiceImpl.caption(
-                for: .statsSummary(StatsShareData(steps: [], windowStart: .now, windowEnd: .now))
-            ),
+            SharingServiceImpl.caption(for: .progressSummary(Self.planData)),
         ]
         for caption in captions {
             #expect(!caption.lowercased().contains("http"))
@@ -102,6 +101,7 @@ struct ShareCaptionTests {
                 },
                 total: 6
             ),
+            .progressSummary(Self.planData),
         ]
         for content in contents {
             for format in ShareCardFormat.allCases {
@@ -198,6 +198,27 @@ struct ShareCaptionTests {
         segmentsPerBar: 4,
         todaySteps: 5_888,
         scene: scene
+    )
+
+    /// A plan two weeks along: 5,300 a day, 1,200 more than before it, seven goals met, and a
+    /// juvenile goldfish.
+    static let planData = ProgressShareData(
+        goal: 5_300,
+        rise: 1_200,
+        bar: .init(start: 4_800, target: 8_000, fraction: 0.15625),
+        goalsMet: .init(
+            count: 7,
+            // Monday to Wednesday met, Thursday - today - 60% of the way, and three days to come.
+            week: (18...24).map { day in
+                .init(
+                    day: DayKey(year: 2026, month: 5, day: day),
+                    fraction: day < 21 ? 1 : (day == 21 ? 0.6 : 0),
+                    isMet: day < 21,
+                    isToday: day == 21
+                )
+            }
+        ),
+        companion: .init(name: "Goldie", species: goldfish, stageIndex: 2)
     )
 
     static let record = GalleryRecord(

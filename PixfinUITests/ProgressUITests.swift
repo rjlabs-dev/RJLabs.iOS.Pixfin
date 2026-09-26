@@ -3,22 +3,27 @@ import XCTest
 
 /// End-to-end tests for the **Progress** tab, second in the tab bar. Each test launches onto an
 /// active tank and switches to the tab. The charts are opaque to XCUITest, so assertions ride
-/// the SwiftUI chrome: the tab's root anchor, the share button in its navigation bar, Goals met,
+/// the SwiftUI chrome: the tab's root anchor, the share button in its navigation bar and whether
+/// it has a plan to post, Goals met,
 /// the plan's cards, Your companion, Your steps and its week menu, Changes, Activity level and its
 /// info sheet, and the Connect-Apple-Health prompt.
 final class ProgressUITests: PixfinUITestCase {
 
-    /// The tab opens from the tab bar, and its Share button is in the navigation bar and
-    /// reachable. Share isn't tapped - it presents the system share sheet, which is fragile to
-    /// assert/dismiss across iOS versions; its presentation is a reducer-test concern, so the
-    /// e2e just confirms the button is present and hittable. There is no close button: the tab
-    /// bar is the way off a tab.
+    /// The tab opens from the tab bar, and its Share button is in the navigation bar, reachable,
+    /// and enabled once the plan it posts has drawn. Share isn't tapped - it presents the system
+    /// share sheet, which is fragile to assert/dismiss across iOS versions; what it posts is a
+    /// reducer-test concern, so the e2e just confirms the button is there to use. There is no close
+    /// button: the tab bar is the way off a tab. `readableSteps` gives the HealthKit mock a week of
+    /// steps, so the plan draws.
     func testProgressTabOpensWithShare() {
-        openProgress()
+        openProgress(readableSteps: true)
 
         let share = app.buttons[AccessibilityID.Progress.share]
         XCTAssertTrue(share.waitForExistence(timeout: 5), "Share button missing from the Progress tab")
         XCTAssertTrue(share.isHittable, "Share button is not reachable")
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: share)
+        XCTAssertEqual(XCTWaiter().wait(for: [enabled], timeout: 5), .completed,
+                       "Share never enabled over the plan")
     }
 
     /// The tab opens on Goals met: how many days the reader has walked their plan.
@@ -119,12 +124,16 @@ final class ProgressUITests: PixfinUITestCase {
     /// With HealthKit authorization denied, the tab's steps cards show the "Connect Apple
     /// Health" prompt in place of their charts. (`denyPermissions` makes the in-process
     /// HealthKit mock report unauthorized, so `stepsAccess` resolves to `.denied`.) Every steps
-    /// card draws one, so the first is enough.
+    /// card draws one, so the first is enough. With no plan to post, Share stays disabled.
     func testProgressShowsConnectHealthPromptWhenHealthKitDenied() {
         openProgress(denyPermissions: true)
         let prompt = app.buttons.matching(identifier: AccessibilityID.Progress.connectHealth).firstMatch
         XCTAssertTrue(prompt.waitForExistence(timeout: 5),
                       "The Progress tab did not show the Connect Apple Health prompt with HealthKit denied")
+
+        let share = app.buttons[AccessibilityID.Progress.share]
+        XCTAssertTrue(share.exists, "Share button missing from the Progress tab")
+        XCTAssertFalse(share.isEnabled, "Share should have nothing to post without steps")
     }
 
     // MARK: - Helpers

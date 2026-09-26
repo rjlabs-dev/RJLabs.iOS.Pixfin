@@ -10,12 +10,12 @@ import UIKit
 
 @testable import SharedUI
 
-/// Snapshot coverage for the three share artifacts `SharingService` renders to
-/// images: `TankProgressCard`, `CreaturePortraitCard`, and `StatsSummaryCard`.
-/// Each card carries its own `.frame`, so there's no device axis — only
-/// light/dark and (for the two creature cards) the feed/story aspect, captured
-/// via the `.sizeThatFits` strategy directly on the SwiftUI view (the card's own
-/// `.frame` gives it an intrinsic size, so no `UIHostingController` is needed).
+/// Snapshot coverage for the share artifacts `SharingService` renders to images:
+/// `TankProgressCard`, `CreaturePortraitCard`, `CreatureRosterCard` and
+/// `ProgressSummaryCard`. Each card carries its own `.frame`, so there's no device
+/// axis — only light/dark and the feed/story aspect, captured via the
+/// `.sizeThatFits` strategy directly on the SwiftUI view (the card's own `.frame`
+/// gives it an intrinsic size, so no `UIHostingController` is needed).
 ///
 /// The aspect axis is an inner loop rather than a third `arguments:` collection
 /// — Swift Testing's parameterized overload tops out at two — with the format
@@ -109,23 +109,27 @@ struct ShareCardSnapshotTests {
         }
     }
 
-    @Test(arguments: ShareCardFixtures.Stats.allCases, SnapshotLanguage.allCases)
-    func statsSummary(fixture: ShareCardFixtures.Stats, language: SnapshotLanguage) {
+    /// The Progress tab's card, with and without the two lines a reader's post can leave out - the
+    /// rise since the plan started, and the creature - and with neither, on a plan's first day.
+    @Test(arguments: ShareCardFixtures.ProgressSummary.allCases, SnapshotLanguage.allCases)
+    func progressSummary(fixture: ShareCardFixtures.ProgressSummary, language: SnapshotLanguage) {
         for appearance in ShareCardFixtures.appearances(for: language) {
-            let view = StatsSummaryCard(data: fixture.data)
-                .environment(\.colorScheme, appearance.colorScheme)
-                .snapshotLanguage(language)
-                .preferredColorScheme(appearance.colorScheme)
+            for format in ShareCardFormat.allCases {
+                let view = ProgressSummaryCard(data: fixture.data, format: format)
+                    .environment(\.colorScheme, appearance.colorScheme)
+                    .snapshotLanguage(language)
+                    .preferredColorScheme(appearance.colorScheme)
 
-            assertSnapshot(
-                of: view,
-                as: .image(
-                    layout: .sizeThatFits,
-                    traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
-                ),
-                named: "\(fixture.label)-\(appearance.label)",
-                language: language
-            )
+                assertSnapshot(
+                    of: view,
+                    as: .image(
+                        layout: .sizeThatFits,
+                        traits: UITraitCollection(userInterfaceStyle: appearance.uiStyle)
+                    ),
+                    named: "plan-\(fixture.label)-\(format.rawValue)-\(appearance.label)",
+                    language: language
+                )
+            }
         }
     }
 }
@@ -312,35 +316,76 @@ enum ShareCardFixtures {
         }
     }
 
-    enum Stats: String, CaseIterable, Sendable {
-        case activeWeek   // every day populated
-        case sparseWeek   // mostly-zero week — exercises the dimmed-bar path
-        case premiumWeek  // active week + the subscriber all-time records section
+    /// The Progress tab's card: a plan two weeks along - 6,500 a day, up 1,700 from before it,
+    /// seven goals met and a juvenile goldfish in its Shubunkin colours - and the same plan without
+    /// the rise, without the creature, and a plan on its first day with neither, nor a goal met.
+    enum ProgressSummary: String, CaseIterable, Sendable {
+        case full
+        case withoutRise
+        case withoutCompanion
+        case firstDay
 
         var label: String { rawValue }
 
-        var data: StatsShareData {
+        var data: ProgressShareData {
             switch self {
-            case .activeWeek:
-                return ShareCardFixtures.statsData(
-                    stepCounts: [4_200, 8_100, 6_500, 9_800, 7_300, 11_200, 5_400]
+            case .full:
+                return ProgressShareData(
+                    goal: 6_500,
+                    rise: 1_700,
+                    bar: ShareCardFixtures.twoWeekBar,
+                    goalsMet: ShareCardFixtures.goalsMet,
+                    companion: ShareCardFixtures.companion
                 )
-            case .sparseWeek:
-                return ShareCardFixtures.statsData(
-                    stepCounts: [0, 5_600, 0, 0, 3_100, 0, 0]
+            case .withoutRise:
+                return ProgressShareData(
+                    goal: 6_500,
+                    bar: ShareCardFixtures.twoWeekBar,
+                    goalsMet: ShareCardFixtures.goalsMet,
+                    companion: ShareCardFixtures.companion
                 )
-            case .premiumWeek:
-                return ShareCardFixtures.statsData(
-                    stepCounts: [4_200, 8_100, 6_500, 9_800, 7_300, 11_200, 5_400],
-                    records: [
-                        ShareStatRecord(label: "Best day", value: "18,432 steps"),
-                        ShareStatRecord(label: "Fastest tank", value: "4 days"),
-                        ShareStatRecord(label: "Most-raised", value: "Giant Squid"),
-                    ]
+            case .withoutCompanion:
+                return ProgressShareData(
+                    goal: 6_500,
+                    rise: 1_700,
+                    bar: ShareCardFixtures.twoWeekBar,
+                    goalsMet: ShareCardFixtures.goalsMet
+                )
+            case .firstDay:
+                return ProgressShareData(
+                    goal: 4_800,
+                    bar: .init(start: 4_800, target: 8_000, fraction: 0)
                 )
             }
         }
     }
+
+    /// A plan that started at 4,800 and is at 6,500 today: 1,700 of the 3,200 to 8,000.
+    static let twoWeekBar = ProgressShareData.Bar(start: 4_800, target: 8_000, fraction: 0.53125)
+
+    /// Seven goals met, and a week from Monday 18 May 2026: Monday met, Tuesday 60% of the way,
+    /// Wednesday met, Thursday - today - 45% so far, and three days to come. Laid out in this order
+    /// whatever the recording machine's first weekday, since the order is the tab's to pass.
+    static let goalsMet = ProgressShareData.GoalsMet(
+        count: 7,
+        week: [
+            .init(day: DayKey(year: 2026, month: 5, day: 18), fraction: 1, isMet: true, isToday: false),
+            .init(day: DayKey(year: 2026, month: 5, day: 19), fraction: 0.6, isMet: false, isToday: false),
+            .init(day: DayKey(year: 2026, month: 5, day: 20), fraction: 1, isMet: true, isToday: false),
+            .init(day: DayKey(year: 2026, month: 5, day: 21), fraction: 0.45, isMet: false, isToday: true),
+            .init(day: DayKey(year: 2026, month: 5, day: 22), fraction: 0, isMet: false, isToday: false),
+            .init(day: DayKey(year: 2026, month: 5, day: 23), fraction: 0, isMet: false, isToday: false),
+            .init(day: DayKey(year: 2026, month: 5, day: 24), fraction: 0, isMet: false, isToday: false),
+        ]
+    )
+
+    /// A juvenile goldfish in its Shubunkin colours, named by the reader.
+    static let companion = ProgressShareData.Companion(
+        name: "Goldie",
+        species: .goldfish,
+        stageIndex: 2,
+        variantID: "shubunkin"
+    )
 
     // MARK: Builders
 
@@ -423,22 +468,6 @@ enum ShareCardFixtures {
         )
     }
 
-    static func statsData(
-        stepCounts: [Int],
-        records: [ShareStatRecord] = []
-    ) -> StatsShareData {
-        func series(_ counts: [Int]) -> [DayCount] {
-            counts.enumerated().map {
-                DayCount(day: DayKey(year: 2026, month: 5, day: $0.offset + 1), count: $0.element)
-            }
-        }
-        return StatsShareData(
-            steps: series(stepCounts),
-            windowStart: anchor,
-            windowEnd: anchor.addingTimeInterval(7 * 86_400),
-            records: records
-        )
-    }
 }
 
 // MARK: - Inline species (real ids + stage ids so sprites resolve)

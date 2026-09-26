@@ -35,6 +35,20 @@ struct ProgressGoalsMet: Equatable {
         let isToday: Bool
 
         var id: DayKey { day }
+
+        /// How much of its ring the day fills: all of it for a day that met its goal, the way to its
+        /// goal for one short of it, and nothing for a day to come or before the plan. The card's
+        /// ring and the share card's are drawn from this one reading.
+        var fraction: Double {
+            switch status {
+            case .met: 1
+            case let .partway(fraction): fraction
+            case .toCome, .beforePlan: 0
+            }
+        }
+
+        /// The day met its goal: the check.
+        var isMet: Bool { status == .met }
     }
 
     /// Days from the plan's first day through today that met their goal, today among them once it

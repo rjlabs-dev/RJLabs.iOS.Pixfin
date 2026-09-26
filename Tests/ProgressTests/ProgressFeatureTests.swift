@@ -63,9 +63,9 @@ struct ProgressFeatureTests {
         ])
     }
 
-    /// One read, and every card cut from it: the share's week, Your steps' week, the periods
-    /// Changes compares, the calendar's month and the bests all come from the same series, so none
-    /// can disagree with another about a day. Nothing on the tab is locked, so a free reader's load
+    /// One read, and every card cut from it: Your steps' week, the periods Changes compares, the
+    /// calendar's month and the bests all come from the same series, so none can disagree with
+    /// another about a day. Nothing on the tab is locked, so a free reader's load
     /// reads exactly what a subscriber's does. Both tiers, because a card that only drew for one
     /// would pass a test that ran the other.
     @Test("every card is a slice of the one read, whatever the tier", arguments: [false, true])
@@ -99,7 +99,6 @@ struct ProgressFeatureTests {
         await store.finish()
 
         #expect(health.dailyStepsWindows.value.count == 1, "one read for every card")
-        #expect(store.state.weekSteps == Array(history.suffix(7)))
         #expect(store.state.calendarSteps == history.filter { $0.day.month == 5 && $0.day.year == 2026 })
         #expect(store.state.stepsBests == ProgressFeature.metricBests(from: history))
         // Your steps: this week in the calendar's own order, each day that has come read from the
@@ -382,9 +381,9 @@ struct ProgressFeatureTests {
         await store.send(.tabReappeared) {
             $0.today = Self.expectedToday
         }
-        // Until the read lands, the week ends on a today the history does not hold yet.
-        #expect(store.state.weekSteps.count == 7)
-        #expect(store.state.weekSteps.last == DayCount(day: Self.expectedToday, count: 0))
+        // Until the read lands, the week holds a today the history does not reach yet, read as
+        // nothing walked.
+        #expect(store.state.steps.days.first(where: \.isToday)?.steps == 0)
         #expect(!store.state.isLoadingSteps)
 
         await store.receive(\.stepsAuthChecked, .readable)
@@ -394,7 +393,7 @@ struct ProgressFeatureTests {
 
         await store.finish()
         #expect(health.dailyStepsWindows.value == [Self.wholeWindow])
-        #expect(store.state.weekSteps.last == DayCount(day: Self.expectedToday, count: 3_300))
+        #expect(store.state.steps.days.first(where: \.isToday)?.steps == 3_300)
     }
 
     /// Once per visit, and a return to the tab is a new visit: a prompt counted the last time
@@ -748,7 +747,7 @@ struct ProgressFeatureTests {
         await store.finish()
     }
 
-    // MARK: - The merge and the week
+    // MARK: - The merge
 
     /// The recent days replace what the history held for them - a late Watch sync can lower a
     /// day as well as raise it - and everything older stays as it was read.
@@ -777,48 +776,30 @@ struct ProgressFeatureTests {
         #expect(ProgressFeature.merge([], into: []) == [])
     }
 
-    /// The week is the seven days to today, straight from the history; a history with nothing
-    /// in it - nothing read yet - draws no bars rather than a week of zeros.
-    @Test("the week is the seven days to today, and nothing before anything is read")
-    func weekIsTheSevenDaysToToday() {
-        var state = ProgressFeature.State()
-        state.today = Self.expectedToday
-        #expect(state.weekSteps.isEmpty)
-
-        let history = Self.series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], endingOn: Self.expectedToday)
-        state.stepHistory = history
-        #expect(state.weekSteps == Array(history.suffix(7)))
-        #expect(state.windowStart == Self.expectedWindowStart)
-        #expect(state.windowEnd == Self.expectedWindowEnd)
-    }
-
     // MARK: - Share
 
-    /// Everyone who can open the tab has premium, so the card carries the all-time records for
-    /// both tiers: the weekly-only card went with the locks. The tier still rides the event,
-    /// as it does every view event on the tab.
+    /// Share posts the plan the tab draws, packed from its own cards: Your plan's goal and bar,
+    /// Changes' since-start row, Goals met and this week, and Your companion's creature at today's
+    /// stage in the colours it wears. A plan two weeks old: a week at about 4,300 a day before it,
+    /// which set its first goal at 4,800, then walking that takes today's goal to 6,500 and the last
+    /// seven days to 6,000 a day - 1,700 more than the week the plan was set from. Both tiers carry
+    /// the same card, and the tier rides the event, as it does every event on the tab.
     @Test(
-        "shareTapped shares the week with the all-time records, and tracks progress_share_tapped with the tier",
+        "shareTapped posts the plan the tab draws, and tracks progress_share_tapped with the tier",
         arguments: [false, true]
     )
-    func shareTappedSharesTheWeekAndTheRecords(isPremium: Bool) async {
+    func shareTappedPostsThePlan(isPremium: Bool) async throws {
         let sharer = RecordingSharingService()
         let recorder = RecordingAnalyticsProvider()
-        let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
-        var initial = ProgressFeature.State()
+        var initial = Self.planState(Self.twoWeekPlan, startedOn: Self.day(-13))
         // Value-backed, for the reason `everyCardSlicesTheOneRead` gives.
         initial.$entitlement = Shared(value: isPremium ? .lifetime : .notSubscribed)
-        initial.today = Self.expectedToday
-        // The best day, a fortnight back - so the week itself has none of it.
-        initial.stepHistory = [DayCount(day: DayKey(year: 2026, month: 5, day: 3), count: 18_432)]
-        let completed = Date(timeIntervalSince1970: 1_778_000_000)
-        initial.$galleryRecords = Shared(value: [
-            GalleryRecord(
-                tankID: UUID(), tankOrdinal: 1, creatureName: "Goldie", species: goldfish,
-                theme: .freshwater, startedAt: completed, completedAt: completed,
-                daysToComplete: 5, totalSteps: 52_000, seed: 1
-            ),
-        ])
+        // A goldfish three days in, at 22,000 of its 40,000: the juvenile, in its morph.
+        let tank = Self.companionTank(startedOn: -3, variantID: "shubunkin")
+        initial.$currentTank = SharedReader(value: tank)
+        initial.$lifetimeSteps = SharedReader(value: 22_000)
+        initial.$galleryRecords = Shared(value: [])
+        let goalsMet = try #require(initial.goalsMet)
         let store = TestStore(initialState: initial) {
             ProgressFeature()
         } withDependencies: {
@@ -830,33 +811,46 @@ struct ProgressFeatureTests {
         await store.send(.shareTapped)
 
         await store.finish()
-        let shared = await sharer.shared
-        #expect(shared.count == 1)
-        guard case let .statsSummary(data) = shared.first else {
-            Issue.record("expected a statsSummary share")
-            return
-        }
-        #expect(data.steps == initial.weekSteps)
-        #expect(data.windowStart == initial.windowStart)
-        #expect(data.windowEnd == initial.windowEnd)
-        // Best steps day + fastest tank + most-raised species.
-        #expect(data.records.count == 3)
-        // Most-raised value is the resolved display name, not the id.
-        #expect(data.records.last?.value == goldfish.displayName)
+        #expect(await sharer.shared == [
+            .progressSummary(ProgressShareData(
+                goal: 6_500,
+                rise: 1_700,
+                bar: .init(start: 4_800, target: 8_000, fraction: 0.53125),
+                goalsMet: .init(
+                    count: 7,
+                    week: goalsMet.week.map {
+                        .init(day: $0.day, fraction: $0.fraction, isMet: $0.isMet, isToday: $0.isToday)
+                    }
+                ),
+                companion: .init(
+                    name: "Goldie",
+                    species: tank.companionSpecies,
+                    stageIndex: 2,
+                    variantID: "shubunkin"
+                )
+            )),
+        ])
+        // Every number the card carries is one the tab's cards draw.
+        #expect(initial.plan.todayGoal == 6_500)
+        #expect(initial.plan.barFraction == 0.53125)
+        #expect(initial.changes.sincePlanStarted?.difference == 1_700)
+        #expect(goalsMet.count == 7)
+        #expect(initial.companion?.currentIndex == 2)
         #expect(await recorder.commands == [
             .track(.init(id: .progressShareTapped, properties: [.isPremium: .bool(isPremium)])),
         ])
     }
 
-    @Test("shareTapped with no records yet shares the week on its own")
-    func shareTappedWithoutRecordsSharesTheWeek() async {
+    /// The first days of a plan, with no tank: the goal, and a bar with nothing along it yet. No
+    /// rise - the plan is not a week old, so Changes has no since-start row - no Goals met before
+    /// the first one, and no creature. The plan on its own is still worth posting.
+    @Test("shareTapped on a plan's first day with no tank posts the goal and its bar alone")
+    func shareTappedOnAPlansFirstDay() async {
         let sharer = RecordingSharingService()
-        // A recording service rather than the inert one: this store is exhaustive, and the
-        // inert service's flush never returns, which `finish()` would report as an effect
-        // still in flight.
         let recorder = RecordingAnalyticsProvider()
-        var initial = ProgressFeature.State()
+        var initial = Self.planState([4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 1_000], startedOn: Self.expectedToday)
         initial.$entitlement = Shared(value: .lifetime)
+        initial.$currentTank = SharedReader(value: nil)
         initial.$galleryRecords = Shared(value: [])
         let store = TestStore(initialState: initial) {
             ProgressFeature()
@@ -870,15 +864,71 @@ struct ProgressFeatureTests {
 
         await store.finish()
         #expect(await sharer.shared == [
-            .statsSummary(StatsShareData(
-                steps: initial.weekSteps,
-                windowStart: initial.windowStart,
-                windowEnd: initial.windowEnd
+            .progressSummary(ProgressShareData(
+                goal: 4_800,
+                bar: .init(start: 4_800, target: 8_000, fraction: 0)
             )),
         ])
         #expect(await recorder.commands == [
             .track(.init(id: .progressShareTapped, properties: [.isPremium: .bool(true)])),
         ])
+    }
+
+    /// Share is there only while the plan's cards draw the plan: with the Connect prompt up there
+    /// is no plan to state, and while the read is on its way the numbers would be a starter goal
+    /// that is not the reader's. The button is disabled then; a tap that lands anyway - one already
+    /// on its way as the prompt went up - posts nothing and reports nothing.
+    @Test(
+        "shareTapped without a plan to post shares nothing and reports nothing",
+        arguments: [
+            (ProgressFeature.StepsAccess.denied, false),
+            (.unknown, false),
+            (.granted, true),
+            (.unavailable, true),
+        ]
+    )
+    func shareTappedWithoutAPlanSharesNothing(access: ProgressFeature.StepsAccess, isLoading: Bool) async {
+        let recorder = RecordingAnalyticsProvider()
+        var initial = Self.planState([4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 4_300, 1_000], startedOn: Self.expectedToday)
+        initial.$entitlement = Shared(value: .lifetime)
+        initial.stepsAccess = access
+        initial.isLoadingSteps = isLoading
+        #expect(!initial.canShare)
+        #expect(initial.shareData(from: initial.planHistory) == nil)
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.sharingService = UnimplementedSharingService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.shareTapped)
+
+        await store.finish()
+        #expect(await recorder.commands == [])
+    }
+
+    /// Share follows what the plan's cards draw, over every answer about steps: the plan, including
+    /// over a store found locked on a return, which keeps what the tab drew.
+    @Test(
+        "Share is enabled exactly when the plan's cards draw the plan",
+        arguments: [
+            (ProgressFeature.StepsAccess.unknown, false, false),
+            (.unknown, true, false),
+            (.granted, true, false),
+            (.granted, false, true),
+            (.unavailable, true, false),
+            (.unavailable, false, true),
+            (.denied, false, false),
+        ]
+    )
+    func canShareFollowsThePlanCards(access: ProgressFeature.StepsAccess, isLoading: Bool, expected: Bool) {
+        var state = ProgressFeature.State()
+        state.stepsAccess = access
+        state.isLoadingSteps = isLoading
+        #expect(state.canShare == expected)
+        #expect(state.canShare == (state.planCards == .plan))
     }
 
     // MARK: - Connect-Health prompt
@@ -1340,12 +1390,7 @@ struct ProgressFeatureTests {
     /// draws from today.
     @Test("the plan cards' numbers from a seeded series and the plan's first day")
     func planFromASeededSeriesAndItsStart() {
-        let values = [
-            4_300, 4_200, 0, 4_400, 4_300, 4_300, 4_200,
-            4_800, 5_100, 4_900, 5_300, 0, 5_600, 5_400,
-            5_800, 6_100, 5_900, 6_400, 6_200, 6_300, 3_200,
-        ]
-        let state = Self.planState(values, startedOn: Self.day(-13))
+        let state = Self.planState(Self.twoWeekPlan, startedOn: Self.day(-13))
         let plan = state.plan
 
         #expect(plan.start == ProgressPlan.Start(day: Self.day(-13), goal: 4_800))
@@ -2098,12 +2143,7 @@ extension ProgressFeatureTests {
         Calendar.current.startOfDay(for: fixedNow)
     }
 
-    /// The weekly chart's window at `fixedNow`: the six days before today, and today.
-    fileprivate static var expectedWindowStart: Date {
-        Calendar.current.date(byAdding: .day, value: -6, to: todayStart) ?? todayStart
-    }
-
-    /// Exclusive: the start of tomorrow.
+    /// Where a read that runs through today ends at `fixedNow`, exclusive: the start of tomorrow.
     fileprivate static var expectedWindowEnd: Date {
         Calendar.current.date(byAdding: .day, value: 1, to: todayStart) ?? todayStart
     }
@@ -2198,6 +2238,15 @@ extension ProgressFeatureTests {
             seed: 1
         )
     }
+
+    /// Twenty-one days to today for a plan two weeks old, oldest first: a week at about 4,300 a day
+    /// before it, which set its first goal at 4,800 (`day(-13)`), then two weeks of walking more,
+    /// which take today's goal to 6,500, and 3,200 walked so far today.
+    fileprivate static let twoWeekPlan = [
+        4_300, 4_200, 0, 4_400, 4_300, 4_300, 4_200,
+        4_800, 5_100, 4_900, 5_300, 0, 5_600, 5_400,
+        5_800, 6_100, 5_900, 6_400, 6_200, 6_300, 3_200,
+    ]
 
     /// Eleven days to today for Goals met, oldest first: a week at 4,300 a day, which sets a goal of
     /// 4,800; 6,000 against it three days back; 5,000 against 5,000 two days back; 3,060 against

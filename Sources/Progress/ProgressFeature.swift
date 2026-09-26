@@ -12,7 +12,8 @@ import SwiftUI
 /// tank's creature at every stage it has reached ("Your companion"), a week's steps against each
 /// day's goal ("Your steps"), how the reader's walking has moved ("Changes") and where it sits on a
 /// scale of steps a day ("Activity level"), then the activity calendar, personal bests and tank
-/// records. The share button in its navigation bar renders a summary card through `SharingService`.
+/// records. The share button in its navigation bar posts the plan and how it is going as a card
+/// (`ProgressShareData`), packed from what those cards draw, through `SharingService`.
 ///
 /// **Every steps card slices one read.** The tab reads the reader's daily steps once, ten
 /// years of them (`State.stepHistory`), and cuts the weeks, the periods Changes compares, the
@@ -147,18 +148,6 @@ public struct ProgressFeature {
         }
 
         // MARK: Slices of the history
-
-        /// The share card's week: its first day, six days before `today`.
-        var windowStart: Date { ProgressFeature.weekWindow(through: today).from }
-
-        /// The share card's week: its end, exclusive, the start of the day after `today`.
-        var windowEnd: Date { ProgressFeature.weekWindow(through: today).to }
-
-        /// The seven days to `today`, oldest first: the week the share card posts. Your steps draws
-        /// the locale's week instead (`steps`), this week or one of the three before it.
-        var weekSteps: [DayCount] {
-            ProgressFeature.days(from: windowStart, to: windowEnd, of: stepHistory)
-        }
 
         /// "Activity calendar" - the days of the month on show that the history holds.
         var calendarSteps: [DayCount] {
@@ -555,19 +544,15 @@ public struct ProgressFeature {
                 return readSteps(state)
 
             case .shareTapped:
-                // Render the summary card and present the share sheet: the week's steps and the
-                // all-time records. The records used to be a subscriber's only; everyone who can
-                // open the tab has premium, so they ride along for both tiers, and a reader with
-                // none yet shares the week on its own. Fire-and-forget - no follow-up action;
-                // analytics is tracked in the `.analytics` modifier.
-                let records = Self.shareRecords(stepsBests: state.stepsBests, galleryRecords: state.galleryRecords)
-                return .run { [steps = state.weekSteps, start = state.windowStart, end = state.windowEnd, records, sharingService] _ in
-                    await sharingService.share(.statsSummary(StatsShareData(
-                        steps: steps,
-                        windowStart: start,
-                        windowEnd: end,
-                        records: records
-                    )))
+                // Render the plan's card and present the share sheet, packed from what the cards
+                // above draw (`shareData(from:)`), so the card says what the screen does. Refused
+                // while there is no plan to post: the button is disabled then, so only a tap
+                // already on its way as the plan went - the Connect prompt going up under it - can
+                // land here. Fire-and-forget - no follow-up action; analytics is tracked in the
+                // `.analytics` modifier.
+                guard let data = state.shareData(from: state.planHistory) else { return .none }
+                return .run { [sharingService] _ in
+                    await sharingService.share(.progressSummary(data))
                 }
 
             case .connectAppleHealthTapped:
@@ -630,7 +615,11 @@ public struct ProgressFeature {
             case .connectAppleHealthTapped:
                 return [Self.connectHealthCommand(.progressConnectHealthTapped, state: state)]
 
+            // A tap that shares, and nothing about what it shares: the card's numbers are Health
+            // measurements of the reader. A tap refused for want of a plan posts nothing, and
+            // reports nothing.
             case .shareTapped:
+                guard state.canShare else { return [] }
                 return [.track(.init(
                     id: .progressShareTapped,
                     properties: [.isPremium: .bool(state.entitlement.isPremium)]
@@ -790,41 +779,6 @@ public struct ProgressFeature {
 
     // MARK: Slicing the history
 
-    /// The share card's week, half-open: the six days before `today`, and `today`.
-    static func weekWindow(through today: DayKey) -> (from: Date, to: Date) {
-        let calendar = Calendar.current
-        let todayStart = today.start(in: calendar) ?? calendar.startOfDay(for: Date())
-        let from = calendar.date(byAdding: .day, value: -6, to: todayStart) ?? todayStart
-        let to = calendar.date(byAdding: .day, value: 1, to: todayStart) ?? todayStart
-        return (from, to)
-    }
-
-    /// One entry for each day from `start` up to `end`, oldest first, read from `history`.
-    ///
-    /// A day the history does not hold reads as none walked. Only ever today, and only for the
-    /// moment between a return on a new day and its read landing: the history runs through the
-    /// day it was read on. A history with nothing in it - nothing read yet - gives no days at
-    /// all, so a share with no read behind it posts no bars rather than a week of zeros.
-    static func days(from start: Date, to end: Date, of history: [DayCount]) -> [DayCount] {
-        guard !history.isEmpty else { return [] }
-        let calendar = Calendar.current
-        let first = DayKey(start, calendar: calendar)
-        // The window is at the end of the history, so its newest days are all it needs.
-        let held = Dictionary(
-            history.reversed().prefix { $0.day >= first }.map { ($0.day, $0.count) },
-            uniquingKeysWith: { newest, _ in newest }
-        )
-        var days: [DayCount] = []
-        var cursor = calendar.startOfDay(for: start)
-        while cursor < end {
-            let day = DayKey(cursor, calendar: calendar)
-            days.append(DayCount(day: day, count: held[day] ?? 0))
-            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
-            cursor = next
-        }
-        return days
-    }
-
     /// The days of the month starting `monthStart` that `history` holds, oldest first. A day it
     /// does not hold - one still to come - is left out, and the calendar draws it blank.
     static func calendarDays(of history: [DayCount], monthStart: Date) -> [DayCount] {
@@ -963,37 +917,6 @@ public struct ProgressFeature {
             topSpecies: topSpecies.map { .init(species: $0.species, count: $0.count) }
         )
     }
-
-    /// The all-time records for the share card - best steps day, fastest tank,
-    /// most-raised species. Each is included only when it exists, so a reader with
-    /// no records yet still shares the week's chart on its own. Labels + value formats
-    /// reuse the tab's own catalog.
-    static func shareRecords(stepsBests: MetricBests, galleryRecords: [GalleryRecord]) -> [ShareStatRecord] {
-        var records: [ShareStatRecord] = []
-
-        if let bestDay = stepsBests.bestDay, bestDay.value > 0 {
-            records.append(ShareStatRecord(
-                label: String(localized: "Progress.PersonalBests.BestDay", bundle: .module),
-                value: String(localized: "Progress.TankRecords.Steps \(bestDay.value.formatted())", bundle: .module)
-            ))
-        }
-
-        let tank = tankRecords(from: galleryRecords)
-        if let fastest = tank.fastestTank {
-            records.append(ShareStatRecord(
-                label: String(localized: "Progress.TankRecords.Fastest", bundle: .module),
-                value: String(localized: "Progress.TankRecords.DayCount \(fastest.value)", bundle: .module)
-            ))
-        }
-        if let species = tank.topSpecies {
-            records.append(ShareStatRecord(
-                label: String(localized: "Progress.TankRecords.TopSpecies", bundle: .module),
-                value: species.species.displayName
-            ))
-        }
-
-        return records
-    }
 }
 
 // MARK: - View
@@ -1048,6 +971,9 @@ struct ProgressContent: View {
                     } label: {
                         Image(systemName: "square.and.arrow.up")
                     }
+                    // Nothing to post without a plan: with the Connect prompt up, and for the
+                    // moment the first read takes.
+                    .disabled(!store.canShare)
                     .accessibilityLabel(Text("Progress.Share", bundle: .module))
                     .accessibilityIdentifier(AccessibilityID.Progress.share)
                 }

@@ -1,17 +1,44 @@
 #if os(iOS)
 import SwiftUI
 
-/// The words about the reader's walking plan that two screens say, said one way: where the plan
-/// goes and the day it gets there, and how it is set. Onboarding's plan page says them before the
-/// price; the Progress tab's Your plan card says them again on every day after it.
+/// The words about the reader's walking plan that two surfaces say, said one way: where the plan
+/// goes and the day it gets there, and how it is set, which onboarding's plan page says before the
+/// price and the Progress tab's Your plan card again on every day after it; and a day's goal, the
+/// ends of the plan's bar and the goals met so far, which the Progress tab says and its share card
+/// posts.
 ///
-/// **In SharedUI because both screens say them and neither may import the other** - the rule
+/// **In SharedUI because both surfaces say them and neither may import the other** - the rule
 /// `StepPace` keeps in `Progression` for the plan's numbers. SharedUI links no `Progression`, so
 /// the numbers come in from the callers: the target, the days to it, and the week the goal is read
 /// over. Every caller passes the same ones (`WalkPlanProjection.targetSteps`,
 /// `WalkPlanProjection.daysToTarget(fromGoal:)`, `StepPace.windowDays`), which is what keeps the
 /// words and the arithmetic in step.
 public enum WalkPlanWords {
+
+    /// "5,300 steps a day": a day's goal, with `number` - the goal, formatted by the caller and set
+    /// in its own font - inside its phrase, so the words keep their own order around it in every
+    /// language ("1日5,300歩", "每天 5,300 步"). Your plan's big line, and the share card's.
+    public static func dailyGoal(_ number: Text) -> Text {
+        Text("WalkPlan.DailyGoal \(number)", bundle: .module)
+    }
+
+    /// "Start: 4,800", under the left end of the plan's bar: the goal the plan had on its first day,
+    /// `number` set as the caller sets it.
+    public static func barStart(_ number: Text) -> Text {
+        Text("WalkPlan.Bar.Start \(number)", bundle: .module)
+    }
+
+    /// "Target: 8,000", under the right end of the plan's bar: the daily goal it rises toward.
+    public static func barTarget(_ number: Text) -> Text {
+        Text("WalkPlan.Bar.Target \(number)", bundle: .module)
+    }
+
+    /// "12 goals met": the days since the plan started that met their goal, `count` inside its
+    /// phrase so the plural can follow it. At least one - before the first, the tab says what earns
+    /// one instead and the share card leaves the line out.
+    public static func goalsMet(_ count: Int) -> Text {
+        Text("WalkPlan.GoalsMet \(count)", bundle: .module)
+    }
 
     /// "8,000 steps a day by Sunday, November 8, if you walk your plan", or, for a plan already at
     /// the target or past it, "Your plan already reaches 8,000 steps a day. Keep it there."
