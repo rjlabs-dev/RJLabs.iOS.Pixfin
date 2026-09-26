@@ -45,7 +45,7 @@ public enum AccessibilityID {
         public static let back = "onboarding.back"
         /// The shell's Continue on a question page and on the companion and naming pages,
         /// disabled until the page has an answer, and the meet page's Let's go and the
-        /// how-it-helps and different pages' Continue, which have no answer to wait for. Every
+        /// how-it-helps, different and rating pages' Continue, which have no answer to wait for. Every
         /// page built for the question tour takes it, whatever its button says; the pages the
         /// tour had before its questions keep their own ids below.
         public static let continueButton = "onboarding.continue"
@@ -140,15 +140,17 @@ public enum AccessibilityID {
             "onboarding.building.row.\(row)"
         }
 
-        /// The plan page, the tour's last, which was the pace page earlier in 3.0.0: its root is
+        /// The plan page, which was the pace page earlier in 3.0.0: its root is
         /// `onboarding.plan`, and **its controls keep the pace page's ids**, since shipped ids
         /// stay frozen.
         ///
         /// `planAverage` is the line under the plan quoting the reader's usual steps, present
         /// only when a week of steps came back - its value says average, which is what that page
-        /// showed before it led with a plan. `planContinue` ends the tour from the page when it
-        /// has a plan and Health can see steps; its value still says done, the pace page's
-        /// button. `planOpenHealth` / `planNotNow` are the pair offered when no steps came back.
+        /// showed before it led with a plan. `planContinue` leads on from the page when it has a
+        /// plan and Health can see steps - to the rating page (`page("rating")`), whose Continue
+        /// is the shell's own, or out of the Settings replay; its value still says done, the pace
+        /// page's button. `planOpenHealth` / `planNotNow` are the pair offered when no steps came
+        /// back.
         public static let planAverage = "onboarding.pace.average"
         public static let planContinue = "onboarding.pace.done"
         public static let planOpenHealth = "onboarding.pace.open-health"

@@ -1460,7 +1460,7 @@
       }
     },
     "Onboarding.Common.Continue" : {
-      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion and naming pages, which stays dimmed until the page has an answer, under its how-it-helps page, which asks for nothing, and under its plan page, the tour's last, where it ends the tour. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the plan page. Use the language's standard word for continuing.",
+      "comment" : "Forward CTA on the Health screen, and the Continue pinned under every question page of the onboarding tour and under its companion and naming pages, which stays dimmed until the page has an answer, under its how-it-helps and rating pages, which ask for nothing, and under its plan page, where it moves on to the rating page, or in a replayed tour ends it. On the rating page it ends the tour, and it must work whether or not Apple's rating dialog appeared over that page. On the companion page the chosen creature's picture leads the word, so it must not name or refer to the creature itself. Before a request, the Health screen's always opens Apple's Health sheet (deliberately 'Continue', never 'Allow' or 'Connect'); when access is already granted (a replayed tour) it moves on to the plan page. Use the language's standard word for continuing.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -8588,7 +8588,7 @@
       }
     },
     "Onboarding.Plan.Title %@" : {
-      "comment" : "Onboarding's last page (the plan page), headline: the daily step goal Pixfin sets for the reader - from their own week in Apple Health (their average plus a few minutes of walking), or, when Health has too little of it, from how active they said their days are. The same goal the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). 'Plan' frames it as something personal the app has worked out for the reader. Identical wording on the plan page and under the paywall's prices headline (Paywall.Plans.Hero.Plan %@).",
+      "comment" : "Onboarding's plan page, headline: the daily step goal Pixfin sets for the reader - from their own week in Apple Health (their average plus a few minutes of walking), or, when Health has too little of it, from how active they said their days are. The same goal the tank then shows every day. %@ is that number, already formatted with the language's digit grouping (4,800). 'Plan' frames it as something personal the app has worked out for the reader. Identical wording on the plan page and under the paywall's prices headline (Paywall.Plans.Hero.Plan %@).",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -8648,7 +8648,7 @@
       }
     },
     "Onboarding.Plan.Usual %@" : {
-      "comment" : "Onboarding's last page (the plan page), the line under 'Your plan: 4,800 steps a day' when the plan is set from the reader's week: the plan asks only a few minutes more walking than the reader's usual day. %@ is their daily average, formatted with digit grouping (4,300). Reassuring, never judging. The Japanese here breaks the line after 、, for the narrow page.",
+      "comment" : "Onboarding's plan page, the line under 'Your plan: 4,800 steps a day' when the plan is set from the reader's week: the plan asks only a few minutes more walking than the reader's usual day. %@ is their daily average, formatted with digit grouping (4,300). Reassuring, never judging. The Japanese here breaks the line after 、, for the narrow page.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -8883,6 +8883,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接下來的路"
+          }
+        }
+      }
+    },
+    "Onboarding.Rating.Line" : {
+      "comment" : "Onboarding, the rating page - the line under its title (Onboarding.Rating.Title), under the reader's companion grown up. It says why a rating helps: Pixfin is made by an independent developer, and ratings are how other people who walk find the app. Apple's own rating dialog opens over the page a second after it arrives, so this line must not ask for a rating, mention stars or a number of ratings, or tell the reader to tap anything - the dialog may not appear at all. Use the paywall's word for the indie developer (Paywall.Benefit.IndieDeveloper.Title) and your App Store's own word for ratings. 'Other walkers' may become 'other people', since whoever finds the app next has a gender your language may otherwise mark. German, Japanese and Chinese leave Pixfin out of their title, so their line names it: Pixfin itself, never 'this app'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin stammt von einem Indie-Entwickler, und über Bewertungen finden andere die App."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's made by an indie developer, and ratings are how other walkers find it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es obra de un desarrollador indie, y las valoraciones ayudan a que otras personas encuentren la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est l’œuvre d’un développeur indépendant, et les notes aident d’autres personnes à découvrir l’app."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È opera di uno sviluppatore indie, e le valutazioni aiutano altre persone a scoprire l’app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin は個人開発者がつくっています。評価は、ほかの歩く人がこのアプリを見つける手がかりになります。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É obra de um desenvolvedor indie, e as avaliações ajudam outras pessoas a encontrar o app."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 出自一位独立开发者之手，评分能帮助其他爱走路的人发现它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin 出自一位獨立開發者之手，評分能幫助其他愛走路的人發現它。"
+          }
+        }
+      }
+    },
+    "Onboarding.Rating.Title" : {
+      "comment" : "Onboarding, the rating page - its title. The page comes straight after the plan page, the tour's payoff, and before the price: it shows the reader's companion grown up, with a gold star above it, and a second after it arrives Apple's own rating dialog opens over it. The page itself asks for nothing, so the title must not ask for a rating, mention stars or a number of ratings, or tell the reader to tap anything - the dialog may not appear at all. It says Pixfin is made for people who walk, like the reader. 'Walkers' describes the reader, whose gender is unknown: where your language would use a gendered noun, or an adjective or participle agreeing with the reader, use a construction that agrees with no one: 'people who walk', or a relative clause with no gender, such as 'vous qui marchez', 'quien camina', 'chi cammina' or 'quem caminha' - not 'ceux qui', 'los que' or 'os que', which are masculine. A participle such as 'made' may agree with Pixfin, never with the creature - or leave it out, as several languages do. A large title: keep it to about two lines on a small iPhone, and one line in Japanese and Chinese - where that means leaving Pixfin out of the title, name it in the line under it instead (Onboarding.Rating.Line), as those languages do.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für alle, die gern zu Fuß gehen – wie du"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin is made for walkers like you"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin es para quien camina, como tú"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin, fait pour vous qui marchez"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pixfin è per chi cammina, come te"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "歩くあなたのために"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Pixfin é para quem caminha, como você"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "专为爱走路的你打造"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "專為愛走路的你打造"
           }
         }
       }

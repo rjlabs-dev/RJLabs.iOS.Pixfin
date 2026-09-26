@@ -8,11 +8,12 @@ import SwiftUI
 import UIKit
 #endif
 
-/// The tour's last page, after the loader (after the Health page in the Settings replay): the
-/// thing the reader is about to pay for. "Your plan: 4,800 steps a day", then where the plan
-/// goes if they walk it, what it buys the companion, the answers it was built from, and how it
-/// is set. Its controls - Continue, or Open Health with "Not now" beside it - are in the shell's
-/// pinned bar below the page (`OnboardingStepControls`).
+/// The page after the loader, and the thing the reader is about to pay for: "Your plan: 4,800
+/// steps a day", then where the plan goes if they walk it, what it buys the companion, the
+/// answers it was built from, and how it is set. A new reader goes on from it to the rating
+/// page; in the Settings replay it follows the Health page and is the last page. Its controls -
+/// Continue, or Open Health with "Not now" beside it - are in the shell's pinned bar below the
+/// page (`OnboardingStepControls`).
 ///
 /// **A plan for every reader.** With a week of steps the plan is the tank's own goal, the
 /// week's average plus about five minutes of walking (`StepPace`); with too little of the week

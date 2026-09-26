@@ -46,6 +46,13 @@ public enum AnalyticsEventId: String, Sendable {
     /// named companion before the questions), and Continue on the how-it-helps and different
     /// pages. Next on the widget page was one, as `step: surface`, until the placement page
     /// replaced that page with a question, whose Continue is `onboarding_question_answered`.
+    ///
+    /// **Continue on the plan page is one when it moves on** - to the rating page, on a new
+    /// reader's path - as `step: plan`, and so is the rating page's Continue whenever a page
+    /// follows it. Either reports nothing of its own when it finishes the tour instead, since
+    /// `onboarding_completed` says so: the plan's in the Settings replay, the rating page's
+    /// while it is a new reader's last. Rows from before the rating page have no `step: plan`,
+    /// because the plan's Continue could only finish then.
     case onboardingNextTapped              = "onboarding_next_tapped"
     /// "Already subscribed? Restore", under Get started on the tour's first page - the
     /// reference app's "Already have an account? Sign in". A reinstalling subscriber runs the
@@ -152,6 +159,17 @@ public enum AnalyticsEventId: String, Sendable {
     /// reader's return leads on, with the reminder set if notifications are on by then - which
     /// `onboarding_completed`'s `reminders_granted` says.
     case onboardingRemindersSettingsOpened = "onboarding_reminders_settings_opened"
+    /// Apple's rating dialog was asked for, a second after the tour's rating page arrived -
+    /// the page after the plan, before any price. At most once per run of the tour, and never
+    /// when the reader left the page inside that second. Carries `is_replay` alone, which is
+    /// always false: the Settings replay never reaches the page.
+    ///
+    /// **Requested, never shown.** Apple says nothing about whether its dialog appeared - it
+    /// shows it at most three times a year per app, not at all once the reader has turned
+    /// in-app rating requests off, and never in TestFlight - and a backgrounded app has no
+    /// scene to present it in. So this counts the asks, and the result it exists to move is the
+    /// ratings count in App Store Connect, week by week, before and after the release.
+    case onboardingReviewRequested         = "onboarding_review_requested"
     case onboardingCompleted               = "onboarding_completed"
 
     // Six ids retired with the hard paywall (2.4.0), and never to be reused -
@@ -593,6 +611,15 @@ public enum AnalyticsEventId: String, Sendable {
     case tankSoundToggled                  = "tank_sound_toggled"
     case tankCreated                       = "tank_created"
     case tankArchivedToGallery             = "tank_archived_to_gallery"
+    /// Apple's rating dialog was asked for as a tank completed: a first tank, after at least
+    /// three active days. The second of Pixfin's two asks, after onboarding's
+    /// (`onboarding_review_requested`), and the one a subscriber meets when their creature grows
+    /// up. Carries `tank_id` and `tank_ordinal`.
+    ///
+    /// Declared long before it was sent: until onboarding's ask arrived nothing emitted it, so
+    /// the only rating prompt there was went unmeasured. **Requested, never shown**, for the
+    /// reasons its onboarding twin gives - and a completion landed off a background step
+    /// delivery asks with no scene to present in, which the background gate drops with it.
     case tankReviewPromptRequested         = "tank_review_prompt_requested"
     case tankCompletionShareTapped         = "tank_completion_share_tapped"
     case tankProgressShareTapped           = "tank_progress_share_tapped"

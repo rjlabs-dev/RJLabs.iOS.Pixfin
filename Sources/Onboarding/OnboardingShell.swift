@@ -68,6 +68,11 @@ struct OnboardingScreenContent: View {
     /// back from the notification settings the reminders page sent them to is led on.
     @Environment(\.scenePhase) private var scenePhase
 
+    /// How long a move between pages takes: the push, or the cross-fade under Reduce Motion.
+    /// What the rating page waits out before it cheers, so the cheer plays on a page that has
+    /// landed.
+    static let moveDuration: Double = 0.35
+
     /// Spelled out rather than left to the memberwise init: Swift makes that one `private`
     /// when any stored property is, and the two wrappers above are - so without this the
     /// snapshot suite (a different module) couldn't construct it.
@@ -120,7 +125,7 @@ struct OnboardingScreenContent: View {
         )
         // Every move animates: the page pushes (or fades), the progress bar fills, and the
         // bars swap their controls.
-        .animation(.smooth(duration: 0.35), value: store.step)
+        .animation(.smooth(duration: Self.moveDuration), value: store.step)
         // A container of its own, so the root id stays on it. An identifier on a plain
         // stack would be handed down to every element inside and replace their own ids.
         .accessibilityElement(children: .contain)
@@ -388,6 +393,16 @@ struct OnboardingScreenContent: View {
                 forcedIsPad: forcedIsPad,
                 forcedScrollAnchor: forcedPlanScrollAnchor
             )
+        case .rating:
+            // The companion as the tour kept it, read back from the answers as the meet page
+            // reads it, grown up now: the plan page before it has just said how soon.
+            OnboardingRatingScreen(
+                companion: store.keptCompanion,
+                reduceMotion: reduceMotion,
+                screenHeight: screenHeight,
+                onCreatureGesture: creatureGestureHandler,
+                focusedStep: $focusedStep
+            )
         }
     }
 
@@ -411,8 +426,8 @@ struct OnboardingScreenContent: View {
         isNameFieldFocused = true
     }
 
-    /// Forwards a touch on a pitch page's creature, or the meet page's, into the reducer,
-    /// which counts it. The reaction itself has already played in the scene.
+    /// Forwards a touch on a pitch page's creature, or the meet or rating page's, into the
+    /// reducer, which counts it. The reaction itself has already played in the scene.
     private func creatureGestureHandler(
         _ creature: CreatureShowcaseView.Creature,
         _ gesture: CreatureShowcaseView.Gesture
@@ -533,10 +548,10 @@ struct OnboardingShellColumn<Page: View, Bar: View>: View {
 /// The band along the top of the tour: the back arrow and the progress bar, the reference
 /// app's chrome.
 ///
-/// **The band is there on every page, drawn or not.** The first page, the loader and the plan
-/// draw neither (`OnboardingFlow.showsTopChrome`), but keeping the band's height on them means no
-/// page moves when the chrome appears or goes, and the growth page's betta simply floats up
-/// into the empty band, water like the rest.
+/// **The band is there on every page, drawn or not.** The first page, the loader, the plan and
+/// the rating page draw neither (`OnboardingFlow.showsTopChrome`), but keeping the band's height
+/// on them means no page moves when the chrome appears or goes, and the growth page's betta
+/// simply floats up into the empty band, water like the rest.
 struct OnboardingTopBar: View {
 
     struct Model: Hashable, Sendable {
@@ -833,7 +848,7 @@ struct OnboardingConceptControls: View {
 /// **The tour's first pages keep the buttons and the ids they had**, moved out of the pages
 /// into the bar. The question pages' Continue is the shell's own
 /// (`AccessibilityID.Onboarding.continueButton`), and so are the companion and naming
-/// pages', the meet page's Let's go and the how-it-helps and different pages' Continue.
+/// pages', the meet page's Let's go and the how-it-helps, different and rating pages' Continue.
 struct OnboardingStepControls: View {
 
     let store: StoreOf<OnboardingFeature>
@@ -970,6 +985,16 @@ struct OnboardingStepControls: View {
             EmptyView()
         case .plan:
             planControls
+        case .rating:
+            // "Continue", never dimmed and never waiting for Apple's dialog, which may not show
+            // at all: the page asks for nothing itself. The shell's own id, as the meet page's
+            // Let's go takes. It finishes the tour while the page is the reader's last.
+            OnboardingForwardButton(
+                titleKey: "Onboarding.Common.Continue",
+                accessibilityID: AccessibilityID.Onboarding.continueButton
+            ) {
+                store.send(.nextTapped)
+            }
         }
     }
 
@@ -1131,9 +1156,9 @@ struct OnboardingStepControls: View {
     private var planControls: some View {
         switch store.planContent {
         case .week, .noWeek:
-            // "Continue", the reference's results page's own step on: the tour ends here and
-            // hands over to the paywall, or closes a replay. It was "Done" on the pace page, and
-            // keeps that button's id, as shipped ids do.
+            // "Continue", the reference's results page's own step on: to the rating page for a
+            // new reader, or closing a replay, whose last page this is. It was "Done" on the pace
+            // page, and keeps that button's id, as shipped ids do.
             OnboardingForwardButton(
                 titleKey: "Onboarding.Common.Continue",
                 accessibilityID: AccessibilityID.Onboarding.planContinue
@@ -1154,7 +1179,8 @@ struct OnboardingStepControls: View {
             }
 
             // The way past. Quieter than Open Health, never hidden: it is what keeps this
-            // page an ask rather than a lock (see `OnboardingPlanScreen`).
+            // page an ask rather than a lock (see `OnboardingPlanScreen`). It leads where the
+            // page's Continue does.
             OnboardingQuietButton(
                 titleKey: "Onboarding.Common.NotNow",
                 accessibilityID: AccessibilityID.Onboarding.planNotNow

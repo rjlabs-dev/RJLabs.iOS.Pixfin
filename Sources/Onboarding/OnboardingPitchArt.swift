@@ -371,8 +371,8 @@ extension OnboardingPitchArt {
 
 // MARK: - Which creatures
 
-/// The creatures the pitch pages and the meet page draw, where each one floats, and the
-/// tank on the placement page's tile and watch.
+/// The creatures the pitch pages and the meet and rating pages draw, where each one floats, and
+/// the tank on the placement page's tile and watch.
 ///
 /// Frames are unit rects of each picture's canvas, origin top-left.
 enum OnboardingShowcase {
@@ -456,6 +456,21 @@ enum OnboardingShowcase {
     @MainActor
     static func meetCreature(for species: Species) -> CreatureShowcaseView.Creature? {
         guard let stage = species.growthStages.first else { return nil }
+        return CreatureShowcaseView.Creature(species: species, stage: stage, frame: CGRect(x: 0, y: 0, width: 1, height: 1))
+    }
+
+    // MARK: Rating page
+
+    /// The rating page's creature: the companion the reader chose and named, grown up - its
+    /// last growth stage, since the plan page before it has just said how soon walking gets it
+    /// there. The paywall's free week, after it, shows the same companion on its first day.
+    /// `nil` for a species with no stages, which the catalog does not have.
+    ///
+    /// **It fills its canvas**, which the page sizes to the creature as the meet page does
+    /// (`OnboardingMeetLayout`), so its frame is the whole of it.
+    @MainActor
+    static func ratingCreature(for species: Species) -> CreatureShowcaseView.Creature? {
+        guard let stage = species.growthStages.last else { return nil }
         return CreatureShowcaseView.Creature(species: species, stage: stage, frame: CGRect(x: 0, y: 0, width: 1, height: 1))
     }
 
@@ -702,7 +717,8 @@ struct OnboardingPitchArtView: View {
     }
 }
 
-/// Creatures in the page's water: page one's growing betta, and the meet page's companion.
+/// Creatures in the page's water: page one's growing betta, and the companion on the meet and
+/// rating pages.
 ///
 /// **The canvas stays the laid-out footprint; the scene spills past it by `room`**, and lays
 /// the creatures out inside the footprint again, so they rest where the page reserved space
@@ -714,6 +730,8 @@ struct OnboardingCreatureCanvas: View {
     var room: EdgeInsets = OnboardingPitchArt.Metrics.motionRoom
     let reduceMotion: Bool
     var stageTransitionTimeScale: Double = 1
+    /// A reaction handed to the creatures rather than tapped for: the rating page's cheer.
+    var cue: CreatureShowcaseView.Cue?
     var onReady: @MainActor () -> Void = {}
     let onGesture: @MainActor (CreatureShowcaseView.Creature, CreatureShowcaseView.Gesture) -> Void
 
@@ -725,6 +743,7 @@ struct OnboardingCreatureCanvas: View {
                     contentInsets: room,
                     reduceMotion: reduceMotion,
                     stageTransitionTimeScale: stageTransitionTimeScale,
+                    cue: cue,
                     onReady: onReady,
                     onGesture: onGesture
                 )

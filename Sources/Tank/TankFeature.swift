@@ -834,6 +834,11 @@ public struct TankFeature {
         /// thread (per-day steps need a HealthKit query). Patches the matching
         /// gallery record's `dailyEffort` by `tankID`.
         case dailyEffortComputed(tankID: UUID, Result<[DayEffort], Error>)
+        /// Apple's rating dialog has been asked for, for the tank that just completed: a first
+        /// tank, after at least three active days. Analytics only, sent once `requestReview()`
+        /// returns, which says nothing about whether the dialog showed. It carries the tank so
+        /// the event names the one that asked, whatever the tank slice holds by the time it lands.
+        case reviewPromptRequested(tankID: UUID, tankOrdinal: Int)
 
         // Parent-driven new-tank commit (dispatched from TankNavigationStack
         // when the naming step emits `.delegate(.confirmed(...))`, or when a
@@ -1630,6 +1635,10 @@ extension TankFeature {
             // this tank. Totals are unaffected.
             return .none
 
+        case .reviewPromptRequested:
+            // Counted by the analytics map; nothing to change here.
+            return .none
+
         // MARK: Delegate (no internal handling)
 
         case .delegate:
@@ -2103,13 +2112,18 @@ extension TankFeature {
         let isFirstTank = state.lifetimeTanksStarted == 1
         let hasEnoughActiveDays = state.daysActive.count >= 3
 
+        // The second of Pixfin's two asks for a rating: onboarding's rating page asks
+        // first, before the price, and this is the one a subscriber meets when their
+        // creature grows up, which is where written reviews come from.
+        //
         // Nothing else takes this presentation slot at archival any more, but
         // the check is kept: a gate settled in the same turn (a cloud restore
         // landing, say) would still be a purchase decision to avoid stacking a
         // review request on.
         let reviewEffect: Effect<Action> = (isFirstTank && hasEnoughActiveDays && state.paywall == nil)
-            ? .run { [reviewPromptService] _ in
+            ? .run { [reviewPromptService, tankID = archived.id, tankOrdinal = archived.tankOrdinal] send in
                 await reviewPromptService.requestReview()
+                await send(.reviewPromptRequested(tankID: tankID, tankOrdinal: tankOrdinal))
             }
             : .none
 
@@ -2833,6 +2847,14 @@ extension TankFeature {
                 archivedProperties[.variantId] = .string(variantID)
             }
             return [.track(.init(id: .tankArchivedToGallery, properties: archivedProperties))]
+
+        // The rating dialog asked for at a first completion. Read off the action rather
+        // than the slice: it names the tank that asked, which is the one it describes.
+        case let .reviewPromptRequested(tankID, tankOrdinal):
+            return [.track(.init(id: .tankReviewPromptRequested, properties: [
+                .tankId:      .string(tankID.uuidString),
+                .tankOrdinal: .int(tankOrdinal),
+            ]))]
 
         case .shareCompletionTapped:
             guard let record = state.shareableRecord else { return [] }

@@ -80,14 +80,21 @@ public struct OnboardingFeature {
     /// (`PlanLoader`). Every new reader walks it; the Settings replay's plan follows Health
     /// directly, and reads the week there.
     ///
-    /// `plan` is the tour's last page, after the loader: "Your plan: 4,800 steps a day", where the
-    /// plan goes if the reader walks it, what it buys the companion, and the answers it was built
-    /// from - set from the reader's week, or from what they said about their days when Health has
-    /// too little of it. It was the `pace` page earlier in 3.0.0, which showed the plan alone and
-    /// only with a week to read; `pace` is retired as a case rather than reused.
+    /// `plan` follows the loader: "Your plan: 4,800 steps a day", where the plan goes if the reader
+    /// walks it, what it buys the companion, and the answers it was built from - set from the
+    /// reader's week, or from what they said about their days when Health has too little of it. It
+    /// was the `pace` page earlier in 3.0.0, which showed the plan alone and only with a week to
+    /// read; `pace` is retired as a case rather than reused. It is the Settings replay's last page.
+    ///
+    /// `rating` follows `plan` on a new reader's path, and is its last page while nothing is built
+    /// after it: "Pixfin is made for walkers like you", over the companion grown up, and a second
+    /// after it arrives Apple's own rating dialog, asked for by the page arriving and never by a
+    /// control. Taken from a second reference app, a screen-time app whose rating moment comes
+    /// after its payoff and before its paywall, so everyone who enjoyed the tour is asked while
+    /// nobody has seen a price. Neither the Settings replay nor a returning subscriber meets it.
     public enum Step: Hashable, CaseIterable, Sendable {
         case concept, companion, naming, meet, goal, activity, obstacles, howItHelps, otherApps, otherAppsReason, different,
-             source, placement, healthKit, walkTime, reminders, building, plan
+             source, placement, healthKit, walkTime, reminders, building, plan, rating
     }
 
     /// The effects that can be cut short.
@@ -95,6 +102,9 @@ public struct OnboardingFeature {
         /// The building page's clock. Opening the page starts it afresh, so a stale one can
         /// never tick a loader it did not start.
         case planLoader
+        /// The rating page's ask for Apple's dialog, a second after the page arrives. Leaving the
+        /// page inside that second cancels it, so a reader already on their way meets no dialog.
+        case reviewPrompt
     }
 
     /// Whether an Apple Watch is paired with this iPhone, which decides whether the placement
@@ -226,6 +236,11 @@ public struct OnboardingFeature {
         /// which is also what a reader who never reaches it keeps. The completion reports it
         /// (`OnboardingResult.remindersGranted`).
         var remindersGranted: Bool?
+        /// Set once the rating page has asked for Apple's rating dialog in this run of the tour
+        /// (`reviewPromptRequested`), so a second move onto the page asks nothing. What it records
+        /// is that the dialog was *asked for*, never that it showed: Apple says nothing either
+        /// way, and shows it at most three times a year.
+        var reviewPromptRequested: Bool = false
         var errorAlert: ErrorAlert.State
         /// Set when a Health request threw, so dismissing the resulting alert leads the reader
         /// on from the Health page, as every way off it does. Deferred to the dismissal rather
@@ -414,8 +429,8 @@ public struct OnboardingFeature {
         /// back arrow moves the tour backwards and an arrival from behind is not a funnel
         /// stage.
         case stepAppeared(from: Step, to: Step)
-        /// A creature on a pitch page, or the meet page's companion, answered a tap or a
-        /// double tap, reported by the page's showcase. It changes no state - the reaction
+        /// A creature on a pitch page, or the companion on the meet or rating page, answered a
+        /// tap or a double tap, reported by the page's showcase. It changes no state - the reaction
         /// plays in the scene - and exists so the touch can be counted: whether anyone plays
         /// with the creatures before they have a tank is the question the living pictures
         /// raise.
@@ -431,8 +446,9 @@ public struct OnboardingFeature {
         /// full. Sent by the growth's own clock.
         case conceptGrowthAdvanced
         /// Forward on a page that shows something rather than asking for anything: Get
-        /// started on the first, Let's go on the meet page, Continue on the how-it-helps and
-        /// different pages.
+        /// started on the first, Let's go on the meet page, Continue on the how-it-helps,
+        /// different and rating pages. The rating page's finishes the tour while it is the
+        /// reader's last page.
         case nextTapped
         /// A tank on the companion page was tapped, or activated under VoiceOver, choosing
         /// its creature. Tapping another changes the choice; tapping the chosen one again
@@ -490,15 +506,17 @@ public struct OnboardingFeature {
         /// access is already granted, it leads on with no system sheet and without the "skip"
         /// connotation, or on the returning subscriber's path finishes the tour. On the
         /// reminders page it presents Apple's notification prompt, or with notifications
-        /// already allowed sets the reminder and leads on; on the plan page it completes the
-        /// tour.
+        /// already allowed sets the reminder and leads on; on the plan page it moves a new
+        /// reader on to the rating page, and completes the Settings replay, whose last page it
+        /// is.
         case continueTapped
         /// "Not now" beside Open Health - on the Health screen when access was decided
         /// before the tour, and on the plan page when no steps came back - and beside Open
         /// Settings on the reminders page when notifications were declined before it. It is
         /// the way past that keeps each from being a lock: on the Health screen and the
         /// reminders page it leads on, as every way off those pages does, and on the plan
-        /// page, the last, it completes the tour.
+        /// page it leads on as that page's Continue does - to the rating page, or out of the
+        /// Settings replay.
         case skipTapped
         case closeTapped
         case connectHealthTapped
@@ -534,6 +552,10 @@ public struct OnboardingFeature {
         /// Whether notifications are allowed, read on the reader's return from the Settings the
         /// reminders page sent them to. Leads on, with the reminder set if they are.
         case notificationSettingsReturned(NotificationAuthorization)
+        /// Apple's rating dialog has been asked for, a second after the rating page arrived.
+        /// Sent once `requestReview()` returns, which says nothing about whether the dialog
+        /// showed: the system shows it at most three times a year, and never in TestFlight.
+        case reviewPromptRequested
         case errorAlert(ErrorAlert.Action)
         case delegate(Delegate)
     }
@@ -550,6 +572,8 @@ public struct OnboardingFeature {
     // The reminders page's ask, and the reminder it sets.
     @Dependency(\.notificationsService) var notificationsService
     @Dependency(\.subscriptionService)  var subscriptionService
+    // Only to ask for Apple's rating dialog, a second after the rating page arrives.
+    @Dependency(\.reviewPromptService)  var reviewPromptService
     // Only to ask whether an Apple Watch is paired, for the placement page's watch row.
     @Dependency(\.watchSyncService)     var watchSyncService
     @Dependency(\.openURL)              var openURL
@@ -763,6 +787,12 @@ public struct OnboardingFeature {
                 case .howItHelps, .different:
                     state.advance()
                     return .none
+                case .rating:
+                    // Leaving inside the second before Apple's dialog is asked for cancels the
+                    // ask: a reader already on their way meets no dialog, and nothing is reported.
+                    // The page is the new reader's last while nothing is built after it, so this
+                    // Continue finishes the tour there.
+                    return .merge(.cancel(id: CancelID.reviewPrompt), finishOrMoveOn(&state))
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
                      .healthKit, .walkTime, .reminders, .building, .plan:
                     return .none
@@ -926,9 +956,9 @@ public struct OnboardingFeature {
                     guard !state.isBusy else { return .none }
                     return leaveHealthKitPage(&state, readable: state.healthKitConnected)
                 case .plan:
-                    // The plan page is the last page, so its Continue finishes the tour: the
-                    // paywall comes next, or the replay closes.
-                    return .send(.delegate(.completed(state.makeResult())))
+                    // On to the rating page for a new reader. In the Settings replay the plan is
+                    // the last page, so the replay closes.
+                    return finishOrMoveOn(&state)
                 case .companion:
                     // Disabled until a tank is chosen, and refused here as well.
                     guard let species = state.companion else { return .none }
@@ -1064,6 +1094,9 @@ public struct OnboardingFeature {
                     }
                 case .concept, .meet, .howItHelps, .different:
                     return .none
+                case .rating:
+                    // Its Continue is `nextTapped`, as on every page that asks for nothing.
+                    return .none
                 case .building:
                     // The loader draws no control: it moves on to the plan by itself.
                     return .none
@@ -1097,10 +1130,11 @@ public struct OnboardingFeature {
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return .none }
                     return leaveRemindersPage(&state, granted: false)
                 case .plan:
-                    // The plan page is the last page, so its way past finishes the tour.
-                    return .send(.delegate(.completed(state.makeResult())))
+                    // Leads on as the page's Continue does: to the rating page for a new reader,
+                    // out of the Settings replay, whose last page the plan is.
+                    return finishOrMoveOn(&state)
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement, .walkTime, .building:
+                     .otherAppsReason, .different, .source, .placement, .walkTime, .building, .rating:
                     return .none
                 }
 
@@ -1305,6 +1339,11 @@ public struct OnboardingFeature {
                 guard state.step == .reminders else { return .none }
                 return leaveRemindersPage(&state, granted: authorization == .authorized)
 
+            case .reviewPromptRequested:
+                // Once per run: a later move onto the rating page asks nothing.
+                state.reviewPromptRequested = true
+                return .none
+
             case .errorAlert:
                 return .none
 
@@ -1362,9 +1401,11 @@ public struct OnboardingFeature {
                 // permission step, and without this one a returning user passes the Health
                 // page leaving no trace.
                 //
-                // Continue on the plan page reports nothing of its own: it can only finish the
-                // tour, and `onboarding_completed` says so. (It was the pace page's Done, which
-                // reported nothing either.)
+                // Continue on the plan page moves a new reader on to the rating page, and reports
+                // that as the pages showing something report theirs: `onboarding_next_tapped {
+                // step: plan }`. In the Settings replay it can only finish the tour, and reports
+                // nothing of its own there, since `onboarding_completed` says so. (It was the pace
+                // page's Done, which reported nothing, when it could only ever finish.)
                 //
                 // Continue on the companion page reports nothing of its own either: the
                 // choice reported itself when it was made, and the arrival on the next page
@@ -1424,9 +1465,15 @@ public struct OnboardingFeature {
                 // instead, records nothing.
                 //
                 // The loader draws no Continue, so nothing arriving from it is a step: its
-                // arrival is all it reports.
+                // arrival is all it reports. Nor does the rating page: its Continue is
+                // `nextTapped`.
                 switch state.step {
                 case .healthKit:     return [Self.event(.onboardingHealthKitContinued, state: state)]
+                case .plan:
+                    guard OnboardingFlow.page(after: .plan, on: state.path) != nil else { return [] }
+                    return [Self.event(.onboardingNextTapped, state: state, [
+                        .step: .string(state.step.analyticsName),
+                    ])]
                 case .naming:
                     guard let name = state.committedCompanionName else { return [] }
                     return [Self.event(.onboardingCompanionNamed, state: state, [
@@ -1464,7 +1511,7 @@ public struct OnboardingFeature {
                     case .notDetermined, nil:   return [Self.event(.onboardingRemindersPrompted, state: state)]
                     case .denied:               return []
                     }
-                case .concept, .companion, .meet, .howItHelps, .different, .building, .plan: return []
+                case .concept, .companion, .meet, .howItHelps, .different, .building, .rating: return []
                 }
 
             case let .permissionStatusResolved(healthKitConnected, _):
@@ -1523,12 +1570,17 @@ public struct OnboardingFeature {
                 // there is not a step either. The meet page's Let's go is one, since that
                 // page takes no answer: `onboarding_next_tapped { step: meet }`. So are the
                 // how-it-helps and different pages' Continues, which only hand answers back:
-                // `onboarding_next_tapped { step: how_it_helps }` and `{ step: different }`.
+                // `onboarding_next_tapped { step: how_it_helps }` and `{ step: different }`. The
+                // rating page's Continue is one only when it moves on: while that page is the
+                // reader's last its Continue finishes the tour, which `onboarding_completed`
+                // reports, as the plan page's Continue does in the Settings replay.
                 //
                 // A switch rather than a guard, so a page added later has to say which it is.
                 switch state.step {
                 case .concept:
                     guard !state.isRestoring else { return [] }
+                case .rating:
+                    guard OnboardingFlow.page(after: .rating, on: state.path) != nil else { return [] }
                 case .companion, .naming, .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .placement,
                      .walkTime, .reminders, .building:
                     return []
@@ -1616,7 +1668,7 @@ public struct OnboardingFeature {
                     guard state.notificationAuthorization == .denied, !state.isBusy else { return [] }
                     return [Self.event(.onboardingRemindersSkipped, state: state)]
                 case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps,
-                     .otherAppsReason, .different, .source, .placement, .walkTime, .building:
+                     .otherAppsReason, .different, .source, .placement, .walkTime, .building, .rating:
                     return []
                 }
 
@@ -1648,6 +1700,12 @@ public struct OnboardingFeature {
                     !state.isBusy
                 else { return [] }
                 return [Self.event(.onboardingRemindersSettingsOpened, state: state)]
+
+            case .reviewPromptRequested:
+                // "Requested", never "shown": Apple says nothing about whether its dialog
+                // appeared, and a rating given in it is not the app's to see. The number the ask
+                // exists to move is the ratings count in App Store Connect.
+                return [Self.event(.onboardingReviewRequested, state: state)]
 
             case let .delegate(.completed(result)):
                 // `notifications_granted` went with the notifications page, which asked for a
@@ -1758,7 +1816,8 @@ public struct OnboardingFeature {
     /// the page's controls and back arrow meanwhile (`isBusy`). **The loader opens at once**, and
     /// reads the reader's week itself (`openBuildingPage`). The plan page, should it ever follow
     /// one of these pages directly, would wait for the week as it does in the Settings replay.
-    /// Any other page is moved to at once.
+    /// **The rating page opens at once too**, and asks for Apple's dialog a second later
+    /// (`openRatingPage`). Any other page is moved to at once.
     private func moveOn(_ state: inout State) -> Effect<Action> {
         switch OnboardingFlow.page(after: state.step, on: state.path) {
         case .reminders:
@@ -1767,10 +1826,53 @@ public struct OnboardingFeature {
             return openBuildingPage(&state)
         case .plan:
             return openPlanPage(&state, readable: state.healthKitConnected)
+        case .rating:
+            return openRatingPage(&state)
         default:
             state.advance()
             return .none
         }
+    }
+
+    /// Forward from a page that may be the last on the reader's path: finishes the tour there,
+    /// and moves on otherwise (`moveOn`). The plan page's Continue and its Not now, and the
+    /// rating page's Continue.
+    ///
+    /// **The path decides, never the page.** The plan is the Settings replay's last page and a
+    /// new reader's page before the rating page, and the rating page is a new reader's last
+    /// while nothing is built after it - so the replay still ends on the plan, and a new reader's
+    /// tour on whichever page is last on their path.
+    private func finishOrMoveOn(_ state: inout State) -> Effect<Action> {
+        guard OnboardingFlow.page(after: state.step, on: state.path) != nil else {
+            return .send(.delegate(.completed(state.makeResult())))
+        }
+        return moveOn(&state)
+    }
+
+    /// Opens the rating page, and a second after it arrives asks for Apple's rating dialog -
+    /// `AppStore.requestReview(in:)`, the only prompt App Store Guideline 5.6.1 allows.
+    ///
+    /// **Asked by the page arriving, never from a control**, and never waited for: the system
+    /// may show nothing - at most three times a year, never if the reader turned the requests
+    /// off, never in TestFlight - so the page works the same either way, and its Continue is
+    /// enabled throughout.
+    ///
+    /// **A second**, `reviewPromptDelay`, covers the push onto the page and the star's arrival,
+    /// so the page registers before the dialog covers it. **From the move, not the view's
+    /// arrival** (`stepAppeared`), which is the funnel's signal and does nothing else: the move
+    /// onto the loader starts its read the same way.
+    ///
+    /// **Once per run** (`State.reviewPromptRequested`), and **cancelled by leaving first**
+    /// (`CancelID.reviewPrompt`): a reader who taps Continue inside the second meets no dialog.
+    private func openRatingPage(_ state: inout State) -> Effect<Action> {
+        state.advance()
+        guard !state.reviewPromptRequested else { return .none }
+        return .run { [clock, reviewPromptService] send in
+            try await clock.sleep(for: Self.reviewPromptDelay)
+            await reviewPromptService.requestReview()
+            await send(.reviewPromptRequested)
+        }
+        .cancellable(id: CancelID.reviewPrompt, cancelInFlight: true)
     }
 
     /// Opens the building page: its rows decided for this reader (`State.planLoaderRows`), and
@@ -1924,10 +2026,10 @@ extension OnboardingFeature.Step {
     /// page asked for a push the app had stopped sending, and this one for the walk reminder the
     /// reader has just set, later in the tour.
     ///
-    /// `plan` is the tour's last page, which rows from 3.0.0's development builds name `pace`:
+    /// `plan` is the page after the loader, which rows from 3.0.0's development builds name `pace`:
     /// the same place in the tour and the same ask when no steps come back, rebuilt around the
     /// plan. `pace` is never reused for another page, so a query across the rename reads the two
-    /// as one.
+    /// as one. `rating` follows it on a new reader's path.
     var analyticsName: String {
         switch self {
         case .concept:         "concept"
@@ -1948,6 +2050,7 @@ extension OnboardingFeature.Step {
         case .reminders:       "reminders"
         case .building:        "building"
         case .plan:            "plan"
+        case .rating:          "rating"
         }
     }
 
@@ -1968,6 +2071,11 @@ extension OnboardingFeature {
 
     static let errorTitle = TextState("Onboarding.Error.Title", bundle: .module)
     static let healthKitErrorMessage = TextState("Onboarding.Error.HealthKit", bundle: .module)
+
+    /// How long after the rating page arrives Apple's rating dialog is asked for: the push onto
+    /// the page (`OnboardingScreenContent.moveDuration`) and the star popping in after it, so the
+    /// page registers before the dialog covers it.
+    static let reviewPromptDelay: Duration = .seconds(1)
 
     /// The id of the walk reminder the tour sets, the same on every run.
     ///

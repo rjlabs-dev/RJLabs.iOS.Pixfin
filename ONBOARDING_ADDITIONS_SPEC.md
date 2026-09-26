@@ -36,7 +36,7 @@ README §3.10's *Rules that must survive* all still hold. On top of them:
 
 | Page | What                                           | Where in the tour                     | Status  | Brainrot     |
 | ---: | ---------------------------------------------- | ------------------------------------- | ------- | ------------ |
-|    1 | `rating` - Pixfin is made for walkers like you | new page 19, after `plan`             | Planned | 2:06 to 2:15 |
+|    1 | `rating` - Pixfin is made for walkers like you | new page 19, after `plan`             | Built   | 2:06 to 2:15 |
 |    2 | `meet` - drag to see {name} grow up            | page 4, changed                       | Planned | 0:15 to 0:19 |
 |    3 | `commit` - hold to fill {name}'s tank          | new page 20, after `rating`           | Planned | 2:23 to 2:35 |
 |    4 | The companion on the question pages            | the shell's top band on pages 5 to 15 | Planned | 0:27 to 0:51 |
@@ -90,7 +90,7 @@ None of these is on the background allowlist (`AnalyticsEventId.isDeliverableInB
 
 ## 1. `rating` - Pixfin is made for walkers like you
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Reference:** 2:06 to 2:15. *"Brainrot was made for people like you."*: the mascot holding up a glowing gold star, three avatars, *"4.7 ★ · 650K+ Brainrot users"* in laurels, and a 5-star testimonial sliding up from below. About a second after the page lands, Apple's dialog opens over it by itself (*"Enjoying Brainrot? Tap a star to rate it on the App Store."*). The reader taps five stars, Submit, then OK, and is back on the page with its Continue. The page has no back arrow, and Continue works whether the dialog appeared or not.
 - **Job:** ask everyone who enjoyed the tour for an App Store rating, through Apple's dialog, before anyone has seen a price. The page asks for nothing: it sets the mood, and the dialog asks.
 - **Where:** tour page 19, straight after `plan`, which is the tour's payoff and Pixfin's *"18 years back"*. New readers only (§0). No top chrome (`showsTopChrome` false): no back arrow and no progress bar, like the plan page before it. It still counts in "Step N of M".
@@ -131,6 +131,14 @@ None of these is on the background allowlist (`AnalyticsEventId.isDeliverableInB
   - §3.7.1 step 6: the tour asks first and this is the second ask, and the retired completion-paywall clause goes.
   - Stack §15: the tour first in the review timing.
   - Stack §10.1: the rating dialog is a no-op under `uiTestRun`.
+- **As built:**
+  - **Where things live.** The page is `OnboardingRatingScreen.swift`, the screen and its star (`OnboardingRatingStar`). Its creature is `OnboardingShowcase.ratingCreature(for:)`. The flow change is `OnboardingFeature.finishOrMoveOn`, which the plan's Continue and Not now and the rating page's Continue call, and the ask is `openRatingPage`, `reviewPromptDelay` (1 s), `CancelID.reviewPrompt` and `State.reviewPromptRequested`. The DEBUG no-op is `MockReviewPromptService` in `ReviewPromptService.swift`, and the tests count asks with `RecordingReviewPromptService` in `AppTesting`. The tank's action is `TankFeature.Action.reviewPromptRequested(tankID:tankOrdinal:)`.
+  - **The rating page's Continue is `nextTapped`**, as on every page that asks for nothing. `continueTapped` and `skipTapped` there do nothing.
+  - **The cue** is `CreatureShowcaseView.Cue` (an `Int` id and a `Reaction`). It plays once on every creature the showcase draws, per id (`CreatureShowcaseScene.cueToQueue`), after the frame that has laid the creatures out and placed them, so a freshly built creature never loops from the scene's middle. A creature already reacting or growing drops it, as it drops a tap.
+  - **The cheer and the star's pop are the view's, not the reducer's.** Both wait `OnboardingScreenContent.moveDuration` (0.35 s, the shell's move animation, now a named constant), so they play on a page that has landed; the reducer only owns the dialog's second.
+  - **The star:** 40 pt (grown with the picture on an iPad), centred just above the top trailing corner of the creature's frame (`Metrics.starShift`), with a soft halo in its own gold. It pops on a spring and glints by keyframes: 3 s rest, a 0.25 s swell to 1.12x and brighter, 0.6 s back. `Onboarding.Rating.Star` is Onboarding's own colorset: Light `#F5A300`, Dark `#FFC933`. No creature, no star.
+  - **Strings:** every title is at most two lines on a 375 pt phone and one line in Japanese and Chinese, measured with the Mac's system font. German, Japanese and Chinese leave Pixfin out of the title to fit and name it in the line instead. The neutral constructions: *für alle, die gern zu Fuß gehen*, *vous qui marchez*, *quien camina*, *chi cammina*, *quem caminha*; the only participle is French *fait*, agreeing with Pixfin. The separate review pass checked each language's word for ratings against its own App Store (*Bewertungen*, *valoraciones*, *notes*, *valutazioni*, *avaliações*, 評価, 评分, 評分) and found one fault: the Chinese line said "this app", so the Chinese page never named Pixfin. It names Pixfin now, and both keys' comments say so.
+  - **Tests:** `planControlsOpenTheRatingPage`, `leavingTheRatingPageEarlyAsksNothing`, `theRatingPageAsksOncePerRun`, `ratingContinueFinishesTheTour` and their neighbours in `OnboardingFeatureTests`; `ratingFollowsThePlanForNewReadersOnly` in `OnboardingFlowTests`; `CreatureShowcaseCueTests`; `completionAsksForARatingOnlyOnAFirstTank` in `TankFeatureTests`; `snapshotRatingStates` and `RatingVariant`; `passRating()` in `OnboardingUITests`. The cheer, the star's motion and the dialog itself are render-side and verified on device.
 
 ## 2. `meet` - drag to see {name} grow up
 

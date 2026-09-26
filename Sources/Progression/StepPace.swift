@@ -5,8 +5,8 @@ import Models
 /// creature they are about to raise.
 ///
 /// **Two surfaces show it, and they show the same numbers on purpose.** Onboarding's
-/// last page, the plan, opens on it, a moment after the loader reads the reader's week,
-/// and the paywall's prices page says it again under its headline. Both read it the same
+/// plan page opens on it, a moment after the loader reads the reader's week, and the
+/// paywall's prices page says it again under its headline. Both read it the same
 /// way and project it onto the same tank, so the page a reader has just seen and the plan
 /// over the price cannot disagree.
 ///

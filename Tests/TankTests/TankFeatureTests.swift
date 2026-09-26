@@ -675,6 +675,47 @@ struct TankFeatureTests {
         ]))))
     }
 
+    /// The tank's own ask for a rating, the second of Pixfin's two after onboarding's rating
+    /// page: a first tank completed after at least three active days, and nothing else. Counted
+    /// once `requestReview()` returns, which says nothing about whether the dialog showed, with
+    /// the tank that asked. It was declared and never sent, so the one prompt there was went
+    /// unmeasured.
+    @Test("a first tank completed after three active days asks for a rating and reports it with the tank; other completions ask nothing and report nothing",
+          arguments: [(1, 3, true), (1, 2, false), (2, 3, false), (3, 5, false)] as [(Int, Int, Bool)])
+    func completionAsksForARatingOnlyOnAFirstTank(ordinal: Int, activeDays: Int, asks: Bool) async {
+        let clock = TestClock()
+        let recorder = RecordingAnalyticsProvider()
+        let reviewPrompt = RecordingReviewPromptService()
+        let store = Self.makeStore(
+            currentTank: Self.activeTank(ordinal: ordinal),
+            lifetimeTanksStarted: ordinal,
+            daysActive: Set((0..<activeDays).map { DayKey(Self.fixedNow.addingTimeInterval(Double(-86400 * $0))) }),
+            reviewPromptService: reviewPrompt,
+            hapticsService: SpyHapticsService(),
+            continuousClock: clock,
+            recorder: recorder
+        ) { $0.reduceMotion = true }
+        store.exhaustivity = .off(showSkippedAssertions: false)
+
+        await store.send(.progression(.delegate(.tankCompleted)))
+        await store.receive(\.simulation.completionBloom)
+        await store.receive(\.delegate.tankCompleted)
+        await clock.advance(by: StageTransition.duration)
+        await store.finish()
+
+        #expect(await reviewPrompt.requests == (asks ? 1 : 0))
+        let requested = await recorder.commands.filter {
+            guard case let .track(event) = $0 else { return false }
+            return event.id == .tankReviewPromptRequested
+        }
+        #expect(requested == (asks ? [
+            .track(.init(id: .tankReviewPromptRequested, properties: [
+                .tankId: .string(Self.tankID.uuidString),
+                .tankOrdinal: .int(ordinal),
+            ])),
+        ] : []))
+    }
+
     // MARK: - Tank viewed
 
     @Test("onLoad names the creature, its stage and its scene, so tank-tab engagement splits by all three")

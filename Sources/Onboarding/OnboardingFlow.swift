@@ -22,7 +22,7 @@ enum OnboardingFlow {
     /// Every built page, in tour order. `Step.allCases` holds the same pages in the same
     /// order, which an arrival's `direction` is read from; `OnboardingFlowTests` pins the
     /// two together.
-    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .reminders, .building, .plan]
+    static let pages: [Step] = [.concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different, .source, .placement, .healthKit, .walkTime, .reminders, .building, .plan, .rating]
 
     /// The Settings replay's pages: the hook, Apple's Health sheet for someone who never
     /// saw it, and the plan. It asks no questions and never writes the profile, so the
@@ -33,6 +33,10 @@ enum OnboardingFlow {
     /// are set in the app's own reminders sheet. Nor is the loader, which builds a plan out of
     /// the answers the replay does not ask for. So the plan follows Health directly here, and
     /// the week is read on the way to it.
+    ///
+    /// **Nor is the rating page**, which asks somebody who has enjoyed the tour for a rating
+    /// before they meet a price: a reader in the replay has already paid, and has had the
+    /// tank's own ask for one. So the plan is the replay's last page, and its Continue closes it.
     static let replayPages: Set<Step> = [.concept, .healthKit, .plan]
 
     /// The returning subscriber's pages: the first, and Apple's Health sheet for someone whose
@@ -95,8 +99,10 @@ enum OnboardingFlow {
     ///
     /// **The loader waits for nothing**: every new reader's plan is built, whatever they
     /// answered, from their week or from what they told the tour. **Nor does the plan page**,
-    /// which every reader's path ends on, the Settings replay's included: without a week it sets
-    /// the plan from the reader's answers.
+    /// which every reader but a returning subscriber walks, the Settings replay's included:
+    /// without a week it sets the plan from the reader's answers. **Nor does the rating page
+    /// after it**, which asks every new reader for a rating whatever they answered; the replay
+    /// and a returning subscriber never meet it, which their own sets of pages decide.
     ///
     /// **Kept answers, never the ticks on a page still up.** A page that joined as the reader
     /// ticked would lengthen the path under them, and the bar would empty a little on the page
@@ -112,7 +118,7 @@ enum OnboardingFlow {
         case .reminders:
             answers.walkTime?.timeOfDay != nil
         case .concept, .companion, .naming, .meet, .goal, .activity, .obstacles, .otherApps, .different, .source, .placement,
-             .healthKit, .walkTime, .building, .plan:
+             .healthKit, .walkTime, .building, .plan, .rating:
             true
         }
     }
@@ -140,19 +146,21 @@ enum OnboardingFlow {
 
     /// Whether a page draws the shell's top chrome: the back arrow and the progress bar.
     ///
-    /// **Neither is drawn on the tour's first page, on the loader or on the plan**, which is
-    /// how the reference app's own first screen, its loader and its results page look. Nothing
-    /// is behind the first. The loader moves on by itself, so an arrow there could only take
-    /// the reader away from the read its last row waits for, and its own bar says how far it
-    /// has got. The plan page is the tour's last, and the loader is behind it, which nobody goes
-    /// back to; in the Settings replay the Health page is, and the arrow stays off there too. All three still count in "Step 2 of 4", so the bar's numbers match the
-    /// tour's.
+    /// **Neither is drawn on the tour's first page, on the loader, on the plan or on the rating
+    /// page**, which is how the reference app's own first screen, its loader and its results page
+    /// look. Nothing is behind the first. The loader moves on by itself, so an arrow there could
+    /// only take the reader away from the read its last row waits for, and its own bar says how
+    /// far it has got. The loader is behind the plan page, which nobody goes back to; in the
+    /// Settings replay the Health page is, and the arrow stays off there too. The rating page
+    /// follows the plan, the tour's payoff, the way the second reference app's own rating page
+    /// follows its payoff, with no way back to it either. All four still count in "Step 2 of 4",
+    /// so the bar's numbers match the tour's.
     ///
     /// The band the chrome sits in is kept on every page, drawn or not
     /// (`OnboardingTopBar`), so no page moves when the chrome appears.
     static func showsTopChrome(on step: Step) -> Bool {
         switch step {
-        case .concept, .building, .plan: false
+        case .concept, .building, .plan, .rating: false
         case .companion, .naming, .meet, .goal, .activity, .obstacles, .howItHelps, .otherApps, .otherAppsReason, .different,
              .source, .placement, .healthKit, .walkTime, .reminders:
             true

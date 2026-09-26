@@ -32,6 +32,13 @@ import UIKit
 /// the beats for a surface that cannot wait the tank's second. Anything else changing
 /// rebuilds the scene, and a creature built at a stage simply appears at it.
 ///
+/// **It can be handed a reaction as well as tapped for one.** A `Cue` plays its reaction
+/// once on every creature each time its id changes, through the same
+/// `CreatureReactionAnimation` a tap runs, and reports no gesture: nobody touched it. It
+/// waits for creatures laid out to play on, so a cue handed in before the scene's first
+/// frame plays on it, and one arriving while a creature reacts or grows is dropped for that
+/// creature, as a tap would be. Onboarding's rating page cheers with it as it lands.
+///
 /// **What the tank has that this does not.** No reducer: the reaction lifecycle is
 /// scene-local, because nothing here is state anything else reads - the stage it is
 /// handed is the caller's. No far-plane depth layer and no long-press detail sheet.
@@ -82,10 +89,25 @@ public struct CreatureShowcaseView: View {
         case doubleTap = "double_tap"
     }
 
+    /// A reaction handed to the creatures rather than tapped for: played once on every
+    /// creature each time `id` changes. The caller decides when, and so whether it plays at
+    /// all - under Reduce Motion, say, by handing none.
+    public struct Cue: Equatable, Sendable {
+        /// What makes a cue a new one. The same id handed in again plays nothing.
+        public let id: Int
+        public let reaction: Reaction
+
+        public init(id: Int, reaction: Reaction) {
+            self.id = id
+            self.reaction = reaction
+        }
+    }
+
     private let creatures: [Creature]
     private let contentInsets: EdgeInsets
     private let reduceMotion: Bool
     private let stageTransitionTimeScale: Double
+    private let cue: Cue?
     private let onReady: @MainActor () -> Void
     private let onGesture: @MainActor (Creature, Gesture) -> Void
 
@@ -104,6 +126,9 @@ public struct CreatureShowcaseView: View {
     ///     crackle of a creature that carries one.
     ///   - stageTransitionTimeScale: How long a stage-up takes, as a share of the
     ///     tank's. 1 plays it at the tank's pace.
+    ///   - cue: A reaction to play once on every creature, again whenever its id
+    ///     changes. `nil` plays nothing. Ignored on the snapshot path, which draws the
+    ///     creatures at rest.
     ///   - onReady: Called once, on the scene's first frame with its creatures laid
     ///     out, so a caller timing something against them starts when they are on
     ///     screen rather than when the view was built. A cold launch can put a few
@@ -117,6 +142,7 @@ public struct CreatureShowcaseView: View {
         contentInsets: EdgeInsets = EdgeInsets(),
         reduceMotion: Bool,
         stageTransitionTimeScale: Double = 1,
+        cue: Cue? = nil,
         onReady: @escaping @MainActor () -> Void = {},
         onGesture: @escaping @MainActor (Creature, Gesture) -> Void = { _, _ in }
     ) {
@@ -124,6 +150,7 @@ public struct CreatureShowcaseView: View {
         self.contentInsets = contentInsets
         self.reduceMotion = reduceMotion
         self.stageTransitionTimeScale = stageTransitionTimeScale
+        self.cue = cue
         self.onReady = onReady
         self.onGesture = onGesture
     }
@@ -143,6 +170,7 @@ public struct CreatureShowcaseView: View {
             // page does, so the insets can settle after the scene first appears.
             .onChange(of: contentInsets) { configureScene() }
             .onChange(of: reduceMotion) { configureScene() }
+            .onChange(of: cue) { configureScene() }
         } else {
             restingPose
         }
@@ -156,6 +184,7 @@ public struct CreatureShowcaseView: View {
             contentInsets: contentInsets,
             reduceMotion: reduceMotion,
             stageTransitionTimeScale: stageTransitionTimeScale,
+            cue: cue,
             onReady: onReady
         ) { index, gesture in
             guard creatures.indices.contains(index) else { return }
@@ -271,6 +300,11 @@ final class CreatureShowcaseScene: SKScene {
     private var onReady: (@MainActor () -> Void)?
     /// Set once `onReady` has been called, which is once per scene.
     private var didReportReady = false
+    /// A cue handed in and not played yet, waiting for creatures laid out to play on.
+    private var pendingCue: CreatureShowcaseView.Cue?
+    /// The id of the last cue played or queued, so a cue plays once however often the view
+    /// configures the scene with it.
+    private var lastCueID: Int?
 
     private var swimmers: [Swimmer] = []
     private var needsRebuild = false
@@ -344,12 +378,19 @@ final class CreatureShowcaseScene: SKScene {
         contentInsets: EdgeInsets,
         reduceMotion: Bool,
         stageTransitionTimeScale: Double,
+        cue: CreatureShowcaseView.Cue?,
         onReady: @escaping @MainActor () -> Void,
         onGesture: @escaping GestureHandler
     ) {
         self.onGesture = onGesture
         self.onReady = onReady
         self.stageTransitionTimeScale = stageTransitionTimeScale
+        // Before the guard below: a cue can change with nothing else changing. It plays on the
+        // next frame that has creatures laid out to play on (`update`).
+        if let cue = Self.cueToQueue(cue, lastCueID: lastCueID) {
+            pendingCue = cue
+            lastCueID = cue.id
+        }
         guard
             creatures != self.creatures
                 || contentInsets != self.contentInsets
@@ -377,6 +418,18 @@ final class CreatureShowcaseScene: SKScene {
         // that restarting the swim clocks with it costs nothing anyone sees.
         self.reduceMotion = reduceMotion
         needsRebuild = true
+    }
+
+    /// The cue to queue when the view hands in `cue`: the cue itself when its id is not the
+    /// last one queued, and nil when it is - or when there is no cue. So a cue plays once
+    /// however often the view configures the scene, and handing the same id again plays
+    /// nothing; a new id plays again.
+    static func cueToQueue(
+        _ cue: CreatureShowcaseView.Cue?,
+        lastCueID: Int?
+    ) -> CreatureShowcaseView.Cue? {
+        guard let cue, cue.id != lastCueID else { return nil }
+        return cue
     }
 
     /// The creatures whose stage moved between `old` and `new`, or nil when anything
@@ -437,6 +490,16 @@ final class CreatureShowcaseScene: SKScene {
             // frame's position, and keeps tracking through a reaction, while an
             // `SKAction` moves the creature and the swim math is frozen.
             pinElectricAura(of: swimmer)
+        }
+        // After the layout and the swim, so a cue plays from where each creature is this frame:
+        // a creature built this frame has no position until its first swim frame places it, and
+        // a reaction freezes the swim, so a cue played before that would loop from the scene's
+        // middle.
+        if let cue = pendingCue, laidOutSize == size, size.width > 0, size.height > 0 {
+            pendingCue = nil
+            for swimmer in swimmers {
+                play(cue.reaction, on: swimmer)
+            }
         }
         // Last, once this frame has laid the creatures out where they will be drawn.
         if !didReportReady, laidOutSize == size, size.width > 0, size.height > 0 {
@@ -558,8 +621,14 @@ final class CreatureShowcaseScene: SKScene {
         aura.particlePositionRange = TankScene.electricAuraField(around: swimmer.node.size)
     }
 
+    /// A touch's reaction: reported, then played.
     private func react(_ swimmer: Swimmer, with reaction: Reaction, gesture: CreatureShowcaseView.Gesture) {
         onGesture?(swimmer.index, gesture)
+        play(reaction, on: swimmer)
+    }
+
+    /// Plays `reaction` on a creature, for a touch or a cue alike.
+    private func play(_ reaction: Reaction, on swimmer: Swimmer) {
         // Dropped while it reacts, the tank reducer's rule, and while it grows, which
         // is the one thing on screen worth not interrupting.
         guard swimmer.reaction == nil, sceneClock >= swimmer.growthEndsAt else { return }

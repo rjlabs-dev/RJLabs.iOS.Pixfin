@@ -748,7 +748,9 @@ struct OnboardingFeatureSnapshotTests {
     /// time kept on top, the loader with the reminder set, and the plan page after all of it
     /// with a week of steps read, so the step-by-step test opens each on them, in that
     /// creature's water. The loader is drawn part of the way through, which shows each of its
-    /// rows' marks at once.
+    /// rows' marks at once. The rating page is the exception: it is drawn here with no companion
+    /// kept - the title and the line alone, over Still Water - and with one by
+    /// `snapshotRatingStates`.
     private static func opening(_ step: OnboardingFeature.Step) -> OnboardingFeature.State {
         var state = OnboardingFeature.State(startingOn: step)
         if step == .naming { NamingVariant.opening.apply(to: &state) }
@@ -767,6 +769,7 @@ struct OnboardingFeatureSnapshotTests {
         if step == .reminders { RemindersVariant.opening.apply(to: &state) }
         if step == .building { BuildingVariant.opening.apply(to: &state) }
         if step == .plan { PlanVariant.opening.apply(to: &state) }
+        if step == .rating { RatingVariant.opening.apply(to: &state) }
         return state
     }
 
@@ -962,6 +965,51 @@ struct OnboardingFeatureSnapshotTests {
         }
     }
 
+    /// The rating page as the tour opens it: the jellyfish the reader kept under "Pip", grown up
+    /// in its own water, with the gold star above its trailing shoulder, over the title and the
+    /// line. Neither line says the name, so the name shows nowhere; it is there because the tour
+    /// always keeps one. Snapshots draw the creature at rest, and `reduceMotion: true` draws the
+    /// star simply there, with no pop and no glint. The step-by-step test draws the page with no
+    /// companion kept.
+    @Test(arguments: SnapshotLanguage.allCases)
+    func snapshotRatingStates(language: SnapshotLanguage) {
+        for theme in language.themes {
+            for device in language.devices(for: theme) {
+                for variant in RatingVariant.allCases where variant != .opening {
+                    var state = OnboardingFeature.State(startingOn: .rating)
+                    variant.apply(to: &state)
+
+                    let store = withDependencies {
+                        $0.healthKitService = InertHealthKitService()
+                        $0.analyticsService = InertAnalyticsService()
+                    } operation: {
+                        Store(initialState: state, reducer: { OnboardingFeature() })
+                    }
+                    let host = UIHostingController(
+                        rootView: OnboardingScreenContent(store: store, reduceMotion: true)
+                            .snapshotLanguage(language)
+                            .environment(\.displayScale, device.displayScale)
+                            .preferredColorScheme(theme.colorScheme)
+                            .snapshotGlassDisabled()
+                            .snapshotTankParticlesDisabled()
+                            .snapshotCreatureScenesDisabled()
+                    )
+                    host.overrideUserInterfaceStyle = theme.uiStyle
+
+                    assertSnapshot(
+                        of: host,
+                        as: .image(
+                            on: device.config,
+                            traits: UITraitCollection(userInterfaceStyle: theme.uiStyle)
+                        ),
+                        named: "\(variant.label)-\(theme.label)-\(device.label)",
+                        language: language
+                    )
+                }
+            }
+        }
+    }
+
 }
 
 private enum NamingVariant: CaseIterable, Sendable {
@@ -992,6 +1040,40 @@ private enum NamingVariant: CaseIterable, Sendable {
         switch self {
         case .opening:  return "naming"
         case .longName: return "naming-long-name"
+        }
+    }
+}
+
+private enum RatingVariant: CaseIterable, Sendable {
+    /// No companion kept: the title and the line alone, with no creature and no star, over Still
+    /// Water. The tour never opens the page this way - it always keeps a companion - so it is the
+    /// copy's own layout, drawn by the step-by-step test rather than here.
+    case opening
+    /// The jellyfish kept under "Pip", grown up in its own water, with the star over it: the page
+    /// as the tour opens it.
+    case companion
+
+    static let jellyfish = CreatureCarouselRoster.species(id: "jellyfish")!
+
+    func apply(to state: inout OnboardingFeature.State) {
+        // Value-backed either way: the cases of a parameterized test share one store for a
+        // persisted key, and the water written here must not reach the pages drawn beside it.
+        switch self {
+        case .opening:
+            state.$profile = Shared(value: OnboardingProfile())
+        case .companion:
+            state.$profile = Shared(value: OnboardingProfile(
+                companionSpeciesID: Self.jellyfish.id,
+                companionJourneyID: CreatureCarouselRoster.journeyID(of: Self.jellyfish.id),
+                companionName: "Pip"
+            ))
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .opening:   return "rating"
+        case .companion: return "rating-companion"
         }
     }
 }
@@ -2210,6 +2292,7 @@ extension OnboardingFeature.Step {
         case .reminders:       return "reminders"
         case .building:        return "building"
         case .plan:            return "plan"
+        case .rating:          return "rating"
         }
     }
 }
