@@ -6,6 +6,7 @@ import Foundation
 // For `HKError`: the locked-device cases throw the real error a read fails with there.
 import HealthKit
 import Models
+import Progression
 import SharedUI
 import Testing
 
@@ -18,17 +19,14 @@ struct ProgressFeatureTests {
 
     // MARK: - onLoad
 
-    // Every card reads on a load, whatever the tier - nothing on the tab is locked - and the
-    // four reads land in no fixed order. So every case that loads is non-exhaustive, and
-    // asserts the reads it is about one at a time.
-
-    @Test("onLoad with steps granted: every card loads, the weekly steps populate, the tab announces itself")
-    func onLoadGrantedStepsSucceed() async {
+    /// The first load asks Health once whether steps are readable, then reads the whole
+    /// history in one go - ten years of days - and every card is a slice of what comes back.
+    /// The steps check and the read follow each other, so the load is asserted exhaustively.
+    @Test("onLoad with steps readable: one read of the whole history, and the tab announces itself")
+    func onLoadReadsTheWholeHistoryOnce() async {
         let recorder = RecordingAnalyticsProvider()
-        let stepsCounts = [
-            DayCount(day: DayKey(Self.expectedWindowStart, calendar: .current), count: 4_200),
-            DayCount(day: Self.expectedToday, count: 5_800),
-        ]
+        let history = Self.series([4_200, 0, 6_100, 5_800], endingOn: Self.expectedToday)
+        let health = StubHealthKitService(lifetimeSteps: 10_000, dailyStepsResult: .success(history))
 
         var initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
@@ -36,53 +34,46 @@ struct ProgressFeatureTests {
             ProgressFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
-            $0.healthKitService = StubHealthKitService(
-                lifetimeSteps: 10_000,
-                dailyStepsResult: .success(stepsCounts)
-            )
+            $0.healthKitService = health
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad) {
-            $0.windowStart = Self.expectedWindowStart
-            $0.windowEnd = Self.expectedWindowEnd
+            $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
-            $0.calendarToday = Self.expectedToday
             $0.isLoadingSteps = true
-            $0.isLoadingMonthlySteps = true
-            $0.isLoadingCalendar = true
-            $0.isLoadingPersonalBests = true
         }
         await store.receive(\.stepsAuthChecked, .readable) {
             $0.stepsAccess = .granted
         }
-        await store.receive(\.loadStepsCompleted.success) {
+        await store.receive(\.historyLoaded.success) {
             $0.isLoadingSteps = false
-            $0.dailySteps = stepsCounts
+            $0.stepHistory = history
         }
 
         await store.finish()
+        #expect(health.dailyStepsWindows.value == [Self.wholeWindow])
         #expect(await recorder.commands == [
             .screen(.progress),
             .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
         ])
     }
 
-    /// Nothing on the tab is locked, so a free reader's load reads exactly what a
-    /// subscriber's does. Both tiers, because a card that only loaded for one would pass a
-    /// test that ran the other.
-    @Test("onLoad reads every card for either tier", arguments: [false, true])
-    func onLoadReadsEveryCardWhateverTheTier(isPremium: Bool) async {
+    /// One read, and every card cut from it: the week, the calendar's month, the twelve months
+    /// and the bests all come from the same series, so none can disagree with another about a
+    /// day. Nothing on the tab is locked, so a free reader's load reads exactly what a
+    /// subscriber's does. Both tiers, because a card that only drew for one would pass a test
+    /// that ran the other.
+    @Test("every card is a slice of the one read, whatever the tier", arguments: [false, true])
+    func everyCardSlicesTheOneRead(isPremium: Bool) async {
         let recorder = RecordingAnalyticsProvider()
-        let days = [
-            DayCount(day: DayKey(year: 2026, month: 5, day: 18), count: 7_000),
-            DayCount(day: DayKey(year: 2026, month: 5, day: 19), count: 9_000),
+        // Nineteen days of May 2026 ending today - the 19th, or the 20th east of UTC+11.
+        let values = [
+            5_200, 8_400, 11_200, 6_800, 9_300, 14_100, 3_600, 7_700, 10_500, 16_200,
+            8_900, 12_400, 4_300, 9_800, 13_600, 7_100, 15_400, 6_200, 10_100,
         ]
-        let monthly = [
-            MonthAverage(month: DayKey(year: 2025, month: 7, day: 1), value: 9_000),
-            MonthAverage(month: DayKey(year: 2026, month: 5, day: 1), value: 11_000),
-        ]
+        let history = Self.series(values, endingOn: Self.expectedToday)
+        let health = StubHealthKitService(lifetimeSteps: 10_000, dailyStepsResult: .success(history))
 
         var initial = ProgressFeature.State()
         // Value-backed rather than written through the persisted `.iapEntitlements` key: the
@@ -93,45 +84,41 @@ struct ProgressFeatureTests {
             ProgressFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
-            $0.healthKitService = StubHealthKitService(
-                lifetimeSteps: 10_000,
-                dailyStepsResult: .success(days),
-                monthlyAveragesResult: .success(monthly)
-            )
+            $0.healthKitService = health
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
         store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.onLoad) {
-            $0.isLoadingSteps = true
-            $0.isLoadingMonthlySteps = true
-            $0.isLoadingCalendar = true
-            $0.isLoadingPersonalBests = true
-        }
+        await store.send(.onLoad)
+        await store.receive(\.stepsAuthChecked, .readable)
+        await store.receive(\.historyLoaded.success)
         await store.finish()
-        await store.skipReceivedActions()
 
-        #expect(store.state.dailySteps == days)
-        #expect(store.state.monthlySteps == monthly)
-        #expect(store.state.calendarSteps == days)
-        #expect(store.state.stepsBests == MetricBests(
-            bestDay: PersonalBest(value: 9_000, day: DayKey(year: 2026, month: 5, day: 19)),
-            bestWeek: PersonalBest(value: 16_000, day: DayKey(year: 2026, month: 5, day: 18)),
-            bestMonth: PersonalBest(value: 16_000, day: DayKey(year: 2026, month: 5, day: 1))
+        #expect(health.dailyStepsWindows.value.count == 1, "one read for every card")
+        #expect(store.state.weekSteps == Array(history.suffix(7)))
+        #expect(store.state.calendarSteps == history.filter { $0.day.month == 5 && $0.day.year == 2026 })
+        #expect(store.state.stepsBests == ProgressFeature.metricBests(from: history))
+        let months = store.state.monthlySteps
+        #expect(months.count == 12)
+        #expect(months.first?.month == DayKey(year: 2025, month: 6, day: 1))
+        // This month's days so far, today included.
+        #expect(months.last == MonthAverage(
+            month: DayKey(year: 2026, month: 5, day: 1),
+            value: Int((Double(values.reduce(0, +)) / Double(Self.expectedToday.day)).rounded())
         ))
         #expect(!store.state.isLoadingSteps)
-        #expect(!store.state.isLoadingMonthlySteps)
-        #expect(!store.state.isLoadingCalendar)
-        #expect(!store.state.isLoadingPersonalBests)
         #expect(await recorder.commands == [
             .screen(.progress),
             .track(.init(id: .progressViewed, properties: [.isPremium: .bool(isPremium)])),
         ])
     }
 
-    @Test("onLoad with steps not readable: stepsAccess.denied, and the Connect prompt counts its impression")
+    @Test("onLoad with steps not readable: stepsAccess.denied, no read, and the Connect prompt counts its impression")
     func onLoadStepsNotReadableShowsConnectPrompt() async {
         let recorder = RecordingAnalyticsProvider()
+        // The probe reads no steps (lifetimeSteps 0), so the steps cards show the Connect
+        // prompt.
+        let health = StubHealthKitService(lifetimeSteps: 0)
 
         var initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
@@ -139,14 +126,13 @@ struct ProgressFeatureTests {
             ProgressFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
-            // The probe reads no steps (lifetimeSteps 0), so the steps cards show the
-            // Connect prompt.
-            $0.healthKitService = StubHealthKitService(lifetimeSteps: 0)
+            $0.healthKitService = health
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad) {
+            $0.today = Self.expectedToday
+            $0.calendarMonthStart = Self.expectedMonthStart
             $0.isLoadingSteps = true
         }
         await store.receive(\.stepsAuthChecked, .notReadable) {
@@ -157,6 +143,9 @@ struct ProgressFeatureTests {
         await store.receive(\.connectPromptAppeared)
 
         await store.finish()
+        // Nothing is read over a denied probe: a denied read returns zeros, which would draw
+        // a history of nothing under the prompt.
+        #expect(health.dailyStepsWindows.value.isEmpty)
         // The prompt's impression comes from the answer that puts it up, behind the load's own
         // report: `progress_viewed` went out while the steps check was still in flight, so it
         // could never have said the prompt was showing.
@@ -170,11 +159,12 @@ struct ProgressFeatureTests {
     // MARK: - onLoad - Health's store locked
 
     /// A read that could not open Health's store answered nothing about the permission, so the
-    /// steps chart must not claim it is off. It keeps its loading state - neither a chart it has
-    /// no data for nor a prompt it has no reason for.
-    @Test("onLoad on a locked device: no Connect prompt, the steps chart keeps waiting")
+    /// cards must not claim it is off. They keep their loading state - neither a chart they
+    /// have no data for nor a prompt they have no reason for.
+    @Test("onLoad on a locked device: no Connect prompt, no read, and the cards keep waiting")
     func onLoadWithHealthLockedWaitsInsteadOfPrompting() async {
         let recorder = RecordingAnalyticsProvider()
+        let health = StubHealthKitService(lifetimeSteps: 10_000, probeLocked: true)
 
         var initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
@@ -182,36 +172,34 @@ struct ProgressFeatureTests {
             ProgressFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
-            $0.healthKitService = StubHealthKitService(lifetimeSteps: 10_000, probeLocked: true)
+            $0.healthKitService = health
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad) {
+            $0.today = Self.expectedToday
+            $0.calendarMonthStart = Self.expectedMonthStart
             $0.isLoadingSteps = true
         }
+        // Not `.denied`, and still loading: no read follows, since there is no access to read
+        // with.
         await store.receive(\.stepsAuthChecked, .unknown) {
             $0.stepsAccess = .unavailable
         }
 
         await store.finish()
-        await store.skipReceivedActions()
-        // Not `.denied`, and still loading: no weekly fetch follows, since there is no access
-        // to fetch with.
-        #expect(store.state.stepsAccess == .unavailable)
-        #expect(store.state.isLoadingSteps)
-        #expect(!store.state.connectPromptReported)
+        #expect(health.dailyStepsWindows.value.isEmpty)
         #expect(await recorder.commands == [
             .screen(.progress),
             .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
         ])
     }
 
-    /// The store locking between the probe and the fetch is the same open question as a locked
+    /// The store locking between the probe and the read is the same open question as a locked
     /// probe, so it waits the same way instead of falling back to the prompt the way any other
     /// failed steps read does.
-    @Test("loadStepsCompleted on a locked store: waits rather than falling back to the prompt")
-    func lockedStepsFetchWaitsInsteadOfPrompting() async {
+    @Test("a history read on a locked store waits rather than falling back to the prompt")
+    func lockedHistoryReadWaitsInsteadOfPrompting() async {
         let recorder = RecordingAnalyticsProvider()
 
         var initial = ProgressFeature.State()
@@ -223,32 +211,31 @@ struct ProgressFeatureTests {
             $0.healthKitService = StubHealthKitService(lifetimeSteps: 10_000, dailyStepsLocked: true)
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad) {
+            $0.today = Self.expectedToday
+            $0.calendarMonthStart = Self.expectedMonthStart
             $0.isLoadingSteps = true
         }
         await store.receive(\.stepsAuthChecked, .readable) {
             $0.stepsAccess = .granted
         }
-        await store.receive(\.loadStepsCompleted.failure) {
+        // Still loading, and no prompt.
+        await store.receive(\.historyLoaded.failure) {
             $0.stepsAccess = .unavailable
         }
 
         await store.finish()
-        await store.skipReceivedActions()
-        #expect(store.state.isLoadingSteps)
-        #expect(!store.state.connectPromptReported)
         #expect(await recorder.commands == [
             .screen(.progress),
             .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
         ])
     }
 
-    // MARK: - onLoad - steps read fails (silent fallback to denied)
+    // MARK: - onLoad - the read fails (silent fallback to denied)
 
-    @Test("loadStepsCompleted.failure: silent fallback to .denied, the Connect prompt rather than an alert")
-    func loadStepsFailureSilentFallback() async {
+    @Test("a failed history read: silent fallback to .denied, the Connect prompt rather than an alert")
+    func historyReadFailureSilentFallback() async {
         let recorder = RecordingAnalyticsProvider()
 
         var initial = ProgressFeature.State()
@@ -263,15 +250,16 @@ struct ProgressFeatureTests {
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.onLoad) {
+            $0.today = Self.expectedToday
+            $0.calendarMonthStart = Self.expectedMonthStart
             $0.isLoadingSteps = true
         }
         await store.receive(\.stepsAuthChecked, .readable) {
             $0.stepsAccess = .granted
         }
-        await store.receive(\.loadStepsCompleted.failure) {
+        await store.receive(\.historyLoaded.failure) {
             $0.isLoadingSteps = false
             $0.stepsAccess = .denied
             $0.connectPromptReported = true
@@ -314,23 +302,26 @@ struct ProgressFeatureTests {
         ])
     }
 
-    /// The reader has probably walked since they last looked, so a return reads every card
-    /// again - in place. Nothing drops into its loading state, and the calendar stays on the
-    /// month the reader left it on: moving it would draw the old month's days into the new
-    /// month's grid until its read landed.
-    @Test("a return to the tab reads every card again in place")
-    func returnToTheTabReadsEveryCardAgainInPlace() async {
+    /// The reader has probably walked since they last looked, so a return reads again - but
+    /// only the last eight days, the only ones a walk or a late Watch sync can still move, and
+    /// puts them in place of what the history held for them. In place, too: nothing drops into
+    /// its loading state, and the calendar stays on the month the reader left it on.
+    @Test("a return on the same day reads the last eight days again and merges them in place")
+    func returnOnTheSameDayMergesTheRecentDays() async {
         let recorder = RecordingAnalyticsProvider()
         let lastMonth = Calendar.current.date(byAdding: .month, value: -1, to: Self.expectedMonthStart)
             ?? Self.expectedMonthStart
-        let walked = [DayCount(day: Self.expectedToday, count: 7_400)]
-        let health = StubHealthKitService(lifetimeSteps: 7_400, dailyStepsResult: .success(walked))
+        let history = Self.series(Array(repeating: 5_000, count: 12), endingOn: Self.expectedToday)
+        // Yesterday synced late from a Watch, and today has been walked.
+        let recent = Self.series([5_000, 5_000, 5_000, 5_000, 5_000, 5_000, 6_300, 7_400], endingOn: Self.expectedToday)
+        let health = StubHealthKitService(lifetimeSteps: 7_400, dailyStepsResult: .success(recent))
 
         var initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
-        // A tab that has loaded, with the reader on last month's calendar.
+        // A tab that has loaded today, with the reader on last month's calendar.
         initial.stepsAccess = .granted
-        initial.dailySteps = [DayCount(day: Self.expectedToday, count: 3_000)]
+        initial.stepHistory = history
+        initial.today = Self.expectedToday
         initial.calendarMonthStart = lastMonth
         let store = TestStore(initialState: initial) {
             ProgressFeature()
@@ -339,30 +330,62 @@ struct ProgressFeatureTests {
             $0.healthKitService = health
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.tabReappeared) {
-            $0.windowStart = Self.expectedWindowStart
-            $0.windowEnd = Self.expectedWindowEnd
-            $0.calendarToday = Self.expectedToday
-        }
-        #expect(!store.state.isLoadingSteps)
-        #expect(!store.state.isLoadingMonthlySteps)
-        #expect(!store.state.isLoadingCalendar)
-        #expect(!store.state.isLoadingPersonalBests)
-        #expect(store.state.calendarMonthStart == lastMonth)
-
+        // No loading state and no move of the calendar: nothing in state changes on the way in.
+        await store.send(.tabReappeared)
         await store.receive(\.stepsAuthChecked, .readable)
-        await store.receive(\.loadStepsCompleted.success) {
-            $0.dailySteps = walked
+        await store.receive(\.recentStepsLoaded.success) {
+            $0.stepHistory = Array(history.prefix(4)) + recent
         }
 
         await store.finish()
-        // The calendar read the month on screen rather than this one.
-        #expect(health.dailyStepsStarts.value.contains(lastMonth))
+        #expect(health.dailyStepsWindows.value == [Self.recentWindow])
         #expect(await recorder.commands == [
             .track(.init(id: .progressViewed, properties: [.isPremium: .bool(false)])),
         ])
+    }
+
+    /// A new day moves every card's window - the week, the calendar's today, this month's
+    /// average - so a history that ends yesterday is read whole again rather than patched. Still
+    /// in place: yesterday's history stays drawn until today's lands, with today read as nothing
+    /// walked for that moment.
+    @Test("a return on a new day reads the whole history again, in place")
+    func returnOnANewDayReadsTheWholeHistory() async {
+        let recorder = RecordingAnalyticsProvider()
+        let yesterday = Self.day(-1)
+        let stale = Self.series(Array(repeating: 5_000, count: 10), endingOn: yesterday)
+        let fresh = Self.series(Array(repeating: 5_000, count: 10) + [3_300], endingOn: Self.expectedToday)
+        let health = StubHealthKitService(lifetimeSteps: 3_300, dailyStepsResult: .success(fresh))
+
+        var initial = ProgressFeature.State()
+        initial.$entitlement = Shared(value: .notSubscribed)
+        initial.stepsAccess = .granted
+        initial.stepHistory = stale
+        initial.today = yesterday
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = health
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.tabReappeared) {
+            $0.today = Self.expectedToday
+        }
+        // Until the read lands, the week ends on a today the history does not hold yet.
+        #expect(store.state.weekSteps.count == 7)
+        #expect(store.state.weekSteps.last == DayCount(day: Self.expectedToday, count: 0))
+        #expect(!store.state.isLoadingSteps)
+
+        await store.receive(\.stepsAuthChecked, .readable)
+        await store.receive(\.historyLoaded.success) {
+            $0.stepHistory = fresh
+        }
+
+        await store.finish()
+        #expect(health.dailyStepsWindows.value == [Self.wholeWindow])
+        #expect(store.state.weekSteps.last == DayCount(day: Self.expectedToday, count: 3_300))
     }
 
     /// Once per visit, and a return to the tab is a new visit: a prompt counted the last time
@@ -401,7 +424,7 @@ struct ProgressFeatureTests {
     @Test("a return to a tab whose load found Health locked runs the whole load again")
     func returnAfterALockedLoadReloads() async {
         let recorder = RecordingAnalyticsProvider()
-        let stepsCounts = [DayCount(day: Self.expectedToday, count: 5_800)]
+        let history = Self.series([5_800], endingOn: Self.expectedToday)
 
         var initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
@@ -414,25 +437,22 @@ struct ProgressFeatureTests {
             $0.date.now = Self.fixedNow
             $0.healthKitService = StubHealthKitService(
                 lifetimeSteps: 5_000,
-                dailyStepsResult: .success(stepsCounts)
+                dailyStepsResult: .success(history)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.tabReappeared)
         await store.receive(\.reload) {
+            $0.today = Self.expectedToday
             $0.calendarMonthStart = Self.expectedMonthStart
-            $0.isLoadingMonthlySteps = true
-            $0.isLoadingCalendar = true
-            $0.isLoadingPersonalBests = true
         }
         await store.receive(\.stepsAuthChecked, .readable) {
             $0.stepsAccess = .granted
         }
-        await store.receive(\.loadStepsCompleted.success) {
+        await store.receive(\.historyLoaded.success) {
             $0.isLoadingSteps = false
-            $0.dailySteps = stepsCounts
+            $0.stepHistory = history
         }
 
         await store.finish()
@@ -445,48 +465,45 @@ struct ProgressFeatureTests {
 
     /// The Connect prompt sends the reader to the Health app; they turn Steps on and come back
     /// to the tab, still showing the prompt, because it loaded before the trip. The return
-    /// re-probes, and a flip reloads every card: the weekly steps chart, and the steps-backed
-    /// cards that loaded nothing over the denied read.
-    @Test("refreshStepsAccess while denied, steps now readable: reloads the tab without re-announcing it")
+    /// re-probes, and a flip reads the whole history again, even one read before the denial
+    /// and running through today: it is a reload, and what it held was read without access.
+    @Test("refreshStepsAccess while denied, steps now readable: reloads the whole history without re-announcing the tab")
     func refreshWhileDeniedReloadsOnceReadable() async {
         let recorder = RecordingAnalyticsProvider()
-        let stepsCounts = [DayCount(day: Self.expectedToday, count: 5_800)]
+        let before = Self.series([0, 0, 0], endingOn: Self.expectedToday)
+        let history = Self.series([6_200, 5_900, 5_800], endingOn: Self.expectedToday)
+        let health = StubHealthKitService(lifetimeSteps: 5_000, dailyStepsResult: .success(history))
 
         var initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
         // What the first load left behind.
         initial.stepsAccess = .denied
+        initial.stepHistory = before
+        initial.today = Self.expectedToday
+        initial.calendarMonthStart = Self.expectedMonthStart
         let store = TestStore(initialState: initial) {
             ProgressFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
-            $0.healthKitService = StubHealthKitService(
-                lifetimeSteps: 5_000,
-                dailyStepsResult: .success(stepsCounts)
-            )
+            $0.healthKitService = health
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.refreshStepsAccess)
         await store.receive(\.stepsAccessRefreshed, .readable)
         await store.receive(\.reload) {
-            $0.windowStart = Self.expectedWindowStart
-            $0.windowEnd = Self.expectedWindowEnd
             $0.isLoadingSteps = true
-            $0.isLoadingMonthlySteps = true
-            $0.isLoadingCalendar = true
-            $0.isLoadingPersonalBests = true
         }
         await store.receive(\.stepsAuthChecked, .readable) {
             $0.stepsAccess = .granted
         }
-        await store.receive(\.loadStepsCompleted.success) {
+        await store.receive(\.historyLoaded.success) {
             $0.isLoadingSteps = false
-            $0.dailySteps = stepsCounts
+            $0.stepHistory = history
         }
 
         await store.finish()
+        #expect(health.dailyStepsWindows.value == [Self.wholeWindow])
         // No `$screen: progress` and no `progress_viewed`: the tab never left the screen.
         #expect(await recorder.commands == [])
     }
@@ -535,13 +552,12 @@ struct ProgressFeatureTests {
         #expect(await recorder.commands == [])
     }
 
-    /// A tab whose load found the store locked holds no steps answer anywhere - every card's
-    /// read failed against the same store - so a return runs the whole load again rather than
-    /// only the probe, and this time the answer is real.
+    /// A tab whose load found the store locked holds no steps answer anywhere, so a return
+    /// runs the whole load again rather than only the probe, and this time the answer is real.
     @Test("refreshStepsAccess while unavailable reloads the tab without re-announcing it")
     func refreshWhileUnavailableReloads() async {
         let recorder = RecordingAnalyticsProvider()
-        let stepsCounts = [DayCount(day: Self.expectedToday, count: 5_800)]
+        let history = Self.series([5_800], endingOn: Self.expectedToday)
 
         var initial = ProgressFeature.State()
         initial.$entitlement = Shared(value: .notSubscribed)
@@ -554,23 +570,22 @@ struct ProgressFeatureTests {
             $0.date.now = Self.fixedNow
             $0.healthKitService = StubHealthKitService(
                 lifetimeSteps: 5_000,
-                dailyStepsResult: .success(stepsCounts)
+                dailyStepsResult: .success(history)
             )
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
         await store.send(.refreshStepsAccess)
         await store.receive(\.reload) {
-            $0.windowStart = Self.expectedWindowStart
-            $0.windowEnd = Self.expectedWindowEnd
+            $0.today = Self.expectedToday
+            $0.calendarMonthStart = Self.expectedMonthStart
         }
         await store.receive(\.stepsAuthChecked, .readable) {
             $0.stepsAccess = .granted
         }
-        await store.receive(\.loadStepsCompleted.success) {
+        await store.receive(\.historyLoaded.success) {
             $0.isLoadingSteps = false
-            $0.dailySteps = stepsCounts
+            $0.stepHistory = history
         }
 
         await store.finish()
@@ -579,39 +594,34 @@ struct ProgressFeatureTests {
     }
 
     /// A return from the background is usually a return from a walk, so a tab with readable
-    /// steps reads its cards again - in place, as a return to the tab does.
-    @Test("refreshStepsAccess while granted reads every card again in place")
-    func refreshWhileGrantedReloadsInPlace() async {
+    /// steps reads its recent days again - in place, as a return to the tab does.
+    @Test("refreshStepsAccess while granted reads the recent days again in place")
+    func refreshWhileGrantedMergesInPlace() async {
         let recorder = RecordingAnalyticsProvider()
-        let walked = [DayCount(day: Self.expectedToday, count: 7_400)]
+        let history = Self.series(Array(repeating: 4_000, count: 9), endingOn: Self.expectedToday)
+        let recent = Self.series([4_000, 4_000, 4_000, 4_000, 4_000, 4_000, 4_000, 7_400], endingOn: Self.expectedToday)
+        let health = StubHealthKitService(lifetimeSteps: 7_400, dailyStepsResult: .success(recent))
 
         var initial = ProgressFeature.State()
         initial.stepsAccess = .granted
-        initial.dailySteps = [DayCount(day: Self.expectedToday, count: 3_000)]
+        initial.stepHistory = history
+        initial.today = Self.expectedToday
         let store = TestStore(initialState: initial) {
             ProgressFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
-            $0.healthKitService = StubHealthKitService(lifetimeSteps: 7_400, dailyStepsResult: .success(walked))
+            $0.healthKitService = health
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
-        store.exhaustivity = .off(showSkippedAssertions: false)
 
-        await store.send(.refreshStepsAccess) {
-            $0.windowStart = Self.expectedWindowStart
-            $0.windowEnd = Self.expectedWindowEnd
-        }
-        #expect(!store.state.isLoadingSteps)
-        #expect(!store.state.isLoadingMonthlySteps)
-        #expect(!store.state.isLoadingCalendar)
-        #expect(!store.state.isLoadingPersonalBests)
-
+        await store.send(.refreshStepsAccess)
         await store.receive(\.stepsAuthChecked, .readable)
-        await store.receive(\.loadStepsCompleted.success) {
-            $0.dailySteps = walked
+        await store.receive(\.recentStepsLoaded.success) {
+            $0.stepHistory = Array(history.prefix(1)) + recent
         }
 
         await store.finish()
+        #expect(health.dailyStepsWindows.value == [Self.recentWindow])
         #expect(await recorder.commands == [])
     }
 
@@ -633,6 +643,146 @@ struct ProgressFeatureTests {
         #expect(await recorder.commands == [])
     }
 
+    // MARK: - stepsDelivered - walking with the tab open
+
+    /// HealthKit wrote steps while the reader was looking at the tab, so the days they landed
+    /// on moved - and those are always recent. A delivery reads the last eight days, with no
+    /// steps check first: a delivery is Health saying steps are readable.
+    @Test("a step delivery reads the last eight days and merges them in")
+    func stepDeliveryMergesTheRecentDays() async {
+        let recorder = RecordingAnalyticsProvider()
+        let history = Self.series(Array(repeating: 6_000, count: 10), endingOn: Self.expectedToday)
+        let recent = Self.series([6_000, 6_000, 6_000, 6_000, 6_000, 6_000, 6_000, 8_150], endingOn: Self.expectedToday)
+        let health = StubHealthKitService(lifetimeSteps: 8_150, dailyStepsResult: .success(recent))
+
+        var initial = ProgressFeature.State()
+        initial.stepsAccess = .granted
+        initial.stepHistory = history
+        initial.today = Self.expectedToday
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = health
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsDelivered)
+        await store.receive(\.recentStepsLoaded.success) {
+            $0.stepHistory = Array(history.prefix(2)) + recent
+        }
+
+        await store.finish()
+        #expect(health.dailyStepsWindows.value == [Self.recentWindow])
+        #expect(await recorder.commands == [])
+    }
+
+    /// A tab left open past midnight moves on with the reader: the first delivery of the new
+    /// day moves `today`, and the history, which ends yesterday, is read whole.
+    @Test("a step delivery on a new day moves the tab on and reads the whole history")
+    func stepDeliveryOnANewDayReadsTheWholeHistory() async {
+        let recorder = RecordingAnalyticsProvider()
+        let yesterday = Self.day(-1)
+        let stale = Self.series(Array(repeating: 6_000, count: 5), endingOn: yesterday)
+        let fresh = Self.series(Array(repeating: 6_000, count: 5) + [400], endingOn: Self.expectedToday)
+        let health = StubHealthKitService(lifetimeSteps: 400, dailyStepsResult: .success(fresh))
+
+        var initial = ProgressFeature.State()
+        initial.stepsAccess = .granted
+        initial.stepHistory = stale
+        initial.today = yesterday
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = health
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.stepsDelivered) {
+            $0.today = Self.expectedToday
+        }
+        await store.receive(\.historyLoaded.success) {
+            $0.stepHistory = fresh
+        }
+
+        await store.finish()
+        #expect(health.dailyStepsWindows.value == [Self.wholeWindow])
+        #expect(await recorder.commands == [])
+    }
+
+    /// A delivery only keeps a drawn history fresh. Before the tab has an answer, behind the
+    /// prompt, on a locked store, or while a read of the whole history is on its way - which
+    /// will hold the new steps anyway - it has nothing to add.
+    @Test(
+        "a step delivery reads nothing without a drawn history to keep fresh",
+        arguments: [
+            (ProgressFeature.StepsAccess.unknown, false),
+            (.denied, false),
+            (.unavailable, true),
+            (.granted, true),
+        ]
+    )
+    func stepDeliveryWithNothingToKeepFresh(access: ProgressFeature.StepsAccess, isLoading: Bool) async {
+        var initial = ProgressFeature.State()
+        initial.stepsAccess = access
+        initial.isLoadingSteps = isLoading
+        let store = TestStore(initialState: initial) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.date.now = Self.fixedNow
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = InertAnalyticsService()
+        }
+
+        await store.send(.stepsDelivered)
+        await store.finish()
+    }
+
+    // MARK: - The merge and the week
+
+    /// The recent days replace what the history held for them - a late Watch sync can lower a
+    /// day as well as raise it - and everything older stays as it was read.
+    @Test("the merge puts the recent days in place of the history's and keeps the rest")
+    func mergeReplacesTheRecentDays() {
+        let history = Self.series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], endingOn: Self.expectedToday)
+        let recent = Self.series([70, 80, 90, 100], endingOn: Self.expectedToday)
+        #expect(ProgressFeature.merge(recent, into: history) == Array(history.prefix(6)) + recent)
+    }
+
+    /// A read reaching a day the history does not hold yet adds it on the end, so the history
+    /// still runs one entry a day, oldest first.
+    @Test("a merge reaching past the history's last day adds the new day on the end")
+    func mergeAddsANewDay() {
+        let history = Self.series([1, 2, 3, 4], endingOn: Self.day(-1))
+        let recent = Self.series([30, 40, 50], endingOn: Self.expectedToday)
+        let merged = ProgressFeature.merge(recent, into: history)
+        #expect(merged == Array(history.prefix(2)) + recent)
+        #expect(merged.map(\.day) == (-4...0).map { Self.day($0) })
+    }
+
+    @Test("an empty read changes nothing")
+    func mergeOfAnEmptyReadChangesNothing() {
+        let history = Self.series([1, 2, 3], endingOn: Self.expectedToday)
+        #expect(ProgressFeature.merge([], into: history) == history)
+        #expect(ProgressFeature.merge([], into: []) == [])
+    }
+
+    /// The week is the seven days to today, straight from the history; a history with nothing
+    /// in it - nothing read yet - draws no bars rather than a week of zeros.
+    @Test("the week is the seven days to today, and nothing before anything is read")
+    func weekIsTheSevenDaysToToday() {
+        var state = ProgressFeature.State()
+        state.today = Self.expectedToday
+        #expect(state.weekSteps.isEmpty)
+
+        let history = Self.series([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], endingOn: Self.expectedToday)
+        state.stepHistory = history
+        #expect(state.weekSteps == Array(history.suffix(7)))
+        #expect(state.windowStart == Self.expectedWindowStart)
+        #expect(state.windowEnd == Self.expectedWindowEnd)
+    }
+
     // MARK: - Share
 
     /// Everyone who can open the tab has premium, so the card carries the all-time records for
@@ -647,13 +797,11 @@ struct ProgressFeatureTests {
         let recorder = RecordingAnalyticsProvider()
         let goldfish = BundledSpeciesRepository().species(id: "goldfish")!
         var initial = ProgressFeature.State()
-        // Value-backed, for the reason `onLoadReadsEveryCardWhateverTheTier` gives.
+        // Value-backed, for the reason `everyCardSlicesTheOneRead` gives.
         initial.$entitlement = Shared(value: isPremium ? .lifetime : .notSubscribed)
-        initial.stepsBests = MetricBests(
-            bestDay: PersonalBest(value: 18_432, day: DayKey(year: 2026, month: 5, day: 3)),
-            bestWeek: nil,
-            bestMonth: nil
-        )
+        initial.today = Self.expectedToday
+        // The best day, a fortnight back - so the week itself has none of it.
+        initial.stepHistory = [DayCount(day: DayKey(year: 2026, month: 5, day: 3), count: 18_432)]
         let completed = Date(timeIntervalSince1970: 1_778_000_000)
         initial.$galleryRecords = Shared(value: [
             GalleryRecord(
@@ -679,7 +827,9 @@ struct ProgressFeatureTests {
             Issue.record("expected a statsSummary share")
             return
         }
-        #expect(data.steps == initial.dailySteps)
+        #expect(data.steps == initial.weekSteps)
+        #expect(data.windowStart == initial.windowStart)
+        #expect(data.windowEnd == initial.windowEnd)
         // Best steps day + fastest tank + most-raised species.
         #expect(data.records.count == 3)
         // Most-raised value is the resolved display name, not the id.
@@ -712,7 +862,7 @@ struct ProgressFeatureTests {
         await store.finish()
         #expect(await sharer.shared == [
             .statsSummary(StatsShareData(
-                steps: initial.dailySteps,
+                steps: initial.weekSteps,
                 windowStart: initial.windowStart,
                 windowEnd: initial.windowEnd
             )),
@@ -806,6 +956,7 @@ struct ProgressFeatureTests {
         let store = TestStore(initialState: initial) {
             ProgressFeature()
         } withDependencies: {
+            $0.date.now = Self.fixedNow
             $0.healthKitService = StubHealthKitService(dailyStepsResult: .failure(.boom))
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
@@ -815,11 +966,11 @@ struct ProgressFeatureTests {
             $0.isLoadingSteps = false
         }
 
-        // Access came back, and the weekly read that followed failed.
+        // Access came back, and the read that followed failed.
         await store.send(.stepsAuthChecked(.readable)) {
             $0.stepsAccess = .granted
         }
-        await store.receive(\.loadStepsCompleted.failure) {
+        await store.receive(\.historyLoaded.failure) {
             $0.stepsAccess = .denied
         }
 
@@ -847,124 +998,66 @@ struct ProgressFeatureTests {
 
     // MARK: - Activity calendar
 
-    @Test("loadCalendarStepsCompleted: populates calendarSteps and clears the loading flag")
-    func calendarStepsPopulates() async {
-        let recorder = RecordingAnalyticsProvider()
-        let days = [
-            DayCount(day: DayKey(year: 2026, month: 6, day: 1), count: 8_200),
-            DayCount(day: DayKey(year: 2026, month: 6, day: 2), count: 12_000),
-        ]
-        var initial = ProgressFeature.State()
-        initial.isLoadingCalendar = true
-        let store = TestStore(initialState: initial) {
-            ProgressFeature()
-        } withDependencies: {
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.loadCalendarStepsCompleted(.success(days))) {
-            $0.calendarSteps = days
-            $0.isLoadingCalendar = false
-        }
-
-        await store.finish()
-        #expect(await recorder.commands == [])
-    }
-
-    /// The month's steps are the calendar's only fetch, so its failure is what clears the
-    /// loading overlay - a flag left set would dim the card for good. The days it last showed
-    /// stay: an empty grid would read as a month with no walking in it.
-    @Test("loadCalendarStepsCompleted.failure: clears the loading flag and keeps the days, no tracking")
-    func calendarStepsLoadFailureClearsLoading() async {
-        let recorder = RecordingAnalyticsProvider()
-        let days = [DayCount(day: DayKey(year: 2026, month: 5, day: 1), count: 7_300)]
-        var initial = ProgressFeature.State()
-        initial.calendarSteps = days
-        initial.isLoadingCalendar = true
-        let store = TestStore(initialState: initial) {
-            ProgressFeature()
-        } withDependencies: {
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.loadCalendarStepsCompleted(.failure(StubError.boom))) {
-            $0.isLoadingCalendar = false
-        }
-
-        await store.finish()
-        #expect(await recorder.commands == [])
-    }
-
-    @Test("calendarPreviousMonthTapped: steps the displayed month back one and loads its steps")
-    func calendarPreviousMonthFetches() async {
-        let recorder = RecordingAnalyticsProvider()
+    /// Every month is a slice of the one read, so moving to one reads nothing: it is on screen
+    /// the moment it is chosen, with no loading state between.
+    @Test("moving back a month shows that month's days from the history, and reads nothing")
+    func calendarPreviousMonthReadsNothing() async {
         let lastMonth = Calendar.current.date(byAdding: .month, value: -1, to: Self.expectedMonthStart)
             ?? Self.expectedMonthStart
-        let days = [
-            DayCount(day: DayKey(year: 2026, month: 4, day: 1), count: 6_100),
-            DayCount(day: DayKey(year: 2026, month: 4, day: 2), count: 10_400),
+        let april = [
+            DayCount(day: DayKey(year: 2026, month: 4, day: 29), count: 6_100),
+            DayCount(day: DayKey(year: 2026, month: 4, day: 30), count: 10_400),
         ]
+        let may = [DayCount(day: DayKey(year: 2026, month: 5, day: 1), count: 9_400)]
 
         var initial = ProgressFeature.State()
+        initial.stepHistory = april + may
         initial.calendarMonthStart = Self.expectedMonthStart
         let store = TestStore(initialState: initial) {
             ProgressFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
-            $0.healthKitService = StubHealthKitService(dailyStepsResult: .success(days))
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = InertAnalyticsService()
         }
+        #expect(store.state.calendarSteps == may)
 
-        // One fetch per month, so the whole round trip is deterministic and asserted
-        // exhaustively.
         await store.send(.calendarPreviousMonthTapped) {
             $0.calendarMonthStart = lastMonth
-            $0.isLoadingCalendar = true
         }
-        await store.receive(\.loadCalendarStepsCompleted.success) {
-            $0.calendarSteps = days
-            $0.isLoadingCalendar = false
-        }
+        #expect(store.state.calendarSteps == april)
 
         await store.finish()
-        #expect(await recorder.commands == [])
     }
 
-    @Test("calendarNextMonthTapped from a past month: steps the displayed month forward one and loads its steps")
-    func calendarNextMonthFromAPastMonthFetches() async {
-        let recorder = RecordingAnalyticsProvider()
+    @Test("moving forward from a past month shows that month's days, and reads nothing")
+    func calendarNextMonthFromAPastMonthReadsNothing() async {
         let lastMonth = Calendar.current.date(byAdding: .month, value: -1, to: Self.expectedMonthStart)
             ?? Self.expectedMonthStart
-        let days = [
+        let may = [
             DayCount(day: DayKey(year: 2026, month: 5, day: 1), count: 9_400),
             DayCount(day: DayKey(year: 2026, month: 5, day: 2), count: 11_800),
         ]
 
         var initial = ProgressFeature.State()
+        initial.stepHistory = [DayCount(day: DayKey(year: 2026, month: 4, day: 30), count: 7_000)] + may
         initial.calendarMonthStart = lastMonth
         let store = TestStore(initialState: initial) {
             ProgressFeature()
         } withDependencies: {
             $0.date.now = Self.fixedNow
-            $0.healthKitService = StubHealthKitService(dailyStepsResult: .success(days))
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = InertAnalyticsService()
         }
 
         // Forward onto the current month is allowed; only a step past it is not (the test
         // below).
         await store.send(.calendarNextMonthTapped) {
             $0.calendarMonthStart = Self.expectedMonthStart
-            $0.isLoadingCalendar = true
         }
-        await store.receive(\.loadCalendarStepsCompleted.success) {
-            $0.calendarSteps = days
-            $0.isLoadingCalendar = false
-        }
+        #expect(store.state.calendarSteps == may)
 
         await store.finish()
-        #expect(await recorder.commands == [])
     }
 
     @Test("calendarNextMonthTapped at the current month: no-op (the next month is the future)")
@@ -984,13 +1077,103 @@ struct ProgressFeatureTests {
         #expect(store.state.calendarMonthStart == Self.expectedMonthStart)
     }
 
+    // MARK: - Monthly average
+
+    /// The monthly read the tab used to make divided each month's total by its days elapsed in
+    /// the window - every day of a past month, the days so far of this one - rather than by the
+    /// days it had steps for. The months worked out from the one read keep that contract, so
+    /// the card says what it always said for the same steps.
+    ///
+    /// Today is May 19, 2026, so the window runs from June 1, 2025 to the end of today. The
+    /// history here begins on June 16, so June's 15 days of 1,000 average 500 over its 30;
+    /// July walks 2,000 a day; August one day of 100,001, which averages 3,226 over its 31
+    /// days; September to April nothing; and May's 19 days so far average 1,000. Two days in
+    /// May 2025 sit before the window and count for nothing.
+    @Test("the monthly averages from the one read keep the old read's contract")
+    func monthlyAveragesKeepTheOldContract() {
+        let calendar = Calendar.current
+        var history = [
+            DayCount(day: DayKey(year: 2025, month: 5, day: 30), count: 50_000),
+            DayCount(day: DayKey(year: 2025, month: 5, day: 31), count: 50_000),
+        ]
+        var cursor = DayKey(year: 2025, month: 6, day: 16).start(in: calendar)!
+        let end = DayKey(year: 2026, month: 5, day: 20).start(in: calendar)!
+        while cursor < end {
+            let day = DayKey(cursor, calendar: calendar)
+            let count: Int = switch (day.year, day.month) {
+            case (2025, 6): 1_000
+            case (2025, 7): 2_000
+            case (2025, 8): day.day == 1 ? 100_001 : 0
+            case (2026, 5): 100 * day.day   // 100, 200, ... 1,900: 19,000 over 19 days
+            default: 0
+            }
+            history.append(DayCount(day: day, count: count))
+            cursor = calendar.date(byAdding: .day, value: 1, to: cursor)!
+        }
+
+        let months = ProgressFeature.monthlyAverages(of: history, through: DayKey(year: 2026, month: 5, day: 19))
+
+        var expected = [
+            MonthAverage(month: DayKey(year: 2025, month: 6, day: 1), value: 500),
+            MonthAverage(month: DayKey(year: 2025, month: 7, day: 1), value: 2_000),
+            MonthAverage(month: DayKey(year: 2025, month: 8, day: 1), value: 3_226),
+        ]
+        for month in 9...12 {
+            expected.append(MonthAverage(month: DayKey(year: 2025, month: month, day: 1), value: 0))
+        }
+        for month in 1...4 {
+            expected.append(MonthAverage(month: DayKey(year: 2026, month: month, day: 1), value: 0))
+        }
+        expected.append(MonthAverage(month: DayKey(year: 2026, month: 5, day: 1), value: 1_000))
+        #expect(months == expected)
+    }
+
+    /// A history with nothing in it - nothing read yet - gives no months, which the card draws
+    /// as "not enough history", as it did when the old read came back empty.
+    @Test("no months without a history")
+    func noMonthsWithoutAHistory() {
+        #expect(ProgressFeature.monthlyAverages(of: [], through: Self.expectedToday).isEmpty)
+    }
+
+    // MARK: - The plan
+
+    /// The tab's plan and the tank's today's walk are set from the same steps, so they can never
+    /// show two goals for today - whether the week before has enough in it to set one, or the
+    /// reader's answer on the tour sets the starter goal instead.
+    @Test(
+        "the tab's plan sets today's goal exactly as the tank's walk does",
+        arguments: [
+            [4_300, 5_100, 4_800, 0, 5_600, 4_900, 5_200, 3_100],
+            [0, 0, 0, 0, 0, 2_900, 3_300, 1_200],
+        ]
+    )
+    func planHistoryMatchesTodaysWalk(values: [Int]) {
+        var state = ProgressFeature.State()
+        state.$onboardingProfile = SharedReader(value: OnboardingProfile(activity: .onFeet))
+        state.today = Self.expectedToday
+        // Six older days, then the week and today the tank reads.
+        state.stepHistory = Self.series([9_000, 9_000, 9_000, 9_000, 9_000, 9_000] + values, endingOn: Self.expectedToday)
+
+        let walk = DailyWalk(
+            dailyCounts: Array(state.stepHistory.suffix(8)),
+            today: Self.fixedNow,
+            calendar: .current,
+            activity: .onFeet
+        )
+        let plan = state.planHistory
+        #expect(plan.activity == .onFeet)
+        #expect(plan.goal(on: Self.expectedToday) == walk.goal)
+        #expect(plan.steps(on: Self.expectedToday) == walk.steps)
+        #expect(plan.isGoalMet(on: Self.expectedToday) == walk.isMet)
+    }
+
     // MARK: - Personal bests
 
-    @Test("loadPersonalBestStepsCompleted: derives best day / best week / best month and clears loading")
-    func personalBestStepsPopulates() async {
-        let recorder = RecordingAnalyticsProvider()
-        // 8 days in May. Best day = 18k on the 17th; best 7-day window = the 12th-18th (84k);
-        // best month = all of May (94.5k). No streak: the tab has none.
+    /// Best day, best seven days running and best calendar month, from the history. Eight days
+    /// in May: the best day is 18,000 on the 17th, the best week the 12th to the 18th, and the
+    /// best month all of May.
+    @Test("the bests are the history's best day, week and month")
+    func bestsComeFromTheHistory() {
         let days = [
             DayCount(day: DayKey(year: 2026, month: 5, day: 12), count: 11_000),
             DayCount(day: DayKey(year: 2026, month: 5, day: 13), count: 12_000),
@@ -1001,55 +1184,16 @@ struct ProgressFeatureTests {
             DayCount(day: DayKey(year: 2026, month: 5, day: 18), count: 11_000),
             DayCount(day: DayKey(year: 2026, month: 5, day: 19), count: 10_500),
         ]
-        var initial = ProgressFeature.State()
-        initial.isLoadingPersonalBests = true
-        let store = TestStore(initialState: initial) {
-            ProgressFeature()
-        } withDependencies: {
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.loadPersonalBestStepsCompleted(.success(days))) {
-            $0.isLoadingPersonalBests = false
-            $0.stepsBests = MetricBests(
-                bestDay: PersonalBest(value: 18_000, day: DayKey(year: 2026, month: 5, day: 17)),
-                bestWeek: PersonalBest(value: 84_000, day: DayKey(year: 2026, month: 5, day: 12)),
-                bestMonth: PersonalBest(value: 94_500, day: DayKey(year: 2026, month: 5, day: 1))
-            )
-        }
-
-        await store.finish()
-        #expect(await recorder.commands == [])
-    }
-
-    /// The steps series is the card's only fetch, so its failure alone clears the loading
-    /// overlay. Records left over from an earlier load are dropped rather than kept: a failed
-    /// read is usually a denied one, and the card shows the Connect prompt over it.
-    @Test("loadPersonalBestStepsCompleted.failure: clears loading and empties the records, no tracking")
-    func personalBestStepsFailureEmptiesRecords() async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = ProgressFeature.State()
-        initial.isLoadingPersonalBests = true
-        initial.stepsBests = MetricBests(
+        let bests = MetricBests(
             bestDay: PersonalBest(value: 18_000, day: DayKey(year: 2026, month: 5, day: 17)),
-            bestWeek: nil,
-            bestMonth: nil
+            bestWeek: PersonalBest(value: 84_000, day: DayKey(year: 2026, month: 5, day: 12)),
+            bestMonth: PersonalBest(value: 94_500, day: DayKey(year: 2026, month: 5, day: 1))
         )
-        let store = TestStore(initialState: initial) {
-            ProgressFeature()
-        } withDependencies: {
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
+        #expect(ProgressFeature.metricBests(from: days) == bests)
 
-        await store.send(.loadPersonalBestStepsCompleted(.failure(StubError.boom))) {
-            $0.isLoadingPersonalBests = false
-            $0.stepsBests = .empty
-        }
-
-        await store.finish()
-        #expect(await recorder.commands == [])
+        var state = ProgressFeature.State()
+        state.stepHistory = days
+        #expect(state.stepsBests == bests)
     }
 
     @Test("bestMonth: picks the calendar month with the highest total")
@@ -1118,53 +1262,6 @@ struct ProgressFeatureTests {
     func tankRecordsEmpty() {
         #expect(ProgressFeature.tankRecords(from: []) == .empty)
     }
-
-    // MARK: - Monthly average
-
-    @Test("loadMonthlyStepsCompleted.failure: silent - clears loading, no alert, no tracking")
-    func monthlyStepsLoadFailureSilent() async {
-        let recorder = RecordingAnalyticsProvider()
-        var initial = ProgressFeature.State()
-        initial.isLoadingMonthlySteps = true
-        let store = TestStore(initialState: initial) {
-            ProgressFeature()
-        } withDependencies: {
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.loadMonthlyStepsCompleted(.failure(StubError.boom))) {
-            $0.isLoadingMonthlySteps = false
-        }
-
-        await store.finish()
-        #expect(await recorder.commands == [])
-    }
-
-    @Test("loadMonthlyStepsCompleted: populates monthlySteps and clears loading")
-    func monthlyStepsPopulates() async {
-        let recorder = RecordingAnalyticsProvider()
-        let monthly = [
-            MonthAverage(month: DayKey(year: 2025, month: 7, day: 1), value: 9_000),
-            MonthAverage(month: DayKey(year: 2026, month: 6, day: 1), value: 11_000),
-        ]
-        var initial = ProgressFeature.State()
-        initial.isLoadingMonthlySteps = true
-        let store = TestStore(initialState: initial) {
-            ProgressFeature()
-        } withDependencies: {
-            $0.healthKitService = UnimplementedHealthKitService()
-            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
-        }
-
-        await store.send(.loadMonthlyStepsCompleted(.success(monthly))) {
-            $0.isLoadingMonthlySteps = false
-            $0.monthlySteps = monthly
-        }
-
-        await store.finish()
-        #expect(await recorder.commands == [])
-    }
 }
 
 // MARK: - Fixtures
@@ -1206,6 +1303,35 @@ extension ProgressFeatureTests {
     fileprivate static var expectedToday: DayKey {
         DayKey(todayStart, calendar: .current)
     }
+
+    /// The window a read of the whole history asks for at `fixedNow`.
+    fileprivate static var wholeWindow: DateInterval {
+        let window = ProgressFeature.allTimeWindow(now: fixedNow)
+        return DateInterval(start: window.from, end: window.to)
+    }
+
+    /// The window a read of the recent days asks for at `fixedNow`: the week before today,
+    /// and today.
+    fileprivate static var recentWindow: DateInterval {
+        let window = ProgressFeature.recentWindow(now: fixedNow)
+        return DateInterval(start: window.from, end: window.to)
+    }
+
+    /// The day `offset` days from today.
+    fileprivate static func day(_ offset: Int) -> DayKey {
+        DayKey(Calendar.current.date(byAdding: .day, value: offset, to: todayStart) ?? todayStart, calendar: .current)
+    }
+
+    /// One entry a day, oldest first, the last one on `last`: the shape one read of
+    /// `HealthKitService.dailySteps(from:to:)` returns.
+    fileprivate static func series(_ counts: [Int], endingOn last: DayKey) -> [DayCount] {
+        let calendar = Calendar.current
+        let lastStart = last.start(in: calendar) ?? todayStart
+        return counts.enumerated().map { offset, count in
+            let date = calendar.date(byAdding: .day, value: offset - (counts.count - 1), to: lastStart) ?? lastStart
+            return DayCount(day: DayKey(date, calendar: calendar), count: count)
+        }
+    }
 }
 
 // MARK: - Stub dependencies
@@ -1214,42 +1340,31 @@ private struct StubHealthKitService: HealthKitService {
 
     let lifetimeSteps: Int
     let dailyStepsResult: Result<[DayCount], StubError>
-    let monthlyAveragesResult: Result<[MonthAverage], StubError>
     /// The access probe fails the way a read does on a locked device.
     let probeLocked: Bool
-    /// Every daily-steps read fails that way - the store locking between probe and fetch.
+    /// Every daily-steps read fails that way - the store locking between probe and read.
     let dailyStepsLocked: Bool
-    /// The start of every daily-steps window asked for: the weekly chart's, the calendar
-    /// month's and the all-time series', in whatever order they land. What a case needs is
-    /// which month the calendar read.
-    let dailyStepsStarts = LockIsolated<[Date]>([])
+    /// Every daily-steps window asked for, in order: what a case needs is whether the tab read
+    /// its whole history or only the recent days, and how many times.
+    let dailyStepsWindows = LockIsolated<[DateInterval]>([])
 
     init(
         lifetimeSteps: Int = 0,
         dailyStepsResult: Result<[DayCount], StubError> = .success([]),
-        monthlyAveragesResult: Result<[MonthAverage], StubError> = .success([]),
         probeLocked: Bool = false,
         dailyStepsLocked: Bool = false
     ) {
         self.lifetimeSteps = lifetimeSteps
         self.dailyStepsResult = dailyStepsResult
-        self.monthlyAveragesResult = monthlyAveragesResult
         self.probeLocked = probeLocked
         self.dailyStepsLocked = dailyStepsLocked
     }
 
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
-        dailyStepsStarts.withValue { $0.append(from) }
+        dailyStepsWindows.withValue { $0.append(DateInterval(start: from, end: to)) }
         if dailyStepsLocked { throw HKError(.errorDatabaseInaccessible) }
         switch dailyStepsResult {
         case .success(let counts): return counts
-        case .failure(let error): throw error
-        }
-    }
-
-    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] {
-        switch monthlyAveragesResult {
-        case .success(let averages): return averages
         case .failure(let error): throw error
         }
     }

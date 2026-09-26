@@ -29,9 +29,6 @@ public struct InertHealthKitService: HealthKitService {
     public func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
         try await withCheckedThrowingContinuation { (_: CheckedContinuation<[DayCount], Error>) in }
     }
-    public func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] {
-        try await withCheckedThrowingContinuation { (_: CheckedContinuation<[MonthAverage], Error>) in }
-    }
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         AsyncStream { _ in }
     }

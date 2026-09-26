@@ -9,9 +9,9 @@ import Models
 /// Its one job is **first-launch restore**: if iCloud is available, each
 /// mirrored slice that is locally empty is pulled down from the user's private
 /// CloudKit DB and seated, so a delete + reinstall (or a fresh device) recovers
-/// the user's tank, gallery, and days-active history. Mirroring *writes* is owned
-/// by the `.cloudKitMirroredFileStorage` keys themselves; this feature only owns
-/// the read-back.
+/// the user's tank, gallery, days-active history and the day their plan started.
+/// Mirroring *writes* is owned by the `.cloudKitMirroredFileStorage` keys
+/// themselves; this feature only owns the read-back.
 ///
 ///
 /// RELEASE-only in effect: in DEBUG the slices persist locally and
@@ -29,6 +29,7 @@ public struct CloudSyncFeature {
         @Shared var galleryRecords: [GalleryRecord]
         @Shared var daysActive: Set<DayKey>
         @Shared var lifetimeTanksStarted: Int
+        @Shared var planStartedOn: DayKey?
 
         // Injected so tests can pass `Shared(value:)` and assert restore writes
         // exhaustively (a keyed `@Shared` is a reference to its persisted store,
@@ -38,12 +39,14 @@ public struct CloudSyncFeature {
             currentTank: Shared<Tank?> = Shared(wrappedValue: nil, .currentTank),
             galleryRecords: Shared<[GalleryRecord]> = Shared(wrappedValue: [], .galleryRecords),
             daysActive: Shared<Set<DayKey>> = Shared(wrappedValue: [], .daysActive),
-            lifetimeTanksStarted: Shared<Int> = Shared(wrappedValue: 0, .lifetimeTanksStarted)
+            lifetimeTanksStarted: Shared<Int> = Shared(wrappedValue: 0, .lifetimeTanksStarted),
+            planStartedOn: Shared<DayKey?> = Shared(wrappedValue: nil, .planStartedOn)
         ) {
             self._currentTank = currentTank
             self._galleryRecords = galleryRecords
             self._daysActive = daysActive
             self._lifetimeTanksStarted = lifetimeTanksStarted
+            self._planStartedOn = planStartedOn
         }
     }
 
@@ -52,6 +55,7 @@ public struct CloudSyncFeature {
         case restoredCurrentTank(Tank)
         case restoredDaysActive(Set<DayKey>)
         case restoredLifetimeTanksStarted(Int)
+        case restoredPlanStartedOn(DayKey)
         // The append-collections reconcile (union) rather than restore-when-empty,
         // so a second device's appends merge in even when local already has data.
         case reconciledGalleryRecords([GalleryRecord])
@@ -60,17 +64,19 @@ public struct CloudSyncFeature {
 
     @CasePathable
     public enum Delegate: Equatable, Sendable {
-        /// The launch restore has answered for every single-value slice: each was
-        /// seated from the cloud, found absent there, or skipped because iCloud is
-        /// unavailable. Sent once per `.start`, ahead of the gallery reconcile.
+        /// The launch restore has answered for every single-value slice - `currentTank`,
+        /// `daysActive`, `lifetimeTanksStarted` and `planStartedOn` - each seated from the
+        /// cloud, found absent there, or skipped because iCloud is unavailable. Sent once
+        /// per `.start`, ahead of the gallery reconcile.
         ///
-        /// It exists for whatever wants to start a tank at launch. A new tank writes
-        /// `currentTank`, `daysActive` and `lifetimeTanksStarted`, and this restore
-        /// only fills a slice that is still empty when it starts - so a tank started
-        /// first would stop the user's own tank, days and tank count ever coming back,
-        /// and then mirror the new ones over them. The gallery is left out on purpose:
-        /// it is reconciled by union, so nothing written first can cost it anything,
-        /// and waiting on its query would only make the wait longer.
+        /// It exists for whatever wants to write one of those slices at launch, since this
+        /// restore only fills a slice that is still empty when it starts: anything written
+        /// first stops the cloud's copy ever coming back, and then mirrors over it. A tank
+        /// started at launch writes the first three - the tour's hand-off waits on this for
+        /// that - and the app seats the plan's first day here, so a reinstall gets its old
+        /// start back instead of today. The gallery is left out on purpose: it is reconciled
+        /// by union, so nothing written first can cost it anything, and waiting on its query
+        /// would only make the wait longer.
         case launchRestoreFinished
     }
 
@@ -88,6 +94,7 @@ public struct CloudSyncFeature {
                 let restoreTank = state.currentTank == nil
                 let restoreDays = state.daysActive.isEmpty
                 let restoreTanksStarted = state.lifetimeTanksStarted == 0
+                let restorePlanStart = state.planStartedOn == nil
                 return .run { [cloudSyncService] send in
                     guard await cloudSyncService.accountStatus() == .available else {
                         // Nothing will come back, which is an answer too.
@@ -107,9 +114,13 @@ public struct CloudSyncFeature {
                        let value: Int = await Self.fetch(cloudSyncService, "lifetimeTanksStarted") {
                         await send(.restoredLifetimeTanksStarted(value))
                     }
-                    // After the three sends above, which the store has reduced by the time
-                    // each returns, so whatever the cloud held is seated before anything
-                    // hears this.
+                    if restorePlanStart,
+                       let value: DayKey = await Self.fetch(cloudSyncService, "planStartedOn") {
+                        await send(.restoredPlanStartedOn(value))
+                    }
+                    // After the sends above, which the store has reduced by the time each
+                    // returns, so whatever the cloud held is seated before anything hears
+                    // this.
                     await send(.delegate(.launchRestoreFinished))
 
                     // Append-collections: union the cloud element set into local
@@ -141,6 +152,11 @@ public struct CloudSyncFeature {
             case let .restoredLifetimeTanksStarted(count):
                 guard state.lifetimeTanksStarted == 0 else { return .none }
                 state.$lifetimeTanksStarted.withLock { $0 = count }
+                return .none
+
+            case let .restoredPlanStartedOn(day):
+                guard state.planStartedOn == nil else { return .none }
+                state.$planStartedOn.withLock { $0 = day }
                 return .none
 
             // Union the pulled cloud roster into local by id. Local wins on id

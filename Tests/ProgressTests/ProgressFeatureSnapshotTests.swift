@@ -59,21 +59,19 @@ struct ProgressFeatureSnapshotTests {
         case connectPrompt
         case loading
         case reduceMotionOn
-        /// Every card with something in it: the monthly chart, the calendar's heatmap, the
-        /// personal bests and the tank records. It was `monthlyUnlocked` while the cards below
-        /// the weekly one were locked for a free reader.
+        /// Every card with something in it: a history of more than a year, so the monthly
+        /// chart, the calendar's heatmap and the personal bests all have days to draw, and the
+        /// tank records. It was `monthlyUnlocked` while the cards below the weekly one were
+        /// locked for a free reader.
         case allCardsFilled
 
         var state: ProgressFeature.State {
             var state = ProgressFeature.State()
-            state.windowStart = Self.windowStart
-            state.windowEnd = Self.windowEnd
-            // Every card draws in every variant now that nothing is locked, so each one's
-            // state is pinned here rather than left to its defaults. The calendar's month and
-            // today come from `Date()` in `State.init`, which would drift the capture by run
-            // date; May 2026 with today the 19th matches the weekly window.
+            // Every card is a slice of one history, cut at `today`: pinned here, like the
+            // calendar's month, rather than left to `Date()` in `State.init`, which would
+            // drift the capture by run date. May 19, 2026, with the calendar on May.
+            state.today = Self.today
             state.calendarMonthStart = Self.calendarMonthStart
-            state.calendarToday = DayKey(year: 2026, month: 5, day: 19)
             // Value-backed, like the days-active count below: the cases of this test share one
             // dependency cache, so a persisted roster written by `allCardsFilled` would
             // otherwise still be there for the case after it.
@@ -86,8 +84,10 @@ struct ProgressFeatureSnapshotTests {
             state.$daysActive = Shared(value: Self.sampleDaysActive)
             switch self {
             case .stepsLoaded:
+                // A week of Health and nothing before it: the week, one month's average, seven
+                // calendar days and bests from those seven.
                 state.stepsAccess = .granted
-                state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
+                state.stepHistory = Self.history(Self.sampleWeek)
             case .stepsAllZero:
                 // The singular of the days-active header, carried by the variant that
                 // already depicts a barely-used install rather than by a variant of its
@@ -97,36 +97,21 @@ struct ProgressFeatureSnapshotTests {
                 // every other variant renders the plural.
                 state.$daysActive = Shared(value: [DayKey(year: 2026, month: 5, day: 19)])
                 state.stepsAccess = .granted
-                state.dailySteps = Self.sampleCounts(values: [0, 0, 0, 0, 0, 0, 0])
+                state.stepHistory = Self.history([0, 0, 0, 0, 0, 0, 0])
             case .connectPrompt:
                 state.stepsAccess = .denied
-                state.dailySteps = []
             case .loading:
-                // The first load, before anything has answered: every card is waiting.
+                // The first load, before anything has answered: every card is waiting on the
+                // one read.
                 state.stepsAccess = .unknown
                 state.isLoadingSteps = true
-                state.isLoadingMonthlySteps = true
-                state.isLoadingCalendar = true
-                state.isLoadingPersonalBests = true
             case .reduceMotionOn:
                 state.stepsAccess = .granted
-                state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
+                state.stepHistory = Self.history(Self.sampleWeek)
                 state.reduceMotion = true
             case .allCardsFilled:
                 state.stepsAccess = .granted
-                state.dailySteps = Self.sampleCounts(values: [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300])
-                state.monthlySteps = Self.sampleMonths(values: [8_200, 9_100, 7_600, 10_400, 9_800, 8_700, 11_200, 10_600, 9_300, 12_100, 11_500, 10_900])
-                state.calendarSteps = Self.sampleCalendarCounts(values: [
-                    5_200, 8_400, 11_200, 6_800, 9_300, 14_100, 3_600, 7_700, 10_500, 16_200,
-                    8_900, 12_400, 4_300, 9_800, 13_600, 7_100, 15_400, 6_200, 10_100,
-                ])
-                // Personal bests - fixed all-time records so the (mostly below-the-fold)
-                // card renders deterministically.
-                state.stepsBests = MetricBests(
-                    bestDay: PersonalBest(value: 18_432, day: DayKey(year: 2026, month: 5, day: 3)),
-                    bestWeek: PersonalBest(value: 94_210, day: DayKey(year: 2026, month: 4, day: 28)),
-                    bestMonth: PersonalBest(value: 382_140, day: DayKey(year: 2026, month: 3, day: 1))
-                )
+                state.stepHistory = Self.longHistory
                 // Tank records - a fixed archived roster so the card renders deterministic
                 // records (fastest + biggest = Speedy, busiest month = May with 2,
                 // most-raised = goldfish ×2).
@@ -137,56 +122,46 @@ struct ProgressFeatureSnapshotTests {
 
         var label: String { rawValue }
 
-        // MARK: - Fixed window (May 13–May 19, 2026)
+        // MARK: - Fixed day (May 19, 2026)
         //
-        // Snapshot variants render bars labelled by day-of-week, so the
-        // window dates need to be deterministic across machines. Anchored
-        // in UTC and rendered via the host's default calendar; both .iPhone
-        // and .iPad snapshot configs use the same dates.
+        // Snapshot variants render bars labelled by day-of-week, so the days need to be
+        // deterministic across machines. Each is a `DayKey`, read back into a date in the
+        // host's calendar, so the capture shows the same days whatever the host's time zone.
 
-        private static let calendar = Calendar(identifier: .gregorian)
+        private static let today = DayKey(year: 2026, month: 5, day: 19)
 
-        private static let windowStart: Date = {
-            var c = DateComponents()
-            c.year = 2026; c.month = 5; c.day = 13
-            c.timeZone = TimeZone(identifier: "UTC")
-            return Self.calendar.date(from: c) ?? Date(timeIntervalSinceReferenceDate: 0)
-        }()
+        /// First day of the displayed calendar month (May 2026).
+        private static let calendarMonthStart: Date = DayKey(year: 2026, month: 5, day: 1)
+            .start(in: .current) ?? Date(timeIntervalSinceReferenceDate: 0)
 
-        private static let windowEnd: Date = {
-            var c = DateComponents()
-            c.year = 2026; c.month = 5; c.day = 20
-            c.timeZone = TimeZone(identifier: "UTC")
-            return Self.calendar.date(from: c) ?? Date(timeIntervalSinceReferenceDate: 0)
-        }()
+        /// The week to today, May 13 to 19.
+        static let sampleWeek = [3_240, 6_800, 4_120, 9_440, 5_580, 7_910, 4_300]
 
-        /// First day of the displayed calendar month (May 2026). Anchored at noon UTC so
-        /// the host's `Calendar.current` reads it as May 1 regardless of timezone (only the
-        /// month/day components and weekday are used by the calendar view).
-        private static let calendarMonthStart: Date = {
-            var c = DateComponents()
-            c.year = 2026; c.month = 5; c.day = 1; c.hour = 12
-            c.timeZone = TimeZone(identifier: "UTC")
-            return Self.calendar.date(from: c) ?? Date(timeIntervalSinceReferenceDate: 0)
-        }()
-
-        /// Builds a 7-day `[DayCount]` series anchored at `windowStart`.
-        /// `values.count` is expected to be 7; the helper just walks the
-        /// window day-by-day and pairs each cursor day with the matching
-        /// value.
-        static func sampleCounts(values: [Int]) -> [DayCount] {
-            var counts: [DayCount] = []
-            var cursor = windowStart
-            for value in values {
-                counts.append(DayCount(
-                    day: DayKey(cursor, calendar: calendar),
-                    count: value
-                ))
-                guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
-                cursor = next
+        /// One entry a day, oldest first, the last one today: the shape the tab's one read
+        /// returns.
+        static func history(_ values: [Int]) -> [DayCount] {
+            let calendar = Calendar.current
+            let todayStart = today.start(in: calendar) ?? Date(timeIntervalSinceReferenceDate: 0)
+            return values.enumerated().map { offset, value in
+                let date = calendar.date(byAdding: .day, value: offset - (values.count - 1), to: todayStart) ?? todayStart
+                return DayCount(day: DayKey(date, calendar: calendar), count: value)
             }
-            return counts
         }
+
+        /// Four hundred days to today, for the `allCardsFilled` variant: May's nineteen days
+        /// pinned (the calendar's month, the last seven of them the week), one peak six weeks
+        /// back for the personal bests to find, and everything older varying deterministically
+        /// so each of the twelve months has an average of its own.
+        static let longHistory: [DayCount] = {
+            let may = [5_200, 8_400, 11_200, 6_800, 9_300, 14_100, 3_600, 7_700, 10_500, 16_200, 8_900, 12_400]
+                + sampleWeek
+            let values = (0..<400).reversed().map { daysAgo -> Int in
+                if daysAgo < may.count { return may[may.count - 1 - daysAgo] }
+                if daysAgo == 45 { return 21_400 }
+                return 5_400 + (daysAgo * 4_637) % 6_200
+            }
+            return history(values)
+        }()
 
         /// Lifetime days active, behind the figure the tab opens on. Two digits
         /// rather than one or three: it is the width the header is authored around,
@@ -196,21 +171,13 @@ struct ProgressFeatureSnapshotTests {
             (1...12).map { DayKey(year: 2026, month: 5, day: $0) }
         )
 
-        /// May 1…N, 2026 (N = `values.count`, here 19 so today = the 19th) for
-        /// the `allCardsFilled` variant's activity calendar - one `DayCount` per
-        /// past/today day; later days have no entry and render as blank/future cells.
-        static func sampleCalendarCounts(values: [Int]) -> [DayCount] {
-            values.enumerated().map { index, value in
-                DayCount(day: DayKey(year: 2026, month: 5, day: index + 1), count: value)
-            }
-        }
-
         /// A fixed archived roster for the `allCardsFilled` variant's Tank records card:
         /// two goldfish (one fast + big, both in May) and a betta (April) → fastest +
         /// biggest = "Speedy", busiest month = May (2), most-raised = goldfish (2). Dates
         /// anchored at noon UTC so the month grouping reads the same regardless of timezone.
         static let sampleRecords: [GalleryRecord] = {
             let repo = BundledSpeciesRepository()
+            let calendar = Calendar(identifier: .gregorian)
             func record(_ name: String, _ speciesID: String, days: Int, steps: Int, month: Int, day: Int) -> GalleryRecord {
                 let species = repo.species(id: speciesID) ?? repo.allSpecies()[0]
                 var c = DateComponents()
@@ -229,23 +196,6 @@ struct ProgressFeatureSnapshotTests {
                 record("Pearl", "betta", days: 9, steps: 51_200, month: 4, day: 22),
             ]
         }()
-
-        /// 12 months of per-month values (Jul 2025 – Jun 2026) for the `allCardsFilled`
-        /// variant - `values` are the daily step averages in order.
-        static func sampleMonths(values: [Int]) -> [MonthAverage] {
-            var months: [MonthAverage] = []
-            var year = 2025
-            var month = 7
-            for value in values {
-                months.append(MonthAverage(
-                    month: DayKey(year: year, month: month, day: 1),
-                    value: value
-                ))
-                month += 1
-                if month > 12 { month = 1; year += 1 }
-            }
-            return months
-        }
     }
 }
 #endif

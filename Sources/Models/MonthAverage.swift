@@ -7,7 +7,8 @@ import Foundation
 /// total divided by the days elapsed in the month (full days for past months,
 /// days-so-far for the current partial month), so the latest bar reflects the
 /// running pace rather than being dragged down by days that haven't happened
-/// yet. Used by the premium "Monthly average" stats card's steps chart.
+/// yet. Worked out on the Progress tab from its one daily read of Health, for
+/// the "Monthly average" card's steps chart.
 ///
 /// Identified by `month`, so a `[MonthAverage]` plots directly in SwiftUI
 /// Charts / `ForEach` without an explicit `id:` keypath.

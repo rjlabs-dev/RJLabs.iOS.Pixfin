@@ -7535,7 +7535,6 @@ private struct StubHealthKitService: HealthKitService {
         requestedWindows.withValue { $0.append((from: from, to: to)) }
         return dailyStepsValue
     }
-    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
 }
 

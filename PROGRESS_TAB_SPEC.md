@@ -76,7 +76,7 @@ Share stays in the navigation bar; part 8 changes what it posts.
 | Part | What                                                             | Needs   | Status  |
 | ---: | ---------------------------------------------------------------- | ------- | ------- |
 |    1 | The tab: Stats becomes Progress, and the pill goes               | nothing | Built   |
-|    2 | The plan's history: its start, the goal on any day, and one read | 1       | Planned |
+|    2 | The plan's history: its start, the goal on any day, and one read | 1       | Built   |
 |    3 | Your plan and Plan progress                                      | 2       | Planned |
 |    4 | Goals met                                                        | 2       | Planned |
 |    5 | Your companion                                                   | 1       | Planned |
@@ -203,7 +203,7 @@ One conversation per part, in this order. The tab ships whole after every part: 
 
 ## 2. The plan's history
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Reference:** none.
 - **Job:** give the tab what it needs to talk about the plan over time, drawing nothing new: the day the plan started, the goal on any day, and one Health read that every card slices.
 
@@ -248,6 +248,18 @@ One conversation per part, in this order. The tab ships whole after every part: 
 - §3.10, *HealthKit numbers ... stay on the device*: the day the plan started is stored, never its number.
 - §3.19's data sources: one read.
 - Conventions §13.5.2: the reset list.
+
+**As built**
+
+- **Where things live.** The slice is `@Shared(.planStartedOn)` in `SharedKeys.swift`. `AppFeature.seatPlanStartIfNeeded` seats it on `cloudSync(.delegate(.launchRestoreFinished))`, and `CloudSyncFeature` restores it (`restoredPlanStartedOn`), after the three older slices and before the answer. The history type is `Sources/Progression/WalkPlanHistory.swift`: `steps(on:)`, `goal(on:)`, `isGoalMet(on:)`, `goalsMet(from:through:)` and `averageSteps(from:through:)`, all over inclusive `DayKey` ranges. `DayKey` gained `Comparable` and `start(in:)` in `Models` for them.
+- **The tab doesn't read `planStartedOn` yet.** Nothing draws it in this part; part 3 adds `@SharedReader(.planStartedOn)` to `ProgressFeature.State` with the first card that does.
+- **The state.** `stepHistory` is the one read, and `today` is the one stored "today": `windowStart`, `windowEnd`, `weekSteps`, `monthlySteps`, `calendarSteps` and `stepsBests` are computed slices, and `planHistory` builds a `WalkPlanHistory` from the history and `@SharedReader(.onboardingProfile)`. `isLoadingSteps` is the one loading flag, so every steps card waits on it, on a locked store too, where the monthly chart, the calendar and the bests used to draw empty.
+- **Which read.** `readSteps` reads everything while `isLoadingSteps` (the first load, a reload) or when `stepHistory.last?.day != today`; otherwise the last eight days, `recentWindow`, which is `DailyWalk.window(endingAt:calendar:)`. `merge(_:into:)` keeps the history before the recent read's first day and puts the read after it. Both reads share one cancel id, and a recent read only starts once a whole one has landed, so it never cancels one.
+- **A new day, in place.** A return moves `today` at once, so until the whole read lands the week reads today as 0 and the calendar's today cell is blank. An empty history draws no week at all, and no months.
+- **Step deliveries.** `AppFeature` sends `.progress(.stepsDelivered)` beside the tank's forward when `selectedTab == .progress` and `isInFront` (`hasBeenActive && !backgroundedSinceActive`). The tab reads only when `.granted` and not loading, with no steps check first.
+- **Cost, for parts 4 and 6.** `goal(on:)` counts back seven days with the calendar, so `goalsMet` over a year-old plan is a few thousand date sums; cache it if a card draws it every render. `planHistory` rebuilds its dictionary on each access.
+- **Tests.** `DayKeyTests`, `WalkPlanHistoryTests`, `ProgressFeatureTests` (now exhaustive wherever the check and the read follow each other), and new cases in `AppFeatureTests` and `CloudSyncFeatureTests`. `monthlyAverageSteps` went from `HealthKitService`, its mock, `SampleStatsHealthKitService` and every stub.
+- **Baselines to record:** the snapshot variants now cut every card from one series, so `stepsLoaded` draws its week on the calendar, the monthly chart and the bests as well, and `allCardsFilled` is 400 days. Part 1's Progress baselines were never recorded, so nothing recorded changes.
 
 ## 3. Your plan and Plan progress
 

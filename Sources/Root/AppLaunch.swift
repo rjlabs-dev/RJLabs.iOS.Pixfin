@@ -406,9 +406,9 @@ public enum AppLaunch {
             setDays(daysActive(580))
         }
 
-        // 06_Stats - an active tank behind the Progress tab the frame opens. The varied weekly and
-        // monthly step series come from `MockHealthKitService`'s `dailySteps` (reading the
-        // `screenshotStats` raw key) + `monthlyAverageSteps`.
+        // 06_Stats - an active tank behind the Progress tab the frame opens. Every card's steps
+        // come from `MockHealthKitService`'s curated `dailySteps` history (reading the
+        // `screenshotStats` raw key), which the tab reads once and slices.
         if UITestLaunchArgument.screenshotStats.isEnabled,
            let tank = makeTank("goldfish", .freshwater, ordinal: 15, startedDaysAgo: 6, completed: false, name: "Goldie") {
             setTank(tank); setOrdinal(15)
@@ -646,6 +646,9 @@ public enum AppLaunch {
         Shared(wrappedValue: 0, .currentLifetimeSteps).withLock { $0 = 0 }
         Shared(wrappedValue: 0, .lifetimeTanksStarted).withLock { $0 = 0 }
         Shared<Set<DayKey>>(wrappedValue: [], .daysActive).withLock { $0 = [] }
+        // Reset to nil, so the app seats the run's own day once the launch restore answers,
+        // exactly as it does on a fresh install.
+        Shared<DayKey?>(wrappedValue: nil, .planStartedOn).withLock { $0 = nil }
         Shared(wrappedValue: false, .soundEnabled).withLock { $0 = false }
         Shared(wrappedValue: .system, .appearanceMode).withLock { $0 = .system }
         Shared(wrappedValue: "", .lastSeenChangelogVersion).withLock { $0 = "" }

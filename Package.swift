@@ -829,6 +829,9 @@ let package = Package(
                 "AppDependencies",
                 "AppTesting",
                 "Analytics",
+                // `DailyWalk`, which the tab's plan history is checked against: the tank and
+                // the tab must never show two goals for one day.
+                "Progression",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
                 .product(name: "Sharing",                package: "swift-sharing"),
                 .product(name: "SnapshotTesting",        package: "swift-snapshot-testing"),

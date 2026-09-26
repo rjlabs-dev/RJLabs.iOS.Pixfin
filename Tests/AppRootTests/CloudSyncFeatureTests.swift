@@ -26,6 +26,50 @@ struct CloudSyncFeatureTests {
         await store.finish()
     }
 
+    @Test("start: an empty plan start and a cloud record -> restores the day the plan started")
+    func restoresPlanStartedOnWhenEmpty() async {
+        let started = DayKey(year: 2026, month: 9, day: 12)
+        let store = Self.makeStore(
+            records: ["planStartedOn": try! JSONEncoder().encode(started)]
+        )
+
+        await store.send(.start)
+        await store.receive(\.restoredPlanStartedOn) {
+            $0.$planStartedOn.withLock { $0 = started }
+        }
+        await store.receive(\.delegate.launchRestoreFinished)
+        await store.finish()
+    }
+
+    /// A start already on the device is the one the plan has been measured from, so the cloud's
+    /// is never fetched over it - the app seats a start once and nothing moves it after.
+    @Test("start: a plan start already on the device is left alone")
+    func leavesAPlanStartOnTheDeviceAlone() async {
+        let local = DayKey(year: 2026, month: 9, day: 20)
+        let store = Self.makeStore(
+            records: ["planStartedOn": try! JSONEncoder().encode(DayKey(year: 2026, month: 9, day: 12))],
+            local: { $0.planStartedOn = Shared(value: local) }
+        )
+
+        await store.send(.start)
+        // No restore: the slice was not empty, so the cloud's day was never asked for.
+        await store.receive(\.delegate.launchRestoreFinished)
+        await store.finish()
+        #expect(store.state.planStartedOn == local)
+    }
+
+    /// A start seated between the restore's snapshot and its answer - nothing does that today,
+    /// but the guard is what keeps a restore from ever landing over a day already in place.
+    @Test("restoredPlanStartedOn over a start already seated changes nothing")
+    func restoredPlanStartedOnNeverOverwrites() async {
+        let local = DayKey(year: 2026, month: 9, day: 20)
+        let store = Self.makeStore(local: { $0.planStartedOn = Shared(value: local) })
+
+        await store.send(.restoredPlanStartedOn(DayKey(year: 2026, month: 9, day: 12)))
+        await store.finish()
+        #expect(store.state.planStartedOn == local)
+    }
+
     @Test("start: no iCloud account -> short-circuits, restores nothing, and says it has answered")
     func skipsRestoreWhenNoAccount() async {
         let store = Self.makeStore(
@@ -57,12 +101,14 @@ struct CloudSyncFeatureTests {
     @Test("start: says it has answered after every single-value restore, and before the gallery")
     func reportsTheAnswerAfterTheSingleValueSlicesAndBeforeTheGallery() async {
         let days: Set<DayKey> = [DayKey(Self.morning)]
+        let started = DayKey(year: 2026, month: 9, day: 12)
         let cloud = Self.record(id: Self.id2, completedAt: Self.evening)
         let store = Self.makeStore(
             records: [
                 "currentTank": try! JSONEncoder().encode(Self.tank()),
                 "daysActive": try! JSONEncoder().encode(days),
                 "lifetimeTanksStarted": try! JSONEncoder().encode(3),
+                "planStartedOn": try! JSONEncoder().encode(started),
             ],
             elements: ["galleryRecords": [Self.element(cloud)]]
         )
@@ -76,6 +122,11 @@ struct CloudSyncFeatureTests {
         }
         await store.receive(\.restoredLifetimeTanksStarted) {
             $0.$lifetimeTanksStarted.withLock { $0 = 3 }
+        }
+        // The plan's start is a slice the app seats on this answer, so it has to be in
+        // before it too.
+        await store.receive(\.restoredPlanStartedOn) {
+            $0.$planStartedOn.withLock { $0 = started }
         }
         await store.receive(\.delegate.launchRestoreFinished)
         await store.receive(\.reconciledGalleryRecords) {
@@ -207,7 +258,8 @@ extension CloudSyncFeatureTests {
                 currentTank: slices.currentTank,
                 galleryRecords: slices.galleryRecords,
                 daysActive: slices.daysActive,
-                lifetimeTanksStarted: slices.lifetimeTanksStarted
+                lifetimeTanksStarted: slices.lifetimeTanksStarted,
+                planStartedOn: slices.planStartedOn
             )
         ) {
             CloudSyncFeature()
@@ -225,6 +277,7 @@ extension CloudSyncFeatureTests {
         var galleryRecords = Shared<[GalleryRecord]>(value: [])
         var daysActive = Shared<Set<DayKey>>(value: [])
         var lifetimeTanksStarted = Shared<Int>(value: 0)
+        var planStartedOn = Shared<DayKey?>(value: nil)
     }
 }
 

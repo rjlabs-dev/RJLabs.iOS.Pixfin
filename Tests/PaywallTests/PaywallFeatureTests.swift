@@ -3520,7 +3520,6 @@ private struct StubStepHistory: HealthKitService {
         return try result.get()
     }
 
-    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
 
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         AsyncStream { $0.finish() }

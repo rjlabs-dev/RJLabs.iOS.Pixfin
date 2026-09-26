@@ -3,6 +3,7 @@ import AppDependencies
 import ComposableArchitecture
 import Foundation
 import Models
+import Progression
 import SharedUI
 import SwiftUI
 
@@ -10,6 +11,12 @@ import SwiftUI
 /// rolling-7-day steps chart, then the monthly average, the activity calendar, personal
 /// bests and tank records. The share button in its navigation bar renders a summary card
 /// through `SharingService`.
+///
+/// **Every steps card slices one read.** The tab reads the reader's daily steps once, ten
+/// years of them (`State.stepHistory`), and cuts the week, the months, the calendar and the
+/// bests from that one series - so no two cards can disagree about a day, moving between
+/// months reads nothing, and the plan's goal on any day is worked out from the same steps
+/// (`State.planHistory`). A return reads only the last days again.
 ///
 /// Every chart is steps, gated on readable steps. A probe that reads no steps, or a thrown
 /// read, falls back to a "Connect Apple Health" prompt that opens the Health app - except
@@ -29,11 +36,26 @@ public struct ProgressFeature {
     @ObservableState
     public struct State: Equatable {
 
-        var dailySteps: [DayCount]
+        /// The reader's steps, one entry a day and oldest first, from ten years back through
+        /// the day of the read (`allTimeWindow`): the tab's one Health read. Every card is a
+        /// slice of it rather than a read of its own.
+        ///
+        /// Read whole on the first load, on a reload, and whenever it no longer runs through
+        /// `today` - a return on a new day. Any other return, and a step delivery while the
+        /// tab is in front, reads only the last eight days again and puts them in place of
+        /// what it held for them (`merge(_:into:)`): those are the only days a walk, or a
+        /// Watch syncing late, can still move, and ten years is a lot to read for a glance.
+        var stepHistory: [DayCount]
+        /// A read of the whole history is on its way, and every steps card draws its loading
+        /// state until it lands: the first load, and a reload. A load that found Health's
+        /// store locked leaves it set, so the cards wait rather than prompt.
         var isLoadingSteps: Bool
         var stepsAccess: StepsAccess
-        var windowStart: Date
-        var windowEnd: Date
+        /// Today, as of the tab's last load, return or step delivery: the last day of the
+        /// weekly chart, the ring on the calendar, and the month the monthly averages count
+        /// back from. Each of those moves it, so a tab left open past midnight moves on with
+        /// the reader.
+        var today: DayKey
         var reduceMotion: Bool
         /// App-wide premium entitlement - written only by `SubscriptionService`. Read here
         /// for analytics alone, where `is_premium` means the standing tier. Nothing on the
@@ -48,17 +70,14 @@ public struct ProgressFeature {
         /// day counter reading "Day 1" was two different facts wearing the same digit. In
         /// memory already, like the roster above, so the header needs no fetch.
         @Shared(.daysActive) var daysActive: Set<DayKey>
-        /// "Monthly average" - daily-average steps per month for the trailing 12 months.
-        var monthlySteps: [MonthAverage]
-        var isLoadingMonthlySteps: Bool
-        /// "Activity calendar" - a month heatmap of daily steps.
+        /// The reader's answers to the onboarding tour, read for one of them: how active they
+        /// said their days are, which sets the plan's goal on a day whose week before it has
+        /// too little in it (`DailyWalkGoal.starterSteps(for:)`). Read and never written: the
+        /// tour is the one writer.
+        @SharedReader(.onboardingProfile) var onboardingProfile: OnboardingProfile
+        /// "Activity calendar" - the first day of the month on show. Moving to another month
+        /// reads nothing: every month is a slice of `stepHistory`.
         var calendarMonthStart: Date
-        var calendarToday: DayKey
-        var calendarSteps: [DayCount]
-        var isLoadingCalendar: Bool
-        /// "Personal bests" - all-time steps records: best day, best week, best month.
-        var stepsBests: MetricBests
-        var isLoadingPersonalBests: Bool
         /// Whether this visit to the tab has counted the connect prompt's impression.
         ///
         /// Once per visit. A return to the tab starts a new one (`tabReappeared` clears
@@ -75,33 +94,63 @@ public struct ProgressFeature {
         var connectPromptReported: Bool
 
         public init() {
-            // Seed with Date() - the reducer recomputes from @Dependency(\.date.now) when
-            // .onLoad fires, so callers never see this initial value on screen. Tests
-            // construct State() and immediately send .onLoad under a controlled clock.
+            // Seed with Date() - every load puts `today` at @Dependency(\.date.now), so
+            // callers never see this initial value on screen. Tests construct State() and
+            // immediately send .onLoad under a controlled clock.
             let calendar = Calendar.current
             let todayStart = calendar.startOfDay(for: Date())
-            self.windowEnd   = calendar.date(byAdding: .day, value: 1,  to: todayStart) ?? todayStart
-            self.windowStart = calendar.date(byAdding: .day, value: -6, to: todayStart) ?? todayStart
-            self.dailySteps     = []
+            self.stepHistory = []
             self.isLoadingSteps = false
-            self.stepsAccess    = .unknown
-            self.reduceMotion   = false
-            self.monthlySteps = []
-            self.isLoadingMonthlySteps = false
+            self.stepsAccess = .unknown
+            self.today = DayKey(todayStart, calendar: calendar)
+            self.reduceMotion = false
             self.calendarMonthStart = calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
-            self.calendarToday = DayKey(todayStart, calendar: calendar)
-            self.calendarSteps = []
-            self.isLoadingCalendar = false
-            self.stepsBests = .empty
-            self.isLoadingPersonalBests = false
             self.connectPromptReported = false
+        }
+
+        // MARK: Slices of the history
+
+        /// The weekly chart's first day: six days before `today`.
+        var windowStart: Date { ProgressFeature.weekWindow(through: today).from }
+
+        /// The weekly chart's end, exclusive: the start of the day after `today`.
+        var windowEnd: Date { ProgressFeature.weekWindow(through: today).to }
+
+        /// "Weekly activity" - the seven days to `today`, oldest first.
+        var weekSteps: [DayCount] {
+            ProgressFeature.days(from: windowStart, to: windowEnd, of: stepHistory)
+        }
+
+        /// "Monthly average" - daily-average steps for each of the twelve months to `today`'s.
+        var monthlySteps: [MonthAverage] {
+            ProgressFeature.monthlyAverages(of: stepHistory, through: today)
+        }
+
+        /// "Activity calendar" - the days of the month on show that the history holds.
+        var calendarSteps: [DayCount] {
+            ProgressFeature.calendarDays(of: stepHistory, monthStart: calendarMonthStart)
+        }
+
+        /// "Personal bests" - the all-time steps records: best day, best week, best month.
+        var stepsBests: MetricBests {
+            ProgressFeature.metricBests(from: stepHistory)
+        }
+
+        /// The plan over time, read from the same steps: the goal on any day, set exactly the
+        /// way the tank sets today's, and whether each day met it.
+        var planHistory: WalkPlanHistory {
+            WalkPlanHistory(
+                dailyCounts: stepHistory,
+                activity: onboardingProfile.activity,
+                calendar: .current
+            )
         }
     }
 
     /// HealthKit access state for the steps charts. `granted` covers both
     /// "got samples" and "got an empty array while steps are readable" - an
     /// empty chart is not the Connect prompt. `denied` covers both
-    /// "the probe read no steps" and "dailySteps threw" - no steps access looks
+    /// "the probe read no steps" and "a steps read threw" - no steps access looks
     /// like no data to the user, and the Connect prompt is friendlier than an
     /// error alert.
     public enum StepsAccess: Equatable, Sendable {
@@ -150,7 +199,7 @@ public struct ProgressFeature {
         /// Its view event re-fires alongside the `$screen` the app root announces, so the two
         /// count the same visits rather than one counting visits and the other app launches:
         /// `.onLoad` is `@State`-backed and a tab view is never torn down. It also starts a new
-        /// visit for the connect prompt's count, and reads the cards again in place - the
+        /// visit for the connect prompt's count, and reads the recent days again in place - the
         /// reader has probably walked since they last looked, and nothing else would tell the
         /// tab.
         case tabReappeared
@@ -162,20 +211,25 @@ public struct ProgressFeature {
         ///
         /// Cheap by construction. A tab showing the prompt asks once and reloads only when the
         /// answer has changed; a tab whose load found Health's store locked reloads outright;
-        /// a tab with readable steps reads its cards again in place, since a return from the
-        /// background is usually a return from a walk. A tab never opened does nothing.
+        /// a tab with readable steps reads its recent days again in place, since a return from
+        /// the background is usually a return from a walk. A tab never opened does nothing.
         case refreshStepsAccess
         case stepsAccessRefreshed(StepsReadAccess)
-        /// The `.onLoad` fetches again, loading states and all, without the screen
-        /// announcement. Reached from a denied → readable flip, and from a return to a tab
-        /// whose load found Health's store locked: either way every steps-backed card loaded
-        /// nothing usable, so re-fetching the weekly chart alone would leave the others empty.
+        /// The first load again, loading states and all, without the screen announcement.
+        /// Reached from a denied → readable flip, and from a return to a tab whose load found
+        /// Health's store locked: either way the tab holds no history worth keeping, so the
+        /// whole of it is read again.
         case reload
         case stepsAuthChecked(StepsReadAccess)
-        case loadStepsCompleted(Result<[DayCount], Error>)
-        case loadMonthlyStepsCompleted(Result<[MonthAverage], Error>)
-        case loadCalendarStepsCompleted(Result<[DayCount], Error>)
-        case loadPersonalBestStepsCompleted(Result<[DayCount], Error>)
+        /// A read of the whole history landed.
+        case historyLoaded(Result<[DayCount], Error>)
+        /// A read of the last eight days landed, to put in place of what the history held for
+        /// them.
+        case recentStepsLoaded(Result<[DayCount], Error>)
+        /// HealthKit delivered steps while the tab was selected and the app in front. Sent by
+        /// the app root, which is the one reducer that sees both the delivery and which tab is
+        /// showing. The reader is walking with the tab open, so it reads the days that moved.
+        case stepsDelivered
 
         case shareTapped
         case connectAppleHealthTapped
@@ -194,6 +248,12 @@ public struct ProgressFeature {
     @Dependency(\.healthKitService)    var healthKitService
     @Dependency(\.sharingService)      var sharingService
     @Dependency(\.date.now)            var now
+
+    private enum CancelID: Hashable, Sendable {
+        /// A read of the step history, whole or its last days. Each one cancels the one before
+        /// it, since the newer read is the one worth having.
+        case stepsRead
+    }
 
     // MARK: Body
 
@@ -270,70 +330,45 @@ public struct ProgressFeature {
                 state.stepsAccess = StepsAccess(answer: stepsAccess)
                 switch stepsAccess {
                 case .readable:
-                    return .run { [healthKitService, from = state.windowStart, to = state.windowEnd] send in
-                        await send(.loadStepsCompleted(Result {
-                            try await healthKitService.dailySteps(from: from, to: to)
-                        }))
-                    }
+                    return readSteps(state)
                 case .notReadable:
                     state.isLoadingSteps = false
                     return Self.connectPromptImpression(&state)
                 case .unknown:
-                    // Health's store was locked, so the read answered nothing. The steps
-                    // half keeps its loading state rather than the prompt, and the next
-                    // return reloads it.
+                    // Health's store was locked, so the read answered nothing. The cards keep
+                    // their loading states rather than the prompt, and the next return reloads.
                     return .none
                 }
 
-            case .loadStepsCompleted(.success(let counts)):
+            case let .historyLoaded(.success(counts)):
                 state.isLoadingSteps = false
-                state.dailySteps = counts
+                state.stepHistory = counts
                 return .none
 
-            case let .loadStepsCompleted(.failure(error)):
+            case let .recentStepsLoaded(.success(counts)):
+                state.stepHistory = Self.merge(counts, into: state.stepHistory)
+                return .none
+
+            case let .historyLoaded(.failure(error)), let .recentStepsLoaded(.failure(error)):
                 // Classified the way a probe answers, through the same mapping the probe's
                 // own answer takes. A read that failed because the store locked between the
-                // probe and this fetch is the same open question as a locked probe, not a
-                // denial, so it waits the same way, with `isLoadingSteps` still set.
+                // probe and this read is the same open question as a locked probe, not a
+                // denial, so it waits the same way: the cards keep what they had.
                 state.stepsAccess = StepsAccess(answer: StepsReadAccess(readFailure: error))
                 guard state.stepsAccess == .denied else { return .none }
-                // Silent fallback. A failed read looks like no access from
-                // the user's POV - the Connect prompt is the friendlier
-                // surface than an error alert.
+                // Silent fallback. A failed read looks like no access from the user's POV -
+                // the Connect prompt is the friendlier surface than an error alert.
                 state.isLoadingSteps = false
                 return Self.connectPromptImpression(&state)
 
-            case .loadMonthlyStepsCompleted(.success(let averages)):
-                state.isLoadingMonthlySteps = false
-                state.monthlySteps = averages
-                return .none
-
-            case .loadMonthlyStepsCompleted(.failure):
-                // A failed read just leaves the chart empty (the card shows its empty
-                // state). No alert.
-                state.isLoadingMonthlySteps = false
-                return .none
-
-            case .loadCalendarStepsCompleted(.success(let counts)):
-                state.calendarSteps = counts
-                state.isLoadingCalendar = false
-                return .none
-
-            case .loadCalendarStepsCompleted(.failure):
-                state.isLoadingCalendar = false
-                return .none
-
-            case .loadPersonalBestStepsCompleted(.success(let counts)):
-                state.isLoadingPersonalBests = false
-                state.stepsBests = Self.metricBests(from: counts)
-                return .none
-
-            case .loadPersonalBestStepsCompleted(.failure):
-                // Denied / failed read - leave records empty; the card shows
-                // the Connect prompt (driven by the shared stepsAccess).
-                state.isLoadingPersonalBests = false
-                state.stepsBests = .empty
-                return .none
+            case .stepsDelivered:
+                // Only over a history the tab has drawn and can keep fresh: a delivery before
+                // the first read, or while a read of the whole of it is on its way, has nothing
+                // to add. A delivery after midnight moves the tab on to the new day, and the
+                // read that follows is the whole history, as a return on a new day's is.
+                guard state.stepsAccess == .granted, !state.isLoadingSteps else { return .none }
+                state.today = DayKey(now, calendar: .current)
+                return readSteps(state)
 
             case .shareTapped:
                 // Render the summary card and present the share sheet: the week's steps and the
@@ -342,7 +377,7 @@ public struct ProgressFeature {
                 // none yet shares the week on its own. Fire-and-forget - no follow-up action;
                 // analytics is tracked in the `.analytics` modifier.
                 let records = Self.shareRecords(stepsBests: state.stepsBests, galleryRecords: state.galleryRecords)
-                return .run { [steps = state.dailySteps, start = state.windowStart, end = state.windowEnd, records, sharingService] _ in
+                return .run { [steps = state.weekSteps, start = state.windowStart, end = state.windowEnd, records, sharingService] _ in
                     await sharingService.share(.statsSummary(StatsShareData(
                         steps: steps,
                         windowStart: start,
@@ -361,18 +396,18 @@ public struct ProgressFeature {
                 return .none
 
             case .calendarPreviousMonthTapped:
-                let previous = Calendar.current.date(byAdding: .month, value: -1, to: state.calendarMonthStart) ?? state.calendarMonthStart
-                state.calendarMonthStart = previous
-                state.isLoadingCalendar = true
-                return calendarEffect(monthStart: previous)
+                // A slice of the history, so the month is on screen the moment it is chosen.
+                state.calendarMonthStart = Calendar.current.date(
+                    byAdding: .month, value: -1, to: state.calendarMonthStart
+                ) ?? state.calendarMonthStart
+                return .none
 
             case .calendarNextMonthTapped:
                 let next = Calendar.current.date(byAdding: .month, value: 1, to: state.calendarMonthStart) ?? state.calendarMonthStart
                 // Never navigate past the current month (no future data).
                 guard next <= Self.startOfMonth(now) else { return .none }
                 state.calendarMonthStart = next
-                state.isLoadingCalendar = true
-                return calendarEffect(monthStart: next)
+                return .none
 
             case let .reduceMotionChanged(value):
                 state.reduceMotion = value
@@ -414,38 +449,24 @@ public struct ProgressFeature {
 
     // MARK: Loading
 
-    /// Every card's reads.
+    /// A load: `today` moved to now, then steps access probed, and the history read on a
+    /// readable answer (`readSteps`).
     ///
-    /// The first load, and a reload after a tab that had nothing usable to draw, show each
+    /// The first load, and a reload after a tab that had nothing usable to draw, show every
     /// card's loading state and put the calendar on this month. A return to a tab that is
     /// already drawn (`inPlace`) does neither: the cards keep what they have until the new
     /// numbers land, and the calendar stays on whichever month the reader left it on. Dimming
     /// every card under a spinner whenever somebody comes back to the tab would make a glance
-    /// at it a wait, and moving the calendar would draw the old month's days into the new
-    /// month's grid until its read landed.
+    /// at it a wait.
     private func load(_ state: inout State, inPlace: Bool) -> Effect<Action> {
-        let calendar = Calendar.current
-        let todayStart = calendar.startOfDay(for: now)
-        state.windowStart = calendar.date(byAdding: .day, value: -6, to: todayStart) ?? todayStart
-        state.windowEnd   = calendar.date(byAdding: .day, value: 1,  to: todayStart) ?? todayStart
-        // The calendar's ring moves to today whichever month it is showing.
-        state.calendarToday = DayKey(todayStart, calendar: calendar)
+        state.today = DayKey(now, calendar: .current)
         if !inPlace {
             state.isLoadingSteps = true
-            state.isLoadingMonthlySteps = true
-            state.isLoadingCalendar = true
-            state.isLoadingPersonalBests = true
-            state.calendarMonthStart = calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
+            state.calendarMonthStart = Self.startOfMonth(now)
         }
-        return .merge(
-            .run { [healthKitService] send in
-                await send(.stepsAuthChecked(healthKitService.stepsReadAccess()))
-            },
-            loadMonthlyStepsEffect(),
-            calendarEffect(monthStart: state.calendarMonthStart),
-            // The all-time daily steps series; its completion derives best day / week / month.
-            loadPersonalBestStepsEffect()
-        )
+        return .run { [healthKitService] send in
+            await send(.stepsAuthChecked(healthKitService.stepsReadAccess()))
+        }
     }
 
     /// What a return reads - to the tab, or to the foreground - by what the tab last knew
@@ -458,9 +479,8 @@ public struct ProgressFeature {
                 await send(.stepsAccessRefreshed(healthKitService.stepsReadAccess()))
             }
         case .unavailable:
-            // The load found Health's store locked, so nothing on the steps side holds an
-            // answer - every card's read failed against the same store - and the whole load is
-            // what has to run again, not just the probe.
+            // The load found Health's store locked, so the tab holds no answer about steps -
+            // and the whole load is what has to run again, not just the probe.
             return .send(.reload)
         case .granted:
             // The reader has probably walked since the cards were drawn.
@@ -471,68 +491,33 @@ public struct ProgressFeature {
         }
     }
 
-    /// "Monthly average" steps fetch for the trailing 12 months - an
-    /// `HKStatisticsCollectionQuery` at `.month` granularity.
-    private func loadMonthlyStepsEffect() -> Effect<Action> {
-        let (from, to) = Self.monthlyWindow(now: now)
+    /// Reads the history: all of it, or only its last days.
+    ///
+    /// All of it while the cards wait on it (a first load, a reload) and whenever the history
+    /// does not run through `today` - a return, or a delivery, on a new day - since a new day
+    /// moves every card's window. Otherwise the last eight days (`recentWindow`), which are
+    /// the only days a return or a delivery can have moved.
+    ///
+    /// A recent read therefore only ever starts once a whole one has landed, so it can never
+    /// cancel one: each read cancels the one before it, and a whole read may cancel a recent
+    /// one, which is fine, since it reads those days too.
+    private func readSteps(_ state: State) -> Effect<Action> {
+        if state.isLoadingSteps || state.stepHistory.last?.day != state.today {
+            let window = Self.allTimeWindow(now: now)
+            return .run { [healthKitService] send in
+                await send(.historyLoaded(Result {
+                    try await healthKitService.dailySteps(from: window.from, to: window.to)
+                }))
+            }
+            .cancellable(id: CancelID.stepsRead, cancelInFlight: true)
+        }
+        let window = Self.recentWindow(now: now)
         return .run { [healthKitService] send in
-            await send(.loadMonthlyStepsCompleted(Result {
-                try await healthKitService.monthlyAverageSteps(from: from, to: to)
+            await send(.recentStepsLoaded(Result {
+                try await healthKitService.dailySteps(from: window.from, to: window.to)
             }))
         }
-    }
-
-    /// The trailing-12-months window: from the start of the month 11 months
-    /// before the current month, to the start of tomorrow - so the current
-    /// partial month's average divides by days-so-far, matching the live
-    /// query's bucket clamp.
-    static func monthlyWindow(now: Date) -> (from: Date, to: Date) {
-        let calendar = Calendar.current
-        let todayStart = calendar.startOfDay(for: now)
-        let to = calendar.date(byAdding: .day, value: 1, to: todayStart) ?? todayStart
-        let startOfThisMonth = calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
-        let from = calendar.date(byAdding: .month, value: -11, to: startOfThisMonth) ?? startOfThisMonth
-        return (from, to)
-    }
-
-    /// Activity-calendar fetch for `monthStart` - daily steps (HealthKit) over
-    /// the month window.
-    private func calendarEffect(monthStart: Date) -> Effect<Action> {
-        let (from, to) = Self.calendarWindow(monthStart: monthStart, now: now)
-        return .run { [healthKitService] send in
-            await send(.loadCalendarStepsCompleted(Result {
-                try await healthKitService.dailySteps(from: from, to: to)
-            }))
-        }
-    }
-
-    /// The displayed month's window, clamped so we never query future days:
-    /// `[monthStart, min(start of next month, start of tomorrow))`. Future days
-    /// therefore return no `DayCount` and render as blank cells.
-    static func calendarWindow(monthStart: Date, now: Date) -> (from: Date, to: Date) {
-        let calendar = Calendar.current
-        let nextMonth = calendar.date(byAdding: .month, value: 1, to: monthStart) ?? monthStart
-        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)) ?? now
-        return (monthStart, min(nextMonth, tomorrow))
-    }
-
-    /// Start of the calendar month containing `now`.
-    static func startOfMonth(_ now: Date) -> Date {
-        let calendar = Calendar.current
-        let todayStart = calendar.startOfDay(for: now)
-        return calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
-    }
-
-    // MARK: Personal bests
-
-    /// All-time daily-steps fetch for the personal-bests card.
-    private func loadPersonalBestStepsEffect() -> Effect<Action> {
-        let (from, to) = Self.allTimeWindow(now: now)
-        return .run { [healthKitService] send in
-            await send(.loadPersonalBestStepsCompleted(Result {
-                try await healthKitService.dailySteps(from: from, to: to)
-            }))
-        }
+        .cancellable(id: CancelID.stepsRead, cancelInFlight: true)
     }
 
     /// "All-time", bounded by a generous 10-year lookback so the per-day query
@@ -545,6 +530,115 @@ public struct ProgressFeature {
         let from = calendar.date(byAdding: .year, value: -10, to: todayStart) ?? todayStart
         return (from, to)
     }
+
+    /// What a return reads again: the week before today, which today's goal is set from, and
+    /// today - the window the tank reads today's walk from (`DailyWalk.window(endingAt:
+    /// calendar:)`). Those are the days a walk, or a Watch syncing late, can still move.
+    static func recentWindow(now: Date) -> (from: Date, to: Date) {
+        DailyWalk.window(endingAt: now, calendar: .current)
+    }
+
+    /// `recent` put in place of what `history` held for its days: every day before its first
+    /// kept as it was read, and the rest replaced by it. `recent` is one entry a day, oldest
+    /// first, and runs through today, so the history comes out that way too - with a day it
+    /// did not hold yet added on the end. An empty read changes nothing.
+    static func merge(_ recent: [DayCount], into history: [DayCount]) -> [DayCount] {
+        guard let first = recent.first?.day else { return history }
+        return Array(history.prefix { $0.day < first }) + recent
+    }
+
+    // MARK: Slicing the history
+
+    /// The weekly chart's half-open window: the six days before `today`, and `today`.
+    static func weekWindow(through today: DayKey) -> (from: Date, to: Date) {
+        let calendar = Calendar.current
+        let todayStart = today.start(in: calendar) ?? calendar.startOfDay(for: Date())
+        let from = calendar.date(byAdding: .day, value: -6, to: todayStart) ?? todayStart
+        let to = calendar.date(byAdding: .day, value: 1, to: todayStart) ?? todayStart
+        return (from, to)
+    }
+
+    /// One entry for each day from `start` up to `end`, oldest first, read from `history`.
+    ///
+    /// A day the history does not hold reads as none walked. Only ever today, and only for the
+    /// moment between a return on a new day and its read landing: the history runs through the
+    /// day it was read on. A history with nothing in it - nothing read yet - gives no days at
+    /// all, so a chart with no read behind it draws no bars rather than a week of zeros.
+    static func days(from start: Date, to end: Date, of history: [DayCount]) -> [DayCount] {
+        guard !history.isEmpty else { return [] }
+        let calendar = Calendar.current
+        let first = DayKey(start, calendar: calendar)
+        // The window is at the end of the history, so its newest days are all it needs.
+        let held = Dictionary(
+            history.reversed().prefix { $0.day >= first }.map { ($0.day, $0.count) },
+            uniquingKeysWith: { newest, _ in newest }
+        )
+        var days: [DayCount] = []
+        var cursor = calendar.startOfDay(for: start)
+        while cursor < end {
+            let day = DayKey(cursor, calendar: calendar)
+            days.append(DayCount(day: day, count: held[day] ?? 0))
+            guard let next = calendar.date(byAdding: .day, value: 1, to: cursor) else { break }
+            cursor = next
+        }
+        return days
+    }
+
+    /// Daily-average steps for each of the twelve calendar months through `today`'s, oldest
+    /// first, worked out from the history under the contract the retired monthly Health read
+    /// kept: a month's total over its days elapsed - every day of a past month, and the days
+    /// so far of this one, today included - so the latest bar is the running pace rather than
+    /// a month dragged down by days that have not happened. A month the history does not
+    /// reach averages zero.
+    ///
+    /// Nothing when the history has nothing in it, which the card draws as "not enough
+    /// history" - what it drew when the old read came back empty.
+    static func monthlyAverages(of history: [DayCount], through today: DayKey) -> [MonthAverage] {
+        let calendar = Calendar.current
+        guard !history.isEmpty,
+              let todayStart = today.start(in: calendar),
+              let end = calendar.date(byAdding: .day, value: 1, to: todayStart),
+              let thisMonth = calendar.dateInterval(of: .month, for: todayStart)?.start,
+              let start = calendar.date(byAdding: .month, value: -11, to: thisMonth)
+        else { return [] }
+
+        let window = DayKey(start, calendar: calendar)...today
+        var totals: [DayKey: Int] = [:]
+        for entry in history where window.contains(entry.day) {
+            totals[DayKey(year: entry.day.year, month: entry.day.month, day: 1), default: 0] += entry.count
+        }
+
+        var averages: [MonthAverage] = []
+        var cursor = start
+        while cursor < end {
+            guard let next = calendar.date(byAdding: .month, value: 1, to: cursor) else { break }
+            let days = calendar.dateComponents([.day], from: cursor, to: min(next, end)).day ?? 0
+            let month = DayKey(cursor, calendar: calendar)
+            let total = totals[month] ?? 0
+            averages.append(MonthAverage(
+                month: month,
+                value: Int((Double(total) / Double(max(1, days))).rounded())
+            ))
+            cursor = next
+        }
+        return averages
+    }
+
+    /// The days of the month starting `monthStart` that `history` holds, oldest first. A day it
+    /// does not hold - one still to come - is left out, and the calendar draws it blank.
+    static func calendarDays(of history: [DayCount], monthStart: Date) -> [DayCount] {
+        let month = DayKey(monthStart, calendar: .current)
+        return history.filter { $0.day.year == month.year && $0.day.month == month.month }
+    }
+
+    /// Start of the calendar month containing `now`.
+    static func startOfMonth(_ now: Date) -> Date {
+        let calendar = Calendar.current
+        let todayStart = calendar.startOfDay(for: now)
+        return calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
+    }
+
+    // MARK: Personal bests
 
     /// Derives the steps records from the all-time daily series: best single day, best
     /// rolling 7-day total, and best calendar month.
@@ -840,8 +934,10 @@ struct ProgressScreenContent: View {
     }
 
     private var monthlyCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            monthRangeHeader
+        // Worked out from the history once for the header and the chart both.
+        let months = store.monthlySteps
+        return VStack(alignment: .leading, spacing: 16) {
+            monthRangeHeader(months)
             // Same denied-fallback as the weekly steps half - without it the
             // monthly steps chart just renders all-zero bars over a denied
             // read instead of telling the user how to connect.
@@ -850,11 +946,11 @@ struct ProgressScreenContent: View {
             } else {
                 StatChartSection(
                     title: "Progress.Steps.Title",
-                    summary: Self.monthlyAverageSummary(store.monthlySteps),
-                    bars: store.monthlySteps.map { StatBar(day: $0.month, value: $0.value) },
+                    summary: Self.monthlyAverageSummary(months),
+                    bars: months.map { StatBar(day: $0.month, value: $0.value) },
                     axisFormat: .dateTime.month(.abbreviated),
                     accessibilityFormat: .dateTime.month(.wide).year(),
-                    isLoading: store.isLoadingMonthlySteps,
+                    isLoading: store.isLoadingSteps,
                     emptyMessage: "Progress.Monthly.Empty",
                     reduceMotion: store.reduceMotion
                 )
@@ -874,7 +970,7 @@ struct ProgressScreenContent: View {
     private var calendarCard: some View {
         ActivityCalendarView(
             monthStart: store.calendarMonthStart,
-            today: store.calendarToday,
+            today: store.today,
             days: store.calendarSteps,
             onPreviousMonth: { store.send(.calendarPreviousMonthTapped) },
             onNextMonth: { store.send(.calendarNextMonthTapped) },
@@ -882,14 +978,15 @@ struct ProgressScreenContent: View {
             stepsDenied: store.stepsAccess == .denied,
             onConnectHealth: openAppleHealth
         )
-        // Dim + overlay a spinner while a month's data loads, rather than
+        // Dim + overlay a spinner while the history loads, rather than
         // swapping the whole card for a fixed-height ProgressView. Keeping
         // the grid laid out means the card height doesn't collapse and
-        // expand on month navigation, so the outer ScrollView's offset
-        // stays put (it was jumping to the bottom on each month switch).
-        .opacity(store.isLoadingCalendar ? 0.4 : 1)
+        // expand when the read lands, so the outer ScrollView's offset
+        // stays put. Moving between months loads nothing: each is a slice
+        // of the history already read.
+        .opacity(store.isLoadingSteps ? 0.4 : 1)
         .overlay {
-            if store.isLoadingCalendar {
+            if store.isLoadingSteps {
                 ProgressView()
             }
         }
@@ -912,11 +1009,11 @@ struct ProgressScreenContent: View {
             onConnectHealth: openAppleHealth
         )
         // Same stable-height loading treatment as the calendar: dim + a
-        // spinner overlay while the all-time series loads, rather than
-        // swapping the card for a fixed-height placeholder.
-        .opacity(store.isLoadingPersonalBests ? 0.4 : 1)
+        // spinner overlay while the history loads, rather than swapping the
+        // card for a fixed-height placeholder.
+        .opacity(store.isLoadingSteps ? 0.4 : 1)
         .overlay {
-            if store.isLoadingPersonalBests {
+            if store.isLoadingSteps {
                 ProgressView()
             }
         }
@@ -934,11 +1031,10 @@ struct ProgressScreenContent: View {
     }
 
     /// "Jul 2025 – Jun 2026" above the monthly chart - the period header
-    /// (mirrors the weekly `dateRangeHeader`), derived from the loaded monthly
-    /// series. Hidden until data arrives.
+    /// (mirrors the weekly `dateRangeHeader`), derived from the monthly
+    /// averages. Hidden until there are some.
     @ViewBuilder
-    private var monthRangeHeader: some View {
-        let months = store.monthlySteps
+    private func monthRangeHeader(_ months: [MonthAverage]) -> some View {
         if let first = months.first?.month, let last = months.last?.month {
             Text("Progress.DateRange \(Self.monthLabel(first)) \(Self.monthLabel(last))", bundle: .module)
                 .font(.subheadline)
@@ -959,7 +1055,7 @@ struct ProgressScreenContent: View {
 
     /// Display end-of-window is the last day inclusive - `windowEnd` is
     /// exclusive (`startOfDay(tomorrow)`), so the user-facing range reads
-    /// "May 13 – May 19" while the query window is `[May 13, May 20)`.
+    /// "May 13 – May 19" while the window is `[May 13, May 20)`.
     private var displayEnd: Date {
         Calendar.current.date(byAdding: .day, value: -1, to: store.windowEnd) ?? store.windowEnd
     }
@@ -984,13 +1080,15 @@ struct ProgressScreenContent: View {
         switch store.stepsAccess {
         case .denied:
             stepsConnectPrompt
-        // `.unavailable` keeps `isLoadingSteps` set, so it draws as a load still in
-        // flight: neither a chart it has no data for nor a prompt it has no reason for.
+        // `.unavailable` on a load keeps `isLoadingSteps` set, so it draws as a load still
+        // in flight: neither a chart it has no data for nor a prompt it has no reason for.
+        // On a return it keeps the week it already drew.
         case .unknown, .unavailable, .granted:
+            let week = store.weekSteps
             StatChartSection(
                 title: "Progress.Steps.Title",
-                summary: Self.weeklySummary(store.dailySteps),
-                bars: store.dailySteps.map { StatBar(day: $0.day, value: $0.count) },
+                summary: Self.weeklySummary(week),
+                bars: week.map { StatBar(day: $0.day, value: $0.count) },
                 axisFormat: .dateTime.weekday(.abbreviated),
                 accessibilityFormat: .dateTime.weekday(.wide).month(.wide).day(),
                 isLoading: store.isLoadingSteps,

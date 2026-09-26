@@ -1600,7 +1600,6 @@ private struct StubHealthKitService: HealthKitService {
         return lifetimeSteps
     }
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
-    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
 }
 

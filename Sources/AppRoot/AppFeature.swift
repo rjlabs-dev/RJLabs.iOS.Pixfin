@@ -10,6 +10,8 @@ import AppDependencies
 import ComposableArchitecture
 import Gallery
 import HealthSync
+// `DayKey`, for the day the plan started.
+import Models
 import Paywall
 import Progress
 import WhatsNew
@@ -103,8 +105,19 @@ public struct AppFeature {
         /// new tank writes has come back from the cloud or been found absent there. The
         /// tour's hand-off waits on it (`payTourHandOffIfDue`).
         var launchRestoreFinished = false
+        /// The day the reader's walking plan started, which the Progress tab measures the
+        /// plan from. Seated here, once, when the launch restore answers without having
+        /// brought one back (`seatPlanStartIfNeeded`), and never written again.
+        @Shared(.planStartedOn) var planStartedOn: DayKey?
 
         public init() {}
+
+        /// Whether the app is on screen: it has been active, and has not been in the
+        /// background since. A Control Center pull-down or a notification over the app still
+        /// counts, since neither leaves it.
+        var isInFront: Bool {
+            hasBeenActive && !backgroundedSinceActive
+        }
 
         /// Decides whether the hard paywall covers the app, and grants or
         /// revokes grace with it. The policy lives in `PremiumGate` and is
@@ -214,6 +227,8 @@ public struct AppFeature {
     @Dependency(\.variantRepository)   var variantRepository
     // Only for how long the tour's hand-off waits on the launch restore.
     @Dependency(\.continuousClock)     var clock
+    // Only for the day the plan's start is seated on.
+    @Dependency(\.date.now)            var now
 
     private enum CancelID: Hashable {
         /// The tour's hand-off waiting on the launch restore. Cancelled when the restore
@@ -257,6 +272,24 @@ public struct AppFeature {
         )
     }
 
+    /// Seats the day the reader's plan started, if nothing has: today.
+    ///
+    /// Only once the launch restore has answered, because the restore fills a slice only
+    /// while it is empty - so a start seated first would stop a reinstall's own start ever
+    /// coming back, and then mirror today over it. And never over one already there: the
+    /// plan started once, and every launch after the first finds it set. A new reader's is
+    /// the day the tour showed them their plan, since the tour hands over to this screen and
+    /// the restore answers moments later; a reader who installed before there was a start to
+    /// keep gets the first launch of the build that keeps one.
+    ///
+    /// A day and never a number: the plan's goal on that day is worked out again from Health
+    /// whenever it is asked, because the plan's numbers are read, shown and dropped.
+    private func seatPlanStartIfNeeded(state: inout State) {
+        guard state.planStartedOn == nil else { return }
+        let today = DayKey(now, calendar: .current)
+        state.$planStartedOn.withLock { $0 = today }
+    }
+
     /// Takes the once-per-process What's New decision, if both halves of it are in: the app
     /// screen has loaded, and the scene has been active. They arrive in either order - a
     /// normal launch usually activates first, a background relaunch loads its screen hours
@@ -289,9 +322,9 @@ public struct AppFeature {
     /// Asks every reader of permission state to read it again: HealthSync re-probes steps
     /// access, which re-arms the step observer and, through `healthAccessChanged`, updates the
     /// tank's connect prompt; Settings re-reads its rows, which cover notifications as well;
-    /// and the Progress tab re-reads its steps cards - asking again only where its connect
-    /// prompt is up, and reading in place where steps are readable, since a return from the
-    /// background is usually a return from a walk.
+    /// and the Progress tab re-reads its steps - asking again only where its connect prompt is
+    /// up, and reading its recent days again in place where steps are readable, since a
+    /// return from the background is usually a return from a walk.
     ///
     /// Nothing in the system reports a permission changing under a running process, so this
     /// is sent from the two moments one can: a return from the background, and the onboarding
@@ -482,7 +515,7 @@ public struct AppFeature {
                 // the user never left would inflate every rate measured against it, so that
                 // stack announces the screen and stops. Progress and Settings have no
                 // screen-bearing destinations, so each is always itself - and Progress also
-                // reads its cards again, since the reader has probably walked while away.
+                // reads its recent days again, since the reader has probably walked while away.
                 switch tab {
                 case .tank:     return .send(.tank(.tabReappeared))
                 case .progress: return .send(.progress(.tabReappeared))
@@ -508,9 +541,11 @@ public struct AppFeature {
                 return payTourHandOffIfDue(state: &state)
 
             // Every slice a new tank writes has come back from the cloud or been found
-            // absent there, so the tour's hand-off can start its tank without beating it.
+            // absent there, so the tour's hand-off can start its tank without beating it -
+            // and the plan's start, restored or not, can be seated.
             case .cloudSync(.delegate(.launchRestoreFinished)):
                 state.launchRestoreFinished = true
+                seatPlanStartIfNeeded(state: &state)
                 return payTourHandOffIfDue(state: &state)
 
             // The restore has not answered in time, so the hand-off is let go rather than
@@ -662,12 +697,18 @@ public struct AppFeature {
             // HealthSync → Tank: a new lifetime step count (HealthKit observer
             // tick, foreground or background) re-evaluates per-tank progression,
             // so the creature grows as the user walks and the tank completes the
-            // moment the bar fills — and, when the app isn't on-screen, fires the
-            // completion push. The per-tank delta + segment
+            // moment the bar fills, on screen or not. The per-tank delta + segment
             // math lives in ProgressionFeature, which reads the same @Shared
             // lifetime step counter HealthSync just wrote.
+            //
+            // HealthSync → Progress, while that tab is the one on screen: the reader is
+            // walking with it open, so it reads the days that moved. A tab out of sight, or
+            // an app in the background, reads them on the return that brings it back - which
+            // is also why a delivery to a backgrounded app asks it for nothing.
             case .healthSync(.delegate(.stepsUpdated)):
-                return .send(.tank(.tank(.progression(.stepsChanged))))
+                let progression: Effect<Action> = .send(.tank(.tank(.progression(.stepsChanged))))
+                guard state.selectedTab == .progress, state.isInFront else { return progression }
+                return .merge(progression, .send(.progress(.stepsDelivered)))
 
             // Settings → HealthSync + Settings: the onboarding replay closed.
             //

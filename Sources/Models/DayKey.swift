@@ -36,8 +36,25 @@ public struct DayKey: Hashable, Codable, Sendable {
         self.day = components.day ?? 1
     }
 
+    /// The start of this day in `calendar` - the other way from `init(_:calendar:)`, for the
+    /// arithmetic a day needs a `Date` for, such as the week before it. Read it in the
+    /// calendar the key was made in. `nil` only for a day the calendar cannot place.
+    public func start(in calendar: Calendar) -> Date? {
+        calendar.date(from: DateComponents(year: year, month: month, day: day))
+    }
+
     /// The day as one number, `20260924`, for storage that holds a plain integer
     /// (`@Shared(.dailyWalkCheeredDay)`). Exact and ordered like the day itself, and
     /// never `0`, which is what that storage uses for "no day yet".
     public var compactValue: Int { year * 10_000 + month * 100 + day }
+}
+
+/// Days order the way the calendar runs: by year, then month, then day. It is what a range
+/// of days (`from...through`) and a sorted daily series are built on, and it holds in any
+/// calendar a `DayKey` is made in, since each counts its months and days up through a year.
+extension DayKey: Comparable {
+
+    public static func < (lhs: DayKey, rhs: DayKey) -> Bool {
+        (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
+    }
 }

@@ -16,12 +16,12 @@ import Sharing
 //     `galleryRecords` is in-memory in DEBUG (seeded with a 54-creature dev
 //     roster, resets each launch) so the gallery always opens onto a full set.
 //   • RELEASE — the irreplaceable slices (`currentTank`, `galleryRecords`,
-//     `daysActive`, `lifetimeTanksStarted`) mirror to the user's private
-//     CloudKit DB on top of local App Group persistence, so a delete +
-//     reinstall recovers them. The single-value slices (`currentTank`,
-//     `daysActive`, `lifetimeTanksStarted`) use `.cloudKitMirroredFileStorage`
-//     (one blob record, last-write-wins). The append-collection
-//     (`galleryRecords`) uses `.cloudKitElementMirroredFileStorage` (one record
+//     `daysActive`, `lifetimeTanksStarted`, `planStartedOn`) mirror to the
+//     user's private CloudKit DB on top of local App Group persistence, so a
+//     delete + reinstall recovers them. The single-value slices (`currentTank`,
+//     `daysActive`, `lifetimeTanksStarted`, `planStartedOn`) use
+//     `.cloudKitMirroredFileStorage` (one blob record, last-write-wins). The
+//     append-collection (`galleryRecords`) uses `.cloudKitElementMirroredFileStorage` (one record
 //     per element) so two devices appending between syncs union instead of one
 //     clobbering the other's entries. `currentLifetimeSteps` re-derives from
 //     HealthKit and `iapEntitlements` from StoreKit, so those stay local.
@@ -112,6 +112,43 @@ extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<Int>.Defa
                 recordName: "lifetimeTanksStarted"
             ),
             default: 0
+        ]
+    }
+}
+#endif
+
+#if DEBUG
+extension SharedReaderKey where Self == FileStorageKey<DayKey?>.Default {
+
+    /// DEBUG - local App Group file; never CloudKit. File-backed so the key type
+    /// matches the RELEASE CloudKit variant, like `lifetimeTanksStarted`.
+    public static var planStartedOn: Self {
+        Self[
+            .fileStorage(AppGroup.containerURL.appending(path: "planStartedOn.json")),
+            default: nil
+        ]
+    }
+}
+#else
+extension SharedReaderKey where Self == CloudKitMirroredFileStorageKey<DayKey?>.Default {
+
+    /// The day the reader's walking plan started: the first day the Progress tab measures
+    /// the plan from. `nil` until the app seats it, once, when the launch restore has
+    /// answered without bringing one back - so a new reader's is the day they saw their
+    /// plan, an existing reader's is the first launch of the build that introduced it, and
+    /// a reinstall gets its old one back rather than today. Nothing ever overwrites it.
+    ///
+    /// **A day, never a number.** The plan's goal on that day is worked out again from
+    /// Health whenever it is asked (`WalkPlanHistory`), by the same arithmetic that set it,
+    /// because the plan's numbers are read, shown and dropped - never stored. Mirrored to
+    /// the user's private CloudKit DB so a delete + reinstall keeps the plan's history.
+    public static var planStartedOn: Self {
+        Self[
+            .cloudKitMirroredFileStorage(
+                AppGroup.containerURL.appending(path: "planStartedOn.json"),
+                recordName: "planStartedOn"
+            ),
+            default: nil
         ]
     }
 }

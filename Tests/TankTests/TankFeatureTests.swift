@@ -4453,7 +4453,6 @@ private struct StubTodayStepsHealthKitService: HealthKitService, Sendable {
         return todaySteps
     }
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
-    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { $0.finish() } }
 }
 
@@ -4466,7 +4465,6 @@ private struct StubWalkHealthKitService: HealthKitService, Sendable {
     func requestAuthorization() async throws -> Bool { true }
     func cumulativeSteps(since startDate: Date) async throws -> Int { days.last?.count ?? 0 }
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { days }
-    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { $0.finish() } }
 }
 

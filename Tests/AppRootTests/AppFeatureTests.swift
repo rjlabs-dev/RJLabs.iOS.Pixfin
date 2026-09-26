@@ -1680,6 +1680,146 @@ struct AppFeatureTests {
         #expect(store.state.tank.tank.currentTank == nil)
     }
 
+    // MARK: - The plan's first day
+
+    /// The moment the stores' shared clock reads: an hour into the seeded tank's first day.
+    private static var now: Date { tankStart.addingTimeInterval(3600) }
+
+    /// The day `now` falls on, which is the one the app seats as the plan's first.
+    private static var today: DayKey { DayKey(now, calendar: .current) }
+
+    /// With nothing to bring back - a new install, a reader updating to the build that keeps
+    /// the plan, or a device with no iCloud at all - the plan starts the day the restore
+    /// answers: on a new install, the day the tour showed the reader their plan.
+    @Test(
+        "the plan's first day is seated when the launch restore answers without one",
+        arguments: [CloudAccountStatus.available, .noAccount]
+    )
+    func planStartIsSeatedWhenTheRestoreAnswers(account: CloudAccountStatus) async {
+        let store = Self.makeStore(configure: { state in
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.$planStartedOn.withLock { $0 = nil }
+        }, dependencies: {
+            $0.cloudSyncService = StubCloudSyncService(account: account)
+        })
+
+        await store.send(.cloudSync(.start))
+        await store.receive(\.cloudSync.delegate.launchRestoreFinished)
+        await store.finish()
+
+        #expect(store.state.planStartedOn == Self.today)
+    }
+
+    /// **The reason the seat waits.** A reinstall brings the reader's own start back from
+    /// iCloud, and the restore fills a slice only while it is empty - so a start seated any
+    /// earlier than the restore's answer, on launch or as the restore began, would have stopped
+    /// this one coming back and then mirrored today over it. Seated on the answer, the restored
+    /// day is what is kept.
+    @Test("a start the restore brings back is kept, never replaced by today")
+    func restoredPlanStartIsKept() async {
+        let restored = DayKey(year: 2000, month: 11, day: 3)
+        let store = Self.makeStore(configure: { state in
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.$planStartedOn.withLock { $0 = nil }
+        }, dependencies: {
+            $0.cloudSyncService = StubCloudSyncService(
+                records: ["planStartedOn": try! JSONEncoder().encode(restored)]
+            )
+        })
+
+        await store.send(.cloudSync(.start))
+        await store.receive(\.cloudSync.restoredPlanStartedOn)
+        await store.receive(\.cloudSync.delegate.launchRestoreFinished)
+        await store.finish()
+
+        #expect(store.state.planStartedOn == restored)
+        #expect(restored != Self.today, "the precondition: today would read differently")
+    }
+
+    /// The plan started once. Every launch after the first finds its day in place, and the
+    /// restore's answer on each of them leaves it there.
+    @Test("a start already seated is never replaced")
+    func seatedPlanStartIsNeverReplaced() async {
+        let seated = DayKey(year: 2000, month: 10, day: 20)
+        let store = Self.makeStore { state in
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.$planStartedOn.withLock { $0 = seated }
+        }
+
+        await store.send(.cloudSync(.delegate(.launchRestoreFinished))) {
+            $0.launchRestoreFinished = true
+        }
+        await store.finish()
+
+        #expect(store.state.planStartedOn == seated)
+    }
+
+    // MARK: - Step deliveries and the Progress tab
+
+    /// The reader is walking with the Progress tab open, so the delivery reaches it as well as
+    /// the tank, and the tab reads the days that moved - its last eight, which is all a
+    /// delivery on the same day can have changed.
+    @Test("a step delivery with the Progress tab on screen reads its recent days")
+    func stepDeliveryReachesTheProgressTabOnScreen() async {
+        let health = RecordingDailyStepsHealthKitService()
+        let store = Self.makeStore(configure: { state in
+            // No tank, so the tank's half of the delivery reads nothing of its own.
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.selectedTab = .progress
+            state.hasBeenActive = true
+            // A tab that has drawn today's history.
+            state.progress.stepsAccess = .granted
+            state.progress.today = Self.today
+            state.progress.stepHistory = [DayCount(day: Self.today, count: 4_000)]
+        }, dependencies: {
+            $0.healthKitService = health
+        })
+
+        await store.send(.healthSync(.delegate(.stepsUpdated(12_345))))
+        await store.receive(\.progress.stepsDelivered)
+        await store.receive(\.progress.recentStepsLoaded)
+        await store.finish()
+
+        let recent = ProgressFeature.recentWindow(now: Self.now)
+        #expect(health.windows.value == [DateInterval(start: recent.from, end: recent.to)])
+    }
+
+    /// Out of sight - on another tab, with the app in the background, or in a process nobody
+    /// has opened yet - the tab reads nothing on a delivery: the return that brings it back
+    /// reads the same days, and a read nobody sees is a read wasted.
+    @Test(
+        "a step delivery reads nothing for a Progress tab out of sight",
+        arguments: [
+            (AppFeature.Tab.gallery, true, false),
+            (.progress, true, true),
+            (.progress, false, false),
+        ]
+    )
+    func stepDeliveryLeavesTheProgressTabOutOfSightAlone(
+        tab: AppFeature.Tab,
+        hasBeenActive: Bool,
+        backgrounded: Bool
+    ) async {
+        let health = RecordingDailyStepsHealthKitService()
+        let store = Self.makeStore(configure: { state in
+            state.tank.tank.$currentTank.withLock { $0 = nil }
+            state.selectedTab = tab
+            state.hasBeenActive = hasBeenActive
+            state.backgroundedSinceActive = backgrounded
+            state.progress.stepsAccess = .granted
+            state.progress.today = Self.today
+            state.progress.stepHistory = [DayCount(day: Self.today, count: 4_000)]
+        }, dependencies: {
+            $0.healthKitService = health
+        })
+
+        await store.send(.healthSync(.delegate(.stepsUpdated(12_345))))
+        await store.receive(\.tank.tank.progression.stepsChanged)
+        await store.finish()
+
+        #expect(health.windows.value.isEmpty)
+    }
+
     // MARK: - What's New auto-present
 
     /// The whole mechanic in one case: a minor update presents, snapshots the
@@ -1938,8 +2078,39 @@ private struct StubHealthKitService: HealthKitService {
     }
     func cumulativeSteps(since startDate: Date) async throws -> Int { stepsInWindow }
     func dailySteps(from: Date, to: Date) async throws -> [DayCount] { [] }
-    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] { [] }
     func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
+}
+
+/// Steps readable, and every daily read recorded: the Progress tab's read of its recent days
+/// is the one a step delivery can cause here, so whether it happened is whether this is empty.
+private struct RecordingDailyStepsHealthKitService: HealthKitService {
+
+    let windows = LockIsolated<[DateInterval]>([])
+
+    func requestAuthorization() async throws -> Bool {
+        Issue.record("AppFeature must not request HealthKit authorization")
+        return false
+    }
+    func cumulativeSteps(since startDate: Date) async throws -> Int { 5_000 }
+    func dailySteps(from: Date, to: Date) async throws -> [DayCount] {
+        windows.withValue { $0.append(DateInterval(start: from, end: to)) }
+        return []
+    }
+    func stepUpdates(since startDate: Date) -> AsyncStream<Int> { AsyncStream { _ in } }
+}
+
+/// The launch restore against a private database holding `records`, or no account at all.
+private struct StubCloudSyncService: CloudSyncService {
+
+    var account: CloudAccountStatus = .available
+    var records: [String: Data] = [:]
+
+    func accountStatus() async -> CloudAccountStatus { account }
+    func upsert(recordName: String, data: Data) async {}
+    func fetch(recordName: String) async -> Data? { records[recordName] }
+    func upsertElements(collection: String, elements: [CloudElement]) async -> Bool { true }
+    func deleteElements(recordNames: [String]) async -> Bool { true }
+    func fetchElements(collection: String) async -> [CloudElement]? { nil }
 }
 
 /// The widget-adoption query, answered with a fixed set of families and counted, so a case can

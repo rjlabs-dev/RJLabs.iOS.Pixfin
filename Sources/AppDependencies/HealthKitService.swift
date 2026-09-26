@@ -121,19 +121,12 @@ public protocol HealthKitService: Sendable {
     /// and unaligned anchors straddle midnight and produce off-by-one
     /// bucket boundaries. Returns an empty array if HealthKit is
     /// unavailable on this device.
+    ///
+    /// The only history read there is. The Progress tab reads ten years of it once and slices
+    /// every card from that one series - the week, the months, the calendar, the bests - so
+    /// a monthly read it used to make beside this one went, rather than two reads of the same
+    /// steps being free to disagree.
     func dailySteps(from: Date, to: Date) async throws -> [DayCount]
-
-    /// Daily-average step count for each calendar month overlapping the
-    /// half-open `[from, to)` window, oldest first — one `MonthAverage` per
-    /// month. Each month's `value` is its total steps divided by the
-    /// days elapsed within the window (full days for past months, days-so-far
-    /// for the current partial month), so the latest bar reflects the running
-    /// pace instead of being dragged down by days that haven't happened yet.
-    /// `from` MUST be the start of a month; the live impl anchors an
-    /// `HKStatisticsCollectionQuery` at `.month` granularity there. Returns an
-    /// empty array if HealthKit is unavailable. Drives the premium "Monthly
-    /// average" stats card — only fetched for subscribed users.
-    func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage]
 
     /// Streams cumulative-step updates whenever HealthKit notifies of new step
     /// data. Each yielded Int is the latest cumulative count since `startDate`.
@@ -328,54 +321,6 @@ public final class HealthKitServiceImpl: HealthKitService, @unchecked Sendable {
             }
         }
     }
-
-    public func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] {
-        guard HKHealthStore.isHealthDataAvailable() else { return [] }
-        let calendar = Calendar.current
-        let predicate = HKQuery.predicateForSamples(withStart: from, end: to)
-        let store = self.store
-        let stepsType = self.stepsType
-        return try await withCheckedThrowingContinuation { continuation in
-            let query = HKStatisticsCollectionQuery(
-                quantityType: stepsType,
-                quantitySamplePredicate: predicate,
-                options: .cumulativeSum,
-                anchorDate: from,
-                intervalComponents: DateComponents(month: 1)
-            )
-            query.initialResultsHandler = { _, collection, error in
-                if let error {
-                    continuation.resume(throwing: error)
-                    return
-                }
-                guard let collection else {
-                    continuation.resume(returning: [])
-                    return
-                }
-                var averages: [MonthAverage] = []
-                collection.enumerateStatistics(from: from, to: to) { statistics, _ in
-                    // Half-open [from, to): drop the bucket anchored at `to`.
-                    // For months this only bites on a month's last day, when
-                    // tomorrow is the 1st and lands on a month boundary — same
-                    // inclusive-`to` quirk as dailySteps.
-                    guard statistics.startDate < to else { return }
-                    let total = statistics.sumQuantity()?.doubleValue(for: .count()) ?? 0
-                    // Divide by days *elapsed within the window*: full month for
-                    // a past month, days-so-far for the current one. Clamping the
-                    // bucket end to `to` stops the latest average from being
-                    // divided by days that haven't happened yet.
-                    let bucketEnd = min(statistics.endDate, to)
-                    let days = calendar.dateComponents([.day], from: statistics.startDate, to: bucketEnd).day ?? 0
-                    averages.append(MonthAverage(
-                        month: DayKey(statistics.startDate, calendar: calendar),
-                        value: Int((total / Double(max(1, days))).rounded())
-                    ))
-                }
-                continuation.resume(returning: averages)
-            }
-            store.execute(query)
-        }
-    }
 }
 
 // MARK: - Mock (memory-based, no HealthKit / no storage)
@@ -515,29 +460,6 @@ public final class MockHealthKitService: HealthKitService, Sendable {
         return counts
     }
 
-    /// Mock semantics: the mock has no real monthly history, so it returns a
-    /// fixed, gently-varying daily-average per month (cycled if more than 12
-    /// months are requested) — enough for a premium dev build to render a
-    /// plausible-looking chart. Walks months from `from` so the result length
-    /// matches the requested window, mirroring the live impl's contract.
-    public func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] {
-        let calendar = Calendar.current
-        let template = [8_200, 9_100, 7_600, 10_400, 9_800, 8_700, 11_200, 10_600, 9_300, 12_100, 11_500, 10_900]
-        var averages: [MonthAverage] = []
-        var cursor = from
-        var index = 0
-        while cursor < to {
-            averages.append(MonthAverage(
-                month: DayKey(cursor, calendar: calendar),
-                value: template[index % template.count]
-            ))
-            guard let next = calendar.date(byAdding: .month, value: 1, to: cursor) else { break }
-            cursor = next
-            index += 1
-        }
-        return averages
-    }
-
     /// Yields the stored count once and finishes - unless the `steps-completion` video seed scheduled
     /// a climb that has not ended yet, in which case the stream stays open and follows it. The
     /// stored total moves with the climb, so `cumulativeSteps` and the stats reads agree with the
@@ -597,8 +519,8 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     /// Deterministic ~13-month daily step history for the stats fixtures.
     ///
     /// The previous version cycled one 7-value template across whatever window it was handed. That
-    /// was fine for the weekly chart, but the premium personal-bests card asks for a **ten-year**
-    /// window, so every record became a tie between hundreds of identical days — and `max(by:)`
+    /// was fine for the weekly chart, but the Progress tab reads a **ten-year** window for its
+    /// personal bests, so every record became a tie between hundreds of identical days — and `max(by:)`
     /// keeps the first match, which put "best day" in 2016 and "best month" in 2019. The
     /// template's ≥10k days also sat at indices 1/3/6, never adjacent, so the longest streak was
     /// mathematically always 1 day, which read as broken software on the App Store stats
@@ -650,12 +572,13 @@ public final class MockHealthKitService: HealthKitService, Sendable {
     }
 }
 
-// MARK: - Sample-stats mock (populated weekly + monthly data)
+// MARK: - Sample-stats mock (a populated daily history)
 
 /// A `HealthKitService` that returns deterministic, realistic-looking step
-/// data so the Progress tab's weekly **and** monthly charts render fully
-/// populated — for SwiftUI previews, snapshot fixtures, and dev builds where
-/// the plain `MockHealthKitService` shows only a single "today" bar.
+/// data so every card on the Progress tab renders fully populated - they all
+/// slice one daily history, the monthly chart included - for SwiftUI previews,
+/// snapshot fixtures, and dev builds where the plain `MockHealthKitService`
+/// shows only a single "today" bar.
 ///
 /// Stateless: every value is a pure function of the calendar date, so the same
 /// day always yields the same count (stable previews/snapshots) while the
@@ -685,19 +608,6 @@ public struct SampleStatsHealthKitService: HealthKitService, Sendable {
         return counts
     }
 
-    public func monthlyAverageSteps(from: Date, to: Date) async throws -> [MonthAverage] {
-        let calendar = Calendar.current
-        var averages: [MonthAverage] = []
-        var cursor = from
-        while cursor < to {
-            let key = DayKey(cursor, calendar: calendar)
-            averages.append(MonthAverage(month: key, value: Self.sampleMonthlyAverage(key)))
-            guard let next = calendar.date(byAdding: .month, value: 1, to: cursor) else { break }
-            cursor = next
-        }
-        return averages
-    }
-
     public func stepUpdates(since startDate: Date) -> AsyncStream<Int> {
         let total = Self.cumulativeSampleSteps(since: startDate)
         return AsyncStream { continuation in
@@ -713,13 +623,7 @@ public struct SampleStatsHealthKitService: HealthKitService, Sendable {
     /// is visible.
     static func sampleSteps(_ key: DayKey) -> Int {
         let base = isWeekend(key) ? 12_500 : 8_500
-        return base + jitter(key, span: 6_000, floor: -2_000, includeDay: true)
-    }
-
-    /// Daily-average step count for a month — a baseline plus a stable
-    /// per-month jitter. Ranges ~8,000–13,000.
-    static func sampleMonthlyAverage(_ key: DayKey) -> Int {
-        10_000 + jitter(key, span: 5_000, floor: -2_000, includeDay: false)
+        return base + jitter(key, span: 6_000, floor: -2_000)
     }
 
     /// Sum of `sampleSteps` from `startDate` (clamped to at most ~1 year back,
@@ -742,11 +646,9 @@ public struct SampleStatsHealthKitService: HealthKitService, Sendable {
 
     /// Stable pseudo-random offset in `[floor, floor + span)` hashed from the
     /// date components — overflow-safe (`&*`), no randomness, identical across
-    /// runs. `includeDay` mixes in the day for per-day variation (weekly) and
-    /// is dropped for months (whose `DayKey.day` is always 1).
-    private static func jitter(_ key: DayKey, span: Int, floor: Int, includeDay: Bool) -> Int {
-        var hash = (key.year &* 73_856_093) ^ (key.month &* 19_349_663)
-        if includeDay { hash ^= (key.day &* 83_492_791) }
+    /// runs.
+    private static func jitter(_ key: DayKey, span: Int, floor: Int) -> Int {
+        let hash = (key.year &* 73_856_093) ^ (key.month &* 19_349_663) ^ (key.day &* 83_492_791)
         let normalized = ((hash % span) + span) % span
         return normalized + floor
     }
