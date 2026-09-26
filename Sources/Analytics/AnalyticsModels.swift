@@ -778,6 +778,11 @@ public enum AnalyticsEventId: String, Sendable {
     /// `0` this week, up to `3`. Whether anyone looks back past this week at all is the question,
     /// so it counts moves, never the week's steps - those are Health's, and stay on the device.
     case progressStepsWeekChanged          = "progress_steps_week_changed"
+    /// Activity level's info button opened its sheet: the bands, their ranges and the paper they
+    /// come from. No properties. The reader's band, and the plan's, are measurements of them read
+    /// from Health, so neither rides it, and nothing else about the tap is worth splitting by.
+    /// Opens over the tab's visits (`progress_viewed`) say whether anyone wonders what the bands are.
+    case progressActivityLevelInfoOpened   = "progress_activity_level_info_opened"
 
     // MARK: Notifications
     /// A notification was TAPPED - the half of the re-engagement loop that

@@ -81,7 +81,7 @@ Share stays in the navigation bar; part 8 changes what it posts.
 |    4 | Goals met                                                        | 2       | Built   |
 |    5 | Your companion                                                   | 1       | Built   |
 |    6 | Your steps and Changes                                           | 2       | Built   |
-|    7 | Activity level                                                   | 2       | Planned |
+|    7 | Activity level                                                   | 2       | Built   |
 |    8 | The share card                                                   | 3, 4, 6 | Planned |
 |    9 | Screenshots and the listing                                      | 3 to 8  | Planned |
 
@@ -452,7 +452,7 @@ Start: 4,800                                      Target: 8,000
 
 ## 7. Activity level
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Reference:** `IMG_0526`, *Your BMI*: the number, *"Your weight is Overweight"*, a four-colour scale with a marker, and a legend.
 - **Job:** place the reader's walking on a scale people know, leading with where the plan takes them rather than where they are.
 
@@ -468,6 +468,21 @@ Start: 4,800                                      Target: 8,000
 - **Ids and analytics:** `progress.activity-level` and `progress.activity-level.info`; `progress_activity_level_info_opened`.
 - **Tests:** every band's edges (4,999 and 5,000, 7,499 and 7,500, and so on); both headlines; a plan goal over 8,000; too few days; the snapshot code in both appearances.
 - **README to fix:** §3.19.
+
+**As built**
+
+- **Where things live.** `Sources/Progress/ProgressActivityLevel.swift` is the model: `Band` (the paper's `thresholds`, `lowerBound`, `upperBound`, `openBandSpan` and `init(steps:)`), `Headline`, `ScalePoint`, `yourSteps` and `planSteps` with their bands, `init?(history:today:)`, and the scale's arithmetic, `scalePoint(of:)`, `scalePosition(of:)` and `offset(of:width:spacing:)`. `Sources/Progress/ActivityLevelCard.swift` draws it: `ActivityLevelCard`, `ActivityLevelScale`, `ScaleMarkerLayout`, `ScalePointer`, `ActivityLevelLegend` with `ActivityLevelBandRow` (on the card and on the sheet), the band's `color`, `name` and `range`, and `ActivityLevelInfoSheet`. The colorsets are the target's first asset catalog, `Sources/Progress/Resources/Assets.xcassets`. The state gained `showsActivityLevelInfo` and `activityLevel` / `activityLevel(from:)`, drawn from the body's one build of the history after Changes; the action `activityLevelInfoTapped`; `ProgressContent` presents the sheet.
+- **A third headline, "You're ahead of your plan".** When the reader's band is above the plan's (a slower week under a month walked high, since the goal is set from the week), both of this section's headlines are false. *"Keeps you at"* the reader's band names a band the plan's own number, on Your plan above, is not in, and *"keeps you at"* the plan's band names one the reader is not in. So the card says they are ahead of it, and both pointers always draw where their numbers are.
+- **The plan's band is never below moderate**, since 8,000 is moderate activity, so the headlines need sentences for moderate, high and very high only: seven in all. `ProgressActivityLevelTests.planBandIsModerateAtLeast` pins `Band(steps: 8,000)`, so a change to the target fails there first.
+- **The scale.** Five segments 3 pt apart and 10 pt tall, the outer ends rounded. The pointers sit outside the bar, You above it in the primary ink and Your plan below in the secondary, so neither ever covers the other and neither needs a halo on a deep segment. Each label is held inside the scale's width near an end (`ScaleMarkerLayout`), and a pointer at an end sits on the rounded cap. Offsets are counted on the segments, so a band's first step points at its segment's start, never into a gap. The last band's segment spans 2,500 like the three below it, and a number past 15,000 sits at the end.
+- **The colours** are one blue (OKLCH hue 256), pale to deep in both appearances, the direction the activity calendar's shades run: Light #B4D2FA, #88B5F2, #5C98E8, #357BD5, #1C5FB0; Dark #CDE0F9, #9FC5F9, #73ABF7, #4992F2, #1478E9. The palest is 1.39:1 against a light card, faint but visible, and the deepest dark one 3.29:1; no text sits on a segment. Not yet seen on a device.
+- **The legend** is an adaptive grid of columns at least 120 pt wide: two on a phone, all five across an iPad's column, and one at the accessibility text sizes. The sheet draws the same rows, one a line, at body size.
+- **The info button** is a 44 pt square around the glyph, pulled into the card's padding so the header is no taller than its title. The sheet is store-less, like the widget how-to Settings presents, at the medium and large detents, and explains both pointers as well as the bands and the paper.
+- **Strings.** Thirty-one keys: the title, the info button's label, seven headlines, a line and a name for each band (`Progress.ActivityLevel.Recent.*`, `.Band.*`), three ranges, the two pointers, the scale read aloud, and the sheet's six. Every headline and line is a sentence of its own, so each language declines the band as it needs (German *zu moderater Aktivität*). German's first band is *Einstieg*, since *Erste Schritte* would echo *Schritte am Tag* in its line; the Chinese bands are the 活跃 series in 「」 within sentences, and the titles 活动水平 and 活動程度. The separate review pass changed 27 values in six catalogs. The first band became *Punto de partida*, *Point de départ*, *Punto di partenza* and *Ponto de partida*, since each "first steps" idiom echoed the word for steps in its line (French *pas par jour, premiers pas*, where *pas* is also the negation). Very high became 极为活跃 / 極為活躍, since 非常 did not read as above 高度. The Japanese headlines reach and keep のレベル, and the Japanese plan line reads *1日%@歩と今日の目標のうち*. French keeps with *vous maintenez une activité* (*maintenir en activité* is keeping someone in work) and cites *une synthèse*, since *une revue* is first a journal.
+- **Ids.** `progress.activity-level` is on the headline and `progress.activity-level.info` on the button, and there is one the section did not name: `progress.activity-level.info.close`, on the sheet's close button, which the UI test closes it with.
+- **Tests.** `ProgressActivityLevelTests`, new: every band's edges and ranges, the plan's band never below moderate, the three headlines, a plan goal over 8,000, too few days, empty days left out, the same 30 days as Changes' row, and the scale's points, positions and offsets. In `ProgressFeatureTests` the card from the one read, the three days, the info button and its event, and the card in `everyCardSlicesTheOneRead`. The snapshot variants' docs name what the card draws, and a new variant, `aheadOfThePlan`, pins the third headline and the You pointer at the scale's right end. `ProgressUITests.testProgressShowsActivityLevel` opens the sheet and closes it.
+- **Baselines to record:** `stepsLoaded` and `reduceMotionOn` (6,200 a day) and `allCardsFilled` (6,600) now draw the card taking the reader to moderate activity, and `planAtTarget` keeping them there (8,200 against a goal of 9,500). The new `aheadOfThePlan` is nine baselines: 15,200 a day at the scale's right end against a plan of 11,500. `stepsAllZero`, `connectPrompt` and `loading` draw no card.
+- **For part 9.** The curated history puts the last 30 days at 9,100 a day and today's goal at 9,200, so the `06_Stats` frame draws *"Your plan keeps you at moderate activity"*, both pointers in moderate. Reshaping it changes that too.
 
 ## 8. The share card
 

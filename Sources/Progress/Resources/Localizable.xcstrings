@@ -5,6 +5,1866 @@
     "Day" : {},
     "Floor" : {},
     "Plan" : {},
+    "Progress.ActivityLevel.AheadOfYourPlan" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The card's headline when the reader's last 30 days are in a higher band than their plan leads to (8,000 steps a day, or today's goal when that is higher) - usually a slower week after a month walked high, since the goal is set from the last week. A warm, plain statement that they walk more than the plan asks. No full stop. Nothing may agree with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist deinem Plan voraus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're ahead of your plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vas por delante de tu plan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous êtes en avance sur votre plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sei più avanti del tuo piano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランより先を歩いています"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você está à frente do seu plano"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已经走在计划前面了"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已經走在計畫前面了"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Band.GettingStarted" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The five band names are Pixfin's own and deliberately gentle: each names the activity, never the person, so nothing agrees with the reader's gender. A band's name as a label: in the legend under the scale, with its range under it, and on the info sheet. Short. The first band, under 5,000 steps a day: the study calls it sedentary, and Pixfin's name makes it a place to start from rather than a verdict.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstieg"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getting started"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punto de partida"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Point de départ"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punto di partenza"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "はじめの一歩"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ponto de partida"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起步阶段"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起步階段"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Band.High" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The five band names are Pixfin's own and deliberately gentle: each names the activity, never the person, so nothing agrees with the reader's gender. A band's name as a label: in the legend under the scale, with its range under it, and on the info sheet. Short. The fourth band, 10,000 to 12,499 steps a day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hohe Aktivität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "High activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actividad alta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité élevée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attività elevata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活発な活動"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atividade alta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高度活跃"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高度活躍"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Band.Light" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The five band names are Pixfin's own and deliberately gentle: each names the activity, never the person, so nothing agrees with the reader's gender. A band's name as a label: in the legend under the scale, with its range under it, and on the info sheet. Short. The second band, 5,000 to 7,499 steps a day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leichte Aktivität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actividad ligera"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité légère"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attività leggera"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "軽い活動"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atividade leve"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻度活跃"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輕度活躍"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Band.Moderate" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The five band names are Pixfin's own and deliberately gentle: each names the activity, never the person, so nothing agrees with the reader's gender. A band's name as a label: in the legend under the scale, with its range under it, and on the info sheet. Short. The third band, 7,500 to 9,999 steps a day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderate Aktivität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderate activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actividad moderada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité modérée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attività moderata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "適度な活動"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atividade moderada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中度活跃"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中度活躍"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Band.VeryHigh" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The five band names are Pixfin's own and deliberately gentle: each names the activity, never the person, so nothing agrees with the reader's gender. A band's name as a label: in the legend under the scale, with its range under it, and on the info sheet. Short. The fifth band, 12,500 steps a day and over.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sehr hohe Aktivität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Very high activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actividad muy alta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activité très élevée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attività molto elevata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "とても活発な活動"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atividade muito alta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "极为活跃"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "極為活躍"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Info" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. What VoiceOver calls the info button beside the title, which opens a short sheet about the bands: their ranges, the study they come from, and that the names are Pixfin's. Heard, never shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über die Aktivitätsniveaus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About activity levels"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre los niveles de actividad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos des niveaux d’activité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informazioni sui livelli di attività"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動レベルについて"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sobre os níveis de atividade"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于活动水平"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關於活動程度"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.KeepsYouAt.High" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The card's headline, when the reader's plan (8,000 steps a day, or today's goal when that is higher) is in the same band as their last 30 days: walking it keeps them in the 'High activity' (10,000-12,499) band. One sentence per band, so the band's name can be declined as the sentence needs. No full stop. Nothing may agree with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit deinem Plan bleibst du bei hoher Aktivität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan keeps you at high activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan te mantiene en una actividad alta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec votre plan, vous maintenez une activité élevée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con il tuo piano mantieni un’attività elevata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランどおりに歩けば、活発な活動のレベルを保てます"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano mantém você em uma atividade alta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按计划走，你会保持在「高度活跃」"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照計畫走，你會維持在「高度活躍」"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.KeepsYouAt.Moderate" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The card's headline, when the reader's plan (8,000 steps a day, or today's goal when that is higher) is in the same band as their last 30 days: walking it keeps them in the 'Moderate activity' (7,500-9,999) band. One sentence per band, so the band's name can be declined as the sentence needs. No full stop. Nothing may agree with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit deinem Plan bleibst du bei moderater Aktivität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan keeps you at moderate activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan te mantiene en una actividad moderada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec votre plan, vous maintenez une activité modérée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con il tuo piano mantieni un’attività moderata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランどおりに歩けば、適度な活動のレベルを保てます"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano mantém você em uma atividade moderada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按计划走，你会保持在「中度活跃」"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照計畫走，你會維持在「中度活躍」"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.KeepsYouAt.VeryHigh" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The card's headline, when the reader's plan (8,000 steps a day, or today's goal when that is higher) is in the same band as their last 30 days: walking it keeps them in the 'Very high activity' (12,500 and over) band. One sentence per band, so the band's name can be declined as the sentence needs. No full stop. Nothing may agree with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit deinem Plan bleibst du bei sehr hoher Aktivität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan keeps you at very high activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan te mantiene en una actividad muy alta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec votre plan, vous maintenez une activité très élevée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con il tuo piano mantieni un’attività molto elevata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランどおりに歩けば、とても活発な活動のレベルを保てます"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano mantém você em uma atividade muito alta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按计划走，你会保持在「极为活跃」"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照計畫走，你會維持在「極為活躍」"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Marker.Plan" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The label under the pointer that marks where the reader's plan leads on the scale (8,000 steps a day, or today's goal when that is higher), and the name of that marker on the info sheet. The same words as the Your plan card's title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo piano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたのプラン"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的计划"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的計畫"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Marker.You" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The label over the pointer that marks the reader's own average on the scale, and the name of that marker on the info sheet. One short word.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなた"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Range.AndOver %@" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. A band's range of steps a day, under its name in the legend and on the info sheet. The last band's, which has no top: %@ and over, which is 12,500, formatted by the app. Short, a label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ and over"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ o más"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ et plus"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ e oltre"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@以上"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ou mais"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 及以上"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 以上"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Range.Between %@ %@" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. A band's range of steps a day, under its name in the legend and on the info sheet. A band with both ends, both included: %1$@ is the first number (5,000) and %2$@ the last (7,499), formatted by the app. Short, a label. No dash of any kind except the Japanese wave dash.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ bis %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ to %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ à %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da %1$@ a %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@〜%2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %1$@ a %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 到 %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 到 %2$@"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Range.Under %@" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. A band's range of steps a day, under its name in the legend and on the info sheet. The first band's: under %@, which is 5,000, formatted by the app. Short, a label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos de %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins de %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meno di %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@未満"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos de %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低于 %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低於 %@"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Recent.GettingStarted %@" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The line under the headline: the reader's average steps a day over their last 30 days, and the band it is in, 'Getting started' (under 5,000), said as the band's name. %@ is the number, formatted with the language's digit grouping and drawn in bold. 30 is the number of days the app averages over: keep it as it is. One sentence per band, so the band's name can take the form the sentence needs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine letzten 30 Tage: %@ Schritte am Tag, Einstieg."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last 30 days: %@ steps a day, getting started."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus últimos 30 días: %@ pasos al día, punto de partida."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos 30 derniers jours : %@ pas par jour, point de départ."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi ultimi 30 giorni: %@ passi al giorno, punto di partenza."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近30日間の平均は1日%@歩で、はじめの一歩の段階です。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus últimos 30 dias: %@ passos por dia, ponto de partida."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 30 天：每天 %@ 步，属于「起步阶段」。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 30 天：每天 %@ 步，屬於「起步階段」。"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Recent.High %@" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The line under the headline: the reader's average steps a day over their last 30 days, and the band it is in, 'High activity' (10,000-12,499). %@ is the number, formatted with the language's digit grouping and drawn in bold. 30 is the number of days the app averages over: keep it as it is. One sentence per band, so the band's name can take the form the sentence needs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine letzten 30 Tage: %@ Schritte am Tag, hohe Aktivität."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last 30 days: %@ steps a day, high activity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus últimos 30 días: %@ pasos al día, actividad alta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos 30 derniers jours : %@ pas par jour, activité élevée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi ultimi 30 giorni: %@ passi al giorno, attività elevata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近30日間の平均は1日%@歩で、活発な活動のレベルです。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus últimos 30 dias: %@ passos por dia, atividade alta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 30 天：每天 %@ 步，属于「高度活跃」。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 30 天：每天 %@ 步，屬於「高度活躍」。"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Recent.Light %@" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The line under the headline: the reader's average steps a day over their last 30 days, and the band it is in, 'Light activity' (5,000-7,499). %@ is the number, formatted with the language's digit grouping and drawn in bold. 30 is the number of days the app averages over: keep it as it is. One sentence per band, so the band's name can take the form the sentence needs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine letzten 30 Tage: %@ Schritte am Tag, leichte Aktivität."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last 30 days: %@ steps a day, light activity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus últimos 30 días: %@ pasos al día, actividad ligera."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos 30 derniers jours : %@ pas par jour, activité légère."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi ultimi 30 giorni: %@ passi al giorno, attività leggera."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近30日間の平均は1日%@歩で、軽い活動のレベルです。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus últimos 30 dias: %@ passos por dia, atividade leve."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 30 天：每天 %@ 步，属于「轻度活跃」。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 30 天：每天 %@ 步，屬於「輕度活躍」。"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Recent.Moderate %@" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The line under the headline: the reader's average steps a day over their last 30 days, and the band it is in, 'Moderate activity' (7,500-9,999). %@ is the number, formatted with the language's digit grouping and drawn in bold. 30 is the number of days the app averages over: keep it as it is. One sentence per band, so the band's name can take the form the sentence needs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine letzten 30 Tage: %@ Schritte am Tag, moderate Aktivität."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last 30 days: %@ steps a day, moderate activity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus últimos 30 días: %@ pasos al día, actividad moderada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos 30 derniers jours : %@ pas par jour, activité modérée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi ultimi 30 giorni: %@ passi al giorno, attività moderata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近30日間の平均は1日%@歩で、適度な活動のレベルです。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus últimos 30 dias: %@ passos por dia, atividade moderada."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 30 天：每天 %@ 步，属于「中度活跃」。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 30 天：每天 %@ 步，屬於「中度活躍」。"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Recent.VeryHigh %@" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The line under the headline: the reader's average steps a day over their last 30 days, and the band it is in, 'Very high activity' (12,500 and over). %@ is the number, formatted with the language's digit grouping and drawn in bold. 30 is the number of days the app averages over: keep it as it is. One sentence per band, so the band's name can take the form the sentence needs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine letzten 30 Tage: %@ Schritte am Tag, sehr hohe Aktivität."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last 30 days: %@ steps a day, very high activity."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus últimos 30 días: %@ pasos al día, actividad muy alta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos 30 derniers jours : %@ pas par jour, activité très élevée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi ultimi 30 giorni: %@ passi al giorno, attività molto elevata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近30日間の平均は1日%@歩で、とても活発な活動のレベルです。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus últimos 30 dias: %@ passos por dia, atividade muito alta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 30 天：每天 %@ 步，属于「极为活跃」。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近 30 天：每天 %@ 步，屬於「極為活躍」。"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Scale %@ %@" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. How VoiceOver reads the scale: the band the reader's own marker points at (%1$@) and the band their plan's marker points at (%2$@), each a band's name as a label (Progress.ActivityLevel.Band.*). Heard, never shown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du: %1$@. Dein Plan: %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You: %1$@. Your plan: %2$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú: %1$@. Tu plan: %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous : %1$@. Votre plan : %2$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu: %1$@. Il tuo piano: %2$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなた：%1$@。あなたのプラン：%2$@。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você: %1$@. Seu plano: %2$@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你：%1$@。你的计划：%2$@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你：%1$@。你的計畫：%2$@。"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Sheet.Intro" : {
+      "comment" : "Progress tab, the Activity level card's info sheet, opened from the info button beside the card's title: the five bands and their ranges, what the scale's two markers point at, the study the ranges come from, and that the band names are Pixfin's. The sentence at the top, over the list of bands: each band is a range of average steps a day.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Niveau steht für einen Bereich durchschnittlicher Schritte am Tag."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each level is a range of average steps a day."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada nivel es un intervalo de pasos al día, de media."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque niveau correspond à une plage de pas par jour, en moyenne."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni livello è una fascia di passi al giorno, in media."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各レベルは、1日の平均歩数の範囲を表しています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada nível é uma faixa de passos por dia, em média."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一级对应一段每日平均步数的范围。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每一級對應一段每日平均步數的範圍。"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Sheet.Names" : {
+      "comment" : "Progress tab, the Activity level card's info sheet, opened from the info button beside the card's title: the five bands and their ranges, what the scale's two markers point at, the study the ranges come from, and that the band names are Pixfin's. The last line: the band names are Pixfin's own, not the paper's, and they describe how much the reader walks rather than what kind of person they are. Warm and plain. Nothing may agree with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Namen hat Pixfin gewählt. Sie beschreiben, wie viel du gehst, nicht, wer du bist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The names are Pixfin's own. They describe how much you walk, not who you are."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los nombres son de Pixfin. Describen cuánto caminas, no quién eres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les noms sont ceux de Pixfin. Ils décrivent combien vous marchez, pas qui vous êtes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I nomi li ha scelti Pixfin. Descrivono quanto cammini, non chi sei."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レベルの名前は Pixfin が付けたものです。あなたがどんな人かではなく、どれだけ歩いているかを表しています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os nomes são do Pixfin. Eles descrevem quanto você caminha, não quem você é."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些名称是 Pixfin 起的，描述的是你走了多少，而不是你是怎样的人。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些名稱是 Pixfin 取的，描述的是你走了多少，而不是你是怎樣的人。"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Sheet.Plan %@" : {
+      "comment" : "Progress tab, the Activity level card's info sheet, opened from the info button beside the card's title: the five bands and their ranges, what the scale's two markers point at, the study the ranges come from, and that the band names are Pixfin's. What the 'Your plan' marker points at, under that marker's name: %@ steps a day (8,000, formatted by the app), the daily goal the plan rises toward, or the reader's goal for today when that is higher. 'Goal' is the word the app uses for the daily step goal elsewhere.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Schritte am Tag oder dein heutiges Ziel, wenn es höher ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ steps a day, or today's goal when that is higher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pasos al día, o tu objetivo de hoy si es más alto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pas par jour, ou votre objectif du jour s’il est plus élevé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passi al giorno, o il tuo obiettivo di oggi se è più alto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1日%@歩と今日の目標のうち、高いほうです。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passos por dia, ou sua meta de hoje, se for maior."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天 %@ 步，或今天的目标，取较高者。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天 %@ 步，或今天的目標，取較高者。"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Sheet.Source" : {
+      "comment" : "Progress tab, the Activity level card's info sheet, opened from the info button beside the card's title: the five bands and their ranges, what the scale's two markers point at, the study the ranges come from, and that the band names are Pixfin's. Where the five ranges come from. It cites a real paper, so keep every detail exactly: Catrine Tudor-Locke and David R. Bassett Jr., 'How many steps/day are enough? Preliminary pedometer indices for public health', Sports Medicine, 2004. Keep the paper's title and the journal's name in English, in the language's own quotation marks for the title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Bereiche stammen aus „How many steps/day are enough?“, einer Übersichtsarbeit von Tudor-Locke und Bassett, die 2004 in Sports Medicine erschienen ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ranges come from \"How many steps/day are enough?\", a 2004 review by Tudor-Locke and Bassett in Sports Medicine."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los intervalos proceden de «How many steps/day are enough?», una revisión de Tudor-Locke y Bassett publicada en 2004 en Sports Medicine."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les plages viennent de « How many steps/day are enough? », une synthèse de Tudor-Locke et Bassett parue en 2004 dans Sports Medicine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fasce vengono da «How many steps/day are enough?», una rassegna di Tudor-Locke e Bassett pubblicata nel 2004 su Sports Medicine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "範囲は、Tudor-Locke と Bassett が2004年に「Sports Medicine」誌で発表したレビュー「How many steps/day are enough?」にもとづいています。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As faixas vêm de “How many steps/day are enough?”, uma revisão de Tudor-Locke e Bassett publicada em 2004 na Sports Medicine."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这些范围出自 Tudor-Locke 和 Bassett 2004 年发表在《Sports Medicine》上的综述《How many steps/day are enough?》。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這些範圍出自 Tudor-Locke 與 Bassett 2004 年刊登於 Sports Medicine 的綜述《How many steps/day are enough?》。"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Sheet.Title" : {
+      "comment" : "Progress tab, the Activity level card's info sheet, opened from the info button beside the card's title: the five bands and their ranges, what the scale's two markers point at, the study the ranges come from, and that the band names are Pixfin's. The sheet's title, in its navigation bar. Short.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivitätsniveaus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity levels"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveles de actividad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveaux d’activité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livelli di attività"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動レベル"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Níveis de atividade"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活动水平"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動程度"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Sheet.You" : {
+      "comment" : "Progress tab, the Activity level card's info sheet, opened from the info button beside the card's title: the five bands and their ranges, what the scale's two markers point at, the study the ranges come from, and that the band names are Pixfin's. What the 'You' marker points at, under that marker's name: the reader's average steps a day over their last 30 days. 30 is the number of days the app averages over: keep it as it is.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine durchschnittlichen Schritte am Tag in den letzten 30 Tagen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your average steps a day over your last 30 days."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu media de pasos al día en tus últimos 30 días."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre moyenne de pas par jour sur vos 30 derniers jours."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua media di passi al giorno negli ultimi 30 giorni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "直近30日間の、1日あたりの平均歩数です。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua média de passos por dia nos últimos 30 dias."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你最近 30 天的每日平均步数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你最近 30 天的每日平均步數。"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.TakesYouTo.High" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The card's headline, when walking the reader's plan (8,000 steps a day, or today's goal when that is higher) reaches a higher band than the one their last 30 days are in: the plan takes them to the 'High activity' (10,000-12,499) band. One sentence per band, so the band's name can be declined as the sentence needs. No full stop. Nothing may agree with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan führt dich zu hoher Aktivität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan takes you to high activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan te lleva a una actividad alta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan vous mène à une activité élevée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con il tuo piano arrivi a un’attività elevata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランどおりに歩けば、活発な活動のレベルに届きます"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano leva você a uma atividade alta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按计划走，你会进入「高度活跃」"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照計畫走，你會進入「高度活躍」"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.TakesYouTo.Moderate" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The card's headline, when walking the reader's plan (8,000 steps a day, or today's goal when that is higher) reaches a higher band than the one their last 30 days are in: the plan takes them to the 'Moderate activity' (7,500-9,999) band. One sentence per band, so the band's name can be declined as the sentence needs. No full stop. Nothing may agree with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan führt dich zu moderater Aktivität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan takes you to moderate activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan te lleva a una actividad moderada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan vous mène à une activité modérée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con il tuo piano arrivi a un’attività moderata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランどおりに歩けば、適度な活動のレベルに届きます"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano leva você a uma atividade moderada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按计划走，你会进入「中度活跃」"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照計畫走，你會進入「中度活躍」"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.TakesYouTo.VeryHigh" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. The card's headline, when walking the reader's plan (8,000 steps a day, or today's goal when that is higher) reaches a higher band than the one their last 30 days are in: the plan takes them to the 'Very high activity' (12,500 and over) band. One sentence per band, so the band's name can be declined as the sentence needs. No full stop. Nothing may agree with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Plan führt dich zu sehr hoher Aktivität"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your plan takes you to very high activity"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu plan te lleva a una actividad muy alta"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plan vous mène à une activité très élevée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con il tuo piano arrivi a un’attività molto elevata"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランどおりに歩けば、とても活発な活動のレベルに届きます"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu plano leva você a uma atividade muito alta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按计划走，你会进入「极为活跃」"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照計畫走，你會進入「極為活躍」"
+          }
+        }
+      }
+    },
+    "Progress.ActivityLevel.Title" : {
+      "comment" : "Progress tab, the Activity level card, which places the reader's average steps a day on a scale of five bands from a 2004 study (under 5,000, 5,000-7,499, 7,500-9,999, 10,000-12,499, 12,500 and over) and shows where their walking plan takes them on it. Its title. Short: an info button sits beside it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivitätsniveau"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activity level"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nivel de actividad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niveau d’activité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Livello di attività"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動レベル"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nível de atividade"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活动水平"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動程度"
+          }
+        }
+      }
+    },
     "Progress.Calendar.Less" : {
       "comment" : "Low end of the activity-calendar heatmap legend (Less … More)",
       "extractionState" : "manual",

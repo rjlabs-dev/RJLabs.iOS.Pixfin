@@ -64,23 +64,27 @@ struct ProgressFeatureSnapshotTests {
         /// and without a tick - they are before the plan - and today's 4,300 under its 6,700
         /// tick; its average is the days before today (7,900 from Monday's 7,910 where the week
         /// starts on Monday). Seven days of history compare no period, so there is no Changes.
+        /// Activity level places the six days before today, 6,200 a day, in light activity, and the
+        /// plan's 8,000 in moderate: "Your plan takes you to moderate activity".
         case stepsLoaded
         /// A week of nothing, and the plan's first day not known yet - the first seconds of a
         /// first launch: Goals met waiting, the starter 5,000 over a bar that waits, and Plan
         /// progress waiting. No tank - the Home tab on the theme step - so no Your companion. Your
         /// steps is a week of empty bars with no ticks, and "0 steps so far today", since none of
-        /// its finished days has steps; no Changes.
+        /// its finished days has steps; no Changes, and no Activity level.
         case stepsAllZero
         /// Steps denied: every steps card the prompt, Your companion's under the creature it names,
-        /// Your steps' under its title. No Changes.
+        /// Your steps' under its title. No Changes, and no Activity level.
         case connectPrompt
         /// The first load, every card waiting - Your companion's ladder too, under its creature,
-        /// and Your steps' week under its title. No Changes until there are rows to show.
+        /// and Your steps' week under its title. No Changes until there are rows to show, and no
+        /// Activity level until there are days to place.
         case loading
         /// `stepsLoaded`'s week without the animations, and with today's goal met: the singular
         /// of Goals met, and today's check. Your companion wears a colour morph: a second tank's
         /// marble betta, the juvenile reached today and the sub-adult by Thursday. Your steps'
-        /// today is green, its 7,200 over its 6,700 tick.
+        /// today is green, its 7,200 over its 6,700 tick. Activity level is `stepsLoaded`'s: today
+        /// is not one of the 30 days.
         case reduceMotionOn
         /// Every card with something in it: a history of more than a year, so Changes, the
         /// calendar's heatmap and the personal bests all have days to draw, and the tank records.
@@ -91,7 +95,8 @@ struct ProgressFeatureSnapshotTests {
         /// third tank's clownfish on its fourth stage, grown up tomorrow. Your steps' Monday is
         /// green, its 7,910 over its 6,600, and today's 4,300 grey under 6,800. Changes has all
         /// four rows: 7 days down 400 a day, 30 days up 1,800, 90 days up 600, and since the plan
-        /// started up 1,800, from 4,500 a day the week before it to 6,300.
+        /// started up 1,800, from 4,500 a day the week before it to 6,300. Activity level: the last
+        /// 30 days at 6,600 a day, light activity, taken to moderate by the plan's 8,000.
         case allCardsFilled
         /// A plan that has arrived: three weeks from 7,100 a day to 9,500, so 100% of the way,
         /// the line ending over the target with no rise left to draw, "Keep it there", today's
@@ -100,8 +105,24 @@ struct ProgressFeatureSnapshotTests {
         /// steps is on last week, so a finished week is drawn: every day under its tick, two of
         /// them green, and an average of every day (9,200 where the week starts on Monday). Changes
         /// has a row of no change - 7 days, 9,000 a day both sides - and since the plan started,
-        /// up 2,400 a day from 6,600; the 30 and 90 days reach back past the history.
+        /// up 2,400 a day from 6,600; the 30 and 90 days reach back past the history. Activity level
+        /// is the one headline no other variant draws: the last 30 days at 8,200 a day and today's
+        /// goal of 9,500 are both moderate activity, so "Your plan keeps you at moderate activity",
+        /// the two pointers in one segment.
         case planAtTarget
+        /// A reader past where their plan leads: a month walked at 14,800 to 18,200 a day, then a
+        /// slower week at about 11,000 that sets today's goal at 11,500. Activity level says "You're
+        /// ahead of your plan": the last 30 days at 15,200 a day are very high activity, the You
+        /// pointer at the scale's right end with its label held inside the card, and Your plan's
+        /// 11,500 a band below, in high. Six goals met since the plan started three weeks ago;
+        /// Your plan at 11,500 a day with about 1 hr, 15 min of today's walk left, a full bar
+        /// under "Start: 16,600 · Target: 8,000", and "Keep it there"; Plan progress's line holding
+        /// near 17,000, then falling through the last week to 11,500, with no pill and no rise - the
+        /// start was past the target. Your steps' finished days are grey under
+        /// their ticks (an average of 10,800 where the week starts on Sunday, 11,000 on Monday).
+        /// Changes has three rows, all down: 7 days by 5,300 a day, 30 days by 1,000, and since the
+        /// plan started by 5,100, from 16,100 to 11,000. No tank, so no Your companion.
+        case aheadOfThePlan
 
         var state: ProgressFeature.State {
             var state = ProgressFeature.State()
@@ -195,6 +216,11 @@ struct ProgressFeatureSnapshotTests {
                 )
                 state.$lifetimeSteps = SharedReader(value: 70_100)
                 state.$galleryRecords = Shared(value: [Self.angelfishRecord])
+            case .aheadOfThePlan:
+                state.stepsAccess = .granted
+                state.stepHistory = Self.history(Self.aheadOfThePlanDays)
+                // Three weeks before today: April 28.
+                state.$planStartedOn = SharedReader(value: DayKey(year: 2026, month: 4, day: 28))
             }
             return state
         }
@@ -259,6 +285,15 @@ struct ProgressFeatureSnapshotTests {
             9_100, 8_400, 0, 9_300, 8_700, 9_600, 8_800,
             9_200, 8_600, 9_400, 8_900, 9_700, 8_500, 9_800,
         ]
+
+        /// Forty days to today, for the `aheadOfThePlan` variant: 32 days walked at 14,800 to 18,200
+        /// a day, deterministically varied so some meet their goal, then a week at 9,900 to 12,100 -
+        /// 11,000 a day, which sets today's goal at 11,500 - and today's 4,100 so far.
+        static let aheadOfThePlanDays: [Int] = {
+            let slowWeek = [10_400, 11_800, 9_900, 11_200, 12_100, 10_600, 11_000]
+            let month = (8...39).reversed().map { daysAgo in 14_800 + (daysAgo * 4_637) % 3_400 }
+            return month + slowWeek + [4_100]
+        }()
 
         // MARK: - Your companion
 

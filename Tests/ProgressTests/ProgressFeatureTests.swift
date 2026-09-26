@@ -112,6 +112,9 @@ struct ProgressFeatureTests {
         // Changes: the last seven days against the seven before them, the only period nineteen
         // days reach on both sides.
         #expect(store.state.changes.rows.map(\.period) == [.days(7)])
+        // Activity level: the last 30 whole days, of which the history reaches the eighteen before
+        // today - 170,700 steps, 9,483 a day, rounded to 9,500.
+        #expect(store.state.activityLevel?.yourSteps == 9_500)
         #expect(!store.state.isLoadingSteps)
         #expect(await recorder.commands == [
             .screen(.progress),
@@ -1230,6 +1233,64 @@ struct ProgressFeatureTests {
         #expect(since.direction == .up)
         // Before the plan's first day is known there is no row for it, and the rest stand.
         #expect(Self.planState(values, startedOn: nil).changes.rows.map(\.period) == [.days(7)])
+    }
+
+    // MARK: - Activity level
+
+    /// Activity level needs the one read and nothing else: the last 30 whole days, and today's goal
+    /// or the 8,000 the plan leads to. Not the plan's first day, which it never reads, so a start
+    /// not yet seated changes nothing.
+    @Test("Activity level from the one read: the last 30 whole days, and today's goal or 8,000")
+    func activityLevelFromTheOneRead() throws {
+        // Thirty days at 5,200 a day, and today's 1,000.
+        let values = Array(repeating: 5_200, count: 30) + [1_000]
+        let level = try #require(Self.planState(values, startedOn: Self.day(-14)).activityLevel)
+        #expect(level.yourSteps == 5_200)
+        #expect(level.planSteps == 8_000)
+        #expect(level.headline == .takesYouTo(.moderate))
+        #expect(Self.planState(values, startedOn: nil).activityLevel == level)
+
+        // A week at 10,600 a day under the month sets today's goal at 11,100, past 8,000: the plan's
+        // number, and a band above the reader's month.
+        let rising = Array(repeating: 9_000, count: 23) + Array(repeating: 10_600, count: 7) + [0]
+        let risingLevel = try #require(Self.planState(rising, startedOn: nil).activityLevel)
+        #expect(risingLevel.planSteps == 11_100)
+        #expect(risingLevel.headline == .takesYouTo(.high))
+    }
+
+    /// Fewer than three of the last thirty days with steps, and there is no card: a band from two
+    /// days is a guess. Today does not count, however far it has got.
+    @Test("fewer than three days with steps in the last 30: no Activity level")
+    func activityLevelNeedsThreeDays() {
+        #expect(Self.planState([6_000, 6_000, 9_000], startedOn: nil).activityLevel == nil)
+        #expect(Self.planState([6_000, 6_000, 6_000, 0], startedOn: nil).activityLevel != nil)
+        #expect(Self.planState([], startedOn: nil).activityLevel == nil)
+    }
+
+    /// The info button opens the sheet of bands, their ranges and their source, and reports the open
+    /// with no properties at all: the reader's band is a measurement of them, read from Health. The
+    /// sheet closes through the binding - its close button, or a swipe - which reports nothing.
+    @Test("the info button opens Activity level's sheet and reports the open, with nothing about the reader")
+    func activityLevelInfoOpensTheSheet() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: ProgressFeature.State()) {
+            ProgressFeature()
+        } withDependencies: {
+            $0.healthKitService = UnimplementedHealthKitService()
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.activityLevelInfoTapped) {
+            $0.showsActivityLevelInfo = true
+        }
+        await store.send(.binding(.set(\.showsActivityLevelInfo, false))) {
+            $0.showsActivityLevelInfo = false
+        }
+
+        await store.finish()
+        #expect(await recorder.commands == [
+            .track(.init(id: .progressActivityLevelInfoOpened)),
+        ])
     }
 
     // MARK: - The plan

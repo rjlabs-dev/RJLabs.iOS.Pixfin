@@ -476,6 +476,16 @@ public enum AccessibilityID {
         /// Changes' title, over a row for each period whose walking it can compare. The card is
         /// not drawn at all when there is no row, so assert this to confirm there is at least one.
         public static let changes = "progress.changes"
+        /// Activity level's headline: where the reader's plan takes them on the scale of steps a
+        /// day ("Your plan takes you to moderate activity"). On the headline rather than the card,
+        /// which holds the info button. The card is not drawn at all until three of the last thirty
+        /// days carry steps, so assert this to confirm it is.
+        public static let activityLevel = "progress.activity-level"
+        /// Activity level's info button, which opens the sheet of bands, their ranges and the
+        /// paper they come from.
+        public static let activityLevelInfo = "progress.activity-level.info"
+        /// The close button on Activity level's info sheet.
+        public static let activityLevelInfoClose = "progress.activity-level.info.close"
         /// Navigation-bar share button (presents the system share sheet).
         public static let share = "progress.share"
         /// The "Connect Apple Health" CTA button, shown (in place of the steps chart) only when

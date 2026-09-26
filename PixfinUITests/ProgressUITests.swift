@@ -4,8 +4,8 @@ import XCTest
 /// End-to-end tests for the **Progress** tab, second in the tab bar. Each test launches onto an
 /// active tank and switches to the tab. The charts are opaque to XCUITest, so assertions ride
 /// the SwiftUI chrome: the tab's root anchor, the share button in its navigation bar, Goals met,
-/// the plan's cards, Your companion, Your steps and its week menu, Changes, and the
-/// Connect-Apple-Health prompt.
+/// the plan's cards, Your companion, Your steps and its week menu, Changes, Activity level and its
+/// info sheet, and the Connect-Apple-Health prompt.
 final class ProgressUITests: PixfinUITestCase {
 
     /// The tab opens from the tab bar, and its Share button is in the navigation bar and
@@ -90,6 +90,30 @@ final class ProgressUITests: PixfinUITestCase {
 
         XCTAssertTrue(element(AccessibilityID.Progress.changes).waitForExistence(timeout: 5),
                       "The Progress tab does not show Changes")
+    }
+
+    /// Activity level says where the reader's plan takes them on a scale of steps a day, and its info
+    /// button opens a sheet naming the paper the bands come from, which its close button closes.
+    /// `readableSteps` gives the HealthKit mock a history hundreds of days long, so the last 30 days
+    /// have steps to place. The sheet's source line carries the paper's year in every language, so
+    /// the test looks for "2004" rather than for words.
+    func testProgressShowsActivityLevel() {
+        openProgress(readableSteps: true)
+
+        let headline = element(AccessibilityID.Progress.activityLevel)
+        XCTAssertTrue(headline.waitForExistence(timeout: 5), "The Progress tab does not show Activity level")
+        XCTAssertFalse(headline.label.isEmpty, "Activity level has no headline")
+
+        let source = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "2004")).firstMatch
+        XCTAssertFalse(source.exists, "Activity level's sheet should start closed")
+        let info = element(AccessibilityID.Progress.activityLevelInfo)
+        scrollIntoView(info)
+        info.tap()
+        XCTAssertTrue(source.waitForExistence(timeout: 5),
+                      "The info button should open the sheet naming the source of the bands")
+
+        element(AccessibilityID.Progress.activityLevelInfoClose).tap()
+        XCTAssertTrue(source.waitForNonExistence(timeout: 5), "The sheet's close button should close it")
     }
 
     /// With HealthKit authorization denied, the tab's steps cards show the "Connect Apple

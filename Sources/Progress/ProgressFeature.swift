@@ -10,15 +10,16 @@ import SwiftUI
 /// The Progress tab, second in the tab bar: the goals the reader has met ("Goals met", with this
 /// week a day at a time), their plan ("Your plan", and "Plan progress" charting it), the running
 /// tank's creature at every stage it has reached ("Your companion"), a week's steps against each
-/// day's goal ("Your steps") and how the reader's walking has moved ("Changes"), then the activity
-/// calendar, personal bests and tank records. The share button in its navigation bar renders a
-/// summary card through `SharingService`.
+/// day's goal ("Your steps"), how the reader's walking has moved ("Changes") and where it sits on a
+/// scale of steps a day ("Activity level"), then the activity calendar, personal bests and tank
+/// records. The share button in its navigation bar renders a summary card through `SharingService`.
 ///
 /// **Every steps card slices one read.** The tab reads the reader's daily steps once, ten
 /// years of them (`State.stepHistory`), and cuts the weeks, the periods Changes compares, the
-/// calendar and the bests from that one series - so no two cards can disagree about a day,
-/// moving between weeks or months reads nothing, and the plan's goal on any day is worked out
-/// from the same steps (`State.planHistory`). A return reads only the last days again.
+/// 30 days Activity level places, the calendar and the bests from that one series - so no two
+/// cards can disagree about a day, moving between weeks or months reads nothing, and the plan's
+/// goal on any day is worked out from the same steps (`State.planHistory`). A return reads only
+/// the last days again.
 ///
 /// **Your companion reads the tank's own days beside it** (`State.companionSteps`): the same days
 /// from the moment the tank started, so its first holds only what the tank saw. The history's first
@@ -99,6 +100,10 @@ public struct ProgressFeature {
         var companionSteps: CompanionSteps?
         /// Whether Your plan's "How we set it" is open. Not tracked, as on the plan page.
         var showsHowWeSetIt: Bool
+        /// Whether Activity level's info sheet is up: the bands, their ranges and the paper they
+        /// come from. Opened by the card's info button (`activityLevelInfoTapped`), which is
+        /// tracked, and closed through the binding, by its close button or a swipe.
+        var showsActivityLevelInfo: Bool
         /// Your steps' week, counted back from this one: `0` this week, up to three weeks ago
         /// (`ProgressSteps.weeksShown`). Moving to another week reads nothing: every week is a
         /// slice of `stepHistory`. Back on this week on a first load, as the calendar is back on
@@ -136,6 +141,7 @@ public struct ProgressFeature {
             self.calendarMonthStart = calendar.dateInterval(of: .month, for: todayStart)?.start ?? todayStart
             self.connectPromptReported = false
             self.showsHowWeSetIt = false
+            self.showsActivityLevelInfo = false
             self.stepsWeeksAgo = 0
             self.companionSteps = nil
         }
@@ -193,6 +199,11 @@ public struct ProgressFeature {
         /// days to compare.
         var changes: ProgressChanges { changes(from: planHistory) }
 
+        /// "Activity level" - the band the reader's last 30 days are in and the band their plan
+        /// leads to. `nil` while those 30 days hold fewer than three with steps, when the card is
+        /// not drawn.
+        var activityLevel: ProgressActivityLevel? { activityLevel(from: planHistory) }
+
         // The same from a history built once. Building one is the costly part - a dictionary
         // of every day read, ten years of them - so the tab's body builds it once and draws
         // every card from it (`ProgressScreenContent`).
@@ -221,6 +232,10 @@ public struct ProgressFeature {
 
         func changes(from history: WalkPlanHistory) -> ProgressChanges {
             ProgressChanges(history: history, today: today, startedOn: planStartedOn)
+        }
+
+        func activityLevel(from history: WalkPlanHistory) -> ProgressActivityLevel? {
+            ProgressActivityLevel(history: history, today: today)
         }
 
         /// "Your companion" - the running tank's creature, today's stage and its ladder, each stage
@@ -279,7 +294,8 @@ public struct ProgressFeature {
 
     /// What the cards that draw the plan draw: Goals met, Your plan and Plan progress, Your steps,
     /// whose days are measured against it - and Your companion, whose next stage's day is today's
-    /// walk (`State.companionCards`). Changes is drawn only over the plan, and only with a row.
+    /// walk (`State.companionCards`). Changes and Activity level are drawn only over the plan, and
+    /// only with something to say: a row, or three days of the last thirty with steps.
     public enum PlanCards: Equatable, Sendable {
         /// The Connect prompt in place of the plan's numbers, as every steps card draws it: with
         /// no steps to read there is no plan to state.
@@ -390,6 +406,8 @@ public struct ProgressFeature {
         /// lands on: the analytics closure runs before the reducer, while the state still holds
         /// the week being left.
         case stepsWeekPicked(Int)
+        /// Activity level's info button: opens the sheet of bands, their ranges and their source.
+        case activityLevelInfoTapped
         case calendarPreviousMonthTapped
         case calendarNextMonthTapped
         case reduceMotionChanged(Bool)
@@ -567,6 +585,11 @@ public struct ProgressFeature {
                 state.stepsWeeksAgo = ProgressSteps.clamped(weeksAgo: weeksAgo)
                 return .none
 
+            case .activityLevelInfoTapped:
+                // The sheet closes through the binding, by its close button or a swipe.
+                state.showsActivityLevelInfo = true
+                return .none
+
             case .calendarPreviousMonthTapped:
                 // A slice of the history, so the month is on screen the moment it is chosen.
                 state.calendarMonthStart = Calendar.current.date(
@@ -622,6 +645,11 @@ public struct ProgressFeature {
                     id: .progressStepsWeekChanged,
                     properties: [.weeksAgo: .int(landed)]
                 ))]
+
+            // The sheet opened, and nothing about the reader: their band is a measurement of
+            // them, read from Health, so it rides no event.
+            case .activityLevelInfoTapped:
+                return [.track(.init(id: .progressActivityLevelInfoOpened))]
 
             default:
                 return []
@@ -1025,6 +1053,10 @@ struct ProgressContent: View {
                 }
             }
         }
+        // Activity level's bands, their ranges and the paper they come from.
+        .sheet(isPresented: $store.showsActivityLevelInfo) {
+            ActivityLevelInfoSheet()
+        }
     }
 }
 
@@ -1078,12 +1110,18 @@ struct ProgressScreenContent: View {
                 reduceMotion: state.reduceMotion,
                 onConnectHealth: openAppleHealth
             )
-            // Only over the plan, and only with a row to show: a period short of three days with
-            // steps is not compared, and a card of no rows says nothing.
+            // Only over the plan, and only with something to say: a period short of three days with
+            // steps is not compared, and a card of no rows says nothing; nor is a band placed from
+            // fewer than three of the last thirty days.
             if planCards == .plan {
                 let changes = state.changes(from: history)
                 if !changes.rows.isEmpty {
                     ChangesCard(changes: changes)
+                }
+                if let level = state.activityLevel(from: history) {
+                    ActivityLevelCard(level: level) {
+                        store.send(.activityLevelInfoTapped)
+                    }
                 }
             }
             calendarSection(goalsMet: state.calendarGoalsMet(from: history))
