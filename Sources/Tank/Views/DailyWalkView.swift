@@ -35,10 +35,12 @@ struct DailyWalkView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
+            // The ring the Progress tab's Goals met card draws for each day of the week, so
+            // today's reads the same in both places.
             DailyWalkRing(
                 fraction: walk.fraction,
                 isMet: walk.isMet,
-                backdropIsBright: backdropIsBright
+                ground: .overWater(isBright: backdropIsBright)
             )
             // Level with the first line of text rather than the block's top edge.
             .padding(.top, 1)
@@ -119,48 +121,5 @@ struct DailyWalkView: View {
             let date = Calendar.current.date(byAdding: .day, value: days, to: now) ?? now
             return Text("Tank.Walk.When.Weekday \(date, format: .dateTime.weekday(.wide))", bundle: .module)
         }
-    }
-}
-
-/// How far into today's goal the walk is: a thin ring filling as the steps come in, and a
-/// check once the goal is met. Decorative - the line beside it says the same in words.
-private struct DailyWalkRing: View {
-
-    let fraction: Double
-    let isMet: Bool
-    let backdropIsBright: Bool
-
-    @Environment(\.colorScheme) private var colorScheme
-
-    /// The ring's empty track, on the rule the steps bar's empty segments follow: dark
-    /// only over a bright scene in Light mode, light everywhere else.
-    private var trackColor: Color {
-        (colorScheme == .light && backdropIsBright)
-            ? Color.secondary.opacity(0.18)
-            : Color.white.opacity(0.25)
-    }
-
-    var body: some View {
-        Group {
-            if isMet {
-                Image(systemName: "checkmark.circle.fill")
-                    .resizable()
-                    .symbolRenderingMode(.palette)
-                    .foregroundStyle(Color.white, Color.green)
-            } else {
-                ZStack {
-                    Circle()
-                        .stroke(trackColor, lineWidth: 3)
-                    Circle()
-                        // A floor so a morning's first few hundred steps still show as
-                        // something, the way the bar's first sliver does.
-                        .trim(from: 0, to: max(0.03, fraction))
-                        .stroke(Color.green, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                }
-                .padding(1.5)
-            }
-        }
-        .frame(width: 16, height: 16)
     }
 }

@@ -42,5 +42,18 @@ public struct DailyWalkStatusText: View {
     ) -> Duration.UnitsFormatStyle {
         .units(allowed: [.hours, .minutes], width: width)
     }
+
+    /// "Goal met" on its own, for a surface that needs the words without a walk to state: the
+    /// Progress tab's activity calendar, whose legend names the check a day that met its goal
+    /// wears. The same string, so the tab and the tank never say it two ways.
+    public static var goalMetText: Text {
+        Text("DailyWalk.GoalMet", bundle: .module)
+    }
+
+    /// `goalMetText`'s words as a string, for a VoiceOver label assembled from parts - the
+    /// calendar's days read out.
+    public static var goalMetWords: String {
+        String(localized: "DailyWalk.GoalMet", bundle: .module)
+    }
 }
 #endif

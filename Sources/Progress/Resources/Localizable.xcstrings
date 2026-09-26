@@ -605,8 +605,8 @@
         }
       }
     },
-    "Progress.DaysActive %lld" : {
-      "comment" : "Lifetime days-active figure heading the Progress tab; placeholder is the count of calendar days with tracked activity. The count is inside the string so the plural rule can select on it - and so the CJK catalogs, which do not pluralise, can put the label before the number.",
+    "Progress.GoalsMet %lld" : {
+      "comment" : "Progress tab, the card at the top: how many days, since the reader's walking plan started, their steps reached that day's step goal. %lld is the count, never 0 (before the first one the card reads Progress.GoalsMet.None instead). It is the card's heading and is drawn large, so keep it short. It is a count that only ever goes up, never a streak of days in a row: say 'goals met', not 'a run of days'. Use the words the app uses for the day's goal being met (DailyWalk.GoalMet, 'Goal met'). The count sits inside the phrase so the plural can follow it; languages that put the words first may do so, as Japanese and Chinese do.",
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
@@ -615,13 +615,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld aktiver Tag"
+                  "value" : "%lld Ziel erreicht"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld aktive Tage"
+                  "value" : "%lld Ziele erreicht"
                 }
               }
             }
@@ -633,13 +633,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Day active"
+                  "value" : "%lld goal met"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld Days active"
+                  "value" : "%lld goals met"
                 }
               }
             }
@@ -651,13 +651,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld día activo"
+                  "value" : "%lld objetivo cumplido"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld días activos"
+                  "value" : "%lld objetivos cumplidos"
                 }
               }
             }
@@ -669,13 +669,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld jour actif"
+                  "value" : "%lld objectif atteint"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld jours actifs"
+                  "value" : "%lld objectifs atteints"
                 }
               }
             }
@@ -687,13 +687,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld giorno attivo"
+                  "value" : "%lld obiettivo raggiunto"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld giorni attivi"
+                  "value" : "%lld obiettivi raggiunti"
                 }
               }
             }
@@ -705,7 +705,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "活動日数 %lld日"
+                  "value" : "目標達成 %lld日"
                 }
               }
             }
@@ -717,13 +717,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dia ativo"
+                  "value" : "%lld meta cumprida"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld dias ativos"
+                  "value" : "%lld metas cumpridas"
                 }
               }
             }
@@ -735,7 +735,7 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "活跃天数 %lld"
+                  "value" : "目标达成 %lld 天"
                 }
               }
             }
@@ -747,10 +747,430 @@
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "活躍天數 %lld"
+                  "value" : "目標達成 %lld 天"
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Progress.GoalsMet.Day.BeforePlan %@" : {
+      "comment" : "Progress tab, the Goals met card, which draws this week as seven small rings, one under each weekday's initial. VoiceOver reads each ring as one line, and this is one of them. The first placeholder is the weekday's full name ('Monday'), or today's (Progress.GoalsMet.Day.Today). This one is a day earlier this week, before the reader's walking plan started, so it had no goal of the plan's to meet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, vor dem Start deines Plans"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, before your plan started"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, antes de empezar tu plan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, avant le début de votre plan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, prima dell’inizio del tuo piano"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、プラン開始前"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, antes do início do seu plano"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，计划开始前"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，計畫開始前"
+          }
+        }
+      }
+    },
+    "Progress.GoalsMet.Day.Met %@" : {
+      "comment" : "Progress tab, the Goals met card, which draws this week as seven small rings, one under each weekday's initial. VoiceOver reads each ring as one line, and this is one of them. The first placeholder is the weekday's full name ('Monday'), or today's (Progress.GoalsMet.Day.Today). This one is a day whose steps reached that day's step goal: use the words of DailyWalk.GoalMet ('Goal met').",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, Ziel erreicht"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, goal met"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, objetivo cumplido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, objectif atteint"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, obiettivo raggiunto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、目標達成"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, meta cumprida"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，目标达成"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，目標達成"
+          }
+        }
+      }
+    },
+    "Progress.GoalsMet.Day.Partway %@ %@" : {
+      "comment" : "Progress tab, the Goals met card, which draws this week as seven small rings, one under each weekday's initial. VoiceOver reads each ring as one line, and this is one of them. The first placeholder is the weekday's full name ('Monday'), or today's (Progress.GoalsMet.Day.Today). This one is a day whose steps came part of the way to that day's step goal, or today, as far as it has got. %2$@ is how far, already formatted as a percentage for the language ('60%', '60 %'). Say how far it got, plainly: never that the day was missed or failed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ des Ziels"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ of the goal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ del objetivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ de l’objectif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ dell’obiettivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、目標の%2$@"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ da meta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，完成目标的 %2$@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，完成目標的 %2$@"
+          }
+        }
+      }
+    },
+    "Progress.GoalsMet.Day.ToCome %@" : {
+      "comment" : "Progress tab, the Goals met card, which draws this week as seven small rings, one under each weekday's initial. VoiceOver reads each ring as one line, and this is one of them. The first placeholder is the weekday's full name ('Monday'), or today's (Progress.GoalsMet.Day.Today). This one is a day later this week, which has not happened yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, kommt noch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, still to come"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, aún por llegar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, à venir"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, ancora da venire"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、まだこれから"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, ainda por vir"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，还没到"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@，還沒到"
+          }
+        }
+      }
+    },
+    "Progress.GoalsMet.Day.Today %@" : {
+      "comment" : "Progress tab, the Goals met card: today's weekday as VoiceOver names it, at the start of today's line (it is the first placeholder of the Progress.GoalsMet.Day lines). %@ is the weekday's full name ('Tuesday'). The result reads, for example, 'Tuesday, today, 40% of the goal'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, heute"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, today"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, aujourd’hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, oggi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（今日）"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, hoje"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（今天）"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（今天）"
+          }
+        }
+      }
+    },
+    "Progress.GoalsMet.Line" : {
+      "comment" : "Progress tab, the card at the top, under its count of daily step goals met (Progress.GoalsMet): the promise the onboarding tour made, said once more - the app keeps no streak, so every day the reader walks their plan is counted for good and none is ever taken away, however many days they miss. Keep what the English claims and claim nothing more. Use the words for 'walk your plan' that Progress.GoalsMet.None uses, and nothing that sounds like a streak. It must not use an adjective or participle that agrees with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Tag, an dem du deinem Plan folgst, zählt – und keiner geht je verloren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every day you walk your plan counts, and none are ever lost."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada día que sigues tu plan cuenta, y ninguno se pierde nunca."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque jour où vous suivez votre plan compte, et aucun n’est jamais perdu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni giorno in cui segui il tuo piano conta, e nessuno va mai perso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プランどおりに歩いた日はすべて記録され、消えることはありません。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada dia em que você segue seu plano conta, e nenhum se perde nunca."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按计划走完的每一天都会算数，一天也不会丢。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照計畫走完的每一天都會算數，一天也不會丟。"
+          }
+        }
+      }
+    },
+    "Progress.GoalsMet.None" : {
+      "comment" : "Progress tab, the card at the top, in place of its count (Progress.GoalsMet) before the reader has met their daily step goal even once since their walking plan started. It says what earns the first one - walking today's goal - rather than showing a zero, and must not sound like a failure. 'Walk your plan' means walking the day's step goal the plan sets; use the phrase the app already uses for it (WalkPlan.Target.Date, '... if you walk your plan'). Drawn fairly large, as the card's heading. It must not use an adjective or participle that agrees with the reader's gender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folge heute deinem Plan, dann zählt der Tag hier."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walk your plan today and it counts here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sigue tu plan hoy y el día contará aquí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivez votre plan aujourd’hui et la journée comptera ici."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segui il tuo piano oggi e la giornata conterà qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今日プランどおりに歩けば、ここに記録されます。"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siga seu plano hoje e o dia vai contar aqui."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天按计划走完，这一天就会算在这里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今天照計畫走完，這一天就會算在這裡。"
           }
         }
       }

@@ -123,7 +123,7 @@
       }
     },
     "DailyWalk.GoalMet": {
-      "comment": "Today's walk once the day's step goal is reached, in place of the time left: beside today's count under the tank's steps bar, and in a small pill on the Progress tab's Your plan card. Short and plain - a checkmark sits beside it in both places.",
+      "comment": "Today's walk once the day's step goal is reached, in place of the time left: beside today's count under the tank's steps bar, and in a small pill on the Progress tab's Your plan card. Also on its own on the Progress tab's activity calendar, naming the check a day that met its goal wears: in the calendar's legend, and read by VoiceOver on those days. Short and plain - a checkmark sits beside it wherever it is drawn.",
       "extractionState": "manual",
       "localizations": {
         "de": {

@@ -54,26 +54,30 @@ struct ProgressFeatureSnapshotTests {
     }
 
     enum Variant: String, CaseIterable, Sendable {
-        /// A week of Health, and the plan's first day: Your plan at 6,700 a day with about 25
-        /// minutes of today's walk left and 8,000 by Sunday, June 7; Plan progress one point, the
-        /// dashed rise, and 0% of the way.
+        /// A week of Health, and the plan's first day: Goals met with none yet, so it reads what
+        /// earns the first, over a week of days before the plan, today part of the way and days to
+        /// come; Your plan at 6,700 a day with about 25 minutes of today's walk left and 8,000 by
+        /// Sunday, June 7; Plan progress one point, the dashed rise, and 0% of the way.
         case stepsLoaded
         /// A week of nothing, and the plan's first day not known yet - the first seconds of a
-        /// first launch: the starter 5,000 over a bar that waits, and Plan progress waiting.
+        /// first launch: Goals met waiting, the starter 5,000 over a bar that waits, and Plan
+        /// progress waiting.
         case stepsAllZero
         case connectPrompt
         case loading
+        /// `stepsLoaded`'s week without the animations, and with today's goal met: the singular
+        /// of Goals met, and today's check.
         case reduceMotionOn
         /// Every card with something in it: a history of more than a year, so the monthly
         /// chart, the calendar's heatmap and the personal bests all have days to draw, and the
         /// tank records. Mid-plan, too: a plan six weeks old that rose from 5,000 a day to 6,800,
-        /// 60% of the way, with the goal's line rising and dipping as the reader's weeks did. It
-        /// was `monthlyUnlocked` while the cards below the weekly one were locked for a free
-        /// reader.
+        /// 60% of the way, with the goal's line rising and dipping as the reader's weeks did, a
+        /// count of goals met in two digits, and May's met days checked on the calendar. It was
+        /// `monthlyUnlocked` while the cards below the weekly one were locked for a free reader.
         case allCardsFilled
         /// A plan that has arrived: three weeks from 7,100 a day to 9,500, so 100% of the way,
         /// the line ending over the target with no rise left to draw, "Keep it there", today's
-        /// goal met, and "How we set it" open.
+        /// goal met - the twelfth of its three weeks on Goals met - and "How we set it" open.
         case planAtTarget
 
         var state: ProgressFeature.State {
@@ -83,16 +87,10 @@ struct ProgressFeatureSnapshotTests {
             // drift the capture by run date. May 19, 2026, with the calendar on May.
             state.today = Self.today
             state.calendarMonthStart = Self.calendarMonthStart
-            // Value-backed, like the days-active count below: the cases of this test share one
-            // dependency cache, so a persisted roster written by `allCardsFilled` would
-            // otherwise still be there for the case after it.
+            // Value-backed: the cases of this test share one dependency cache, so a persisted
+            // roster written by `allCardsFilled` would otherwise still be there for the case
+            // after it.
             state.$galleryRecords = Shared(value: [])
-            // Seeded on every variant, including the ones this axis isn't about: the
-            // days-active figure heads the tab, so an unseeded 0 would be the first
-            // thing every baseline pins - and a single digit is the one width that
-            // cannot catch the header growing. `stepsAllZero` overrides to ONE day below,
-            // which is what pins the singular half of the plural rule.
-            state.$daysActive = Shared(value: Self.sampleDaysActive)
             // The plan's first day and the tour's answers, value-backed for the reason the
             // roster is: today unless a variant says otherwise, and no answer about how active
             // the reader's days are, so a week too thin to set a goal sets the starter 5,000.
@@ -105,17 +103,10 @@ struct ProgressFeatureSnapshotTests {
                 state.stepsAccess = .granted
                 state.stepHistory = Self.history(Self.sampleWeek)
             case .stepsAllZero:
-                // The singular of the days-active header, carried by the variant that
-                // already depicts a barely-used install rather than by a variant of its
-                // own: a dedicated case would cost a full language x theme x device set
-                // of baselines to pin one word. It is worth pinning at all because the
-                // singular is what shipped wrong - "1" over a fixed "Days active" - and
-                // every other variant renders the plural.
-                state.$daysActive = Shared(value: [DayKey(year: 2026, month: 5, day: 19)])
                 state.stepsAccess = .granted
                 state.stepHistory = Self.history([0, 0, 0, 0, 0, 0, 0])
                 // The barely-used install before the launch restore has answered: the plan's
-                // first day not seated yet, so Your plan's bar and Plan progress wait.
+                // first day not seated yet, so Goals met, Your plan's bar and Plan progress wait.
                 state.$planStartedOn = SharedReader(value: nil)
             case .connectPrompt:
                 state.stepsAccess = .denied
@@ -125,8 +116,12 @@ struct ProgressFeatureSnapshotTests {
                 state.stepsAccess = .unknown
                 state.isLoadingSteps = true
             case .reduceMotionOn:
+                // The singular of Goals met, carried here rather than by a variant of its own,
+                // which would cost a full language x theme x device set of baselines to pin one
+                // word: every other variant draws the plural, or no count at all. Today walks
+                // past its 6,700.
                 state.stepsAccess = .granted
-                state.stepHistory = Self.history(Self.sampleWeek)
+                state.stepHistory = Self.history(Array(Self.sampleWeek.dropLast()) + [7_200])
                 state.reduceMotion = true
             case .allCardsFilled:
                 state.stepsAccess = .granted
@@ -207,14 +202,6 @@ struct ProgressFeatureSnapshotTests {
             9_100, 8_400, 0, 9_300, 8_700, 9_600, 8_800,
             9_200, 8_600, 9_400, 8_900, 9_700, 8_500, 9_800,
         ]
-
-        /// Lifetime days active, behind the figure the tab opens on. Two digits
-        /// rather than one or three: it is the width the header is authored around,
-        /// and a single digit would let a widened number go unnoticed in the baselines.
-        /// The days themselves are arbitrary - only the count is rendered.
-        static let sampleDaysActive: Set<DayKey> = Set(
-            (1...12).map { DayKey(year: 2026, month: 5, day: $0) }
-        )
 
         /// A fixed archived roster for the `allCardsFilled` variant's Tank records card:
         /// two goldfish (one fast + big, both in May) and a betta (April) → fastest +

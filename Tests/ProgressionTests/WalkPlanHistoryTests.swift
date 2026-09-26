@@ -215,7 +215,47 @@ struct WalkPlanHistoryTests {
             calendar: Self.calendar
         )
         #expect(history.goalsMet(from: Self.today, through: Self.day(-3)) == 0)
+        #expect(history.daysMeetingGoal(from: Self.today, through: Self.day(-3)).isEmpty)
         #expect(history.averageSteps(from: Self.today, through: Self.day(-3)) == nil)
+    }
+
+    /// The count is worked out in one pass rather than a day at a time, and must still be exactly
+    /// the days `isGoalMet(on:)` says met their goal - over a week, and over months of walking
+    /// that rises, dips and misses whole days, with the starter goal at its start.
+    @Test(
+        "the goals met over a week and over months are the days that met their own goal",
+        arguments: [nil, .sitting, .very] as [OnboardingProfile.Activity?]
+    )
+    func goalsMetOverAWeekAndOverMonths(activity: OnboardingProfile.Activity?) {
+        // A hundred and twenty days, oldest first: walking that swings around a slow rise, with
+        // a day in nine left on the desk.
+        let values = (0..<120).map { day -> Int in
+            if day % 9 == 4 { return 0 }
+            return 3_500 + day * 30 + (day * 7_919) % 2_600
+        }
+        let history = WalkPlanHistory(
+            dailyCounts: Self.series(values, endingOn: Self.today),
+            activity: activity,
+            calendar: Self.calendar
+        )
+
+        // A week, three months, and the whole series.
+        for daysBack in [6, 89, 119] {
+            let dayByDay = (-daysBack...0).map { Self.day($0) }.filter { history.isGoalMet(on: $0) }
+            #expect(history.daysMeetingGoal(from: Self.day(-daysBack), through: Self.today) == dayByDay)
+            #expect(history.goalsMet(from: Self.day(-daysBack), through: Self.today) == dayByDay.count)
+        }
+
+        // Some met and some not, so the counts above were counting something.
+        let months = history.goalsMet(from: Self.day(-89), through: Self.today)
+        #expect(months > 0 && months < 90)
+        // A count that only goes up: every day added to the range adds one or nothing.
+        var previous = 0
+        for offset in -29...0 {
+            let count = history.goalsMet(from: Self.day(-29), through: Self.day(offset))
+            #expect(count == previous || count == previous + 1)
+            previous = count
+        }
     }
 
     // MARK: - Average

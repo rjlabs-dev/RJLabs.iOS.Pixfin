@@ -4,7 +4,9 @@ import SwiftUI
 
 /// The activity-calendar card body: month nav, then a month heatmap of
 /// daily steps (each past/today day shaded by its value, future days blank) and
-/// a Less→More legend.
+/// a Less→More legend. A day that met its goal carries the check a met day
+/// wears on the Goals met card, and the legend names it once there is one on
+/// show.
 ///
 /// Pure view — values + nav closures in, no store. The parent
 /// (`ProgressFeature`'s `calendarCard`) wraps it in the shared `statCardSurface()`.
@@ -19,6 +21,10 @@ struct ActivityCalendarView: View {
     /// Per-day steps for the month (one `DayCount` per day that has happened;
     /// missing days render as future/blank).
     let days: [DayCount]
+    /// The days of the month that met their goal, from the plan's first day on:
+    /// each carries a check. A day short of its goal carries nothing - its shade
+    /// already says how far it walked, and nothing here is marked missed.
+    var goalsMet: Set<DayKey> = []
     let onPreviousMonth: () -> Void
     let onNextMonth: () -> Void
     /// When true the heatmap is replaced by the Connect-Apple-Health prompt:
@@ -128,10 +134,17 @@ struct ActivityCalendarView: View {
     private func dayCell(_ day: Int) -> some View {
         let key = dayKey(for: day)
         let value = valuesByDay[key]
+        let isGoalMet = goalsMet.contains(key)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: "\(day)")
-                .font(.caption2)
-                .foregroundStyle(textColor(value))
+            HStack(alignment: .center, spacing: 2) {
+                Text(verbatim: "\(day)")
+                    .font(.caption2)
+                    .foregroundStyle(textColor(value))
+                Spacer(minLength: 0)
+                if isGoalMet {
+                    GoalMetMark()
+                }
+            }
             Spacer(minLength: 2)
             if let value {
                 Text(label(value))
@@ -153,13 +166,20 @@ struct ActivityCalendarView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityLabel(day: day, value: value))
+        .accessibilityLabel(accessibilityLabel(day: day, value: value, isGoalMet: isGoalMet))
     }
 
     // MARK: Legend
 
     private var legend: some View {
         HStack(spacing: 6) {
+            // Named only once a check is on show, so the legend explains what the month draws.
+            if !goalsMet.isEmpty {
+                GoalMetMark()
+                DailyWalkStatusText.goalMetText
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
+            }
             Spacer()
             Text("Progress.Calendar.Less", bundle: .module)
                 .font(.caption2)
@@ -284,22 +304,40 @@ struct ActivityCalendarView: View {
         value.formatted(.number.notation(.compactName))
     }
 
-    private func accessibilityLabel(day: Int, value: Int?) -> Text {
+    private func accessibilityLabel(day: Int, value: Int?, isGoalMet: Bool) -> Text {
         let date = calendar.date(byAdding: .day, value: day - 1, to: monthStart) ?? monthStart
         let dateString = date.formatted(.dateTime.month(.wide).day())
         // Compose from already-localized parts into one verbatim string — string
         // interpolation rather than `Text + Text` (the `+` operator is deprecated
         // in iOS 26), and verbatim so the punctuation/assembly isn't treated as a
-        // key. Order: "<date>[, Today][, <metric> <count>]".
+        // key. Order: "<date>[, Today][, Goal met][, <metric> <count>]".
         var parts = [dateString]
         // The today ring is visual-only — surface it so VoiceOver conveys it.
         if dayKey(for: day) == today {
             parts.append(String(localized: "Progress.Calendar.Today", bundle: .module))
+        }
+        // So is the check, and in the words the tank and the Your plan card say it in.
+        if isGoalMet {
+            parts.append(DailyWalkStatusText.goalMetWords)
         }
         if let value {
             let metricName = String(localized: "Progress.Steps.Title", bundle: .module)
             parts.append("\(metricName) \(value.formatted())")
         }
         return Text(verbatim: parts.joined(separator: ", "))
+    }
+}
+
+/// The check a day that met its goal wears in the calendar: the same mark as a met day's ring on
+/// the Goals met card, small enough to sit beside the day's number. Decorative - the cell's
+/// VoiceOver label says it in words.
+private struct GoalMetMark: View {
+
+    var body: some View {
+        Image(systemName: "checkmark.circle.fill")
+            .symbolRenderingMode(.palette)
+            .foregroundStyle(Color.white, Color.green)
+            .font(.caption2.weight(.semibold))
+            .accessibilityHidden(true)
     }
 }

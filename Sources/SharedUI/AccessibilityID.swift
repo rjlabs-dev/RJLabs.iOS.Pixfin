@@ -441,12 +441,13 @@ public enum AccessibilityID {
     public enum Progress {
         /// The scroll view holding the cards; assert it to confirm the tab is showing.
         public static let root = "progress"
-        /// The lifetime days-active figure heading the card stack. A combined a11y
-        /// element (number + caption), so query it with `tapAny`-style matching rather
-        /// than `app.staticTexts`. Worth an id despite being non-interactive: the count
-        /// moved off a tank pill and shipped for one commit rendered nowhere at all, so
-        /// what a test needs to assert is that the tab states it.
-        public static let daysActive = "progress.days-active"
+        /// Goals met's heading, at the top of the card stack: the count ("12 goals met"), or
+        /// before the first one what earns it. On the heading rather than the card, and only
+        /// once the card draws the reader's goals: absent while it waits or shows the Connect
+        /// prompt. Worth an id despite being non-interactive, for the reason the days-active
+        /// figure it replaced had one: a count only exists once something draws it, and what a
+        /// test needs to assert is that the tab states it.
+        public static let goalsMet = "progress.goals-met"
         /// Your plan's headline figure, today's goal ("5,300 steps a day"). On the figure rather
         /// than the card, which holds two controls of its own: an id on the card would land on
         /// them. Assert it carries a digit to confirm the card states a plan.

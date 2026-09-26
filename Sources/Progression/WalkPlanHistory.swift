@@ -86,13 +86,22 @@ public struct WalkPlanHistory: Equatable, Sendable {
         steps(on: day) >= goal(on: day)
     }
 
-    /// How many days from `from` through `through`, both included, met their goal. Only ever
-    /// counts up as days are walked: a day short of its goal adds nothing and takes nothing away.
+    /// How many days from `from` through `through`, both included, met their goal: the Progress
+    /// tab's Goals met. Only ever counts up as days are walked - a day short of its goal adds
+    /// nothing and takes nothing away, and no run of days in a row is kept for one to break.
     public func goalsMet(from: DayKey, through: DayKey) -> Int {
-        guard from <= through else { return 0 }
-        // A day the series does not reach walked nothing, so only the days it holds can count.
-        return stepsByDay.keys.reduce(into: 0) { count, day in
-            if from <= day, day <= through, isGoalMet(on: day) { count += 1 }
+        daysMeetingGoal(from: from, through: through).count
+    }
+
+    /// The days from `from` through `through`, both included, whose steps reached their goal,
+    /// oldest first: exactly `isGoalMet(on:)` for each. Today is among them from the moment it is
+    /// met; a day the series does not reach never is.
+    ///
+    /// **One pass** (`goals(from:through:)`), for the reason that function gives: counted day by
+    /// day, a plan a year old would be a few thousand date sums every time the tab drew its count.
+    public func daysMeetingGoal(from: DayKey, through: DayKey) -> [DayKey] {
+        goals(from: from, through: through).compactMap { goal in
+            steps(on: goal.day) >= goal.count ? goal.day : nil
         }
     }
 

@@ -1352,6 +1352,76 @@ struct ProgressFeatureTests {
         #expect(await recorder.commands == [])
     }
 
+    // MARK: - Goals met
+
+    /// Goals met is the plan's own count, from the tab's one read: a week at 4,300 a day, then a
+    /// day that met its 4,800 the day before the plan started, the plan's first day meeting its
+    /// 5,000, a day at 3,060 of its 5,100, and today at 2,500 of 5,000 so far. One goal met - the
+    /// day before the plan is not counted - and today drawn as far as it has got.
+    @Test("Goals met counts the goals met since the plan started, from the one read")
+    func goalsMetFromTheOneRead() throws {
+        let state = Self.planState(Self.goalsMetWalk(today: 2_500), startedOn: Self.day(-2))
+        let goalsMet = try #require(state.goalsMet)
+
+        #expect(goalsMet.count == 1)
+        #expect(goalsMet.count == state.planHistory.goalsMet(from: Self.day(-2), through: Self.expectedToday))
+        #expect(goalsMet.week.count == 7)
+        #expect(goalsMet.week.filter(\.isToday).map(\.day) == [Self.expectedToday])
+        #expect(goalsMet.week.first(where: \.isToday)?.status == .partway(0.5))
+
+        // Today counts from the moment it is met.
+        let met = try #require(Self.planState(Self.goalsMetWalk(today: 5_000), startedOn: Self.day(-2)).goalsMet)
+        #expect(met.count == 2)
+        #expect(met.week.first(where: \.isToday)?.status == .met)
+    }
+
+    /// Before the plan's first day is known - the first seconds of a first launch - there is
+    /// nothing to count from: the card waits, and the calendar marks nothing.
+    @Test("before the plan's first day is known, no count and no marks")
+    func goalsMetWaitsForThePlansStart() {
+        var state = Self.planState(Self.goalsMetWalk(today: 5_000), startedOn: nil)
+        state.calendarMonthStart = Self.expectedMonthStart
+        #expect(state.goalsMet == nil)
+        #expect(state.calendarGoalsMet.isEmpty)
+    }
+
+    /// The activity calendar marks the days of its month that met their goal, from the plan's
+    /// first day on: not the day before the plan, though it met its own goal, and today once it is
+    /// met.
+    @Test("the calendar marks the days that met their goal, from the plan's first day on")
+    func calendarMarksTheGoalsMet() {
+        var short = Self.planState(Self.goalsMetWalk(today: 2_500), startedOn: Self.day(-2))
+        short.calendarMonthStart = Self.expectedMonthStart
+        #expect(short.calendarGoalsMet == [Self.day(-2)])
+
+        var met = Self.planState(Self.goalsMetWalk(today: 5_000), startedOn: Self.day(-2))
+        met.calendarMonthStart = Self.expectedMonthStart
+        #expect(met.calendarGoalsMet == [Self.day(-2), Self.expectedToday])
+
+        // A plan started ten days back: every day since that met its goal is marked, three days
+        // back among them.
+        var older = Self.planState(Self.goalsMetWalk(today: 5_000), startedOn: Self.day(-10))
+        older.calendarMonthStart = Self.expectedMonthStart
+        #expect(older.calendarGoalsMet == [Self.day(-3), Self.day(-2), Self.expectedToday])
+    }
+
+    /// A month before the plan started, or one still to come, marks nothing.
+    @Test("a month outside the plan marks nothing")
+    func calendarMarksNothingOutsideThePlan() {
+        let state = Self.planState(Self.goalsMetWalk(today: 5_000), startedOn: Self.day(-2))
+        let calendar = Calendar.current
+        let lastMonth = calendar.date(byAdding: .month, value: -1, to: Self.expectedMonthStart) ?? Self.expectedMonthStart
+        let nextMonth = calendar.date(byAdding: .month, value: 1, to: Self.expectedMonthStart) ?? Self.expectedMonthStart
+        for month in [lastMonth, nextMonth] {
+            #expect(ProgressFeature.goalsMet(
+                inMonthStarting: month,
+                of: state.planHistory,
+                from: Self.day(-2),
+                through: Self.expectedToday
+            ).isEmpty)
+        }
+    }
+
     // MARK: - Personal bests
 
     /// Best day, best seven days running and best calendar month, from the history. Eight days
@@ -1518,6 +1588,13 @@ extension ProgressFeatureTests {
         state.stepsAccess = .granted
         state.stepHistory = series(values, endingOn: expectedToday)
         return state
+    }
+
+    /// Eleven days to today for Goals met, oldest first: a week at 4,300 a day, which sets a goal of
+    /// 4,800; 6,000 against it three days back; 5,000 against 5,000 two days back; 3,060 against
+    /// 5,100 yesterday; and `today`'s steps against today's 5,000.
+    fileprivate static func goalsMetWalk(today: Int) -> [Int] {
+        Array(repeating: 4_300, count: 7) + [6_000, 5_000, 3_060, today]
     }
 
     /// One entry a day, oldest first, the last one on `last`: the shape one read of

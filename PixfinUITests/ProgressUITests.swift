@@ -3,8 +3,8 @@ import XCTest
 
 /// End-to-end tests for the **Progress** tab, second in the tab bar. Each test launches onto an
 /// active tank and switches to the tab. The charts are opaque to XCUITest, so assertions ride
-/// the SwiftUI chrome: the tab's root anchor, the share button in its navigation bar, the
-/// days-active figure, the plan's cards and the Connect-Apple-Health prompt.
+/// the SwiftUI chrome: the tab's root anchor, the share button in its navigation bar, Goals met,
+/// the plan's cards and the Connect-Apple-Health prompt.
 final class ProgressUITests: PixfinUITestCase {
 
     /// The tab opens from the tab bar, and its Share button is in the navigation bar and
@@ -20,20 +20,20 @@ final class ProgressUITests: PixfinUITestCase {
         XCTAssertTrue(share.isHittable, "Share button is not reachable")
     }
 
-    /// The tab states how many days the user has been active.
+    /// The tab opens on Goals met: how many days the reader has walked their plan.
     ///
-    /// A count, not just a container: the figure moved off the tank's quick-stat pill when the
-    /// pills lost their captions, and shipped for one commit rendered on neither surface - the
-    /// spec asserted the destination before the destination existed. Asserting the label alone
-    /// would have passed against an empty card, so this reads the element's text and requires a
-    /// digit in it.
-    func testProgressShowsDaysActiveCount() {
-        openProgress()
-        let daysActive = element(AccessibilityID.Progress.daysActive)
-        XCTAssertTrue(daysActive.waitForExistence(timeout: 5),
-                      "The Progress tab does not show a days-active figure")
-        XCTAssertTrue(daysActive.label.contains(where: \.isNumber),
-                      "Days-active element carries no number: \(daysActive.label)")
+    /// A count, not just a container: the days-active figure this card replaced shipped for one
+    /// commit rendered on no surface at all, and asserting the element alone would pass against an
+    /// empty card. `readableSteps` gives the HealthKit mock a week whose today is over its goal, and
+    /// the plan's first day is seated once the launch restore answers, which a DEBUG build's does at
+    /// once - so today is the plan's first goal met, and the heading carries a count.
+    func testProgressShowsGoalsMet() {
+        openProgress(readableSteps: true)
+        let goalsMet = element(AccessibilityID.Progress.goalsMet)
+        XCTAssertTrue(goalsMet.waitForExistence(timeout: 5),
+                      "The Progress tab does not show Goals met")
+        XCTAssertTrue(goalsMet.label.contains(where: \.isNumber),
+                      "Goals met carries no count: \(goalsMet.label)")
     }
 
     /// The tab states the reader's plan: today's goal as a number, today's walk beside it, and Plan
