@@ -77,10 +77,9 @@ struct OnboardingMeetGrowthBar: View {
     }
 
     enum Metrics {
-        /// The thumb's diameter.
+        /// The thumb's diameter. The companion's art keeps 5 pt in from its rim
+        /// (`OnboardingCompanionDisc.artInset(for:)`).
         static let thumbDiameter: CGFloat = 36
-        /// How far the companion's art keeps in from the thumb's rim.
-        static let thumbArtInset: CGFloat = 5
         /// The space between the bar's label row and its track. The thumb reaches 11 pt above
         /// and below the 14 pt track, so 14 pt keeps it 3 pt clear of the count over the track's
         /// end, where the thumb sits at a full bar.
@@ -193,29 +192,11 @@ struct OnboardingMeetGrowthBar: View {
 
     // MARK: The thumb
 
-    /// The companion's hero in a disc of the tour's clear glass: a small circle takes the hero,
-    /// which is drawn to read at that size where a stage sprite in profile would be a thin band.
-    /// It takes no touch of its own; the bar under it takes the drag.
+    /// The companion's hero in a disc of the tour's clear glass (`OnboardingCompanionDisc`), the
+    /// disc the top band keeps on the question pages after this one. It takes no touch of its
+    /// own; the bar under it takes the drag.
     private var thumb: some View {
-        Group {
-            if let hero = species.image(.hero) {
-                hero
-                    .resizable()
-                    .scaledToFit()
-            } else {
-                Image(systemName: species.symbolPlaceholder)
-                    .font(.system(size: 15, weight: .semibold))
-                    .symbolRenderingMode(.hierarchical)
-                    .sceneOverlayForegroundStyle(secondary: true)
-            }
-        }
-        .padding(Metrics.thumbArtInset)
-        .frame(width: Metrics.thumbDiameter, height: Metrics.thumbDiameter)
-        .glassSurface(in: Circle(), clear: true)
-        .overlay {
-            Circle().strokeBorder(Color.secondary.opacity(0.2), lineWidth: 0.5)
-        }
-        .allowsHitTesting(false)
+        OnboardingCompanionDisc(species: species, diameter: Metrics.thumbDiameter)
     }
 
     /// The thumb, nudging until the first drag and then still for good. Still throughout under

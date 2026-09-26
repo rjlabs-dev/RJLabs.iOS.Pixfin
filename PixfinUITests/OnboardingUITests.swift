@@ -3,9 +3,10 @@ import SharedUI
 import XCTest
 
 /// End-to-end onboarding tests (XCUITest): the first-launch scene, the tour's shell (its back
-/// arrow and progress bar), page one's way out for somebody who already pays, the companion,
-/// naming and meet pages, the goal, activity and obstacles questions, the page answering the
-/// obstacles, the other-apps question and the question asked after a yes there, the page on how
+/// arrow and progress bar, and the companion's disc on the question pages), page one's way out
+/// for somebody who already pays, the companion, naming and meet pages, the goal, activity and
+/// obstacles questions, the page answering the obstacles, the other-apps question and the
+/// question asked after a yes there, the page on how
 /// Pixfin works differently, the question asking where the reader heard about Pixfin, the one
 /// asking where their companion should live, the Health page, the question asking when the reader
 /// can walk, the reminders page after a time, the loader that builds the plan, the plan page after
@@ -176,6 +177,54 @@ final class OnboardingUITests: PixfinUITestCase {
         continueButton.tap()
         XCTAssertTrue(goalPage.waitForExistence(timeout: 5),
                       "Let's go should still lead on to the questions, which open on the goal page")
+    }
+
+    /// The companion the reader named keeps them company on the questions: its disc sits at the
+    /// end of the top band on the goal page and the walk-time page, and on no page that shows
+    /// something rather than asking - not the meet page before the questions, where the companion
+    /// is met at full size, nor the placement page, whose picture is the companion, nor the plan
+    /// page, which draws no top band at all. The disc hops as answers change, which only a device
+    /// shows; what a UI test can check is where it is drawn. It is hidden while VoiceOver runs, and
+    /// in the tree otherwise, which is how a UI test finds it.
+    func testQuestionPagesCarryTheCompanionsDisc() {
+        launch(onboardingSeen: false)
+        XCTAssertTrue(conceptNext.waitForExistence(timeout: 5), "Onboarding did not appear")
+        conceptNext.tap()
+        chooseCompanion()
+        continueButton.tap()
+        nameCompanion(nil)
+
+        XCTAssertTrue(meetPage.waitForExistence(timeout: 5), "The meet page did not appear")
+        XCTAssertFalse(companionBadge.exists, "The meet page shows the companion at full size, so the band draws no disc")
+
+        meetCompanion()
+        waitForGoalPage()
+        XCTAssertTrue(companionBadge.waitForExistence(timeout: 5), "The goal page should carry the companion's disc")
+
+        answerGoal()
+        answerActivity()
+        answerObstacles()
+        passHowItHelps()
+        answerOtherApps(.yes)
+        answerOtherAppsReason()
+        passDifferent()
+        answerSource()
+        waitForPlacementPage()
+        XCTAssertTrue(companionBadge.waitForNonExistence(timeout: 5),
+                      "The placement page's picture is the companion, so the band draws no disc")
+        answerPlacement()
+
+        XCTAssertTrue(healthKitConnect.waitForExistence(timeout: 5), "HealthKit screen not shown")
+        healthKitConnect.tap()
+        waitForWalkTimePage()
+        XCTAssertTrue(companionBadge.waitForExistence(timeout: 5), "The walk-time page should carry the companion's disc")
+        answerWalkTime()
+        passReminders()
+        waitThroughTheLoader()
+
+        XCTAssertTrue(app.buttons[AccessibilityID.Onboarding.planNotNow].waitForExistence(timeout: 5),
+                      "The loader should lead on to the plan page")
+        XCTAssertFalse(companionBadge.exists, "The plan page draws no top band, and so no disc")
     }
 
     /// The tour's first question. Nothing is ticked for the reader, so Continue waits for a
@@ -1211,6 +1260,9 @@ final class OnboardingUITests: PixfinUITestCase {
     private var meetGrowthBar: XCUIElement { element(AccessibilityID.Onboarding.meetGrowthBar) }
     /// The goal page's root, which the shell puts on it. Type-agnostic: it is a container.
     private var goalPage: XCUIElement { element(AccessibilityID.Onboarding.page("goal")) }
+    /// The companion's disc at the end of the top band, on the question pages. Type-agnostic: it
+    /// is one element with no label, not a button or an image.
+    private var companionBadge: XCUIElement { element(AccessibilityID.Onboarding.companionBadge) }
 
     /// A row on the goal page. Its id takes the option's raw value, hyphenated.
     private func goalRow(_ goal: OnboardingProfile.Goal) -> XCUIElement {

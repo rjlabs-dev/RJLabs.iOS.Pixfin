@@ -804,6 +804,7 @@ struct OnboardingFeatureTests {
         #expect(history.requestedWindows.value.isEmpty)
         await store.send(.walkTimeTapped(.varies)) {
             $0.walkTime = .suggested(.varies)
+            $0.companionNudge = 1
         }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
@@ -920,6 +921,7 @@ struct OnboardingFeatureTests {
         }
         await store.send(.walkTimeTapped(.varies)) {
             $0.walkTime = .suggested(.varies)
+            $0.companionNudge = 1
         }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
@@ -1070,6 +1072,7 @@ struct OnboardingFeatureTests {
         // leads on to the plan page by itself.
         await store.send(.walkTimeTapped(.varies)) {
             $0.walkTime = .suggested(.varies)
+            $0.companionNudge = 1
         }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = .suggested(.varies) }
@@ -2397,42 +2400,65 @@ struct OnboardingFeatureTests {
             $0.watchPairing = .asking
         }
         await store.receive(\.watchPairingResolved) { $0.watchPairing = .notPaired }
-        await store.send(.goalTapped(.energy)) { $0.goals = OnboardingSelection([.energy]) }
+        // Every answer changed on a question page hops the companion's disc.
+        await store.send(.goalTapped(.energy)) {
+            $0.goals = OnboardingSelection([.energy])
+            $0.companionNudge = 1
+        }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.goals = [.energy] }
             $0.step = .activity
         }
-        await store.send(.activityTapped(.someWalking)) { $0.activity = OnboardingSelection([.someWalking]) }
+        await store.send(.activityTapped(.someWalking)) {
+            $0.activity = OnboardingSelection([.someWalking])
+            $0.companionNudge = 2
+        }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.activity = .someWalking }
             $0.step = .obstacles
         }
-        await store.send(.obstacleTapped(.busy)) { $0.obstacles = OnboardingSelection([.busy]) }
-        await store.send(.obstacleTapped(.forget)) { $0.obstacles = OnboardingSelection([.busy, .forget]) }
+        await store.send(.obstacleTapped(.busy)) {
+            $0.obstacles = OnboardingSelection([.busy])
+            $0.companionNudge = 3
+        }
+        await store.send(.obstacleTapped(.forget)) {
+            $0.obstacles = OnboardingSelection([.busy, .forget])
+            $0.companionNudge = 4
+        }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.obstacles = [.busy, .forget] }
             $0.step = .howItHelps
         }
         #expect(store.state.keptObstacles == [.forget, .busy])
         await store.send(.nextTapped) { $0.step = .otherApps }
-        await store.send(.otherAppsTapped(.yes)) { $0.otherApps = OnboardingSelection([.yes]) }
+        await store.send(.otherAppsTapped(.yes)) {
+            $0.otherApps = OnboardingSelection([.yes])
+            $0.companionNudge = 5
+        }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.triedOtherApps = .yes }
             $0.step = .otherAppsReason
         }
-        await store.send(.otherAppsReasonTapped(.streak)) { $0.otherAppsReason = OnboardingSelection([.streak]) }
+        await store.send(.otherAppsReasonTapped(.streak)) {
+            $0.otherAppsReason = OnboardingSelection([.streak])
+            $0.companionNudge = 6
+        }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.otherAppsReason = .streak }
             $0.step = .different
         }
         #expect(store.state.keptOtherAppsReason == .streak)
         await store.send(.nextTapped) { $0.step = .source }
-        await store.send(.sourceTapped(.tiktok)) { $0.source = OnboardingSelection([.tiktok]) }
+        await store.send(.sourceTapped(.tiktok)) {
+            $0.source = OnboardingSelection([.tiktok])
+            $0.companionNudge = 7
+        }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.source = .tiktok }
             $0.step = .placement
         }
         #expect(store.state.placementOptions == [.homeScreen, .lockScreen, .appOnly])
+        // The placement page draws no disc, so its answer hops nothing.
         await store.send(.placementTapped(.homeScreen)) { $0.placements = OnboardingSelection([.homeScreen]) }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.placements = [.homeScreen] }
@@ -2450,9 +2476,13 @@ struct OnboardingFeatureTests {
         }
         // "Pip will nudge you then."
         #expect(store.state.keptCompanionName == "Pip")
-        await store.send(.walkTimeTapped(.lunch)) { $0.walkTime = .suggested(.lunch) }
+        await store.send(.walkTimeTapped(.lunch)) {
+            $0.walkTime = .suggested(.lunch)
+            $0.companionNudge = 8
+        }
         await store.send(.walkTimeChanged(hour: 13, minute: 0)) {
             $0.walkTime = OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 0)
+            $0.companionNudge = 9
         }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.walkTime = OnboardingProfile.WalkTime(option: .lunch, hour: 13, minute: 0) }
@@ -3491,8 +3521,9 @@ struct OnboardingFeatureTests {
 
     /// Several goals may be ticked, and a ticked one tapped again is unticked. The answer is
     /// held on the page until Continue, and a tap reports nothing: the answer reports once,
-    /// when it is kept.
-    @Test("tapping a goal ticks it, another adds to it, and a ticked one tapped again unticks it; nothing is kept or reported until Continue")
+    /// when it is kept. Every tap here changes the answer, an untick included, so each hops the
+    /// companion's disc.
+    @Test("tapping a goal ticks it, another adds to it, and a ticked one tapped again unticks it; each hops the disc, and nothing is kept or reported until Continue")
     func tickingGoals() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.goalPage()) {
@@ -3501,10 +3532,22 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.goalTapped(.mood)) { $0.goals = OnboardingSelection([.mood]) }
-        await store.send(.goalTapped(.outside)) { $0.goals = OnboardingSelection([.mood, .outside]) }
-        await store.send(.goalTapped(.mood)) { $0.goals = OnboardingSelection([.outside]) }
-        await store.send(.goalTapped(.outside)) { $0.goals = OnboardingSelection() }
+        await store.send(.goalTapped(.mood)) {
+            $0.goals = OnboardingSelection([.mood])
+            $0.companionNudge = 1
+        }
+        await store.send(.goalTapped(.outside)) {
+            $0.goals = OnboardingSelection([.mood, .outside])
+            $0.companionNudge = 2
+        }
+        await store.send(.goalTapped(.mood)) {
+            $0.goals = OnboardingSelection([.outside])
+            $0.companionNudge = 3
+        }
+        await store.send(.goalTapped(.outside)) {
+            $0.goals = OnboardingSelection()
+            $0.companionNudge = 4
+        }
 
         await store.finish()
         #expect(store.state.profile.goals == nil)
@@ -3655,8 +3698,9 @@ struct OnboardingFeatureTests {
 
     /// One answer: a row tapped replaces the one chosen before it, and the chosen row tapped
     /// again stays chosen - there is no way to un-answer a question that takes one answer. Held
-    /// on the page until Continue, and a tap reports nothing.
-    @Test("tapping an answer chooses it, another replaces it, and the chosen one tapped again stays chosen; nothing is kept or reported until Continue")
+    /// on the page until Continue, and a tap reports nothing. The companion's disc hops at each
+    /// answer chosen, and not at the chosen one tapped again, which changes nothing.
+    @Test("tapping an answer chooses it, another replaces it, and the chosen one tapped again stays chosen and hops no disc; nothing is kept or reported until Continue")
     func choosingAnActivity() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.activityPage()) {
@@ -3665,8 +3709,14 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.activityTapped(.sitting)) { $0.activity = OnboardingSelection([.sitting]) }
-        await store.send(.activityTapped(.onFeet)) { $0.activity = OnboardingSelection([.onFeet]) }
+        await store.send(.activityTapped(.sitting)) {
+            $0.activity = OnboardingSelection([.sitting])
+            $0.companionNudge = 1
+        }
+        await store.send(.activityTapped(.onFeet)) {
+            $0.activity = OnboardingSelection([.onFeet])
+            $0.companionNudge = 2
+        }
         await store.send(.activityTapped(.onFeet))
 
         await store.finish()
@@ -3721,7 +3771,10 @@ struct OnboardingFeatureTests {
             $0.moveDirection = .back
         }
         #expect(store.state.activity.chosenOption == .sitting)
-        await store.send(.activityTapped(.someWalking)) { $0.activity = OnboardingSelection([.someWalking]) }
+        await store.send(.activityTapped(.someWalking)) {
+            $0.activity = OnboardingSelection([.someWalking])
+            $0.companionNudge = 1
+        }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.activity = .someWalking }
             $0.step = .obstacles
@@ -3845,10 +3898,22 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.obstacleTapped(.weather)) { $0.obstacles = OnboardingSelection([.weather]) }
-        await store.send(.obstacleTapped(.boring)) { $0.obstacles = OnboardingSelection([.weather, .boring]) }
-        await store.send(.obstacleTapped(.weather)) { $0.obstacles = OnboardingSelection([.boring]) }
-        await store.send(.obstacleTapped(.boring)) { $0.obstacles = OnboardingSelection() }
+        await store.send(.obstacleTapped(.weather)) {
+            $0.obstacles = OnboardingSelection([.weather])
+            $0.companionNudge = 1
+        }
+        await store.send(.obstacleTapped(.boring)) {
+            $0.obstacles = OnboardingSelection([.weather, .boring])
+            $0.companionNudge = 2
+        }
+        await store.send(.obstacleTapped(.weather)) {
+            $0.obstacles = OnboardingSelection([.boring])
+            $0.companionNudge = 3
+        }
+        await store.send(.obstacleTapped(.boring)) {
+            $0.obstacles = OnboardingSelection()
+            $0.companionNudge = 4
+        }
 
         await store.finish()
         #expect(store.state.profile.obstacles == nil)
@@ -3869,9 +3934,18 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.obstacleTapped(.start)) { $0.obstacles = OnboardingSelection([.start]) }
-        await store.send(.obstacleTapped(.motivation)) { $0.obstacles = OnboardingSelection([.start, .motivation]) }
-        await store.send(.obstacleTapped(.busy)) { $0.obstacles = OnboardingSelection([.start, .motivation, .busy]) }
+        await store.send(.obstacleTapped(.start)) {
+            $0.obstacles = OnboardingSelection([.start])
+            $0.companionNudge = 1
+        }
+        await store.send(.obstacleTapped(.motivation)) {
+            $0.obstacles = OnboardingSelection([.start, .motivation])
+            $0.companionNudge = 2
+        }
+        await store.send(.obstacleTapped(.busy)) {
+            $0.obstacles = OnboardingSelection([.start, .motivation, .busy])
+            $0.companionNudge = 3
+        }
         #expect(!store.state.path.contains(.howItHelps))
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.obstacles = [.busy, .motivation, .start] }
@@ -3911,7 +3985,10 @@ struct OnboardingFeatureTests {
             $0.moveDirection = .back
         }
         #expect(store.state.obstacles.chosen == [.forget])
-        await store.send(.obstacleTapped(.weather)) { $0.obstacles = OnboardingSelection([.forget, .weather]) }
+        await store.send(.obstacleTapped(.weather)) {
+            $0.obstacles = OnboardingSelection([.forget, .weather])
+            $0.companionNudge = 1
+        }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.obstacles = [.forget, .weather] }
             $0.step = .howItHelps
@@ -4179,8 +4256,15 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.otherAppsTapped(.yes)) { $0.otherApps = OnboardingSelection([.yes]) }
-        await store.send(.otherAppsTapped(.no)) { $0.otherApps = OnboardingSelection([.no]) }
+        await store.send(.otherAppsTapped(.yes)) {
+            $0.otherApps = OnboardingSelection([.yes])
+            $0.companionNudge = 1
+        }
+        await store.send(.otherAppsTapped(.no)) {
+            $0.otherApps = OnboardingSelection([.no])
+            $0.companionNudge = 2
+        }
+        // No change, so the companion's disc does not hop.
         await store.send(.otherAppsTapped(.no))
 
         await store.finish()
@@ -4238,7 +4322,10 @@ struct OnboardingFeatureTests {
             $0.moveDirection = .back
         }
         #expect(store.state.otherApps.chosenOption == .yes)
-        await store.send(.otherAppsTapped(.no)) { $0.otherApps = OnboardingSelection([.no]) }
+        await store.send(.otherAppsTapped(.no)) {
+            $0.otherApps = OnboardingSelection([.no])
+            $0.companionNudge = 1
+        }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.triedOtherApps = .no }
             $0.step = .different
@@ -4361,8 +4448,15 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.otherAppsReasonTapped(.streak)) { $0.otherAppsReason = OnboardingSelection([.streak]) }
-        await store.send(.otherAppsReasonTapped(.effort)) { $0.otherAppsReason = OnboardingSelection([.effort]) }
+        await store.send(.otherAppsReasonTapped(.streak)) {
+            $0.otherAppsReason = OnboardingSelection([.streak])
+            $0.companionNudge = 1
+        }
+        await store.send(.otherAppsReasonTapped(.effort)) {
+            $0.otherAppsReason = OnboardingSelection([.effort])
+            $0.companionNudge = 2
+        }
+        // No change, so the companion's disc does not hop.
         await store.send(.otherAppsReasonTapped(.effort))
 
         await store.finish()
@@ -4421,7 +4515,10 @@ struct OnboardingFeatureTests {
             $0.moveDirection = .back
         }
         #expect(store.state.otherAppsReason.chosenOption == .streak)
-        await store.send(.otherAppsReasonTapped(.boring)) { $0.otherAppsReason = OnboardingSelection([.boring]) }
+        await store.send(.otherAppsReasonTapped(.boring)) {
+            $0.otherAppsReason = OnboardingSelection([.boring])
+            $0.companionNudge = 1
+        }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.otherAppsReason = .boring }
             $0.step = .different
@@ -4474,7 +4571,10 @@ struct OnboardingFeatureTests {
             $0.step = .otherApps
             $0.moveDirection = .back
         }
-        await store.send(.otherAppsTapped(.no)) { $0.otherApps = OnboardingSelection([.no]) }
+        await store.send(.otherAppsTapped(.no)) {
+            $0.otherApps = OnboardingSelection([.no])
+            $0.companionNudge = 1
+        }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.triedOtherApps = .no }
             $0.step = .different
@@ -4493,7 +4593,10 @@ struct OnboardingFeatureTests {
             $0.step = .otherApps
             $0.moveDirection = .back
         }
-        await store.send(.otherAppsTapped(.yes)) { $0.otherApps = OnboardingSelection([.yes]) }
+        await store.send(.otherAppsTapped(.yes)) {
+            $0.otherApps = OnboardingSelection([.yes])
+            $0.companionNudge = 2
+        }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.triedOtherApps = .yes }
             $0.step = .otherAppsReason
@@ -4770,8 +4873,15 @@ struct OnboardingFeatureTests {
             $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
         }
 
-        await store.send(.sourceTapped(.instagram)) { $0.source = OnboardingSelection([.instagram]) }
-        await store.send(.sourceTapped(.appStore)) { $0.source = OnboardingSelection([.appStore]) }
+        await store.send(.sourceTapped(.instagram)) {
+            $0.source = OnboardingSelection([.instagram])
+            $0.companionNudge = 1
+        }
+        await store.send(.sourceTapped(.appStore)) {
+            $0.source = OnboardingSelection([.appStore])
+            $0.companionNudge = 2
+        }
+        // No change, so the companion's disc does not hop.
         await store.send(.sourceTapped(.appStore))
 
         await store.finish()
@@ -4826,7 +4936,10 @@ struct OnboardingFeatureTests {
             $0.moveDirection = .back
         }
         #expect(store.state.source.chosenOption == .friend)
-        await store.send(.sourceTapped(.youtube)) { $0.source = OnboardingSelection([.youtube]) }
+        await store.send(.sourceTapped(.youtube)) {
+            $0.source = OnboardingSelection([.youtube])
+            $0.companionNudge = 1
+        }
         await store.send(.continueTapped) {
             $0.$profile.withLock { $0.source = .youtube }
             $0.step = .placement
@@ -5027,8 +5140,10 @@ struct OnboardingFeatureTests {
 
     /// Several answers: a row toggles, so ticks gather and a tick tapped again comes off. "Just in
     /// the app" contradicts every other row, so it stands alone - ticking it clears the rest, and
-    /// ticking another clears it. Held on the page until Continue, and a tap reports nothing.
-    @Test("places tick and untick, several at once; Just in the app stands alone, clearing the others and cleared by them; nothing is kept or reported until Continue")
+    /// ticking another clears it. Held on the page until Continue, and a tap reports nothing. And
+    /// none of them hops the companion's disc: the page draws none, its picture being the
+    /// companion already, so `companionNudge` stays where it was.
+    @Test("places tick and untick, several at once; Just in the app stands alone, clearing the others and cleared by them; no disc hops, and nothing is kept or reported until Continue")
     func tickingPlaces() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.placementPage(pairing: .paired)) {
@@ -5387,8 +5502,9 @@ struct OnboardingFeatureTests {
     /// its picker opens; another row replaces the answer at its own suggestion, and "It changes
     /// day to day" holds no time at all. The chosen row tapped again keeps the time the reader set
     /// on its picker rather than putting the suggestion back. Held on the page until Continue, and
-    /// a tap reports nothing.
-    @Test("a tap chooses a row at its suggested time, another replaces it at its own, and the chosen one tapped again keeps the time set on its picker; nothing is kept or reported until Continue")
+    /// a tap reports nothing. Every change hops the companion's disc, the picker's included, and
+    /// the chosen row tapped again, which changes nothing, does not.
+    @Test("a tap chooses a row at its suggested time, another replaces it at its own, and the chosen one tapped again keeps the time set on its picker and hops no disc; nothing is kept or reported until Continue")
     func choosingAWalkTime() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.walkTimePage()) {
@@ -5399,19 +5515,24 @@ struct OnboardingFeatureTests {
 
         await store.send(.walkTimeTapped(.morning)) {
             $0.walkTime = OnboardingProfile.WalkTime(option: .morning, hour: 8, minute: 0)
+            $0.companionNudge = 1
         }
         await store.send(.walkTimeChanged(hour: 7, minute: 15)) {
             $0.walkTime = OnboardingProfile.WalkTime(option: .morning, hour: 7, minute: 15)
+            $0.companionNudge = 2
         }
         await store.send(.walkTimeTapped(.morning))
         await store.send(.walkTimeTapped(.evening)) {
             $0.walkTime = OnboardingProfile.WalkTime(option: .evening, hour: 19, minute: 30)
+            $0.companionNudge = 3
         }
         await store.send(.walkTimeTapped(.varies)) {
             $0.walkTime = OnboardingProfile.WalkTime(option: .varies)
+            $0.companionNudge = 4
         }
         await store.send(.walkTimeTapped(.afterWork)) {
             $0.walkTime = OnboardingProfile.WalkTime(option: .afterWork, hour: 17, minute: 30)
+            $0.companionNudge = 5
         }
         #expect(store.state.walkTimeSelection.chosenOption == .afterWork)
 
@@ -5422,8 +5543,9 @@ struct OnboardingFeatureTests {
 
     /// Only the chosen row draws the picker, and only a row with a time, so a time arriving with
     /// nothing chosen, on "It changes day to day", or outside a clock's range is stale, and
-    /// changes nothing.
-    @Test("the picker moves the chosen row's time, and a time with no row to move or one no clock shows changes nothing; not tracked")
+    /// changes nothing. The picker hands a time over as its wheel settles, so the companion's disc
+    /// hops once for each time it settles on, and not for the one it already holds.
+    @Test("the picker moves the chosen row's time, hopping the disc once per time it settles on, and a time with no row to move, one no clock shows or the one it holds changes nothing; not tracked")
     func movingTheWalkTime() async {
         let recorder = RecordingAnalyticsProvider()
         let store = TestStore(initialState: Self.walkTimePage()) {
@@ -5435,16 +5557,21 @@ struct OnboardingFeatureTests {
         await store.send(.walkTimeChanged(hour: 9, minute: 0))
         await store.send(.walkTimeTapped(.varies)) {
             $0.walkTime = OnboardingProfile.WalkTime(option: .varies)
+            $0.companionNudge = 1
         }
         await store.send(.walkTimeChanged(hour: 9, minute: 0))
         await store.send(.walkTimeTapped(.lunch)) {
             $0.walkTime = OnboardingProfile.WalkTime(option: .lunch, hour: 12, minute: 30)
+            $0.companionNudge = 2
         }
         await store.send(.walkTimeChanged(hour: 24, minute: 0))
         await store.send(.walkTimeChanged(hour: 12, minute: 60))
         await store.send(.walkTimeChanged(hour: 12, minute: 45)) {
             $0.walkTime = OnboardingProfile.WalkTime(option: .lunch, hour: 12, minute: 45)
+            $0.companionNudge = 3
         }
+        // Settling on the time it already holds is no change.
+        await store.send(.walkTimeChanged(hour: 12, minute: 45))
 
         await store.finish()
         #expect(await recorder.commands == [])
@@ -7224,6 +7351,86 @@ struct OnboardingFeatureTests {
         await store.finish()
         #expect(store.state.step == .commit)
         #expect(await recorder.commands == [])
+    }
+
+    // MARK: - The companion's disc on the question pages
+
+    /// The top band's disc is the companion the tour kept, on the seven question pages alone:
+    /// not the placement page, whose picture already is the companion, and not a page before the
+    /// questions or after them. A question page reached with no companion kept draws none, which
+    /// the tour never does, since the companion page's Continue waits for one.
+    @Test("the disc is the kept companion on the question pages, and nothing on any other page or without a companion kept")
+    func discIsTheKeptCompanionOnTheQuestionPages() {
+        let questions: Set<OnboardingFeature.Step> = [.goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .walkTime]
+        var state = Self.meetPage(Self.jellyfish, name: "Pip")
+        for step in OnboardingFeature.Step.allCases {
+            state.step = step
+            let expected: Species? = questions.contains(step) ? Self.jellyfish : nil
+            #expect(state.badgeCompanion == expected, "\(step)")
+        }
+
+        var noCompanion = OnboardingFeature.State(startingOn: .goal)
+        noCompanion.$profile = Shared(value: OnboardingProfile())
+        #expect(noCompanion.badgeCompanion == nil)
+    }
+
+    /// The disc hops at every answer that changes, and the count it hops to runs on through the
+    /// questions rather than starting again on each page: a page arrived on shows the disc still,
+    /// and only an answer changed there moves it. A move between pages, the back arrow's
+    /// included, is no change, and neither is an answer tapped again that the page already holds.
+    @Test("the count runs on across the questions, moved only by an answer that changes, never by a move between pages; not tracked")
+    func discCountRunsOnAcrossTheQuestions() async {
+        let recorder = RecordingAnalyticsProvider()
+        let store = TestStore(initialState: Self.goalPage()) {
+            OnboardingFeature()
+        } withDependencies: {
+            $0.analyticsService = AnalyticsServiceImpl(providers: [recorder])
+        }
+
+        await store.send(.goalTapped(.energy)) {
+            $0.goals = OnboardingSelection([.energy])
+            $0.companionNudge = 1
+        }
+        await store.send(.continueTapped) {
+            $0.$profile.withLock { $0.goals = [.energy] }
+            $0.step = .activity
+        }
+        #expect(store.state.badgeCompanion == Self.jellyfish)
+        await store.send(.activityTapped(.sitting)) {
+            $0.activity = OnboardingSelection([.sitting])
+            $0.companionNudge = 2
+        }
+        await store.send(.backTapped) {
+            $0.step = .goal
+            $0.moveDirection = .back
+        }
+        // The goal kept, tapped again, unticks it: on a page taking several answers every tap is a
+        // change.
+        await store.send(.goalTapped(.energy)) {
+            $0.goals = OnboardingSelection()
+            $0.companionNudge = 3
+        }
+        await store.send(.goalTapped(.energy)) {
+            $0.goals = OnboardingSelection([.energy])
+            $0.companionNudge = 4
+        }
+        await store.send(.continueTapped) {
+            $0.step = .activity
+            $0.moveDirection = .forward
+        }
+        // The answer the page already holds, tapped again, is none.
+        await store.send(.activityTapped(.sitting))
+
+        await store.finish()
+        // Only the Continues report, each keeping its answer; a hop is the disc's alone.
+        #expect(await recorder.commands == [
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("goal"), .answerCount: .int(1), .isReplay: .bool(false),
+            ])),
+            .track(.init(id: .onboardingQuestionAnswered, properties: [
+                .question: .string("goal"), .answerCount: .int(1), .isReplay: .bool(false),
+            ])),
+        ])
     }
 
     // MARK: - Close (replay-only)

@@ -52,6 +52,11 @@ public enum AccessibilityID {
         public static let continueButton = "onboarding.continue"
         /// The shell's progress bar, which reads "Step 2 of 4".
         public static let progress = "onboarding.progress"
+        /// The companion's disc at the end of the shell's top band, on the question pages once a
+        /// companion is kept, and on no other page. Not a control, and hidden while VoiceOver runs,
+        /// but left in the tree otherwise, with no label, so a UI test can check which pages draw
+        /// it. Type-agnostic: it is one element, and not a button or an image.
+        public static let companionBadge = "onboarding.companion-badge"
 
         /// The root of one page, by its kebab-case name (`health-kit`). The shell puts it
         /// on every page, so a page does not put it on itself.

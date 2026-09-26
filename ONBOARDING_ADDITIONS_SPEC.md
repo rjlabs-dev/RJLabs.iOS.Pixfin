@@ -39,7 +39,7 @@ README §3.10's *Rules that must survive* all still hold. On top of them:
 |    1 | `rating` - Pixfin is made for walkers like you | new page 19, after `plan`             | Built   | 2:06 to 2:15 |
 |    2 | `meet` - drag to see {name} grow up            | page 4, changed                       | Built   | 0:15 to 0:19 |
 |    3 | `commit` - hold to fill {name}'s tank          | new page 20, after `rating`           | Built   | 2:23 to 2:35 |
-|    4 | The companion on the question pages            | the shell's top band on pages 5 to 15 | Planned | 0:27 to 0:51 |
+|    4 | The companion on the question pages            | the shell's top band on pages 5 to 15 | Built   | 0:27 to 0:51 |
 |    5 | Real App Store reviews on the prices           | the paywall's P3                      | Blocked | 2:40         |
 
 With pages 1 and 3 built, the new reader's path ends `building`, `plan`, `rating`, `commit`, and then the hard paywall opens on P1.
@@ -234,7 +234,7 @@ None of these is on the background allowlist (`AnalyticsEventId.isDeliverableInB
 
 ## 4. The companion on the question pages
 
-- **Status:** Planned.
+- **Status:** Built.
 - **Reference:** 0:27 to 0:51. On Brainrot's question pages the mascot sits at the right end of the top bar holding a notepad, taking notes, and changes pose as some answers come in.
 - **Job:** keep the named companion in sight while the reader answers, so the questions read as planning walks with {name}, which is README §3.10's stated aim, and give each answer a small response.
 - **Where:** the trailing end of the shell's top band (`OnboardingTopBar`), right of the progress bar, on the question pages: `goal`, `activity`, `obstacles`, `other_apps`, `other_apps_reason`, `source` and `walk_time`. Not on `placement`, whose picture already is the companion, nor on any picture, payoff, permission or loader page. Declared per page in `OnboardingFlow` (`showsCompanionBadge(on:)`, say), a switch like `showsTopChrome`, so a page added later has to say which it is.
@@ -252,6 +252,13 @@ None of these is on the background allowlist (`AnalyticsEventId.isDeliverableInB
   - Snapshots: the question pages' step snapshots gain the disc, since the shell draws it. `OnboardingQuestionScreenSnapshotTests` draws the screen alone and does not change.
   - UI test: the disc is on `goal`, and not on `meet` or `plan`.
 - **README to fix:** §3.10's *The shell* (the companion's disc at the end of the top band on the question pages).
+- **As built:**
+  - **Where things live.** The disc is `OnboardingCompanionBadge.swift`: `OnboardingCompanionDisc`, the hero on the tour's clear glass with its stroke, which the meet page's thumb now draws too, so the two are one object at 36 and 40 pt; and `OnboardingCompanionBadge`, the band's disc and its hop. The band draws it through `OnboardingTopBar.Model.badge` (`OnboardingTopBar.Badge`: the species, the count and Reduce Motion), which the shell builds from `State.badgeCompanion`. The pages are `OnboardingFlow.showsCompanionBadge(on:)`. The count is `State.companionNudge`, moved by `State.changeAnswer(_:_:)`, which every question's rows and the walk-time picker go through.
+  - **The disc's room is kept on every page with the chrome**, not only where the disc is: a departure from Brainrot, and from *the progress bar gives up the room* read literally. Shortened only on the question pages, the bar's fill would step back on the way into one, by 12 to 30 pt on a 375 pt phone (how-it-helps to other-apps, different to source, Health to walk time, the track 275 pt without the room and 219 pt with it), where the tour's rule is that the bar never goes back. Kept everywhere, the bar is one length through the whole tour, and near the band's middle where the disc is not: 80 pt before it, 76 pt after. To go back to Brainrot's bar, draw the room only when there is a badge.
+  - **The count moves only where the disc is drawn**: `changeAnswer` bumps it on a page `showsCompanionBadge` holds, so the placement page's rows, which go through it too, move nothing. A single-choice row tapped again and the picker settling on the time it already holds are no change.
+  - **The hop** is a keyframe animator keyed to the count, so nothing plays on arrival: 0.1 s up to 1.15x, then a spring back (duration 0.25, bounce 0.35), with a 6° tilt that leans the other way at every other answer, so a run of taps reads as nodding. Nothing under Reduce Motion. The disc fades in and out with the page move.
+  - **VoiceOver.** *Hidden from VoiceOver* and *UI tests can check where it shows* pull against each other, since an element hidden from assistive technologies leaves the tree XCUITest reads as well. So the disc is one element with no label, hidden while VoiceOver runs (`accessibilityHidden(voiceOverEnabled)`), and telling Switch Control, Voice Control and Full Keyboard Access it takes no action (`accessibilityRespondsToUserInteraction(false)`). XCUITest runs with VoiceOver off and finds it by `onboarding.companion-badge`.
+  - **Tests:** `companionBadge` and `companionBadgeSitsInTheChrome` in `OnboardingFlowTests`; `discIsTheKeptCompanionOnTheQuestionPages` and `discCountRunsOnAcrossTheQuestions` in `OnboardingFeatureTests`, whose question-page tests now assert the count at every answer that changes and its absence at one that does not; `testQuestionPagesCarryTheCompanionsDisc` in `OnboardingUITests`, the disc on the goal and walk-time pages and not on the meet, placement or plan pages. Snapshots need no new code, since the question pages' step and variant snapshots open on a kept companion, but every baseline with the chrome changes, `OnboardingQuestionScreenSnapshotTests` included, since the bar is shorter by the disc's room. The hop, the fade and the VoiceOver hiding are render-side and verified on device.
 
 ## 5. Real App Store reviews on the prices page (P3)
 

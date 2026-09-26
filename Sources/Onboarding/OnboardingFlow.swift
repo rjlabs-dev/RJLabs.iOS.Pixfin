@@ -170,4 +170,28 @@ enum OnboardingFlow {
             true
         }
     }
+
+    /// Whether a page draws the companion's disc at the end of the shell's top band, right of
+    /// the progress bar: the reader's named companion, keeping them company while they answer,
+    /// so the questions read as planning walks together. It hops at every answer that changes
+    /// (`OnboardingFeature.State.companionNudge`), as the second reference app's mascot takes
+    /// notes at the end of its own bar.
+    ///
+    /// **The questions only**: the goal, activity, obstacles, other-apps, other-apps-reason,
+    /// source and walk-time pages. **Not the placement page**, whose picture already is the
+    /// companion, on the widget and the watch; nor any page that shows something rather than
+    /// asking for it, the Health and reminders pages' permissions, the loader, or the pages
+    /// before the questions, where the companion is chosen, named and met at full size. Every
+    /// page that draws it draws the top chrome too, which `OnboardingFlowTests` holds.
+    ///
+    /// A switch rather than a set, so a page added later has to say which it is.
+    static func showsCompanionBadge(on step: Step) -> Bool {
+        switch step {
+        case .goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .walkTime:
+            true
+        case .concept, .companion, .naming, .meet, .howItHelps, .different, .placement, .healthKit, .reminders, .building,
+             .plan, .rating, .commit:
+            false
+        }
+    }
 }

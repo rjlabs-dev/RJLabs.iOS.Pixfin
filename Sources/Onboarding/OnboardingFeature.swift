@@ -358,6 +358,16 @@ public struct OnboardingFeature {
         /// comes back to shows the time they set. **Its rows read it as a selection**
         /// (`walkTimeSelection`), since a time of day is not one of their options.
         var walkTime: OnboardingProfile.WalkTime?
+        /// How many answers the reader has changed on the pages that draw the companion's disc
+        /// at the end of the top band (`OnboardingFlow.showsCompanionBadge`): a row ticked or
+        /// unticked, another row chosen, the walk-time page's picker settling on a new time. The
+        /// disc hops each time it moves. A tap that changes nothing - the chosen row of a question
+        /// taking one answer, tapped again - leaves it where it is, and so does an answer on a
+        /// page without the disc. Every question's rows go through `changeAnswer(_:_:)`, which is
+        /// what moves it.
+        ///
+        /// Only ever counts up, and is never reported: it is the disc's alone.
+        var companionNudge = 0
         /// Whether an Apple Watch is paired, which the placement page's watch row waits for.
         var watchPairing: OnboardingFeature.WatchPairing = .unknown
         /// Set once the reader has shown they already pay - a restore that found a purchase, or
@@ -908,52 +918,54 @@ public struct OnboardingFeature {
 
             case let .goalTapped(goal):
                 // Only the goal page draws these rows, so a tap arriving anywhere else is
-                // stale - one landing as the page slid away - and changes nothing.
+                // stale - one landing as the page slid away - and changes nothing. A tap that
+                // changes the answer hops the companion's disc (`changeAnswer`).
                 guard state.step == .goal else { return .none }
-                state.goals.tap(goal)
+                state.changeAnswer(\.goals) { $0.tap(goal) }
                 return .none
 
             case let .activityTapped(activity):
                 // The activity page's rows, on the goal page's rule: a tap arriving on any
                 // other page is stale, and changes nothing.
                 guard state.step == .activity else { return .none }
-                state.activity.tap(activity)
+                state.changeAnswer(\.activity) { $0.tap(activity) }
                 return .none
 
             case let .obstacleTapped(obstacle):
                 // The obstacles page's rows, on the goal page's rule: a tap arriving on any
                 // other page is stale, and changes nothing.
                 guard state.step == .obstacles else { return .none }
-                state.obstacles.tap(obstacle)
+                state.changeAnswer(\.obstacles) { $0.tap(obstacle) }
                 return .none
 
             case let .otherAppsTapped(answer):
                 // The other-apps page's rows, on the goal page's rule: a tap arriving on any
                 // other page is stale, and changes nothing.
                 guard state.step == .otherApps else { return .none }
-                state.otherApps.tap(answer)
+                state.changeAnswer(\.otherApps) { $0.tap(answer) }
                 return .none
 
             case let .otherAppsReasonTapped(reason):
                 // The other-apps-reason page's rows, on the goal page's rule: a tap arriving on
                 // any other page is stale, and changes nothing.
                 guard state.step == .otherAppsReason else { return .none }
-                state.otherAppsReason.tap(reason)
+                state.changeAnswer(\.otherAppsReason) { $0.tap(reason) }
                 return .none
 
             case let .sourceTapped(source):
                 // The source page's rows, on the goal page's rule: a tap arriving on any other
                 // page is stale, and changes nothing.
                 guard state.step == .source else { return .none }
-                state.source.tap(source)
+                state.changeAnswer(\.source) { $0.tap(source) }
                 return .none
 
             case let .placementTapped(placement):
                 // The placement page's rows, on the goal page's rule: a tap arriving on any
                 // other page is stale, and changes nothing. Nor does a tap on a row the page is
-                // not drawing - the watch, with no watch paired.
+                // not drawing - the watch, with no watch paired. The page draws no companion's
+                // disc, its picture being the companion already, so nothing hops here.
                 guard state.step == .placement, state.placementOptions.contains(placement) else { return .none }
-                state.placements.tap(placement)
+                state.changeAnswer(\.placements) { $0.tap(placement) }
                 return .none
 
             case let .watchPairingResolved(paired):
@@ -973,19 +985,22 @@ public struct OnboardingFeature {
                 // other row replaces the answer, at its own suggestion - the time its picker opens
                 // on, or none for "It changes day to day".
                 guard state.walkTime?.option != option else { return .none }
-                state.walkTime = .suggested(option)
+                state.changeAnswer(\.walkTime) { $0 = .suggested(option) }
                 return .none
 
             case let .walkTimeChanged(hour, minute):
                 // Only the chosen row draws the picker, and only a row with a time, so a change
                 // arriving with no time held - nothing chosen, or "It changes day to day" - or off
                 // the page, or while the read after its Continue is out, is stale.
+                //
+                // The picker hands a time over when its wheel settles, so the companion's disc hops
+                // once for each time it settles on, and not for one it already held.
                 guard
                     state.step == .walkTime,
                     !state.isBusy,
                     let walkTime = state.walkTime?.at(hour: hour, minute: minute)
                 else { return .none }
-                state.walkTime = walkTime
+                state.changeAnswer(\.walkTime) { $0 = walkTime }
                 return .none
 
             case .restoreTapped:
@@ -2666,6 +2681,33 @@ extension OnboardingFeature.State {
     /// before one is. The time with it is drawn by the chosen row's picker instead.
     var walkTimeSelection: OnboardingSelection<OnboardingProfile.WalkTime.Option> {
         OnboardingSelection(walkTime?.option)
+    }
+
+    /// Changes an answer the page holds - `change` applied to the one at `answer` - and hops the
+    /// companion's disc (`companionNudge`) when the answer comes out different on a page that
+    /// draws the disc (`OnboardingFlow.showsCompanionBadge`).
+    ///
+    /// **Every question's rows go through it**, the walk-time page's picker too, so the disc
+    /// answers every change and nothing else: the chosen row of a question taking one answer,
+    /// tapped again, is no change, and neither is the picker settling on the time it already
+    /// held. The placement page's rows go through it as well, and move nothing, since that page
+    /// draws no disc.
+    mutating func changeAnswer<Answer: Equatable>(
+        _ answer: WritableKeyPath<Self, Answer>,
+        _ change: (inout Answer) -> Void
+    ) {
+        let before = self[keyPath: answer]
+        change(&self[keyPath: answer])
+        guard self[keyPath: answer] != before, OnboardingFlow.showsCompanionBadge(on: step) else { return }
+        companionNudge += 1
+    }
+
+    /// The companion the shell's top band draws its disc of: the one the tour kept
+    /// (`keptCompanion`), on a page that draws the disc (`OnboardingFlow.showsCompanionBadge`).
+    /// `nil` on every other page, and before a companion is kept: a question page reached without
+    /// one draws no disc, which the tour never does - the companion page's Continue waits for one.
+    var badgeCompanion: Species? {
+        OnboardingFlow.showsCompanionBadge(on: step) ? keptCompanion : nil
     }
 
     /// Moves to `step`, noting which way the move went for the page transition.

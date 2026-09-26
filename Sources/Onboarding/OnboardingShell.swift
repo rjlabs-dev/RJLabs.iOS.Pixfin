@@ -481,7 +481,12 @@ struct OnboardingScreenContent: View {
             showsChrome: OnboardingFlow.showsTopChrome(on: store.step),
             position: progress?.position ?? 1,
             count: progress?.count ?? path.count,
-            isBackEnabled: !store.isBusy
+            isBackEnabled: !store.isBusy,
+            // The companion the tour kept, on the question pages, hopping at every answer that
+            // changes.
+            badge: store.badgeCompanion.map {
+                OnboardingTopBar.Badge(species: $0, nudge: store.companionNudge, reduceMotion: reduceMotion)
+            }
         )
     }
 
@@ -582,12 +587,20 @@ struct OnboardingShellColumn<Page: View, Bar: View>: View {
 // MARK: - Top band
 
 /// The band along the top of the tour: the back arrow and the progress bar, the reference
-/// app's chrome.
+/// app's chrome, and on the question pages the companion's disc at its end.
 ///
 /// **The band is there on every page, drawn or not.** The first page, the loader, the plan, the
 /// rating page and the commit page draw neither (`OnboardingFlow.showsTopChrome`), but keeping
 /// the band's height on them means no page moves when the chrome appears or goes, and the growth
 /// page's betta simply floats up into the empty band, water like the rest.
+///
+/// **The disc's room is kept the same way, on every page that draws the chrome**, whether the
+/// disc is in it or not, so the progress bar is one length through the whole tour. Kept only
+/// where the disc is, the bar would shorten on the way into a question page and lengthen on the
+/// way out, and its fill, a share of that length, would step back as the reader moved forward:
+/// by about 30 pt from the Health page onto the walk-time page on a 375 pt phone. The second
+/// reference app's bar does just that. The room answers the back arrow at the other end, so on a
+/// page without the disc the bar sits near the band's middle.
 struct OnboardingTopBar: View {
 
     struct Model: Hashable, Sendable {
@@ -599,12 +612,25 @@ struct OnboardingTopBar: View {
         var count: Int
         /// False while Apple's Health sheet or the week's read is under way.
         var isBackEnabled: Bool
+        /// The companion's disc at the band's end, on a question page once a companion is kept
+        /// (`OnboardingFeature.State.badgeCompanion`). `nil` on every other page, which leaves
+        /// the disc's room empty.
+        var badge: Badge? = nil
 
         /// How far the progress bar fills: the page's place over the path's length, so the
         /// last page fills it.
         var fraction: Double {
             Double(position) / Double(max(1, count))
         }
+    }
+
+    /// What the band's disc draws: the companion the tour kept, how many answers the reader has
+    /// changed (`OnboardingFeature.State.companionNudge`), which it hops to, and whether Reduce
+    /// Motion keeps it still.
+    struct Badge: Hashable, Sendable {
+        var species: Species
+        var nudge: Int
+        var reduceMotion: Bool
     }
 
     enum Metrics {
@@ -623,10 +649,24 @@ struct OnboardingTopBar: View {
             if model.showsChrome {
                 backButton
                 progressBar
+                badgeRoom
             }
         }
         .padding(.horizontal, Metrics.horizontalMargin)
         .frame(maxWidth: .infinity, minHeight: Metrics.height, maxHeight: Metrics.height, alignment: .leading)
+    }
+
+    /// The companion's disc on a question page, centred on the back arrow's line, in room the band
+    /// keeps on every page with the chrome. The disc fades in and out with the pages; its hop is
+    /// its own (`OnboardingCompanionBadge`), drawn over the room rather than resizing it.
+    private var badgeRoom: some View {
+        ZStack {
+            if let badge = model.badge {
+                OnboardingCompanionBadge(badge: badge)
+                    .transition(.opacity)
+            }
+        }
+        .frame(width: OnboardingCompanionBadge.diameter, height: OnboardingCompanionBadge.diameter)
     }
 
     private var backButton: some View {

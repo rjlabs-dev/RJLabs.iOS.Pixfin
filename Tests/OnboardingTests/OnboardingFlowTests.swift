@@ -3,8 +3,9 @@ import Testing
 
 @testable import Onboarding
 
-/// The tour's pages and paths (`OnboardingFlow`), the shell's top band and its backdrop:
-/// the rules the pages are built on, which no single page's test would notice changing.
+/// The tour's pages and paths (`OnboardingFlow`), the shell's top band - its chrome and the
+/// companion's disc - and its backdrop: the rules the pages are built on, which no single page's
+/// test would notice changing.
 struct OnboardingFlowTests {
 
     typealias Step = OnboardingFeature.Step
@@ -546,6 +547,33 @@ struct OnboardingFlowTests {
         #expect(!OnboardingFlow.showsTopChrome(on: .plan))
         #expect(!OnboardingFlow.showsTopChrome(on: .rating))
         #expect(!OnboardingFlow.showsTopChrome(on: .commit))
+    }
+
+    /// The companion's disc keeps the reader company on the questions alone: the goal, activity,
+    /// obstacles, other-apps, other-apps-reason, source and walk-time pages. Not the placement
+    /// page, whose picture already is the companion, nor any page showing something rather than
+    /// asking for it - the pages before the questions, where the companion is chosen, named and
+    /// met at full size, the pages answering the reader, Health's and the reminders' permissions,
+    /// the loader, the plan, the rating page and the commit page.
+    @Test("the companion's disc is on the seven question pages, and on no other")
+    func companionBadge() {
+        let questions: [Step] = [.goal, .activity, .obstacles, .otherApps, .otherAppsReason, .source, .walkTime]
+        for step in Step.allCases {
+            #expect(OnboardingFlow.showsCompanionBadge(on: step) == questions.contains(step), "\(step)")
+        }
+        #expect(!OnboardingFlow.showsCompanionBadge(on: .placement))
+        #expect(!OnboardingFlow.showsCompanionBadge(on: .meet))
+        #expect(!OnboardingFlow.showsCompanionBadge(on: .plan))
+    }
+
+    /// The disc sits at the end of the top band, in room the band keeps beside the progress bar,
+    /// which is only drawn with the chrome - so a page that drew the disc without the chrome
+    /// would silently draw nothing.
+    @Test("every page that draws the companion's disc draws the top chrome too")
+    func companionBadgeSitsInTheChrome() {
+        for step in Step.allCases where OnboardingFlow.showsCompanionBadge(on: step) {
+            #expect(OnboardingFlow.showsTopChrome(on: step), "\(step)")
+        }
     }
 
     /// Analytics names a page in snake_case and accessibility ids use kebab-case, the one

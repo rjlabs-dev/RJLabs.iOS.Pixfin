@@ -45,6 +45,10 @@ struct OnboardingFeatureSnapshotTests {
                 // companion page's carousel and the naming page's tank round their tanks
                 // to whole device pixels, so an unpinned one would lay them out
                 // differently on a 3x host than a 2x one. No other page reads it.
+                // The seven question pages draw the companion's disc at the end of the top
+                // band, since each opens on a companion kept, and every page with the chrome
+                // keeps the disc's room beside its progress bar. The disc is at rest: it hops
+                // only when an answer changes, which a snapshot never sends.
                 let host = UIHostingController(
                     rootView: OnboardingScreenContent(
                         store: store,
